@@ -12,8 +12,19 @@ import { loadLessons } from "./lesson-text.js";
    poem, a speech, a fixed passage). The practice page loads it and
    hands it to buildSourceText as `wordlist`; scripts/check-catalog.mjs
    does the same from the files. */
-export function sourceList(source) {
+export function sourceList(source, lang = "en") {
+  return sourceLists(source, lang)[0] || null;
+}
+/* The same, as the lists to try in turn: a challenge in the language
+   chosen in the test bar ("lang", "yours") takes that language's list
+   of its size, else its 1,000 words, else English. */
+export function sourceLists(source, lang = "en") {
   const s = source || {};
+  if (s.type === "lang" || s.type === "yours") return [...new Set([`${lang}-${s.size || "1k"}`, `${lang}-1k`, `en-${s.size || "1k"}`, "en-1k"])];
+  const one = legacyList(s);
+  return one ? [one] : [];
+}
+function legacyList(s) {
   if (s.type === "wordlist") return s.id || "en-1k";
   if (s.type === "numbers") return "numbers";
   if (s.type === "punctuation") return "punctuation";
@@ -52,6 +63,10 @@ export async function buildSourceText(source, opts = {}) {
     /* A list, shuffled and shuffled again once it runs out
        (wordpicker.js testText), so a long challenge never runs short. */
     case "wordlist":
+    case "lang":
+    /* Your keys: the practice page draws from the adaptive picker; with no
+       picker (a gate), the list as it stands. */
+    case "yours":
     case "numbers":
     case "punctuation":
     case "code":

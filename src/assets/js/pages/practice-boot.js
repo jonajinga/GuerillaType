@@ -16,7 +16,7 @@ import { charStats } from "../engine/metrics.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
-import { isPositional, positionalText, positionalChars, untypeable } from "../engine/catalog.js";
+import { isPositional, positionalText, positionalChars, untypeable, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
@@ -31,7 +31,7 @@ import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
-import { buildSourceText, evaluateGoal, challengeRules, sourceList, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
+import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -276,7 +276,9 @@ async function loadChallenges() {
   if (_challengesCache) return _challengesCache;
   const res = await fetch("/data/challenges.json", { cache: "default" });
   if (!res.ok) throw new Error(`Could not load the challenge list (HTTP ${res.status}).`);
-  _challengesCache = await res.json();
+  /* The challenges, without the old ids' entries ({ id, alias }), which
+     resolveChallengeId answers from engine/catalog.js. */
+  _challengesCache = (await res.json()).filter((c) => c && !c.alias);
   return _challengesCache;
 }
 
@@ -1228,7 +1230,8 @@ async function buildText() {
   // Resolve the challenge first — it overrides mode + source.
   if (challengeId && !activeChallenge) {
     const all = await loadChallenges();
-    activeChallenge = all.find((c) => c.id === challengeId) || null;
+    /* An old id opens the recipe it became (engine/catalog.js). */
+    activeChallenge = all.find((c) => c.id === resolveChallengeId(challengeId)) || null;
     if (activeChallenge) {
       state.mode = activeChallenge.mode || state.mode;
       if (activeChallenge.durationSec) state.duration = activeChallenge.durationSec;
@@ -1237,9 +1240,19 @@ async function buildText() {
   }
   if (activeChallenge) {
     const src = activeChallenge.source || {};
-    const listId = sourceList(src);
+    /* Words in the language chosen in the test bar, for a challenge whose
+       words are not a list of its own. */
+    const lm = /^([a-z]{2})-/.exec(state.language || "");
     let wordlist = null, pangrams;
-    try { if (listId) wordlist = await loadWordlist(listId); } catch (e) { console.warn("[challenge] list", listId, e); }
+    for (const id of sourceLists(src, lm ? lm[1] : "en")) {
+      try { wordlist = await loadWordlist(id); break; } catch (e) { console.warn("[challenge] list", id, e); }
+    }
+    /* Your keys: the words the adaptive picker chooses for the keys this
+       profile types slowest or misses most (engine/wordpicker.js). */
+    if (src.type === "yours" && wordlist) {
+      state._challengePool = null;
+      return buildPicker(wordlist, model).next(sourceCount(activeChallenge));
+    }
     try {
       if (src.type === "pangrams") pangrams = await (await fetch("/data/pangrams.json")).json();
     } catch {}
@@ -2847,7 +2860,10 @@ function handleFinish(result) {
      it. A run that was not saved has no session to file it under. */
   const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   // Challenge: evaluate goal and update bests.
+  let challengesForDate = null;
   if (activeChallenge) {
+    /* The list is in hand: the challenge was found in it. */
+    try { const all = _challengesCache || []; challengesForDate = { day: dailyChallenge(all), week: weeklyChallenge(all) }; } catch {}
     const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
     if (!result._notSaved) updateActive((p) => {
@@ -2858,6 +2874,16 @@ function handleFinish(result) {
       }
       /* A challenge tried and not cleared is kept too, so its list can
          say "Tried" after the run has left history. */
+      /* Today's challenge and this week's, picked by the date alone
+         (engine/catalog.js): cleared, the day or the week is kept. */
+      if (evalRes.passed && challengesForDate) {
+        const now = new Date();
+        const dc = p.dailyChallenges && typeof p.dailyChallenges === "object" ? p.dailyChallenges : {};
+        const d = { ...(dc.d || {}) }, w = { ...(dc.w || {}) };
+        if (challengesForDate.day && challengesForDate.day.id === activeChallenge.id) d[dayKey(now)] = activeChallenge.id;
+        if (challengesForDate.week && challengesForDate.week.id === activeChallenge.id) w[weekKey(now)] = activeChallenge.id;
+        p.dailyChallenges = { d, w };
+      }
       if (!evalRes.passed) {
         p.challengeTries = p.challengeTries && typeof p.challengeTries === "object" ? p.challengeTries : {};
         const t = p.challengeTries[activeChallenge.id] || {};

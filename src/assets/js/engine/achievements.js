@@ -4,6 +4,7 @@
    toasts. */
 
 import { isOutsideLibrarySlug } from "./book-structure.js";
+import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns } from "./catalog.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 const sessions = (p) => p.lifetime?.sessions || 0;
@@ -71,7 +72,16 @@ const ranFor = (s) => {
    word list, extras, rules or layout? testBests keys begin "time:30|". */
 const hasTestBest = (p, mode, length) => Object.keys(p.testBests || {}).some((k) => k.startsWith(`${mode}:${length}|`));
 const CLASSIC_CHALLENGES = ["sprint", "marathon", "word-100", "word-500", "quote-chase", "mountain-climb", "pangram", "numbers", "punctuation", "code-mode"];
-const challengesWon = (p) => Object.keys(p.challengeBests || {}).length;
+/* A challenge is cleared under its own id or an old id that opens it
+   (engine/catalog.js, CHALLENGE_ALIASES): the achievements named for
+   the first challenges read either. */
+const FAMILY_NOUN = { nofix: "no-fixing", stop: "stop-on-error", second: "second-wind", language: "language", marks: "numbers, symbols or capitals", texts: "real-text", yours: "your-keys" };
+const wonIds = (p) => new Set(Object.keys(p.challengeBests || {}).map((id) => CHALLENGE_ALIASES[id] || id));
+const won = (p, old) => !!(p.challengeBests || {})[old] || !!(p.challengeBests || {})[CHALLENGE_ALIASES[old]];
+const challengesWon = (p) => wonIds(p).size;
+const familyWon = (p, fam) => [...wonIds(p)].some((id) => challengeFamilyOf(id) === fam);
+const dailyRun = (p) => dayRuns(Object.keys(((p.dailyChallenges || {}).d) || {})).longest;
+const weeksWon = (p) => Object.keys(((p.dailyChallenges || {}).w) || {}).length;
 /* Lesson bests are in the profile since schema 6. They used to be one
    localStorage key per lesson, which every test below read directly --
    so an achievement was decided by whichever browser you were in, not
@@ -271,8 +281,28 @@ export const ACHIEVEMENTS = [
     test: (p) => challengesWon(p) >= 1 },
   { id: "challenge-five", name: "Five challenges down", desc: "Beat five different challenges.", group: "Challenges",
     test: (p) => challengesWon(p) >= 5 },
-  { id: "challenge-all", name: "Challenge sweep", desc: "Beat every challenge.", group: "Challenges",
-    test: (p) => challengesWon(p) >= 11 },
+  /* Until 8 November 2026 "every challenge" meant the eleven there were;
+     with the catalog (plans/challenges-drills.md) it asks for 25. Whoever
+     earned it keeps it. */
+  { id: "challenge-all", name: "Challenge sweep", desc: "Beat 25 different challenges.", group: "Challenges",
+    test: (p) => challengesWon(p) >= 25 },
+  { id: "challenge-100", name: "A hundred goals", desc: "Beat 100 different challenges.", group: "Challenges",
+    test: (p) => challengesWon(p) >= 100 },
+  { id: "challenge-250", name: "Goal keeper", desc: "Beat 250 different challenges.", group: "Challenges",
+    test: (p) => challengesWon(p) >= 250 },
+  /* One for each family: the first tier cleared on any of its ladders. */
+  ...CHALLENGE_FAMILIES.filter(([f]) => f !== "special").map(([f, name]) => ({
+    id: `challenge-family-${f}`, name: `${name}: a first tier`, desc: `Clear any tier of a ${FAMILY_NOUN[f] || name.toLowerCase()} challenge.`, group: "Challenges",
+    test: (p) => familyWon(p, f),
+  })),
+  { id: "daily-3", name: "Three days running", desc: "Clear the daily challenge three days in a row.", group: "Challenges",
+    test: (p) => dailyRun(p) >= 3 },
+  { id: "daily-7", name: "A week of dailies", desc: "Clear the daily challenge seven days in a row.", group: "Challenges",
+    test: (p) => dailyRun(p) >= 7 },
+  { id: "daily-30", name: "A month of dailies", desc: "Clear the daily challenge 30 days in a row.", group: "Challenges",
+    test: (p) => dailyRun(p) >= 30 },
+  { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
+    test: (p) => weeksWon(p) >= 4 },
 
   // ── Personal-best moments ──────────────────────────────────
   { id: "pr-time-30", name: "30-second PR", desc: "Set a personal best at the 30-second test.", group: "Bests",
@@ -568,30 +598,30 @@ export const ACHIEVEMENTS = [
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 },
 
   // ── Speed-tier challenge clears (matching the new tiered challenges)
-  { id: "tier-bronze",   name: "Bronze tier",   desc: "Clear the Bronze speed challenge.",   group: "Challenges", test: (p) => !!(p.challengeBests || {})["speed-tier-bronze"] },
-  { id: "tier-silver",   name: "Silver tier",   desc: "Clear the Silver speed challenge.",   group: "Challenges", test: (p) => !!(p.challengeBests || {})["speed-tier-silver"] },
-  { id: "tier-gold",     name: "Gold tier",     desc: "Clear the Gold speed challenge.",     group: "Challenges", test: (p) => !!(p.challengeBests || {})["speed-tier-gold"] },
-  { id: "tier-platinum", name: "Platinum tier", desc: "Clear the Platinum speed challenge.", group: "Challenges", test: (p) => !!(p.challengeBests || {})["speed-tier-platinum"] },
-  { id: "tier-diamond",  name: "Diamond tier",  desc: "Clear the Diamond speed challenge.",  group: "Challenges", test: (p) => !!(p.challengeBests || {})["speed-tier-diamond"] },
+  { id: "tier-bronze",   name: "Bronze tier",   desc: "Clear the Bronze speed challenge.",   group: "Challenges", test: (p) => won(p, "speed-tier-bronze") },
+  { id: "tier-silver",   name: "Silver tier",   desc: "Clear the Silver speed challenge.",   group: "Challenges", test: (p) => won(p, "speed-tier-silver") },
+  { id: "tier-gold",     name: "Gold tier",     desc: "Clear the Gold speed challenge.",     group: "Challenges", test: (p) => won(p, "speed-tier-gold") },
+  { id: "tier-platinum", name: "Platinum tier", desc: "Clear the Platinum speed challenge.", group: "Challenges", test: (p) => won(p, "speed-tier-platinum") },
+  { id: "tier-diamond",  name: "Diamond tier",  desc: "Clear the Diamond speed challenge.",  group: "Challenges", test: (p) => won(p, "speed-tier-diamond") },
 
   // ── Challenge clears (specific named challenges)
-  { id: "challenge-perfect-100",  name: "Perfect hundred",  desc: "Clear Perfect 100 (100 words at 100%).", group: "Challenges", test: (p) => !!(p.challengeBests || {})["perfect-100"] },
-  { id: "challenge-precision-50", name: "Precision keeper", desc: "Clear the Precision run.",              group: "Challenges", test: (p) => !!(p.challengeBests || {})["precision-50"] },
-  { id: "challenge-stop-error",   name: "No mistakes",      desc: "Clear the Stop on error challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["stop-on-error"] },
-  { id: "challenge-no-backspace", name: "Forward only",     desc: "Clear the No backspace challenge.",     group: "Challenges", test: (p) => !!(p.challengeBests || {})["no-backspace"] },
-  { id: "challenge-hour",         name: "An hour straight", desc: "Clear the Hour of power challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["hour-of-power"] },
-  { id: "challenge-1000-words",   name: "Word marathon",    desc: "Clear the 1,000 words challenge.",       group: "Challenges", test: (p) => !!(p.challengeBests || {})["word-1000"] },
-  { id: "challenge-lightning",    name: "Faster than thought", desc: "Clear the Lightning 15s challenge.", group: "Challenges", test: (p) => !!(p.challengeBests || {})["lightning-15"] },
-  { id: "challenge-alphabet",     name: "Alphabet master",  desc: "Clear the Alphabet sprint.",            group: "Challenges", test: (p) => !!(p.challengeBests || {})["alphabet-sprint"] },
-  { id: "challenge-poetry",       name: "Poet typist",      desc: "Clear the Poetry run.",                 group: "Challenges", test: (p) => !!(p.challengeBests || {})["poetry-run"] },
-  { id: "challenge-speech",       name: "Orator",           desc: "Clear the Famous speech challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["speech-run"] },
+  { id: "challenge-perfect-100",  name: "Perfect hundred",  desc: "Clear Perfect 100 (100 words at 100%).", group: "Challenges", test: (p) => won(p, "perfect-100") },
+  { id: "challenge-precision-50", name: "Precision keeper", desc: "Clear the Precision run.",              group: "Challenges", test: (p) => won(p, "precision-50") },
+  { id: "challenge-stop-error",   name: "No mistakes",      desc: "Clear the Stop on error challenge.",    group: "Challenges", test: (p) => won(p, "stop-on-error") },
+  { id: "challenge-no-backspace", name: "Forward only",     desc: "Clear the No backspace challenge.",     group: "Challenges", test: (p) => won(p, "no-backspace") },
+  { id: "challenge-hour",         name: "An hour straight", desc: "Clear the Hour of power challenge.",    group: "Challenges", test: (p) => won(p, "hour-of-power") },
+  { id: "challenge-1000-words",   name: "Word marathon",    desc: "Clear the 1,000 words challenge.",       group: "Challenges", test: (p) => won(p, "word-1000") },
+  { id: "challenge-lightning",    name: "Faster than thought", desc: "Clear the Lightning 15s challenge.", group: "Challenges", test: (p) => won(p, "lightning-15") },
+  { id: "challenge-alphabet",     name: "Alphabet master",  desc: "Clear the Alphabet sprint.",            group: "Challenges", test: (p) => won(p, "alphabet-sprint") },
+  { id: "challenge-poetry",       name: "Poet typist",      desc: "Clear the Poetry run.",                 group: "Challenges", test: (p) => won(p, "poetry-run") },
+  { id: "challenge-speech",       name: "Orator",           desc: "Clear the Famous speech challenge.",    group: "Challenges", test: (p) => won(p, "speech-run") },
   /* Zen was one of the first challenges and left them on 8 November
      2026 (it is a mode, and any run cleared it); the achievement asks
      for the others. Whoever earned it keeps it. */
   { id: "challenges-all-classic", name: "Classic complete", desc: `Clear all ${CLASSIC_CHALLENGES.length} original challenges.`, group: "Challenges",
-    test: (p) => CLASSIC_CHALLENGES.every((id) => !!(p.challengeBests || {})[id]) },
+    test: (p) => CLASSIC_CHALLENGES.every((id) => won(p, id)) },
   { id: "challenges-all-tiers",   name: "Tier ladder",      desc: "Clear every speed tier (Bronze through Diamond).", group: "Challenges",
-    test: (p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => !!(p.challengeBests || {})[id]) },
+    test: (p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => won(p, id)) },
 
   // ── Lesson-progress milestones (lesson IDs 1..500)
   { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear the home-row foundation lessons (1 to 9).", group: "Lessons",

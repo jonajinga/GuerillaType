@@ -59,7 +59,8 @@ const imp = async (p) => (await import(pathToFileURL(join(ROOT, p)).href)).defau
 console.log("\nA. the data");
 const modeLists = await imp("src/_data/modeLists.js");
 const DATA = {
-  challenges: (await imp("src/_data/challenges.js")).length,
+  /* The challenges are listed by ladder (engine/catalog.js). */
+  challenges: new Set((await imp("src/_data/challenges.js")).map((c) => c.ladder)).size,
   drills: (await imp("src/_data/drills.js")).length,
   lessons: (await imp("src/_data/lessons.js")).length,
   wordlists: (await imp("src/_data/wordlists.js")).length,
@@ -91,7 +92,7 @@ chk(suitsOn("qwerty").size === drillsData.length, "A3 every drill suits QWERTY",
 chk(suitsOn("dvorak").has("home-row") && suitsOn("dvorak").has("short-3") && !suitsOn("russian").has("short-3"), "A4 on Dvorak, Home row suits (it follows the layout) and the words do; on Russian the Latin words do not");
 
 const PAGES = [
-  { key: "challenges", path: "/challenges/", many: "challenges" },
+  { key: "challenges", path: "/challenges/", many: "ladders" },
   { key: "drills", path: "/drills/", many: "drills" },
   { key: "lessons", path: "/lessons/", many: "lessons" },
   { key: "wordlists", path: "/wordlists/", many: "word lists" },
@@ -181,7 +182,7 @@ for (const pg of PAGES) {
       chk(got.starts >= pg.paged, "B4 every row links to its book", `${got.starts} links`);
     } else {
       chk(got.rows === total && got.shown === total, `B1 no JavaScript: every row is there and shown`, `${got.shown} shown, ${got.rows} rows, ${total} in the data`);
-      chk(got.count.trim() === `${fmt(total)} ${pg.many}`, "B3 no JavaScript: the count is the data's", got.count);
+      chk(got.count.trim() === `${fmt(total)} ${pg.many}` || got.count.trim().startsWith(`${fmt(total)} ${pg.many} · `), "B3 no JavaScript: the count is the data's", got.count);
       chk(got.starts >= total, "B4 every row links to its start", `${got.starts} links`);
     }
     chk(got.bar === "none", "B2 no JavaScript: the controls are hidden", got.bar);
@@ -485,14 +486,17 @@ if (!ONLY || ONLY.has("record")) {
     await waitDrawn(p);
     return p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => [el.dataset.id, (el.querySelector("[data-lc-progress]") || {}).textContent || ""]));
   };
-  let r = await look("/challenges/", "", "done");
-  chk(r.length === 2 && r.every(([, t]) => /\d/.test(t)), "G1 challenges: Cleared keeps the two cleared, each with its best", JSON.stringify(r));
+  /* The old ids open their recipes (engine/catalog.js): word-50 is a
+     tier of Distance, 50 words; sprint of Speed, 60 seconds; blitz-30 of
+     Speed, 30 seconds. */
+  let r = await look("/challenges/", "", "some");
+  chk(r.length === 2 && r.some(([id, t]) => id === "ds-50" && /1 of 11/.test(t)) && r.some(([id, t]) => id === "sp-60" && /1 of 14/.test(t)), "G1 challenges: A tier cleared keeps the two ladders an old best clears a tier of, each with its count", JSON.stringify(r));
   r = await look("/challenges/", "", "tried");
-  chk(r.length === 1 && r[0][0] === "blitz-30" && /Tried/.test(r[0][1]), "G2 challenges: Tried keeps the one tried and not cleared", JSON.stringify(r));
+  chk(r.length === 1 && r[0][0] === "sp-30" && /Tried/.test(r[0][1]), "G2 challenges: Tried keeps the ladder tried and not cleared", JSON.stringify(r));
   r = await look("/challenges/", "best");
-  chk(r[0][0] === "word-50" && r[1][0] === "sprint", "G3 challenges: Your best first", r.slice(0, 3).map((x) => x[0]).join(","));
+  chk(r[0][0] === "ds-50" && r[1][0] === "sp-60", "G3 challenges: Your best first", r.slice(0, 3).map((x) => x[0]).join(","));
   r = await look("/challenges/", "recent");
-  chk(r[0][0] === "blitz-30" && r[1][0] === "word-50" && r[2][0] === "sprint", "G4 challenges: Recently played", r.slice(0, 3).map((x) => x[0]).join(","));
+  chk(r[0][0] === "sp-30" && r[1][0] === "ds-50" && r[2][0] === "sp-60", "G4 challenges: Recently played", r.slice(0, 3).map((x) => x[0]).join(","));
   r = await look("/drills/", "best", "done");
   chk(r.length === 2 && r[0][0] === "numbers" && /48/.test(r[0][1]) && !/99/.test(r[0][1]), "G5 drills: Done keeps the two done (95% over 20 keys); an assisted run sets no best", JSON.stringify(r));
   r = await look("/drills/", "", "tried");

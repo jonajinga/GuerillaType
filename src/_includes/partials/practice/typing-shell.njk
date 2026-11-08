@@ -1080,6 +1080,8 @@
         if (q.has("challenge")) {
           window.__ttWait = get("/data/challenges.json").then(function (all) {
             var c = byId(all, q.get("challenge"));
+            /* An old id names the challenge it became. */
+            if (c && c.alias) c = byId(all, c.alias);
             if (!c) return;
             title("tt-challenge-header", c.name);
             var goal = [];

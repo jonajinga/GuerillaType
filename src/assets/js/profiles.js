@@ -259,6 +259,9 @@ export function newProfile(name = "Default") {
        neither, and every reader takes that as none. */
     challengeTries: {},
     drillBests: {},
+    /* The daily and weekly challenges cleared: { d: { "YYYY-MM-DD": id },
+       w: { "YYYY-Www": id } } (engine/catalog.js). */
+    dailyChallenges: { d: {}, w: {} },
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},

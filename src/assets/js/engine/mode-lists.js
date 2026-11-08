@@ -15,38 +15,33 @@
 
 /* ── Challenges ────────────────────────────────────────────────────── */
 
+/* The challenges are listed by ladder (plans/challenges-drills.md): one
+   row for "Speed, 60 seconds", with its tiers as small marks, each a link
+   to that tier, and Start opening the next tier not yet cleared. The
+   families and ladders come from engine/catalog.js through
+   src/_data/challenges.js; nothing about a challenge is written twice. */
 export const CHALLENGE_KINDS = [
-  ["speed", "Speed"],
-  ["accuracy", "Accuracy"],
-  ["endurance", "Endurance"],
-  ["rules", "Special rules"],
-  ["texts", "Real texts"],
-  ["code", "Code"],
-  ["marks", "Numbers, symbols and capitals"],
-  ["free", "No goal"],
+  ["speed", "Speed"], ["distance", "Distance"], ["accuracy", "Accuracy"], ["endurance", "Endurance"],
+  ["consistency", "Consistency"], ["nofix", "No fixing"], ["stop", "Stop on error"], ["second", "Second wind"],
+  ["language", "Languages"], ["code", "Code"], ["marks", "Numbers, symbols and capitals"], ["texts", "Real texts"],
+  ["yours", "Your keys"], ["special", "Special"],
 ];
+export const LENGTHS = [["short", "Under 2 minutes"], ["medium", "2 to 10 minutes"], ["long", "Over 10 minutes"]];
 export const LEVELS = [["1", "Easy"], ["2", "Medium"], ["3", "Hard"], ["4", "Expert"]];
 
-/* What a challenge asks for most, read off its goal, rules, length and
-   source, in that order. */
-export function challengeKind(c) {
-  const g = c.goal || null;
-  const src = c.source || {};
-  if (!g) return "free";
-  if ((c.rules && Object.keys(c.rules).length) || c.stopOnError) return "rules";
-  if ((g.acc || 0) >= 99) return "accuracy";
-  if ((c.durationSec || 0) >= 300 || (c.words || 0) >= 500) return "endurance";
-  if (["quote", "poetry", "speech", "pangrams"].includes(src.type)) return "texts";
-  if (src.type === "code") return "code";
-  if (["numbers", "punctuation"].includes(src.type) || src.id === "acronyms") return "marks";
-  return "speed";
+/* How long a challenge takes, about, in seconds: its time, or its words
+   at its goal (a quote, about a minute). */
+export function challengeSeconds(c) {
+  if (c.durationSec) return c.durationSec;
+  if (!c.words) return 60;
+  return Math.round((c.words / ((c.goal && c.goal.wpm) || 40)) * 60);
 }
+export const lengthOf = (secs) => (secs < 120 ? "short" : secs <= 600 ? "medium" : "long");
 
 /* How hard a challenge is, from its goal: the speed it asks for, one
    step more for 99% accuracy or better, one for ten minutes or a
-   thousand words, two for half an hour. 1 Easy to 4 Expert; null for a
-   challenge with no goal. `score` orders challenges of one level by the
-   same things, finer. */
+   thousand words, two for half an hour. 1 Easy to 4 Expert. `score`
+   orders challenges of one level by the same things, finer. */
 export function challengeLevel(c) {
   const g = c.goal;
   if (!g) return null;
@@ -66,27 +61,38 @@ export function challengeHref(c) {
 }
 
 export function challengeList(challenges) {
-  const rows = challenges.map((c, i) => {
-    const kind = challengeKind(c);
-    const lv = challengeLevel(c);
+  const ladders = new Map();
+  for (const c of challenges) {
+    if (!c || c.alias) continue;
+    if (!ladders.has(c.ladder)) ladders.set(c.ladder, []);
+    ladders.get(c.ladder).push(c);
+  }
+  const rows = [...ladders.entries()].map(([id, tiers], i) => {
+    const first = tiers[0];
+    const kind = first.family;
+    const lv = challengeLevel(first);
+    /* The ladder's line: the first tier's, its speed said as the tier's
+       when there is more than one. */
+    const line = tiers.length > 1 ? String(first.blurb).replace(`${first.goal.wpm} wpm`, "the tier's speed") : first.blurb;
     return {
-      id: c.id, name: c.name, line: c.blurb, href: challengeHref(c),
+      id, name: first.ladderName, line, href: challengeHref(first),
       kind, kindLabel: CHALLENGE_KINDS.find((k) => k[0] === kind)[1],
-      level: lv ? String(lv.level) : "", levelLabel: lv ? LEVELS[lv.level - 1][1] : "No goal",
-      score: lv ? lv.score : 9999, added: i,
-      goal: c.goal || null, durationSec: c.durationSec || null, words: c.words || null,
+      length: lengthOf(challengeSeconds(first)),
+      level: lv ? String(lv.level) : "", score: lv ? lv.score : 9999, added: i,
+      durationSec: first.durationSec || null, words: first.words || null,
+      tiers: tiers.map((c) => ({ id: c.id, wpm: c.goal.wpm, acc: c.goal.acc, cons: c.goal.consistency || null, href: challengeHref(c), label: c.tier, name: c.tierName || "" })),
     };
   });
   return {
-    key: "challenges", one: "challenge", many: "challenges",
+    key: "challenges", one: "ladder", many: "ladders",
     search: "Search challenges", placeholder: "Search challenges",
     filters: [
       { key: "kind", label: "Kind", all: "All kinds", options: CHALLENGE_KINDS.filter(([v]) => rows.some((r) => r.kind === v)) },
-      { key: "level", label: "Difficulty", all: "Any difficulty", options: LEVELS.filter(([v]) => rows.some((r) => r.level === v)) },
-      { key: "status", label: "Progress", all: "Cleared or not", options: [["done", "Cleared"], ["todo", "Not cleared yet"], ["tried", "Tried, not cleared"]] },
+      { key: "length", label: "Length", all: "Any length", options: LENGTHS.filter(([v]) => rows.some((r) => r.length === v)) },
+      { key: "status", label: "Progress", all: "Cleared or not", options: [["done", "Every tier cleared"], ["some", "A tier cleared"], ["todo", "Not every tier cleared"], ["tried", "Tried, none cleared"]] },
     ],
-    sorts: SORTS(["", "Default order"], ["name"], ["difficulty"], ["newest"], ["best"], ["recent"]),
-    rows,
+    sorts: SORTS(["", "Default order"], ["name"], ["difficulty"], ["best"], ["recent"]),
+    rows, total: challenges.filter((c) => c && !c.alias).length,
   };
 }
 

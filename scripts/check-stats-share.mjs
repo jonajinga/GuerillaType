@@ -484,7 +484,9 @@ for (const [url, want, label] of [
   [`${B}/practice/?book=a-christmas-carol&ch=1&page=2`, "bk:a-christmas-carol:1:2", "a book page"],
   [`${B}/practice/?lesson=3`, "ls:3", "a lesson"],
   [`${B}/practice/?drill=home-row`, "dr:home-row", "a drill"],
-  [`${B}/practice/?challenge=sprint`, "ch:sprint", "a challenge"],
+  /* An old id (sprint) runs, and is recorded as, the challenge it
+     became (engine/catalog.js). */
+  [`${B}/practice/?challenge=sprint`, "ch:sp-60-60", "a challenge"],
 ]) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   const painted = await page.waitForSelector(".tt-char", { timeout: 12000 }).then(() => true).catch(() => false);

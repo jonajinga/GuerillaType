@@ -332,27 +332,28 @@ await page.waitForTimeout(1200);
 chk(await page.$eval("#tt-results", (el) => el.hidden) && /lesson=2/.test(page.url()), "J. lesson NOT passed -> still advances to lesson 2", page.url());
 chk(/Lesson 1 not passed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "J. strip says the lesson was not passed");
 
-// K. Challenges advance only on a clear (word-50: 65 wpm, 95 % acc).
+// K. Challenges advance to the next tier of their ladder (word-50 is the
+// 60 wpm tier of Distance, 50 words; engine/catalog.js), cleared or not.
 await page.goto(`${B}/practice/?mode=words&words=50&challenge=word-50`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(0);
 await page.waitForTimeout(1500);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-200/.test(page.url()), "K. challenge cleared -> next challenge in place", page.url());
+chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=ds-50-70/.test(page.url()), "K. challenge cleared -> the next tier in place", page.url());
 await page.goto(`${B}/practice/?mode=words&words=50&challenge=word-50`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(4);
 await page.waitForTimeout(1500);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-200/.test(page.url()), "K. challenge missed -> still advances to the next challenge", page.url());
-chk(/50 words missed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "K. strip says missed and why", JSON.stringify(((await page.textContent("#tt-last-run").catch(() => "")) || "").trim()));
+chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=ds-50-70/.test(page.url()), "K. challenge missed -> still advances to the next tier", page.url());
+chk(/50 words, 60 wpm missed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "K. strip says missed and why", JSON.stringify(((await page.textContent("#tt-last-run").catch(() => "")) || "").trim()));
 // The 100-word challenge the owner reported: missed goal still advances.
 await page.goto(`${B}/practice/?mode=words&words=100&challenge=word-100`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(5);
 await page.waitForTimeout(1500);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-500/.test(page.url()), "K. 100 words missed -> advances to 500 words", page.url());
+chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=ds-100-80/.test(page.url()), "K. 100 words missed -> advances to its next tier, 80 wpm", page.url());
 // Manual Next challenge on the card still exists when the switch is off.
 await setAuto({ challenge: false });
 await page.goto(`${B}/practice/?mode=words&words=50&challenge=word-50`, { waitUntil: "networkidle" });

@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Over 500 challenges, in ladders, with a daily and a weekly (2026-11-08)
+
+- The challenges are made from 14 families: speed, distance, accuracy, endurance, consistency, no fixing, stop on error, second wind, each language's word list, each code list, numbers and symbols and capitals, real texts, your own slowest keys, and a few special ones. Each family has ladders of tiers, named by their goal ("Speed, 60 seconds, 70 wpm"); the page counts them from the data.
+- /challenges/ lists one row per ladder, with its tiers as small marks you can open one by one. Start opens the next tier you have not cleared, and the row says how many you have cleared.
+- A challenge's words are in the language chosen in the test bar, unless it names a list of its own.
+- A new goal, consistency: an even speed, second by second.
+- Today's challenge and this week's are picked by the date, the same for everyone, with nothing sent anywhere. The page says when you have cleared them and how many days in a row.
+- Every old challenge link opens the tier it became, and your bests count there when they meet its goal. The five speed tiers keep their names, Bronze to Diamond, on Speed, 60 seconds. Next challenge moves to the next tier.
+- New achievements: a first tier in each family, 100 and 250 challenges, the daily three, seven and 30 days in a row, and four weeklies. Challenge sweep now asks for 25 different challenges; whoever earned it keeps it.
+
 ## Challenges and drills do what they say (2026-11-08)
 
 - A challenge turns off Space skips words, Forgive errors, Ignore capitalization and Skip punctuation for its run. A run with test modifiers on, or one flagged as faster than a person types, clears nothing, and the card says why.

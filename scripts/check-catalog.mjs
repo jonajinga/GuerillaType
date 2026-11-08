@@ -8,6 +8,10 @@
         goes, and each source types what its card names (numbers from
         the numbers list, code from a code list, symbols and nothing
         else, a mountain of three parts). Every challenge has a goal.
+        The catalog: every challenge made from its family's table, every
+        id the site has used opening one, the five speed tiers keeping
+        their names, an old best counting only when it meets the new
+        goal, and a daily and a weekly picked by the date.
      B. Every drill types on every layout it claims: a drill of places
         is made, on each of the layouts, from that layout's keys, and
         types each of them and nothing else; any other drill suits a
@@ -15,14 +19,16 @@
         and its keys list every character its words type, with no word
         drawn twice.
      C. Old addresses still open what they opened: ?challenge=zen opens
-        Zen.
+        Zen, ?challenge=word-50 the tier it became.
      D. Progress survives: drill bests and challenges tried merge
         between devices without losing or doubling anything.
      E. In a browser (BASE_URL): a challenge turns the assists off; a
         timed challenge streams; Symbols only types symbols; on Dvorak
         Home row types Dvorak's home row; a drill a layout cannot type
         says so; a drill typed at 95% over 20 keys is done and keeps its
-        best; a challenge missed is kept as tried.
+        best; a challenge missed is kept as tried; /challenges/ lists
+        every ladder and tier with counts from the data, and today's
+        challenge says when it is cleared.
 
    Usage: node scripts/check-catalog.mjs            A to D
           BASE_URL=http://127.0.0.1:PORT node scripts/check-catalog.mjs   and E */
@@ -36,7 +42,8 @@ const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
 const imp = async (p) => import(pathToFileURL(path.join(ROOT, p)).href);
-const list = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/words", `${id}.json`), "utf8"));
+/* A list under ShareAlike carries its licence beside the words. */
+const list = (id) => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/words", `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words; };
 
 const challenges = (await imp("src/_data/challenges.js")).default;
 const drills = (await imp("src/_data/drills.js")).default;
@@ -47,35 +54,43 @@ const { drillSuits } = await imp("src/assets/js/engine/mode-lists.js");
 
 /* ── A. challenges ─────────────────────────────────────────────────── */
 console.log("\nA. every challenge's text is long enough for its goal");
+const OLD_IDS = ["sprint", "marathon", "word-100", "word-500", "quote-chase", "mountain-climb", "pangram", "numbers", "punctuation", "code-mode", "zen",
+  "lightning-15", "blitz-30", "two-min", "ten-min", "word-50", "word-200", "word-1000", "perfect-100", "precision-50", "stop-on-error",
+  "speed-tier-bronze", "speed-tier-silver", "speed-tier-gold", "speed-tier-platinum", "speed-tier-diamond", "long-quote", "poetry-run", "speech-run",
+  "code-marathon", "symbols-only", "uppercase-sprint", "numbers-100", "alphabet-sprint", "numbers-alphabet", "no-backspace", "comeback", "hour-of-power"];
 {
   const bad = [];
   let n = 0;
+  const cache = {};
+  const words = (id) => (cache[id] ||= list(id));
   for (const c of challenges) {
     const src = c.source || {};
-    if (!c.goal) { bad.push(`${c.id}: no goal`); continue; }
-    const listId = runner.sourceList(src);
-    if (!listId && !["symbols", "literal", "quote", "poetry", "speech", "pangrams"].includes(src.type)) { bad.push(`${c.id}: no source`); continue; }
+    if (!c.goal || !c.goal.wpm) { bad.push(`${c.id}: no goal`); continue; }
     if (["quote", "poetry", "speech", "pangrams"].includes(src.type)) continue;
-    const words = listId ? list(listId) : null;
-    const text = await runner.buildSourceText(src, { wordlist: words, count: runner.sourceCount(c) });
+    const listId = runner.sourceList(src, "en");
+    if (!listId && !["symbols", "literal"].includes(src.type)) { bad.push(`${c.id}: no source`); continue; }
+    if (listId && !fs.existsSync(path.join(ROOT, "src/data/words", `${listId}.json`))) { bad.push(`${c.id}: no list ${listId}`); continue; }
+    const wl = listId ? words(listId) : null;
+    const text = await runner.buildSourceText(src, { wordlist: wl, count: runner.sourceCount(c) });
     const toks = text.split(/\s+/).filter(Boolean);
     n++;
     if (c.mode === "words" && toks.length < c.words) bad.push(`${c.id}: ${toks.length} words for ${c.words}`);
     if (c.mode === "time") {
-      const pool = runner.streamPool(c, words);
+      const pool = runner.streamPool(c, wl);
       if (!pool || !pool.length) bad.push(`${c.id}: a timed run with nothing to stream`);
       /* The first words cover the run at its goal, before any stream. */
       const need = Math.ceil((c.durationSec / 60) * c.goal.wpm * 1.2);
       if (toks.length < Math.min(need, 400)) bad.push(`${c.id}: ${toks.length} words to start, ${need} at its goal`);
     }
-    if (listId) {
-      const have = new Set(words);
+    if (wl && src.type !== "mountain") {
+      /* A code list holds a few items of two words ("get; set;"). */
+      const have = new Set(wl.flatMap((w) => String(w).split(/\s+/)));
       const stray = toks.filter((t) => !have.has(t));
       if (stray.length) bad.push(`${c.id}: ${stray.slice(0, 3).join(" ")} not in ${listId}`);
     }
   }
-  chk(bad.length === 0 && n > 25, `A1 ${n} challenges built from their lists: each long enough, each from its list, each with a goal`, bad.slice(0, 6).join("; "));
-  const by = (id) => challenges.find((c) => c.id === id);
+  chk(bad.length === 0 && n > 400, `A1 ${n} challenges built from their lists: each long enough, each from its list, each with a goal`, bad.slice(0, 6).join("; "));
+  const by = (id) => challenges.find((c) => c.id === catalog.resolveChallengeId(id));
   const sym = await runner.buildSourceText(by("symbols-only").source, { count: 30 });
   chk(sym.split(" ").length === 30 && !/[\p{L}\p{N}]/u.test(sym), "A2 Symbols only types 30 symbols and no letter or digit", sym.slice(0, 60));
   const en5 = list("en-5k");
@@ -91,8 +106,8 @@ console.log("\nA. every challenge's text is long enough for its goal");
   const cm = (await runner.buildSourceText(by("code-marathon").source, { wordlist: list("code-js"), count: 200 })).split(" ");
   chk(cm.length === 200 && cm.every((t) => js.has(t)), "A5 Code marathon types 200 tokens of the JavaScript list", cm.length);
   const hour = by("hour-of-power");
-  chk(runner.streamPool(hour, list("en-1k")) && runner.sourceCount(hour) >= 400, "A6 Hour of power starts with 400 words and streams the rest", runner.sourceCount(hour));
-  chk(!challenges.some((c) => c.id === "zen" || c.mode === "zen"), "A7 Zen is not a challenge");
+  chk(hour && runner.streamPool(hour, list("en-5k")) && runner.sourceCount(hour) >= 400, "A6 Hour of power starts with 400 words and streams the rest", hour && hour.id);
+  chk(!challenges.some((c) => c.id === "zen" || c.mode === "zen") && catalog.CHALLENGE_GONE.zen === "/practice/?mode=zen", "A7 Zen is not a challenge; its old id opens Zen");
   const fair = [
     runner.evaluateGoal({ wpm: 40, acc: 90 }, { wpm: 60, accuracy: 99, suspect: true }).passed,
     runner.evaluateGoal({ wpm: 40, acc: 90 }, { wpm: 60, accuracy: 99, mods: "b" }).passed,
@@ -100,6 +115,23 @@ console.log("\nA. every challenge's text is long enough for its goal");
     runner.evaluateGoal({ wpm: 40, acc: 90 }, { wpm: 60, accuracy: 99, rule: "standard" }).passed,
   ];
   chk(String(fair) === "false,false,false,true", "A8 a flagged, modified or assisted run clears nothing; a fair one does", String(fair));
+  const ids = new Set(challenges.map((c) => c.id));
+  const lost = OLD_IDS.filter((id) => id !== "zen" && !ids.has(catalog.resolveChallengeId(id)));
+  chk(ids.size === challenges.length && lost.length === 0, `A9 every one of the ${OLD_IDS.length} ids the site has used opens a challenge (Zen, Zen), and no id is used twice`, lost.join(" "));
+  const ladders = new Set(challenges.map((c) => c.ladder));
+  chk(challenges.length >= 500 && challenges.length <= 600 && ladders.size > 100, `A10 the catalog: ${challenges.length} challenges in ${ladders.size} ladders, from ${catalog.CHALLENGE_FAMILIES.length} families`);
+  const tiers = ["speed-tier-bronze", "speed-tier-silver", "speed-tier-gold", "speed-tier-platinum", "speed-tier-diamond"].map((id) => by(id));
+  chk(tiers.map((c) => c.tierName).join() === "Bronze,Silver,Gold,Platinum,Diamond" && tiers.every((c) => c.ladder === "sp-60"), "A11 the five speed tiers keep their names, as tiers of Speed, 60 seconds", tiers.map((c) => `${c.id}:${c.tierName}`).join(" "));
+  const d1 = catalog.dailyChallenge(challenges, new Date(2026, 10, 8)), d2 = catalog.dailyChallenge(challenges, new Date(2026, 10, 8, 23)), d3 = catalog.dailyChallenge(challenges, new Date(2026, 10, 9));
+  const w1 = catalog.weeklyChallenge(challenges, new Date(2026, 10, 9)), w2 = catalog.weeklyChallenge(challenges, new Date(2026, 10, 15));
+  const days = Array.from({ length: 60 }, (_, i) => catalog.dailyChallenge(challenges, new Date(2026, 10, 1 + i)));
+  chk(d1 && d1 === d2 && catalog.challengeSeconds(d1) <= 120 && catalog.challengeSeconds(w1) >= 300 && w1 === w2 && days.every((c) => catalog.challengeSeconds(c) <= 120) && new Set(days.map((c) => c.id)).size > 30,
+    "A12 the daily is the same all day and under two minutes, the weekly the same all week and five minutes or more, and they vary", `${d1.id} ${d3.id} ${w1.id}`);
+  const sprint = by("sprint");
+  const okOld = catalog.challengeBestFor({ sprint: { wpm: 61, acc: 96 } }, sprint), lowOld = catalog.challengeBestFor({ "lightning-15": { wpm: 81, acc: 94 } }, by("lightning-15"));
+  chk(okOld && okOld.wpm === 61 && !lowOld, "A13 an old best counts for the challenge it became when it meets that goal (Lightning at 94% does not meet 95%)");
+  const runs = catalog.dayRuns(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06"], "2026-11-07");
+  chk(runs.longest === 3 && runs.current === 2, "A14 days in a row: the longest run, and the run that reaches yesterday", JSON.stringify(runs));
 }
 
 /* ── B. drills ─────────────────────────────────────────────────────── */
@@ -204,6 +236,10 @@ if (!B) {
   await open("/practice/?mode=zen&challenge=zen");
   chk(await eng("e.mode") === "zen" && !(await page.evaluate(() => !!document.getElementById("tt-challenge-header"))), "C1 ?challenge=zen opens Zen, not a challenge", await eng("e.mode"));
 
+  await open("/practice/?mode=words&words=50&challenge=word-50");
+  const head = await page.textContent("#tt-challenge-header").catch(() => "");
+  chk(await eng("e.mode") === "words" && /Distance, 50 words, 60 wpm/.test(head || ""), "C2 an old link (word-50) opens the challenge it became", head);
+
   console.log("\nE. in a browser");
   await open("/practice/?mode=time&duration=60&challenge=sprint", { forgiveErrors: true, spaceSkipsWords: true, ignoreCapitalization: true, skipPunctuation: true });
   const as = await eng("[e.forgiveErrors, e.spaceSkipsWords, e.ignoreCapitalization, e.skipPunctuation].join()");
@@ -240,6 +276,18 @@ if (!B) {
   await page.waitForSelector("[data-lc][data-lc-ready]");
   const row = await page.evaluate(() => (document.querySelector('.lc-row[data-id="alphabet-sprint"] [data-lc-progress]') || {}).textContent || "");
   chk(/Tried/.test(row), "E8 and its list says Tried", row);
+  await page.goto(B + "/challenges/");
+  await page.waitForSelector("[data-lc][data-lc-ready]");
+  const all = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".challenge-card").length, tiers: document.querySelectorAll(".ch-tier").length }));
+  const ladders = new Set(challenges.map((c) => c.ladder)).size;
+  chk(all.rows === ladders && all.tiers === challenges.length && all.count.startsWith(`${ladders} ladders · ${challenges.length} challenges`), "E10 /challenges/ lists every ladder, every tier a link, and counts both from the data", JSON.stringify(all));
+  /* Today's challenge, cleared on this profile: the page says so. */
+  const today = catalog.dailyChallenge(challenges, new Date());
+  await page.evaluate(async ([id, day]) => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.dailyChallenges = { d: { [day]: id }, w: {} }; return p; }); }, [today.id, catalog.dayKey(new Date())]);
+  await page.reload();
+  await page.waitForSelector("[data-lc][data-lc-ready]");
+  const daily = await page.evaluate(() => ({ text: document.querySelector("[data-daily-day]").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector("[data-daily-day] a").getAttribute("href") }));
+  chk(daily.href.includes(`challenge=${today.id}`) && /Cleared/.test(daily.text), "E11 today's challenge is the date's pick, and says Cleared once cleared", JSON.stringify(daily));
   chk(errors.length === 0, "E9 no script error", errors.slice(0, 2).join(" | "));
   await browser.close();
 }
