@@ -367,7 +367,10 @@ try {
   /* The list draws every row once and hides the ones a filter rules
      out (1 November 2026), so the rows counted are the ones shown. */
   await page.goto(B + "/quotes/", { waitUntil: "load" });
-  await page.waitForSelector("#quotes-list .lib-item", { timeout: 15000 });
+  /* The shared list controls show the rows they draw and hide the
+     rest (util/list-controls.js), and the first row in the page's HTML
+     need not be one of those shown. */
+  await page.waitForSelector("#quotes-list .lib-item:not([hidden])", { timeout: 15000 });
   /* The hearts come after the rows, once the profile is read: wait for
      them rather than count the moment the first row appears. */
   await page.waitForFunction(() => document.querySelectorAll("#quotes-list .lib-item .lib-item__mark--fav").length >= 2, null, { timeout: 10000 }).catch(() => {});
