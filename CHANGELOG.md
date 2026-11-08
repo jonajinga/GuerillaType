@@ -21,6 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
 - The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
+
 ## Wikipedia links work when an article is opened again (2026-11-08)
 
 - Opening a Wikipedia article a second time, from the copy kept on your device, made Read it on Wikipedia and the credit's links lead to a page that does not exist, named by a number. They name the article again, and the articles you opened before are put right as you open them.
