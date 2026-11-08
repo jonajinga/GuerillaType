@@ -2,7 +2,7 @@
   "_about": [
     "The terms scripts/check-public-clean.mjs keeps out of the public repository and the built site.",
     "This file is the one list. Add a term to the group it belongs to; the gate reads it on every run. The file itself is never scanned.",
-    "A term is matched without regard to case. A space inside a term stands for one optional space, dot, hyphen or underscore, so \"monkey type\" also catches MonkeyType and monkey-type. A term starts and ends on a word boundary, unless it starts or ends with *, which stands for any letters or digits there: \"donat*\" catches donate, donated and donations; \"*ajinga\" catches the name inside a web address.",
+    "A term is matched without regard to case. A space inside a term stands for one optional space, dot, hyphen or underscore, so \"monkey type\" also catches MonkeyType and monkey-type. A term starts and ends on a word boundary, unless it starts or ends with *, which stands for any letters or digits there: \"donation*\" catches donation and donations; \"*ajinga\" catches the name inside a web address.",
     "scope \"all\" is scanned everywhere, third-party texts and the bytes of binary files included. scope \"own\" is scanned only in the project's own files: what is in thirdParty is skipped, so a public-domain book may say donation, and a character in a novel may be called Jon."
   ],
   "groups": [
@@ -37,7 +37,7 @@
       "why": "The site takes no money, and the repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue.",
       "scope": "own",
       "terms": [
-        "donat*", "donor*", "sponsor*", "supporter*", "patreon", "ko fi", "stripe",
+        "donate", "donated", "donates", "donating", "donation*", "donor*", "sponsor*", "supporter*", "patreon", "ko fi", "stripe",
         "paypal", "liberapay", "open collective", "buy me a coffee", "buymeacoffee",
         "tip jar", "paid tier*", "premium tier*", "paywall*",
         "revenue*", "monetiz*", "monetis*", "funding", "affiliate link*", "patrons circle"
@@ -53,6 +53,7 @@
     { "text": "SUM(o.total) AS revenue", "why": "a lesson's sample SQL query" },
     { "text": "ORDER BY revenue DESC", "why": "a lesson's sample SQL query" },
     { "text": "budget revenue profit invoice", "why": "a lesson's list of office words" },
+    { "text": "\"The Funding Bill\", a painting by Eastman Johnson", "why": "the title of a painting, credited for a book cover" },
     { "text": "Revenue à moi", "why": "French, from a public-domain novel quoted in a gate's fixture" },
     { "text": "gutenberg\\.org\\/(license|donate|contact)", "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips" }
   ],

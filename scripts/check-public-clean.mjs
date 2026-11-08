@@ -16,8 +16,8 @@
    quotes, idioms, the words of the word lists, vendored libraries, lock
    files) are not the project's to change. They are scanned only for the
    groups whose scope is "all": the owner's surname and business. So a
-   book may speak of a donation, and a character in a novel may be called
-   by the owner's first name. The paths are listed in the terms file.
+   book may speak of money, and a character in a novel may share the
+   owner's first name. The paths are listed in the terms file.
 
    Text in the terms file's "allowed" list is taken out before the scan:
    the repository's own address on GitHub, and a few lesson sentences

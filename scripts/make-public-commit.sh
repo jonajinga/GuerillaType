@@ -68,10 +68,9 @@ COMMIT="$(
   GIT_COMMITTER_NAME="$NAME" GIT_COMMITTER_EMAIL="$EMAIL" \
   git commit-tree --no-gpg-sign "$TREE" -m "$MESSAGE"
 )"
-git branch "$BRANCH" "$COMMIT"
-
-[ -z "$(git rev-list --parents -n 1 "$COMMIT" | cut -d' ' -f2-)" ] || fail "the new commit has a parent; it should have none."
+[ "$(git rev-list --parents -n 1 "$COMMIT" | awk '{print NF}')" = "1" ] || fail "the new commit has a parent; it should have none."
 [ "$(git rev-parse "$COMMIT^{tree}")" = "$TREE" ] || fail "the new commit's tree is not HEAD's tree."
+git branch "$BRANCH" "$COMMIT"
 
 echo
 echo "make-public-commit: made branch $BRANCH at $COMMIT"
