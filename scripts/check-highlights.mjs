@@ -358,7 +358,7 @@ try {
   const { ctx, p } = await open(`/read/?poem=${POEM}`);
   await readerReady(p);
   const words = await selectIn(p, ".reader__line", [0, 0], [0, 11]);
-  await p.waitForTimeout(400);
+  await p.waitForFunction(() => !document.querySelector(".hl-bar").hidden, null, { timeout: 8000 }).catch(() => {});
   let bar = await p.evaluate(() => { const b = document.querySelector(".hl-bar"); const r = b.getBoundingClientRect(); const s = getSelection().getRangeAt(0).getBoundingClientRect(); return { hidden: b.hidden, role: b.getAttribute("role"), label: b.getAttribute("aria-label"), names: [...b.querySelectorAll("button:not([hidden])")].map((x) => x.getAttribute("aria-label") || x.textContent.trim()), overlaps: !(r.top >= s.bottom || r.bottom <= s.top) }; });
   chk(words === "Hope is the" && !bar.hidden && bar.role === "toolbar", "selecting words shows the bar, a toolbar", JSON.stringify(bar));
   chk(bar.names.length >= 7 && bar.names.every(Boolean), "every button in it has a name", bar.names.join(", "));
@@ -376,6 +376,7 @@ try {
   chk(await p.evaluate(() => document.querySelector('.hl-bar [data-style="4"]').getAttribute("aria-pressed") === "true"), "and the bar says which style it has");
   await p.click('.hl-bar [data-act="note"]');
   await p.waitForSelector(".hl-note-dialog[open]");
+  await p.waitForFunction(() => document.activeElement && document.activeElement.tagName === "TEXTAREA", null, { timeout: 3000 }).catch(() => {});
   chk(await p.evaluate(() => document.activeElement.tagName === "TEXTAREA" && !!document.activeElement.labels[0]), "Note opens a dialog with a labeled box, focused");
   await p.fill(".hl-note-dialog textarea", "Hope **sings**. See [the poem](https://example.org/hope) <img src=x onerror=alert(1)>");
   await p.click(".hl-note-dialog [data-preview-btn]");
@@ -597,7 +598,7 @@ try {
     chk(rd.inContents, "and it is in the page's list of sections");
     await q.selectOption("#pref-highlightsWhileTyping", "underline");
     await q.waitForTimeout(200);
-    await q.screenshot({ path: `${SHOTS}/settings-reading.png`, clip: await q.evaluate(() => { const r = document.getElementById("reading").getBoundingClientRect(); return { x: 0, y: r.top + scrollY, width: innerWidth, height: Math.min(900, r.height) }; }) }).catch(() => {});
+    await q.screenshot({ path: `${SHOTS}/settings-reading.png`, fullPage: true, clip: await q.evaluate(() => { const r = document.getElementById("reading").getBoundingClientRect(); return { x: 0, y: r.top + scrollY, width: innerWidth, height: Math.min(900, r.height) }; }) }).catch(() => {});
     /* N, the practice page, with the setting now on. */
     console.log("\nN. The practice page");
     await q.goto(BASE + `/practice/?mode=poem&pid=${POEM}&from=poem`, { waitUntil: "load" });
@@ -648,7 +649,8 @@ try {
     const { ctx: c3, p: m } = await open(`/read/?poem=${POEM}`, { viewport: { width: 390, height: 844 }, mobile: true });
     await readerReady(m);
     await selectIn(m, ".reader__line", [4, 0], [5, 8]);
-    await m.waitForTimeout(500);
+    await m.waitForFunction(() => !document.querySelector(".hl-bar").hidden, null, { timeout: 8000 }).catch(() => {});
+    await m.waitForTimeout(200);
     const dock = await m.evaluate(() => { const b = document.querySelector(".hl-bar"); const r = b.getBoundingClientRect(); const s = getSelection().getRangeAt(0).getBoundingClientRect(); return { dock: b.classList.contains("hl-bar--dock"), pos: getComputedStyle(b).position, bottom: Math.round(innerHeight - r.bottom), above: (() => { const t = document.querySelector(".tab-bar"); return !t || getComputedStyle(t).display === "none" || r.bottom <= t.getBoundingClientRect().top; })(), oneRow: r.height < 70, deleteShown: getComputedStyle(b.querySelector('[data-act="delete"]')).display !== "none", clear: r.top >= s.bottom || r.bottom <= s.top, fits: r.left >= 0 && r.right <= innerWidth, h: [...b.querySelectorAll("button:not([hidden])")].every((x) => x.getBoundingClientRect().height >= 44) }; });
     chk(dock.dock && dock.pos === "fixed" && dock.bottom >= 0 && dock.bottom < 120 && dock.fits && dock.above, "the bar docks at the foot of the screen, above the bottom bar", JSON.stringify(dock));
     chk(dock.oneRow && !dock.deleteShown, "in one row, with only the buttons a selection has", JSON.stringify(dock));
