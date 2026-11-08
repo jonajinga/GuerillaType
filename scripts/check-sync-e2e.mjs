@@ -27,6 +27,10 @@
      F. Signing out stops sync and touches no data; nothing is sent
         afterwards.
      G. Deleting the account leaves the browser's copy, now nobody's.
+     D2. Highlights (highlights/store.js): one on a library text reaches
+        the other device with its note; one on a text of your own is in
+        no blob; a restyle and a delete travel, the delete as a record
+        of it, and more syncs bring nothing back.
 
    Needs a build with accounts ON pointing at a local Worker:
      GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build
@@ -374,6 +378,69 @@ try {
   P = await profiles(phone);
   chk(P[0].preferences.soundTheme === "mechanical" && P[0].settings.caret === "block" && P[0].settings.layout === "dvorak", "the phone has both changes and its own layout", `${P[0].preferences.soundTheme} ${P[0].settings.caret} ${P[0].settings.layout}`);
 
+  /* =============================================================== D2 */
+  console.log("\n## D2. Highlights: those on library texts travel, folded one by one; those on your own texts never leave");
+  {
+    /* Through the store the reader uses (highlights/store.js), so the
+       records are the reader's own; check-highlights drives the reader. */
+    const put = (d, rec) => d.page.evaluate(async (r) => {
+      const [{ save }, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      return save(getActiveId(), r);
+    }, rec);
+    const listOf = (d, all) => d.page.evaluate(async (all) => {
+      const [st, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      return all ? st.allOf(getActiveId()) : st.listFor(getActiveId());
+    }, !!all);
+    const base = { ch: 0, start: 0, end: 4, exact: "Hope", prefix: "", suffix: " is the thing", style: 1 };
+    const lib = await put(laptop, { ...base, text: "poem:p-dickinson-hope-is-thing-with-feathers", note: "A note on the laptop" });
+    const own = await put(laptop, { ...base, text: "own-seg:c_secret1", exact: "my own words", note: "private" });
+    await openSettings(laptop); await syncNow(laptop);
+    const blobs = await laptop.page.evaluate(async (api) => {
+      const m = await (await fetch(api + "/sync", { credentials: "include" })).json();
+      const out = [];
+      for (const pr of m.profiles || []) for (const dv of pr.devices || []) {
+        const r = await fetch(`${api}/sync/${encodeURIComponent(pr.id)}/${encodeURIComponent(dv.deviceId)}`, { credentials: "include" });
+        const buf = new Uint8Array(await r.arrayBuffer());
+        let text;
+        if (buf[0] === 0x1f && buf[1] === 0x8b) text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+        else text = new TextDecoder().decode(buf);
+        out.push(text);
+      }
+      return out;
+    }, API);
+    const sent = blobs.join("\n");
+    chk(sent.includes(lib.id) && sent.includes("A note on the laptop"), "the highlight on a library poem is in the laptop's copy in the account", `${blobs.length} blobs`);
+    chk(!sent.includes(own.id) && !sent.includes("my own words") && !sent.includes("c_secret1"), "the one on a text of the laptop's own is not, nor its words or its text's id");
+    await openSettings(phone); await syncNow(phone);
+    let ph = await listOf(phone);
+    chk(ph.some((r) => r.id === lib.id && r.note === "A note on the laptop") && !ph.some((r) => r.id === own.id), "the phone has the library highlight with its note, and not the private one", ph.map((r) => r.id).join(","));
+    /* The phone restyles it; the laptop deletes it a moment later: the
+       later change wins on both, and the delete leaves a record. */
+    await phone.page.evaluate(async (id) => {
+      const [st, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      const r = (await st.listFor(getActiveId())).find((x) => x.id === id);
+      await st.save(getActiveId(), { ...r, style: 3 });
+    }, lib.id);
+    await openSettings(phone); await syncNow(phone);
+    await openSettings(laptop); await syncNow(laptop);
+    let lp = await listOf(laptop);
+    chk((lp.find((r) => r.id === lib.id) || {}).style === 3, "the phone's restyle reaches the laptop", JSON.stringify(lp.find((r) => r.id === lib.id) || null).slice(0, 120));
+    await laptop.page.evaluate(async (id) => {
+      const [st, { getActiveId }] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js")]);
+      await st.remove(getActiveId(), { id });
+    }, lib.id);
+    await openSettings(laptop); await syncNow(laptop);
+    await openSettings(phone); await syncNow(phone);
+    ph = await listOf(phone);
+    const phAll = await listOf(phone, true);
+    chk(!ph.some((r) => r.id === lib.id) && phAll.some((r) => r.id === lib.id && r.deleted), "the laptop's delete reaches the phone, as a record of the delete", JSON.stringify(phAll).slice(0, 160));
+    /* Going round again brings nothing back. */
+    for (let i = 0; i < 2; i++) { await openSettings(phone); await syncNow(phone); await openSettings(laptop); await syncNow(laptop); }
+    lp = await listOf(laptop);
+    ph = await listOf(phone);
+    chk(!lp.some((r) => r.id === lib.id) && !ph.some((r) => r.id === lib.id) && lp.some((r) => r.id === own.id), "and stays deleted on both after more syncs; the laptop keeps its private one", `${lp.length} ${ph.length}`);
+  }
+
   /* ================================================================ E */
   console.log("\n## E. Deleting the profile on the phone deletes it on the laptop, and it stays deleted");
   await openSettings(phone);
@@ -386,7 +453,7 @@ try {
   const delRes = await deleted;
   chk(!!delRes && delRes.status() === 200, "the deletion reaches the account", delRes ? delRes.status() : "no DELETE request");
   m = await manifest(phone);
-  chk(m.profiles.length === 0 && m.deleted.length === 1 && m.deleted[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 160));
+  chk(m.profiles.length === 0 && m.deleted.length === 1 && m.deleted[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 700) + " laptop " + laptopId);
 
   await openSettings(laptop);
   L = await profiles(laptop);

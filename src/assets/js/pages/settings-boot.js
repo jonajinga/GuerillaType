@@ -22,6 +22,7 @@ import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
+import { mountReadingSettings } from "./settings-reading.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
@@ -122,11 +123,13 @@ export async function mountSettings({ signal } = {}) {
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
     try { await (await import("../own-picture.js")).removeOwnPicture(gone); } catch {}
+    /* And its highlights and notes (highlights/store.js). */
+    try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
     deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
   });
-  $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); exportJson(); });
+  $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); void exportJson(); });
   {
     const importButton = $("#profile-import-button");
     if (importButton) importButton.addEventListener("click", () => $("#profile-import").click());
@@ -463,6 +466,8 @@ export async function mountSettings({ signal } = {}) {
   /* The shape is a setting rather than a preference, with its own id. */
   setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   const cursorSettings = mountCursorSettings({ signal });
+  /* Settings > Reading (settings-reading.js). */
+  mountReadingSettings();
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
@@ -1015,6 +1020,8 @@ export async function mountSettings({ signal } = {}) {
     await new Promise((done) => {
       try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
     });
+    // Highlights and notes, in their own IndexedDB database.
+    try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     location.reload();
   });
 

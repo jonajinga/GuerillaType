@@ -127,6 +127,9 @@ const CSS_ORDER = [
   "pages/practice.css",
   /* The reader: the reader page, and Read on the practice page. */
   "pages/reader.css",
+  /* Highlights and notes: the reader, the practice page, Settings >
+     Reading and /highlights/. */
+  "pages/highlights.css",
   "pages/lessons.css",
   "pages/challenges.css",
   "pages/drills.css",
@@ -184,8 +187,9 @@ const CSS_ORDER = [
    selector against the page. Generic class names tie stats.css to the
    games index and the supporters walls, so their bundles carry it. */
 const PAGE_BUNDLES = {
-  practice: ["pages/practice.css", "pages/reader.css"],
-  read: ["pages/reader.css"],
+  practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/reader.css", "pages/highlights.css"],
+  highlights: ["pages/highlights.css"],
   game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
     "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
   games: ["pages/games.css", "pages/stats.css"],
@@ -197,7 +201,7 @@ const PAGE_BUNDLES = {
   wordlists: ["pages/quotes.css", "pages/wordlists.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
   stats: ["pages/stats.css", "pages/contents.css"],
-  settings: ["pages/contents.css", "pages/settings.css", "pages/background-picker.css"],
+  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/background-picker.css"],
   custom: ["pages/custom.css"],
   contact: ["pages/contact.css"],
   lessons: ["pages/lessons.css"],
@@ -230,6 +234,7 @@ const PAGE_CSS_RULES = [
   [/^\/wikipedia\/$/, "wikipedia"],
   [/^\/stats\/$/, "stats"],
   [/^\/settings\/$/, "settings"],
+  [/^\/highlights\/$/, "highlights"],
   [/^\/custom\/$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],

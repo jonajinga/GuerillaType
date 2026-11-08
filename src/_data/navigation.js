@@ -170,7 +170,12 @@ const sections = [
         label: null,
         items: [
           { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
-          { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
+          /* Highlights and notes (the owner's answer 9 of 7 November 2026:
+             /highlights/, under You) took the place of Personal bests,
+             which is a part of Stats, one link above, and in its list of
+             sections: with accounts on the panels hold 30 links and You
+             8, the most check-menu-coverage G allows. */
+          { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
           ...(ACCOUNTS ? [
             { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard" },

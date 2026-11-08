@@ -157,6 +157,7 @@
     "rules-scope": "node scripts/check-rules-scope.mjs",
     "read-mode": "node scripts/check-read-mode.mjs",
     "wikipedia": "node scripts/check-wikipedia.mjs",
+    "highlights": "node scripts/check-highlights.mjs",
     "release-check": "node scripts/release-check.mjs"
   },
   "dependencies": {

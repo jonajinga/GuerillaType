@@ -5,7 +5,8 @@
 
    The list names only shortcuts this site has, read from the code that
    handles them: this file (search, the list, Alt and a letter), the
-   reader (reader/reader.js: Enter, the arrows, J, K, Z, Esc), the
+   reader (reader/reader.js: Enter, the arrows, J, K, Z, Esc; and
+   highlights/reader-hl.js: H, N, S), the
    typing input (engine/input-capture.js: Tab then Enter, Esc, Enter,
    Ctrl+Backspace, and in a long text Tab, Shift+Enter and Ctrl+Enter)
    and the practice page (pages/practice-boot.js: Enter on the results
@@ -94,6 +95,10 @@ function rows() {
     { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : "The next paragraph, or the one below in the whole chapter" },
     { keys: ["Z"], desc: off ? "Zen: turned off, so use its button" : "Zen: only the text, full screen where the browser allows it" },
     { keys: ["Esc"], desc: "Leave Zen" },
+    /* Highlights and notes (highlights/reader-hl.js). */
+    { keys: ["H"], desc: off ? "Highlight: turned off, so select words and use the bar" : "Highlight the selected words, or the paragraph with focus" },
+    { keys: ["N"], desc: off ? "Note: turned off, so use Note in the bar" : "Add a note to the selection or the paragraph with focus" },
+    { keys: ["S"], desc: off ? "Select by word: turned off, so select with the mouse or a finger" : "Select by word: the arrows move, Shift with them selects, Enter opens the bar" },
   ];
   return { test, text, site, reading, off };
 }

@@ -718,6 +718,8 @@ export function deleteProfile(id) {
     write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account, at: new Date().toISOString() }]);
   }
   announce("gt:profile-deleted", { id });
+  /* Its highlights and notes go with it (highlights/store.js). */
+  import("./highlights/store.js").then((m) => m.removeProfile(id)).catch(() => {});
 }
 
 /* Fill in whatever a profile written by an older version lacks, so the
@@ -745,12 +747,22 @@ export function upgradeProfile(p) {
    Not in it: `sync`, which is this browser's bookkeeping about what it
    has uploaded and would be wrong anywhere else; imported custom texts,
    which are too large for a JSON file (they live in IndexedDB); and
-   keystroke replays, which never leave the device they were typed on. */
-export function exportJson() {
+   keystroke replays, which never leave the device they were typed on.
+
+   In it beside the profiles: each profile's highlights and notes
+   (highlights/store.js, in IndexedDB), as `highlights`, keyed by the
+   profile's id. Those on a person's own texts are in it too: the file
+   is the person's own, and it goes only where they put it. */
+export async function exportJson() {
   const ps = getProfiles().map((p) => { const { sync, ...rest } = p; return rest; });
+  const data = { version: SCHEMA_VERSION, profiles: ps };
+  try {
+    const hs = await (await import("./highlights/store.js")).exportAll(ps.map((p) => p.id));
+    if (Object.keys(hs).length) data.highlights = hs;
+  } catch {}
   /* Named for the day where you are, as the history CSV is: the UTC
      date named an evening backup west of UTC for the next day. */
-  downloadJson({ version: SCHEMA_VERSION, profiles: ps }, `typing-tutor-profiles-${localDayIso(new Date())}.json`);
+  downloadJson(data, `typing-tutor-profiles-${localDayIso(new Date())}.json`);
 }
 function downloadJson(data, name) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -936,6 +948,14 @@ export async function importJson(file) {
      its counts as if every profile had landed, and the page reloaded
      onto the old data with "Imported." still on screen. */
   if (!saveProfiles(Array.from(byId.values()))) throw new Error(NO_ROOM_MESSAGE);
+  /* The highlights in the file, folded into this device's: a later
+     change made here wins. Only for profiles the file brought. */
+  if (data.highlights && typeof data.highlights === "object" && !Array.isArray(data.highlights)) {
+    const ids = new Set(Array.from(byId.keys()));
+    const wanted = Object.fromEntries(Object.entries(data.highlights).filter(([id]) => ids.has(id)));
+    try { report.highlights = await (await import("./highlights/store.js")).importAll(wanted); }
+    catch { throw new Error("The profiles were imported, but this browser could not store their highlights. Free some space, then import the file again."); }
+  }
   return report;
 }
 

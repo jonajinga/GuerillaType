@@ -44,6 +44,12 @@ import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
 import { readSession } from "../auth/session.js";
+/* Highlights and notes live in IndexedDB, not in the profile
+   (highlights/store.js). Those on library texts and Wikipedia travel in
+   the same blob, as `highlights`, folded per highlight with deletion
+   records (highlights/fold.js); those on a person's own texts never
+   leave the device. */
+import { forAccount as highlightsForAccount, foldIn as foldHighlights } from "../highlights/store.js";
 
 /* After a change, upload this much later, with whatever else has changed
    by then. Long enough that a run of quick restarts is one upload and
@@ -272,8 +278,17 @@ async function fetchBlobs(profileId, devices) {
   return blobs;
 }
 
+/* The last list of highlights read for each profile, so a closing tab,
+   which cannot wait for IndexedDB, can still send them. */
+const highlightsHeld = new Map();
+async function blobOf(profile, deviceId) {
+  const blob = toBlob(profile, deviceId);
+  const hs = await highlightsForAccount(profile.id);
+  if (hs) { highlightsHeld.set(profile.id, hs); blob.highlights = hs; }
+  return blob;
+}
 async function upload(profile, deviceId, resurrect, keepalive) {
-  const body = await pack(JSON.stringify(toBlob(profile, deviceId)));
+  const body = await pack(JSON.stringify(await blobOf(profile, deviceId)));
   if (keepalive && body.byteLength > KEEPALIVE_MAX) return false;
   await send(profile.id, profile.name, deviceId, body, resurrect, keepalive);
   return true;
@@ -321,7 +336,7 @@ async function prepareNow() {
     const p = list.find((x) => x.id === id);
     if (!p || !isMine(p)) { ready.delete(id); continue; }
     try {
-      const body = await pack(JSON.stringify(toBlob(p, deviceId)));
+      const body = await pack(JSON.stringify(await blobOf(p, deviceId)));
       // Changed again while it was being packed: the next pass packs that.
       if (readDirty()[id] === stamp) ready.set(id, { stamp, body, name: p.name });
     } catch {}
@@ -419,6 +434,18 @@ async function cycle() {
       failed: result.failed,
     });
     return result;
+  }
+
+  /* 4b. Highlights: folded into this device's store, per profile that is
+     here and in the account now, in one IndexedDB transaction each (so a
+     highlight made meanwhile is kept). Before the upload, so it carries
+     what was folded. */
+  for (const [id, got] of fetched) {
+    const p = getProfiles().find((x) => x.id === id);
+    if (!p || !isMine(p)) continue;
+    const lists = [...got.blobs, got.own].filter((b) => b && Array.isArray(b.highlights)).map((b) => b.highlights);
+    if (!lists.length) continue;
+    try { await foldHighlights(id, lists); } catch {}
   }
 
   // 5. Upload this device's contribution, read fresh. The note that
@@ -780,7 +807,15 @@ function flushOnHide() {
        the request is made here, in the event itself. */
     const r = ready.get(id);
     let body = r && r.stamp === stamp ? r.body : null;
-    if (!body) { try { body = new TextEncoder().encode(JSON.stringify(toBlob(p, deviceId))); } catch { continue; } }
+    if (!body) {
+      try {
+        const blob = toBlob(p, deviceId);
+        /* No highlights read yet: the blob goes without the field, which
+           the fold reads as nothing new, never as everything deleted. */
+        if (highlightsHeld.has(id)) blob.highlights = highlightsHeld.get(id);
+        body = new TextEncoder().encode(JSON.stringify(blob));
+      } catch { continue; }
+    }
     if (body.byteLength > KEEPALIVE_MAX) continue;
     send(id, p.name, deviceId, body, false, true).then(() => { if (!keep) clearDirty(id, stamp); }, () => {});
   }
@@ -801,6 +836,8 @@ export function startSync(account, opts = {}) {
   if (!wired) {
     wired = true;
     window.addEventListener("gt:profiles-saved", onProfilesSaved);
+    /* A highlight on a text that syncs is a change to its profile. */
+    window.addEventListener("gt:highlights-saved", (ev) => { if (ev && ev.detail && ev.detail.synced) onProfilesSaved(ev); });
     window.addEventListener("gt:profile-added", onProfileAdded);
     window.addEventListener("gt:profile-deleted", onProfileDeleted);
     window.addEventListener("online", () => { if (user) void syncNow(); });
