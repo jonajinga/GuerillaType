@@ -4,7 +4,7 @@ An achievement should be a small, true record of something a person did, kept fo
 
 ## Where things stand
 
-**Progress.** Phase 1 is on main (October 2026; `check-achievements` A to F). Phase 2, item 1 is done (1 November 2026): one definition per id, 204 in all, with an alias table for the three ids that were second names. The rest of phase 2 and phases 3 to 5 are not started. The survey below describes the catalog as it was found.
+**Progress.** Phase 1 is on main (October 2026; `check-achievements` A to F). Phase 2, item 1 is done (1 November 2026): one definition per id, 204 in all, with an alias table for the three ids that were second names. The rest of phase 2 and phases 3 to 5 are not started, except phase 4's games: eight achievements in a Games group, judged from each game's own results at the end of a round (8 November 2026; notes/games-review.md, `check-games` E). The survey below describes the catalog as it was found.
 
 The survey of 15 October 2026 read every line of `src/assets/js/engine/achievements.js` (the catalog is at lines 49 to 791, the evaluator at 803 to 834) and ran simulations against copies of it. The full table of entries (id, source line, group, name, description, secret flag and condition) is saved in [`notes/achievements-catalogue.tsv`](../notes/achievements-catalogue.tsv).
 
