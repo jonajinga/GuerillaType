@@ -275,7 +275,7 @@ for (const size of [
   chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── K. A quote's Repeat: two more lines, still one screen ────────
-  await typeRun(p, { url: "/practice/?mode=quote&qid=q-do-love" });
+  await typeRun(p, { url: "/practice/?mode=quote&qid=q-emerson-friend" });
   await p.click("#tt-repeat");
   await typeRun(p, { go: false });
   const qlines = await p.evaluate(() => {

@@ -41,7 +41,7 @@
       {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if len < 600 else ("medium" if len < 1500 else "long") %}
       {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text.split("\n").length %}{% set lenKey = "short" if len <= 14 else ("medium" if len <= 40 else "long") %}
       {%- endif %}
-      <li class="lib-item lc-row" data-id="{{ it.id }}"{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %} data-s-length="{{ len }}">
+      <li class="lib-item lc-row" data-id="{{ it.id }}"{% if it.changed %} data-changed="{{ it.changed }}"{% endif %}{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %} data-s-length="{{ len }}">
         {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>

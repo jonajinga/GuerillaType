@@ -156,6 +156,20 @@ for (const c of CORPORA) {
     `${built} pages vs ${data.length} items${missing.length ? " — missing " + missing.join(", ") : ""}`);
 }
 
+/* The quotes taken off the site on 8 November 2026
+   (src/data/quotes-removed.json): no page and no card is built for one,
+   and its old address is sent to the quotes list by src/_redirects. */
+const goneIds = readJson(join(SRC, "data", "quotes-removed.json")).ids;
+const goneBuilt = goneIds.filter((id) => existsSync(join(ROOT, "quotes", id, "index.html")));
+chk(goneBuilt.length === 0, `no page is built for any of the ${goneIds.length} quotes taken off the site`, goneBuilt.slice(0, 3).join(", "));
+const goneCards = goneIds.filter((id) => existsSync(join(ROOT, "og", "quote", `${id}.png`)));
+chk(goneCards.length === 0, "and no link-preview card", goneCards.slice(0, 3).join(", "));
+const redirects = readFileSync(join(SRC, "_redirects"), "utf8");
+const unsent = goneIds.filter((id) => !redirects.includes(`\n/quotes/${id} /quotes/?gone=1 301\n`) || !redirects.includes(`\n/quotes/${id}/ /quotes/?gone=1 301\n`));
+chk(unsent.length === 0, "src/_redirects sends each one's page to the quotes list", unsent.slice(0, 3).join(", "));
+const liveSent = items.quote.filter((q) => redirects.includes(`/quotes/${q.id} `) || redirects.includes(`/quotes/${q.id}/ `));
+chk(liveSent.length === 0, "and no quote still on the site is sent away", liveSent.slice(0, 3).map((q) => q.id).join(", "));
+
 // ── C. every page's card, link and metadata ─────────────────────────
 console.log("\nC. og:image, its PNG, and the Type this link — on every page");
 
@@ -330,6 +344,8 @@ else {
     chk(missing.length === 0, `sitemap lists all ${data.length} ${c.kind} pages`,
       missing.length ? `${missing.length} missing, e.g. ${missing.slice(0, 3).map((x) => x.id).join(", ")}` : "");
   }
+  const goneListed = goneIds.filter((id) => locs.has(`${ORIGIN}/quotes/${id}/`));
+  chk(goneListed.length === 0, "sitemap lists no quote taken off the site", goneListed.slice(0, 3).join(", "));
 }
 
 // ── K. the same five attributes on every /library/<slug>/ page ──────

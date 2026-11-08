@@ -714,8 +714,8 @@ console.log("\nQ. a best for each quote");
 {
   await page.goto(BASE + "/about/");
   await page.evaluate(() => localStorage.clear());
-  const QUOTE = "/practice/?mode=quote&qid=q-do-love";
-  const QKEY = "qid:q-do-love|standard|qwerty";
+  const QUOTE = "/practice/?mode=quote&qid=q-emerson-friend";
+  const QKEY = "qid:q-emerson-friend|standard|qwerty";
   const LKEY = "quote:short|-|-|standard|qwerty";
   const tb = () => page.evaluate(async () => JSON.parse(JSON.stringify((await import("/assets/js/profiles.js")).getActive().testBests || {})));
   const lastRun = () => page.evaluate(async () => {
@@ -732,13 +732,13 @@ console.log("\nQ. a best for each quote");
   // A counted quote test: both bests.
   await open(QUOTE);
   const t = await target();
-  chk(t === "The only way to do great work is to love what you do.", "Q. the quote is pinned by its id", t);
+  chk(t === "The only way to have a friend is to be one.", "Q. the quote is pinned by its id", t);
   await type(t, 75);
   await settle();
   let b = await tb();
   let r = await lastRun();
   chk(!!b[LKEY] && !!b[QKEY] && b[QKEY].wpm === r.wpm && b[LKEY].wpm === r.wpm, "Q. a counted quote test sets its length's best and the quote's own", JSON.stringify(Object.keys(b)));
-  chk(b[QKEY] && b[QKEY].t === "The only way to do great..." && b[QKEY].by === "Steve Jobs", "Q. the quote's best keeps its first words and its author", JSON.stringify(b[QKEY]));
+  chk(b[QKEY] && b[QKEY].t === "The only way to have a..." && b[QKEY].by === "Ralph Waldo Emerson", "Q. the quote's best keeps its first words and its author", JSON.stringify(b[QKEY]));
   chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. the card says it is a new best on this quote", await note());
   const first = b;
 
@@ -777,23 +777,23 @@ console.log("\nQ. a best for each quote");
   await type(t, 110);
   await settle();
   b = await tb();
-  chk(!!b["qid:q-do-love|assisted|qwerty"] && JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. an assisted run sets the quote's assisted best and leaves the standard one", JSON.stringify(Object.keys(b)));
+  chk(!!b["qid:q-emerson-friend|assisted|qwerty"] && JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. an assisted run sets the quote's assisted best and leaves the standard one", JSON.stringify(Object.keys(b)));
 
   // Not a quote of the site's, or not counted: no quote best.
   const keys = await page.evaluate(async () => {
     const m = await import("/assets/js/engine/test-rules.js");
     return [
-      m.quoteBestKey({ id: "q-do-love", rule: "expert", layout: "colemak" }),
+      m.quoteBestKey({ id: "q-emerson-friend", rule: "expert", layout: "colemak" }),
       m.quoteBestKey({ id: "two words" }), m.quoteBestKey({ id: "a|b" }), m.quoteBestKey({ id: "" }),
-      JSON.stringify(m.parseQuoteKey("qid:q-do-love|standard|qwerty")),
-      m.parseTestKey("qid:q-do-love|standard|qwerty"), m.parseQuoteKey("quote:short|-|-|standard|qwerty"),
+      JSON.stringify(m.parseQuoteKey("qid:q-emerson-friend|standard|qwerty")),
+      m.parseTestKey("qid:q-emerson-friend|standard|qwerty"), m.parseQuoteKey("quote:short|-|-|standard|qwerty"),
       m.countsForQuoteBest({ mode: "quote" }, "repeat"), m.countsForQuoteBest({ mode: "quote" }, "early"),
       m.countsForQuoteBest({ mode: "quote", suspect: true }, null), m.countsForQuoteBest({ mode: "words" }, null),
     ];
   });
   chk(JSON.stringify(keys) === JSON.stringify([
-    "qid:q-do-love|expert|colemak", null, null, null,
-    JSON.stringify({ id: "q-do-love", rule: "standard", layout: "qwerty" }),
+    "qid:q-emerson-friend|expert|colemak", null, null, null,
+    JSON.stringify({ id: "q-emerson-friend", rule: "standard", layout: "qwerty" }),
     null, null, true, false, false, false,
   ]), "Q. the key: one id, one rule level, one layout; an early end, a flagged run or a word test sets no quote best", JSON.stringify(keys));
 }

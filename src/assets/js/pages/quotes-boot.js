@@ -24,6 +24,7 @@ import { getActive, updateActive, markReset } from "../profiles.js";
 import { favoriteIds, ratingOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
+import { goneQuoteIds, heldQuoteIds, forgetGone } from "../engine/gone-quotes.js";
 
 const randomBtn = document.getElementById("quote-random");
 const favLink = document.getElementById("quote-favorites");
@@ -285,3 +286,15 @@ document.getElementById("collection-new").addEventListener("click", async () => 
    search the browser kept in the field is applied too. */
 window.addEventListener("pageshow", (e) => { if (e.persisted) renderCollections(); });
 renderCollections();
+
+/* Quotes taken off the site (engine/gone-quotes.js). A link to one of
+   their pages lands here with ?gone=1, and the page says so. A mark this
+   profile still holds on one (typed, read, a favorite, a place in a
+   collection) is let go quietly; the list is asked for only when the
+   profile holds an id that is not on this page. */
+if (new URLSearchParams(location.search).has("gone")) document.getElementById("quotes-gone").hidden = false;
+if ([...heldQuoteIds(getActive())].some((id) => !byId.has(id))) {
+  goneQuoteIds().then((gone) => {
+    if (forgetGone(gone)) { mark(); renderCollections(); }
+  });
+}

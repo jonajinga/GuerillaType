@@ -1,14 +1,5 @@
 [
   {
-    "id": "q-do-love",
-    "text": "The only way to do great work is to love what you do.",
-    "author": "Steve Jobs",
-    "tags": [
-      "work",
-      "motivation"
-    ]
-  },
-  {
     "id": "q-thousand-miles",
     "text": "The journey of a thousand miles begins with a single step.",
     "author": "Lao Tzu",
@@ -91,17 +82,6 @@
     ]
   },
   {
-    "id": "q-shoulders-giants-3",
-    "text": "The important thing is not to stop questioning.",
-    "author": "Albert Einstein",
-    "tags": [
-      "science",
-      "learning",
-      "curiosity",
-      "questioning"
-    ]
-  },
-  {
     "id": "q-hamlet",
     "text": "To be, or not to be, that is the question.",
     "author": "William Shakespeare",
@@ -129,17 +109,6 @@
     "source": "A Tale of Two Cities"
   },
   {
-    "id": "q-happy-families",
-    "text": "All happy families are alike; each unhappy family is unhappy in its own way.",
-    "author": "Leo Tolstoy",
-    "tags": [
-      "literature",
-      "family",
-      "happiness"
-    ],
-    "source": "Anna Karenina"
-  },
-  {
     "id": "q-truth-universally",
     "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
     "author": "Jane Austen",
@@ -147,15 +116,6 @@
       "literature"
     ],
     "source": "Pride and Prejudice"
-  },
-  {
-    "id": "q-many-years-later",
-    "text": "Many years later, as he faced the firing squad, Colonel Aureliano Buendia was to remember that distant afternoon when his father took him to discover ice.",
-    "author": "Gabriel García Márquez",
-    "tags": [
-      "literature"
-    ],
-    "source": "One Hundred Years of Solitude"
   },
   {
     "id": "q-twain-truth",
@@ -173,25 +133,6 @@
     "author": "Mark Twain",
     "tags": [
       "courage"
-    ]
-  },
-  {
-    "id": "q-twain-twenty-years",
-    "text": "Twenty years from now you will be more disappointed by the things that you didn’t do than by the ones you did do.",
-    "author": "Sarah Frances Brown",
-    "tags": [
-      "regret",
-      "life",
-      "action"
-    ]
-  },
-  {
-    "id": "q-twain-kindness",
-    "text": "Kindness is the language which the deaf can hear and the blind can see.",
-    "author": "Christian Nestell Bovee",
-    "tags": [
-      "kindness",
-      "communication"
     ]
   },
   {
@@ -253,17 +194,6 @@
     "author": "Ralph Waldo Emerson",
     "tags": [
       "friendship"
-    ]
-  },
-  {
-    "id": "q-emerson-deep",
-    "text": "What lies behind us and what lies before us are tiny matters compared to what lies within us.",
-    "author": "Henry Stanley Haskins",
-    "tags": [
-      "self",
-      "wisdom",
-      "self-reliance",
-      "character"
     ]
   },
   {
@@ -412,15 +342,6 @@
     ]
   },
   {
-    "id": "q-nietzsche-abyss",
-    "text": "He who fights with monsters should look to it that he himself does not become a monster. And when you gaze long into an abyss the abyss also gazes into you.",
-    "author": "Friedrich Nietzsche",
-    "tags": [
-      "philosophy"
-    ],
-    "source": "Beyond Good and Evil"
-  },
-  {
     "id": "q-nietzsche-stronger",
     "text": "That which does not kill us makes us stronger.",
     "author": "Friedrich Nietzsche",
@@ -449,14 +370,6 @@
       "work"
     ],
     "source": "The Republic"
-  },
-  {
-    "id": "q-socrates-strong-minds",
-    "text": "Strong minds discuss ideas, average minds discuss events, weak minds discuss people.",
-    "author": "Henry Thomas Buckle",
-    "tags": [
-      "thinking"
-    ]
   },
   {
     "id": "q-confucius-our-greatest-glory",
@@ -559,16 +472,6 @@
     "source": "Jane Eyre"
   },
   {
-    "id": "q-tolstoy-everyone-thinks",
-    "text": "Everyone thinks of changing the world, but no one thinks of changing himself.",
-    "author": "Leo Tolstoy",
-    "tags": [
-      "change",
-      "self",
-      "literature"
-    ]
-  },
-  {
     "id": "q-ingersoll-happiness",
     "text": "Happiness is the only good. The time to be happy is now. The place to be happy is here. The way to be happy is to make others so.",
     "author": "Robert G. Ingersoll",
@@ -594,48 +497,11 @@
     ]
   },
   {
-    "id": "q-darwin-survives",
-    "text": "It is not the strongest of the species that survives, nor the most intelligent that survives. It is the one that is most adaptable to change.",
-    "author": "Leon C. Megginson",
-    "tags": [
-      "change"
-    ]
-  },
-  {
     "id": "q-tagore-faith",
     "text": "Faith is the bird that feels the light when the dawn is still dark.",
     "author": "Rabindranath Tagore",
     "tags": [
       "faith"
-    ]
-  },
-  {
-    "id": "q-marcus-very-little",
-    "text": "Very little is needed to make a happy life; it is all within yourself, in your way of thinking.",
-    "author": "Marcus Aurelius",
-    "tags": [
-      "happiness",
-      "philosophy"
-    ],
-    "source": "Meditations"
-  },
-  {
-    "id": "q-marcus-waste-no-more",
-    "text": "Waste no more time arguing what a good man should be. Be one.",
-    "author": "Marcus Aurelius",
-    "tags": [
-      "character",
-      "action",
-      "stoicism"
-    ],
-    "source": "Meditations"
-  },
-  {
-    "id": "q-seneca-while-we-wait",
-    "text": "While we wait for life, life passes.",
-    "author": "Seneca",
-    "tags": [
-      "life"
     ]
   },
   {
@@ -647,231 +513,11 @@
     ]
   },
   {
-    "id": "q-epictetus-two-ears",
-    "text": "We have two ears and one mouth so that we can listen twice as much as we speak.",
-    "author": "Zeno of Citium",
-    "tags": [
-      "listening"
-    ]
-  },
-  {
-    "id": "q-buddha-lamp",
-    "text": "Be a lamp unto yourself. Work out your own salvation. Do not depend on others.",
-    "author": "Buddha",
-    "tags": [
-      "self-reliance"
-    ]
-  },
-  {
-    "id": "q-sagan-pale-dot",
-    "text": "Look again at that dot. That’s here. That’s home. That’s us.",
-    "author": "Carl Sagan",
-    "tags": [
-      "science",
-      "perspective"
-    ]
-  },
-  {
-    "id": "q-sagan-extra-evidence",
-    "text": "Extraordinary claims require extraordinary evidence.",
-    "author": "Carl Sagan",
-    "tags": [
-      "science",
-      "skepticism"
-    ]
-  },
-  {
-    "id": "q-sagan-candle",
-    "text": "Science is a way of thinking much more than it is a body of knowledge.",
-    "author": "Carl Sagan",
-    "tags": [
-      "science"
-    ]
-  },
-  {
-    "id": "q-feynman-pleasure",
-    "text": "The first principle is that you must not fool yourself, and you are the easiest person to fool.",
-    "author": "Richard Feynman",
-    "tags": [
-      "science",
-      "self",
-      "honesty"
-    ]
-  },
-  {
-    "id": "q-orwell-control",
-    "text": "Who controls the past controls the future. Who controls the present controls the past.",
-    "author": "George Orwell",
-    "tags": [
-      "politics",
-      "history"
-    ]
-  },
-  {
-    "id": "q-huxley-experience",
-    "text": "Experience is not what happens to you; it’s what you do with what happens to you.",
-    "author": "Aldous Huxley",
-    "tags": [
-      "experience"
-    ]
-  },
-  {
     "id": "q-huxley-facts",
     "text": "Facts do not cease to exist because they are ignored.",
     "author": "Aldous Huxley",
     "tags": [
       "truth"
-    ]
-  },
-  {
-    "id": "q-vonnegut-purpose",
-    "text": "We are what we pretend to be, so we must be careful about what we pretend to be.",
-    "author": "Kurt Vonnegut",
-    "tags": [
-      "self",
-      "identity",
-      "authenticity",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-vonnegut-laughing",
-    "text": "Laughter and tears are both responses to frustration and exhaustion. I myself prefer to laugh, since there is less cleaning up to do afterward.",
-    "author": "Kurt Vonnegut",
-    "tags": [
-      "humor"
-    ]
-  },
-  {
-    "id": "q-baldwin-face",
-    "text": "Not everything that is faced can be changed, but nothing can be changed until it is faced.",
-    "author": "James Baldwin",
-    "tags": [
-      "change",
-      "courage",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-baldwin-children",
-    "text": "Children have never been very good at listening to their elders, but they have never failed to imitate them.",
-    "author": "James Baldwin",
-    "tags": [
-      "education",
-      "family"
-    ]
-  },
-  {
-    "id": "q-angelou-treat",
-    "text": "I’ve learned that people will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
-    "author": "Carl W. Buehner",
-    "tags": [
-      "empathy",
-      "feeling",
-      "character"
-    ]
-  },
-  {
-    "id": "q-angelou-rise",
-    "text": "You may encounter many defeats, but you must not be defeated.",
-    "author": "Maya Angelou",
-    "tags": [
-      "resilience"
-    ]
-  },
-  {
-    "id": "q-morrison-freedom",
-    "text": "If you want to fly, you have to give up the things that weigh you down.",
-    "author": "Toni Morrison",
-    "tags": [
-      "freedom"
-    ]
-  },
-  {
-    "id": "q-morrison-language",
-    "text": "If there’s a book that you want to read, but it hasn’t been written yet, then you must write it.",
-    "author": "Toni Morrison",
-    "tags": [
-      "writing",
-      "creativity",
-      "books",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-camus-rock",
-    "text": "One must imagine Sisyphus happy.",
-    "author": "Albert Camus",
-    "tags": [
-      "philosophy",
-      "absurd"
-    ]
-  },
-  {
-    "id": "q-camus-summer",
-    "text": "In the depth of winter, I finally learned that within me there lay an invincible summer.",
-    "author": "Albert Camus",
-    "tags": [
-      "resilience",
-      "hope",
-      "spirit",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-sartre-hell",
-    "text": "Hell is other people.",
-    "author": "Jean-Paul Sartre",
-    "tags": [
-      "existence"
-    ]
-  },
-  {
-    "id": "q-sartre-freedom",
-    "text": "Man is condemned to be free.",
-    "author": "Jean-Paul Sartre",
-    "tags": [
-      "freedom",
-      "existence"
-    ]
-  },
-  {
-    "id": "q-beauvoir-become",
-    "text": "One is not born, but rather becomes, a woman.",
-    "author": "Simone de Beauvoir",
-    "tags": [
-      "identity",
-      "gender",
-      "women",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-arendt-banality",
-    "text": "The sad truth is that most evil is done by people who never make up their minds to be good or evil.",
-    "author": "Hannah Arendt",
-    "tags": [
-      "ethics"
-    ]
-  },
-  {
-    "id": "q-kierkegaard-life",
-    "text": "Life can only be understood backwards; but it must be lived forwards.",
-    "author": "Søren Kierkegaard",
-    "tags": [
-      "life",
-      "time",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-schopenhauer-talent",
-    "text": "Talent hits a target no one else can hit; genius hits a target no one else can see.",
-    "author": "Arthur Schopenhauer",
-    "tags": [
-      "talent",
-      "genius",
-      "philosophy"
     ]
   },
   {
@@ -949,88 +595,12 @@
     ]
   },
   {
-    "id": "q-hitchens-evidence",
-    "text": "What can be asserted without evidence can also be dismissed without evidence.",
-    "author": "Christopher Hitchens",
-    "tags": [
-      "skepticism",
-      "logic"
-    ]
-  },
-  {
-    "id": "q-eliot-end",
-    "text": "What we call the beginning is often the end.",
-    "author": "T. S. Eliot",
-    "tags": [
-      "beginnings"
-    ]
-  },
-  {
-    "id": "q-borges-paradise",
-    "text": "I have always imagined that paradise will be a kind of library.",
-    "author": "Jorge Luis Borges",
-    "tags": [
-      "books"
-    ]
-  },
-  {
-    "id": "q-calvino-classics",
-    "text": "A classic is a book that has never finished saying what it has to say.",
-    "author": "Italo Calvino",
-    "tags": [
-      "books"
-    ]
-  },
-  {
-    "id": "q-vangogh-sea",
-    "text": "The fishermen know that the sea is dangerous and the storm terrible, but they have never found these dangers sufficient reason for remaining ashore.",
-    "author": "Vincent van Gogh",
-    "tags": [
-      "courage"
-    ]
-  },
-  {
-    "id": "q-kahlo-paint",
-    "text": "I paint myself because I am so often alone and because I am the subject I know best.",
-    "author": "Frida Kahlo",
-    "tags": [
-      "art"
-    ]
-  },
-  {
-    "id": "q-kubrick-light",
-    "text": "However vast the darkness, we must supply our own light.",
-    "author": "Stanley Kubrick",
-    "tags": [
-      "hope"
-    ]
-  },
-  {
     "id": "q-edison-perspiration",
     "text": "Genius is one percent inspiration and ninety-nine percent perspiration.",
     "author": "Thomas Edison",
     "tags": [
       "work",
       "genius"
-    ]
-  },
-  {
-    "id": "q-buffett-price",
-    "text": "Price is what you pay. Value is what you get.",
-    "author": "Warren Buffett",
-    "tags": [
-      "money",
-      "wisdom"
-    ]
-  },
-  {
-    "id": "q-drucker-future",
-    "text": "The best way to predict the future is to create it.",
-    "author": "Alan Kay",
-    "tags": [
-      "future",
-      "action",
-      "creation"
     ]
   },
   {
@@ -1051,86 +621,6 @@
     ]
   },
   {
-    "id": "q-leguin-hard",
-    "text": "It is good to have an end to journey toward; but it is the journey that matters in the end.",
-    "author": "Ursula K. Le Guin",
-    "tags": [
-      "journey",
-      "destination",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-leguin-light",
-    "text": "The only thing that makes life possible is permanent, intolerable uncertainty: not knowing what comes next.",
-    "author": "Ursula K. Le Guin",
-    "tags": [
-      "uncertainty",
-      "life",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-bradbury-burn",
-    "text": "You don’t have to burn books to destroy a culture. Just get people to stop reading them.",
-    "author": "Ray Bradbury",
-    "tags": [
-      "books",
-      "culture",
-      "reading",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-asimov-violence",
-    "text": "Violence is the last refuge of the incompetent.",
-    "author": "Isaac Asimov",
-    "tags": [
-      "politics"
-    ]
-  },
-  {
-    "id": "q-clarke-magic",
-    "text": "Any sufficiently advanced technology is indistinguishable from magic.",
-    "author": "Arthur C. Clarke",
-    "tags": [
-      "technology"
-    ]
-  },
-  {
-    "id": "q-heisenberg-knowledge",
-    "text": "Not only is the universe stranger than we think, it is stranger than we can think.",
-    "author": "J.B.S. Haldane",
-    "tags": [
-      "science"
-    ]
-  },
-  {
-    "id": "q-turing-machine",
-    "text": "Sometimes it is the people no one imagines anything of who do the things that no one can imagine.",
-    "author": "Graham Moore",
-    "tags": [
-      "genius"
-    ]
-  },
-  {
-    "id": "q-hopper-permission",
-    "text": "It’s easier to ask forgiveness than it is to get permission.",
-    "author": "Grace Hopper",
-    "tags": [
-      "action"
-    ]
-  },
-  {
-    "id": "q-hopper-clock",
-    "text": "The most dangerous phrase in the language is, we’ve always done it this way.",
-    "author": "Grace Hopper",
-    "tags": [
-      "change",
-      "innovation"
-    ]
-  },
-  {
     "id": "q-anthony-failure",
     "text": "Failure is impossible.",
     "author": "Susan B. Anthony",
@@ -1144,31 +634,6 @@
     "author": "W. E. B. Du Bois",
     "tags": [
       "liberty"
-    ]
-  },
-  {
-    "id": "q-lorde-tools",
-    "text": "The master’s tools will never dismantle the master’s house.",
-    "author": "Audre Lorde",
-    "tags": [
-      "power"
-    ]
-  },
-  {
-    "id": "q-rich-honor",
-    "text": "Lying is done with words and also with silence.",
-    "author": "Adrienne Rich",
-    "tags": [
-      "truth"
-    ]
-  },
-  {
-    "id": "q-atwood-power",
-    "text": "A word after a word after a word is power.",
-    "author": "Margaret Atwood",
-    "tags": [
-      "writing",
-      "power"
     ]
   },
   {
@@ -1187,14 +652,6 @@
     "author": "Robert Frost",
     "tags": [
       "choice"
-    ]
-  },
-  {
-    "id": "q-shaw-progress",
-    "text": "Progress is impossible without change, and those who cannot change their minds cannot change anything.",
-    "author": "George Bernard Shaw",
-    "tags": [
-      "change"
     ]
   },
   {
@@ -1223,35 +680,11 @@
     ]
   },
   {
-    "id": "q-russell-fanatic",
-    "text": "Do not feel absolutely certain of anything.",
-    "author": "Bertrand Russell",
-    "tags": [
-      "doubt"
-    ]
-  },
-  {
     "id": "q-russell-content",
     "text": "To be without some of the things you want is an indispensable part of happiness.",
     "author": "Bertrand Russell",
     "tags": [
       "happiness"
-    ]
-  },
-  {
-    "id": "q-feynman-imagination",
-    "text": "What I cannot create, I do not understand.",
-    "author": "Richard Feynman",
-    "tags": [
-      "learning"
-    ]
-  },
-  {
-    "id": "q-einstein-curious",
-    "text": "I have no special talents. I am only passionately curious.",
-    "author": "Albert Einstein",
-    "tags": [
-      "curiosity"
     ]
   },
   {
@@ -1266,102 +699,11 @@
     ]
   },
   {
-    "id": "q-einstein-bicycle",
-    "text": "Life is like riding a bicycle. To keep your balance, you must keep moving.",
-    "author": "Albert Einstein",
-    "tags": [
-      "life",
-      "movement",
-      "science"
-    ]
-  },
-  {
-    "id": "q-darwin-survive",
-    "text": "It is not the strongest of the species that survives, but the most adaptable.",
-    "author": "Leon C. Megginson",
-    "tags": [
-      "adaptation"
-    ]
-  },
-  {
     "id": "q-darwin-ignorance",
     "text": "Ignorance more frequently begets confidence than does knowledge.",
     "author": "Charles Darwin",
     "tags": [
       "knowledge"
-    ]
-  },
-  {
-    "id": "q-tesla-think",
-    "text": "Be alone, that is the secret of invention; be alone, that is when ideas are born.",
-    "author": "Nikola Tesla",
-    "tags": [
-      "solitude",
-      "creativity"
-    ]
-  },
-  {
-    "id": "q-musk-impossible",
-    "text": "When something is important enough, you do it even if the odds are not in your favor.",
-    "author": "Elon Musk",
-    "tags": [
-      "determination"
-    ]
-  },
-  {
-    "id": "q-orwell-doublethink",
-    "text": "Doublethink means the power of holding two contradictory beliefs in one’s mind simultaneously, and accepting both of them.",
-    "author": "George Orwell",
-    "tags": [
-      "politics"
-    ]
-  },
-  {
-    "id": "q-orwell-language",
-    "text": "If thought corrupts language, language can also corrupt thought.",
-    "author": "George Orwell",
-    "tags": [
-      "language"
-    ]
-  },
-  {
-    "id": "q-orwell-pigs",
-    "text": "All animals are equal, but some animals are more equal than others.",
-    "author": "George Orwell",
-    "tags": [
-      "politics"
-    ]
-  },
-  {
-    "id": "q-camus-rebel",
-    "text": "I rebel; therefore we exist.",
-    "author": "Albert Camus",
-    "tags": [
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-sartre-existence",
-    "text": "Existence precedes essence.",
-    "author": "Jean-Paul Sartre",
-    "tags": [
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-arendt-totalitarian",
-    "text": "Totalitarianism appeals to the very dangerous emotional needs of people who live in complete isolation.",
-    "author": "Hannah Arendt",
-    "tags": [
-      "politics"
-    ]
-  },
-  {
-    "id": "q-nietzsche-monsters",
-    "text": "Whoever fights monsters should see to it that in the process he does not become a monster.",
-    "author": "Friedrich Nietzsche",
-    "tags": [
-      "philosophy"
     ]
   },
   {
@@ -1372,43 +714,6 @@
       "music",
       "life",
       "philosophy"
-    ]
-  },
-  {
-    "id": "q-kafka-cage",
-    "text": "A book must be the axe for the frozen sea inside us.",
-    "author": "Franz Kafka",
-    "tags": [
-      "books",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-dostoevsky-suffer",
-    "text": "The mystery of human existence lies not in just staying alive, but in finding something to live for.",
-    "author": "Fyodor Dostoevsky",
-    "tags": [
-      "meaning",
-      "life",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-dostoevsky-love",
-    "text": "To love is to suffer and there can be no love otherwise.",
-    "author": "Woody Allen",
-    "tags": [
-      "love",
-      "suffering",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-marquez-write",
-    "text": "What matters in life is not what happens to you but what you remember and how you remember it.",
-    "author": "Gabriel García Márquez",
-    "tags": [
-      "memory"
     ]
   },
   {
@@ -1440,30 +745,6 @@
     ]
   },
   {
-    "id": "q-mlk-injustice",
-    "text": "Injustice anywhere is a threat to justice everywhere.",
-    "author": "Martin Luther King Jr.",
-    "tags": [
-      "justice"
-    ]
-  },
-  {
-    "id": "q-mlk-judged",
-    "text": "I have a dream that my four little children will one day live in a nation where they will not be judged by the color of their skin but by the content of their character.",
-    "author": "Martin Luther King Jr.",
-    "tags": [
-      "civil-rights"
-    ]
-  },
-  {
-    "id": "q-mlk-darkness",
-    "text": "Darkness cannot drive out darkness; only light can do that.",
-    "author": "Martin Luther King Jr.",
-    "tags": [
-      "civil-rights"
-    ]
-  },
-  {
     "id": "q-keller-window",
     "text": "When one door of happiness closes, another opens.",
     "author": "Helen Keller",
@@ -1480,51 +761,11 @@
     ]
   },
   {
-    "id": "q-cicero-friendship",
-    "text": "Friendship makes prosperity more shining and lessens adversity by dividing and sharing it.",
-    "author": "Cicero",
-    "tags": [
-      "friendship"
-    ]
-  },
-  {
-    "id": "q-cicero-history",
-    "text": "To be ignorant of what occurred before you were born is to remain always a child.",
-    "author": "Cicero",
-    "tags": [
-      "history"
-    ]
-  },
-  {
-    "id": "q-aurelius-best",
-    "text": "The best revenge is to be unlike him who performed the injury.",
-    "author": "Marcus Aurelius",
-    "tags": [
-      "stoicism"
-    ]
-  },
-  {
-    "id": "q-seneca-time",
-    "text": "It is not that we have a short time to live, but that we waste a lot of it.",
-    "author": "Seneca",
-    "tags": [
-      "time"
-    ]
-  },
-  {
     "id": "q-epictetus-disturb",
     "text": "Men are disturbed not by the things which happen, but by the opinions about the things.",
     "author": "Epictetus",
     "tags": [
       "stoicism"
-    ]
-  },
-  {
-    "id": "q-plato-tyrant",
-    "text": "Dictatorship naturally arises out of democracy.",
-    "author": "Plato",
-    "tags": [
-      "politics"
     ]
   },
   {
@@ -1549,30 +790,6 @@
     "author": "Niccolò Machiavelli",
     "tags": [
       "politics"
-    ]
-  },
-  {
-    "id": "q-spinoza-peace",
-    "text": "Peace is not an absence of war, it is a virtue, a state of mind, a disposition for benevolence, confidence, justice.",
-    "author": "Baruch Spinoza",
-    "tags": [
-      "peace"
-    ]
-  },
-  {
-    "id": "q-hume-experience",
-    "text": "It’s when we start working together that the real healing takes place.",
-    "author": "John Hume",
-    "tags": [
-      "cooperation"
-    ]
-  },
-  {
-    "id": "q-kant-imperative",
-    "text": "Act only according to that maxim by which you can also will that it would become a universal law.",
-    "author": "Immanuel Kant",
-    "tags": [
-      "ethics"
     ]
   },
   {
@@ -1609,24 +826,6 @@
     ]
   },
   {
-    "id": "q-rilke-questions",
-    "text": "Be patient toward all that is unsolved in your heart and try to love the questions themselves.",
-    "author": "Rainer Maria Rilke",
-    "tags": [
-      "patience",
-      "questions",
-      "poetry"
-    ]
-  },
-  {
-    "id": "q-vonnegut-listen",
-    "text": "If this isn’t nice, what is?",
-    "author": "Kurt Vonnegut",
-    "tags": [
-      "gratitude"
-    ]
-  },
-  {
     "id": "q-twain-clothes",
     "text": "Clothes make the man. Naked people have little or no influence on society.",
     "author": "Mark Twain",
@@ -1640,22 +839,6 @@
     "author": "Will Durant",
     "tags": [
       "habits"
-    ]
-  },
-  {
-    "id": "q-lao-tzu-knowing",
-    "text": "Knowing others is intelligence; knowing yourself is true wisdom.",
-    "author": "Lao Tzu",
-    "tags": [
-      "self"
-    ]
-  },
-  {
-    "id": "q-seneca-difficult",
-    "text": "It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.",
-    "author": "Seneca",
-    "tags": [
-      "courage"
     ]
   },
   {
@@ -1711,30 +894,12 @@
     ]
   },
   {
-    "id": "q-twain-mark",
-    "text": "Whenever you find yourself on the side of the majority, it is time to pause and reflect.",
-    "author": "Mark Twain",
-    "tags": [
-      "thought",
-      "independence",
-      "reflection"
-    ]
-  },
-  {
     "id": "q-twain-traveling",
     "text": "Travel is fatal to prejudice, bigotry, and narrow-mindedness.",
     "author": "Mark Twain",
     "tags": [
       "travel",
       "prejudice"
-    ]
-  },
-  {
-    "id": "q-twain-think",
-    "text": "It ain’t what you don’t know that gets you into trouble. It’s what you know for sure that just ain’t so.",
-    "author": "Josh Billings",
-    "tags": [
-      "knowledge"
     ]
   },
   {
@@ -1764,139 +929,11 @@
     ]
   },
   {
-    "id": "q-borges-time",
-    "text": "Time is the substance from which I am made.",
-    "author": "Jorge Luis Borges",
-    "tags": [
-      "time"
-    ]
-  },
-  {
-    "id": "q-marquez-solitude",
-    "text": "There is always something left to love.",
-    "author": "Gabriel García Márquez",
-    "tags": [
-      "love"
-    ]
-  },
-  {
-    "id": "q-calvino-cities",
-    "text": "The inferno of the living is not something that will be; if there is one, it is what is already here.",
-    "author": "Italo Calvino",
-    "tags": [
-      "existence"
-    ]
-  },
-  {
-    "id": "q-eco-rose",
-    "text": "I have come to believe that the whole world is an enigma, a harmless enigma that is made terrible by our own mad attempt to interpret it as though it had an underlying truth.",
-    "author": "Umberto Eco",
-    "tags": [
-      "meaning"
-    ]
-  },
-  {
-    "id": "q-rilke-difficult",
-    "text": "The point of marriage is not to create a quick commonality by tearing down all boundaries; on the contrary, a good marriage is one in which each partner appoints the other to be the guardian of his solitude.",
-    "author": "Rainer Maria Rilke",
-    "tags": [
-      "relationships"
-    ]
-  },
-  {
-    "id": "q-hemingway-iceberg",
-    "text": "The dignity of movement of an iceberg is due to only one-eighth of it being above water.",
-    "author": "Ernest Hemingway",
-    "tags": [
-      "writing"
-    ]
-  },
-  {
-    "id": "q-hemingway-bell",
-    "text": "But man is not made for defeat. A man can be destroyed but not defeated.",
-    "author": "Ernest Hemingway",
-    "tags": [
-      "resilience"
-    ]
-  },
-  {
     "id": "q-fitzgerald-beat",
     "text": "So we beat on, boats against the current, borne back ceaselessly into the past.",
     "author": "F. Scott Fitzgerald",
     "tags": [
       "literature"
-    ]
-  },
-  {
-    "id": "q-fitzgerald-action",
-    "text": "Action is character.",
-    "author": "F. Scott Fitzgerald",
-    "tags": [
-      "character"
-    ]
-  },
-  {
-    "id": "q-faulkner-past",
-    "text": "The past is never dead. It’s not even past.",
-    "author": "William Faulkner",
-    "tags": [
-      "history"
-    ]
-  },
-  {
-    "id": "q-vonnegut-tiger",
-    "text": "I am a humanist, which means, in part, that I have tried to behave decently without expectations of rewards or punishments after I’m dead.",
-    "author": "Kurt Vonnegut",
-    "tags": [
-      "humanism"
-    ]
-  },
-  {
-    "id": "q-baldwin-moment",
-    "text": "The moment we cease to hold each other, the moment we break faith with one another, the sea engulfs us and the light goes out.",
-    "author": "James Baldwin",
-    "tags": [
-      "solidarity"
-    ]
-  },
-  {
-    "id": "q-morrison-write",
-    "text": "Make a difference about something other than yourselves.",
-    "author": "Toni Morrison",
-    "tags": [
-      "altruism"
-    ]
-  },
-  {
-    "id": "q-atwood-context",
-    "text": "Context is all.",
-    "author": "Margaret Atwood",
-    "tags": [
-      "perspective"
-    ]
-  },
-  {
-    "id": "q-leguin-dragons",
-    "text": "We read books to find out who we are.",
-    "author": "Ursula K. Le Guin",
-    "tags": [
-      "reading"
-    ]
-  },
-  {
-    "id": "q-asimov-history",
-    "text": "The saddest aspect of life right now is that science gathers knowledge faster than society gathers wisdom.",
-    "author": "Isaac Asimov",
-    "tags": [
-      "science"
-    ]
-  },
-  {
-    "id": "q-clarke-imagination",
-    "text": "The only way of discovering the limits of the possible is to venture a little way past them into the impossible.",
-    "author": "Arthur C. Clarke",
-    "tags": [
-      "limits"
     ]
   },
   {
@@ -1906,40 +943,6 @@
     "tags": [
       "change",
       "self"
-    ]
-  },
-  {
-    "id": "q-feynman-honest",
-    "text": "It doesn’t matter how beautiful your theory is, it doesn’t matter how smart you are. If it doesn’t agree with experiment, it’s wrong.",
-    "author": "Richard Feynman",
-    "tags": [
-      "science"
-    ]
-  },
-  {
-    "id": "q-sagan-cosmos",
-    "text": "We are made of star-stuff. We are a way for the universe to know itself.",
-    "author": "Carl Sagan",
-    "tags": [
-      "science"
-    ]
-  },
-  {
-    "id": "q-sagan-pale",
-    "text": "For small creatures such as we, the vastness is bearable only through love.",
-    "author": "Carl Sagan",
-    "tags": [
-      "love",
-      "cosmos",
-      "science"
-    ]
-  },
-  {
-    "id": "q-tyson-cosmic",
-    "text": "The good thing about science is that it’s true whether or not you believe in it.",
-    "author": "Neil deGrasse Tyson",
-    "tags": [
-      "science"
     ]
   },
   {
@@ -2026,46 +1029,6 @@
     ]
   },
   {
-    "id": "q-keller-character",
-    "text": "Character cannot be developed in ease and quiet. Only through experience of trial and suffering can the soul be strengthened.",
-    "author": "Helen Keller",
-    "tags": [
-      "character"
-    ]
-  },
-  {
-    "id": "q-jobs-die",
-    "text": "Remembering that I’ll be dead soon is the most important tool I’ve ever encountered to help me make the big choices in life.",
-    "author": "Steve Jobs",
-    "tags": [
-      "life"
-    ]
-  },
-  {
-    "id": "q-buffett-rule1",
-    "text": "Rule No. 1: Never lose money. Rule No. 2: Never forget Rule No. 1.",
-    "author": "Warren Buffett",
-    "tags": [
-      "money"
-    ]
-  },
-  {
-    "id": "q-bezos-customers",
-    "text": "We see our customers as invited guests to a party, and we are the hosts.",
-    "author": "Jeff Bezos",
-    "tags": [
-      "business"
-    ]
-  },
-  {
-    "id": "q-thatcher-victory",
-    "text": "I am extraordinarily patient, provided I get my own way in the end.",
-    "author": "Margaret Thatcher",
-    "tags": [
-      "patience"
-    ]
-  },
-  {
     "id": "q-dewey-democracy",
     "text": "Democracy must be born anew every generation, and education is its midwife.",
     "author": "John Dewey",
@@ -2079,22 +1042,6 @@
     "author": "Henry David Thoreau",
     "tags": [
       "time"
-    ]
-  },
-  {
-    "id": "q-orwell-saint",
-    "text": "Saints should always be judged guilty until they are proved innocent.",
-    "author": "George Orwell",
-    "tags": [
-      "skepticism"
-    ]
-  },
-  {
-    "id": "q-huxley-time",
-    "text": "There is only one corner of the universe you can be certain of improving, and that’s your own self.",
-    "author": "Aldous Huxley",
-    "tags": [
-      "self"
     ]
   },
   {
@@ -2130,189 +1077,11 @@
     ]
   },
   {
-    "id": "q-london-imagination",
-    "text": "Life is not always a matter of holding good cards, but sometimes, playing a poor hand well.",
-    "author": "Josh Billings",
-    "tags": [
-      "resilience"
-    ]
-  },
-  {
-    "id": "q-fitzgerald-decade",
-    "text": "There are no second acts in American lives.",
-    "author": "F. Scott Fitzgerald",
-    "tags": [
-      "life"
-    ]
-  },
-  {
-    "id": "q-fitzgerald-soul",
-    "text": "Show me a hero and I’ll write you a tragedy.",
-    "author": "F. Scott Fitzgerald",
-    "tags": [
-      "literature"
-    ]
-  },
-  {
-    "id": "q-faulkner-immortal",
-    "text": "I believe that man will not merely endure: he will prevail.",
-    "author": "William Faulkner",
-    "tags": [
-      "resilience"
-    ]
-  },
-  {
-    "id": "q-steinbeck-grapes",
-    "text": "Whenever they’s a fight so hungry people can eat, I’ll be there.",
-    "author": "John Steinbeck",
-    "tags": [
-      "solidarity"
-    ]
-  },
-  {
-    "id": "q-steinbeck-east",
-    "text": "All war is a symptom of man’s failure as a thinking animal.",
-    "author": "John Steinbeck",
-    "tags": [
-      "war"
-    ]
-  },
-  {
-    "id": "q-baldwin-fire",
-    "text": "Love takes off masks that we fear we cannot live without and know we cannot live within.",
-    "author": "James Baldwin",
-    "tags": [
-      "love",
-      "authenticity",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-morrison-bird",
-    "text": "If you are free, you need to free somebody else.",
-    "author": "Toni Morrison",
-    "tags": [
-      "freedom"
-    ]
-  },
-  {
-    "id": "q-walker-purple",
-    "text": "I think it pisses God off if you walk by the color purple in a field somewhere and don’t notice it.",
-    "author": "Alice Walker",
-    "tags": [
-      "beauty"
-    ]
-  },
-  {
-    "id": "q-angelou-still",
-    "text": "You may write me down in history with your bitter, twisted lies, You may trod me in the very dirt but still, like dust, I’ll rise.",
-    "author": "Maya Angelou",
-    "tags": [
-      "resilience"
-    ]
-  },
-  {
-    "id": "q-orwell-1984-power",
-    "text": "If you want a picture of the future, imagine a boot stamping on a human face—forever.",
-    "author": "George Orwell",
-    "tags": [
-      "politics"
-    ]
-  },
-  {
-    "id": "q-borges-library",
-    "text": "When writers die they become books, which is, after all, not too bad an incarnation.",
-    "author": "Jorge Luis Borges",
-    "tags": [
-      "writing"
-    ]
-  },
-  {
-    "id": "q-eco-name",
-    "text": "We live for books. A sweet mission in this world dominated by disorder and decay.",
-    "author": "Umberto Eco",
-    "tags": [
-      "books"
-    ]
-  },
-  {
-    "id": "q-camus-absurd",
-    "text": "There is but one truly serious philosophical problem, and that is suicide.",
-    "author": "Albert Camus",
-    "tags": [
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-beauvoir-old",
-    "text": "One’s life has value so long as one attributes value to the life of others.",
-    "author": "Simone de Beauvoir",
-    "tags": [
-      "meaning"
-    ]
-  },
-  {
-    "id": "q-arendt-action",
-    "text": "Storytelling reveals meaning without committing the error of defining it.",
-    "author": "Hannah Arendt",
-    "tags": [
-      "narrative"
-    ]
-  },
-  {
-    "id": "q-frankl-suffering",
-    "text": "When we are no longer able to change a situation, we are challenged to change ourselves.",
-    "author": "Viktor Frankl",
-    "tags": [
-      "resilience",
-      "change",
-      "self",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-frankl-meaning",
-    "text": "Those who have a why to live, can bear with almost any how.",
-    "author": "Friedrich Nietzsche",
-    "tags": [
-      "meaning",
-      "purpose",
-      "resilience",
-      "psychology"
-    ]
-  },
-  {
     "id": "q-jung-shadow",
     "text": "There is no coming to consciousness without pain.",
     "author": "Carl Jung",
     "tags": [
       "growth"
-    ]
-  },
-  {
-    "id": "q-jung-self",
-    "text": "The privilege of a lifetime is to become who you truly are.",
-    "author": "Joseph Campbell",
-    "tags": [
-      "self",
-      "authenticity",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-rogers-good",
-    "text": "The good life is a process, not a state of being. It is a direction not a destination.",
-    "author": "Carl Rogers",
-    "tags": [
-      "growth"
-    ]
-  },
-  {
-    "id": "q-skinner-shaping",
-    "text": "A failure is not always a mistake; it may simply be the best one can do under the circumstances.",
-    "author": "B. F. Skinner",
-    "tags": [
-      "resilience"
     ]
   },
   {
@@ -2322,16 +1091,6 @@
     "tags": [
       "heart",
       "reason",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-pascal-room",
-    "text": "All of humanity’s problems stem from man’s inability to sit quietly in a room alone.",
-    "author": "Blaise Pascal",
-    "tags": [
-      "solitude",
-      "humanity",
       "philosophy"
     ]
   },
@@ -2373,22 +1132,6 @@
     "author": "William Butler Yeats",
     "tags": [
       "art"
-    ]
-  },
-  {
-    "id": "q-eliot-ts-time",
-    "text": "Time present and time past are both perhaps present in time future.",
-    "author": "T. S. Eliot",
-    "tags": [
-      "time"
-    ]
-  },
-  {
-    "id": "q-eliot-ts-love",
-    "text": "We shall not cease from exploration, and the end of all our exploring will be to arrive where we started and know the place for the first time.",
-    "author": "T. S. Eliot",
-    "tags": [
-      "journey"
     ]
   },
   {
@@ -2449,65 +1192,12 @@
     ]
   },
   {
-    "id": "q-dickinson-truth-slant",
-    "text": "Tell all the truth but tell it slant.",
-    "author": "Emily Dickinson",
-    "tags": [
-      "truth"
-    ]
-  },
-  {
-    "id": "q-stevens-boredom",
-    "text": "Boredom is the dream bird that hatches the egg of experience.",
-    "author": "Walter Benjamin",
-    "tags": [
-      "boredom"
-    ]
-  },
-  {
-    "id": "q-mlk-bend",
-    "text": "The arc of the moral universe is long, but it bends toward justice.",
-    "author": "Martin Luther King Jr.",
-    "tags": [
-      "justice"
-    ]
-  },
-  {
     "id": "q-marcus-aurelius-when-you-arise-in-the-morning-think-of-w",
     "text": "When you arise in the morning, think of what a precious privilege it is to be alive - to breathe, to think, to enjoy, to love.",
     "author": "Elbert Hubbard",
     "tags": [
       "life",
       "gratitude",
-      "stoicism"
-    ]
-  },
-  {
-    "id": "q-marcus-aurelius-the-object-of-life-is-not-to-be-on-the-s",
-    "text": "The object of life is not to be on the side of the majority, but to escape finding oneself in the ranks of the insane.",
-    "author": "Leo Tolstoy",
-    "tags": [
-      "truth",
-      "independence",
-      "stoicism"
-    ]
-  },
-  {
-    "id": "q-marcus-aurelius-accept-the-things-to-which-fate-binds-yo",
-    "text": "Accept the things to which fate binds you, and love the people with whom fate brings you together, and do so with all your heart.",
-    "author": "Marcus Aurelius",
-    "tags": [
-      "acceptance",
-      "love",
-      "stoicism"
-    ]
-  },
-  {
-    "id": "q-marcus-aurelius-begin-each-day-by-telling-yourself-today",
-    "text": "Begin each day by telling yourself: today I shall be meeting with interference, ingratitude, insolence, disloyalty, ill-will, and selfishness.",
-    "author": "Marcus Aurelius",
-    "tags": [
-      "preparation",
       "stoicism"
     ]
   },
@@ -2529,16 +1219,6 @@
       "mind",
       "stoicism",
       "fear"
-    ]
-  },
-  {
-    "id": "q-seneca-sometimes-even-to-live-is-an-act-of-cour",
-    "text": "Sometimes even to live is an act of courage.",
-    "author": "Seneca",
-    "tags": [
-      "courage",
-      "life",
-      "stoicism"
     ]
   },
   {
@@ -2569,25 +1249,6 @@
       "purpose",
       "action",
       "stoicism"
-    ]
-  },
-  {
-    "id": "q-lao-tzu-knowing-others-is-intelligence-knowing-y",
-    "text": "Knowing others is intelligence; knowing yourself is true wisdom. Mastering others is strength; mastering yourself is true power.",
-    "author": "Lao Tzu",
-    "tags": [
-      "wisdom",
-      "self-mastery"
-    ]
-  },
-  {
-    "id": "q-lao-tzu-a-good-traveler-has-no-fixed-plans-and-i",
-    "text": "A good traveler has no fixed plans and is not intent on arriving.",
-    "author": "Lao Tzu",
-    "tags": [
-      "journey",
-      "presence",
-      "taoism"
     ]
   },
   {
@@ -2762,68 +1423,12 @@
     ]
   },
   {
-    "id": "q-leonardo-da-vinci-obstacles-cannot-crush-me-every-obstacle",
-    "text": "Obstacles cannot crush me; every obstacle yields to stern resolve.",
-    "author": "Leonardo da Vinci",
-    "tags": [
-      "resilience",
-      "resolve"
-    ]
-  },
-  {
     "id": "q-leonardo-da-vinci-he-who-thinks-little-errs-much",
     "text": "He who thinks little, errs much.",
     "author": "Leonardo da Vinci",
     "tags": [
       "thought",
       "error"
-    ]
-  },
-  {
-    "id": "q-albert-einstein-try-not-to-become-a-man-of-success-but-r",
-    "text": "Try not to become a man of success, but rather try to become a man of value.",
-    "author": "Albert Einstein",
-    "tags": [
-      "success",
-      "value",
-      "science"
-    ]
-  },
-  {
-    "id": "q-albert-einstein-pure-mathematics-is-in-its-way-the-poetr",
-    "text": "Pure mathematics is, in its way, the poetry of logical ideas.",
-    "author": "Albert Einstein",
-    "tags": [
-      "mathematics",
-      "logic",
-      "science"
-    ]
-  },
-  {
-    "id": "q-nelson-mandela-education-is-the-most-powerful-weapon-wh",
-    "text": "Education is the most powerful weapon which you can use to change the world.",
-    "author": "Nelson Mandela",
-    "tags": [
-      "education",
-      "change"
-    ]
-  },
-  {
-    "id": "q-mahatma-gandhi-the-weak-can-never-forgive-forgiveness-i",
-    "text": "The weak can never forgive. Forgiveness is the attribute of the strong.",
-    "author": "Mahatma Gandhi",
-    "tags": [
-      "forgiveness",
-      "strength"
-    ]
-  },
-  {
-    "id": "q-mahatma-gandhi-first-they-ignore-you-then-they-laugh-at",
-    "text": "First they ignore you, then they laugh at you, then they fight you, then you win.",
-    "author": "Nicholas Klein",
-    "tags": [
-      "perseverance",
-      "change"
     ]
   },
   {
@@ -2854,24 +1459,6 @@
     ]
   },
   {
-    "id": "q-helen-keller-life-is-either-a-daring-adventure-or-not",
-    "text": "Life is either a daring adventure or nothing at all.",
-    "author": "Helen Keller",
-    "tags": [
-      "life",
-      "courage"
-    ]
-  },
-  {
-    "id": "q-theodore-roosevelt-the-more-you-read-the-more-things-you-wi",
-    "text": "The more you read, the more things you will know.",
-    "author": "Dr. Seuss",
-    "tags": [
-      "reading",
-      "knowledge"
-    ]
-  },
-  {
     "id": "q-theodore-roosevelt-far-and-away-the-best-prize-that-life-ha",
     "text": "Far and away the best prize that life has to offer is the chance to work hard at work worth doing.",
     "author": "Theodore Roosevelt",
@@ -2890,33 +1477,6 @@
     ]
   },
   {
-    "id": "q-eleanor-roosevelt-you-must-do-the-things-you-think-you-can",
-    "text": "You must do the things you think you cannot do.",
-    "author": "Eleanor Roosevelt",
-    "tags": [
-      "courage",
-      "challenge"
-    ]
-  },
-  {
-    "id": "q-eleanor-roosevelt-great-minds-discuss-ideas-average-minds-",
-    "text": "Great minds discuss ideas; average minds discuss events; small minds discuss people.",
-    "author": "Henry Thomas Buckle",
-    "tags": [
-      "mind",
-      "conversation"
-    ]
-  },
-  {
-    "id": "q-winston-churchill-a-pessimist-sees-the-difficulty-in-every",
-    "text": "A pessimist sees the difficulty in every opportunity; an optimist sees the opportunity in every difficulty.",
-    "author": "Bertram Carr",
-    "tags": [
-      "optimism",
-      "mindset"
-    ]
-  },
-  {
     "id": "q-nikola-tesla-i-do-not-think-there-is-any-thrill-that-",
     "text": "I do not think there is any thrill that can go through the human heart like that felt by the inventor.",
     "author": "Nikola Tesla",
@@ -2927,16 +1487,6 @@
     ]
   },
   {
-    "id": "q-friedrich-nietzsche-he-who-has-a-why-to-live-for-can-bear-al",
-    "text": "He who has a why to live for can bear almost any how.",
-    "author": "Friedrich Nietzsche",
-    "tags": [
-      "purpose",
-      "resilience",
-      "philosophy"
-    ]
-  },
-  {
     "id": "q-friedrich-nietzsche-the-man-of-knowledge-must-be-able-not-on",
     "text": "The man of knowledge must be able not only to love his enemies but also to hate his friends.",
     "author": "Friedrich Nietzsche",
@@ -2944,26 +1494,6 @@
       "knowledge",
       "truth",
       "philosophy"
-    ]
-  },
-  {
-    "id": "q-friedrich-nietzsche-in-every-real-man-a-child-is-hidden-that",
-    "text": "In every real man a child is hidden that wants to play.",
-    "author": "Friedrich Nietzsche",
-    "tags": [
-      "play",
-      "character",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-albert-camus-the-struggle-itself-toward-the-heights-i",
-    "text": "The struggle itself toward the heights is enough to fill a man’s heart.",
-    "author": "Albert Camus",
-    "tags": [
-      "struggle",
-      "meaning",
-      "literature"
     ]
   },
   {
@@ -2987,42 +1517,12 @@
     ]
   },
   {
-    "id": "q-ernest-hemingway-when-people-talk-listen-completely",
-    "text": "When people talk, listen completely.",
-    "author": "Ernest Hemingway",
-    "tags": [
-      "listening",
-      "attention",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-robert-frost-in-three-words-i-can-sum-up-everything-i",
-    "text": "In three words I can sum up everything I’ve learned about life: it goes on.",
-    "author": "Robert Frost",
-    "tags": [
-      "life",
-      "resilience",
-      "poetry"
-    ]
-  },
-  {
     "id": "q-robert-frost-the-best-way-out-is-always-through",
     "text": "The best way out is always through.",
     "author": "Robert Frost",
     "tags": [
       "perseverance",
       "challenge",
-      "poetry"
-    ]
-  },
-  {
-    "id": "q-robert-frost-freedom-lies-in-being-bold",
-    "text": "Freedom lies in being bold.",
-    "author": "Robert Frost",
-    "tags": [
-      "freedom",
-      "courage",
       "poetry"
     ]
   },
@@ -3096,16 +1596,6 @@
     ]
   },
   {
-    "id": "q-leo-tolstoy-the-two-most-powerful-warriors-are-patie",
-    "text": "The two most powerful warriors are patience and time.",
-    "author": "Leo Tolstoy",
-    "tags": [
-      "patience",
-      "time",
-      "literature"
-    ]
-  },
-  {
     "id": "q-leo-tolstoy-if-you-want-to-be-happy-be",
     "text": "If you want to be happy, be.",
     "author": "Kozma Prutkov",
@@ -3144,88 +1634,12 @@
     ]
   },
   {
-    "id": "q-plutarch-the-mind-is-not-a-vessel-to-be-filled-bu",
-    "text": "The mind is not a vessel to be filled, but a fire to be kindled.",
-    "author": "Plutarch",
-    "tags": [
-      "mind",
-      "education"
-    ]
-  },
-  {
     "id": "q-plutarch-painting-is-silent-poetry-and-poetry-is-",
     "text": "Painting is silent poetry, and poetry is painting that speaks.",
     "author": "Plutarch",
     "tags": [
       "art",
       "poetry"
-    ]
-  },
-  {
-    "id": "q-carl-sagan-we-are-made-of-star-stuff",
-    "text": "We are made of star-stuff.",
-    "author": "Carl Sagan",
-    "tags": [
-      "science",
-      "cosmos"
-    ]
-  },
-  {
-    "id": "q-carl-sagan-imagination-will-often-carry-us-to-world",
-    "text": "Imagination will often carry us to worlds that never were, but without it we go nowhere.",
-    "author": "Carl Sagan",
-    "tags": [
-      "imagination",
-      "science"
-    ]
-  },
-  {
-    "id": "q-carl-sagan-books-are-key-to-understanding-the-world",
-    "text": "Books are key to understanding the world.",
-    "author": "Carl Sagan",
-    "tags": [
-      "books",
-      "reading",
-      "science"
-    ]
-  },
-  {
-    "id": "q-richard-feynman-i-think-its-much-more-interesting-to-liv",
-    "text": "I think it’s much more interesting to live not knowing than to have answers which might be wrong.",
-    "author": "Richard Feynman",
-    "tags": [
-      "uncertainty",
-      "science"
-    ]
-  },
-  {
-    "id": "q-richard-feynman-nobody-ever-figures-out-what-life-is-all",
-    "text": "Nobody ever figures out what life is all about, and it doesn’t matter. Explore the world.",
-    "author": "Richard Feynman",
-    "tags": [
-      "exploration",
-      "life",
-      "science"
-    ]
-  },
-  {
-    "id": "q-stephen-hawking-look-up-at-the-stars-and-not-down-at-you",
-    "text": "Look up at the stars and not down at your feet.",
-    "author": "Stephen Hawking",
-    "tags": [
-      "wonder",
-      "perspective",
-      "science"
-    ]
-  },
-  {
-    "id": "q-stephen-hawking-however-difficult-life-may-seem-there-is",
-    "text": "However difficult life may seem, there is always something you can do and succeed at.",
-    "author": "Stephen Hawking",
-    "tags": [
-      "perseverance",
-      "success",
-      "science"
     ]
   },
   {
@@ -3249,133 +1663,6 @@
     ]
   },
   {
-    "id": "q-bertrand-russell-to-conquer-fear-is-the-beginning-of-wisd",
-    "text": "To conquer fear is the beginning of wisdom.",
-    "author": "Bertrand Russell",
-    "tags": [
-      "fear",
-      "wisdom",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-bertrand-russell-three-passions-simple-but-overwhelmingly",
-    "text": "Three passions, simple but overwhelmingly strong, have governed my life: the longing for love, the search for knowledge, and unbearable pity for the suffering of mankind.",
-    "author": "Bertrand Russell",
-    "tags": [
-      "love",
-      "knowledge",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-carl-jung-knowing-your-own-darkness-is-the-best-me",
-    "text": "Knowing your own darkness is the best method for dealing with the darknesses of other people.",
-    "author": "Carl Jung",
-    "tags": [
-      "self",
-      "empathy",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-carl-jung-where-love-rules-there-is-no-will-to-pow",
-    "text": "Where love rules, there is no will to power; and where power predominates, there love is lacking.",
-    "author": "Carl Jung",
-    "tags": [
-      "love",
-      "power",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-maya-angelou-try-to-be-a-rainbow-in-someones-cloud",
-    "text": "Try to be a rainbow in someone’s cloud.",
-    "author": "Maya Angelou",
-    "tags": [
-      "kindness",
-      "hope"
-    ]
-  },
-  {
-    "id": "q-maya-angelou-there-is-no-greater-agony-than-bearing-a",
-    "text": "There is no greater agony than bearing an untold story inside you.",
-    "author": "Zora Neale Hurston",
-    "tags": [
-      "story",
-      "expression"
-    ]
-  },
-  {
-    "id": "q-carl-rogers-the-only-person-who-is-educated-is-the-o",
-    "text": "The only person who is educated is the one who has learned how to learn and change.",
-    "author": "Carl Rogers",
-    "tags": [
-      "learning",
-      "change",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-carl-rogers-what-i-am-is-good-enough-if-i-would-only",
-    "text": "What I am is good enough if I would only be it openly.",
-    "author": "Carl Rogers",
-    "tags": [
-      "authenticity",
-      "self",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-james-baldwin-the-most-dangerous-creation-of-any-socie",
-    "text": "The most dangerous creation of any society is the man who has nothing to lose.",
-    "author": "James Baldwin",
-    "tags": [
-      "society",
-      "despair",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-toni-morrison-you-wanna-fly-you-got-to-give-up-the-shi",
-    "text": "You wanna fly, you got to give up the shit that weighs you down.",
-    "author": "Toni Morrison",
-    "tags": [
-      "freedom",
-      "letting-go",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-john-steinbeck-i-have-come-to-believe-that-a-great-teac",
-    "text": "I have come to believe that a great teacher is a great artist and that there are as few as there are any other great artists.",
-    "author": "John Steinbeck",
-    "tags": [
-      "teaching",
-      "art",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-john-steinbeck-a-journey-is-a-person-in-itself-no-two-a",
-    "text": "A journey is a person in itself; no two are alike.",
-    "author": "John Steinbeck",
-    "tags": [
-      "journey",
-      "individuality",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-carl-sandburg-time-is-the-coin-of-your-life-it-is-the-",
-    "text": "Time is the coin of your life. It is the only coin you have, and only you can determine how it will be spent.",
-    "author": "Carl Sandburg",
-    "tags": [
-      "time",
-      "life"
-    ]
-  },
-  {
     "id": "q-carl-sandburg-poetry-is-the-synthesis-of-hyacinths-and",
     "text": "Poetry is the synthesis of hyacinths and biscuits.",
     "author": "Carl Sandburg",
@@ -3391,82 +1678,6 @@
     "tags": [
       "failure",
       "opportunity"
-    ]
-  },
-  {
-    "id": "q-steve-jobs-your-time-is-limited-so-dont-waste-it-li",
-    "text": "Your time is limited, so don’t waste it living someone else’s life.",
-    "author": "Steve Jobs",
-    "tags": [
-      "time",
-      "authenticity"
-    ]
-  },
-  {
-    "id": "q-steve-jobs-sometimes-life-hits-you-in-the-head-with",
-    "text": "Sometimes life hits you in the head with a brick. Don’t lose faith.",
-    "author": "Steve Jobs",
-    "tags": [
-      "resilience",
-      "faith"
-    ]
-  },
-  {
-    "id": "q-steve-jobs-design-is-not-just-what-it-looks-like-an",
-    "text": "Design is not just what it looks like and feels like. Design is how it works.",
-    "author": "Steve Jobs",
-    "tags": [
-      "design",
-      "function"
-    ]
-  },
-  {
-    "id": "q-c-s-lewis-friendship-is-born-at-that-moment-when-o",
-    "text": "Friendship is born at that moment when one person says to another, ‘What! You too?’",
-    "author": "C.S. Lewis",
-    "tags": [
-      "friendship",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-j-r-r-tolkien-not-all-those-who-wander-are-lost",
-    "text": "Not all those who wander are lost.",
-    "author": "J.R.R. Tolkien",
-    "tags": [
-      "journey",
-      "seeking",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-j-r-r-tolkien-all-we-have-to-decide-is-what-to-do-with",
-    "text": "All we have to decide is what to do with the time that is given us.",
-    "author": "J.R.R. Tolkien",
-    "tags": [
-      "time",
-      "choice",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-j-r-r-tolkien-faithless-is-he-that-says-farewell-when-",
-    "text": "Faithless is he that says farewell when the road darkens.",
-    "author": "J.R.R. Tolkien",
-    "tags": [
-      "loyalty",
-      "friendship",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-carl-rogers-the-curious-paradox-is-that-when-i-accep",
-    "text": "The curious paradox is that when I accept myself just as I am, then I can change.",
-    "author": "Carl Rogers",
-    "tags": [
-      "acceptance",
-      "change",
-      "psychology"
     ]
   },
   {
@@ -3500,100 +1711,6 @@
     ]
   },
   {
-    "id": "q-emily-dickinson-the-truth-must-dazzle-gradually-or-every",
-    "text": "The Truth must dazzle gradually\nOr every man be blind.",
-    "author": "Emily Dickinson",
-    "tags": [
-      "truth",
-      "poetry"
-    ]
-  },
-  {
-    "id": "q-virginia-woolf-no-need-to-hurry-no-need-to-sparkle-no-n",
-    "text": "No need to hurry. No need to sparkle. No need to be anybody but oneself.",
-    "author": "Virginia Woolf",
-    "tags": [
-      "authenticity",
-      "self",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-ana-s-nin-we-dont-see-things-as-they-are-we-see-th",
-    "text": "We don’t see things as they are, we see them as we are.",
-    "author": "Anaïs Nin",
-    "tags": [
-      "perception",
-      "self",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-ana-s-nin-and-the-day-came-when-the-risk-to-remain",
-    "text": "And the day came when the risk to remain tight in a bud was more painful than the risk it took to blossom.",
-    "author": "Elizabeth Appell",
-    "tags": [
-      "growth",
-      "change",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-ana-s-nin-life-shrinks-or-expands-in-proportion-to",
-    "text": "Life shrinks or expands in proportion to one’s courage.",
-    "author": "Anaïs Nin",
-    "tags": [
-      "courage",
-      "life",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-buddha-better-than-a-thousand-hollow-words-is-o",
-    "text": "Better than a thousand hollow words is one word that brings peace.",
-    "author": "Buddha",
-    "tags": [
-      "words",
-      "peace"
-    ]
-  },
-  {
-    "id": "q-buddha-holding-onto-anger-is-like-drinking-pois",
-    "text": "Holding onto anger is like drinking poison and expecting the other person to die.",
-    "author": "Emmet Fox",
-    "tags": [
-      "anger",
-      "forgiveness"
-    ]
-  },
-  {
-    "id": "q-anne-frank-how-wonderful-it-is-that-nobody-need-wai",
-    "text": "How wonderful it is that nobody need wait a single moment before starting to improve the world.",
-    "author": "Anne Frank",
-    "tags": [
-      "change",
-      "action"
-    ]
-  },
-  {
-    "id": "q-anne-frank-whoever-is-happy-will-make-others-happy-",
-    "text": "Whoever is happy will make others happy too.",
-    "author": "Anne Frank",
-    "tags": [
-      "happiness",
-      "kindness"
-    ]
-  },
-  {
-    "id": "q-anne-frank-think-of-all-the-beauty-still-left-aroun",
-    "text": "Think of all the beauty still left around you and be happy.",
-    "author": "Anne Frank",
-    "tags": [
-      "beauty",
-      "gratitude"
-    ]
-  },
-  {
     "id": "q-william-blake-the-road-of-excess-leads-to-the-palace-o",
     "text": "The road of excess leads to the palace of wisdom.",
     "author": "William Blake",
@@ -3621,107 +1738,6 @@
       "unity",
       "humanity",
       "poetry"
-    ]
-  },
-  {
-    "id": "q-henry-james-three-things-in-human-life-are-important",
-    "text": "Three things in human life are important. The first is to be kind. The second is to be kind. The third is to be kind.",
-    "author": "Henry James",
-    "tags": [
-      "kindness",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-t-s-eliot-only-those-who-will-risk-going-too-far-c",
-    "text": "Only those who will risk going too far can possibly find out how far one can go.",
-    "author": "T. S. Eliot",
-    "tags": [
-      "risk",
-      "limits",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-t-s-eliot-the-only-wisdom-we-can-hope-to-acquire-i",
-    "text": "The only wisdom we can hope to acquire is the wisdom of humility.",
-    "author": "T. S. Eliot",
-    "tags": [
-      "wisdom",
-      "humility",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-ezra-pound-make-it-new",
-    "text": "Make it new.",
-    "author": "Ezra Pound",
-    "tags": [
-      "innovation",
-      "art",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-coco-chanel-in-order-to-be-irreplaceable-one-must-al",
-    "text": "In order to be irreplaceable, one must always be different.",
-    "author": "Coco Chanel",
-    "tags": [
-      "uniqueness",
-      "value"
-    ]
-  },
-  {
-    "id": "q-bruce-lee-knowing-is-not-enough-we-must-apply-will",
-    "text": "Knowing is not enough; we must apply. Willing is not enough; we must do.",
-    "author": "Johann Wolfgang von Goethe",
-    "tags": [
-      "action",
-      "application"
-    ]
-  },
-  {
-    "id": "q-bruce-lee-be-water-my-friend",
-    "text": "Be water, my friend.",
-    "author": "Bruce Lee",
-    "tags": [
-      "adaptability"
-    ]
-  },
-  {
-    "id": "q-bruce-lee-a-goal-is-not-always-meant-to-be-reached",
-    "text": "A goal is not always meant to be reached, it often serves simply as something to aim at.",
-    "author": "Bruce Lee",
-    "tags": [
-      "goals",
-      "aim"
-    ]
-  },
-  {
-    "id": "q-joan-baez-action-is-the-antidote-to-despair",
-    "text": "Action is the antidote to despair.",
-    "author": "Joan Baez",
-    "tags": [
-      "action",
-      "despair"
-    ]
-  },
-  {
-    "id": "q-peter-drucker-management-is-doing-things-right-leaders",
-    "text": "Management is doing things right; leadership is doing the right things.",
-    "author": "Bennis and Nanus",
-    "tags": [
-      "leadership",
-      "management"
-    ]
-  },
-  {
-    "id": "q-lao-tzu-a-leader-is-best-when-people-barely-know",
-    "text": "A leader is best when people barely know he exists.",
-    "author": "Lao Tzu",
-    "tags": [
-      "leadership",
-      "taoism"
     ]
   },
   {
@@ -3753,50 +1769,12 @@
     ]
   },
   {
-    "id": "q-heraclitus-no-man-ever-steps-in-the-same-river-twic",
-    "text": "No man ever steps in the same river twice, for it’s not the same river and he’s not the same man.",
-    "author": "Heraclitus",
-    "tags": [
-      "change",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-johann-wolfgang-von-goethe-knowing-is-not-enough-we-must-apply-wish",
-    "text": "Knowing is not enough; we must apply. Wishing is not enough; we must do.",
-    "author": "Johann Wolfgang von Goethe",
-    "tags": [
-      "action",
-      "application"
-    ]
-  },
-  {
     "id": "q-arthur-schopenhauer-compassion-is-the-basis-of-morality",
     "text": "Compassion is the basis of morality.",
     "author": "Arthur Schopenhauer",
     "tags": [
       "compassion",
       "ethics",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-s-ren-kierkegaard-anxiety-is-the-dizziness-of-freedom",
-    "text": "Anxiety is the dizziness of freedom.",
-    "author": "Søren Kierkegaard",
-    "tags": [
-      "anxiety",
-      "freedom",
-      "philosophy"
-    ]
-  },
-  {
-    "id": "q-hannah-arendt-the-most-radical-revolutionary-will-beco",
-    "text": "The most radical revolutionary will become a conservative the day after the revolution.",
-    "author": "Hannah Arendt",
-    "tags": [
-      "change",
-      "politics",
       "philosophy"
     ]
   },
@@ -3808,71 +1786,6 @@
       "mistakes",
       "discovery",
       "literature"
-    ]
-  },
-  {
-    "id": "q-dorothy-parker-the-cure-for-boredom-is-curiosity-there-",
-    "text": "The cure for boredom is curiosity. There is no cure for curiosity.",
-    "author": "Ellen Parr",
-    "tags": [
-      "curiosity",
-      "boredom",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-e-e-cummings-the-most-wasted-of-all-days-is-one-witho",
-    "text": "The most wasted of all days is one without laughter.",
-    "author": "Nicolas Chamfort",
-    "tags": [
-      "laughter",
-      "life"
-    ]
-  },
-  {
-    "id": "q-e-e-cummings-to-be-nobody-but-yourself-in-a-world-whi",
-    "text": "To be nobody but yourself in a world which is doing its best to make you everybody else means to fight the hardest battle which any human being can fight.",
-    "author": "E.E. Cummings",
-    "tags": [
-      "authenticity",
-      "self"
-    ]
-  },
-  {
-    "id": "q-rainer-maria-rilke-perhaps-all-the-dragons-in-our-lives-are",
-    "text": "Perhaps all the dragons in our lives are princesses who are only waiting to see us act, just once, with beauty and courage.",
-    "author": "Rainer Maria Rilke",
-    "tags": [
-      "transformation",
-      "courage",
-      "poetry"
-    ]
-  },
-  {
-    "id": "q-carl-sandburg-a-baby-is-gods-opinion-that-the-world-sh",
-    "text": "A baby is God’s opinion that the world should go on.",
-    "author": "Carl Sandburg",
-    "tags": [
-      "birth",
-      "hope"
-    ]
-  },
-  {
-    "id": "q-kurt-vonnegut-so-it-goes",
-    "text": "So it goes.",
-    "author": "Kurt Vonnegut",
-    "tags": [
-      "acceptance",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-maya-angelou-my-mission-in-life-is-not-merely-to-surv",
-    "text": "My mission in life is not merely to survive, but to thrive.",
-    "author": "Maya Angelou",
-    "tags": [
-      "thriving",
-      "life"
     ]
   },
   {
@@ -3894,90 +1807,12 @@
     ]
   },
   {
-    "id": "q-carl-jung-the-shoe-that-fits-one-person-pinches-an",
-    "text": "The shoe that fits one person pinches another; there is no recipe for living that suits all cases.",
-    "author": "Carl Jung",
-    "tags": [
-      "individuality",
-      "life",
-      "psychology"
-    ]
-  },
-  {
-    "id": "q-ray-bradbury-stuff-your-eyes-with-wonder-live-as-if-y",
-    "text": "Stuff your eyes with wonder, live as if you’d drop dead in ten seconds.",
-    "author": "Ray Bradbury",
-    "tags": [
-      "wonder",
-      "living",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-isaac-asimov-those-people-who-think-they-know-everyth",
-    "text": "Those people who think they know everything are a great annoyance to those of us who do.",
-    "author": "Harold Coffin",
-    "tags": [
-      "humor",
-      "knowledge",
-      "science"
-    ]
-  },
-  {
-    "id": "q-carl-sagan-we-are-a-way-for-the-cosmos-to-know-itse",
-    "text": "We are a way for the cosmos to know itself.",
-    "author": "Carl Sagan",
-    "tags": [
-      "cosmos",
-      "awareness",
-      "science"
-    ]
-  },
-  {
     "id": "q-carl-sagan-the-absence-of-evidence-is-not-evidence-",
     "text": "The absence of evidence is not evidence of absence.",
     "author": "Carl Sagan",
     "tags": [
       "evidence",
       "science"
-    ]
-  },
-  {
-    "id": "q-john-ruskin-quality-is-never-an-accident-it-is-alway",
-    "text": "Quality is never an accident; it is always the result of intelligent effort.",
-    "author": "Will A. Foster",
-    "tags": [
-      "quality",
-      "effort"
-    ]
-  },
-  {
-    "id": "q-j-k-rowling-i-solemnly-swear-that-i-am-up-to-no-good",
-    "text": "I solemnly swear that I am up to no good.",
-    "author": "J.K. Rowling",
-    "tags": [
-      "mischief",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-j-k-rowling-it-does-not-do-to-dwell-on-dreams-and-fo",
-    "text": "It does not do to dwell on dreams and forget to live.",
-    "author": "J.K. Rowling",
-    "tags": [
-      "dreams",
-      "living",
-      "literature"
-    ]
-  },
-  {
-    "id": "q-j-k-rowling-it-is-our-choices-that-show-what-we-trul",
-    "text": "It is our choices that show what we truly are, far more than our abilities.",
-    "author": "J.K. Rowling",
-    "tags": [
-      "choice",
-      "character",
-      "literature"
     ]
   }
 ]

@@ -2,6 +2,8 @@
 
 I checked all 441 quotes in `src/data/quotes.json` on 1 November 2026 against United States law as of that date. A work first published in 1930 or earlier is in the public domain; a work first published in 1931 or later is not, unless it is a work of the US government made in an official capacity, such as a president's inaugural address. A translation has its own copyright, so a line by Seneca or Lao Tzu counts as free only when its English comes from a translation published in 1930 or earlier. The result: 204 to remove, 40 to check and 197 to keep. Every count here is computed from the tables below. Fair use would probably cover any single short line, but these verdicts use the stricter public-domain rule; for every line under Remove, fair use is the only defense.
 
+**Outcome, 8 November 2026.** The owner: "Remove the 204, check the 40." All 204 under Remove are off the site, and so are 38 of the 40 under Check, whose wording I could not trace to a print of 1930 or earlier; the two that stay are under Kept after checking, with the print that keeps each. The 242 ids are in `src/data/quotes-removed.json`, which `scripts/apply-quote-removals.mjs` applies to `src/data/quotes.json` and to `src/_redirects` (each removed quote's page goes to `/quotes/?gone=1`, which says the quote is no longer on the site). `npm run quotes` holds the list, this file and the corpus together. The tables below are the audit as it was made; a quote listed under Keep is still on the site.
+
 How I judged:
 
 - **Dates.** A letter, diary or notebook counts from the year it was first printed, not the year it was written. I did not look up copyright renewals, so a few US works from 1931 to 1963 under Remove may in fact be free; the rule treats them as protected. Two 1931 items (Gandhi and T. S. Eliot) should be free on 1 January 2027.
@@ -266,6 +268,60 @@ How I judged:
 | `q-vangogh-sea` | Vincent van Gogh | The fishermen know that the sea is dangerous and the storm terrible, but they ... | Letter to Theo, 14 May 1882 (letter 193) | Johanna van Gogh-Bonger's translation, first published in English in 1927, reads "Fishermen know that the sea is dangerous and the storm terrible, but they have never found these dangers sufficient to keep them ashore" (as reprinted on webexhibits.org). This wording's translator is unknown. | Use her wording, after checking it against the 1927 edition. |
 | `q-john-ruskin-quality-is-never-an-accident-it-is-alway` | Will A. Foster | Quality is never an accident; it is always the result of intelligent effort. | No dated source found | Credited to Will A. Foster, and before that to John Ruskin, with no source for either. | Find a pre-1931 print, or remove. |
 | `q-epictetus-two-ears` | Zeno of Citium | We have two ears and one mouth so that we can listen twice as much as we speak. | Zeno, in Diogenes Laertius 7.23 | Reworded; translator unknown. Hicks (1925) reads "The reason why we have two ears and only one mouth is that we may listen the more and talk the less." | Use Hicks's 1925 or Yonge's 1853 wording. |
+
+## Kept after checking
+
+Checked on 8 November 2026 by searching the full text of the Internet Archive's scans for the quote's own words, earliest first, and reading the page each early hit came from (a scan's catalogue date is often the date of the work, not of the printing, so every hit was read before it counted). A quote stays only when its exact wording is in a print of 1930 or earlier.
+
+| id | Author | Quote | Print that keeps it |
+|---|---|---|---|
+| `q-machiavelli-prince` | Niccolò Machiavelli | It is better to be feared than loved, if you cannot be both. | *The Port Folio*, Philadelphia, new series, vol. 1, no. 3, March 1809, in an essay on Machiavelli: "If in The Prince he says, it is better to be feared than loved, if you cannot be both, yet in his history ..." (Internet Archive sim_port-folio_1809-03_1_3). Published in the United States in 1809. |
+| `q-tolstoy-war` | Leo Tolstoy | The strongest of all warriors are these two—Time and Patience. | Constance Garnett's translation of *War and Peace* (book 10, chapter 16): "The strongest of all warriors are these two—time and patience." First published by Heinemann, London, in 1904 (the 1925 Heinemann reprint says so: "First published in Library edition ... 1904", Internet Archive 30081000790570); the wording read in the Modern Library printing of the same translation (Internet Archive warpeace0000unse_j9s8). The 1904 volume that holds book 10 is not scanned there; volume III is (WarAndPeaceVolIII), and starts after it. |
+
+## Removed after checking
+
+The other 38 under Check. For each, the earliest print of this wording I found, which is too late, or what the old print says instead.
+
+| id | Earliest print of this wording found, or the old wording |
+|---|---|
+| `q-schopenhauer-talent` | *The Pocket Book of Blessings*, 1956. |
+| `q-spinoza-peace` | *St. Louis Post-Dispatch*, 10 February 1935, and *Lincoln Steffens Speaking*, 1936. |
+| `q-winston-churchill-a-pessimist-sees-the-difficulty-in-every` | *Sanguinist Magazine*, 25 November 1947; *A Treasury of Sermon Illustrations*, 1950, credited to L. P. Jacks. |
+| `q-pascal-room` | *Higher Education in Nazi Germany*, 1944. |
+| `q-buddha-lamp` | *Wisdom for Our Time*, 1961. |
+| `q-twain-kindness` | *The Daily Universe*, 1969. |
+| `q-cicero-friendship` | *Speaker's Lifetime Library*, 1979. *The Popular Educator* (1854) has "friendship makes prosperity more shining and adversity more light", which is not this wording. |
+| `q-coco-chanel-in-order-to-be-irreplaceable-one-must-al` | *Coco Chanel, Her Life, Her Secrets*, 1972. |
+| `q-ezra-pound-make-it-new` | Pound's own use of it: *Make It New*, 1934. No print of 1930 or earlier found in full view. |
+| `q-friedrich-nietzsche-in-every-real-man-a-child-is-hidden-that` | *Civilized Man's Eight Deadly Sins*, 1974. |
+| `q-hopper-permission` | *Power to Follow, Grace to Lead*, 1989. Not a work of the US government. |
+| `q-hopper-clock` | Hopper's interviews of 1976 and later. Not a work of the US government. |
+| `q-keller-character` | *Helen Keller's Journal*, 1938. |
+| `q-socrates-strong-minds` | No print before 2012 found. |
+| `q-eleanor-roosevelt-great-minds-discuss-ideas-average-minds-` | The New York Times query of 19 April 1931 is still the earliest; *Stevenson's Book of Quotations* has it from 1934. |
+| `q-heraclitus-no-man-ever-steps-in-the-same-river-twic` | *Words of Wisdom: A 60-Year Compilation*, 1963. |
+| `q-kant-imperative` | No print before 2008 found; Abbott (1873) words it differently. |
+| `q-heisenberg-knowledge` | *The Way of Science*, 1970; Haldane (1927) words it differently. |
+| `q-bruce-lee-knowing-is-not-enough-we-must-apply-will` | *Wisdom* magazine, 1956; Saunders (1893) words it differently. |
+| `q-johann-wolfgang-von-goethe-knowing-is-not-enough-we-must-apply-wish` | No print before 2008 found. |
+| `q-twain-think` | *Coca-Cola: An Illustrated History*, 1978; Billings (1874) words it differently. |
+| `q-london-imagination` | Not found before 1931. *Josh Billings on Ice* (1868) has "not so mutch in winning, as in playing a poor hand well". |
+| `q-tolstoy-everyone-thinks` | *Luminarian*, 1952; *St. Louis Post-Dispatch*, 5 October 1958. |
+| `q-marcus-aurelius-the-object-of-life-is-not-to-be-on-the-s` | Tolstoy, *Recollections and Essays*, translated by Aylmer Maude, 1937. |
+| `q-leo-tolstoy-the-two-most-powerful-warriors-are-patie` | Rosemary Edmonds's translation of *War and Peace*, Penguin, 1957. |
+| `q-marcus-very-little` | *Light from Many Lamps*, 1951. |
+| `q-aurelius-best` | *10,000 Jokes, Toasts and Stories*, 1965. |
+| `q-marcus-aurelius-accept-the-things-to-which-fate-binds-yo` | No print before 1970 found. |
+| `q-mahatma-gandhi-first-they-ignore-you-then-they-laugh-at` | *Words of Wisdom: A 60-Year Compilation*, 1963. |
+| `q-e-e-cummings-the-most-wasted-of-all-days-is-one-witho` | No print before the 1960s found; *Gifts from the Heart*, 1982. |
+| `q-plato-tyrant` | Will and Ariel Durant, *The Lessons of History*, 1968. |
+| `q-plutarch-the-mind-is-not-a-vessel-to-be-filled-bu` | No print before 1931 found; *The Westminster Normal Outlines* (1881) has "the mind is not a vessel to be filled, but an organism to be ...", which is not this line. |
+| `q-seneca-while-we-wait` | Luc Ferry, *Learning to Live*, 2010. |
+| `q-seneca-difficult` | 1981 (several books). *Great Thoughts from Latin Authors* (1884) has "It is not because things are difficult that we do not dare to attempt them, but they are difficult because we do not dare", which is not this wording. |
+| `q-seneca-sometimes-even-to-live-is-an-act-of-cour` | *The American Scholar*, 1932. |
+| `q-vangogh-sea` | *The Crown Treasury of Relevant Quotations*, 1978. |
+| `q-john-ruskin-quality-is-never-an-accident-it-is-alway` | *The Volta Review*, August 1939. |
+| `q-epictetus-two-ears` | *Minden Progress*, 5 October 1977; Hicks (1925) words it differently. |
 
 ## Keep
 

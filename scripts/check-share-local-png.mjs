@@ -836,7 +836,7 @@ try {
 }
 const R_PRIVATE = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=custom&d=2026-09-16`
   + `#v=1&t=${encodeURIComponent(R_TEXT)}&o=3${R_REPLAY}`;
-const R_PUBLIC = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&mode=quote&src=q%3Aq-do-love&d=2026-09-16`;
+const R_PUBLIC = `${B}/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&mode=quote&src=q%3Aq-emerson-friend&d=2026-09-16`;
 const rGrid = await readFile(join(ROOT, gridPathFor(62, 96))).catch(() => null);
 if (!rGrid) await bail(`H. the grid card ${gridPathFor(62, 96)} is in the build`);
 

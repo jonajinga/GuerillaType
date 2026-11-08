@@ -173,7 +173,7 @@ console.log("\nA. the rule: which runs may be kept");
 const LOG = "the quick brown fox".split("").map((c, i) => [c, i ? 70 + (i % 5) * 9 : 0]);
 const packedR = await codec.packLog(LOG, { quantum: 1 });
 const WORDS_Q = "v=1&wpm=60&raw=62&acc=98&con=80&dur=4&n=19&err=0&w=4&mode=words&lang=en-1k&d=2026-11-01";
-const QUOTE_Q = "v=1&wpm=55&raw=57&acc=97&con=78&dur=12&n=60&err=2&mode=quote&d=2026-11-01&src=q%3Aq-do-love";
+const QUOTE_Q = "v=1&wpm=55&raw=57&acc=97&con=78&dur=12&n=60&err=2&mode=quote&d=2026-11-01&src=q%3Aq-emerson-friend";
 const CUSTOM_Q = "v=1&wpm=50&raw=52&acc=96&con=70&dur=10&n=40&err=1&mode=custom&d=2026-11-01";
 const frag = (o) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(o)) p.set(k, v); return p.toString(); };
 const WORDS_F = frag({ v: "1", t: "the quick brown fox", o: "4", [packedR.key]: packedR.value });

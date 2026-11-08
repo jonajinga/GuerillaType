@@ -63,6 +63,7 @@
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
   import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  {% if ITEM.changed %}import { dropStaleMarks } from "/assets/js/engine/stale-marks.js?v={{ cssVersion }}";{% endif %}
   {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
   /* The item as JSON rather than data- attributes: a poem's text is
@@ -78,6 +79,9 @@
      The eraser beside it takes the mark off, here and (after a sync)
      on the person's other devices, as the list pages' Clear all marks
      does for every piece at once. */
+  /* A typed mark made before this text last changed does not mark it,
+     and goes quietly (engine/stale-marks.js). */
+  {% if ITEM.changed %}dropStaleMarks(ITEM.kind, (id) => (id === ITEM.id ? ITEM.changed : ""));{% endif %}
   const done = (((getActive() || {}).corpusProgress || {})[ITEM.kind] || {})[ITEM.id];
   const tick = document.getElementById("corpus-done");
   if (tick && done) {
