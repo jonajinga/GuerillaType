@@ -39,6 +39,9 @@ registerSource("song", { group: "Songs", order: 3, href: (id, ch) => `/read/?${q
 /* Self-talk lines and facts (shorts/data.js): in the reader by their id. */
 registerSource("selftalk", { group: "Self-talk", order: 3, href: (id) => `/read/?${q("selftalk", id)}` });
 registerSource("fact", { group: "Facts", order: 3, href: (id) => `/read/?${q("fact", id)}` });
+/* Rhymes and tongue twisters (notes/rhymes.md): in the reader by their id. */
+registerSource("rhyme", { group: "Rhymes", order: 3, href: (id, ch) => `/read/?${q("rhyme", id)}${ch ? `&ch=${ch}` : ""}` });
+registerSource("twister", { group: "Tongue twisters", order: 3, href: (id, ch) => `/read/?${q("twister", id)}${ch ? `&ch=${ch}` : ""}` });
 /* A person's own texts: on the practice page, by their id. */
 registerSource("own", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?${q("book", "custom:" + id)}&ch=${ch || 0}&page=0` });
 registerSource("own-seg", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?mode=custom&${q("custom", id)}&seg=${ch || 0}` });

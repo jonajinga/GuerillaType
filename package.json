@@ -48,6 +48,8 @@
     "songs": "node scripts/check-songs.mjs",
     "self-talk": "node scripts/check-self-talk.mjs",
     "facts": "node scripts/check-facts.mjs",
+    "rhymes": "node scripts/check-rhymes.mjs",
+    "tongue-twisters": "node scripts/check-tongue-twisters.mjs",
     "short-stories": "node scripts/check-short-stories.mjs",
     "speeches": "node scripts/check-speeches.mjs",
     "caret-proportional": "node scripts/check-caret-proportional.mjs",

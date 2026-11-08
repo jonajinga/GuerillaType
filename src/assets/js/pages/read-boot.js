@@ -51,7 +51,7 @@ async function json(url) {
 /* The address follows the reader's place and view. */
 function follow({ ch, para, view }) {
   const u = new URL(location.href);
-  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song")) u.searchParams.set("ch", String(ch || 0));
+  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song") || u.searchParams.has("rhyme") || u.searchParams.has("twister")) u.searchParams.set("ch", String(ch || 0));
   u.searchParams.set("p", String(para || 0));
   if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
   try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
@@ -470,6 +470,98 @@ async function openShort(kind, id) {
   soundButton();
 }
 
+/* ── A rhyme or a tongue twister (notes/rhymes.md) ──
+   Opened as a song is: no page of its own, its words from its kind's
+   files (rhymes/data.js), read as a book of one chapter. A riddle's
+   answer is not in the text: a button after the riddle shows it when
+   the reader asks for it. */
+async function openRhyme(kind, id) {
+  const m = await import("../rhymes/data.js");
+  const set = m.SETS[kind];
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = set.list;
+  if (backLabel) backLabel.textContent = `Back to ${set.nouns}`;
+  say(`Loading the ${set.noun}.`);
+  let s;
+  try { s = await m.loadItem(kind, id); } catch {
+    say(`This ${set.noun} did not load. Check your connection and reload the page, or choose another from the <a href="${set.list}">${set.nouns}</a>.`);
+    return;
+  }
+  if (!s) {
+    say(`There is no ${set.noun} at this address. Choose one from the <a href="${set.list}">${set.nouns}</a>.`);
+    return;
+  }
+  document.title = `${s.title} (reader) | ${SITE}`;
+  const slug = `${kind}:${id}`;
+  const chapters = s.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs }));
+  const sig = bookStructureSig(chapters);
+  const ch = whole(q.get("ch"));
+  const para = whole(q.get("p"));
+  /* The items either side, in the list's order (/data/rhymes.json or
+     /data/twisters.json, the list's own order), as a song's. */
+  const siblings = json(`/data/${set.dir}.json`).then((rows) => {
+    const list = Array.isArray(rows) ? rows.filter((r) => r && r.id) : [];
+    const titles = new Map(list.map((r) => [r.id, r.title || ""]));
+    return siblingsOf(kind, id, list.map((r) => r.id), (x) => m.readUrl(kind, x), (x) => titles.get(x));
+  });
+  let foot = null;
+  if (s.answer) {
+    foot = document.createElement("div");
+    foot.className = "reader__answer";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn--small";
+    btn.textContent = "Show the answer";
+    btn.setAttribute("aria-expanded", "false");
+    const out = document.createElement("p");
+    out.className = "reader__answer-text";
+    out.hidden = true;
+    out.id = "reader-answer";
+    btn.setAttribute("aria-controls", out.id);
+    btn.addEventListener("click", () => {
+      out.textContent = `The answer: ${s.answer}.`;
+      out.hidden = false;
+      btn.hidden = true;
+      btn.setAttribute("aria-expanded", "true");
+      out.setAttribute("tabindex", "-1");
+      out.focus({ preventScroll: true });
+    });
+    foot.append(btn, out);
+  }
+  mountReader(host, {
+    kind,
+    siblings,
+    id,
+    heading: 1,
+    book: {
+      slug,
+      title: s.title,
+      author: m.byline(s),
+      unit: "part",
+      single: chapters.length === 1,
+      chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
+      sig,
+      load: async (n) => (chapters[n] ? chapters[n].paragraphs.map((p) => p.text) : []),
+    },
+    findHighlight: HL,
+    open: ch != null || para != null ? { ch: Math.min(ch || 0, chapters.length - 1), para } : null,
+    view: VIEW,
+    typing: true,
+    foot,
+    hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+    onChapter: (n) => {
+      const u = new URL(location.href);
+      u.searchParams.set("ch", String(n));
+      try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    },
+    onPlace: follow,
+  });
+  /* The answer straight under the riddle, before the way on. */
+  const end = foot && host.querySelector(".reader__end");
+  if (end) end.before(foot);
+  soundButton();
+}
+
 /* The person's own average speed, over their last twenty runs (three
    at least), or null: a time is left out rather than guessed. */
 function averageWpm() {
@@ -490,10 +582,12 @@ const slug = q.get("book");
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
 const song = q.get("song");
+const rhyme = ["rhyme", "twister"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80);
 const short = ["selftalk", "fact"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80);
 if (wiki) openWiki(wiki[1], Number(wiki[2]));
 else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) openSong(song);
+else if (rhyme) openRhyme(rhyme[0], rhyme[1]);
 else if (short) openShort(short[0], short[1]);
 else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
-else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/rhymes/">rhymes</a>, <a href="/tongue-twisters/">tongue twisters</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

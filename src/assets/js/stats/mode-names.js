@@ -8,6 +8,7 @@ export const MODE_NAMES = {
   idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
   wikipedia: "Wikipedia", speech: "Speech", song: "Song",
   selftalk: "Self-talk", fact: "Fact",
+  rhyme: "Rhyme", twister: "Tongue twister",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

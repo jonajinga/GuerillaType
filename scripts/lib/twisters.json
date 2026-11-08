@@ -1,0 +1,333 @@
+{
+ "sources": {
+  "peter-piper": {
+   "ebook": 25027,
+   "book": "Peter Piper's Practical Principles of Plain and Perfect Pronunciation",
+   "by": "anonymous",
+   "printed": "Willard Johnson, Philadelphia, 1836 (first published in London, 1813)",
+   "year": 1836,
+   "rights": "Published anonymously in 1813 and typed from the Philadelphia printing of 1836, so in the public domain in the United States."
+  },
+  "real-mother-goose": {
+   "ebook": 10607,
+   "book": "The Real Mother Goose",
+   "by": "illustrated by Blanche Fisher Wright",
+   "printed": "1916",
+   "year": 1916,
+   "rights": "A traditional rhyme, typed from The Real Mother Goose of 1916, so in the public domain in the United States."
+  },
+  "canadian-elocutionist": {
+   "ebook": 8093,
+   "book": "The Canadian Elocutionist",
+   "by": "Anna K. Howard",
+   "printed": "Toronto, its preface dated 1885",
+   "year": 1885,
+   "rights": "An exercise printed in The Canadian Elocutionist, its preface dated 1885, so in the public domain in the United States."
+  }
+ },
+ "twisters": [
+  {
+   "id": "andrew-airpump",
+   "title": "Andrew Airpump",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 71,
+   "start": "Andrew Airpump ask'd his Aunt her ailment;",
+   "lastLine": 74,
+   "last": "Where was the Ailment of Andrew Airpump's Aunt?"
+  },
+  {
+   "id": "billy-button",
+   "title": "Billy Button",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 83,
+   "start": "Billy Button bought a butter'd Biscuit:",
+   "lastLine": 86,
+   "last": "Where's the butter'd Biscuit Billy Button bought?"
+  },
+  {
+   "id": "captain-crackskull",
+   "title": "Captain Crackskull",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 95,
+   "start": "Captain Crackskull crack'd a Catchpoll's Cockscomb:",
+   "lastLine": 98,
+   "last": "Where's the Catchpoll's Cockscomb Captain Crackskull crack'd?"
+  },
+  {
+   "id": "davy-dolldrum",
+   "title": "Davy Dolldrum",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 107,
+   "start": "Davy Dolldrum dream'd he drove a Dragon:",
+   "lastLine": 110,
+   "last": "Where's the dragon Davy Dolldrum dream'd he drove?"
+  },
+  {
+   "id": "enoch-elkrig",
+   "title": "Enoch Elkrig",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 119,
+   "start": "Enoch Elkrig ate an empty Eggshell:",
+   "lastLine": 122,
+   "last": "Where's the empty eggshell Enoch Elkrig ate?"
+  },
+  {
+   "id": "francis-fribble",
+   "title": "Francis Fribble",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 131,
+   "start": "Francis Fribble figured on a Frenchman's Filly:",
+   "lastLine": 134,
+   "last": "Where's the Frenchman's Filly Francis Fribble figured on?"
+  },
+  {
+   "id": "gaffer-gilpin",
+   "title": "Gaffer Gilpin",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 143,
+   "start": "Gaffer Gilpin got a Goose and Gander:",
+   "lastLine": 146,
+   "last": "Where's the Goose and Gander Gaffer Gilpin got?"
+  },
+  {
+   "id": "humphrey-hunchback",
+   "title": "Humphrey Hunchback",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 155,
+   "start": "Humphrey Hunchback had a hundred Hedgehogs:",
+   "lastLine": 158,
+   "last": "Where's the hundred Hedgehogs Humphrey Hunchback had?"
+  },
+  {
+   "id": "inigo-impey",
+   "title": "Inigo Impey",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 166,
+   "start": "Inigo Impey itched for an Indian Image:",
+   "lastLine": 169,
+   "last": "Where's the Indian Image Inigo Impey itch'd for?"
+  },
+  {
+   "id": "jumping-jackey",
+   "title": "Jumping Jackey",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 178,
+   "start": "Jumping Jackey jeer'd a Jesting Juggler:",
+   "lastLine": 181,
+   "last": "Where's the Jesting Juggler Jumping Jackey jeer'd?"
+  },
+  {
+   "id": "kimbo-kemble",
+   "title": "Kimbo Kemble",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 190,
+   "start": "Kimbo Kemble kicked his Kinsman's Kettle:",
+   "lastLine": 193,
+   "last": "Where's the Kinsman's Kettle Kimbo Kemble kick'd?"
+  },
+  {
+   "id": "lanky-lawrence",
+   "title": "Lanky Lawrence",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 202,
+   "start": "Lanky Lawrence lost his Lass and Lobster:",
+   "lastLine": 205,
+   "last": "Where are the Lass and Lobster Lanky Lawrence lost?"
+  },
+  {
+   "id": "matthew-mendlegs",
+   "title": "Matthew Mendlegs",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 215,
+   "start": "Matthew Mendlegs miss'd a mangled Monkey",
+   "lastLine": 218,
+   "last": "Where's the mangled Monkey Matthew Mendlegs miss'd?"
+  },
+  {
+   "id": "neddy-noodle",
+   "title": "Neddy Noodle",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 227,
+   "start": "Neddy Noodle nipp'd his neighbour's Nutmegs;",
+   "lastLine": 230,
+   "last": "Where are the neighbour's Nutmegs Neddy Noodle nipp'd?"
+  },
+  {
+   "id": "oliver-oglethorpe",
+   "title": "Oliver Oglethorpe",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 239,
+   "start": "Oliver Oglethorpe ogled an Owl and Oyster:",
+   "lastLine": 242,
+   "last": "Where are the Owl and Oyster Oliver Oglethorpe ogled?"
+  },
+  {
+   "id": "quixote-quicksight",
+   "title": "Quixote Quicksight",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 263,
+   "start": "Quixote Quicksight quiz'd a queerish Quidbox:",
+   "lastLine": 266,
+   "last": "Where's the queerish Quidbox Quixote Quicksight quiz'd?"
+  },
+  {
+   "id": "rory-rumpus",
+   "title": "Rory Rumpus",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 275,
+   "start": "Rory Rumpus rode a raw-bon'd Race-horse:",
+   "lastLine": 278,
+   "last": "Where's the raw-bon'd Race-horse Rory Rumpus rode?"
+  },
+  {
+   "id": "sammy-smellie",
+   "title": "Sammy Smellie",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 287,
+   "start": "Sammy Smellie smelt a smell of Small-coal:",
+   "lastLine": 290,
+   "last": "Where's the smell of Small-coal Sammy Smellie smelt?"
+  },
+  {
+   "id": "tip-toe-tommy",
+   "title": "Tip-toe Tommy",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 299,
+   "start": "Tip-toe Tommy turn'd a Turk for Two-pence:",
+   "lastLine": 302,
+   "last": "Where's the Turk for Two-pence Tip-toe Tommy turn'd?"
+  },
+  {
+   "id": "uncles-usher",
+   "title": "Uncle's Usher",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 311,
+   "start": "Uncle's Usher urg'd an ugly Urchin:",
+   "lastLine": 314,
+   "last": "Where's the ugly Urchin Uncle's Usher urg'd?"
+  },
+  {
+   "id": "walter-waddle",
+   "title": "Walter Waddle",
+   "writer": "Anonymous",
+   "year": 1836,
+   "yearIs": "collection",
+   "src": "peter-piper",
+   "line": 335,
+   "start": "Walter Waddle won a Walking Wager:",
+   "lastLine": 338,
+   "last": "Where's the Walking Wager Walter Waddle won?"
+  },
+  {
+   "id": "peter-piper",
+   "title": "Peter Piper",
+   "writer": "Traditional",
+   "year": 1916,
+   "yearIs": "collection",
+   "src": "real-mother-goose",
+   "line": 3494,
+   "start": "Peter Piper picked a peck of pickled peppers;",
+   "lastLine": 3497,
+   "last": "Where's the peck of pickled peppers Peter Piper picked?",
+   "also": [
+    "peter-piper line 251"
+   ]
+  },
+  {
+   "id": "swan",
+   "title": "Swan",
+   "writer": "Traditional",
+   "year": 1916,
+   "yearIs": "collection",
+   "src": "real-mother-goose",
+   "line": 3929,
+   "start": "Swan, swan, over the sea;",
+   "lastLine": 3932,
+   "last": "Well swum, swan!"
+  },
+  {
+   "id": "he-sawed-six-sleek-slim-saplings",
+   "title": "He sawed six sleek, slim saplings",
+   "writer": "Anonymous",
+   "year": 1885,
+   "yearIs": "collection",
+   "src": "canadian-elocutionist",
+   "line": 932,
+   "start": "He _sa_wed _six sl_eek, _sl_im _s_apling_s_.",
+   "lastLine": 932,
+   "last": "He _sa_wed _six sl_eek, _sl_im _s_apling_s_."
+  },
+  {
+   "id": "amidst-the-mists",
+   "title": "Amidst the mists",
+   "writer": "Anonymous",
+   "year": 1885,
+   "yearIs": "collection",
+   "src": "canadian-elocutionist",
+   "line": 934,
+   "start": "Ami_dst_ the mi_sts_, he thru_sts_ his fi_sts_ again_st_ the po_sts_.",
+   "lastLine": 934,
+   "last": "Ami_dst_ the mi_sts_, he thru_sts_ his fi_sts_ again_st_ the po_sts_."
+  }
+ ]
+}

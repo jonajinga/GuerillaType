@@ -176,6 +176,10 @@ const sections = [
         items: [
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
+          /* Rhymes (notes/rhymes.md): the tongue twisters have no link of
+             their own here; the Rhymes page, the Drills page, the site map,
+             the Library sheet and the search reach them. */
+          { label: "Rhymes", href: "/rhymes/", keywords: "rhymes nursery rhymes mother goose limericks edward lear nonsense verse riddles tongue twisters" },
         ],
       },
       {

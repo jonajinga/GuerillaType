@@ -354,6 +354,15 @@ The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every 
 - A fact has no page of its own. It opens in the reader, with a link to its source and the day it was checked, and **Type** types it on the practice page. The results card's Details names the source too.
 - The facts are written to stay true: no records that someone may break, no counts that change from year to year. If you find a mistake, [tell me](/contact/).
 - A run of a fact is its own mode, Fact, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+## Rhymes and tongue twisters
+
+The [rhymes](/rhymes/) are {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse and riddles in verse, and the [tongue twisters](/tongue-twisters/) are {{ twisters.length | num }} tongue twisters, every one printed in 1930 or earlier. Search them by title, writer, first line or their words. Keep one kind of rhyme, one collection, one writer or one length; keep the tongue twisters that drill one sound, worked out from their words.
+
+- Like a song, a rhyme or a tongue twister has no page of its own. Its title opens it in the reader, and **Type** types it on the practice page, with your place kept to the character.
+- A riddle's answer is not part of what you type. In the reader, **Show the answer** shows it; on the practice page the results show it once you have typed the riddle to its end.
+- What you type is the words as a dated printing gives them. The [license page](/license/#rhymes) names the books.
+- A run of a rhyme is its own mode, Rhyme, in your stats, and a run of a tongue twister is Tongue twister. Each counts toward your totals, your streak and XP, and sets no personal best.
+- The **Tongue twisters** drill on the [drills page](/drills/) is a short run of a few well-known twisters' words, apart from this list.
 
 ## Wikipedia
 
@@ -517,7 +526,7 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, and facts. The books, short stories, speeches, songs, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, and facts. The books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -733,7 +742,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, self-talk lines, facts, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song, a self-talk line, or a fact opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, facts, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song, a rhyme, a tongue twister, a self-talk line, or a fact opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 

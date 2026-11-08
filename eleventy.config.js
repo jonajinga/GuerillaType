@@ -25,6 +25,7 @@ import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
+import { soundLabel } from "./lib/rhyme-list.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -234,7 +235,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|self-talk|facts)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page.
   [/^\/library\/page\/\d+\/$/, "corpus"],
   [/^\/(library|quotes|poetry|idioms|parables|stories|speeches)\/[^/]+\/$/, "item"],
@@ -816,6 +817,8 @@ export default function (eleventyConfig) {
   );
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
+  /* A sound a tongue twister drills, as its list names it (lib/rhyme-list.js). */
+  eleventyConfig.addFilter("soundLabel", (k) => soundLabel(String(k || "")));
   /* Speeds in a sentence written in wpm ("Hit 60 wpm at 95%"), each
      marked for the person's unit (util/speed-unit.js): escaped, then
      every "60 wpm" wrapped in <span data-speed-wpm="60">, which the
