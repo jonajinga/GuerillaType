@@ -67,6 +67,7 @@
     "custom-lesson-progress": "node scripts/check-custom-lesson-progress.mjs",
     "game-powerups": "node scripts/check-game-powerups.mjs",
     "game-d3": "node scripts/check-game-d3.mjs",
+    "games": "node scripts/check-games.mjs",
     "css-split": "node scripts/check-css-split.mjs",
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
