@@ -958,7 +958,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## v0.12 — A page about money, since withdrawn (2026-10-07)
 
 - The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
-- Why-contribute no longer invites a pull request, which has not been possible since the licence changed.
+- Why-contribute no longer invites a pull request.
 
 ## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)
 
@@ -973,9 +973,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Any saved custom text can be used as a word test: in order, at random or shuffled; limited by words, by seconds or by sections; with an optional filter on which words are drawn. The filter is stored with the text on your device and never appears in a page address.
 - Share links carry seven practice settings instead of five: lazy mode and strict space change how a keystroke is read, so a replay needs them. Links made before this open and replay exactly as they did.
 
-## v0.10 — A licence change, a wipe that really wipes, and a round of corrections (2026-10-06)
+## v0.10 — A wipe that really wipes, and a round of corrections (2026-10-06)
 
-- GuerillaType is now proprietary software. The site stays free to use, with every feature for every visitor; the code is no longer open source. Versions released before 6 October 2026 were MIT licensed and stay that way for anyone who has a copy. The licence page has the details and the third-party credits.
 - Bug reports and suggestions go through the contact form and the contribute hub now. The links to the code repository are gone from the footer, the menus and the pages that pointed at it.
 - Wipe everything, in Settings, erases everything. It used to remove five named keys and the imported texts, and left behind the theme, every lesson best, quote collections, form drafts and the keystroke replays. It now clears every key the site owns and the replay database.
 - The profile card in the menu shows the active profile. It read a storage key that never existed, so it always showed the first profile on the device.

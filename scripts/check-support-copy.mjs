@@ -22,8 +22,9 @@
         words to the public domain under CC0 1.0 and links the legal
         code; the repository's LICENSE is the CC0 1.0 legal code;
         package.json says CC0-1.0; THIRD-PARTY-NOTICES.md says what the
-        dedication covers; and no built page calls the site proprietary
-        or claims a copyright for it.
+        dedication covers; and no built page claims a copyright for the
+        site or speaks of a license it had before (the "license history"
+        group of scripts/lib/public-clean-terms.json).
      E. No page invites a pull request.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
@@ -103,6 +104,7 @@ const reSrc = (t) => {
   return (t.startsWith("*") ? "\\w*" : "\\b") + body + (t.endsWith("*") ? "\\w*" : "\\b");
 };
 const MONEY = new RegExp(MONEY_TERMS.map(reSrc).join("|"), "i");
+const HISTORY = new RegExp(TERMS.groups.find((g) => g.name === "license history").terms.map(reSrc).join("|"), "i");
 const MONEY_SENTENCE = new RegExp(`[^.!?]*(?:${MONEY_TERMS.map(reSrc).join("|")})[^.!?]*[.!?]?`, "gi");
 const linkOffenders = [], wordOffenders = [];
 for (const f of all) {
@@ -145,20 +147,18 @@ chk(/^Creative Commons Legal Code\s+CC0 1\.0 Universal\b/.test(legal) && /Statem
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 chk(pkg.license === "CC0-1.0", "package.json says CC0-1.0", pkg.license);
 const notices = readFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
-/* A quoted licence may speak of proprietary works (Colemak's does); the
-   notices must not call this site one. */
-chk(/public domain under CC0 1\.0/.test(notices.slice(0, 1200)) && !/(?:GuerillaType|this (?:site|project|code)) is proprietary/i.test(notices), "THIRD-PARTY-NOTICES.md says what the dedication covers, and does not call the site proprietary");
+chk(/public domain under CC0 1\.0/.test(notices.slice(0, 1200)) && !HISTORY.test(notices), "THIRD-PARTY-NOTICES.md says what the dedication covers, and nothing of an earlier license");
 const claims = [];
 for (const f of all) {
   const route = f.slice(SITE.length).replace(/index\.html$/, "");
   if (CORPUS.test(route)) continue;
   const t = text(readFileSync(f, "utf8"));
-  if (/\bproprietary\b/i.test(t)) claims.push(`${route}: proprietary`);
+  if (HISTORY.test(t)) claims.push(`${route}: ${t.match(HISTORY)[0]}`);
   /* Quoted third-party notices keep their own "All rights reserved"
      (Ispell's, on the license page); a claim for the site would name it. */
   if (/©\s*\d{4}\s+GuerillaType/i.test(t) || /Copyright\s+©?\s*\d{4}\s+(?!by Kevin|by Benjamin|1993, Geoff)[^.]*All rights reserved/i.test(t)) claims.push(`${route}: copyright claim`);
 }
-chk(claims.length === 0, "no page calls the site proprietary or claims a copyright for it", claims.slice(0, 4).join(" | "));
+chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
 console.log("\nE. nothing contradicts it");
 const prs = [];

@@ -481,7 +481,7 @@ All of it ships together, from one branch, after the local preview and the gates
 - Write `src/_data/navigation.js` (section 4). Delete `megamenu.js` and the unused list in the old `navigation.js`. Remove the Featured code from `src/assets/js/megamenu.js`, keeping the Next lesson logic.
 - Add the links on `/contribute/` to Why contribute, Read the reviews and Thanks wall.
 - Make the footer read the data (11 links).
-- Make `search.js` take its section names and the old description words from the data, so search still finds Privacy by "cookies" and License by "proprietary".
+- Make `search.js` take its section names and the old description words from the data, so search still finds Privacy by "cookies" and License by "public domain".
 - Rewrite the menu text in `info-modal.js` in the same commit.
 
 **Done when:** both builds have 27 or 30 panel links, 11 footer links, no address twice on a surface, no label with two addresses, and `/why-contribute/` reachable in two.

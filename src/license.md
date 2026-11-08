@@ -21,10 +21,6 @@ You may copy, change, share and use all of it, for any purpose, without asking a
 
 The dedication covers only what is the site's own. Everything the site uses from others keeps its own license or public-domain status: for example satori (MPL-2.0), pdf.js (Apache-2.0), the fonts (SIL Open Font License), the word lists from Tatoeba (CC BY 2.0 FR) and from wordfreq, FrequencyWords and Wikipedia (CC BY-SA 4.0), the recorded sounds (each under the license its maker chose, named beside it below), and Wikipedia's articles (CC BY-SA 4.0). The books, stories, poems, quotes, idioms and parables, and the pictures and covers, are in the public domain. Every one is listed below, under Third-party assets, with its license.
 
-## Earlier releases
-
-Versions released before October 6, 2026, were published under the MIT license, and anyone who received one keeps the rights it gave.
-
 ## Your data and the texts
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, runs, stats, and progress) as plain JSON whenever you like.
