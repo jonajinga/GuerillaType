@@ -185,5 +185,5 @@
 .lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
 .lib-more{max-width:var(--col-list);margin:var(--space-4) auto 0;text-align:center}
 .lib-more[hidden]{display:none}
-.lib-gone{margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);max-width:none}
+.lib-gone{max-width:var(--col-list);margin:0 auto var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .lib-gone[hidden]{display:none}
