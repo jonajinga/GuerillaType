@@ -443,6 +443,12 @@ try {
 
   /* ================================================================ E */
   console.log("\n## E. Deleting the profile on the phone deletes it on the laptop, and it stays deleted");
+  /* The account allows 60 sync requests a minute (SYNC_LIMIT in
+     workers/api/wrangler.jsonc), and D2's rounds of syncing on two
+     devices of one account come close to it: on a busy machine the
+     delete below met a 429. A minute's pause gives E a fresh allowance,
+     as a person would have. */
+  await new Promise((r) => setTimeout(r, 61000));
   await openSettings(phone);
   const deleted = phone.page.waitForResponse((res) => res.request().method() === "DELETE" && /\/sync\//.test(res.url()), { timeout: 20000 }).catch(() => null);
   await phone.page.click("#profile-delete");
