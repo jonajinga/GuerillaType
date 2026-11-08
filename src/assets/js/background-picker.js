@@ -42,9 +42,17 @@
  * (lib/cover-sheets.js), set only as the card comes into view, so a
  * sheet is asked for once and only when one of its covers is seen. The
  * search reads a cover's title, author, painting, painter and the other
- * books or stories that show it. */
+ * books or stories that show it.
+ *
+ * The Space pictures (engine/space-backgrounds.js) follow the museum's
+ * kinds under one heading, Space, before the covers. A card is drawn as
+ * a museum picture's is, but its thumbnail is a cell of one of a few
+ * sheets, as a cover's is, set as it comes into view. The search also
+ * reads what a Space picture shows (its objects), the title its source
+ * gives it and the telescope that took it. */
 
 import { BACKGROUNDS, BACKGROUND_GROUPS, COVER_GROUPS, backgroundFiles, OWN_BACKGROUND, OWN_BACKGROUND_NAME, isCoverBackground } from "./engine/backgrounds.js";
+import { SPACE_BACKGROUNDS, SPACE_GROUP, isSpaceBackground, spaceThumb, spaceBy, spaceSource } from "./engine/space-backgrounds.js";
 import { icon } from "./util/icons.js";
 
 const el = (tag, cls, attrs = {}) => {
@@ -58,7 +66,15 @@ function card(b) {
   const li = el("li", "bg-card", { "data-background-id": b ? b.id : "", "data-tone": b ? b.tone : "none" });
   const pick = el("button", "bg-card__pick", { type: "button", "aria-pressed": "false", tabindex: "-1" });
   const frame = el("span", "bg-card__frame", { "aria-hidden": "true" });
-  if (b) {
+  const space = isSpaceBackground(b);
+  if (space) {
+    li.classList.add("bg-card--space");
+    /* A cell of a sheet, set as the card comes into view. */
+    const t = spaceThumb(b);
+    frame.classList.add("bg-card__frame--sheet");
+    if (t) frame.dataset.sheet = t.css;
+    li.dataset.more = [b.object, b.sourceTitle, spaceSource(b).telescope, spaceSource(b).name].filter(Boolean).join(" ");
+  } else if (b) {
     /* width and height give the box its shape before the file arrives. */
     const img = el("img", "bg-card__thumb", { alt: "", width: "240", height: "150", decoding: "async", "data-src": backgroundFiles(b).thumb });
     frame.append(img);
@@ -71,7 +87,7 @@ function card(b) {
   name.append(title);
   if (b) {
     const by = el("span", "bg-card__by");
-    by.textContent = b.artist;
+    by.textContent = space ? spaceBy(b) : b.artist;
     name.append(by);
   }
   pick.append(frame, name);
@@ -193,6 +209,15 @@ export function renderBackgroundGrid(host, { idPrefix = "bg", compact = false, o
     h.textContent = g.name;
     const ul = el("ul", "bg-grid__list", { "aria-labelledby": hid, "data-bg-group": g.id });
     for (const b of pics) ul.append(card(b));
+    host.append(h, ul);
+  }
+  /* Space, after the museum's kinds. */
+  if (SPACE_BACKGROUNDS.length) {
+    const hid = `${idPrefix}-group-${SPACE_GROUP.id}`;
+    const h = el(compact ? "p" : "h4", "bg-grid__heading", { id: hid, "data-bg-group": SPACE_GROUP.id });
+    h.textContent = SPACE_GROUP.name;
+    const ul = el("ul", "bg-grid__list", { "aria-labelledby": hid, "data-bg-group": SPACE_GROUP.id });
+    for (const b of SPACE_BACKGROUNDS) ul.append(card(b));
     host.append(h, ul);
   }
 }

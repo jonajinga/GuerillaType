@@ -690,8 +690,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="own">Your picture</option>
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
+          <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. Then {{ spaceBackgrounds.length }} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -721,6 +722,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         {% for b in backgrounds %}
         <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
         {% endfor %}
+        {#- A Space picture's credit line, exactly as its source gives it,
+            then its source page and its license. -#}
+        {% for b in spaceBackgrounds %}
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}. Credit: {{ b.creditLine }} <a href="{{ b.page }}" rel="noopener">{{ b.sourceName }}</a>, {% if b.licenseUrl %}<a href="{{ b.licenseUrl }}" rel="noopener license">{{ b.license }}</a>{% else %}{{ b.license }}{% endif %}.</p>
+        {% endfor %}
       </div>
     </div>
     {# A random picture after each run (the owner's request of 2 November
@@ -733,7 +739,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.</span>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>

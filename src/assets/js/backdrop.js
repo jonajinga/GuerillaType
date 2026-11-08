@@ -167,7 +167,8 @@ function showPicture(b) {
     source("image/avif", "", f.wideAvif),
     img,
   );
-  img.src = f.wideJpg;
+  /* A Space picture has no JPEG: the wide AVIF stands in. */
+  img.src = f.wideJpg || f.wideAvif;
   el.replaceChildren(picture);
 }
 

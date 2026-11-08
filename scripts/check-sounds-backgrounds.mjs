@@ -15,6 +15,14 @@
        folder; a picture from the Met, the National Gallery of Art,
        Statens Museum for Kunst or the Rijksmuseum names its own image
        file on that museum's image server;
+     - the Space pictures (engine/space-backgrounds.js): forty or more,
+       each with its source, its page's id, its image file on that
+       source, its credit as given, the date it was fetched, a tone and
+       a focus, NASA's credited to NASA or its centers alone; ESA/Webb's
+       and ESA/Hubble's CC BY 4.0, NASA's public domain; a wide and a
+       tall AVIF each within budget, the thumbnails in a few sheets,
+       nothing else in the folder, under 60 MB in all; each listed in
+       THIRD-PARTY-NOTICES.md with its credit, page, license and date;
      - a random picture after each run: the sets it offers, each one's
        pictures, and a pick that never repeats the picture showing;
      - every recorded file and every picture is credited in
@@ -66,6 +74,15 @@
        moved, a halo on the typing text (none on fields and filled
        buttons, none in high contrast mode, none under Medium), and a
        Dimming hint that names None;
+     - the Space group: after the museum's kinds and before the covers,
+       every picture, nothing of it loaded until it is in the grid's
+       view and then a sheet or two; the search finds a picture by an
+       object's name and by its telescope; choosing one saves it, fetches
+       its one file (the wide cut on a computer, the tall on a phone),
+       shows its credit, page and license under the picker, and text
+       holds its contrast over it at the default dimming on a light and
+       a dark theme; Quick settings names it; A space picture after a
+       run puts one on;
      - Settings and /license/ show the credits.
 
    Usage: node scripts/check-sounds-backgrounds.mjs
@@ -183,11 +200,76 @@ const coverKeys = Object.entries(coverRec.images).filter(([, r]) => r.avif && r.
   chk(ext[0].join() === "255,255,255" && ext[1].join() === "0,0,0", "the contrast plan over a cover assumes white and black, as over a museum picture");
 }
 
+/* ---------------- the Space pictures, without a browser ---------------- */
+/* The owner's request of 8 November 2026: "Add NASA and James Webb
+   telescope images as background image options". */
+console.log("space pictures");
+const SP = await imp("src/assets/js/engine/space-backgrounds.js");
+const SN = SP.SPACE_BACKGROUNDS.length;
+{
+  const L = SP.SPACE_BACKGROUNDS;
+  chk(SN >= 40 && SN <= 220, `a Space group of forty to two hundred and twenty pictures (${SN})`);
+  chk(new Set(L.map((b) => b.id)).size === SN && !L.some((b) => B.BACKGROUNDS.some((m) => m.id === b.id)), "Space ids are unique, and none is a museum picture's");
+  chk(L.every((b) => B.backgroundById(b.id) === b && B.isSpaceBackground(b) && !B.isSpaceBackground(B.BACKGROUNDS[0])), "a Space picture is found by its id, as a museum picture is");
+  const hosts = { webb: /^https:\/\/cdn\.esawebb\.org\/archives\/images\//, hubble: /^https:\/\/cdn\.esahubble\.org\/archives\/images\//, nasa: /^https:\/\/images-assets\.nasa\.gov\/image\// };
+  const refs = { webb: /^[A-Za-z0-9_-]+$/, hubble: /^[a-z0-9]+$/, nasa: /^[A-Za-z0-9_-]+$/ };
+  /* NASA's own pictures only: credited to NASA or one of its centers alone. */
+  const nasaCredit = /^NASA(\/(JPL|JPL-Caltech|GSFC|Goddard|JSC|SDO))*$/;
+  const bad = L.filter((b) => !/^(webb|hubble|nasa)-[a-z0-9-]+$/.test(b.id) || !b.id.startsWith(b.source + "-") || !(b.source in SP.SPACE_SOURCES)
+    || !refs[b.source].test(b.ref) || !hosts[b.source].test(b.img) || !/^\d{4}-\d{2}-\d{2}$/.test(b.fetched) || !["light", "dark"].includes(b.tone)
+    || !(b.v >= 1) || !Array.isArray(b.focus) || b.focus.length !== 2 || b.focus.some((v) => !(v >= 0 && v <= 1))
+    || !b.title || !b.sourceTitle || !b.credit || b.credit !== b.credit.trim() || /[\u2013\u2014]/.test(b.title + b.object)
+    || (b.source === "nasa" && !nasaCredit.test(b.credit)));
+  chk(bad.length === 0, "every Space picture has a title (no dash), its source's title, a credit, a source, its page's id, its image file on that source, the date it was fetched, a tone, a version and a focus; NASA's are credited to NASA or its centers alone", bad.map((b) => b.id).join(" "));
+  chk(SP.SPACE_SOURCES.webb.license === "CC BY 4.0" && SP.SPACE_SOURCES.hubble.license === "CC BY 4.0" && SP.SPACE_SOURCES.webb.licenseUrl === "https://creativecommons.org/licenses/by/4.0/" && SP.SPACE_SOURCES.hubble.licenseUrl === SP.SPACE_SOURCES.webb.licenseUrl && /public domain/.test(SP.SPACE_SOURCES.nasa.license),
+    "ESA/Webb's and ESA/Hubble's pictures are CC BY 4.0, with the license's address; NASA's are public domain");
+  chk(Object.keys(SP.SPACE_SOURCES).every((k) => L.some((b) => b.source === k)), `every source gives at least one picture (${Object.keys(SP.SPACE_SOURCES).map((k) => `${k} ${L.filter((b) => b.source === k).length}`).join(", ")})`);
+  const tonesS = { light: L.filter((b) => b.tone === "light").length, dark: L.filter((b) => b.tone === "dark").length };
+  console.log(`  (space: ${tonesS.dark} dark, ${tonesS.light} light)`);
+  /* The files: a wide and a tall AVIF each, and the sheets. */
+  const dir = path.join(ROOT, "src/assets/img/space");
+  const SBUDGET = { wideAvif: 400, tallAvif: 200 };
+  const expected = new Set(["sheets"]);
+  let bytes = 0;
+  const sizeFails = [], noticeFails = [];
+  for (const b of L) {
+    const f = B.backgroundFiles(b);
+    if (Object.keys(f).join() !== "wideAvif,tallAvif") sizeFails.push(`${b.id}: ${Object.keys(f).join()}`);
+    for (const [k, url] of Object.entries(f)) {
+      const name = url.replace(/^\/assets\/img\/space\//, "");
+      expected.add(name);
+      const full = path.join(dir, name);
+      if (!fs.existsSync(full)) { sizeFails.push(`${name} missing`); continue; }
+      const kb = fs.statSync(full).size / 1024;
+      bytes += kb;
+      if (kb > SBUDGET[k]) sizeFails.push(`${name} ${kb.toFixed(0)} KB > ${SBUDGET[k]}`);
+    }
+    const t = SP.spaceThumb(b);
+    if (!t || !SP.SPACE_SHEETS.some((n) => t.url === `/assets/img/space/sheets/${n}.webp`)) sizeFails.push(`${b.id}: no thumbnail cell`);
+    const row = notices.split("\n").find((l) => l.includes(`\`${b.id}-${b.v}-*\``)) || "";
+    if (!(row.includes(SP.spacePage(b) + " ") && row.includes(b.credit.replace(/\|/g, "\\|")) && row.includes(b.fetched) && row.includes(SP.SPACE_SOURCES[b.source].license))) noticeFails.push(b.id);
+  }
+  chk(sizeFails.length === 0, `every Space picture is a wide and a tall AVIF, on disk and within budget (wide ${SBUDGET.wideAvif} KB, tall ${SBUDGET.tallAvif}), with a thumbnail cell in a sheet`, sizeFails.slice(0, 6).join("; "));
+  const files = fs.readdirSync(dir);
+  chk(files.every((f) => expected.has(f)), "nothing else in src/assets/img/space", files.filter((f) => !expected.has(f)).join(" "));
+  const plan = SP.spaceSheetPlan(SN);
+  const sheetFiles = fs.readdirSync(path.join(dir, "sheets"));
+  let sheetBytes = 0;
+  for (const f of sheetFiles) sheetBytes += fs.statSync(path.join(dir, "sheets", f)).size / 1024;
+  chk(SP.SPACE_SHEETS.length === plan.length && sheetFiles.length === plan.length && SP.SPACE_SHEETS.every((n) => sheetFiles.includes(n + ".webp")) && sheetBytes / plan.length < 300,
+    `the thumbnails are ${plan.length} sheets of up to forty, nothing else, under 300 KB each (${(sheetBytes / plan.length).toFixed(0)} KB on average)`, sheetFiles.join(" "));
+  chk(noticeFails.length === 0, "THIRD-PARTY-NOTICES.md lists every Space picture's files with its credit as given, its page, its license and the date it was fetched", noticeFails.join(" "));
+  chk(bytes + sheetBytes < 60 * 1024, `the Space pictures stay under 60 MB (${((bytes + sheetBytes) / 1024).toFixed(1)} MB)`);
+  console.log(`  (space pictures: ${((bytes + sheetBytes) / 1024).toFixed(2)} MB in ${SN * 2 + plan.length} files; a visitor downloads one picture file)`);
+}
+
 /* ---------------- a random picture after each run, without a browser ---------------- */
 console.log("a random picture after each run");
 {
   const sets = [...B.RANDOM_BACKGROUND_SETS.map((r) => r.id), ...B.BACKGROUND_GROUPS.map((g) => B.randomKindValue(g.id))];
-  chk(JSON.stringify(B.RANDOM_BACKGROUND_SETS.map((r) => r.id)) === JSON.stringify(["off", "any", "light", "dark", "covers", "everything"]), "the sets are Off, Any picture, A light picture, A dark picture, A cover and Any picture or cover, then each kind");
+  chk(JSON.stringify(B.RANDOM_BACKGROUND_SETS.map((r) => r.id)) === JSON.stringify(["off", "any", "light", "dark", "space", "covers", "everything"]), "the sets are Off, Any picture, A light picture, A dark picture, A space picture, A cover and Any picture or cover, then each kind");
+  chk(B.randomBackgroundPool("space", coverKeys).length === SN && B.randomBackgroundPool("space").every((b) => B.isSpaceBackground(b)) && !B.randomBackgroundPool("any", coverKeys).some((b) => B.isSpaceBackground(b)) && !B.randomBackgroundPool("everything", coverKeys).some((b) => B.isSpaceBackground(b)),
+    "A space picture holds every Space picture, and Any picture, Light, Dark and Any picture or cover keep to the museum's pictures (and the covers)");
   chk(B.randomBackgroundSet(undefined) === "off" && B.randomBackgroundSet("kind:nowhere") === "off" && B.randomBackgroundSet("sepia") === "off" && B.randomBackgroundSet("kind:water") === "kind:water", "an unknown value counts as off");
   chk(B.randomBackgroundPool("off").length === 0 && B.pickRandomBackground("off", "") === null, "off picks nothing");
   chk(B.randomBackgroundPool("any", coverKeys).length === N && B.randomBackgroundPool("light", coverKeys).length === tones.light && B.randomBackgroundPool("dark", coverKeys).length === tones.dark, "Any holds every museum picture and no cover, Light and Dark the pictures of that tone");
@@ -698,7 +780,7 @@ if (!BASE) {
     await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
     await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 0, null, { timeout: 10000 }).catch(() => {});
     const st = await page.evaluate(() => ({
-      cards: document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover)").length,
+      cards: document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover):not(.bg-card--space)").length,
       own: (document.querySelectorAll("#bg-grid .bg-card")[0] || {}).dataset?.backgroundId,
       none: (document.querySelectorAll("#bg-grid .bg-card")[1] || {}).dataset?.backgroundId,
       pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
@@ -711,7 +793,7 @@ if (!BASE) {
     }));
     /* Your picture (check-look-extras) first, then None. */
     chk(st.cards === N + 2 && st.own === "own" && st.none === "", `scrolled near, the grid holds Your picture and None first, and every museum picture (${st.cards} cards)`);
-    chk(JSON.stringify(st.headings) === JSON.stringify(B.BACKGROUND_GROUPS.map((g) => g.name)), "the pictures are grouped by kind, under headings", st.headings.join(" | "));
+    chk(JSON.stringify(st.headings) === JSON.stringify([...B.BACKGROUND_GROUPS.map((g) => g.name), "Space"]), "the pictures are grouped by kind, under headings, and Space follows them", st.headings.join(" | "));
     chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
     chk(st.hint.includes(`${N} to choose from`), "the hint's count is the number of pictures", st.hint);
     chk(st.selectHidden, "the select behind the grid is hidden from screen readers and from Tab");
@@ -720,7 +802,7 @@ if (!BASE) {
     const seen = thumbs().length;
     chk(seen > 0 && seen < N, `in view, only the thumbnails in sight load (${seen} of ${N})`);
     /* To the last museum picture: the covers follow it. */
-    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const last = [...b.querySelectorAll(".bg-card:not(.bg-card--cover)")].pop(); b.scrollTop = last.offsetTop - b.offsetTop; });
+    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const last = [...b.querySelectorAll(".bg-card:not(.bg-card--cover):not(.bg-card--space)")].pop(); b.scrollTop = last.offsetTop - b.offsetTop; });
     await page.waitForTimeout(800);
     chk(thumbs().length > seen, `scrolling the grid loads more (${thumbs().length})`);
     chk(thumbs().every((u) => u.startsWith(origin)) && requests.every((u) => !/\.(avif|webp|jpe?g)(\?|$)/.test(u) || u.startsWith(origin)), "every thumbnail comes from this site");
@@ -764,7 +846,7 @@ if (!BASE) {
     chk(home === "own" && back.value === "" && !back.layer, "Home goes back to the first card, Your picture; None is next to it, and Space chooses it", JSON.stringify({ home, ...back }));
     /* Filters and search. */
     await page.click("[data-bg-filter='dark']");
-    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover)")].filter((c) => !c.hidden && c.dataset.backgroundId && c.dataset.backgroundId !== "own").map((c) => c.dataset.tone));
+    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover):not(.bg-card--space)")].filter((c) => !c.hidden && c.dataset.backgroundId && c.dataset.backgroundId !== "own").map((c) => c.dataset.tone));
     chk(darkShown.length === tones.dark && darkShown.every((t) => t === "dark"), `Dark pictures shows the ${tones.dark} dark museum pictures`, darkShown.length);
     await page.click("[data-bg-filter='all']");
     await page.fill("#bg-grid-search", "hokusai");
@@ -967,6 +1049,119 @@ if (!BASE) {
     await context.close();
   }
 
+  /* ---- the Space pictures: in the picker, behind the page, credited ---- */
+  console.log("space pictures in the browser");
+  {
+    const { context, page, requests, errors } = await fresh();
+    const spaceReq = () => requests.filter((u) => u.includes("/assets/img/space/")).map((u) => new URL(u).pathname);
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
+    await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card--space").length > 0, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    chk(spaceReq().length === 0, "while the Space group is out of the grid's view, none of its sheets or pictures loads", spaceReq().join(" "));
+    const st = await page.evaluate(() => {
+      const h = document.querySelector('#bg-grid .bg-grid__heading[data-bg-group="space"]');
+      const list = document.querySelector('#bg-grid .bg-grid__list[data-bg-group="space"]');
+      const all = [...document.querySelectorAll("#bg-grid .bg-card")];
+      const firstSpace = all.findIndex((c) => c.classList.contains("bg-card--space"));
+      const lastSpace = all.length - 1 - [...all].reverse().findIndex((c) => c.classList.contains("bg-card--space"));
+      return {
+        heading: h && h.textContent, labelled: list && list.getAttribute("aria-labelledby") === (h && h.id),
+        cards: list ? list.querySelectorAll(".bg-card--space").length : 0,
+        between: all.slice(0, firstSpace).every((c) => !c.classList.contains("bg-card--cover")) && all.slice(firstSpace, lastSpace + 1).every((c) => c.classList.contains("bg-card--space")),
+        options: [...document.querySelectorAll('#pref-background optgroup[label="Space"] option')].length,
+        hint: document.getElementById("pref-background-hint").textContent,
+      };
+    });
+    chk(st.heading === "Space" && st.labelled && st.cards === SN && st.between, `the picker has a Space group, after the museum's kinds and before the covers, with all ${SN} pictures`, JSON.stringify(st));
+    chk(st.options === SN, "the hidden select holds an option for each, so the page's Reset and search know them", st.options);
+    chk(st.hint.includes(`${SN} pictures of space`), "the hint counts them", st.hint);
+    /* Scroll to Space: its sheets load, a sheet for many cards, and never a full picture. */
+    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const c = b.querySelector(".bg-card--space"); b.scrollTop = c.offsetTop - b.offsetTop - 30; });
+    await page.waitForTimeout(800);
+    const sheets = spaceReq();
+    const drawn = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card--space .bg-card__frame")].filter((f) => f.style.backgroundImage).length);
+    chk(sheets.length >= 1 && sheets.length <= 2 && sheets.every((u) => /^\/assets\/img\/space\/sheets\/space-\d+-[0-9a-f]{10}\.webp$/.test(u)) && drawn > 0 && drawn < SN,
+      `in view, the Space thumbnails come from ${sheets.length} sheet${sheets.length === 1 ? "" : "s"}, and only the cards near the view are drawn (${drawn})`, sheets.join(" "));
+    const frame = await page.evaluate(() => { const f = document.querySelector("#bg-grid .bg-card--space .bg-card__frame[style]"); const r = f.getBoundingClientRect(); return { w: r.width, h: r.height, bg: f.style.backgroundSize }; });
+    chk(Math.abs(frame.w / frame.h - 1.6) < 0.05 && /%/.test(frame.bg), "a Space card has a museum card's shape, its cell scaled to fit", JSON.stringify(frame));
+    /* The search finds a picture by what it shows, and by its telescope. */
+    const pick = SP.SPACE_BACKGROUNDS.find((b) => b.object && b.source === "webb") || SP.SPACE_BACKGROUNDS[0];
+    const objName = pick.object.split(",")[0].trim();
+    await page.fill("#bg-grid-search", objName);
+    await page.waitForTimeout(250);
+    const found = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    chk(found.includes(pick.id) && found.length < 20, `typing an object's name finds its picture ("${objName}", ${found.length} shown)`, found.slice(0, 6).join(" "));
+    await page.fill("#bg-grid-search", "James Webb");
+    await page.waitForTimeout(250);
+    const webb = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    chk(webb.length === SP.SPACE_BACKGROUNDS.filter((b) => b.source === "webb").length && webb.every((id) => id.startsWith("webb-")), `typing "James Webb" finds the Webb pictures (${webb.length})`);
+    await page.fill("#bg-grid-search", objName);
+    await page.waitForTimeout(250);
+    /* Choosing one: saved, behind the page, its file alone, credited. */
+    const mark = requests.length;
+    await page.click(`#bg-grid [data-background-id="${pick.id}"] .bg-card__pick`);
+    await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const on = await page.evaluate((id) => {
+      const img = document.querySelector(".backdrop__img");
+      const credit = document.querySelector(`[data-background-credit="${id}"]`);
+      return {
+        value: document.getElementById("pref-background").value, layer: document.documentElement.getAttribute("data-backdrop"),
+        src: img && img.currentSrc, w: img && img.naturalWidth, alt: img && img.getAttribute("alt"),
+        credit: credit && !credit.hidden ? { text: credit.textContent, links: [...credit.querySelectorAll("a")].map((a) => a.href) } : null,
+        others: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).length,
+        dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
+      };
+    }, pick.id);
+    const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.background; });
+    chk(on.value === pick.id && prof === pick.id && on.layer === pick.id, "choosing a Space picture saves it and puts it behind the page", JSON.stringify({ value: on.value, layer: on.layer }));
+    const files = B.backgroundFiles(pick);
+    const got = requests.slice(mark).filter((u) => /\/assets\/img\/(space|backgrounds)\/[^/]+\.(avif|jpg)/.test(u)).map((u) => new URL(u).pathname);
+    chk(on.src === origin + files.wideAvif && on.w === SP.SPACE_SIZES.wide[0] && on.alt === "" && got.length === 1 && got[0] === files.wideAvif,
+      `on a computer, its wide AVIF alone is fetched, ${SP.SPACE_SIZES.wide[0]} pixels wide, from this site, with an empty alt`, `${on.src} ${on.w} ${got.join(" ")}`);
+    const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    chk(!!on.credit && on.others === 1 && straight(on.credit.text).includes(straight(pick.credit)) && on.credit.links.includes(SP.spacePage(pick)) && on.credit.links.includes("https://creativecommons.org/licenses/by/4.0/") && /CC BY 4\.0/.test(on.credit.text),
+      "its credit shows under the picker: the credit line as its page gives it, a link to the page and to CC BY 4.0", JSON.stringify(on.credit));
+    chk(!on.dimHidden, "the dimming, blur, brightness, saturation and opacity rows appear for a Space picture");
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await page.waitForTimeout(200);
+      const c = await contrastOnPage(page);
+      const bad = judge(c);
+      chk(Math.abs(c.dim - 0.88) < 0.02 || c.dim > 0.88, `${theme} theme: at the default dimming (${c.dim}), every color holds its contrast over a Space picture`, bad.join(", "));
+      chk(bad.length === 0, `${theme} theme: text, the cursor, errors and rules over a Space picture reach 4.5:1 and 3:1`, bad.join(", "));
+    }
+    /* A NASA picture's credit says public domain and links its page. */
+    const nasa = SP.SPACE_BACKGROUNDS.find((b) => b.source === "nasa");
+    const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; }, nasa.id);
+    chk(!!nc && straight(nc.text).includes(straight(nasa.credit)) && /public domain/.test(nc.text) && nc.links.join() === SP.spacePage(nasa), "a NASA picture's credit names NASA's credit, says public domain and links its page", JSON.stringify(nc));
+    /* Quick settings names it by its title. */
+    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.click("#tt-more");
+    await page.waitForTimeout(150);
+    await page.click("#tt-qs-background");
+    await page.waitForTimeout(150);
+    const qc = await page.evaluate((qid) => { const o = document.querySelector(`[data-qs-id="${qid}"]`); return o && { name: o.textContent.trim(), on: o.getAttribute("aria-checked") }; }, "bg:" + pick.id);
+    chk(!!qc && qc.on === "true" && qc.name === pick.title, "Quick settings shows the chosen Space picture by its title, marked", JSON.stringify(qc));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+    /* On a phone, the tall cut. */
+    {
+      const { context: c2, page: p2, requests: r2 } = await fresh({ width: 390, height: 844 });
+      await p2.goto(BASE + "/about/");
+      await setPrefs(p2, { background: pick.id });
+      await p2.goto(BASE + "/privacy/");
+      await p2.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      const src = await p2.evaluate(() => { const i = document.querySelector(".backdrop__img"); return i && { src: i.currentSrc, w: i.naturalWidth }; });
+      const got2 = r2.filter((u) => /\/assets\/img\/space\/[^/]+\.avif/.test(u)).map((u) => new URL(u).pathname);
+      chk(!!src && src.src === origin + files.tallAvif && src.w === SP.SPACE_SIZES.tall[0] && got2.join() === files.tallAvif, "on a phone, its tall AVIF alone is fetched", JSON.stringify(src) + " " + got2.join(" "));
+      await c2.close();
+    }
+  }
+
   /* ---- a random picture after each run ---- */
   console.log("a random picture after each run");
   {
@@ -991,7 +1186,8 @@ if (!BASE) {
       return sel && { value: sel.value, opts: [...sel.options].map((o) => o.value), hint: document.getElementById("pref-randomBackground-hint").textContent, label: document.querySelector('label[for="pref-randomBackground"]').textContent };
     });
     chk(!!row && row.value === "off" && row.label === "Random picture after each run", "Settings has Random picture after each run beside the picture, and it starts off", JSON.stringify(row && { value: row.value, label: row.label }));
-    chk(!!row && JSON.stringify(row.opts) === JSON.stringify(["off", "any", "light", "dark", "covers", "everything", ...B.BACKGROUND_GROUPS.map((g) => "kind:" + g.id)]), "its choices are Off, Any picture, a light or a dark picture, a cover, any picture or cover, and each kind", row && row.opts.join(" "));
+    chk(!!row && JSON.stringify(row.opts) === JSON.stringify(["off", "any", "light", "dark", "space", "covers", "everything", ...B.BACKGROUND_GROUPS.map((g) => "kind:" + g.id)]), "its choices are Off, Any picture, a light or a dark picture, a space picture, a cover, any picture or cover, and each kind", row && row.opts.join(" "));
+    chk(!!row && /the Space pictures join in only with A space picture/.test(row.hint), "its hint says Any picture leaves the Space pictures out", row && row.hint);
     chk(!!row && /the covers join in only with A cover or Any picture or cover/.test(row.hint), "its hint says Any picture leaves the covers out", row && row.hint);
     chk(!!row && /picked at random from this set/.test(row.hint) && /dimming and blur stay/.test(row.hint), "its hint says what happens, and that the dimming and blur stay", row && row.hint);
     const start = B.BACKGROUNDS.find((b) => b.tone === "light");
@@ -1049,6 +1245,18 @@ if (!BASE) {
       chk(!!key && (await saved(page)).background === now && got.includes("/data/cover-files.json") && got.filter((u) => u.endsWith(".avif")).length === 1 && got.some((u) => u.startsWith(`/assets/img/covers/${key}-`)) && !got.includes("/data/cover-backgrounds.json"),
         "A cover: a run puts a cover on, saved, with the list of covers' files and the one cover fetched, not the picker's list", `${now} ${got.join(" ")}`);
     }
+    /* A space picture: a run puts on a Space picture, one file. */
+    await setPrefs(page, { background: "", randomBackground: "space" });
+    {
+      let mark = 0;
+      await typeRun(page, () => { mark = requests.length; });
+      await page.waitForFunction(() => /^(webb|hubble|nasa)-/.test(document.documentElement.getAttribute("data-backdrop") || ""), null, { timeout: 10000 }).catch(() => {});
+      await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      const now = await shown(page);
+      const got = requests.slice(mark).filter((u) => /\/assets\/img\/(space|backgrounds)\/[^/]+\.(avif|jpg)/.test(u)).map((u) => new URL(u).pathname);
+      chk(B.isSpaceBackground(now) && (await saved(page)).background === now && got.length === 1 && got[0] === `/assets/img/space/${now}-${B.backgroundById(now).v}-wide.avif`,
+        "A space picture: a run puts a Space picture on, saved, with its one wide file fetched", `${now} ${got.join(" ")}`);
+    }
     /* Quick settings, in the test's More menu, offers it too. */
     await setPrefs(page, { randomBackground: "off" });
     await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -1062,7 +1270,7 @@ if (!BASE) {
       const opts = [...list.querySelectorAll(".qs-opt")].filter((o) => (o.dataset.qsId || "").startsWith("bgrnd:"));
       return { ids: opts.map((o) => o.dataset.qsId), names: opts.map((o) => o.textContent.trim()), on: opts.filter((o) => o.getAttribute("aria-checked") === "true").map((o) => o.dataset.qsId) };
     });
-    chk(JSON.stringify(qs.ids) === JSON.stringify(["bgrnd:off", "bgrnd:any", "bgrnd:light", "bgrnd:dark", "bgrnd:covers", "bgrnd:everything"]) && JSON.stringify(qs.on) === JSON.stringify(["bgrnd:off"]), "Quick settings, Background picture: Off, Any picture, a light or a dark picture, a cover, any picture or cover, with Off marked", JSON.stringify(qs));
+    chk(JSON.stringify(qs.ids) === JSON.stringify(["bgrnd:off", "bgrnd:any", "bgrnd:light", "bgrnd:dark", "bgrnd:space", "bgrnd:covers", "bgrnd:everything"]) && JSON.stringify(qs.on) === JSON.stringify(["bgrnd:off"]), "Quick settings, Background picture: Off, Any picture, a light or a dark picture, a space picture, a cover, any picture or cover, with Off marked", JSON.stringify(qs));
     await page.click('[data-qs-id="bgrnd:light"]');
     await page.waitForTimeout(200);
     chk((await saved(page)).randomBackground === "light", "choosing one there saves it, the same setting as in Settings");
@@ -1142,6 +1350,10 @@ if (!BASE) {
     for (const t of recorded) if (!text.includes(t.credit.by) || !links.includes(t.credit.url)) missing.push(t.id);
     for (const b of B.BACKGROUNDS) if (!text.includes(b.title) || !links.includes(B.museumPage(b))) missing.push(b.id);
     chk(missing.length === 0, "/license/ credits every recorded set and every picture, with links", missing.join(" "));
+    const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    const spaceMissing = SP.SPACE_BACKGROUNDS.filter((b) => !text.includes(straight(b.title)) || !text.includes(straight(b.credit)) || !links.includes(SP.spacePage(b))).map((b) => b.id);
+    chk(spaceMissing.length === 0 && links.includes("https://creativecommons.org/licenses/by/4.0/") && /does not mean that NASA, ESA or the Canadian Space Agency endorses/.test(text),
+      "/license/ credits every Space picture with its credit line and a link to its page, links CC BY 4.0, and says no agency endorses the site", spaceMissing.join(" "));
     await context.close();
   }
   await browser.close();
