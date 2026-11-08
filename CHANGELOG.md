@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Lists no longer move when you jump to the end (2026-11-08)
+
+- On the poems, quotes, idioms, lessons, drills, challenges and word lists, dragging the scroll bar to the end of the list moved the rows on screen a moment later, as each was drawn at its real height. Every row shown is now drawn at once, so nothing moves.
+
 ## The library has the same search, filters and sort as every list (2026-11-08)
 
 - The library uses the controls of the other lists: a search, filters for the genre, the era, the author, the length and how far you are, and a sort by title, author, year, length or when you last typed a book. What you choose is in the address, so a list can be shared and Back undoes a filter, and the page opens as you left it.

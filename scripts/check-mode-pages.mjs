@@ -41,6 +41,8 @@
      M. The library's further pages: a page's own hundred and its pager
         until something is chosen, then every book, each cover from its
         own page's sheet.
+     N. A jump to the end of each list (the scroll bar, not a key) moves
+        no row on screen: every row shown is laid out.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-pages.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -195,6 +197,24 @@ for (const pg of PAGES) {
   let s = await p.evaluate(READ, pg.key);
   chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === Math.min(total, 200), "C0 with JavaScript: the whole count, and up to 200 rows shown", `${s.count}; ${s.shown.length} shown`);
   const cls0 = await p.evaluate(() => window.__cls);
+  /* ── N. a jump to the end ───────────────────────────────────────── */
+  {
+    /* As the scroll bar does it (not a key, which a shift is excused
+       for): every row shown is laid out, so the rows on screen at the
+       end stay where they are. */
+    const jump = await p.evaluate(async () => {
+      const before = window.__cls;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const at = () => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }).map((el) => [el.dataset.id, Math.round(el.getBoundingClientRect().top)]);
+      const first = at();
+      await new Promise((r) => setTimeout(r, 700));
+      const later = new Map(at());
+      return { cls: window.__cls - before, rows: first.length, moved: first.filter(([id, y]) => later.get(id) !== y).length, y: Math.round(scrollY) };
+    });
+    chk(jump.cls < 0.01 && jump.moved === 0, "N1 a jump to the end of the list moves nothing", `layout shift ${jump.cls.toFixed(4)}, ${jump.moved} of ${jump.rows} rows on screen moved`);
+    await p.evaluate(() => window.scrollTo(0, 0));
+  }
   {
     const h = await p.evaluate(() => [...document.querySelectorAll(".lc-bar [data-lc-q], .lc-bar select, .lc-bar__row > .btn")].filter((el) => el.offsetParent).map((el) => {
       const r = el.getBoundingClientRect(); return [Math.round(r.height * 10) / 10, Math.round((r.top + r.height / 2) * 10) / 10];

@@ -78,11 +78,13 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 
 /* ── A row: name, one line, its facts, your progress, Start ───────── */
 .lc-row{position:relative}
-/* A row far down the list is not laid out or painted until it nears
-   the screen, so a long list redraws fast. Not the first screenful
-   (util/list-controls.js marks the rest .lc-row--far): a row drawn at a
-   guessed height first would move what is under it. */
-.lc-row--far{content-visibility:auto;contain-intrinsic-size:auto 5.5rem}
+/* Every row shown is laid out. A row far down the list was once left
+   unlaid until it neared the screen, at a guessed height, and a jump to
+   the end of the list (End, or the scroll bar) then moved the rows on
+   screen as each was drawn at its real one: 0.28 of layout shift on
+   /poetry/, 0.25 on /quotes/. A list shows 200 rows at a time (Show
+   more adds 200), so laying them all out costs little
+   (scripts/check-mode-pages.mjs, N). */
 .lc-row:has(> .lc-row__progress){grid-template-columns:minmax(0, 1fr) auto auto}
 span.lib-item__title{cursor:inherit}
 span.lib-item__title:hover{text-decoration:none}
