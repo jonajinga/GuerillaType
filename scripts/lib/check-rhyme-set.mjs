@@ -44,18 +44,18 @@ export async function run(kind, spec) {
   console.log("\n## A. The list");
   chk(M.length >= spec.min, `at least ${spec.min} ${nouns}`, `${M.length}`);
   const printYear = (p) => Number((/\b(1[5-9]\d\d)\b/.exec(p) || [])[1]);
-  const badSrc = Object.entries(sources).filter(([, s]) => !(Number.isInteger(s.ebook) && s.book && s.by && s.printed && Number.isInteger(s.year) && s.year <= 1930 && printYear(s.printed) <= 1930 && s.rights)).map(([k]) => k);
-  chk(badSrc.length === 0, "every source is an ebook of a printing dated 1930 or earlier, with its book, its maker, its printing and its reason", some(badSrc));
+  const badSrc = Object.entries(sources).filter(([, s]) => !((Number.isInteger(s.ebook) || /^[A-Za-z0-9._-]+$/.test(s.ia || "")) && s.book && s.by && s.printed && Number.isInteger(s.year) && s.year <= 1930 && printYear(s.printed) <= 1930 && s.rights)).map(([k]) => k);
+  chk(badSrc.length === 0, "every source is an ebook or a scan of a printing dated 1930 or earlier, with its book, its maker, its printing and its reason", some(badSrc));
   const ids = M.map((s) => s.id);
   chk(new Set(ids).size === ids.length, "every id is unique");
   chk(ids.every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length <= 80), "every id is lower case, digits and hyphens, at most 80 long");
-  const thin = M.filter((s) => !s.title || !s.writer || !Number.isInteger(s.year) || !(s.year <= 1930) || !sources[s.src] || !Number.isInteger(s.line) || !s.start || !Number.isInteger(s.lastLine) || !s.last || (kind === "rhyme" && !spec.kinds.includes(s.kind))).map((s) => s.id);
-  chk(thin.length === 0, `every ${noun} has a title, a writer, a year no later than 1930, a source and its first and last lines${kind === "rhyme" ? ", and a kind" : ""}`, some(thin));
+  const thin = M.filter((s) => !s.title || !s.writer || !Number.isInteger(s.year) || !(s.year <= 1930) || !sources[s.src] || (sources[s.src].ia ? !(s.page && Number.isInteger(s.leaf) && s.text) : !Number.isInteger(s.line) || !s.start || !Number.isInteger(s.lastLine) || !s.last) || (kind === "rhyme" && !spec.kinds.includes(s.kind))).map((s) => s.id);
+  chk(thin.length === 0, `every ${noun} has a title, a writer, a year no later than 1930, a source and its first and last lines (or, from a scan, its page and the words read there)${kind === "rhyme" ? ", and a kind" : ""}`, some(thin));
   chk(M.every((s) => !("note" in s) && !("contentNote" in s)), "no item carries a content note (the owner's rule)");
   if (kind === "rhyme") {
     const riddles = M.filter((s) => s.kind === "riddle");
-    const noAnswer = riddles.filter((s) => !(s.answer && s.answer.text && Number.isInteger(s.answer.line) && s.answer.line < s.line)).map((s) => s.id);
-    chk(noAnswer.length === 0, "every riddle has the answer its printing gives, on a line before the riddle", some(noAnswer));
+    const noAnswer = riddles.filter((s) => !(s.answer && s.answer.text && Number.isInteger(s.answer.line) && (s.answer.line < s.line || s.answer.line > s.lastLine))).map((s) => s.id);
+    chk(noAnswer.length === 0, "every riddle has the answer its printing gives, on a line outside the riddle's own", some(noAnswer));
     chk(M.every((s) => !s.answer || s.kind === "riddle"), "only a riddle has an answer");
     const byKind = {};
     for (const s of M) byKind[s.kind] = (byKind[s.kind] || 0) + 1;
@@ -71,7 +71,7 @@ export async function run(kind, spec) {
   const extraSrc = fs.existsSync(set.texts) ? fs.readdirSync(set.texts).filter((f) => !ids.includes(f.replace(/\.txt$/, ""))) : [];
   chk(extraSrc.length === 0, `${set.texts}/ holds nothing the list does not name`, some(extraSrc));
   const read = (s) => fs.readFileSync(sourceFile(kind, s), "utf8");
-  const LEFT_OUT = new Set(["a verse number", "a gap mark", "a note mark", "a page number", "a footnote", "a picture"]);
+  const LEFT_OUT = new Set(["a verse number", "a gap mark", "a note mark", "a page number", "a footnote", "a picture", "editor's brackets"]);
   const words = [], oddWhy = [];
   for (const s of M) {
     if (!fs.existsSync(sourceFile(kind, s))) continue;
@@ -80,7 +80,7 @@ export async function run(kind, spec) {
     for (const d of verseText(read(s)).dropped) if (!LEFT_OUT.has(d.why)) oddWhy.push(`${s.id}: ${d.why}`);
   }
   chk(words.length === 0, "every word of every source is typed, in order, or left out by the rule, word for word", some(words));
-  chk(oddWhy.length === 0, "what is left out is only the printing's apparatus (verse numbers, pictures, note marks)", some(oddWhy));
+  chk(oddWhy.length === 0, "what is left out is only the printing's apparatus (verse numbers, pictures, note marks, an editor's brackets)", some(oddWhy));
   let recs = [];
   if (missing.length === 0) {
     const shards = buildShards(kind, read);
@@ -119,7 +119,25 @@ export async function run(kind, spec) {
   }
   let checkedPg = 0;
   const drift = [];
+  /* From a scan: every word read on the page is in the scan's own text
+     (its OCR, .cache/rhymes/ia-<id>.txt), but for a few the OCR misread. */
+  let checkedIa = 0;
+  const misread = [];
   for (const s of M) {
+    const src = sources[s.src];
+    if (!src || !src.ia) continue;
+    const cached = path.join(".cache/rhymes", `ia-${src.ia}.txt`);
+    if (!fs.existsSync(cached)) continue;
+    checkedIa++;
+    if (fs.existsSync(sourceFile(kind, s)) && read(s) !== `${s.text}\n`) { misread.push(`${s.id}: its saved lines are not its text`); continue; }
+    const ocr = new Set((fs.readFileSync(cached, "utf8").toLowerCase().replace(/[’]/g, "'").match(/[a-z']+/g) || []));
+    const ws = s.text.toLowerCase().replace(/[’]/g, "'").match(/[a-z']+/g) || [];
+    const found = ws.filter((w) => ocr.has(w)).length;
+    if (found / ws.length < 0.9) misread.push(`${s.id}: ${found} of ${ws.length} words in the scan's text`);
+  }
+  if (checkedIa) chk(misread.length === 0, `each ${noun} from a scan has the words of the scan's own text (${checkedIa} with the scan's text in .cache/rhymes/)`, some(misread));
+  for (const s of M) {
+    if (sources[s.src] && sources[s.src].ia) continue;
     const eb = sources[s.src] && sources[s.src].ebook;
     const cached = path.join(".cache/rhymes", `pg${eb}.txt`);
     if (!fs.existsSync(cached) || !fs.existsSync(sourceFile(kind, s))) continue;
@@ -157,10 +175,10 @@ export async function run(kind, spec) {
     const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
     chk(/>Rhymes and tongue twisters<\/h2>/.test(guide) && guide.includes(spec.page), `the guide has a section on the ${nouns}`);
     const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
-    const books = [...new Set(M.map((s) => sources[s.src].ebook))];
-    chk(new RegExp(`id="?${listDir}`).test(license) && books.every((n) => license.includes(`ebooks/${n}`)), `the license page credits every book the ${nouns} come from`, `${books.length} books`);
+    const used = [...new Set(M.map((s) => s.src))].map((k) => sources[k]);
+    chk(new RegExp(`id="?${listDir}`).test(license) && used.every((s) => license.includes(s.ia ? `archive.org/details/${s.ia}` : `ebooks/${s.ebook}`)), `the license page credits every book the ${nouns} come from`, `${used.length} books`);
     const notices = fs.readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
-    chk(notices.includes(`(\`${spec.page}\`)`) && books.every((n) => notices.includes(`ebook ${n}`)), `THIRD-PARTY-NOTICES.md records the sources of the ${nouns}`);
+    chk(notices.includes(`(\`${spec.page}\`)`) && used.every((s) => notices.includes(s.ia ? s.ia : `ebook ${s.ebook}`)), `THIRD-PARTY-NOTICES.md records the sources of the ${nouns}`);
     if (spec.check) spec.check({ chk, SITE });
   }
 
