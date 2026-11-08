@@ -80,6 +80,14 @@
         pressed after a run: in no frame is the typing cursor, the pace
         cursor or a line beside the place mark drawn, nor is focus in a
         field; the very start of a text has no place mark.
+     P. No typing control while reading (the owner's report of 8
+        November 2026, a song read in Zen on a phone with three of the
+        test bar's buttons over Zen's X): at 390 x 844 and 1280 x 800,
+        with and without Zen, for a book, a quote and a song, no control
+        of the typing test shows while the text is read (only the way
+        back and Read, and in Zen nothing of the bar), nothing overlaps
+        Zen's X, the reader's own controls stay, and Read again brings
+        the bar back exactly as it was.
 
    Usage: node scripts/check-read-mode.mjs            (A and B)
           BASE_URL=http://127.0.0.1:8775 node scripts/check-read-mode.mjs */
@@ -1029,6 +1037,90 @@ console.log("\nO. no cursor in read mode");
       const got = await seen(q);
       chk(got.length === 0 && !atStart && (!keepsPlace || !!later), `${name}${slow ? ", the computer slowed six times" : ""}: no cursor in read mode, at its start, toggled, and after a run${keepsPlace ? ", where the place is marked by a line under it" : ""}`, JSON.stringify({ got, atStart, later }));
       await q.context().close();
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- P */
+console.log("\nP. no typing control while reading");
+{
+  const songs = JSON.parse(readFileSync(resolve("_site/data/songs.json"), "utf8"));
+  const CASES = [
+    ["a book", "/practice/?book=pride-and-prejudice&ch=0&page=0"],
+    ["a quote", "/practice/?mode=quote&quote=short"],
+    ["a song", `/practice/?book=song:${(songs.find((x) => x.id === "the-unquiet-grave") || songs[0]).id}`],
+  ];
+  /* Every control of the test bar and the row over the text that shows,
+     wherever the page has put it, with its box. */
+  const SHOWN = () => {
+    const seen = (el) => {
+      if (!el.getClientRects().length) return false;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+      for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n); if (Number(c.opacity) === 0 || c.display === "none") return false; }
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    const ctl = "button, a[href], select, input, [role='button'], [role='radio'], [tabindex='0']";
+    return [...document.querySelectorAll(`#tt-bar :is(${ctl}), #tt-mode-row :is(${ctl})`)].filter(seen).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { id: el.id || el.className.toString().split(" ")[0], box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] };
+    });
+  };
+  const OVER_X = () => {
+    const x = document.querySelector(".reader__zen-exit");
+    if (!x || !x.getClientRects().length) return { x: null, over: [] };
+    const a = x.getBoundingClientRect();
+    const over = [];
+    for (const el of document.querySelectorAll("button, a[href], select, input, [role='button']")) {
+      if (el === x || x.contains(el) || !el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden") continue;
+      let gone = false;
+      for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n); if (Number(c.opacity) === 0 || c.display === "none") { gone = true; break; } }
+      if (gone) continue;
+      const b = el.getBoundingClientRect();
+      if (b.width && b.height && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) over.push(el.id || el.className.toString().split(" ")[0]);
+    }
+    return { x: [Math.round(a.left), Math.round(a.top)], over };
+  };
+  const KEEP = new Set(["tt-read-btn", "tt-back-link"]);
+  for (const [w, h] of [[390, 844], [1280, 800]]) {
+    for (const zen of [false, true]) {
+      for (const [name, url] of CASES) {
+        const q = await newPage({ viewport: { width: w, height: h }, ...(w < 768 ? { isMobile: true, hasTouch: true } : {}) });
+        await q.goto(B + "/privacy/", { waitUntil: "load" });
+        await q.evaluate((z) => { localStorage.setItem("tt:reader-zen", z ? "1" : "0"); localStorage.setItem("tt:swipe-hint", "1"); }, zen);
+        await q.goto(B + url, { waitUntil: "load" });
+        await ready(q);
+        await q.waitForTimeout(300);
+        const before = await q.evaluate(SHOWN);
+        await q.click("#tt-read-btn");
+        await q.waitForSelector("#tt-read .reader__para", { timeout: 20000 });
+        await q.waitForTimeout(500);
+        const during = await q.evaluate(SHOWN);
+        const typing = during.filter((c) => !KEEP.has(c.id) && !/^tt-back-link/.test(c.id));
+        const where = `${name}, ${w} x ${h}${zen ? ", Zen" : ""}`;
+        chk(typing.length === 0 && (!zen || during.length === 0), `${where}: no typing control shows while the text is read${zen ? " (nothing of the bar in Zen)" : ""}`, JSON.stringify(typing.length ? typing : during));
+        const own = await q.evaluate(() => [".reader__type", ".reader__zen", ".reader__hl"].map((s) => { const el = document.querySelector("#tt-read " + s); return !!el && !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }));
+        if (!zen) chk(own.every(Boolean), `${where}: the reader's own controls stay (Type this, Highlights, Zen)`, JSON.stringify(own));
+        else {
+          const ox = await q.evaluate(OVER_X);
+          chk(!!ox.x && ox.over.length === 0, `${where}: nothing overlaps Zen's X`, JSON.stringify(ox));
+          await q.keyboard.press("Escape");
+          await q.waitForTimeout(200);
+        }
+        /* Back to typing: the bar as it was. */
+        if (await q.evaluate(() => !!document.querySelector(".practice-page[data-reading]"))) {
+          if (await q.evaluate(() => { const b = document.getElementById("tt-read-btn"); return !!b.getClientRects().length && getComputedStyle(b).visibility !== "hidden"; })) await q.click("#tt-read-btn");
+          else await q.keyboard.press("Escape");
+        }
+        await ready(q);
+        await q.waitForTimeout(400);
+        const after = await q.evaluate(SHOWN);
+        chk(JSON.stringify(after) === JSON.stringify(before), `${where}: typing again brings the bar back exactly as it was`, JSON.stringify({ before: before.map((c) => c.id), after: after.map((c) => c.id) }));
+        await q.context().close();
+      }
     }
   }
 }

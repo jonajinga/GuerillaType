@@ -25,6 +25,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each new quote is typed as the book, play, poem or speech on this site prints it, found through John Bartlett's Familiar Quotations (1905). After a run, the results card's Details names the work and the place in it, links that place on this site, names the dictionary page, and says why the quote may be here. The license page credits the dictionary.
 - Today's quote is picked from all of them, and one day's quote is no guide to the next.
 
+## Swipe to turn the page (2026-11-08)
+
+- On a phone or a tablet, swipe left to go on and right to go back wherever you read: in the reader, one paragraph when you read one alone and a chapter (a page of a Wikipedia article, a part of a song) when you read a whole one; on a book's, story's or speech's own page, its pages; and on the page of a quote, idiom, parable or poem, the one either side. Read on the practice page and Zen swipe the same way.
+- The reader has Previous and Next for a quote, idiom, parable, poem or song now, under the text, in the order of its list, or the order the list showed when you last searched, filtered or sorted it. A swipe past the end of the text goes there too.
+- The text follows your finger a little, slides out and the next slides in; with reduced motion it simply changes. A short or mostly upward swipe does nothing, one that starts at the very edge of the screen is left to the browser's own back and forward, and selecting words, the highlight bar, a field or anything open over the page never turns it. Scrolling and pinching to zoom work as before.
+- The first time you read on a touch screen, a small note says "Swipe to turn the page", once on that device. Settings, Reading has Swipe to turn pages to turn it off.
+- Read on the practice page shows none of the typing test's buttons while you read: the mode, Restart, Previous and Next quote, Restart paragraph, the skips, Pause and End, the background sound and More step aside, and come back as they were when you type again. On a phone they no longer sit over the text or under Zen's X.
+
 ## Songs (2026-11-08)
 
 - A new page, [Songs](/songs/), in the Library menu and the phone's Library sheet: 1,054 songs to read and type, every one published in 1930 or earlier. Ballads (the Child ballads), folk songs (cowboy songs, Australian bush songs, songs of Devon and Cornwall and of the English countryside), sea songs and shanties, popular songs (Robert Burns, the Elizabethan song-books), Gilbert and Sullivan, and patriotic songs and anthems.

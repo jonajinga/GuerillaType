@@ -28,6 +28,12 @@
                       the count's words (a library page shows its own
                       hundred books until something is chosen).
 
+   With `keepOrder` (the quotes, poems, idioms, parables and songs),
+   the order of the rows a search, a filter or a sort leaves is kept in
+   this browser too (tt:list-order:<page>), so the reader's Previous and
+   Next and a swipe there go through the same list (reader/siblings.js).
+   With nothing chosen it is removed, and the list's own order holds.
+
    What is chosen lives in the address (?q=…&kind=…&sort=…), so a list
    can be shared and Back undoes a filter, and in this browser
    (tt:list:<page>), so the page opens as it was left. A list with groups
@@ -42,6 +48,7 @@ import { foldText } from "./fold.js";
 import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
+const ORDER_NS = "tt:list-order:";
 const PHONE = "(max-width: 767px)";
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const cap = (k) => k.replace(/(^|-)([a-z])/g, (m, d, c) => c.toUpperCase());
@@ -244,10 +251,26 @@ export function mountListControls(opts) {
       if (left > 0) moreBtn.textContent = `Show ${fmt(Math.min(pageSize, left))} more`;
     }
     say(idle);
+    if (opts.keepOrder) keepOrderSoon();
     if (opts.onRender) { try { opts.onRender(matched, shown, { idle }); } catch (e) { console.warn("[list] render", e); } }
     results.removeAttribute("data-lc-wait");
     if (!window.__lcDrawnAt) window.__lcDrawnAt = performance.now();
   }
+
+  let orderTimer = 0;
+  function keepOrderSoon() {
+    clearTimeout(orderTimer);
+    orderTimer = setTimeout(keepOrder, 400);
+  }
+  function keepOrder() {
+    clearTimeout(orderTimer);
+    orderTimer = 0;
+    try {
+      if (filtered() || state.sort) localStorage.setItem(ORDER_NS + page, JSON.stringify(matched.map((r) => r.id)));
+      else localStorage.removeItem(ORDER_NS + page);
+    } catch {}
+  }
+  if (opts.keepOrder) addEventListener("pagehide", () => { if (orderTimer) keepOrder(); });
 
   let liveTimer = 0;
   function say(idle) {

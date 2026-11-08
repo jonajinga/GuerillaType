@@ -866,7 +866,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     Look as the owner asked (7 November 2026). pages/settings-reading.js
     wires it. The reader's text size and Zen are kept on this device, as
     the typing text's size is; the highlights setting is the profile's. -#}
-<section class="settings-section" id="reading" aria-labelledby="reading-title" data-contents-level="1" data-keywords="reader read book highlights notes zen">
+<section class="settings-section" id="reading" aria-labelledby="reading-title" data-contents-level="1" data-keywords="reader read book highlights notes zen swipe">
 <header class="settings-section__head">
   <h2 id="reading-title" tabindex="-1">Reading</h2>
   <p class="settings-section__sub">The reader, where a text from the library is read rather than typed, and your highlights and notes.</p>
@@ -890,6 +890,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-readerZen-name">Open the reader in Zen</span><span class="field__hint" id="pref-readerZen-hint">Only the text, full screen where the browser allows it. The reader's Zen button and the Z key switch it too, and the reader remembers the last choice on this device.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-readerZen" aria-labelledby="pref-readerZen-name" aria-describedby="pref-readerZen-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-swipePages-name">Swipe to turn pages</span><span class="field__hint" id="pref-swipePages-hint">On a touch screen, swipe left for the next page, paragraph or text, and right for the one before, wherever you read. The Next and Previous buttons work either way.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-swipePages" aria-labelledby="pref-swipePages-name" aria-describedby="pref-swipePages-hint" checked><span class="toggle__track"></span></label>
     </div>
   </div>
 

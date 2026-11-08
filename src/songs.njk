@@ -75,6 +75,8 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
   const list = mountListControls({
     root: document.querySelector('[data-lc="songs"]'),
     results: document.querySelector("[data-lc-results]"),
+    /* The reader's Previous and Next follow this list (reader/siblings.js). */
+    keepOrder: true,
     progress() {
       const active = getActive();
       const progMap = active.bookProgress || {};

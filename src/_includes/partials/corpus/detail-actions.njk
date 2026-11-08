@@ -63,6 +63,7 @@
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
   import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
   {% if ITEM.changed %}import { dropStaleMarks } from "/assets/js/engine/stale-marks.js?v={{ cssVersion }}";{% endif %}
   {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
@@ -117,6 +118,19 @@
       document.getElementById("corpus-read-link").focus();
     });
   }
+
+  /* On a touch screen a swipe goes to the {{ kindName }} either side, as
+     Previous and Next below do: left for the next, right for the one
+     before (util/page-swipe.js). */
+  const pageEl = document.querySelector(".corpus-page");
+  const sideLink = (d) => document.querySelector(`.corpus-page__nav a[rel="${d > 0 ? "next" : "prev"}"]`);
+  const swiper = swipePages(pageEl, {
+    can: (d) => !!sideLink(d),
+    go: (d) => { location.assign(sideLink(d).href); return "leave"; },
+    movers: () => [...pageEl.children].filter((el) => !el.matches(".corpus-page__actions, .corpus-page__nav, script")),
+    zone: document.getElementById("main"),
+  });
+  swiper.hint();
 
   /* Save to my texts. The meta shape is exactly the one
      corpus-boot.js typeItem() builds, so a saved item renders the

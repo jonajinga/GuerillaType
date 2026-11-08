@@ -165,7 +165,8 @@
     "read-mode": "node scripts/check-read-mode.mjs",
     "wikipedia": "node scripts/check-wikipedia.mjs",
     "highlights": "node scripts/check-highlights.mjs",
-    "release-check": "node scripts/release-check.mjs"
+    "release-check": "node scripts/release-check.mjs",
+    "swipe": "node scripts/check-swipe.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

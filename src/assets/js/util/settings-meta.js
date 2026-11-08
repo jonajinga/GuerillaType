@@ -101,6 +101,7 @@ export const DEFAULTS = {
   /* Settings > Reading (pages/settings-reading.js). */
   "pref-readerSize": "3",
   "pref-readerZen": false,
+  "pref-swipePages": true,
   "pref-highlightsWhileTyping": "hidden",
   "pref-reportFrequency": "word",
   "pref-readAloud": "words",
@@ -217,6 +218,7 @@ export const KEYWORDS = {
   "set-live-wpm": "wpm speed live counter",
   "pref-readerSize": "reader text size bigger smaller read book",
   "pref-readerZen": "zen reader full screen focus distraction read",
+  "pref-swipePages": "swipe gesture touch phone tablet turn page next previous left right reader paragraph",
   "pref-highlightsWhileTyping": "highlights notes underline typing run practice reader",
   "pref-speedUnit": "speed unit units wpm cpm wps cps wph words characters per minute second hour measure",
   "pref-showLiveAccuracy": "accuracy live",
