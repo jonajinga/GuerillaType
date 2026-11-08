@@ -2882,7 +2882,7 @@ function setAutoAdvance(on) {
 const AUTO_ADVANCE_LABELS = {
   time: "time tests", words: "word tests", quote: "quotes", adaptive: "adaptive runs",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
-  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables",
+  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles",
 };
 function syncAutoAdvanceButton() {
   const btn = document.getElementById("tt-autoadvance");

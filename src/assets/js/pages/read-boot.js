@@ -219,6 +219,10 @@ async function openWiki(lang, id) {
       },
       onPlace: follow,
     });
+    /* A picture that does not come (the relay out of reach) goes, with
+       its credit, rather than leave an empty box. */
+    const img = lead.querySelector(".reader__wiki-picture img");
+    if (img) img.addEventListener("error", () => { const f = img.closest("figure"); if (f) f.remove(); }, { once: true });
     const btn = lead.querySelector("[data-wiki-newer]");
     if (btn) btn.addEventListener("click", async () => {
       btn.disabled = true;

@@ -59,7 +59,7 @@ async function fetchKept(url, init) {
     const body = gunzipSync(readFileSync(join(DIR, kept.file)));
     return new Response(body, { status: kept.status, headers: { "Content-Type": kept.type || "application/octet-stream", ...(kept.retryAfter ? { "Retry-After": kept.retryAfter } : {}) } });
   }
-  for (let tries = 0; tries < 4; tries++) {
+  for (let tries = 0; tries < (/wikimedia\.org$/.test(new URL(url).hostname) ? 1 : 4); tries++) {
     const wait = last + GAP_MS - Date.now();
     if (wait > 0) await pause(wait);
     last = Date.now();
@@ -124,11 +124,14 @@ if (mode === "record") {
     const r = await get(`/wikipedia-api/en/revision/${a.rev}`);
     console.log(`${t}: page ${a.id}, revision ${a.rev}, ${r.status}, picture ${a.picture ? a.picture.license : "none (" + a.pictureLeftOut + ")"}`);
   }
-  /* Two pictures, to keep the fixtures small. */
-  for (const t of ["Typewriter", "Touch typing"]) {
-    if (about[t] && about[t].picture) await get(`/wikipedia-api/en/picture/${about[t].id}`);
-  }
   writeFileSync(join(DIR, "articles.json"), JSON.stringify(Object.fromEntries(Object.entries(about).map(([t, a]) => [t, { id: a.id, rev: a.rev, key: a.key }])), null, 1) + "\n");
+  /* One picture, to keep the fixtures small; Wikimedia's picture hosts
+     may ask a shared address to wait for a long time, and then there is
+     none. */
+  for (const t of ["Touch typing", "Typewriter"]) {
+    if (!(about[t] && about[t].picture)) continue;
+    try { const r = await get(`/wikipedia-api/en/picture/${about[t].id}`); console.log(`picture of ${t}: ${r.status}`); if (r.status === 200) break; } catch (e) { console.log(`picture of ${t}: ${e.message}`); }
+  }
   console.log("Recorded. The index is scripts/fixtures/wikipedia/index.json.");
 } else if (mode === "relay") {
   const port = Number((process.argv.find((a) => a.startsWith("--port=")) || "--port=8951").slice(7));

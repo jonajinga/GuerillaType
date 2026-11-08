@@ -291,6 +291,17 @@ The [short stories](/stories/) are {{ stories.length }} public-domain stories, e
 
 Each story's page says where it first appeared and which edition its text is typed from, with a link. Stories are typed as their authors wrote them.
 
+## Wikipedia
+
+The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedia. Search for one (press Enter or Search), open today's featured article, or press **Random article** for one of Wikipedia's vital articles, the topics its editors count most important. The articles you open are listed under **Recent articles**, newest first, with **Delete** beside each.
+
+- An article opens in the reader, its sections as its chapters, with its lead picture when the picture's license allows it. Everything in Reading, below, works for it as for a book.
+- **Type this article** types it a page at a time, from the paragraph you are reading, and keeps your place as a book does. **Type the introduction** types just its first part, in one run.
+- What you type is what Wikipedia wrote. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²"). The line under each article says what was left out of it.
+- You read the version you started on, kept on this device, so an article opens offline too. When Wikipedia has a newer version, the reader says so, and **Get the newer version** moves you to it at the same place when it can find it.
+- A run of an article is its own mode, Wikipedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+- Wikipedia never sees your address: this site asks Wikipedia for you. The [privacy page](/privacy/#wikipedia-articles) says how. Wikipedia is written for adults, and nothing here filters it.
+
 ## Quotes, idioms, parables, and poems
 
 The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search box and a Random button. Open an entry to read it whole.

@@ -68,6 +68,10 @@ export function runMsFor(model, entries) {
    Never from the query: the id selects a file, the file supplies the
    words. */
 export function fetchJson(name) {
+  /* A version of a Wikipedia article (lib/og/resolve.js, "wk"): through
+     the site's relay, cleaned here, as the reader gets it. */
+  const w = /^wikipedia:([a-z]{2,3}):(\d+):(\d+)$/.exec(String(name));
+  if (w) return import("../wikipedia/client.js").then((c) => c.loadRevision(w[1], Number(w[3]), null)).catch(() => null);
   return fetch(`/data/${name}.json`, { cache: "default" }).then((r) => (r.ok ? r.json() : null));
 }
 
@@ -105,7 +109,7 @@ export async function readRunLink(url, opts = {}) {
 /* The modes a viewer can type again, given the text. A lesson, a drill,
    a challenge and a game travel by id and their words are not in the
    link, so they are not here. */
-export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "quote", "idiom", "poem", "parable", "book", "custom"]);
+export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "quote", "idiom", "poem", "parable", "book", "custom", "wikipedia"]);
 export const TIMED = new Set(["time", "tape"]);
 export const STANDARD_SECONDS = [15, 30, 60, 120];
 

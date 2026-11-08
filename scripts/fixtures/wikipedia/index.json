@@ -178,5 +178,10 @@
   "file": "38c3c44231cf.json.gz",
   "status": 200,
   "type": "application/json"
+ },
+ "thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/MEK_II-371.jpg/960px-MEK_II-371.jpg": {
+  "file": "95cc5d04165c.jpeg.gz",
+  "status": 200,
+  "type": "image/jpeg"
  }
 }

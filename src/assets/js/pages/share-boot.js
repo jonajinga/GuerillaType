@@ -87,6 +87,12 @@ export function tryUrl(model) {
     case "ls": return `/practice/?lesson=${id}`;
     case "ch": return `/practice/?challenge=${id}`;
     case "dr": return `/practice/?drill=${id}`;
+    case "wk": {
+      const m = /^([a-z]{2,3})-(\d+)-(\d+)$/.exec(src.id || "");
+      if (!m) return "/wikipedia/";
+      const [, a, b] = src.parts;
+      return `/practice/?book=${encodeURIComponent(`wiki:${m[1]}:${m[2]}`)}&ch=${encodeURIComponent(a || "0")}&page=${encodeURIComponent(b || "0")}`;
+    }
     case "bk": {
       const [slug, a, b] = src.parts;
       if (a === "p") return `/practice/?book=${encodeURIComponent(slug)}&p=${encodeURIComponent(b || "")}`;
@@ -192,6 +198,17 @@ async function paintText(model, fragText) {
   box.textContent = bits.join("\n\n");
   box.style.whiteSpace = "pre-wrap";
   box.hidden = false;
+  /* A Wikipedia article goes with its credit, wherever it is shown. */
+  if (piece.kind === "wikipedia" && piece.article) {
+    try {
+      const { creditHtml } = await import("../wikipedia/credit.js");
+      const note = document.createElement("p");
+      note.className = "tt-shared-wiki-credit";
+      note.dataset.wikiCredit = "";
+      note.innerHTML = creditHtml(piece.article).line;
+      box.after(note);
+    } catch { /* the text shows without it only if the module failed */ }
+  }
   if (label) {
     label.textContent = KIND_EYEBROW[piece.kind]
       ? `What they typed: ${KIND_EYEBROW[piece.kind].toLowerCase()}`

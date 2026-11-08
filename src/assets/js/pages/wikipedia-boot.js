@@ -145,4 +145,14 @@ if (recentList) recentList.addEventListener("click", async (e) => {
 
 recent();
 featured();
+/* A search sent before this script ran (?q=, the form's own way): asked
+   now, and the words taken back out of the address. */
+{
+  const q0 = new URLSearchParams(location.search).get("q");
+  if (q0 && input) {
+    input.value = q0.slice(0, 100);
+    try { history.replaceState(history.state, "", location.pathname); } catch {}
+    search(input.value);
+  }
+}
 addEventListener("pageshow", (e) => { if (e.persisted) recent(); });

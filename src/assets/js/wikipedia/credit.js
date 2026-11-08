@@ -33,15 +33,17 @@ export function andList(xs) {
   return `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 }
 
-/* The sentence about what was left out, or "". */
+/* The sentence about what was left out, or "": "References, tables and
+   pictures are left out, with the sections “See also” and “Notes”." */
 export function leftOutSentence(left) {
   const kinds = leftOutKinds(left);
   const sections = (left && Array.isArray(left.sections) ? left.sections : []).filter((s, i, a) => a.indexOf(s) === i);
-  if (!kinds.length && !sections.length) return "";
-  const what = kinds.length ? andList(kinds) : "";
-  const secs = sections.length ? `the section${sections.length > 1 ? "s" : ""} ${andList(sections.slice(0, 6).map((s) => `"${s}"`))}${sections.length > 6 ? " and others like them" : ""}` : "";
-  const all = [what, secs].filter(Boolean).join(", and ");
-  return `${all[0].toUpperCase()}${all.slice(1)} ${kinds.length + sections.length > 1 || /s$/.test(what) ? "are" : "is"} left out.`;
+  const named = sections.slice(0, 6).map((s) => `“${s}”`);
+  if (sections.length > 6) named.push("others like them");
+  const secs = sections.length ? `the section${sections.length > 1 ? "s" : ""} ${andList(named)}` : "";
+  if (!kinds.length) return secs ? `${secs[0].toUpperCase()}${secs.slice(1)} ${sections.length > 1 ? "are" : "is"} left out.` : "";
+  const what = andList(kinds);
+  return `${what[0].toUpperCase()}${what.slice(1)} ${kinds.length > 1 || /s$/.test(kinds[0]) ? "are" : "is"} left out${secs ? `, with ${secs}` : ""}.`;
 }
 
 /* The attribution as HTML: { line, picture } where `picture` credits the
