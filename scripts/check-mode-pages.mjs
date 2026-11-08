@@ -171,6 +171,14 @@ for (const pg of PAGES) {
   let s = await p.evaluate(READ, pg.key);
   chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === Math.min(total, 200), "C0 with JavaScript: the whole count, and up to 200 rows shown", `${s.count}; ${s.shown.length} shown`);
   const cls0 = await p.evaluate(() => window.__cls);
+  {
+    const h = await p.evaluate(() => [...document.querySelectorAll(".lc-bar [data-lc-q], .lc-bar select, .lc-bar__row > .btn")].filter((el) => el.offsetParent).map((el) => {
+      const r = el.getBoundingClientRect(); return [Math.round(r.height * 10) / 10, Math.round((r.top + r.height / 2) * 10) / 10];
+    }));
+    const row1 = await p.evaluate(() => [...document.querySelectorAll(".lc-bar__row > *")].filter((el) => el.offsetParent).map((el) => { const r = (el.querySelector("input,select") || el).getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+    chk(h.length > 1 && h.every(([x]) => Math.abs(x - h[0][0]) <= 1 && x >= 44 && x <= 52) && row1.every((y) => Math.abs(y - row1[0]) <= 1),
+      "L1 the search, the sort, the filters and the buttons are one height, and the first row one line", JSON.stringify({ h: h.map((x) => x[0]), row1 }));
+  }
   const all = s.rows.slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id));
   const visibleOrder = (ids) => ids.slice(0, 200);
   const expectShown = (ids) => { const want = visibleOrder(ids); return same(s.shown, want); };

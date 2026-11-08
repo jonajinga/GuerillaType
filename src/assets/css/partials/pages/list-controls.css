@@ -24,11 +24,14 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
    labels are for a screen reader here, and shown in the sheet. */
 .lc-fields{display:grid;grid-template-columns:repeat(var(--lc-cols, 3), minmax(0, 1fr));gap:var(--space-2)}
 .lc-fields[hidden]{display:none}
-.lc-field{min-width:0;margin:0;display:block}
+.lc-field{min-width:0;margin:0;display:flex;flex-direction:column}
 /* The sort at the end of the search's row. */
-.lc-bar__row > .lc-field--sort{flex:0 0 13.5rem;align-self:stretch;display:flex}
-.lc-bar__row > .lc-field--sort .lib-select{flex:1 1 auto}
-.lc-field .lib-select{width:100%}
+.lc-bar__row > .lc-field--sort{flex:0 0 13.5rem}
+/* The search, the sort and the filters one height, on one line (a
+   label keeps a margin under it everywhere else). */
+.lc-bar .lib-search{margin:0}
+.lc-bar .lib-search input,.lc-bar .lib-select,.lc-bar__row > .btn{height:2.875rem;min-height:2.875rem}
+.lc-field .lib-select{flex:0 0 auto;width:100%}
 .lc-field__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* A line under the bar that says what a page's filters read. */
@@ -38,7 +41,7 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 /* ── The sheet (a phone) ──────────────────────────────────────────── */
 .lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 var(--space-3) var(--space-3)}
 .lc-sheet .lc-fields[hidden]{display:none}
-.lc-sheet .lc-field--sort{display:block;padding:var(--space-1) var(--space-3) var(--space-3)}
+.lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) var(--space-3) var(--space-3)}
 .lc-sheet .lc-field__label{position:static;width:auto;height:auto;margin:0 0 .35rem;overflow:visible;clip:auto;white-space:normal;display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1)}
 .lc-sheet__foot{
   position:sticky;bottom:0;display:flex;gap:var(--space-2);justify-content:space-between;
@@ -54,7 +57,10 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 
 /* ── The line above the list, and what follows it ─────────────────── */
 .lc-summary{margin-bottom:var(--space-1)}
-.lc-results[data-lc-wait]{min-height:100vh}
+/* The list keeps at least a screen's height, so what follows it (a
+   way to suggest a piece, the footer) starts below the fold whatever a
+   filter leaves, and never moves into view as a page opens. */
+.lc-results{min-height:100vh}
 .lc-results[data-lc-wait] > :not(script){display:none}
 .lc-more{margin:var(--space-4) 0 0;text-align:center}
 .lc-more[hidden]{display:none}
@@ -72,9 +78,11 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 
 /* ── A row: name, one line, its facts, your progress, Start ───────── */
 .lc-row{position:relative}
-/* A row off screen is not laid out or painted until it nears the
-   screen, so a list of thousands redraws fast. */
-.lc-row{content-visibility:auto;contain-intrinsic-size:auto 5.5rem}
+/* A row far down the list is not laid out or painted until it nears
+   the screen, so a long list redraws fast. Not the first screenful
+   (util/list-controls.js marks the rest .lc-row--far): a row drawn at a
+   guessed height first would move what is under it. */
+.lc-row--far{content-visibility:auto;contain-intrinsic-size:auto 5.5rem}
 .lc-row:has(> .lc-row__progress){grid-template-columns:minmax(0, 1fr) auto auto}
 span.lib-item__title{cursor:inherit}
 span.lib-item__title:hover{text-decoration:none}

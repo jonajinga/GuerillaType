@@ -36,6 +36,7 @@ import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
 const PHONE = "(max-width: 767px)";
+const NEAR = 24;
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const cap = (k) => k.replace(/(^|-)([a-z])/g, (m, d, c) => c.toUpperCase());
 
@@ -226,6 +227,9 @@ export function mountListControls(opts) {
       lastOrder = shown;
       for (const r of shown) if (r.el.hidden) r.el.hidden = false;
     }
+    /* Past the first screenful a row is drawn only as it nears the
+       screen (list-controls.css). */
+    shown.forEach((r, i) => { const far = i >= NEAR; if (r.far !== far) { r.far = far; r.el.classList.toggle("lc-row--far", far); } });
     if (moreWrap) {
       const left = matched.length - shown.length;
       moreWrap.hidden = left <= 0;
