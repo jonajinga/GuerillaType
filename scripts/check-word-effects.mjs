@@ -251,7 +251,7 @@ console.log("F. Typing stays as fast");
     const p = await newPage({ viewport: { width: 1366, height: 900 } });
     await fresh(p);
     await setPrefs({ wordEffect: fx }, {}, p);
-    await p.goto(BASE + "/practice/?mode=words&count=100", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/practice/?mode=words&words=100", { waitUntil: "networkidle" });
     await p.waitForSelector(".tt-char");
     await p.click(".tt-stage").catch(() => {});
     await p.waitForTimeout(300);
