@@ -90,7 +90,10 @@ export function cleanRecord(r, opts = {}) {
   };
   if (whole(r.len)) out.len = r.len;
   if (str(r.sig) && r.sig.length <= 16) out.sig = r.sig;
-  if ((typeof r.rev === "string" && r.rev.length <= 40) || whole(r.rev)) out.rev = r.rev;
+  /* A version: a Wikipedia revision is a number past a billion (the
+     English Wikipedia's are about 1.3 billion), as many digits as an
+     article's id may have (sync/merge.js, WIKI_KEY). */
+  if ((typeof r.rev === "string" && r.rev.length <= 40) || (Number.isInteger(r.rev) && r.rev > 0 && r.rev < 1e12)) out.rev = r.rev;
   const note = clip(r.note, NOTE_MAX);
   if (note.trim()) out.note = note;
   if (iso(r.lost)) out.lost = r.lost;

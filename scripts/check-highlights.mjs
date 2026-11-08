@@ -211,6 +211,10 @@ console.log("\nC. The fold");
   const junk = [null, 4, { id: "<img>", text: "book:x", at: at(1) }, H("h_kkkkkkkk", 1, { text: "javascript:alert(1)" }), H("h_llllllll", 1, { start: 5, end: 2 }), { ...H("h_mmmmmmmm", 1), at: "yesterday" }, { id: "n:book:other", text: "book:x", at: at(1), note: "x" }];
   chk(fold([junk]).length === 0, "damaged records are dropped", JSON.stringify(fold([junk])));
   chk(cleanRecord({ id: noteId("book:x"), text: "book:x", at: at(1), note: "Whole text" }).note === "Whole text", "a note on a whole text is a record of its own");
+  {
+    const w = cleanRecord({ id: "h_wikirev0001", text: "wiki:en:504869", at: at(1), ch: 0, start: 0, end: 5, exact: "Touch", prefix: "", suffix: "", style: 1, rev: 1320511823 });
+    chk(w && w.rev === 1320511823, "a Wikipedia revision, a number past a billion, is kept with its highlight", JSON.stringify(w && w.rev));
+  }
 }
 
 /* ── D ── */
