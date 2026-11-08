@@ -116,10 +116,14 @@ const strings = (src) => (src.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?
 
 console.log("\nD. the games' word pools");
 {
-  const pages = join(ROOT, "src/assets/js/pages");
-  const games = ["game", "boss", "hangman", "memory", "race", "snake", "storm", "tetris", "bigrams"].map((g) => `${g}-boot.js`).filter((g) => readdirSync(pages).includes(g));
-  const bad = games.map((g) => [g, f.blockedIn(unname(strings(readFileSync(join(pages, g), "utf8"))))]).filter(([, h]) => h.length).map(([g, h]) => `${g}: ${h.join(",")}`);
-  chk(games.length >= 8 && bad.length === 0, `no game's own words are blocked (${games.length} games; Story Mode's public-domain passages exempt)`, bad.join(" | "));
+  /* The four games of 8 November 2026 (notes/games-review.md) share one
+     shell, and their own words are in src/assets/js/games/: each game's
+     module, the shell, and the words they share (games/words.js). */
+  const dir = join(ROOT, "src/assets/js/games");
+  const files = readdirSync(dir).filter((g) => g.endsWith(".js"));
+  const games = ["catch", "race", "boss", "storm"].filter((g) => files.includes(`${g}.js`));
+  const bad = files.map((g) => [g, f.blockedIn(unname(strings(readFileSync(join(dir, g), "utf8"))))]).filter(([, h]) => h.length).map(([g, h]) => `${g}: ${h.join(",")}`);
+  chk(games.length === 4 && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
 }
 
 console.log("\nE. the site's own copy");
