@@ -80,10 +80,13 @@ const openRun = async (query) => {
 };
 const receivers = () => page.evaluate(() => ({ n: window.__receivers.size, live: window.__receivers.has(window.__tt) }));
 const restartChord = async () => {
-  const before = await page.evaluate(() => window.__tt);
+  const before = await page.evaluate(() => { window.__ttBefore = window.__tt; return window.__tt; });
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
+  /* The new engine, not the old one still "ready" on its untouched
+     text: on a busy machine the new run is built a moment later, and
+     keys typed before it went to the engine about to be replaced. */
+  await page.waitForFunction(() => window.__tt && window.__tt !== window.__ttBefore && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
   await page.waitForFunction(() => document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
   return before;
 };
