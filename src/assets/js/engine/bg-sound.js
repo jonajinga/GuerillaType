@@ -67,7 +67,8 @@ let worker = null;
 function buildInWorker(id, sr) {
   return new Promise((resolve, reject) => {
     try {
-      if (!worker) worker = new Worker(new URL("./bg-noise-worker.js", import.meta.url), { type: "module" });
+      /* With this module's own ?v=, so the worker is of the same build. */
+      if (!worker) worker = new Worker(new URL("./bg-noise-worker.js" + new URL(import.meta.url).search, import.meta.url), { type: "module" });
     } catch (e) { reject(e); return; }
     const onMsg = (e) => {
       if (!e.data || e.data.id !== id) return;
