@@ -28,8 +28,9 @@
      A. The track: layout, kind of input and alphabet.
      B. What does not count: an assisted run and one under 10 seconds
         change nothing; one under 30 seconds sets no pace.
-     C. The level: its band, the next floor, the 2 wpm hold, and nothing
-        until the table has enough presses.
+     C. The level: its band, the next floor, the hold (the larger of 2
+        wpm and 3% of the speed), and nothing until the table has enough
+        presses.
      D. The card: the change it shows is the table after the run less the
         table before it, read the same way; its words agree.
      E. Solid keys and mastered words: the stats page's counts are the
@@ -39,8 +40,9 @@
         stored, on the track the engine shows.
    And over each profile:
      G. Every band from level 1 to the top is reached, levels climb and
-        fall with the typist, a plateau holds still, and the counts of
-        E grow toward each next level.
+        fall with the typist, a plateau holds still (at 60 wpm with
+        mistakes in some runs; at 120 and 200 wpm, steady), and the
+        counts of E grow toward each next level.
      H. Every list counts; another list's language does not move the
         reading until it is the one typed most; Russian has a track of
         its own and leaves the Latin one alone.
@@ -187,8 +189,10 @@ function step(res, expect) {
   /* C. The level. */
   const L = m.level, w = m.wpm, raw = 1 + Math.floor(w / 5);
   every("C. the level's band is 5 wpm wide, from (level - 1) x 5", same(m.band, [(L - 1) * 5, L * 5]) && same(K.levelBand(L), m.band), { L, band: m.band });
-  every("C. the level is the band the effective speed is in, or the one above while it is under 2 wpm below that floor", L === raw || (L > raw && L === m.levelBefore && w >= (L - 1) * 5 - 2 - 0.05), { L, raw, w, before: m.levelBefore });
-  every("C. a level is lost only 2 wpm under its floor", !(m.levelBefore >= 1 && L < m.levelBefore && !m.langChanged) || w < (m.levelBefore - 1) * 5 - 2 + 0.05, { L, w, before: m.levelBefore });
+  /* The hold is read at the stored speed's tenth above as well: the
+     stored speed is floored to the tenth, the level was read unrounded. */
+  every("C. the level is the band the effective speed is in, or one above it while the speed is within the hold under that floor", L === raw || (L > raw && L === m.levelBefore && w + 0.1 >= (L - 1) * 5 - K.levelHold(w + 0.1)), { L, raw, w, before: m.levelBefore });
+  every("C. a level is lost only past the hold: the larger of 2 wpm and 3% of the speed under its floor", !(m.levelBefore >= 1 && L < m.levelBefore && !m.langChanged) || w < (m.levelBefore - 1) * 5 - K.levelHold(w) + 0.05, { L, w, before: m.levelBefore });
   every("C. the next level's floor is the mastery target", K.masteryTarget(L) === L * 5);
   every("C. the stored reading is what the card was told", t.cur.l === L && t.cur.x === m.xp && t.cur.w === w, { cur: t.cur, m });
   every("C. the four parts add up to the XP", t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, t.cur);
@@ -288,9 +292,10 @@ console.log("\n## 1. QWERTY, keyboard: level 1 to the top, a plateau, and back d
   chk(firstLevel && firstLevel.level === 1, "G. a 3 wpm typist's first level is level 1", JSON.stringify(firstLevel));
   chk(maxL >= 40 && missing.length === 0, `G. every level from 1 to ${maxL} is reached on the way up, none skipped`, missing.join(","));
   chk(top.level >= 39 && Math.abs(top.w - (3 + 599 * 0.34)) < 12, "G. at the top the reading is near the typist's true speed", `${top.w} wpm, level ${top.level}`);
-  /* At 205 wpm a level is 2.4% of the speed, and the 2 wpm hold (the
-     owner's decision 5) is smaller than a run's wobble there: said, not
-     held to (notes/xp-all-lists.md, for the owner). */
+  /* At 205 wpm a level is 2.4% of the speed. This plateau has a run
+     full of mistakes in every nine, which moves the reading by more than
+     the hold (about 6 wpm here): said, not held to. A steady typist at
+     this speed is held to it in 1b. */
   const flips = plateau.filter((x, k) => k && x !== plateau[k - 1]).length;
   console.log(`  INFO  at 205 wpm the level changed ${flips} times over ${plateau.length} readings of a plateau`);
   chk(end.level <= beforeSlide.level - 10 && end.xp < beforeSlide.xp - 5000, "G. slowing down costs levels and XP", `L${beforeSlide.level} ${beforeSlide.xp} -> L${end.level} ${end.xp}`);
@@ -317,19 +322,44 @@ console.log("\n## 1. QWERTY, keyboard: level 1 to the top, a plateau, and back d
 }
 
 /* ------------------------------------------------------------------ */
-console.log("\n## 1b. A plateau at 60 wpm and at 120 wpm");
-for (const wpm of [60, 120]) {
+console.log("\n## 1b. Plateaus: 60 wpm with mistakes in some runs; 120 and 200 wpm, steady");
+/* The owner's decision of 8 November: a level holds within the larger
+   of 2 wpm and 3% of the reading's speed. At 120 wpm a steady typist's
+   reading wanders by about 4 wpm, and with a 2 wpm hold the level
+   flipped from run to run. The same readings are also read with the old
+   2 wpm hold (a level does not change the speed it reads), to show what
+   the change does; at 60 wpm 3% is under 2 wpm, so nothing changes. */
+const OLD_HOLD = { ...K.PARAMS, LEVEL_HOLD_SHARE: 0 };
+/* How often a list of levels changes, and how often a change undoes the
+   one before it (24, 25, 24): the flip a person would notice. */
+const changes = (ls) => ls.filter((x, k) => k && x !== ls[k - 1]).length;
+const reversals = (ls) => {
+  const d = ls.map((x, k) => (k ? Math.sign(x - ls[k - 1]) : 0)).filter(Boolean);
+  return d.filter((x, k) => k && x !== d[k - 1]).length;
+};
+for (const [wpm, steady] of [[60, false], [120, true], [200, true], [120, false]]) {
   fresh();
   const r = S.rng(150 + wpm);
-  const levels = [];
+  const levels = [], old = [];
+  let oldPrev = 0;
   for (let k = 0; k < 90; k++) {
-    const o = step(run(r, { wpm, e: k % 9 === 8 ? 3 : 1 }), { track: "qwerty|keyboard" });
-    if (k >= 30 && !o.m.provisional) levels.push(o.m.level);
+    const o = step(run(r, { wpm, e: !steady && k % 9 === 8 ? 3 : 1 }), { track: "qwerty|keyboard" });
+    if (o.m.provisional) continue;
+    oldPrev = K.levelFor(o.m.wpm, oldPrev, OLD_HOLD);
+    if (k >= 30) { levels.push(o.m.level); old.push(oldPrev); }
   }
-  report(`${wpm} wpm: `);
-  const flips = levels.filter((x, k) => k && x !== levels[k - 1]).length;
-  if (wpm === 60) chk(flips <= 2 && new Set(levels).size <= 2, `G. sixty runs at ${wpm} wpm, mistakes in some, hold the level still`, `${flips} changes, levels ${[...new Set(levels)].join(",")}`);
-  else console.log(`  INFO  sixty runs at ${wpm} wpm: the level changed ${flips} times, through levels ${[...new Set(levels)].sort((a, b) => a - b).join(", ")}`);
+  const how = steady ? "steady" : "mistakes in some";
+  report(`${wpm} wpm, ${how}: `);
+  const said = `${changes(levels)} changes, ${reversals(levels)} back, levels ${[...new Set(levels)].join(",")}; with the old 2 wpm hold ${changes(old)} changes, ${reversals(old)} back, levels ${[...new Set(old)].join(",")}`;
+  if (wpm === 60) {
+    chk(changes(levels) <= 2 && new Set(levels).size <= 2, `G. sixty runs at ${wpm} wpm, mistakes in some, hold the level still`, said);
+    chk(K.levelHold(wpm) === K.PARAMS.LEVEL_HOLD && same(levels, old), "G. at 60 wpm the hold is 2 wpm, as it was, and every level is the one the old hold gave", said);
+  } else if (steady) {
+    chk(changes(levels) <= 3 && reversals(levels) <= 1 && new Set(levels).size <= 3, `G. sixty steady runs at ${wpm} wpm hold the level still: it moves at most three times and goes back at most once`, said);
+    chk(changes(levels) < changes(old), `G. and it moves less than it did with the old 2 wpm hold`, said);
+  } else {
+    console.log(`  INFO  sixty runs at ${wpm} wpm, mistakes in some: ${said}`);
+  }
 }
 
 /* ------------------------------------------------------------------ */
