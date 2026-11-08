@@ -464,6 +464,11 @@ try {
   chk(m.profiles.length === 0 && m.deleted.length === 1 && m.deleted[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 700) + " laptop " + laptopId);
 
   await openSettings(laptop);
+  /* The card can read as settled a moment before the removal is
+     written (a busy machine showed the old profile still there, and the
+     card's "removed because it was deleted" a moment later): give the
+     cycle up to ten seconds to finish writing. */
+  await laptop.page.waitForFunction((id) => !JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => p && p.id === id), laptopId, { timeout: 10000 }).catch(() => {});
   L = await profiles(laptop);
   chk(!L.some((p) => p.id === laptopId) && L.length === 1 && L[0].lifetime.sessions === 0, "and is left with a fresh Default", L.map((p) => p.name + ":" + p.lifetime.sessions).join(","));
   st = await cardState(laptop);
