@@ -9,7 +9,7 @@ The screenshots are in `/tmp/nav-audit/`, outside the repository. Comparisons wi
 Best in class here means the navigation disappears while a person types, and gets them anywhere in two clicks the rest of the time. Measurably:
 
 1. **Two clicks.** From any page, at any width, in both builds: every section and index page is at most two clicks away (open a menu, click; or one click on a footer link or a tab), and every single item is at most three. `check-menu-coverage` proves it. (This is decision 37, unchanged.)
-2. **Few links, none repeated.** At most 8 links per section and 30 in all the header panels together; at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
+2. **Few links, none repeated.** At most 8 links per section's panel and 30 in all the header panels together (32 with accounts on, since the owner's decision of 8 November 2026; section 15); at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
 3. **Short paths for the keyboard.** At most 8 Tab stops before the main content (today 14). Crossing a whole panel takes at most 8 Tabs (today 27 for Practice).
 4. **Targets.** Every navigation control is at least 44 by 44 CSS pixels (WCAG 2.5.5, the AAA level the accessibility plan wants where it is cheap). Nothing is under 24 pixels with too little space around it (2.5.8, AA).
 5. **The right pattern for the job.** Header menus are disclosures (a button that shows a list of links), not ARIA menus; Escape closes and returns focus to the button; nothing opens on hover (decision 38).
@@ -710,3 +710,13 @@ The owner's request: "I think You and Settings can be buttons in the top right o
 - **Tab stops before the page: 9** (skip link, logo, Practice, Learn, Library, Search, theme, Settings, You), one more than standard 3's eight, since Settings is now one click instead of two. A tooltip does not show on a button whose panel is open.
 - **Measured** at 768x1024 (touch), 1024x768, 1280x800 and 1600x900, light and dark, on a page and during a run: every control whole, inside the window, 44 px or more and clear of the others, the name beside the mark whole, no sideways scroll. The row needs 665 px of the 768 at 768 px, and 825 px from 1024 px, where Search shows its word and shortcut.
 - **Gates:** `check-nav-scroll` (the four section buttons, You among them; the header fits, as above), `check-keyboard-paths` K (nine stops, You's disclosure, one panel at a time), `check-menu-coverage` F, G and H (the header's buttons count as first clicks; Settings once, as a button, not in a panel; the cap of 30 counts the panels' links, which with accounts on are 30 again, where Short stories had made them 31), `check-menu-subtext` E, `check-bottom-bar` A (Settings and You present from 768 px and absent below; the unread dot on You at 1280), `check-overlay-panels` A, D and F (the header's Settings opens Settings, is current while it is open, takes focus back, and opens a new tab on a middle or Ctrl click) and `check-social` I (You's name with and without the count).
+
+## 15. Thirty-two links with accounts on (8 November 2026)
+
+Wave 9 brought two new pages to the menus: Wikipedia (`/wikipedia/`, in Library, after Fables and parables) and Highlights and notes (`/highlights/`, in You). With accounts on, the panels would have held 32 links against standard 2's 30, so the highlights branch had taken Personal bests out of You to make room. The owner's decision of 8 November 2026: raise the cap to 32 with accounts on, put Personal bests back in You, keep Highlights and notes in You and Wikipedia in Library.
+
+- **You** is Stats, Personal bests, Highlights and notes, Achievements, Settings and Inbox; with accounts on, Leaderboards, Daily ranked run and Account too. On a computer Settings is the header's own button and not in the panel (section 14), so You's panel holds 8 links with accounts on, 5 with them off.
+- **Library** is Books, Short stories, Quotes, Poetry, Idioms, Fables and parables, Wikipedia and Word lists: 8.
+- **Counts.** The panels hold 29 links with accounts off and 32 with them on (Practice 4, Learn 12 in four groups, Library 8, You 5 or 8).
+- **Gates:** `check-menu-coverage` G allows 30 links in the panels with accounts off and 32 with them on, and counts a section's 8 in its panel, so Settings, a header button, is not one of You's.
+

@@ -50,7 +50,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A highlight can run across paragraphs within a chapter; selecting over part of one joins the two. Press one to restyle it, note it, copy it or delete it, with Undo.
 - Notes are as long as you like and take Markdown: bold, italics, lists, quotes and links. Nothing in a note can load a picture from another site or run a script. One note can go on a whole text too.
 - Highlights and notes, in the reader's bar, lists a text's highlights in reading order and goes to each; it exports them as Markdown or plain text. Print asks whether to print the highlights and notes with the text.
-- A new page under You, Highlights and notes, lists every one in the profile, grouped by text, with search, filters by kind and style, and export of everything. It takes the place of Personal bests in that menu, which is a part of Stats, one link above.
+- A new page under You, Highlights and notes, lists every one in the profile, grouped by text, with search, filters by kind and style, and export of everything. It sits in that menu after Personal bests.
 - The keyboard: H highlights the selection or the paragraph with focus, N adds a note, S selects by word with the arrow keys. Screen readers hear when a highlight is made or deleted, and a paragraph says how many it holds.
 - When a text changes, each highlight is found again by its words, with the words around them, and then by its place, so a corrected book or the switch to curly quotes and real dashes moves none. One that cannot be found is kept and listed with Find it again.
 - During a run highlights are hidden, unless Settings asks for them as a thin underline.

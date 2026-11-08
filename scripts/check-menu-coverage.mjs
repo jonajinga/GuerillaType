@@ -28,10 +28,13 @@
         two places. Settings has a button of its own in the header from
         768 px (the owner's request of 7 November 2026), so You's panel
         leaves it out; the phone menu keeps it under You.
-     G. At most 30 links in all the panels (a link that is a header
-        button of its own, Settings, is in none) and at most 11 in the
-        footer;
-        at most 8 in a section, or 12 in one of four groups (Learn, since
+     G. At most 30 links in all the panels, or 32 with accounts on (the
+        owner's decision of 8 November 2026, which keeps both Personal
+        bests and Highlights and notes in You and Wikipedia in Library),
+        a link that is a header button of its own, Settings, being in
+        none; and at most 11 in the footer;
+        at most 8 in a section's panel (Settings, a header button, is not
+        in You's), or 12 in one of four groups (Learn, since
         the owner moved Games there on 1 November: Lessons, Drills,
         Challenges, Games), so a panel stays at most four short lists.
      H. The phone menu holds every panel and footer link, and every tab's
@@ -298,13 +301,14 @@ const twoPlaces = [...labelTo].filter(([, v]) => v.size > 1).map(([k]) => k);
 chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(", "));
 
 // ----------------------------------------------------------- G. counts
-const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
-const total = perSection.reduce((n, [, c]) => n + c, 0);
-chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section, or 12 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
+const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
+const PANEL_MAX = site.accounts.enabled ? 32 : 30;
+chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 12 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 30. */
+   panel, so it is not one of the panels' 30 (32 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
-chk(inPanels <= 30 && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, "G. at most 30 in all the panels together, and the panels and the header's buttons show every link", `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
+chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
 
 // ------------------------------------- H. the phone menu and every width

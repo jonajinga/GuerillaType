@@ -264,7 +264,7 @@ All of part B, H1 to H5, with the owner's answers of 7 November, the shared Sett
 - *The practice page's keyboard way in* is Read, where H, N and S work: on the practice page every key starts the run.
 - *Print* is a choice when the text has any highlight or note; a text without them prints at once as before.
 - *Zen* hides the reader's row, so the per-text list is not reachable in Zen; selecting, the bar, H, N and S all work there.
-- *The You menu.* With accounts on the panels already held 30 links and You 8, the most `check-menu-coverage` G allows. Highlights and notes took the place of Personal bests, a part of Stats that Stats' own list of sections reaches. The owner may prefer another trade.
+- *The You menu.* With accounts on the panels already held 30 links and You 8, the most `check-menu-coverage` G allows. Highlights and notes took the place of Personal bests, a part of Stats that Stats' own list of sections reaches. The owner may prefer another trade. (The owner's decision of 8 November 2026: the cap is 32 with accounts on, and Personal bests is back in You beside Highlights and notes; plans/navigation.md, section 15.)
 - *Wikipedia.* `sources.js` registers a `wiki` kind and the reader takes highlights on any kind it is mounted with; the privacy page says "texts from the library" until Wikipedia ships and its own pass names it.
 
 # Part C. Background sound
