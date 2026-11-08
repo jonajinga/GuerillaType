@@ -30,6 +30,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import os from "node:os";
+import { createHash } from "node:crypto";
 import map, { retired, kept, excluded } from "./lib/standard-ebooks-map.mjs";
 import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
 
@@ -96,19 +97,31 @@ chk(unaccounted.length === 0, `every book in the library is accounted for (${all
 
 console.log("\nB. every word, as checked against the source");
 const badHash = [], overLimit = [], noCheck = [];
+/* Reading every book's 155 million words takes about four minutes alone
+   and twelve on a busy machine, near the release check's 15. The result
+   for a book is kept in .cache/standard-ebooks-words.json under a hash of
+   the book file's bytes and of the importer that counts its words
+   (import-standard-ebooks.mjs), so a book is read again only when it or
+   the counting changed; the result is the one a fresh read would give. */
+const WORDS_CACHE = ".cache/standard-ebooks-words.json";
+const importer = createHash("sha256").update(fs.readFileSync("scripts/import-standard-ebooks.mjs")).digest("hex").slice(0, 16);
+let wordsCache = {};
+try { const c = JSON.parse(fs.readFileSync(WORDS_CACHE, "utf8")); if (c.importer === importer) wordsCache = c.books || {}; } catch {}
+const wordsNow = {};
 for (const s of slugs) {
   const b = books.get(s);
   if (!b) continue;
   const c = b.source && b.source.check;
   if (!c) { noCheck.push(s); continue; }
-  /* Each book's words read once, for the count and the hash: reading
-     155 million words twice took this gate past the release check's
-     15 minutes on a busy machine. */
-  const words = bookWords(b);
-  if (wordHash(b, words) !== c.hash || words.length !== c.bookWords) badHash.push(s);
+  const key = createHash("sha256").update(fs.readFileSync(path.join(BOOKS, `${s}.json`))).digest("hex").slice(0, 24);
+  let got = wordsCache[s] && wordsCache[s].key === key ? wordsCache[s] : null;
+  if (!got) { const words = bookWords(b); got = { key, hash: wordHash(b, words), count: words.length }; }
+  wordsNow[s] = got;
+  if (got.hash !== c.hash || got.count !== c.bookWords) badHash.push(s);
   const limit = Math.max(3, Math.round(c.sourceWords * 0.0005));
   if (c.missingWords > limit || c.extraWords > limit) overLimit.push(`${s} (${c.missingWords} missing, ${c.extraWords} extra)`);
 }
+try { fs.mkdirSync(".cache", { recursive: true }); fs.writeFileSync(WORDS_CACHE, JSON.stringify({ importer, books: wordsNow })); } catch {}
 chk(noCheck.length === 0, "every book was checked word by word when it was imported", noCheck.join(", "));
 chk(badHash.length === 0, "every book's words are still the ones that were checked", badHash.slice(0, 8).join(", "));
 chk(overLimit.length === 0, "no book lost or gained more than 1 word in 2,000 against its source", overLimit.slice(0, 8).join("; "));
@@ -132,7 +145,8 @@ console.log("\nB2. year and genre, one rule (scripts/lib/book-facts.mjs)");
   const { bookFacts, GENRES } = await import("./lib/book-facts.mjs");
   const bookMeta = (await import(path.resolve("src/_data/bookMeta.js"))).default;
   const index = JSON.parse(fs.readFileSync("src/data/library.json", "utf8"));
-  const off = index.filter((e) => { const b = read(e.slug); if (!b) return true; const f = bookFacts(b, bookMeta[e.slug]); return f.genre !== e.genre || f.pubYear !== e.pubYear; });
+  // The books read in A, not read and parsed a second time (a gigabyte of JSON).
+  const off = index.filter((e) => { const b = books.get(e.slug) || read(e.slug); if (!b) return true; const f = bookFacts(b, bookMeta[e.slug]); return f.genre !== e.genre || f.pubYear !== e.pubYear; });
   chk(index.length === all.length && off.length === 0, "/data/library.json gives every book the year and genre its page and the list give it", off.slice(0, 6).map((e) => e.slug).join(", "));
   const ids = new Set(GENRES.map((g) => g[0]));
   const stray = index.filter((e) => !ids.has(e.genre));
