@@ -606,14 +606,14 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
   chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
   chk(v.heads.includes(`At ${target} wpm, the floor of level ${t.cur.l + 1}:`), "mastery is said at the next level's floor", v.heads.join(" | "));
-  chk(v.items.includes(`Words mastered in English 1k: ${Math.round(lm.share * 100)}% (${fmt(lm.mastered)} of ${fmt(lm.of)}).`), "word list mastery at the next level's floor, as skill.js counts it", v.items.join(" | "));
+  chk(v.items.includes(`In English 1k, ${Math.round(lm.share * 100)}% of the words are mastered (${fmt(lm.mastered)} of ${fmt(lm.of)}).`), "word list mastery at the next level's floor, as skill.js counts it", v.items.join(" | "));
   const k = km.kinds;
   const named = k.letters.keys.length ? ` (${k.letters.keys.length === 1 ? k.letters.keys[0] : k.letters.keys.slice(0, -1).join(", ") + " and " + k.letters.keys.at(-1)})` : "";
   chk(v.items.some((x) => x.startsWith(`Solid keys: ${k.letters.solid} of ${k.letters.of} letters${named}, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind and by name, as skill.js counts them", v.items.join(" | "));
   chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
-  chk(/so the bar rises as you do/.test(v.how) && /does not change while you are away/.test(v.how), "and the page says how it works");
+  chk(/because the bar rises as you do/.test(v.how) && /does not change while you are away/.test(v.how) && /Every word list counts toward it/.test(v.how) && /counting the spaces between words/.test(v.how), "and the page says how it works: every list counts, spaces count, and why the counts start lower after a new level");
   chk(v.contents >= 1, "the section is in the page's contents");
   chk(![v.line, v.sub, v.how, ...v.items].join(" ").match(/[\u2013\u2014]|\bsessions?\b/), "no dashes, and run not session");
 

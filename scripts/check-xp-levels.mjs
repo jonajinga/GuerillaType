@@ -228,7 +228,7 @@ function step(res, expect) {
     && lines.mastery.keys.startsWith(`Solid keys: ${km.kinds.letters.solid} of ${km.kinds.letters.of} letters`), lines.mastery && lines.mastery.keys);
   for (const wline of lines.mastery.words) {
     const lm = K.listMastery(mt, wl.get(wline.id), target);
-    every("E. Stats counts each list's mastered words as the engine does", wline.mastered === lm.mastered && wline.of === lm.of && wline.text === `Words mastered in ${listName(wline.id)}: ${Math.round(lm.share * 100)}% (${fmt(lm.mastered)} of ${fmt(lm.of)}).`, { line: wline.text, lm });
+    every("E. Stats counts each list's mastered words as the engine does", wline.mastered === lm.mastered && wline.of === lm.of && wline.text === `In ${listName(wline.id)}, ${Math.round(lm.share * 100)}% of the words are mastered (${fmt(lm.mastered)} of ${fmt(lm.of)}).`, { line: wline.text, lm });
     const lower = K.listMastery(mt, wl.get(wline.id), Math.max(1, target - 10));
     every("E. a lower target never masters fewer words", lower.mastered >= lm.mastered, { lower: lower.mastered, at: lm.mastered });
   }
@@ -469,7 +469,8 @@ if (B) {
   for (const [name, prof] of Object.entries(kept)) {
     /* The profile's own clock: Stats reads "today" and the last 30 days
        from the real one, so the runs are moved to end now. */
-    const shift = realNow() - clock;
+    const newest = Math.max(...prof.sessions.map((s) => Date.parse(s.at)));
+    const shift = realNow() - newest;
     const moved = JSON.parse(JSON.stringify(prof));
     for (const s of moved.sessions) s.at = new Date(Date.parse(s.at) + shift).toISOString();
     for (const t of Object.values(moved.skill.tracks)) if (t.cur) t.cur.at += Math.round(shift / 60000);

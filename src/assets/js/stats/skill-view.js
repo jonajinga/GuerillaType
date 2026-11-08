@@ -119,7 +119,7 @@ export function skillLines(profile, { ref = null, words = new Map(), listName = 
       const w = words.get(id);
       if (!Array.isArray(w) || !w.length) continue;
       const lm = listMastery(t, w, target, PARAMS);
-      wordLines.push({ id, mastered: lm.mastered, of: lm.of, text: `Words mastered in ${listName(id)}: ${pct(lm.share)} (${fmt(lm.mastered)} of ${fmt(lm.of)}).` });
+      wordLines.push({ id, mastered: lm.mastered, of: lm.of, text: `In ${listName(id)}, ${pct(lm.share)} of the words are mastered (${fmt(lm.mastered)} of ${fmt(lm.of)}).` });
     }
     out.mastery = {
       target,

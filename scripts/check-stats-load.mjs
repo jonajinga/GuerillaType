@@ -59,7 +59,9 @@ async function seed(p) {
   await p.waitForTimeout(500);
   await p.evaluate(async (RUNS) => {
     const rec = await import("/assets/js/engine/session-recorder.js");
-    const ref = await import("/assets/js/engine/skill-ref.js");
+    /* The same copy of the module the recorder reads (its address has
+       the build's ?v=), or the references would load into another. */
+    const ref = await import("/assets/js/engine/skill-ref.js" + (window.__cssVersion ? "?v=" + window.__cssVersion : ""));
     await Promise.all(["en", "es"].map((l) => ref.loadReference(l)));
     const json = await (await fetch("/data/words/en-1k.json")).json();
     const W = Array.isArray(json) ? json : json.words;
@@ -107,9 +109,14 @@ const look = (p) => p.evaluate(() => {
 const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && !v.parts.length && !v.status;
 const waitDialog = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && (d.dataset.ready === "true" || d.dataset.failed === "true"); }, null, { timeout: t }).catch(() => {});
 const waitLevel = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && s.dataset.state && s.dataset.state !== "loading"; }, null, { timeout: t }).catch(() => {});
+/* The You menu, opened again if a slowed page had not wired it yet. */
 async function openFromMenu(p) {
-  await p.click("#section-button-you");
-  await p.click('.section-panel a.section-panel__link[href="/stats/"]');
+  const link = '.section-panel a.section-panel__link[href="/stats/"]';
+  for (let k = 0; k < 4; k++) {
+    await p.click("#section-button-you");
+    if (await p.waitForSelector(link, { state: "visible", timeout: 6000 }).then(() => true, () => false)) break;
+  }
+  await p.click(link);
   await waitDialog(p);
   await waitLevel(p);
 }

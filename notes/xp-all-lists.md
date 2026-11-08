@@ -49,7 +49,7 @@ Three causes, two of them bugs:
 
 With the fixes, in the simulator, the same climbing typist has 1 to 5 letters solid as a level begins and 7 to 9 near its top, and 0.1% to 8% of English 1k mastered as a level begins and 23% to 31% near its top; within a level the counts grow toward the next floor in 32 of 33 bands (`check-xp-levels`, G). At their own effective speed, between a quarter and most of their letters read as solid. The made-up typist's keys differ more than most people's (a pinky key is a fifth slower than a home key), so a real person may see more letters solid than this.
 
-Stats now shows mastery for the list the level is read in and up to three more lists typed on the track in the last 30 days ("Words mastered in Code: JavaScript: 12% (11 of 93)").
+Stats now shows mastery for the list the level is read in and up to three more lists typed on the track in the last 30 days ("In Code: JavaScript, 12% of the words are mastered (11 of 91).").
 
 Checked on the data path, and found right: per-key and per-pair windows (200 and 100 presses) and the pace window (3,000); rounding of stored entries; the 20-press and 5-press minimums; case (a capital is its own key, so "T" does not count for "t", and words are lowercased against lowercase pairs); punctuation and digits counted by kind; layouts (keys are characters, so a layout changes only which track); speed units (every target and speed on the section is converted). One display fix: the stored speed was rounded to the nearest tenth, so 64.96 wpm showed as "65.0 wpm" beside "Level 13 is 60 to 65 wpm"; it is now rounded down.
 
