@@ -95,8 +95,8 @@ const EXEMPT = {
    with its feed (owner decision, 31 October 2026). */
 const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
-     the guide, the support pages went with donations, the inbox with its
-     announcements. */
+     the guide, the support pages went because the site takes no payments,
+     the inbox with its announcements. */
   "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
 
 // ---------------------------------------------------------------- server

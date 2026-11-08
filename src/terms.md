@@ -19,7 +19,7 @@ GuerillaType is free, and provided as it is, with no warranty. Use the site free
 
 ## No payments
 
-Every feature is free for every visitor. The site takes no payments of any kind: there is no paid tier, and it asks for no donations.
+Every feature is free for every visitor. The site takes no payments of any kind.
 
 {% if site.accounts.enabled %}## If you sign in
 

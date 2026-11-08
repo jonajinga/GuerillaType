@@ -226,7 +226,7 @@ console.log("\nA. page descriptions");
      contribute hub's nine forms; one contact page replaced the forms and
      the blog went (31 October 2026), leaving 54 pages with a
      description. The about page and the FAQ joined the guide, and the
-     support page, the supporters wall and the inbox went (8 November
+     page about money, its wall of names and the inbox went (8 November
      2026), leaving 49. */
   chk(items.length >= 45, `every page has its description read (${items.length})`);
   area("no description breaks the voice", items);
