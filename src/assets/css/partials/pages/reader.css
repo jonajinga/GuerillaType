@@ -224,8 +224,8 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .reader__wiki :is(p,figure){max-width:none}
 .reader__wiki-facts{margin:0 0 .9em}
 .reader__wiki-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--fs-200)}
-.reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 22rem)}
-.reader__wiki-picture img{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--radius-sm);background:var(--bg-1)}
+.reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 16rem)}
+.reader__wiki-picture img{display:block;width:100%;height:auto;max-height:18rem;object-fit:contain;margin:0 auto;border-radius:var(--radius-sm);background:var(--bg-1)}
 .reader__wiki-picture figcaption{margin:.45em 0 0;font-size:.62em;line-height:1.45;color:var(--fg-2)}
 .reader__wiki-newer{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);

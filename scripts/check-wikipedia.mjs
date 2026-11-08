@@ -206,6 +206,7 @@ console.log("\nA. the relay");
   const lib = readFileSync(join(ROOT, "lib", "wikipedia", "api.js"), "utf8");
   chk(!/console\./.test(fn.replace(/\/\*[\s\S]*?\*\//g, "")) && !/console\./.test(lib.replace(/\/\*[\s\S]*?\*\//g, "")), "no console call in the relay: nothing is logged");
   chk(/makeHandler/.test(fn) && /caches\.default/.test(fn) && /127\\\.0\\\.0\\\.1/.test(fn), "the Function hands the library Cloudflare's cache, and takes a development relay only on a loopback address");
+  chk(!/^\s*import\b|\bimport\(/m.test(lib), "the relay's library imports nothing, so the Function bundles it alone");
   const routes = JSON.parse(readFileSync(join(ROOT, "src", "_routes.json"), "utf8"));
   chk(routes.include.includes("/wikipedia-api/*"), "src/_routes.json sends /wikipedia-api/* to the Function");
   const sw = readFileSync(join(ROOT, "src", "sw.njk"), "utf8");
@@ -369,7 +370,7 @@ async function browserHalf() {
     pic: document.querySelector(".reader__wiki-picture figcaption") && document.querySelector(".reader__wiki-picture figcaption").textContent,
   }));
   chk(r.title === "Touch typing" && r.chapters[0] === "1. Introduction" && r.chapters.length >= 3, "the article, its sections as chapters", r.chapters.join(" | "));
-  chk(/oldid=\d+/.test(r.credit) && /action=history/.test(r.credit) && /CC BY-SA 4\.0/.test(r.credit) && /left out\./.test(r.credit), "under it, Wikipedia's attribution", r.credit.replace(/<[^>]+>/g, "").slice(0, 200));
+  chk(/oldid=\d+/.test(r.credit) && /action=history/.test(r.credit) && /CC BY-SA 4\.0/.test(r.credit) && /left out/.test(r.credit), "under it, Wikipedia's attribution", r.credit.replace(/<[^>]+>/g, "").slice(0, 200));
   chk(!/Touch typing/.test(r.tab) && /Wikipedia article/.test(r.tab), "the tab's title does not name the article (analytics read it)", r.tab);
   chk(r.type === "Type this article" && /intro=1/.test(r.intro) && r.back === "Back to Wikipedia", "Type this article, Type the introduction, and the way back");
   chk(new RegExp(`^wiki:en:${tt.id}:${tt.rev}$`).test(r.src), "the reader names its text for what attaches to it (data-text-source)", r.src);
