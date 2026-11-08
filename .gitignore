@@ -21,3 +21,4 @@ audit/
 # other branches, created and removed by the tool. Never commit them.
 .claude/worktrees/
 .tmp-dbg/
+.serve.pid

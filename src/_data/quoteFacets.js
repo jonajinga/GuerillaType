@@ -17,5 +17,6 @@ export default {
     dictionary: quotes.filter((q) => q.from === "dictionary").length,
     checked: quotes.filter((q) => q.from === "checked").length,
     bartlett: quotes.filter((q) => q.found && q.found.in === "bartlett").length,
+    read: quotes.filter((q) => q.from === "library" && !q.found).length,
   },
 };

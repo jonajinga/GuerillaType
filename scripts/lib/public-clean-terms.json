@@ -93,7 +93,7 @@
       "data/words/**",
       "data/wikipedia/**",
       "data/spelling/**",
-      "data/{custom-sample,idioms,library,pangrams,parables,poetry,quotes,speeches,speeches-words}.json",
+      "data/{custom-sample,idioms,library,pangrams,parables,poetry,quote-sources,quotes,speeches,speeches-words}.json",
       "library/**",
       "stories/**",
       "speeches/**",
