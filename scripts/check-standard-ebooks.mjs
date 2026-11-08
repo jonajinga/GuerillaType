@@ -18,8 +18,8 @@
         check runs again against the sources themselves.
      C. The built site (needs a build in _site): each book's page names
         its edition, with the link; /license/ credits Standard Ebooks;
-        the deployment is under 19,500 files, 500 under Cloudflare Pages'
-        20,000, counting the link-preview cards a build without them
+        the deployment is under 19,000 files, 1,000 under Cloudflare
+        Pages' 20,000, counting the link-preview cards a build without them
         would have drawn (as scripts/gen-og-images.mjs lists them); and with
         --build this script runs the full build itself and holds it under
         Cloudflare's 20 minutes (https://developers.cloudflare.com/pages/platform/limits/).
@@ -40,11 +40,13 @@ const BOOKS = "src/data/books";
 const SITE = "_site";
 const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS, `${slug}.json`), "utf8")); } catch { return null; } };
 const FILE_LIMIT = 20000;
-/* What this gate allows: 500 under Cloudflare's 20,000, about half a
-   year of new Standard Ebooks releases at a few files a book, so the
-   gate fails while there is still room to act (notes/standard-ebooks.md,
-   "Wave 8: the file count"). */
-const FILE_BUDGET = 19500;
+/* What this gate allows: 1,000 under Cloudflare's 20,000. Since every
+   cover came to the site (8 November 2026) the full build aims at
+   18,800 at most; the gate allows that and 200 more, about three months
+   of new Standard Ebooks releases at a cover, a page, an outline, a
+   part and a card a book, so it fails while there is still room to act
+   (notes/standard-ebooks.md, "Every cover"). It was 19,500. */
+const FILE_BUDGET = 19000;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
 let buildMs = null, buildCpu = null, load = null;

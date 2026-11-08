@@ -68,7 +68,8 @@ console.log("\n## B. Quotes, poems, parables and idioms");
   for (const p of readJson("src/data/poetry.json")) { n++; bad.push(...offenses(p.id, p.text), ...offenses(`${p.id} title`, p.title)); }
   for (const p of readJson("src/data/parables.json")) { n++; bad.push(...offenses(p.id, p.text), ...(p.moral ? offenses(`${p.id} moral`, p.moral) : [])); }
   for (const i of readJson("src/data/idioms.json")) { n++; bad.push(...offenses(i.id, i.text)); }
-  chk(n > 1500, `the four collections are read (${n} items)`);
+  /* 1,323 since 242 quotes left on 8 November 2026. */
+  chk(n > 1200, `the four collections are read (${n} items)`);
   chk(bad.length === 0, "each keeps real dashes, curly quotes and one ellipsis", report(bad));
 }
 

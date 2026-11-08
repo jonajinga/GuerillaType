@@ -209,13 +209,17 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
   /* The reader is a reading view: a moral that is not the text's own
      edition's says whose it is in the byline, as on the parable's page
      (the typing screen leaves it to the results card; check-layouts). */
-  const lentMoral = parables.find((p) => p.moralSource && p.moralSource !== "GuerillaType");
-  const writtenMoral = parables.find((p) => p.moralSource === "GuerillaType");
+  const lentMoral = parables.find((p) => p.moralSource);
+  /* A fable no edition gives a moral has none (the owner, 8 November
+     2026): one paragraph, and a byline that says nothing of a moral. */
+  const noMoral = parables.find((p) => !p.moral);
   const ownMoral = parables.find((p) => p.moral && !p.moralSource);
   const bl = (p) => (p ? itemDoc("parable", p).byline : "");
-  chk(!!lentMoral && bl(lentMoral).endsWith(` · Moral from ${lentMoral.moralSource}`) && !!writtenMoral && bl(writtenMoral).endsWith(" · Moral written for this site")
-    && !!ownMoral && !/Moral/.test(bl(ownMoral)),
-    "the reader's byline credits a borrowed or written moral, and says nothing of the text's own", JSON.stringify([bl(lentMoral), bl(writtenMoral), bl(ownMoral)]));
+  chk(!!lentMoral && bl(lentMoral).endsWith(` · Moral from ${lentMoral.moralSource}`)
+    && !!ownMoral && !/Moral/.test(bl(ownMoral)) && !!noMoral && !/Moral/.test(bl(noMoral)),
+    "the reader's byline credits a borrowed moral, and says nothing of the text's own or of none", JSON.stringify([bl(lentMoral), bl(ownMoral), bl(noMoral)]));
+  const nd = noMoral ? itemDoc("parable", noMoral) : { paras: [] };
+  chk(nd.paras.length >= 1 && nd.paras.every((x) => x.cls !== "moral"), "a parable with no moral is its story alone, with no paragraph marked as a moral", `${nd.paras.length} paragraphs`);
   const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
   // A book in one part carries it in its outline (scripts/lib/book-parts.mjs).
   const part = index.chapters[0].part === 0 && index.text ? index.text : JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
@@ -266,7 +270,7 @@ const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8")
 const poem = poems.find((x) => x.id === "p-dickinson-hope-is-thing-with-feathers") || poems[0];
 const longPoem = poems.find((x) => x.id === "p-blake-tyger") || poems.find((x) => x.text.split(/\n\s*\n/).length >= 4);
 const ITEMS = [
-  ["quote", "q-do-love", "/quotes/"],
+  ["quote", "q-emerson-friend", "/quotes/"],
   ["idiom", "id-bucket", "/idioms/"],
   ["parable", "p-aesop-tortoise", "/parables/"],
   ["poem", poem.id, "/poetry/"],
@@ -502,7 +506,7 @@ console.log("\nI. nothing moves");
    Read, and is tried again, up to three times. */
 const OBS2 = () => { window.__ls = []; window.__lsSrc = []; window.__lsEarly = false; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__ls.push(e.value); for (const s of e.sources || []) { const n = s.node; if (!n || n.nodeType !== 1 || !n.closest) continue; if (n.id === "tt-mode-slot" || n.id === "tt-mode-bar" || n.id === "tt-bar") window.__lsEarly = true; if (n.closest("#tt-read-btn, #tt-restart, #tt-more, .tt-head") || (n.querySelector && n.querySelector("#tt-read-btn"))) window.__lsSrc.push(n.id || n.className); } } }).observe({ type: "layout-shift", buffered: true }); } catch {} };
 for (const [name, opts] of [["computer", { reducedMotion: "no-preference" }], ["phone", { reducedMotion: "no-preference", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }]]) {
-  for (const url of [pUrl, `/practice/?book=${slug}&ch=0&page=0`, "/practice/?mode=quote&quote=id&qid=q-do-love&from=quote"]) {
+  for (const url of [pUrl, `/practice/?book=${slug}&ch=0&page=0`, "/practice/?mode=quote&quote=id&qid=q-emerson-friend&from=quote"]) {
     let res = null, early = 0;
     for (let attempt = 0; attempt < 3; attempt++) {
       const q = await newPage(opts);
@@ -566,7 +570,7 @@ chk(same(names, ["Highlights and notes", "Smaller text", "Larger text", "Print",
 console.log("\nK. at 320 px");
 {
   const q = await newPage({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
-  for (const url of [`/read/?book=${slug}`, `/read/?poem=${longPoem.id}`, "/read/?quote=q-do-love"]) {
+  for (const url of [`/read/?book=${slug}`, `/read/?poem=${longPoem.id}`, "/read/?quote=q-emerson-friend"]) {
     await q.goto(B + url, { waitUntil: "load" });
     await q.waitForSelector(".reader__para", { timeout: 10000 });
     const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, tools: [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).every((b) => { const r = b.getBoundingClientRect(); return r.right <= 320 && r.left >= 0 && r.width >= 36; }) }));

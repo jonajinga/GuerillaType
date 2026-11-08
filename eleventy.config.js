@@ -508,8 +508,9 @@ export default function (eleventyConfig) {
        output is the same bytes (scripts/lib/html-min-cache.mjs). A bare
        "1" (HTML_MIN_CACHE=1, as a switch) means release-check's own
        folder: taken as a path, it filled a folder named "1" at the top
-       of the checkout, which a commit then carried into the repository. */
-    if (process.env.HTML_MIN_CACHE) {
+       of the checkout, which a commit then carried into the repository.
+       A bare "0" (or false, no, off) means no cache, for the same reason. */
+    if (process.env.HTML_MIN_CACHE && !/^(0|false|no|off)$/i.test(process.env.HTML_MIN_CACHE)) {
       const dir = /^(1|true|yes)$/i.test(process.env.HTML_MIN_CACHE) ? ".cache/html-min" : process.env.HTML_MIN_CACHE;
       eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
     } else {

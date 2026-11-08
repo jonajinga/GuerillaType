@@ -27,6 +27,11 @@ description: "Browse every quote in the library. Pick the one you want to type, 
 {% call lc.bar(cfg) %}<a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
   <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
 
+{#- A link to a quote taken off the site on 8 November 2026 lands here
+   (src/_redirects, scripts/apply-quote-removals.mjs) with ?gone=1, and
+   quotes-boot.js shows this line. #}
+<p class="lib-gone" id="quotes-gone" role="status" hidden>The quote that link opened is no longer on the site. Pick another from the list below.</p>
+
 <div id="quotes-collection-bar" class="lib-collecting" hidden>
   <p>Adding to <strong id="active-collection-name"></strong> <span id="active-collection-count" class="muted"></span></p>
   <button type="button" class="btn btn--small btn--primary" id="quotes-clear-collection">Done</button>

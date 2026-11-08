@@ -38,6 +38,7 @@ import { mountReplay } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { localeForList } from "../engine/case-fold.js";
 import { moralCredit } from "../engine/moral-credit.js";
+import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
@@ -181,6 +182,14 @@ async function paintText(model, fragText) {
   if (!model.src) return "";
   let piece = null;
   try { piece = await resolveSrc(model.src, fetchJson); } catch { piece = null; }
+  /* A quote taken off the site since the run was shared
+     (engine/gone-quotes.js): a plain sentence where the words were. */
+  if (!piece && model.src.kind === "quote" && (await goneQuoteIds()).has(model.src.id)) {
+    box.textContent = GONE_MESSAGE;
+    box.hidden = false;
+    if (label) { label.textContent = `What they typed: ${(KIND_EYEBROW.quote || "Quote").toLowerCase()}`; label.hidden = false; }
+    return "";
+  }
   if (!piece) return "";
 
   const bits = [];

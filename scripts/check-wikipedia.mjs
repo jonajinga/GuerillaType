@@ -341,7 +341,7 @@ async function browserHalf() {
   await page.waitForSelector("#wiki-featured .wiki-featured__title a", { timeout: 15000 });
   const feat = await page.$eval("#wiki-featured", (el) => ({ title: el.querySelector(".wiki-featured__title").textContent, href: el.querySelector(".wiki-featured__title a").getAttribute("href"), extract: (el.querySelector(".wiki-featured__extract") || {}).textContent || "" }));
   chk(feat.title && /^\/read\/\?wiki=en:\d+$/.test(feat.href) && feat.extract.length > 40, "today's featured article, with its first lines, opens in the reader", JSON.stringify(feat).slice(0, 160));
-  chk(await page.$eval("h1", (h) => h.textContent.trim()) === "Wikipedia" && /nothing here filters it/.test(await page.textContent(".wiki-note")), "the page says Wikipedia is not filtered here");
+  chk(await page.$eval("h1", (h) => h.textContent.trim()) === "Wikipedia" && !(await page.$(".wiki-note")) && !/filters it/.test(await page.textContent("main")), "the page has its title and no note about filtering (the owner, 8 November 2026)");
   chk(await page.$$eval(".site-header a[href='/wikipedia/'], nav a[href='/wikipedia/']", (as) => as.length) > 0, "Wikipedia is in the Library menu");
   await page.fill("#wiki-q", "typewriter");
   await page.press("#wiki-q", "Enter");
@@ -375,6 +375,20 @@ async function browserHalf() {
   chk(r.type === "Type this article" && /intro=1/.test(r.intro) && r.back === "Back to Wikipedia", "Type this article, Type the introduction, and the way back");
   chk(new RegExp(`^wiki:en:${tt.id}:${tt.rev}$`).test(r.src), "the reader names its text for what attaches to it (data-text-source)", r.src);
   if (r.pic) chk(/Picture: .*(CC|public domain|PD)/i.test(r.pic), "the picture's credit", r.pic);
+  /* Links to Wikipedia name the article by its title, on the first
+     opening and again when the copy kept on this device is used. Copies
+     once had their title replaced by their storage label ("en:<rev>"),
+     and every link from them led to a page that does not exist. */
+  const wikiLinks = () => page.evaluate(() => [...document.querySelectorAll(".reader__wiki-acts a[href*='wikipedia.org'], .reader__wiki-credit a[href*='wikipedia.org']")].map((a) => a.getAttribute("href")));
+  const goodLinks = (hrefs) => hrefs.length >= 3 && hrefs.every((h) => /^https:\/\/en\.wikipedia\.org\/(wiki\/Touch_typing|w\/index\.php\?title=Touch_typing&)/.test(h));
+  const first = await wikiLinks();
+  chk(goodLinks(first), "Read it on Wikipedia and the attribution link to the article by its title", first.join(" "));
+  await page.reload();
+  await page.waitForSelector(".reader__para", { timeout: 15000 });
+  const reopened = await wikiLinks();
+  chk(goodLinks(reopened), "and so do they when the article is opened again from this device's copy", reopened.join(" "));
+  const keptKey = await page.evaluate(async () => { const s = await import("/assets/js/wikipedia/store.js"); return s.recentArticles().map((a) => a.key); });
+  chk(keptKey.length && keptKey.every((k) => !/^[a-z]{2,3}:\d+$/.test(k)), "Recent articles keep each article's title, not a storage label", keptKey.join(" "));
   /* The place: chapter 2, paragraph 3, kept and opened again. */
   await page.selectOption(".reader__chapter-pick select", "1");
   await page.waitForFunction(() => document.querySelector(".reader__chapter").textContent !== "Introduction");

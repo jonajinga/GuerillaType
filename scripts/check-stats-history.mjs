@@ -403,6 +403,14 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   chk(JSON.stringify(qg.byQuote) === JSON.stringify(['"A journey of a thousand miles..." · Lao Tzu', '"The only way to do great..." · Steve Jobs', '"The only way to do great..." · Steve Jobs · assisted']),
     "each quote's best is named by its first words and author, with its rules when not standard", JSON.stringify(qg.byQuote));
   chk(v.groups.every((g) => g.labels.every((l) => !/qid|\|/.test(l))) && v.tiles[0] === "88", "no key shows as a code, and a quote's best leaves the tiles alone", JSON.stringify(v.tiles));
+  /* A best on a quote since taken off the site (q-do-love went on 8
+     November 2026, src/data/quotes-removed.json) keeps its place, and
+     says the quote is no longer on the site; the others say nothing. */
+  const goneNotes = await p.waitForFunction(() => {
+    const els = [...document.querySelectorAll('[data-by="quote"] .mode-best')];
+    return els.some((e) => e.querySelector(".mode-best__gone")) ? els.map((e) => (e.querySelector(".mode-best__gone") || {}).textContent || "") : null;
+  }, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+  chk(JSON.stringify(goneNotes) === JSON.stringify(["", "No longer on the site", "No longer on the site"]), "a best on a quote taken off the site says the quote is no longer on the site", JSON.stringify(goneNotes));
   v = await panel(quoteBests);
   chk(v.groups.length === 1 && v.groups[0].kind === "Quotes" && v.groups[0].byQuote.length === 3 && !v.empty, "with only quote bests, the panel shows them under Quotes", JSON.stringify(v.groups.map((g) => [g.kind, g.byQuote.length])));
   v = await panel({}, { modeBests: { "time:60": { wpm: 150, acc: 99, at: "2026-01-01T00:00:00.000Z" } } });

@@ -318,15 +318,15 @@ Everything here must be done before 5.
 
 ## 5. Launch accounts (owner)
 
-These need accounts, money or decisions only the owner can provide. In this order.
+These need accounts, money or decisions only the owner can provide. In this order. The full checklist, with every command, secret name and setting, is `notes/accounts-launch.md`.
 
-- [ ] Cloudflare: `wrangler login`; create the D1 database `guerillatype` and the R2 bucket `guerillatype-sync`; add DNS for `api.guerillatype.com` and uncomment the route in `workers/api/wrangler.jsonc`; `wrangler secret put STATE_SECRET`.
+- [ ] Cloudflare: `wrangler login`; create the D1 database `guerillatype` and the R2 bucket `guerillatype-sync`; the route in `workers/api/wrangler.jsonc` makes `api.guerillatype.com` a Custom Domain, so deploying creates its DNS record; `wrangler secret put STATE_SECRET`.
 - [ ] Google Cloud OAuth client and GitHub OAuth app, with callbacks `https://api.guerillatype.com/auth/callback/<provider>`; put their ids and secrets with `wrangler secret put`.
 - [ ] Resend: verify the `guerillatype.com` sending domain (SPF and DKIM records in Cloudflare DNS), create a key, `wrangler secret put RESEND_API_KEY`.
 - [ ] Choose the Early adopter badge cutoff (`EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`, now 2027-01-01).
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
-- [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost before leaderboards grow beyond English.
+- [ ] Workers Paid ($5 a month) only if the free plan's daily limits are reached, for example once leaderboards grow beyond English. The owner decided on 8 November 2026 that the site takes no donations, so this cost is the owner's.
 
 ## 6. Deferred on 31 October (for later)
 

@@ -43,12 +43,17 @@ import path from "node:path";
 import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
 import { titleAlone } from "../../lib/book-title.js";
 
-/* 256 KB since phase 2 of notes/standard-ebooks.md (it was 64 KB): with
-   every Standard Ebooks book the library is about a gigabyte of text, and
-   at 64 KB its parts alone would have been some 15,000 files, against
-   Cloudflare Pages' 20,000 for the whole site. A part is about 70 KB
-   compressed on the wire. */
-export const PART_BYTES = 256 * 1024;
+/* 384 KB since every cover came to the site (8 November 2026; it was
+   64 KB, then 256 KB from phase 2 of notes/standard-ebooks.md): with
+   every Standard Ebooks book the library is about a gigabyte of text,
+   and a cover a book is about 1,300 more files, against Cloudflare
+   Pages' 20,000 for the whole site. 384 KB writes 2,254 part files where
+   256 KB wrote 3,736, and 343 more books ride whole in their outline.
+   A long book's chapter then waits on a part of about 137 KB compressed
+   (the median, gzip) where it waited on 91 KB; measured over every
+   chapter of every book of more than one part (notes/standard-ebooks.md,
+   "Every cover"). */
+export const PART_BYTES = 384 * 1024;
 
 /* What a book page holds of the text itself (src/_data/books.js and
    src/_data/stories.js): the first chapter's opening pages, whole pages

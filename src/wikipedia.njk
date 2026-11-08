@@ -23,7 +23,6 @@ description: "Read and type any article from English Wikipedia: search for one, 
     <button type="submit" class="btn btn--primary">{% inlineSvg "search" %}<span>Search</span></button>
     <button type="button" class="btn" id="wiki-random" data-tip="Open one of Wikipedia's {% if wikipediaVital.count %}{{ wikipediaVital.count | num }} {% endif %}vital articles, the topics its editors count most important, picked at random">{% inlineSvg "shuffle" %}<span>Random article</span></button>
   </form>
-  <p class="wiki-note">Wikipedia is written for adults, and nothing here filters it.</p>
 </div>
 
 <div class="lib-summary wiki-status" id="wiki-status" role="status" aria-live="polite"></div>

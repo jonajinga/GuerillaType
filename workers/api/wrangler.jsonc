@@ -37,6 +37,14 @@
   // depends on this running.
   "triggers": { "crons": ["17 * * * *"] },
 
+  // The Worker answers at api.guerillatype.com. As a Custom Domain,
+  // `wrangler deploy` creates the DNS record and the certificate itself,
+  // so no record is added by hand (notes/accounts-launch.md, step 6).
+  // guerillatype.com must already be a zone on the same Cloudflare account.
+  "routes": [
+    { "pattern": "api.guerillatype.com", "custom_domain": true }
+  ],
+
   "d1_databases": [
     { "binding": "DB", "database_name": "guerillatype", "database_id": "TBD", "migrations_dir": "migrations" }
   ],

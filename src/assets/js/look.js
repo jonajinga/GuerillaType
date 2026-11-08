@@ -148,9 +148,14 @@ window.addEventListener("gt:run-recorded", () => {
   import("./profiles.js").then((P) => {
     const before = ((P.getActive() || {}).preferences) || {};
     if (!before.randomBackground || before.randomBackground === "off") return null;
-    return Promise.all([import("./engine/backgrounds.js"), import("./util/pref-write.js")]).then(([B, W]) => {
+    return Promise.all([import("./engine/backgrounds.js"), import("./util/pref-write.js")]).then(async ([B, W]) => {
       const prefs = ((P.getActive() || {}).preferences) || {};
-      const pick = B.pickRandomBackground(prefs.randomBackground, prefs.background);
+      /* A set with the covers needs their list first (about 20 KB, then
+         cached); without it, a set of covers only picks nothing. */
+      const keys = B.randomTakesCovers(prefs.randomBackground)
+        ? await import("./engine/cover-backgrounds.js").then((C) => C.coverKeys()).catch(() => [])
+        : [];
+      const pick = B.pickRandomBackground(prefs.randomBackground, prefs.background, Math.random, keys);
       if (!pick) return null;
       /* Quiet: the site made this change, not the person, so it is not
          counted as a choice. */
