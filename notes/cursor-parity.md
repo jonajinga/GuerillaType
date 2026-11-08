@@ -1,18 +1,18 @@
-# Cursor parity: MonkeyType, TypeLit and TypeGG
+# Cursor parity with three other typing sites
 
-Checked 2026-11-02, for the owner's request of the same day: more cursor shapes, a cursor color, blink choices, thickness and height, and parity with MonkeyType, TypeLit and TypeGG.
+Checked 2026-11-02, for the owner's request of the same day: more cursor shapes, a cursor color, blink choices, thickness and height, and parity with three other typing sites: a highly configurable typing test (open source under the GPL), called the configurable test below; a site for typing books, the book site; and a competitive quote-typing site, the quote site.
 
 How each site was read:
 
-- **MonkeyType**: its live settings page, https://monkeytype.com/settings (v26.43.0 in the footer), loaded signed out in headless Chromium, with the caret section's names, descriptions and buttons read off the page; the test page, to watch the caret idle, while typing and after a pause; the list of allowed values in its public config schema (`packages/schemas/src/configs.ts`, read on raw.githubusercontent.com); and its stylesheet, only to learn what three caret names draw. MonkeyType is GPL-3.0: nothing below copies its code, CSS, wording or images.
-- **TypeLit.io**: the settings panel of its typing console (https://www.typelit.io/typing-console/Alice_in_Wonderland/0/0), free tier, signed out. I chose each cursor in turn and took a picture of the first line, opened the Cursor Effects and Typing Effects lists, and watched the cursor idle, while typing and after a pause.
-- **TypeGG**: https://typegg.io/solo, signed out. Its settings page needs a sign-in, so the settings and their descriptions were read from the strings in its page script (the settings form and its defaults), and the cursor was watched on the solo page while typing a wrong key and fixing it.
+- **The configurable test**: its live settings page (v26.43.0 in the footer), loaded signed out in headless Chromium, with the caret section's names, descriptions and buttons read off the page; the test page, to watch the caret idle, while typing and after a pause; the list of allowed values in its public config schema (`packages/schemas/src/configs.ts`, read on raw.githubusercontent.com); and its stylesheet, only to learn what three caret names draw. The configurable test is GPL-3.0: nothing below copies its code, CSS, wording or images.
+- **The book site**: the settings panel of its typing console, on a book's first chapter, free tier, signed out. I chose each cursor in turn and took a picture of the first line, opened the Cursor Effects and Typing Effects lists, and watched the cursor idle, while typing and after a pause.
+- **The quote site**: its solo page, signed out. Its settings page needs a sign-in, so the settings and their descriptions were read from the strings in its page script (the settings form and its defaults), and the cursor was watched on the solo page while typing a wrong key and fixing it.
 
-Out by the owner's standing rules: emoji, pictures and brand characters as cursors (MonkeyType's carrot, banana and monkey). In their place the site has its own one-color shape, Spark, a small four-pointed star drawn in the cursor's color.
+Out by the owner's standing rules: emoji, pictures and brand characters as cursors (the configurable test's carrot, banana and monkey). In their place the site has its own one-color shape, Spark, a small four-pointed star drawn in the cursor's color.
 
 ## What each site offers
 
-### MonkeyType (settings page, caret section, and the theme)
+### The configurable test (settings page, caret section, and the theme)
 
 | Option | What it does | Choices (default) | Source |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Out by the owner's standing rules: emoji, pictures and brand characters as curso
 | blink | No setting. Idle, the caret fades in and out about once a second; it holds still from the first key, and was still holding still 1.8 seconds into a pause. | none | watched on the test page |
 | thickness, height | No setting. | none | settings page |
 
-### TypeLit.io (typing console settings, free tier)
+### The book site (typing console settings, free tier)
 
 | Option | What it does | Choices (default) | Source |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Out by the owner's standing rules: emoji, pictures and brand characters as curso
 | blink | No setting. The cursor blinks before the first key and holds still from then on, pauses included. | none | watched |
 | thickness, height | No setting. | none | settings panel |
 
-### TypeGG (settings form in its page script; solo page)
+### The quote site (settings form in its page script; solo page)
 
 | Option | What it does | Choices (default) | Source |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Out by the owner's standing rules: emoji, pictures and brand characters as curso
 
 "Had" is main at 3b913d0. "Now" is this branch.
 
-| Option | MonkeyType | TypeLit | TypeGG | Had | Now |
+| Option | Configurable test | Book site | Quote site | Had | Now |
 |---|---|---|---|---|---|
 | Bar | default | Line | line | Line, Hairline, Thick | the same, and I-beam, Double bar |
 | Filled cell | block | Box | block | Block | the same, and Half block |
@@ -81,9 +81,9 @@ Out by the owner's standing rules: emoji, pictures and brand characters as curso
 
 Not taken:
 
-- TypeLit's subscriber-only cursor effects (Rainbow, Sand, Stardust, Bubbles, Lightning, Flame Trail, Fireflies, Petals). Parity is with what a visitor gets for free, and the site's rule is no perks behind money; the free Afterimage is matched by Cursor trail.
-- TypeLit's Typing Effects are per letter; the site's Typed letters (fade, glow) covers the free ones but Typewriter and Embers. The owner's word-effect request (Burn, Explode and the rest, on a finished word) is a separate setting on this branch.
-- MonkeyType's "off" pace caret style: Pace cursor Off already hides it.
+- The book site's subscriber-only cursor effects (Rainbow, Sand, Stardust, Bubbles, Lightning, Flame Trail, Fireflies, Petals). Parity is with what a visitor gets for free, and the site's rule is no perks behind money; the free Afterimage is matched by Cursor trail.
+- The book site's Typing Effects are per letter; the site's Typed letters (fade, glow) covers the free ones but Typewriter and Embers. The owner's word-effect request (Burn, Explode and the rest, on a finished word) is a separate setting on this branch.
+- The configurable test's "off" pace caret style: Pace cursor Off already hides it.
 
 ## Where each one lives
 

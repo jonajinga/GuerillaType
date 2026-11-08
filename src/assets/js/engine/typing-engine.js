@@ -956,7 +956,7 @@ export class TypingEngine {
   }
 
   /* ── Paragraphs and sentences of a long text ───────────────────
-     (the owner's request of 7 November 2026, after EnterTrained.)
+     (the owner's request of 7 November 2026, after a book-typing site.)
      The engine's text is flat: paragraphs joined by one typed space
      (start()). These give the paragraph the cursor is in, as
      [start, end): `end` is the joining space after it, or the end of

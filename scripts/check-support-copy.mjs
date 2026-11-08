@@ -2,19 +2,19 @@
 /* Open and free: no payments anywhere, and the site's own work in the
    public domain (the owner's decisions of 8 November 2026).
 
-   It used to check the support page against src/_data/support.js. The
-   site now takes no payments of any kind, so the support page, the
-   supporters wall and the data behind them are gone, and the site's own
-   code and words are dedicated to the public domain under CC0 1.0. This
-   gate reads the source and the built site, and checks:
+   It used to check the support page against its data file. The site now
+   takes no payments of any kind, so that page, its wall of names and the
+   data behind them are gone, and the site's own code and words are
+   dedicated to the public domain under CC0 1.0. This gate reads the
+   source and the built site, and checks:
 
-     A. The pages that went are gone, and their addresses lead on:
-        /support/ and /supporters/ to the contact page, /about/ and
+     A. The pages that went are gone, and their addresses lead on: the
+        support page and its wall to the contact page, /about/ and
         /faq/ to their sections of the guide, /inbox/ to the home page.
-     B. No page links to a payment processor or a donation page, names
-        one, or asks for money; the word "donation" appears only to say
-        there are none. The library's texts are left out: a book may
-        speak of donations.
+     B. No page links to a way to pay or uses a word about money from
+        the "money" group of scripts/lib/public-clean-terms.json (the
+        words are kept there, so this file need not repeat them). The
+        library's texts are left out: a book may speak of money.
      C. The pages that say so say so: the terms, the guide's About this
         site, and the contact page, whose line says the best support is
         feedback.
@@ -23,8 +23,9 @@
         code, and names no earlier license for the site; the
         repository's LICENSE is the CC0 1.0 legal code;
         package.json says CC0-1.0; THIRD-PARTY-NOTICES.md says what the
-        dedication covers; and no built page calls the site proprietary
-        or claims a copyright for it.
+        dedication covers; and no built page claims a copyright for the
+        site or speaks of a license it had before (the "license history"
+        group of scripts/lib/public-clean-terms.json).
      E. No page invites a pull request.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
@@ -91,29 +92,36 @@ const all = [];
   }
 })(SITE);
 chk(all.length > 200, "the built site was read", `${all.length} pages`);
-/* A library text is a public-domain work: it may speak of donations,
-   tips or a sponsor, and that is its author's business, not the site's. */
+/* A library text is a public-domain work: it may speak of money, and
+   that is its author's business, not the site's. */
 const CORPUS = /^\/(library|stories|quotes|poetry|idioms|parables|wordlists|read|r|s|u)\//;
-const PROCESSOR = /(?:ko-fi\.com|stripe\.com|github\.com\/sponsors|patreon\.com|paypal\.(?:com|me)|buymeacoffee\.com|liberapay\.com|opencollective\.com|\/donate\b)/i;
+/* The money words, as check-public-clean.mjs reads them: a space in a
+   term is an optional separator, and * any letters. */
+const TERMS = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "public-clean-terms.json"), "utf8"));
+const MONEY_TERMS = TERMS.groups.find((g) => g.name === "money").terms;
+const reSrc = (t) => {
+  const core = t.toLowerCase().replace(/^\*|\*$/g, "");
+  const body = core.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s._-]?");
+  return (t.startsWith("*") ? "\\w*" : "\\b") + body + (t.endsWith("*") ? "\\w*" : "\\b");
+};
+const MONEY = new RegExp(MONEY_TERMS.map(reSrc).join("|"), "i");
+const HISTORY = new RegExp(TERMS.groups.find((g) => g.name === "license history").terms.map(reSrc).join("|"), "i");
+const MONEY_SENTENCE = new RegExp(`[^.!?]*(?:${MONEY_TERMS.map(reSrc).join("|")})[^.!?]*[.!?]?`, "gi");
 const linkOffenders = [], wordOffenders = [];
 for (const f of all) {
   const route = f.slice(SITE.length).replace(/index\.html$/, "");
   const html = readFileSync(f, "utf8");
   for (const m of html.matchAll(/\shref=["']?([^"'\s>]+)/gi)) {
-    if (PROCESSOR.test(m[1])) linkOffenders.push(`${route}: ${m[1]}`);
+    if (MONEY.test(m[1])) linkOffenders.push(`${route}: ${m[1]}`);
   }
   if (CORPUS.test(route)) continue;
   const t = text(html);
-  for (const m of t.matchAll(/[^.!?]*\b(?:donat\w*|ko-?fi|stripe|github sponsors|supporters? wall|tip jar|one-time tips?|chip in|buy (?:me|us) a coffee)\b[^.!?]*[.!?]?/gi)) {
-    /* Saying there are none is the point; anything else is an ask. */
-    if (/\bno (?:payments|donations)\b|\bno donations\b|asks for no donations|no paid tier/i.test(m[0])) continue;
-    wordOffenders.push(`${route}: ${m[0].trim().slice(0, 90)}`);
-  }
+  for (const m of t.matchAll(MONEY_SENTENCE)) wordOffenders.push(`${route}: ${m[0].trim().slice(0, 90)}`);
 }
-chk(linkOffenders.length === 0, "no page links to a payment processor or a donation page", linkOffenders.slice(0, 4).join(" | "));
-chk(wordOffenders.length === 0, "no page names a way to give or asks for money", wordOffenders.slice(0, 4).join(" | "));
+chk(linkOffenders.length === 0, "no page links to a way to pay", linkOffenders.slice(0, 4).join(" | "));
+chk(wordOffenders.length === 0, "no page uses a word about money", wordOffenders.slice(0, 4).join(" | "));
 const nav = (await import(join(ROOT, "src", "_data", "navigation.js"))).default;
-chk(!nav.footer.some((i) => /support|donat/i.test(i.href + i.label)), "the footer has no Support link");
+chk(!nav.footer.some((i) => /support/i.test(i.href + i.label)), "the footer has no Support link");
 
 console.log("\nC. the pages say it");
 const say = (route, sentence) => {
@@ -121,11 +129,11 @@ const say = (route, sentence) => {
   if (html === null) { chk(false, `${route} was built`, "missing"); return; }
   chk(text(html).includes(asBuilt(sentence)), `${route} says "${sentence.slice(0, 64)}${sentence.length > 64 ? "..." : ""}"`);
 };
-say("/terms/", "Every feature is free for every visitor. The site takes no payments of any kind: there is no paid tier, and it asks for no donations.");
-say("/guide/", "Free, with no payments of any kind. Every feature is there for every visitor. There is no paid tier, no advertising and no donations.");
+say("/terms/", "Every feature is free for every visitor. The site takes no payments of any kind.");
+say("/guide/", "Free, with no payments of any kind. Every feature is there for every visitor, and there is no advertising.");
 say("/guide/", "The best support is feedback.");
 say("/contact/", "The site is free, and the best way to support it is feedback: tell me what works, what does not, and what you would like to type.");
-say("/why-contribute/", "There's no paid tier, and no payments of any kind: no donations either.");
+say("/why-contribute/", "Nothing is held back, and there are no payments of any kind.");
 
 console.log("\nD. the license");
 const lic = page("/license/") || "";
@@ -146,20 +154,18 @@ chk(/^Creative Commons Legal Code\s+CC0 1\.0 Universal\b/.test(legal) && /Statem
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 chk(pkg.license === "CC0-1.0", "package.json says CC0-1.0", pkg.license);
 const notices = readFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
-/* A quoted licence may speak of proprietary works (Colemak's does); the
-   notices must not call this site one. */
-chk(/public domain under CC0 1\.0/.test(notices.slice(0, 1200)) && !/(?:GuerillaType|this (?:site|project|code)) is proprietary/i.test(notices), "THIRD-PARTY-NOTICES.md says what the dedication covers, and does not call the site proprietary");
+chk(/public domain under CC0 1\.0/.test(notices.slice(0, 1200)) && !HISTORY.test(notices), "THIRD-PARTY-NOTICES.md says what the dedication covers, and nothing of an earlier license");
 const claims = [];
 for (const f of all) {
   const route = f.slice(SITE.length).replace(/index\.html$/, "");
   if (CORPUS.test(route)) continue;
   const t = text(readFileSync(f, "utf8"));
-  if (/\bproprietary\b/i.test(t)) claims.push(`${route}: proprietary`);
+  if (HISTORY.test(t)) claims.push(`${route}: ${t.match(HISTORY)[0]}`);
   /* Quoted third-party notices keep their own "All rights reserved"
      (Ispell's, on the license page); a claim for the site would name it. */
   if (/©\s*\d{4}\s+GuerillaType/i.test(t) || /Copyright\s+©?\s*\d{4}\s+(?!by Kevin|by Benjamin|1993, Geoff)[^.]*All rights reserved/i.test(t)) claims.push(`${route}: copyright claim`);
 }
-chk(claims.length === 0, "no page calls the site proprietary or claims a copyright for it", claims.slice(0, 4).join(" | "));
+chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
 console.log("\nE. nothing contradicts it");
 const prs = [];

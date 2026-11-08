@@ -106,7 +106,7 @@ Everything above fits the free tiers at first:
 - **Resend:** 100 mails a day, 3,000 a month free.
 - **Google and GitHub sign-in:** free.
 
-Workers Paid ($5 a month) is needed only if the daily limits are reached. The site takes no donations (decided 8 November 2026), so that cost would be the owner's.
+Workers Paid ($5 a month) is needed only if the daily limits are reached.
 
 ## What accounts give
 

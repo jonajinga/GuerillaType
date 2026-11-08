@@ -6,7 +6,7 @@
  * on every deploy and uploaded by Cloudflare Pages, which only sends
  * files whose hash changed.
  *
- * Why pre-render instead of rendering on demand: Jon is on the Workers
+ * Why pre-render instead of rendering on demand: the site is on the Workers
  * FREE plan, 10 ms CPU per request. satori + resvg is 60-250 ms. So
  * every card a share link can point at has to exist as a static file
  * before the request arrives. That is also why there is a result GRID:

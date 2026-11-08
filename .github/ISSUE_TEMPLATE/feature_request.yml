@@ -1,0 +1,26 @@
+name: Idea or change
+description: A feature, or a change to how something works.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you write, look in TODO.md and IDEAS.md: the idea may already be planned, or decided against. Every idea has to keep the rules that never bend in CONTRIBUTING.md: free with no payments, accounts optional, nothing public by default, no copied code.
+  - type: textarea
+    id: use
+    attributes:
+      label: Who it is for, and what they cannot do today
+      description: Describe the use, not only the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: else
+    attributes:
+      label: Anything else
+      description: How it might work with a screen reader or on a phone, and what it might break.

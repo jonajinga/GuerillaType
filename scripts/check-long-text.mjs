@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* What a long text and a quote test gained for parity with EnterTrained
-   (the owner's request of 7 November 2026; notes/entertrained-parity.md).
+/* What a long text and a quote test gained for parity with other sites
+   for typing books (the owner's request of 7 November 2026;
+   notes/book-typing-parity.md).
 
      A. Node only. Where a sentence ends (engine/sentences.js): titles,
         initials, an ellipsis, a closing quote, a word in small letters
@@ -41,8 +42,8 @@
         shifts under 0.01, on a computer and on a phone loaded as
         practice-shift loads one, and a skip does not move the text.
 
-   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-entertrained.mjs
-          (npm run entertrained; Part A runs without BASE_URL) */
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-long-text.mjs
+          (npm run long-text; Part A runs without BASE_URL) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";

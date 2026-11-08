@@ -999,7 +999,7 @@ function ruleScope() {
 
 /* Is this run a long text, one with paragraphs and sentences to go
    back over or skip (the owner's request of 7 November 2026, after
-   EnterTrained)? A book, a poem, a parable, an idiom or one of your
+   a book-typing site)? A book, a poem, a parable, an idiom or one of your
    texts, read as itself: not a word test drawn from your text, a
    lesson, a drill, a challenge or a ranked run. Read per keypress by
    the engine, through a function. */
@@ -6077,7 +6077,7 @@ document.addEventListener("keydown", (e) => {
 
 
 /* ── A long text: restart the paragraph, skip a sentence or a paragraph
-   (the owner's request of 7 November 2026, after EnterTrained) ──────
+   (the owner's request of 7 November 2026, after a book-typing site) ─
    The keys are the typing input's (engine/input-capture.js: Tab,
    Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are buttons
    beside Restart, or over the text on a phone. The engine does the work and the log keeps

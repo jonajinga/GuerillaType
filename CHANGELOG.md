@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Open and free: the public domain, no payments, and a guide that holds it all (2026-11-08)
 
 - The site's own code and words (the guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, as Standard Ebooks does for its website. Copy, change and use them for anything. The books, word lists, fonts, recordings, pictures and covers keep their own licenses, listed on the license page as before. The license and terms pages say so plainly, and the copyright line is gone from the foot of every page. The license page speaks only of this dedication, with no word of an earlier license.
-- No payments of any kind. The support page, the supporters wall and every way to donate are gone, and so is the copy that asked. The contact page says the best support is feedback. /support/ and /supporters/ lead to the contact page.
+- No payments of any kind. The support page, its wall of names and every way to pay are gone, and so is the copy that asked. The contact page says the best support is feedback. /support/ and /supporters/ lead to the contact page.
 - The about page and the FAQ are sections of the user guide now: About this site (who it is for, why it exists, free and open, accessibility) near the top, and Questions and answers near the end. Answers the guide already gave were folded into its sections instead of repeated: sharing has a section of its own, Sharing a run, and data and privacy, sync, friends, public profiles, the size of your texts and the adaptive model joined theirs. /about/ and /faq/ lead to the two sections.
 - The guide now covers every part of the site, with the settings' Reading, Modifiers, and Text and cursor groups named in it, and a section for getting in touch. The site map lists every public page and section: every book, short story, poem, fable, quote, idiom and word list, every part of Stats and Settings, and the guide's sections, read from the guide itself.
 - Ask a question, on the contact page, offers the parts of the guide most like your question.
@@ -59,6 +59,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
 - The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
+
+## No other typing site is named (2026-11-08)
+
+- The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
+- Search no longer answers to another site's word for test modifiers. "modifiers" and "mods" still find them.
+- The terms, the guide and why-contribute say the site takes no payments of any kind, without listing the kinds it does not take.
 
 ## Wikipedia links work when an article is opened again (2026-11-08)
 
@@ -295,7 +301,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
 - The three are in More too, for a phone or a mouse, and in the ? list and the guide.
 - A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
-- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/entertrained-parity.md compares the site with EnterTrained, feature by feature.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-parity.md compares the site with another site for typing books, feature by feature.
 
 ## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
 
@@ -373,7 +379,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
 - A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
-- notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
+- notes/modifiers.md maps each of the 48 modifiers other typing tests offer to what this site does or leaves out, and why.
 
 ## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
 
@@ -976,13 +982,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.
 - Russian, Ukrainian and Vietnamese lists are shown in your system's monospace font for now, because not every typing font on offer has their letters.
 
-## v0.12 — A support page, for people who want to say thanks with money (2026-10-07)
+## v0.12 — A page about money, since withdrawn (2026-10-07)
 
-- The site has a support page (/support/) with one-time tips by card, Ko-fi and GitHub Sponsors, as plain links to each processor's own page. Nothing from any of them runs on this site: no script, no widget, no pixel.
-- What a donation pays for is listed in the order it would be spent: the domain, then the Cloudflare Workers plan if sign-ins ever outgrow the free one, then emailed sign-in links if those outgrow theirs. What it does not buy is listed too: nothing is unlocked, there is no premium tier and no perk, and every feature stays free for every visitor.
-- A supporters wall (/supporters/) names the people who gave and asked to be named, and shows nothing else: no amounts. A box on the payment page is where the name goes; leave it empty and nothing is published.
-- The terms say a donation is a gift, not a purchase, refundable only when made by mistake, within fourteen days. The privacy page says what a processor tells the maintainer (a name, an address, an amount, a date) and that it goes nowhere else.
-- The cost page, the contribute hub, why-contribute, the footer and the menu lead to the support page. Why-contribute no longer invites a pull request, which has not been possible since the licence changed.
+- The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
+- Why-contribute no longer invites a pull request.
 
 ## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)
 
@@ -997,9 +1000,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Any saved custom text can be used as a word test: in order, at random or shuffled; limited by words, by seconds or by sections; with an optional filter on which words are drawn. The filter is stored with the text on your device and never appears in a page address.
 - Share links carry seven practice settings instead of five: lazy mode and strict space change how a keystroke is read, so a replay needs them. Links made before this open and replay exactly as they did.
 
-## v0.10 — A licence change, a wipe that really wipes, and a round of corrections (2026-10-06)
+## v0.10 — A wipe that really wipes, and a round of corrections (2026-10-06)
 
-- GuerillaType is now proprietary software. The site stays free to use, with every feature for every visitor; the code is no longer open source. Versions released before 6 October 2026 were MIT licensed and stay that way for anyone who has a copy. The licence page has the details and the third-party credits.
 - Bug reports and suggestions go through the contact form and the contribute hub now. The links to the code repository are gone from the footer, the menus and the pages that pointed at it.
 - Wipe everything, in Settings, erases everything. It used to remove five named keys and the imported texts, and left behind the theme, every lesson best, quote collections, form drafts and the keystroke replays. It now clears every key the site owns and the replay database.
 - The profile card in the menu shows the active profile. It read a storage key that never existed, so it always showed the first profile on the device.

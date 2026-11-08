@@ -26,7 +26,7 @@ const ACTIVITY_DAYS = 365;
 
 /* Badge ids the Worker knows. Only these are ever shown, whatever a
    hand-written user_badges row says. */
-export const KNOWN_BADGES = ["donor", "early-adopter"] as const;
+export const KNOWN_BADGES = ["contributor", "early-adopter"] as const;
 
 /* The keyboard layouts a level may be on: the site's own list
    (engine/layout-registry.js), plus the numeric pad. */

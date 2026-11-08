@@ -1,6 +1,6 @@
 /* The menus list their pages by label alone.
 
-   Jon: the one-line descriptions under every menu item were information
+   The owner: the one-line descriptions under every menu item were information
    overload. They are gone from the header's section panels and the
    phone menu alike (plans/navigation.md, sections 5 and 6). The words
    they held still find their pages: src/_data/navigation.js keeps them

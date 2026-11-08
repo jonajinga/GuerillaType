@@ -33,11 +33,11 @@ The plans depend on one another, so the work should go in this order.
 
 These are your standing decisions, and nothing in any plan may break them.
 
-- Donations only. No paid tier, and no perks for donors.
+- Free, with no payments of any kind. Every feature is there for everyone.
 - Accounts are optional and lock nothing.
 - Nothing is public by default.
 - Generated handles only, and no free text from one person that another can see.
-- Never copy from MonkeyType or from any GPL or AGPL source. keybr is AGPL: its ideas may be learned from, but every line must be written fresh.
+- Never copy from other typing sites or from any GPL or AGPL source. Their ideas may be learned from, but every line must be written fresh.
 - Every sentence on the site must be true in both builds, with accounts switched on and without.
 - A sentence that a gate pins is changed in the same commit as the gate.
 - Behind-the-scenes pages stay off the public site.

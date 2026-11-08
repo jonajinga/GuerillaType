@@ -24,7 +24,7 @@
    On 7 November 2026 every draft that Standard Ebooks publishes came off
    this list: those books now read from their proofread editions
    (notes/standard-ebooks.md, scripts/sync-standard-ebooks.mjs). The
-   twenty left are books Standard Ebooks does not have; they still need
+   nineteen left are books Standard Ebooks does not have; they still need
    the ingest fixes. */
 export default {
   "caesar-cleopatra": "Four entries for a play with a prologue and five acts, one of them 90% of the play; 302 underscores mark stage directions.",
@@ -34,7 +34,6 @@ export default {
   "hans-brinker": "One section, titled \"Or the Silver Skates\", for a book of 48 chapters.",
   "john-barleycorn": "The file holds \"His Little World\" by Samuel Merwin (Gutenberg #54103), not John Barleycorn.",
   "life-on-mississippi": "The chapter summaries became titles, the first line of 8 chapters went into the title, and 60 titles are off.",
-  "metamorphosis": "Not public domain in the United States: Project Gutenberg marks David Wyllie's translation \"Copyrighted\" (gutenberg.org/ebooks/5200), and Standard Ebooks has no public-domain translation. Also the first line of each of its 3 chapters went into the chapter title.",
   "mysterious-stranger": "The other stories of the collection are merged into the last entry, \"Hunting the Deceitful Turkey\", and a fable's moral is an entry of its own.",
   "penrod": "The file holds \"A Discourse on Method\" by Descartes (Gutenberg #59), not Penrod.",
   "plutarchs-lives": "376 footnote markers with the translator's notes (442 paragraphs).",

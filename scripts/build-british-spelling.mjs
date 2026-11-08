@@ -15,7 +15,7 @@
    word lists it grew from are under a BSD-style licence that asks for the
    same. THIRD-PARTY-NOTICES.md and /license/ carry all three notices, and
    the map's own file names its source. Nothing is copied from any GPL or
-   AGPL source, MonkeyType included. Download varcon.txt to a folder of its
+   AGPL source, other typing sites included. Download varcon.txt to a folder of its
    own outside the repository and pass its path; it is not committed.
 
    WHICH PAIRS ARE KEPT

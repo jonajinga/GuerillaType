@@ -2,7 +2,7 @@
    footer, at every width, in both builds (plans/navigation.md, section 1,
    standard 1; decision 37 of 17 October, unchanged).
 
-   Jon: every page should be reachable from the menus. One click is a link
+   The owner: every page should be reachable from the menus. One click is a link
    the visible menu offers at that width (a header panel link, or a
    header button that is a link, such as Settings, from 768 px; a bottom
    bar tab or a phone menu link below it), a footer link, the logo, or
@@ -95,8 +95,8 @@ const EXEMPT = {
    with its feed (owner decision, 31 October 2026). */
 const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
-     the guide, the support pages went with donations, the inbox with its
-     announcements. */
+     the guide, the support pages went because the site takes no payments,
+     the inbox with its announcements. */
   "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
 
 // ---------------------------------------------------------------- server

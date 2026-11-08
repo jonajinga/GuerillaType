@@ -36,7 +36,7 @@ Not yet checked in a real browser: Windows High Contrast (there are no rules for
 
 - **WCAG 2.2 at level AA on every page**, with no exceptions, checked by machine on every build and by hand with real screen readers before launch.
 - **Level AAA where it is cheap**: 7:1 contrast in the high-contrast themes, 44-pixel targets, no time limit that cannot be turned off.
-- **A typing test a blind person can use and enjoy.** Few typing sites manage this. From general knowledge, not checked today: TypingClub and Typing.com both advertise screen-reader support for their lessons, and both are aimed at schools that must provide it. GuerillaType should match them in lessons and go further in tests and practice.
+- **A typing test a blind person can use and enjoy.** Few typing sites manage this. From general knowledge, not checked today: the two biggest school typing curricula both advertise screen-reader support for their lessons, and both are aimed at schools that must provide it. GuerillaType should match them in lessons and go further in tests and practice.
 - **Usable with any one input**: keyboard only, a switch, voice control, or a pointer with the on-screen keyboard.
 - **Comfortable for low vision and dyslexia**: every theme legible, text spacing adjustable, nothing that relies on color alone, and Windows High Contrast fully supported.
 
@@ -130,5 +130,5 @@ Some games are built on speed and sight, and no amount of work will make Snake p
 1. **What a screen reader says by default during a test.** Decided on 16 October, as recommended: each word as you reach it, with mistakes off until the person turns them on. Reading every mistake is tiring at speed.
 2. **The text floor.** Recommendation: 13 px for labels and 16 px for anything meant to be read.
 3. **Whether a system request for more contrast should switch on the high-contrast theme.** Recommendation: yes, but only when the person has not chosen a theme themselves.
-4. **Whether to pay for an audit by disabled testers before launch.** It is the surest test there is, and it would be a fair use of donations. Recommendation: yes, once phases 1 to 4 are done, if donations allow; the hand tests in phase 2 are the minimum either way.
+4. **Whether to pay for an audit by disabled testers before launch.** It is the surest test there is, and worth what it costs. Recommendation: yes, once phases 1 to 4 are done, if the budget allows; the hand tests in phase 2 are the minimum either way.
 5. **Games that cannot be made accessible.** Recommendation: keep them and label them honestly, rather than hiding them.

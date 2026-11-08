@@ -17,7 +17,7 @@
 export const STAGES = [
   { label: "Stage 1: Home row",                 chip: "home",      ranges: [[1, 7]] },
   { label: "Stage 2: Top and bottom rows",        chip: "rows",      ranges: [[8, 9]] },
-  { label: "Stage 3: Single-key drills",        chip: "key",       desc: "TypingClub-style micro-drills, one key at a time, both hands.", ranges: [[81, 91]] },
+  { label: "Stage 3: Single-key drills",        chip: "key",       desc: "Micro-drills, one key at a time, both hands.", ranges: [[81, 91]] },
   { label: "Stage 4: Letter introduction A to Z",  chip: "alphabet",  desc: "Each of the 26 letters introduced one at a time with a focused drill, common words, and a sample sentence.", ranges: [[301, 326]] },
   { label: "Stage 5: Number key intro 0 to 9",     chip: "digit",     desc: "Each digit introduced individually, in isolation, then with phrases.", ranges: [[327, 336]] },
   { label: "Stage 6: Reach drills",             chip: "reach",     desc: "Finger-isolation reaches per column. Build the reach map before building speed.", ranges: [[181, 191]] },

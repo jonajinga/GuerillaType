@@ -5,7 +5,7 @@
    Node half (always):
      A. The list: the owner's eight, layout cycling and mixed languages
         among them, each with a name and a hint in the house voice; the
-        notes map every one of MonkeyType's 48 funbox entries.
+        notes map every one of the 48 modifiers other typing tests offer.
      B. Each modifier that changes the words does what it says.
      C. The word filter still applies: a word a modifier would make that
         the filter removes is drawn again, in the list's own language.
@@ -76,10 +76,12 @@ console.log("\nA. the list");
   chk(!bad.length, "each has a name and a one-sentence hint, no dashes, no 'session' or 'caret'", bad.map((m) => m.id).join(", "));
   chk(M.MODIFIERS.every((m) => /^[a-zA-Z]+$/.test(m.id)), "ids are letters only, so a profile's map of switches survives the settings file (profiles.js FILE_KEY)");
   const notes = existsSync(join(ROOT, "notes/modifiers.md")) ? read("notes/modifiers.md") : "";
-  const funbox = ["58008", "mirror", "upside down", "nausea", "round round baby", "simon says", "tts", "choo choo", "arrows", "rAnDoMcAsE", "sPoNgEcAsE", "capitals", "layout mirror", "layoutfluid", "earthquake", "space balls", "gibberish", "ascii", "specials", "plus zero", "plus one", "plus two", "plus three", "read ahead easy", "read ahead", "read ahead hard", "memory", "nospace", "poetry", "wikipedia", "weakspot", "pseudolang", "IPv4", "IPv6", "binary", "hexadecimal", "zipf", "morse", "crt", "backwards", "ddoouubblleedd", "instant messaging", "underscore_spaces", "ALL CAPS", "polyglot", "asl", "rot13", "no quit"];
-  const rows = notes.split("\n").filter((l) => l.startsWith("| ")).map((l) => l.split("|")[1].trim().replace(/`/g, ""));
-  const missing = funbox.filter((f) => !rows.includes(f));
-  chk(funbox.length === 48 && !missing.length, "notes/modifiers.md maps all 48 funbox entries", missing.join(", "));
+  /* The notes' table of what other typing tests offer: 48 rows, each
+     saying what this site does about it and why. */
+  const section = notes.split(/^## Other typing tests' 48, one by one$/m)[1]?.split(/^## /m)[0] || "";
+  const rows = section.split("\n").filter((l) => l.startsWith("| ") && !/^\| (Elsewhere|---)/.test(l)).map((l) => l.split("|").map((c) => c.trim()));
+  const unanswered = rows.filter((c) => !c[1] || !c[2] || !c[3]).map((c) => c[1]);
+  chk(rows.length === 48 && !unanswered.length, "notes/modifiers.md maps all 48 modifiers other typing tests offer", `${rows.length} rows; ${unanswered.join(", ")}`);
   chk(existsSync(join(ROOT, "src/assets/img/icons/wand-sparkles.svg")) && /lucide-static/.test(read("src/assets/img/icons/wand-sparkles.svg")), "the control's icon is Lucide's wand");
 }
 

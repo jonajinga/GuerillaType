@@ -194,8 +194,8 @@ const sections = [
 /* One line of text links at the foot of every page, and "More" in the
    phone menu (decision 41; the owner's decisions of 8 November 2026 made
    it these six). The about page and the FAQ are sections of the guide
-   now, the support page is gone with donations, and the inbox with its
-   announcements. */
+   now, the support page is gone because the site takes no payments, and
+   the inbox is gone with its announcements. */
 const footer = [
   { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
   { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
