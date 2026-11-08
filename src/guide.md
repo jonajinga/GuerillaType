@@ -378,6 +378,7 @@ Every book, quote, idiom, parable, and poem can be read as well as typed. **Read
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
 - Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone, with nothing above it but a thin line that shows how far through the chapter you are. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one, one paragraph for each press; **Whole chapter**, the open book, or `Escape` goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
+- On a phone or a tablet, swipe left to go on and right to go back: one paragraph when you read one alone, a chapter (a page of a Wikipedia article, a part of a song) when you read a whole one, and past the end of a quote, idiom, parable, poem or song the next one in its list, as **Next quote** (or poem, and so on) under the text goes: in the list's own order, or in the order it showed when you last searched, filtered or sorted it. A book's, story's or speech's own page turns its pages the same way, and the page of a quote, idiom, parable or poem goes to the one either side. A swipe that starts at the very edge of the screen is left to the browser, and scrolling up and down works as before. Swipe to turn pages in Settings, Reading turns it off.
 - **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - It also marks where you stopped typing, with a line under the word, and in a book the paragraphs you typed, with a check. When you typed after you last read, it opens where you stopped typing, and **Type this book** (or poem, parable, quote or idiom) types from that very character when its paragraph is the one you are reading.
@@ -399,7 +400,7 @@ Select words in the reader, or on the practice page before a run starts or after
 
 ### Read on the practice page
 
-On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. While you read, the bar keeps only its way back and Read: the test's own buttons step aside until you type again. On a touch screen a swipe goes to the next or previous paragraph, or chapter, as in the reader. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
 
 ## Tags, presets and favorites
 
@@ -566,6 +567,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 - **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
+- **Swipe to turn pages**, on at first: on a touch screen, a swipe left or right goes to the next or previous page, paragraph or text wherever you read.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 
 ### Sound

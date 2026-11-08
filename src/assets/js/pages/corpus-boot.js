@@ -37,6 +37,8 @@ if (host) {
   const list = mountListControls({
     root: document.querySelector(`[data-lc="${kind}"]`),
     results: host,
+    /* The reader's Previous and Next follow this list (reader/siblings.js). */
+    keepOrder: true,
     /* The marks go in the space each row keeps for them, so nothing
        moves; the "Your marks" filter and the "Recently typed" sort read
        the same record. */

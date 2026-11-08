@@ -102,6 +102,8 @@ const CSS_ORDER = [
   "components/dialog.css",
   "components/share-sheet.css",
   "components/toast.css",
+  /* Swipe to turn the page, on every reading page (util/page-swipe.js). */
+  "components/swipe.css",
   "components/theme-toggle.css",
   "components/profile-switcher.css",
   "components/typing-surface.css",

@@ -4,7 +4,9 @@
    (reader/reader.js), which stays on this device (sync/merge.js,
    DEVICE_PREFERENCES); Zen is this device's tt:reader-zen, the choice
    the reader remembers; highlightsWhileTyping is the profile's, read by
-   the practice page (highlights/practice-hl.js). */
+   the practice page (highlights/practice-hl.js). Swipe to turn pages
+   is the profile's swipePages, on unless it is false
+   (util/page-swipe.js). */
 
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
@@ -21,19 +23,22 @@ export function mountReadingSettings() {
   const size = document.getElementById("pref-readerSize");
   const zen = document.getElementById("pref-readerZen");
   const typing = document.getElementById("pref-highlightsWhileTyping");
+  const swipe = document.getElementById("pref-swipePages");
   function sync() {
     const p = getActive() || {};
     const prefs = p.preferences || {};
     const v = Number(prefs.readerSize);
     if (size) size.value = String(Number.isInteger(v) && v >= 1 && v <= READER_SIZES ? v : READER_SIZE_DEFAULT);
     if (zen) zen.checked = zenRemembered();
+    if (swipe) swipe.checked = prefs.swipePages !== false;
     if (typing) typing.value = TYPING_SHOWS.includes(prefs.highlightsWhileTyping) ? prefs.highlightsWhileTyping : "hidden";
   }
   sync();
   if (size) size.addEventListener("change", () => writePreference("readerSize", Number(size.value) || READER_SIZE_DEFAULT));
   if (zen) zen.addEventListener("change", () => { try { localStorage.setItem(ZEN_KEY, zen.checked ? "1" : "0"); } catch {} });
   if (typing) typing.addEventListener("change", () => writePreference("highlightsWhileTyping", typing.value));
+  if (swipe) swipe.addEventListener("change", () => writePreference("swipePages", swipe.checked));
   /* Another profile chosen, or a sync: show what it holds. */
-  addEventListener("gt:profiles-saved", () => { if (!document.activeElement || ![size, zen, typing].includes(document.activeElement)) sync(); });
+  addEventListener("gt:profiles-saved", () => { if (!document.activeElement || ![size, zen, typing, swipe].includes(document.activeElement)) sync(); });
   return { sync };
 }

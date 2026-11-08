@@ -33,6 +33,7 @@ import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
+import { siblingsOf } from "../reader/siblings.js";
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -136,11 +137,17 @@ async function openItem(kind, id) {
   const name = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "idiom" ? `The idiom ${item.text}` : item.title;
   document.title = `${kind === "quote" || kind === "idiom" ? name : item.title} (reader) | ${SITE}`;
   const para = whole(q.get("p"));
+  /* The quotes (poems, idioms, parables) either side, in their list's
+     order, as the item's own page goes from one to the next. */
+  const items = all.filter((x) => x && x.id && x.text);
+  const titles = new Map(items.map((x) => [x.id, x.title || (x.text.length > 60 ? x.text.slice(0, 59).trimEnd() + "…" : x.text)]));
+  const siblings = siblingsOf(kind, id, items.map((x) => x.id), (x) => `/read/?${kind}=${encodeURIComponent(x)}`, (x) => titles.get(x));
   mountReader(host, {
     kind,
     id,
     heading: 1,
     doc,
+    siblings,
     srTitle: name,
     open: para != null ? { para } : null,
     view: VIEW,
@@ -343,8 +350,16 @@ async function openSong(id) {
   const sig = bookStructureSig(chapters);
   const ch = whole(q.get("ch"));
   const para = whole(q.get("p"));
+  /* The songs either side, in the list's order (/data/songs.json, the
+     list's own order). */
+  const siblings = json("/data/songs.json").then((rows) => {
+    const list = Array.isArray(rows) ? rows.filter((r) => r && r.id) : [];
+    const titles = new Map(list.map((r) => [r.id, r.title || ""]));
+    return siblingsOf("song", id, list.map((r) => r.id), (x) => m.songReadUrl(x), (x) => titles.get(x));
+  });
   mountReader(host, {
     kind: "song",
+    siblings,
     id,
     heading: 1,
     book: {
@@ -399,6 +414,13 @@ async function openRhyme(kind, id) {
   const sig = bookStructureSig(chapters);
   const ch = whole(q.get("ch"));
   const para = whole(q.get("p"));
+  /* The items either side, in the list's order (/data/rhymes.json or
+     /data/twisters.json, the list's own order), as a song's. */
+  const siblings = json(`/data/${set.dir}.json`).then((rows) => {
+    const list = Array.isArray(rows) ? rows.filter((r) => r && r.id) : [];
+    const titles = new Map(list.map((r) => [r.id, r.title || ""]));
+    return siblingsOf(kind, id, list.map((r) => r.id), (x) => m.readUrl(kind, x), (x) => titles.get(x));
+  });
   let foot = null;
   if (s.answer) {
     foot = document.createElement("div");
@@ -425,6 +447,7 @@ async function openRhyme(kind, id) {
   }
   mountReader(host, {
     kind,
+    siblings,
     id,
     heading: 1,
     book: {
