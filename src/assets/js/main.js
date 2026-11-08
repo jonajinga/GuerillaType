@@ -382,6 +382,7 @@ const map = {
   idioms: () => import("./pages/corpus-boot.js" + _v),
   parables: () => import("./pages/corpus-boot.js" + _v),
   poetry: () => import("./pages/corpus-boot.js" + _v),
+  wikipedia: () => import("./pages/wikipedia-boot.js" + _v),
   "share-result": () => import("./pages/share-boot.js" + _v),
   "public-profile": () => import("./pages/u-boot.js" + _v),
 };

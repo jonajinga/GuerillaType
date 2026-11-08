@@ -3,7 +3,7 @@
    are now unlocked but weren't before, so callers can fire celebration
    toasts. */
 
-import { isCustomBookSlug } from "./book-structure.js";
+import { isOutsideLibrarySlug } from "./book-structure.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 const sessions = (p) => p.lifetime?.sessions || 0;
@@ -99,7 +99,9 @@ const lessonClears = (p) => {
    these, not through Object.values(p.bookProgress). */
 function libraryProgress(p) {
   const bp = (p && p.bookProgress) || {};
-  return Object.keys(bp).filter((k) => !isCustomBookSlug(k)).map((k) => bp[k]);
+  /* A Wikipedia article is not the library either (the owner's answers
+     of 7 November 2026: no library badges). */
+  return Object.keys(bp).filter((k) => !isOutsideLibrarySlug(k)).map((k) => bp[k]);
 }
 
 export const ACHIEVEMENTS = [

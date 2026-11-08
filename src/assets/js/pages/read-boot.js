@@ -13,9 +13,17 @@
 
    Type this book goes to the practice page with the spot in the address
    (&at=, practice-boot.js resumeAt): the page types the text from the
-   paragraph being read. */
+   paragraph being read.
+
+   A Wikipedia article (?wiki=<lang>:<pageId>, the owner's answers of 7
+   November 2026) is read as a book whose chapters are its sections: the
+   revision this person reads, from this device's copy or through the
+   site's relay (wikipedia/client.js), with its picture when its license
+   allows, Wikipedia's attribution under it, and a note when a newer
+   version exists. */
 
 import { mountReader } from "../reader/reader.js";
+import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { getActive } from "../profiles.js";
@@ -36,7 +44,7 @@ async function json(url) {
 /* The address follows the reader's place and view. */
 function follow({ ch, para, view }) {
   const u = new URL(location.href);
-  if (u.searchParams.has("book")) u.searchParams.set("ch", String(ch || 0));
+  if (u.searchParams.has("book") || u.searchParams.has("wiki")) u.searchParams.set("ch", String(ch || 0));
   u.searchParams.set("p", String(para || 0));
   if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
   try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
@@ -140,8 +148,155 @@ function soundButton() {
   import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__zen"))).catch(() => {});
 }
 
+/* ── A Wikipedia article ── */
+const WIKI = /^([a-z]{2,3}):([1-9]\d{0,11})$/;
+async function openWiki(lang, id) {
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = "/wikipedia/";
+  if (backLabel) backLabel.textContent = "Back to Wikipedia";
+  /* The tab's title does not name the article: the analytics script reads
+     the title with every page view. */
+  document.title = `A Wikipedia article (reader) | ${SITE}`;
+  say("Loading the article.");
+  const [client, credit, store] = await Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js")]);
+  let got;
+  try {
+    got = await client.loadArticle(lang, id, { rev: Number(q.get("rev")) || null });
+  } catch (e) {
+    say(client.failureText(e && e.kind));
+    return;
+  }
+  show(got.article, got);
+
+  function show(a, { about, newer }) {
+    const key = `${lang}:${id}`;
+    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev });
+    const sig = bookStructureSig(a.chapters);
+    const slug = store.wikiSlug(lang, id);
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const c = credit.creditHtml(a);
+
+    /* Above the text: the picture and its credit, the article's short
+       description, its length, and the introduction to type alone. */
+    const lead = document.createElement("div");
+    lead.className = "reader__wiki";
+    lead.dataset.wiki = key;
+    lead.dataset.rev = String(a.rev);
+    let html = "";
+    if (newer) {
+      html += `<p class="reader__wiki-newer" role="status">A newer version of this article is on Wikipedia. You are reading the version you started on. <button type="button" class="btn btn--small" data-wiki-newer>Get the newer version</button></p>`;
+    }
+    const pic = a.picture;
+    if (pic && pic.width && pic.height) {
+      html += `<figure class="reader__wiki-picture"><img src="${esc(client.pictureUrl(lang, id))}" alt="" width="${pic.width}" height="${pic.height}" decoding="async" loading="lazy"><figcaption>${c.picture}</figcaption></figure>`;
+    }
+    const facts = [];
+    if (a.description) facts.push(esc(a.description[0].toUpperCase() + a.description.slice(1)));
+    facts.push(`${a.chapters.length === 1 ? "One section" : `${a.chapters.length} sections`}, ${Math.round(a.words).toLocaleString("en-US")} words`);
+    const avg = averageWpm();
+    if (avg) facts.push(`about ${duration(a.words / avg)} at your average of ${Math.round(avg)} wpm`);
+    html += `<p class="reader__byline reader__wiki-facts">${facts.join(" · ")}</p>`;
+    html += `<p class="reader__wiki-acts"><a class="btn" href="${esc(practiceHref("book", slug, 0, { ch: 0, page: 0 }))}&intro=1" data-wiki-intro>Type the introduction</a> <a class="btn btn--ghost" href="${esc(client.articleUrl(lang, a.key))}" rel="noopener">Read it on Wikipedia</a></p>`;
+    lead.innerHTML = html;
+
+    /* Under the text: Wikipedia's attribution, for every article. */
+    const foot = document.createElement("footer");
+    foot.className = "reader__wiki-credit";
+    foot.innerHTML = `<p>${c.line}</p>`;
+
+    if (backLabel) backLabel.textContent = "Back to Wikipedia";
+    const ch = whole(q.get("ch"));
+    const para = whole(q.get("p"));
+    const reader = mountReader(host, {
+      kind: "wiki",
+      id: key,
+      heading: 1,
+      source: `wiki:${key}:${a.rev}`,
+      lead,
+      foot,
+      book: {
+        slug,
+        title: a.title,
+        author: "",
+        chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
+        sig,
+        load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
+      },
+      open: ch != null ? { ch: Math.min(ch, a.chapters.length - 1), para: para || 0 } : null,
+      view: VIEW,
+      hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+      onChapter: (n) => {
+        const u = new URL(location.href);
+        u.searchParams.set("ch", String(n));
+        try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+      },
+      onPlace: follow,
+    });
+    /* A picture that does not come (the relay out of reach) goes, with
+       its credit, rather than leave an empty box. */
+    const img = lead.querySelector(".reader__wiki-picture img");
+    if (img) img.addEventListener("error", () => { const f = img.closest("figure"); if (f) f.remove(); }, { once: true });
+    const btn = lead.querySelector("[data-wiki-newer]");
+    if (btn) btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Getting the newer version";
+      let next;
+      try { next = await client.loadRevision(lang, newer, about); } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Get the newer version";
+        const p = btn.closest("p");
+        if (p) p.insertAdjacentHTML("beforeend", ` <span>${client.failureText(e && e.kind)}</span>`);
+        return;
+      }
+      const place = reader.place();
+      reader.destroy();
+      carryPlace(a, next, place);
+      show(next, { about, newer: null });
+    });
+  }
+
+  /* The place in the version left, found again in the newer one: the
+     same paragraph in the chapter of the same name, else the start of
+     that chapter, else the start. Saved against the newer one's
+     structure, so the reader opens there. */
+  function carryPlace(from, to, place) {
+    if (!place) return;
+    const old = from.chapters[place.ch];
+    const at = old ? to.chapters.findIndex((x) => x.title === old.title) : -1;
+    if (at < 0) return;
+    const text = old.paragraphs[place.para] ? old.paragraphs[place.para].text : "";
+    let p = to.chapters[at].paragraphs.findIndex((x) => x.text === text);
+    if (p < 0 && text) p = to.chapters[at].paragraphs.findIndex((x) => x.text.slice(0, 60) === text.slice(0, 60));
+    import("../engine/reading.js").then(({ saveReadPlace }) => saveReadPlace("wiki", `${lang}:${id}`, { ch: at, para: Math.max(0, p), sig: bookStructureSig(to.chapters) }));
+    const u = new URL(location.href);
+    u.searchParams.set("ch", String(at));
+    u.searchParams.set("p", String(Math.max(0, p)));
+    try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    q.set("ch", String(at));
+    q.set("p", String(Math.max(0, p)));
+  }
+}
+
+/* The person's own average speed, over their last twenty runs (three
+   at least), or null: a time is left out rather than guessed. */
+function averageWpm() {
+  const p = getActive();
+  const runs = (p && Array.isArray(p.sessions) ? p.sessions : []).filter((s) => s && !s.suspect && Number(s.wpm) > 0).slice(0, 20);
+  if (runs.length < 3) return null;
+  return runs.reduce((t, s) => t + Number(s.wpm), 0) / runs.length;
+}
+function duration(min) {
+  if (!(min > 0)) return "";
+  if (min < 55) return `${Math.max(1, Math.round(min))} minutes`;
+  const h = min / 60;
+  if (h < 1.5) return "an hour";
+  return `${Math.round(h)} hours`;
+}
+
 const slug = q.get("book");
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
-if (slug && SLUG.test(slug)) openBook(slug);
+const wiki = WIKI.exec(q.get("wiki") || "");
+if (wiki) openWiki(wiki[1], Number(wiki[2]));
+else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
 else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

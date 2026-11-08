@@ -244,3 +244,33 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
   .reader__title,.reader__chapter{color:#000 !important;break-after:avoid}
   .reader__here{text-decoration:none !important;box-shadow:none !important}
 }
+
+/* ── A Wikipedia article (pages/read-boot.js; the owner's answers of 7
+   November 2026): above the text its picture and the picture's credit,
+   its short description and length, and Type the introduction; under
+   it, Wikipedia's attribution. Quiet, in the interface's face, as the
+   byline is. The picture's box is set by its width and height, so
+   nothing moves when it arrives. ── */
+.reader__wiki{margin:0 0 1.6em;font-family:var(--font-sans);text-align:center}
+.reader__wiki :is(p,figure){max-width:none}
+.reader__wiki-facts{margin:0 0 .9em}
+.reader__wiki-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--fs-200)}
+.reader__wiki .reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 16rem)}
+.reader__wiki-picture img{display:block;width:100%;height:auto;max-height:18rem;object-fit:contain;margin:0 auto;border-radius:var(--radius-sm)}
+.reader__wiki-picture figcaption{margin:.45em 0 0;font-size:.62em;line-height:1.45;color:var(--fg-2)}
+.reader__wiki-newer{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);
+  margin:0 0 1em;padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);
+  font-size:.72em;line-height:1.5;color:var(--fg-1);
+}
+.reader__wiki-credit{margin:2.2em 0 0;font-family:var(--font-sans);font-size:.66em;line-height:1.55;color:var(--fg-2);text-align:center}
+.reader__wiki-credit p{max-width:none;margin:0}
+.reader__wiki a,.reader__wiki-credit a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.reader__wiki a.btn{text-decoration:none}
+/* The practice page's caption: the attribution under an article's page. */
+.tt-wiki-credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+html[data-zen] .reader__wiki :is(.reader__wiki-acts,.reader__wiki-newer){display:none}
+@media print{
+  .reader__wiki-acts,.reader__wiki-newer{display:none !important}
+  .reader__wiki-credit,.reader__wiki-picture figcaption{color:#000 !important}
+}

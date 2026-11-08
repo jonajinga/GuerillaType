@@ -30,6 +30,13 @@ const PLAIN = new Map([
   ["\u02BB", "'"], ["\u02BD", "'"],
   ["\u201C", "\""], ["\u201D", "\""], ["\u201F", "\""],
   ...[...DASHES].map((d) => [d, "-"]),
+  // Wikipedia's signs (wikipedia/clean.js): the multiplication sign with
+  // x, the prime and double prime of feet and minutes with ' and ", and a
+  // superscript or subscript digit ("mc\u00B2", "H\u2082O") with the digit's key.
+  ["\u00D7", "x"], ["\u2032", "'"], ["\u2033", "\""],
+  ...[..."\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079"].map((d, i) => [d, String(i)]),
+  ...[..."\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"].map((d, i) => [d, String(i)]),
+  ["\u207A", "+"], ["\u207B", "-"], ["\u208A", "+"], ["\u208B", "-"],
 ]);
 
 /* The modes whose texts are library texts: a plain letter types its

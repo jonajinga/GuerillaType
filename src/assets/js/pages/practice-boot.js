@@ -21,7 +21,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { moralCredit, SITE_MORAL } from "../engine/moral-credit.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
@@ -135,6 +135,22 @@ function loadCustomText() {
   }
   return customTextLoading;
 }
+
+/* A Wikipedia article typed as a book (?book=wiki:<lang>:<pageId>; the
+   owner's answers of 7 November 2026). Its modules load only for one, so
+   no other run pays for them. */
+let wikiLoading = null;
+function loadWiki() {
+  if (!wikiLoading) {
+    wikiLoading = Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js")])
+      .then(([client, credit, store]) => ({ client, credit, store }));
+    wikiLoading.catch(() => { wikiLoading = null; });
+  }
+  return wikiLoading;
+}
+const isWiki = () => isWikiBookSlug(state.bookSlug);
+/* The article in the reader, at the chapter being typed. */
+const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}&ch=${state.bookCh || 0}`;
 
 /* The ids and settings session-recorder files beside the numbers.
    Everything here is read from `state`, the same object the results
@@ -322,6 +338,9 @@ function chapterPageStarts(c) {
     for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
     return s;
   }
+  /* "Type the introduction" (&intro=1): an article's first chapter in one
+     run, the quick choice beside typing the whole article. */
+  if (isWiki() && state._wikiIntro && state._book && c === state._book.chapters[0]) return [0];
   if (Array.isArray(c.pages) && c.pages.length) return c.pages;
   if (Array.isArray(c.paragraphs)) return pageStarts(c.paragraphs.map((p) => p.text));
   return [0];
@@ -331,7 +350,7 @@ function chapterPageStarts(c) {
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
 /* The page a library text lives on: /library/<slug>/ for a book, and
    the page its outline names for a short story (/stories/<slug>/). */
-const bookHome = (slug) => (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`;
+const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
 /* A short story is typed as a book (src/_data/stories.js); what the
    page calls it is the one difference. */
 const isStory = () => !!(state._book && state._book.kind === "story");
@@ -723,6 +742,8 @@ function lessonSetsText(lesson) {
 if (state.lessonId) state.mode = "lesson";
 if (state.drillId) state.mode = "drill";
 if (state.bookSlug) state.mode = "book";
+/* A Wikipedia article's introduction alone, the reader's quick choice. */
+state._wikiIntro = isWikiBookSlug(state.bookSlug) && params.get("intro") === "1";
 
 // "Corpus" modes have an attribution card above the typing surface
 // (idiom title + meaning, quote source, book chapter, etc.). They
@@ -1570,7 +1591,29 @@ async function buildText() {
     // Public-domain library — fetch the book's JSON (cached on state
     // so renderResults can compute next-page URLs without a refetch).
     if (!state._book) {
-      if (isCustomBook(state.bookSlug)) {
+      if (isWiki()) {
+        /* A Wikipedia article: the revision this person reads, from this
+           device's copy or through the site's relay (wikipedia/client.js),
+           as a book: its sections are the chapters. */
+        const [, lang, id] = state.bookSlug.split(":");
+        const w = await loadWiki();
+        let got;
+        try {
+          got = await w.client.loadArticle(lang, Number(id));
+        } catch (e) {
+          state._bookMissing = true;
+          const kind = e && e.kind;
+          if (kind === "offline") return "You are offline, and this article is not on this device yet. Open it again once you are online.";
+          if (kind === "missing") return "Wikipedia has no article at this address. Search for another on the Wikipedia page.";
+          if (kind === "empty") return "This article has no paragraphs to type here. Search for another on the Wikipedia page.";
+          return "Wikipedia cannot be reached through this site right now. Try again later.";
+        }
+        const a = got.article;
+        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev });
+        state._wiki = a;
+        state._book = { title: a.title, author: "Wikipedia", chapters: a.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
+        state._wikiCredit = w.credit.creditHtml(a).line;
+      } else if (isCustomBook(state.bookSlug)) {
         /* A text the user imported, read by chapter. Same JSON shape as
            a library book -- {title, author, chapters:[{title,
            paragraphs:[{id,text}]}]} -- so everything below this point,
@@ -2179,7 +2222,9 @@ function startEngine(target) {
     const h = document.getElementById("tt-heading");
     if (h) h.textContent = name;
     /* The home page keeps its own title; the practice page's names the test. */
-    if (document.body.dataset.page !== "home") document.title = `${name} | GuerillaType`;
+    /* A Wikipedia article is not named in the tab's title: the analytics
+       script reads the title with every page view and event. */
+    if (document.body.dataset.page !== "home") document.title = `${isWiki() ? "A Wikipedia article" : name} | GuerillaType`;
     const lang = listLang();
     if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
     if (srReader) srReader.detach();
@@ -2463,7 +2508,7 @@ function handleFinish(result) {
          file on one person's device, which tells the analytics nothing
          and is not ours to send. Report the kind instead. */
       emit("bookCompletion", {
-        book: isCustomBook(state.bookSlug) ? "custom" : publicParam(state.bookSlug),
+        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : publicParam(state.bookSlug),
         event: completed ? "finished" : "started",
       });
     }
@@ -2494,7 +2539,9 @@ function handleFinish(result) {
       /* The "my missed words" drill is made of words from this list,
          and some of them are words of the person's own texts. It is
          treated as own text here for that reason. */
-      const ownText = isOwnText() || state.language === "missed";
+      /* A Wikipedia article is kept out the same way: a word cut from it
+         would say what the person reads, which analytics never do. */
+      const ownText = isOwnText() || state.language === "missed" || isWiki();
       if (worstCh && !ownText) emit("worstChar", { char: worstCh, missCount: worstChCount });
 
       // Per-finger totals + misses.
@@ -2686,6 +2733,11 @@ function handleFinish(result) {
     result.quoteId = qm && typeof qm.sourceId === "string" ? qm.sourceId : null;
     result.quoteBy = qm && typeof qm.author === "string" ? qm.author : null;
   }
+  /* A Wikipedia run is its own mode in history and on the stats page
+     (the owner's answers of 7 November 2026): it counts toward the
+     totals, the streak and XP, and, like a book page, sets no personal
+     best and earns no library badge. */
+  if (isWiki()) result.mode = "wikipedia";
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -2807,7 +2859,7 @@ function autoAdvanceKey() {
      opened by chapter is book mode internally, but "Auto-advance for
      this book" is the library's switch and turning it on for an
      imported PDF would turn it on for Moby-Dick too. */
-  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : "book";
+  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : "book";
   if (state.lessonId != null) return "lesson";
   if (state.drillId) return "drill";
   if (state.mode === "custom") {
@@ -2863,7 +2915,7 @@ function setAutoAdvance(on) {
 const AUTO_ADVANCE_LABELS = {
   time: "time tests", words: "word tests", quote: "quotes", adaptive: "adaptive runs",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
-  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables",
+  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles",
 };
 function syncAutoAdvanceButton() {
   const btn = document.getElementById("tt-autoadvance");
@@ -3172,9 +3224,11 @@ function renderBackLink() {
   else if (from === "parable") { place = "parables"; href = "/parables/"; }
   else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
   else if (state.bookSlug) {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
+    else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
     /* The book by name once it is known, so the page says which book
        this is without a line of its own. */
     else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
@@ -3349,6 +3403,11 @@ function captionParts() {
        counts pages. */
     const pos = bookParaPos();
     const counter = pos ? `Paragraph ${pos.n} of ${pos.total}` : `Page ${(state.bookPage != null ? state.bookPage : 0) + 1} of ${state._totalPages || 1}`;
+    if (isWiki()) {
+      /* A Wikipedia article: its title, and Wikipedia's attribution
+         (wikipedia/credit.js), which goes wherever an article is shown. */
+      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author tt-wiki-credit", state._wikiCredit || ""], ["tt-book-page", counter]];
+    }
     if (isCustomBook(state.bookSlug)) {
       /* A text of your own read by chapter: its title, and the author
          when it has one, in the same part the segment reader uses. */
@@ -3506,6 +3565,7 @@ function nextBookUrl() {
   return isCustomBook(state.bookSlug)
     ? customChapterListUrl()
     : bookHome(state.bookSlug);
+  /* (bookHome is the article in the reader for a Wikipedia article.) */
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from
@@ -3872,6 +3932,7 @@ function renderResults(r) {
     row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() ? "story" : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
     if (isStory()) more.push(moreBtn("Back to the story", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the story's page."));
+    else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
   } else if (segmented) {
     // A text of your own in segments: "Next test" alone restarted the
@@ -4168,7 +4229,7 @@ function setupLinePlain(r) {
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
-  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : "Book";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
   else if (state.mode === "custom") {
@@ -5396,7 +5457,9 @@ async function boot() {
          supposed to see allowlisted public ids. Report the kind, the
          same substitution book_completion makes at the end of this very
          run (see handleFinish). */
-      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : publicParam(state.bookSlug)) : null,
+      /* A Wikipedia article is reported as "wikipedia" and never by its
+         id or name: analytics never say what a person reads. */
+      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : publicParam(state.bookSlug)) : null,
     });
     syncReadButton();
   } catch (err) {
@@ -5754,6 +5817,9 @@ async function openRead() {
         ch: state.bookCh || 0, page: state.bookPage, paraId: state.bookParaId,
         load: async (c) => ((await loadBookPart(book, c)) ? book.chapters[c].paragraphs.map((x) => x.text) : null),
       };
+      /* A Wikipedia article's place is the article's ("wiki:<lang>:<id>",
+         engine/reading.js), as in the reader page. */
+      if (isWiki()) ctx.readAs = { kind: "wiki", id: state.bookSlug.slice(5) };
     }
     practicePage.setAttribute("data-reading", "");
     stage.dataset.reading = "true";

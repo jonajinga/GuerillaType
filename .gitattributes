@@ -5,3 +5,5 @@ scripts/fixtures/** text eol=lf
 # Except the Word paste, whose CRLF line ends are the point of it:
 # Word puts one CRLF between paragraphs on the clipboard.
 scripts/fixtures/your-texts/word-paste.txt -text
+# The recorded Wikipedia answers are gzipped: bytes, not lines.
+scripts/fixtures/wikipedia/*.gz binary

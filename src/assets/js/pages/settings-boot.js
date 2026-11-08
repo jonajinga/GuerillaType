@@ -953,7 +953,7 @@ export async function mountSettings({ signal } = {}) {
     try { shortLinks = !!localStorage.getItem("tt:short-links"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
-      message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture and lesson bests. This cannot be undone."
+      message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
@@ -1011,6 +1011,10 @@ export async function mountSettings({ signal } = {}) {
     // Your own background pictures, kept in their own IndexedDB
     // database, one per profile (own-picture.js).
     await clearOwnPictures();
+    // The Wikipedia articles kept for reading offline (wikipedia/store.js).
+    await new Promise((done) => {
+      try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
+    });
     location.reload();
   });
 

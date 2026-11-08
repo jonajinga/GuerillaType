@@ -156,6 +156,7 @@
     "quick-menu": "node scripts/check-quick-menu.mjs",
     "rules-scope": "node scripts/check-rules-scope.mjs",
     "read-mode": "node scripts/check-read-mode.mjs",
+    "wikipedia": "node scripts/check-wikipedia.mjs",
     "release-check": "node scripts/release-check.mjs"
   },
   "dependencies": {

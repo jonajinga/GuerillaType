@@ -164,7 +164,7 @@ console.log("\nB. the current tab");
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
-    ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wordlists/", "library", "true"],
+    ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wikipedia/", "library", "true"], ["/wordlists/", "library", "true"],
     ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/stats/", "you", "page"], ["/settings/", "you", "true"], ["/inbox/", "you", "true"],

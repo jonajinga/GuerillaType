@@ -65,7 +65,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom" };
+const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article" };
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
    (WCAG 2.1.4), as ? and / can (shortcuts.js). */
@@ -91,7 +91,13 @@ function singleKeyOff() {
      onTypeFrom(spec)  when set, Type this book does this instead
      onPlace(place)    the place or the view changed: { ch, para, view }
      quietChapter      a chapter whose heading the page shows already
-     focusOpen         move focus to the paragraph it opens at */
+     focusOpen         move focus to the paragraph it opens at
+     source            the text's id for whatever attaches to it (a
+                       highlight), on the reader as data-text-source:
+                       "<kind>:<id>" unless given
+     lead              an element shown after the title, before the text
+                       (a Wikipedia article's picture and attribution)
+     foot              an element shown after the text's end */
 export function mountReader(host, opts) {
   const o = opts || {};
   const isBook = !!o.book;
@@ -117,6 +123,7 @@ export function mountReader(host, opts) {
   const root = document.createElement("div");
   root.className = "reader";
   root.dataset.kind = kind || "";
+  root.dataset.textSource = o.source || (kind && id != null ? `${kind}:${id}` : "");
   root.dataset.size = String(size);
   root.dataset.view = view;
 
@@ -200,6 +207,7 @@ export function mountReader(host, opts) {
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
   head.innerHTML = headHtml;
   if (headHtml) article.appendChild(head);
+  if (o.lead) article.appendChild(o.lead);
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
@@ -253,6 +261,7 @@ export function mountReader(host, opts) {
     end.appendChild(pager);
   }
   article.appendChild(end);
+  if (o.foot) article.appendChild(o.foot);
   root.appendChild(article);
 
   host.replaceChildren(root);
@@ -301,7 +310,7 @@ export function mountReader(host, opts) {
     const atEnd = !isBook || ch === lastCh;
     const read = isRead(null, kind, id);
     doneNote.hidden = !(read && atEnd);
-    doneNote.innerHTML = read && atEnd ? `${icon("book-open-check")}<span>${isBook ? "You read this book to the end." : "You read this to the end."}</span>` : "";
+    doneNote.innerHTML = read && atEnd ? `${icon("book-open-check")}<span>${isBook ? `You read this ${NOUN[kind] || "book"} to the end.` : "You read this to the end."}</span>` : "";
   }
 
   /* ── A book's chapters ── */

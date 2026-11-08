@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Wikipedia (2026-11-08)
+
+- Library has a new page, Wikipedia: search English Wikipedia, open today's featured article, or press Random article for one of Wikipedia's vital articles. The articles you open are listed under Recent articles, each with Delete.
+- An article opens in the reader, its sections as chapters, with its lead picture when the picture's license allows it, and Wikipedia's credit under it: the article linked to the very version you read, its contributors linked to its history, the license (CC BY-SA 4.0), and what was left out of it. Zen and one paragraph at a time work as for a book.
+- Type this article types it a page at a time, as a book, with your place kept; Type the introduction types just its first part in one run. A run is its own mode, Wikipedia, in your stats: it counts toward your totals, streak and XP, and sets no personal best and earns no library badge.
+- What is typed is what Wikipedia wrote, with its dashes and accented names typed with plain keys. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²").
+- The version you start on stays the version you read, kept on this device so it opens offline. When Wikipedia has a newer one, the reader says so and offers it.
+- Wikipedia never sees you: your browser asks this site, and this site asks Wikipedia, keeping no record of who asked. Search words and article names never reach the analytics. The privacy and license pages say how.
+- Share a run of an article: the link names the article and the page typed, never its words, and the share page shows that page with Wikipedia's credit.
+
 ## Background sound (2026-11-08)
 
 - A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation played by Kimiko Ishizaka, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.

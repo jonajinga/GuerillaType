@@ -45,6 +45,7 @@ const PAGES = [
   { title: "Idioms", url: "/idioms/", section: "Library" },
   { title: "Poetry", url: "/poetry/", section: "Library" },
   { title: "Fables and parables", url: "/parables/", section: "Library" },
+  { title: "Wikipedia", url: "/wikipedia/", section: "Library" },
   { title: "Short stories", url: "/stories/", section: "Library" },
   { title: "Word lists", url: "/wordlists/", section: "Library" },
   { title: "English 1k", url: "/wordlists/en-1k/", section: "Library" },

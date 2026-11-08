@@ -91,3 +91,17 @@ export const isCustomBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(CUSTOM_BOOK_PREFIX);
 export const customBookSlug = (id) => CUSTOM_BOOK_PREFIX + String(id || "");
 export const customBookId = (slug) => String(slug || "").slice(CUSTOM_BOOK_PREFIX.length);
+
+/* A Wikipedia article is read and typed as a book too (the owner's
+   answers of 7 November 2026): ?book=wiki:<lang>:<pageId>, its typed
+   marks under that slug in bookProgress, its sections as chapters. Like
+   a text of your own it is not the public-domain library: it earns no
+   library badge (achievements.js), its runs are their own mode
+   ("wikipedia"). Its pages are cut by length, as a library book's are
+   (pageStarts above, from the text, since it has no outline).
+   wikipedia/store.js names the slug with these. */
+export const WIKI_BOOK_PREFIX = "wiki:";
+export const isWikiBookSlug = (slug) =>
+  typeof slug === "string" && /^wiki:[a-z]{2,3}:[1-9]\d{0,11}$/.test(slug);
+/* Not a library book: a text of your own, or a Wikipedia article. */
+export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug);
