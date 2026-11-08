@@ -1,10 +1,11 @@
+import { isPositional, positionalChars } from "../assets/js/engine/catalog.js";
 /* Drill definitions -- each drill's `words` set uses ONLY the keys
    listed in its `keys` field. (Pure-key drills.) Bottom row and vowels
    have no English words obeying that constraint, so those use
    letter-cluster sequences instead -- drill content rather than prose.
    The engine treats each entry in `words` as one space-separated chunk. */
 
-export default [
+const DRILLS = [
   {
     id: "home-row",
     name: "Home row",
@@ -38,7 +39,7 @@ export default [
     name: "Right hand",
     keys: "yuiopjklhnm",
     desc: "Everything from the index-finger split rightward. All words use only right-hand keys.",
-    words: ["hill", "him", "hip", "hop", "hum", "hump", "ill", "imply", "inn", "ion", "join", "jumpy", "jolly", "joy", "jump", "junk", "kin", "lily", "limp", "limpy", "link", "lump", "milk", "mill", "minim", "monk", "moon", "mum", "noun", "minimum", "ninny", "nip", "nun", "nylon", "only", "onion", "opinion", "pin", "pinion", "ply", "polo", "pomp", "pony", "puppy", "pull", "pun", "yum"],
+    words: ["hill", "him", "hip", "hop", "hum", "hump", "ill", "imply", "inn", "ion", "join", "jumpy", "jolly", "joy", "jump", "junk", "kin", "lily", "limp", "link", "lump", "milk", "mill", "minim", "monk", "moon", "mum", "noun", "minimum", "ninny", "nip", "nun", "nylon", "only", "onion", "opinion", "pin", "pinion", "ply", "polo", "pomp", "pony", "puppy", "pull", "pun", "yum"],
   },
   {
     id: "vowels",
@@ -329,8 +330,8 @@ export default [
   { id: "speciality-palindromes", name: "Palindromes", keys: "abcdefghijklmnopqrstuvwxyz ",
     desc: "Words that read the same forward and backward.",
     words: ["civic", "kayak", "level", "madam", "racecar", "radar", "refer", "rotator", "rotor", "sagas", "solos", "stats", "tenet", "wow", "noon", "nun", "pop", "sees", "deed", "did", "gag", "huh", "mom", "dad"] },
-  { id: "speciality-twisters", name: "Tongue twisters", keys: "abcdefghijklmnopqrstuvwxyz ",
-    desc: "Classic tongue twisters as continuous text.",
+  { id: "speciality-twisters", name: "Tongue twisters", keys: "abcdefghijklmnopqrstuvwxyz ", ordered: true,
+    desc: "Classic tongue twisters as continuous text, in order.",
     words: ["she", "sells", "sea", "shells", "by", "the", "seashore", "peter", "piper", "picked", "a", "peck", "of", "pickled", "peppers", "how", "much", "wood", "would", "a", "woodchuck", "chuck", "betty", "bought", "a", "bit", "of", "better", "butter"] },
 
   // ── Speed builders
@@ -366,3 +367,21 @@ export default [
     desc: "Percentages including decimals.",
     words: ["10%", "25%", "50%", "75%", "99%", "100%", "0.1%", "1%", "5%", "12.5%", "33.3%", "66.7%", "95%", "99.9%", "0.05%", "150%", "200%"] },
 ];
+
+/* Made true from the words themselves (plans/challenges-drills.md,
+   phase 0): a word drawn twice is drawn once (a drill typed in order
+   keeps its text as it is); `keys` lists every character the words
+   type, the drill's own keys first; and a drill of places (a row, a
+   hand, a finger; engine/catalog.js) carries the keys it names on
+   QWERTY, since its text is made from the person's own layout when it
+   runs. */
+export default DRILLS.map((d) => {
+  if (isPositional(d.id)) {
+    const chars = positionalChars(d.id, "qwerty");
+    return { ...d, keys: chars.join(""), words: chars, positional: true };
+  }
+  const words = d.ordered ? d.words.slice() : [...new Set(d.words)];
+  const have = new Set(Array.from(d.keys));
+  const more = [...new Set(Array.from(words.join("")).filter((c) => c.trim() && !have.has(c) && !have.has(c.toLowerCase())))];
+  return { ...d, words, keys: d.keys + more.join("") };
+});

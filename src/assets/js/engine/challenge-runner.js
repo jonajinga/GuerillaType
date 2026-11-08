@@ -2,17 +2,64 @@
    options, then evaluates the goal predicate on finish. */
 
 import { TypingEngine } from "./typing-engine.js";
-import { uniformText } from "./wordpicker.js";
+import { testText } from "./wordpicker.js";
 import { loadQuotes, pickQuote } from "./quotes.js";
 import { loadLessons } from "./lesson-text.js";
 
+/* The word list a challenge's text is drawn from, by its source: the
+   list it names, or the site's own list of numbers, punctuation or code
+   (src/data/words). Null for a text that is not from a list (a quote, a
+   poem, a speech, a fixed passage). The practice page loads it and
+   hands it to buildSourceText as `wordlist`; scripts/check-catalog.mjs
+   does the same from the files. */
+export function sourceList(source) {
+  const s = source || {};
+  if (s.type === "wordlist") return s.id || "en-1k";
+  if (s.type === "numbers") return "numbers";
+  if (s.type === "punctuation") return "punctuation";
+  if (s.type === "code") return s.id || "code-js";
+  if (s.type === "mountain") return s.id || "en-5k";
+  return null;
+}
+
+/* How many words a challenge's text holds at the start: what its card
+   says for a word count, and for a timed run enough for its length at
+   twice its goal (more streams in as the cursor nears the end, as in a
+   timed test; streamPool below). */
+export function sourceCount(challenge) {
+  const c = challenge || {};
+  if (c.mode === "time" && c.durationSec) {
+    const wpm = (c.goal && c.goal.wpm) || 60;
+    return Math.max(40, Math.min(400, Math.ceil((c.durationSec / 60) * wpm * 2)));
+  }
+  return c.words || (c.source && c.source.words) || 60;
+}
+
+/* The words a timed challenge streams once its first ones run low: the
+   same list, or the symbols' pool. Null when the run does not stream. */
+export function streamPool(challenge, wordlist) {
+  const c = challenge || {};
+  if (c.mode !== "time") return null;
+  const src = c.source || {};
+  if (src.type === "symbols") return Array.isArray(src.pool) ? src.pool : null;
+  return Array.isArray(wordlist) && wordlist.length ? wordlist : null;
+}
+
 export async function buildSourceText(source, opts = {}) {
-  const { wordlist, pangrams, numbers } = opts;
+  const { wordlist, pangrams } = opts;
+  const n = opts.count || source.words || 60;
   switch (source.type) {
-    case "wordlist": {
-      const list = wordlist || [];
-      return uniformText(list, source.words || 60);
-    }
+    /* A list, shuffled and shuffled again once it runs out
+       (wordpicker.js testText), so a long challenge never runs short. */
+    case "wordlist":
+    case "numbers":
+    case "punctuation":
+    case "code":
+      return testText(wordlist || [], n);
+    case "symbols":
+      /* Only symbols: the tokens of the site's code lists that hold no
+         letter or digit (src/_data/challenges.js gathers them). */
+      return testText(source.pool || [], n);
     case "quote": {
       const quotes = await loadQuotes();
       const q = pickQuote(quotes, source.length);
@@ -22,28 +69,12 @@ export async function buildSourceText(source, opts = {}) {
       const list = pangrams || ["the quick brown fox jumps over the lazy dog"];
       return list[Math.floor(Math.random() * list.length)];
     }
-    case "numbers": {
-      const list = numbers || Array.from({ length: 100 }, (_, i) => String(i + 1));
-      return uniformText(list, 50);
-    }
-    case "punctuation": {
-      const list = ["it's", "well-being", "don't", "isn't", "they're", "we're", "couldn't", "shouldn't", "you'll", "rock-solid"];
-      return uniformText(list, 30);
-    }
-    case "code": {
-      const list = ["function", "const", "let", "return", "if", "else", "for", "while", "import", "export", "await", "async", "class", "this", "=>", "===", "!==", "&&", "||"];
-      return uniformText(list, 30);
-    }
     case "mountain": {
-      // Escalating tier: easy → medium → hard
-      const easy = wordlist?.slice(0, 200) || [];
-      const med = wordlist?.slice(200, 1000) || [];
-      const hard = wordlist?.slice(1000) || [];
-      return [
-        uniformText(easy, 20),
-        uniformText(med, 30),
-        uniformText(hard, 30),
-      ].join(" ");
+      /* Three parts, each harder: words 1 to 200 of the 5,000-word
+         list, then 201 to 1,000, then 1,001 to 5,000. */
+      const list = wordlist || [];
+      const parts = [[0, 200, 0.25], [200, 1000, 0.375], [1000, 5000, 0.375]];
+      return parts.map(([a, b, share]) => testText(list.slice(a, b), Math.round(n * share))).filter(Boolean).join(" ");
     }
     case "poetry": {
       // A public-domain poem, one paragraph block per line so the
@@ -106,9 +137,14 @@ export function challengeRules(challenge) {
 
 export function evaluateGoal(goal, result, rules) {
   /* A failed run (difficulty, a minimum) clears nothing, goal or no
-     goal. */
+     goal. Nor does a run flagged as faster than a person types, one
+     typed with test modifiers, or one an assist helped (a challenge
+     turns the assists off, so this is a run from before that). */
   if (result && result.failed) return { passed: false, reasons: ["the run failed"] };
-  if (!goal) return { passed: true, reasons: [] };
+  if (result && result.suspect) return { passed: false, reasons: ["the run was flagged as faster than a person types, so it clears nothing"] };
+  if (result && result.mods) return { passed: false, reasons: ["test modifiers were on, so the run clears nothing"] };
+  if (result && result.rule === "assisted") return { passed: false, reasons: ["an assist was on, so the run clears nothing"] };
+  if (!goal) return { passed: false, reasons: ["this challenge has no goal"] };
   const reasons = [];
   let passed = true;
   /* scoreFrom: judge the part of the run after the split. A run that
@@ -123,3 +159,22 @@ export function evaluateGoal(goal, result, rules) {
   if (goal.consistency != null && result.consistency < goal.consistency) { passed = false; reasons.push(`${Math.round(result.consistency)}% consistency, below ${goal.consistency}%`); }
   return { passed, reasons };
 }
+
+/* A drill is done when a fair run of it is typed at 95% accuracy or
+   better over at least 20 keys, with no speed asked (the owner's
+   decision of 8 November 2026). A failed, flagged, assisted or modified
+   run does not count. */
+export const DRILL_DONE = { acc: 95, keys: 20 };
+export function drillOutcome(result) {
+  const r = result || {};
+  if (r.failed) return { done: false, reasons: ["the run failed"] };
+  if (r.suspect) return { done: false, reasons: ["the run was flagged as faster than a person types"] };
+  if (r.mods) return { done: false, reasons: ["test modifiers were on"] };
+  if (r.rule === "assisted") return { done: false, reasons: ["an assist was on"] };
+  const reasons = [];
+  if ((Number(r.chars) || 0) < DRILL_DONE.keys) reasons.push(`${Number(r.chars) || 0} keys typed, fewer than ${DRILL_DONE.keys}`);
+  if ((Number(r.accuracy) || 0) < DRILL_DONE.acc) reasons.push(`${Math.round(Number(r.accuracy) || 0)}% accuracy, below ${DRILL_DONE.acc}%`);
+  return { done: reasons.length === 0, reasons };
+}
+/* The same rule over a run in history (its acc and chars as stored). */
+export const drillRunDone = (s) => !!s && !s.suspect && !s.mods && s.rule !== "assisted" && (Number(s.acc) || 0) >= DRILL_DONE.acc && (Number(s.chars) || 0) >= DRILL_DONE.keys;

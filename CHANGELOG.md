@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Challenges and drills do what they say (2026-11-08)
+
+- A challenge turns off Space skips words, Forgive errors, Ignore capitalization and Skip punctuation for its run. A run with test modifiers on, or one flagged as faster than a person types, clears nothing, and the card says why.
+- A timed challenge gets more words as you type, as a timed test does, so Gold and Diamond last their full 60 seconds and Hour of power its full hour.
+- Mountain climb has its third part: the last 30 words come from words 1,001 to 5,000 of English. 100 numbers types 100 numbers; Code mode and Code marathon type the site's JavaScript list, 40 and 200 tokens; Symbols only types symbols from the site's code lists and no letters.
+- Zen is no longer a challenge. It is a mode, and any run cleared it. An old link to it opens Zen.
+- A challenge you tried and did not clear stays marked Tried on the list.
+- Home row, Top row, Bottom row, the hands and the eight finger drills follow your keyboard layout: on Dvorak, Home row drills a o e u i d h t n s. Their words come from your language, and each key the drill names is typed. The finger drills type only their own finger's keys.
+- A drill is done when you type it at 95% accuracy or better over at least 20 keys. The list shows Done with your best, or Tried; drills typed before now count by the same rule.
+- A drill that types characters your layout does not have says so when it starts.
+- Fixed in the drills: a word listed twice, a word that is not a word, the tongue twisters typed in order, and each drill's keys listing every character it types.
+
 ## Lists no longer move when you jump to the end (2026-11-08)
 
 - On the poems, quotes, idioms, lessons, drills, challenges and word lists, dragging the scroll bar to the end of the list moved the rows on screen a moment later, as each was drawn at its real height. Every row shown is now drawn at once, so nothing moves.

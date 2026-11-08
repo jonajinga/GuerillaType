@@ -70,6 +70,7 @@ const ranFor = (s) => {
 /* Is there a personal best for this kind and length of test, on any
    word list, extras, rules or layout? testBests keys begin "time:30|". */
 const hasTestBest = (p, mode, length) => Object.keys(p.testBests || {}).some((k) => k.startsWith(`${mode}:${length}|`));
+const CLASSIC_CHALLENGES = ["sprint", "marathon", "word-100", "word-500", "quote-chase", "mountain-climb", "pangram", "numbers", "punctuation", "code-mode"];
 const challengesWon = (p) => Object.keys(p.challengeBests || {}).length;
 /* Lesson bests are in the profile since schema 6. They used to be one
    localStorage key per lesson, which every test below read directly --
@@ -584,8 +585,11 @@ export const ACHIEVEMENTS = [
   { id: "challenge-alphabet",     name: "Alphabet master",  desc: "Clear the Alphabet sprint.",            group: "Challenges", test: (p) => !!(p.challengeBests || {})["alphabet-sprint"] },
   { id: "challenge-poetry",       name: "Poet typist",      desc: "Clear the Poetry run.",                 group: "Challenges", test: (p) => !!(p.challengeBests || {})["poetry-run"] },
   { id: "challenge-speech",       name: "Orator",           desc: "Clear the Famous speech challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["speech-run"] },
-  { id: "challenges-all-classic", name: "Classic complete", desc: "Clear all 11 original challenges.",     group: "Challenges",
-    test: (p) => ["sprint","marathon","word-100","word-500","quote-chase","mountain-climb","pangram","numbers","punctuation","code-mode","zen"].every((id) => !!(p.challengeBests || {})[id]) },
+  /* Zen was one of the first challenges and left them on 8 November
+     2026 (it is a mode, and any run cleared it); the achievement asks
+     for the others. Whoever earned it keeps it. */
+  { id: "challenges-all-classic", name: "Classic complete", desc: `Clear all ${CLASSIC_CHALLENGES.length} original challenges.`, group: "Challenges",
+    test: (p) => CLASSIC_CHALLENGES.every((id) => !!(p.challengeBests || {})[id]) },
   { id: "challenges-all-tiers",   name: "Tier ladder",      desc: "Clear every speed tier (Bronze through Diamond).", group: "Challenges",
     test: (p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => !!(p.challengeBests || {})[id]) },
 

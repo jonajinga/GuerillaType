@@ -9,13 +9,21 @@
    the drills whose every character is on the layout and, for a drill of
    rows, hands or fingers, whose keys sit where QWERTY puts them.
 
-   A drill's record comes from the runs in history: typed or not, the
-   best speed of a fair run, and when it was last typed. */
+   A drill of places that follows the layout (engine/catalog.js) keeps
+   its row, hand and finger, which are places, and shows the keys it
+   types on the person's layout.
+
+   A drill is done at 95% accuracy over at least 20 keys, by a fair run
+   (engine/challenge-runner.js): drillBests holds the best such run, and
+   the runs in history count too, so a drill done before the record
+   began is still done. Typed but not done is "Tried". */
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { keyMap, LAYOUT_LIST } from "../engine/layouts.js";
 import { drillPlaces, drillSuits } from "../engine/mode-lists.js";
+import { positionalChars } from "../engine/catalog.js";
+import { drillRunDone } from "../engine/challenge-runner.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 
 const root = document.querySelector('[data-lc="drills"]');
@@ -29,6 +37,14 @@ if (root) {
       const lay = LAYOUT_LIST.find((l) => l.id === id) || LAYOUT_LIST[0];
       const map = keyMap(lay.id), qwerty = keyMap("qwerty");
       for (const r of rows) {
+        if (r.el.hasAttribute("data-follows")) {
+          const keys = r.el.querySelector(".lc-keys");
+          const chars = positionalChars(r.id, lay.id === "numpad" ? "qwerty" : lay.id).join("");
+          /* A one-handed layout puts nothing under the other hand. */
+          r.facets.layout = chars ? ["mine"] : [];
+          if (keys && chars && keys.textContent !== chars) keys.textContent = chars;
+          continue;
+        }
         const d = { id: r.id, keys: r.el.dataset.keys || "", words: [r.el.dataset.chars || ""] };
         const at = drillPlaces(d, map);
         r.facets.row = at.row ? [at.row] : [];
@@ -42,21 +58,30 @@ if (root) {
     progress() {
       const p = getActive() || {};
       const unit = speedUnit(p);
+      const bests = p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {};
       const runs = fromHistory(p.sessions, (s) => (s.link && s.link.drillId) || null);
+      const done = fromHistory((p.sessions || []).filter(drillRunDone), (s) => (s.link && s.link.drillId) || null);
       const out = new Map();
-      for (const [id, h] of runs) {
-        const times = h.runs === 1 ? "once" : `${h.runs} times`;
-        const best = h.best != null ? `, best ${speedText(h.best, unit)}` : "";
-        out.set(id, {
-          status: ["done"], best: h.best, recent: h.recent,
-          html: `<span class="lc-done" data-tip="Typed ${times}${best}, last ${whenText(h.recent)}">${icon("check")}<span><span class="visually-hidden">Typed${h.best != null ? ", best " : ""}</span>${h.best != null ? speedText(h.best, unit) : ""}</span></span>`,
-        });
+      for (const id of new Set([...Object.keys(bests), ...runs.keys()])) {
+        const h = runs.get(id), dh = done.get(id), b = bests[id];
+        const best = Math.max(b && Number.isFinite(b.wpm) ? b.wpm : -1, dh && dh.best != null ? dh.best : -1);
+        const recent = Math.max(h ? h.recent || 0 : 0, b ? Date.parse(b.at) || 0 : 0) || null;
+        const when = recent ? `, last ${whenText(recent)}` : "";
+        if (b || dh) {
+          const has = best >= 0;
+          out.set(id, {
+            status: ["done"], best: has ? best : null, recent,
+            html: `<span class="lc-done" data-tip="Done${has ? `, best ${speedText(best, unit)}` : ""}${when}">${icon("check")}<span><span class="visually-hidden">Done${has ? ", best " : ""}</span>${has ? speedText(best, unit) : ""}</span></span>`,
+          });
+        } else {
+          out.set(id, { status: ["todo", "tried"], best: null, recent, html: `<span class="lc-tried" data-tip="Not done yet: 95% accuracy over 20 keys does it${when}">Tried</span>` });
+        }
       }
       return out;
     },
     tally(matched) {
-      const n = matched.filter((r) => r.prog).length;
-      return n ? ` · ${n} typed` : "";
+      const n = matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
+      return n ? ` · ${n} done` : "";
     },
   });
 }

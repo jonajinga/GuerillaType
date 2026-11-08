@@ -88,7 +88,7 @@ const { keyMap } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/l
 const drillsData = await imp("src/_data/drills.js");
 const suitsOn = (id) => new Set(drillsData.filter((d) => drillSuits(d, keyMap(id), keyMap("qwerty"))).map((d) => d.id));
 chk(suitsOn("qwerty").size === drillsData.length, "A3 every drill suits QWERTY", `${suitsOn("qwerty").size} of ${drillsData.length}`);
-chk(!suitsOn("dvorak").has("home-row") && suitsOn("dvorak").has("short-3"), "A4 on Dvorak, the QWERTY home row does not suit and the words do");
+chk(suitsOn("dvorak").has("home-row") && suitsOn("dvorak").has("short-3") && !suitsOn("russian").has("short-3"), "A4 on Dvorak, Home row suits (it follows the layout) and the words do; on Russian the Latin words do not");
 
 const PAGES = [
   { key: "challenges", path: "/challenges/", many: "challenges" },
@@ -469,9 +469,10 @@ if (!ONLY || ONLY.has("record")) {
       pr.challengeBests = { "word-50": { wpm: 71, acc: 97, at: at(now - 86400000 * 3) }, sprint: { wpm: 64, acc: 96, at: at(now - 86400000 * 5) } };
       pr.lessonBests = { ...(pr.lessonBests || {}), "3": { wpm: 30, acc: 95, at: at(now - 3600000) } };
       pr.sessions = [
-        { id: "s_a", at: at(now - 60000), mode: "drill", wpm: 48, acc: 97, link: { v: 1, drillId: "numbers" } },
-        { id: "s_b", at: at(now - 120000), mode: "drill", wpm: 99, acc: 97, rule: "assisted", link: { v: 1, drillId: "numbers" } },
-        { id: "s_c", at: at(now - 180000), mode: "drill", wpm: 40, acc: 97, link: { v: 1, drillId: "vowels" } },
+        { id: "s_a", at: at(now - 60000), mode: "drill", wpm: 48, acc: 97, chars: 120, link: { v: 1, drillId: "numbers" } },
+        { id: "s_b", at: at(now - 120000), mode: "drill", wpm: 99, acc: 97, chars: 120, rule: "assisted", link: { v: 1, drillId: "numbers" } },
+        { id: "s_c", at: at(now - 180000), mode: "drill", wpm: 40, acc: 97, chars: 120, link: { v: 1, drillId: "vowels" } },
+        { id: "s_c2", at: at(now - 190000), mode: "drill", wpm: 70, acc: 90, chars: 120, link: { v: 1, drillId: "alpha" } },
         { id: "s_d", at: at(now - 240000), mode: "time", wpm: 55, acc: 96, link: { v: 1, challengeId: "blitz-30", challengeOk: false } },
         { id: "s_e", at: at(now - 300000), mode: "time", wpm: 61, acc: 96, link: { v: 1, lang: "fr-1k" } },
         ...(pr.sessions || []),
@@ -493,7 +494,9 @@ if (!ONLY || ONLY.has("record")) {
   r = await look("/challenges/", "recent");
   chk(r[0][0] === "blitz-30" && r[1][0] === "word-50" && r[2][0] === "sprint", "G4 challenges: Recently played", r.slice(0, 3).map((x) => x[0]).join(","));
   r = await look("/drills/", "best", "done");
-  chk(r.length === 2 && r[0][0] === "numbers" && /48/.test(r[0][1]) && !/99/.test(r[0][1]), "G5 drills: Typed keeps the two typed; an assisted run sets no best", JSON.stringify(r));
+  chk(r.length === 2 && r[0][0] === "numbers" && /48/.test(r[0][1]) && !/99/.test(r[0][1]), "G5 drills: Done keeps the two done (95% over 20 keys); an assisted run sets no best", JSON.stringify(r));
+  r = await look("/drills/", "", "tried");
+  chk(r.length === 1 && r[0][0] === "alpha" && /Tried/.test(r[0][1]), "G5b drills: a drill typed at 90% is tried, not done", JSON.stringify(r));
   r = await look("/lessons/", "", "done");
   chk(r.length === 1 && r[0][0] === "3" && /30/.test(r[0][1]), "G6 lessons: Passed keeps the passed lesson, with its best", JSON.stringify(r));
   r = await look("/wordlists/", "recent", "done");
@@ -510,7 +513,7 @@ if (!ONLY || ONLY.has("record")) {
   await waitDrawn(p);
   const mine = await p.evaluate(() => ({ ids: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id), label: document.querySelector('[data-lc-filter="layout"] option[value="mine"]').textContent }));
   const want = suitsOn("dvorak");
-  chk(home.includes("vowels") && !home.includes("home-row"), "G9 on Dvorak, the Home row filter means Dvorak's home row", home.join(","));
+  chk(home.includes("vowels") && home.includes("home-row") && !home.includes("top-row"), "G9 on Dvorak, the Home row filter means Dvorak's home row: the vowels are on it, and the Home row drill follows it", home.join(","));
   chk(mine.ids.length === want.size && mine.ids.every((id) => want.has(id)) && /Dvorak/.test(mine.label), "G10 on Dvorak, Suits Dvorak keeps exactly the drills that suit it", `${mine.ids.length} of ${want.size}; ${mine.label}`);
   await ctx.close();
 }

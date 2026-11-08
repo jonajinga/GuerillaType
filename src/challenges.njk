@@ -16,6 +16,7 @@ description: "Goals for speed, accuracy, and stamina: a 60-second sprint, a 5-mi
 {% set L = modeLists.challenges %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
+<p class="lc-note">A challenge turns off Space skips words, Forgive errors, Ignore capitalization and Skip punctuation for its run. A run with test modifiers on, or one flagged as faster than a person types, clears nothing.</p>
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 <ul class="lib-list lc-list">

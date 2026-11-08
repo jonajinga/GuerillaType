@@ -250,6 +250,17 @@ export function unionById(a, b, idKey = "id", cap = Infinity, sortKey = "at") {
 /* The better whole record per key. Ties go to the earlier run (the one
    that set the best first), then to a stable comparison of the record,
    so the choice cannot depend on argument order. */
+/* Two records of challenges tried, { id: { n, at } }: per id, the larger
+   count and the later time. */
+export function maxTries(a, b) {
+  const out = {};
+  for (const k of keysOf(a, b)) {
+    const x = obj(obj(a)[k]), y = obj(obj(b)[k]);
+    const at = [str(x.at), str(y.at)].filter(Boolean).sort().pop() || null;
+    out[k] = { n: max(num(x.n), num(y.n)), at };
+  }
+  return out;
+}
 export function maxByField(a, b, field = "wpm") {
   const out = {};
   for (const k of keysOf(a, b)) {
@@ -421,6 +432,8 @@ export function toBlob(profile, deviceId, nowIso) {
     sessions: arr(p.sessions),
     testBests: obj(p.testBests),
     challengeBests: obj(p.challengeBests),
+    challengeTries: obj(p.challengeTries),
+    drillBests: obj(p.drillBests),
     lessonBests: obj(p.lessonBests),
     achievements: arr(p.achievements),
     achievementDates: obj(p.achievementDates),
@@ -672,6 +685,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let sessions = arr(L.sessions);
   let lessonResults = arr(L.lessonResults);
   let testBests = obj(L.testBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
+  let challengeTries = obj(L.challengeTries), drillBests = obj(L.drillBests);
   let achievements = arr(L.achievements);
   let achievementDates = obj(L.achievementDates);
   /* Resets are applied to EACH side before the better record is chosen,
@@ -693,6 +707,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
        device's modeBests are not read (schema 7 removed them). */
     testBests = maxByField(testBests, r.testBests);
     challengeBests = maxByField(challengeBests, r.challengeBests);
+    drillBests = maxByField(drillBests, r.drillBests);
+    /* Tries: the larger count and the later time, each device's own
+       count being what it saw; the two never add up twice. */
+    challengeTries = maxTries(challengeTries, r.challengeTries);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
@@ -711,6 +729,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.testBests = testBests;
   delete P.modeBests;
   P.challengeBests = challengeBests;
+  P.challengeTries = challengeTries;
+  P.drillBests = drillBests;
   P.lessonBests = lessonBests;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();
   /* When each was first earned, on whichever device earned it first. */

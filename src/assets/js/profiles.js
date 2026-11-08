@@ -253,6 +253,12 @@ export function newProfile(name = "Default") {
     hourly: {},
     achievements: [],
     challengeBests: {},
+    /* A challenge tried and not cleared, { n, at } by id, and a drill's
+       best done run (95% over 20 keys), { wpm, acc, at } by id
+       (plans/challenges-drills.md, phase 0). A profile from before has
+       neither, and every reader takes that as none. */
+    challengeTries: {},
+    drillBests: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},

@@ -22,13 +22,14 @@ description: "Short drills on one part of the keyboard: a row, a hand, one finge
 {{ lc.wait(cfg) }}
 <ul class="lib-list lc-list">
   {%- for r in L.rows %}
-  <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}>
+  <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}{% if r.follows %} data-follows{% endif %}>
     <div class="lib-item__main">
       <span class="lib-item__title" id="d-{{ r.id }}">{{ r.name }}</span>
       {%- if r.line %}<p class="lib-item__line">{{ r.line }}</p>{% endif %}
       <p class="lc-meta">
         <span>{{ r.kindLabel }}</span>
         {%- if r.positional %}<span>Keys placed as on QWERTY</span>{% endif %}
+        {%- if r.follows %}<span>Follows your keyboard layout</span>{% endif %}
         <span><span class="lc-keys drill-card__keys" translate="no">{{ r.keys }}</span></span>
       </p>
     </div>

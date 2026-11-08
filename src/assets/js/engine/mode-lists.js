@@ -159,9 +159,13 @@ export function drillPlaces(d, map) {
 }
 
 /* Whether a drill suits a layout: every character it types is on the
-   layout, and a drill of places has each of its keys where QWERTY has
-   it. `map` and `qwerty` are keyMap() for the layout and for QWERTY. */
+   layout, and a drill of QWERTY's places (Top right) has each of its
+   keys where QWERTY has it. A drill of places that follows the layout
+   (d.positional) suits every one. `map` and `qwerty` are keyMap() for the layout and for QWERTY. */
 export function drillSuits(d, map, qwerty) {
+  /* A drill of places (engine/catalog.js) is made from the layout's own
+     keys when it runs, so it suits every layout. */
+  if (d.positional) return true;
   const chars = new Set(Array.from((d.words || []).join("")).filter((ch) => ch.trim()));
   for (const ch of chars) if (!map[ch]) return false;
   if (drillKind(d) === "numpad") return true;
@@ -185,7 +189,7 @@ export function drillList(drills, keyMap) {
     const places = qwerty ? drillPlaces(d, qwerty) : { row: "", hand: "", finger: "" };
     return {
       id: d.id, name: d.name, line: d.desc || "", keys: d.keys, href: drillHref(d),
-      kind, kindLabel: DRILL_KINDS.find((k) => k[0] === kind)[1], positional: POSITIONAL.has(kind),
+      kind, kindLabel: DRILL_KINDS.find((k) => k[0] === kind)[1], positional: POSITIONAL.has(kind) && !d.positional, follows: !!d.positional,
       /* On QWERTY, in the HTML; the browser works them out again for
          the person's layout. */
       row: places.row, hand: places.hand, finger: places.finger,
@@ -202,7 +206,7 @@ export function drillList(drills, keyMap) {
       { key: "hand", label: "Hand", all: "Either hand", options: HANDS },
       { key: "finger", label: "Finger", all: "Any finger", options: FINGERS },
       { key: "layout", label: "Keyboard layout", all: "Any keyboard layout", options: [["mine", "Suits my keyboard layout"]] },
-      { key: "status", label: "Progress", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"]] },
+      { key: "status", label: "Progress", all: "Done or not", options: [["done", "Done"], ["todo", "Not done yet"], ["tried", "Tried, not done yet"]] },
     ],
     sorts: SORTS(["", "Default order"], ["name"], ["newest"], ["best"], ["recent"]),
     rows,

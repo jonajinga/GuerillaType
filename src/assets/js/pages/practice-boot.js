@@ -15,7 +15,8 @@ import { buildPicker, uniformText, testText, drillText, decorate } from "../engi
 import { charStats } from "../engine/metrics.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
-import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
+import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { isPositional, positionalText, positionalChars, untypeable } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
@@ -30,7 +31,7 @@ import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
-import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
+import { buildSourceText, evaluateGoal, challengeRules, sourceList, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -754,6 +755,9 @@ const CORPUS_MODES = new Set(["idiom", "quote", "parable", "poem", "book", "cust
 document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
 
 let challengeId = params.get("challenge");
+/* Zen left the challenges (it is a mode, and any run "cleared" it): an
+   old link to it opens Zen, which its address already asks for. */
+if (challengeId === "zen") challengeId = null;
 let activeChallenge = null;
 
 /* Ranked mode (M5 leaderboards): /practice/?ranked=<board>.
@@ -781,6 +785,26 @@ async function loadRanked() {
     ranked = null;
   }
   return ranked;
+}
+
+/* The drills (/data/drills.json), once a visit. */
+let _drillsCache = null;
+async function loadDrills() {
+  if (_drillsCache) return _drillsCache;
+  const res = await fetch("/data/drills.json", { cache: "default" }).catch(() => null);
+  _drillsCache = res && res.ok ? await res.json() : [];
+  return _drillsCache;
+}
+/* The words a drill of places draws from: the 5,000-word list of the
+   language of the word list chosen in the bar (English when it is not a
+   language's list), else its 1,000-word list. */
+async function drillWords() {
+  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  const lang = m ? m[1] : "en";
+  for (const id of [`${lang}-5k`, `${lang}-1k`, "en-5k"]) {
+    try { return await loadWordlist(id); } catch {}
+  }
+  return [];
 }
 
 const wordlistCache = {};
@@ -970,13 +994,14 @@ function runConfig() {
   const tc = testConfig(getActive() || profile);
   const cfg = scopeRules(tc, ruleScope(), tc.failRulesAlso);
   const rules = activeChallenge ? challengeRules(activeChallenge) : {};
-  const out = Object.assign({}, cfg, {
-    spaceSkipsWords: state.spaceSkipsWords,
-    forgiveErrors: state.forgiveErrors,
-    ignoreCapitalization: state.ignoreCapitalization,
-    skipPunctuation: state.skipPunctuation,
-    splitAt: 0,
-  }, rules);
+  /* A challenge turns the assists off for its run (the owner's
+     decision of 8 November 2026): Space skips words, Forgive errors,
+     Ignore capitalization and Skip punctuation would each clear a goal
+     the card does not mean. Its own rules are laid over that. */
+  const assists = activeChallenge
+    ? { spaceSkipsWords: false, forgiveErrors: false, ignoreCapitalization: false, skipPunctuation: false }
+    : { spaceSkipsWords: state.spaceSkipsWords, forgiveErrors: state.forgiveErrors, ignoreCapitalization: state.ignoreCapitalization, skipPunctuation: state.skipPunctuation };
+  const out = Object.assign({}, cfg, assists, { splitAt: 0 }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
   /* testConfig reads an old "Allow forward typing past errors" turned
      off as "letter", fresh from the profile (this page's own copy of
@@ -1211,15 +1236,17 @@ async function buildText() {
     }
   }
   if (activeChallenge) {
-    const wordlist = await loadWordlist(activeChallenge.source && activeChallenge.source.id ? activeChallenge.source.id : "en-1k");
-    let pangrams, numbers;
+    const src = activeChallenge.source || {};
+    const listId = sourceList(src);
+    let wordlist = null, pangrams;
+    try { if (listId) wordlist = await loadWordlist(listId); } catch (e) { console.warn("[challenge] list", listId, e); }
     try {
-      if (activeChallenge.source.type === "pangrams") pangrams = await (await fetch("/data/pangrams.json")).json();
+      if (src.type === "pangrams") pangrams = await (await fetch("/data/pangrams.json")).json();
     } catch {}
-    try {
-      if (activeChallenge.source.type === "numbers") numbers = await loadWordlist("numbers");
-    } catch {}
-    return buildSourceText(activeChallenge.source, { wordlist, pangrams, numbers });
+    /* A timed challenge streams more words as the cursor nears the end,
+       as a timed test does, so "60 seconds" is always 60 seconds. */
+    state._challengePool = streamPool(activeChallenge, wordlist);
+    return buildSourceText(src, { wordlist, pangrams, count: sourceCount(activeChallenge) });
   }
   if (state.mode === "quote") {
     const all = await loadQuotes();
@@ -1721,17 +1748,43 @@ async function buildText() {
     return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
   }
   if (state.mode === "drill") {
-    // Drill content always comes from the drill's own words array. We
-    // explicitly do NOT use state.language here — that would cause every
-    // drill to render whatever wordlist the user last practiced
-    // (typically "numbers"), which was the bug.
-    const res = await fetch("/data/drills.json", { cache: "no-cache" }).catch(() => null);
-    let drills = [];
-    if (res && res.ok) drills = await res.json();
+    // Drill content always comes from the drill itself. We explicitly do
+    // NOT draw from state.language's list as it stands -- that would
+    // cause every drill to render whatever wordlist the user last
+    // practiced (typically "numbers"), which was the bug.
+    const drills = await loadDrills();
     const drill = drills.find((d) => d.id === state.drillId);
+    state._drillNote = "";
+    /* A drill of places (a row, a hand, a finger) follows the layout
+       chosen in Settings: its keys are that layout's keys there, and its
+       words are words of the person's language that use only them
+       (engine/catalog.js). On Dvorak, Home row drills a o e u i d h t n s. */
+    if (drill && isPositional(drill.id)) {
+      let lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      if (lay === "numpad") lay = "qwerty";
+      if (!positionalChars(drill.id, lay).length) {
+        /* A one-handed layout puts no keys under the other hand. */
+        const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+        state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
+        toast(state._drillNote);
+        return positionalText("home-row", lay, await drillWords());
+      }
+      return positionalText(drill.id, lay, await drillWords());
+    }
     if (drill && Array.isArray(drill.words) && drill.words.length) {
-      // Ordered drills (A→Z, Z→A) preserve sequence — uniformText
-      // would shuffle and defeat the purpose.
+      /* A drill whose characters the chosen layout does not have says
+         so, rather than ask for keys the keyboard cannot type. */
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      if (lay !== "numpad") {
+        const missing = untypeable(drill.words.join(""), lay, keyCellFor);
+        if (missing.length) {
+          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
+          toast(state._drillNote);
+        }
+      }
+      // Ordered drills (A→Z, Z→A, a twister read in order) preserve
+      // sequence -- uniformText would shuffle and defeat the purpose.
       if (drill.ordered) return drill.words.slice(0, 40).join(" ");
       /* Weight repetitions toward the characters in THIS drill the user
          is worst at. `allowed` is the drill's own character inventory,
@@ -1749,7 +1802,7 @@ async function buildText() {
         const adaptive = drillText(drill.words, model, allowed, Math.min(40, drill.words.length * 2));
         if (adaptive) return adaptive;
       }
-      return uniformText(drill.words, 40);
+      return testText(drill.words, 40);
     }
     // Drill missing or malformed — defensive fallback to en-1k, never
     // to the active language.
@@ -2020,6 +2073,11 @@ function startEngine(target) {
       const picker = buildPicker(list, model);
       return picker.next(n);
     },
+  } : state.mode === "time" && activeChallenge && state._challengePool ? {
+    /* A timed challenge streams its own list's words (or symbols), as a
+       timed test streams the bar's list. */
+    onChar: onCharShared,
+    nextWords: (n) => testText(state._challengePool, n),
   } : state.mode === "time" && !activeChallenge && !ranked ? {
     /* A timed test streams more words as the cursor nears the end, so a
        120-second test (or a custom hour) never runs out of text. The
@@ -2132,8 +2190,9 @@ function startEngine(target) {
        Settings in another tab, and the preference decides whether it
        may take focus on every start(). */
     physicalKeyboard: () => physicalKeyboardOn(),
-    ignoreCapitalization: state.ignoreCapitalization,
-    skipPunctuation: state.skipPunctuation,
+    /* As the run is configured (runConfig): a challenge turns both off. */
+    ignoreCapitalization: rc.ignoreCapitalization,
+    skipPunctuation: rc.skipPunctuation,
     ...layoutInputOptions(),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
@@ -2791,12 +2850,32 @@ function handleFinish(result) {
   if (activeChallenge) {
     const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
-    updateActive((p) => {
+    if (!result._notSaved) updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
       const cur = p.challengeBests[activeChallenge.id];
       if (evalRes.passed && (!cur || result.wpm > cur.wpm)) {
         p.challengeBests[activeChallenge.id] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
       }
+      /* A challenge tried and not cleared is kept too, so its list can
+         say "Tried" after the run has left history. */
+      if (!evalRes.passed) {
+        p.challengeTries = p.challengeTries && typeof p.challengeTries === "object" ? p.challengeTries : {};
+        const t = p.challengeTries[activeChallenge.id] || {};
+        p.challengeTries[activeChallenge.id] = { n: (Number(t.n) || 0) + 1, at: new Date().toISOString() };
+      }
+      return p;
+    });
+  }
+  /* A drill is done at 95% accuracy over at least 20 keys, by a fair
+     run (engine/challenge-runner.js, drillOutcome); its best is the
+     fastest such run. */
+  if (state.drillId) {
+    const d = drillOutcome(result);
+    result._drill = d;
+    if (d.done && !result._notSaved) updateActive((p) => {
+      p.drillBests = p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {};
+      const cur = p.drillBests[state.drillId];
+      if (!cur || result.wpm > cur.wpm) p.drillBests[state.drillId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
       return p;
     });
   }
@@ -3179,7 +3258,7 @@ function lastRunSummary(result, action) {
       ? `Lesson ${num} passed`
       : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${sp(PASS_WPM)})`;
   }
-  else if (action.kind === "drill") label = "Drill done";
+  else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
   else if (action.kind === "challenge") {
     const name = (activeChallenge && activeChallenge.name) || "Challenge";
     const c = result._challenge;
@@ -4053,6 +4132,7 @@ function renderResults(r) {
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
+    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
     <div class="results__actions">${row.join("")}</div>

@@ -1,3 +1,22 @@
+/* The challenges: what each asks, and where its text comes from
+   (engine/challenge-runner.js builds it). Every list a challenge types is
+   one of the site's own (src/data/words); "Symbols only" types the
+   tokens of the code lists that hold no letter or digit, gathered here
+   from those lists. A challenge turns the assists off for its run, and a
+   run that is flagged or typed with modifiers clears nothing
+   (plans/challenges-drills.md, phase 0). */
+import fs from "node:fs";
+import path from "node:path";
+
+const WORDS = path.resolve("src/data/words");
+const SYMBOLS = (() => {
+  const out = new Set();
+  for (const f of fs.readdirSync(WORDS).filter((n) => /^code-.+\.json$/.test(n)).sort()) {
+    for (const t of JSON.parse(fs.readFileSync(path.join(WORDS, f), "utf8"))) if (typeof t === "string" && /^[^\p{L}\p{N}\s]+$/u.test(t)) out.add(t);
+  }
+  return [...out];
+})();
+
 export default [
   {
     id: "sprint",
@@ -44,7 +63,9 @@ export default [
     name: "Mountain climb",
     blurb: "Words get harder as you climb. Don't slip.",
     mode: "words", words: 80,
-    source: { type: "mountain" },
+    /* Words 1 to 200 of the 5,000 most common, then 201 to 1,000, then
+       1,001 to 5,000. */
+    source: { type: "mountain", id: "en-5k" },
     goal: { wpm: 55, acc: 94 },
   },
   {
@@ -58,9 +79,9 @@ export default [
   {
     id: "numbers",
     name: "Numbers gauntlet",
-    blurb: "Numbers only. Surprisingly painful.",
+    blurb: "50 numbers. Surprisingly painful.",
     mode: "words", words: 50,
-    source: { type: "numbers" },
+    source: { type: "numbers", words: 50 },
     numbers: true,
     goal: { wpm: 40, acc: 96 },
   },
@@ -69,24 +90,17 @@ export default [
     name: "Punctuation gauntlet",
     blurb: "Apostrophes, hyphens, periods. The works.",
     mode: "words", words: 30,
-    source: { type: "punctuation" },
+    source: { type: "punctuation", words: 30 },
     punctuation: true,
     goal: { wpm: 50, acc: 95 },
   },
   {
     id: "code-mode",
     name: "Code mode",
-    blurb: "Function, const, return. Symbols included.",
+    blurb: "40 tokens of JavaScript: function, const, return, and the symbols between.",
     mode: "words", words: 40,
-    source: { type: "code" },
+    source: { type: "code", id: "code-js", words: 40 },
     goal: { wpm: 45, acc: 95 },
-  },
-  {
-    id: "zen",
-    name: "Zen",
-    blurb: "No timer. No goal. Just type until you stop.",
-    mode: "zen",
-    source: { type: "wordlist", id: "en-1k", words: 50 },
   },
 
   // ── Time-based challenges
@@ -250,18 +264,17 @@ export default [
   {
     id: "code-marathon",
     name: "Code marathon",
-    blurb: "200 tokens of real code. Symbols matter.",
+    blurb: "200 tokens of JavaScript. Symbols matter.",
     mode: "words", words: 200,
-    source: { type: "code" },
+    source: { type: "code", id: "code-js", words: 200 },
     goal: { wpm: 40, acc: 95 },
   },
   {
     id: "symbols-only",
     name: "Symbols only",
-    blurb: "Brackets, quotes, operators, punctuation. Pure symbol drill.",
+    blurb: "30 symbols from the site's code lists: brackets, quotes and operators. No letters.",
     mode: "words", words: 30,
-    source: { type: "punctuation" },
-    punctuation: true,
+    source: { type: "symbols", words: 30, pool: SYMBOLS },
     goal: { wpm: 35, acc: 95 },
   },
   {
@@ -277,7 +290,7 @@ export default [
     name: "100 numbers",
     blurb: "100 numbers. Years, prices, codes, IDs.",
     mode: "words", words: 100,
-    source: { type: "numbers" },
+    source: { type: "numbers", words: 100 },
     numbers: true,
     goal: { wpm: 35, acc: 96 },
   },
@@ -295,7 +308,7 @@ export default [
     id: "numbers-alphabet",
     name: "Numbers and alphabet",
     blurb: "Digits 0 to 9, then A to Z. Shift between rows cleanly.",
-    mode: "words", words: 5,
+    mode: "words", words: 4,
     source: { type: "literal", text: "0123456789 abcdefghijklmnopqrstuvwxyz 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
     goal: { wpm: 50, acc: 100 },
   },
