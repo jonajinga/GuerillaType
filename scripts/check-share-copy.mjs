@@ -592,7 +592,7 @@ const SURVIVE = [
   ["/privacy/", "This site uses no cookies.", "off"],
   ["/privacy/", "Signed out, this site uses no cookies.", "on"],
   ["/privacy/", "None of these include user-typed text"],
-  ["/privacy/", "Export: Settings → Export JSON gives you your full profile."],
+  ["/privacy/", "Export: Settings → Export JSON gives you your full profile, with its highlights and notes."],
   ["/about/", "Profiles, runs, daily activity, your texts"],
   ["/faq/", "Where is my data stored?"],
   ["/faq/", "Why is paste disabled?"],
