@@ -88,6 +88,15 @@ self.addEventListener("fetch", (event) => {
   // Skip cross-origin (Bunny Fonts, Web3Forms, Umami).
   if (url.origin !== self.location.origin) return;
 
+  // Wikipedia, through this site's relay (functions/wikipedia-api/): the
+  // network only, never kept. Its answers carry the words searched and
+  // the articles opened, which must not sit in a cache; an article opened
+  // is kept by the page itself, in IndexedDB (wikipedia/store.js). First,
+  // before the HTML rule below, since an article's revision is HTML.
+  if (url.pathname.startsWith("/wikipedia-api/")) {
+    return;
+  }
+
   // Network-first for HTML so live content stays fresh online.
   if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
     event.respondWith((async () => {

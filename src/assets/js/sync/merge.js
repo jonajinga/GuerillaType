@@ -430,6 +430,9 @@ export function toBlob(profile, deviceId, nowIso) {
     resume: obj(p.resume),
     /* What was read, apart from what was typed (engine/reading.js). */
     reading: obj(p.reading),
+    /* The Wikipedia articles opened: title, name and the revision read
+       (wikipedia/store.js). Their text stays on the device. */
+    wikipedia: obj(p.wikipedia),
     gameStats: obj(p.gameStats),
 
     collections: arr(p.collections),
@@ -680,6 +683,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let books = dropResetBooks(obj(L.bookProgress), resets);
   let resume = obj(L.resume);
   let reading = dropResetReading(obj(L.reading), resets);
+  let wiki = dropResetWiki(obj(L.wikipedia), resets);
   let games = obj(L.gameStats);
   let createdAt = str(L.createdAt), version = num(L.version);
   for (const r of remotes) {
@@ -696,6 +700,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
     resume = mergeResume(resume, obj(r.resume));
     reading = mergeReading(reading, dropResetReading(obj(r.reading), resets));
+    wiki = mergeWiki(wiki, dropResetWiki(obj(r.wikipedia), resets));
     games = mergeGameStats(games, obj(r.gameStats));
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);
@@ -716,6 +721,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   /* Optional, like the social-lite fields below: a profile that has
      read nothing has no `reading`, folded or not. */
   if (Object.keys(reading).length) P.reading = reading; else delete P.reading;
+  wiki = capWiki(wiki);
+  if (Object.keys(wiki).length) P.wikipedia = wiki; else delete P.wikipedia;
   P.gameStats = games;
   // The account is as old as its oldest device.
   if (createdAt) P.createdAt = createdAt;
@@ -919,7 +926,7 @@ const cleanReading = (r) => {
   if (str(r.done) && !Number.isNaN(Date.parse(r.done)) && r.done <= r.at) out.done = r.done;
   return out;
 };
-const READ_KEY = /^(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}$/;
+const READ_KEY = /^(?:(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11})$/;
 function mergeReading(a, b) {
   const out = {};
   for (const k of keysOf(a, b)) {
@@ -947,6 +954,40 @@ function dropResetReading(map, resets) {
     out[k] = r;
   }
   return out;
+}
+
+/* The Wikipedia articles opened (wikipedia/store.js): per article, the
+   record opened last wins, title, name and revision together, so both
+   devices read the same revision. A Delete leaves "wiki:<lang>:<id>",
+   which takes an older record with it on every side. The most recent 50
+   are kept, as on a device. */
+const WIKI_KEY = /^[a-z]{2,3}:[1-9]\d{0,11}$/;
+const cleanWiki = (r) => {
+  if (!r || typeof r !== "object" || !str(r.at) || Number.isNaN(Date.parse(r.at))) return null;
+  if (!Number.isInteger(r.rev) || r.rev <= 0) return null;
+  return { at: r.at, title: str(r.title).slice(0, 200), key: str(r.key).slice(0, 300), rev: r.rev };
+};
+function mergeWiki(a, b) {
+  const out = {};
+  for (const k of keysOf(a, b)) {
+    const rec = laterRecord(cleanWiki(a[k]), cleanWiki(b[k]));
+    if (rec) out[k] = rec;
+  }
+  return out;
+}
+function dropResetWiki(map, resets) {
+  const out = {};
+  for (const k of Object.keys(map)) {
+    if (!WIKI_KEY.test(k)) continue;
+    const r = cleanWiki(map[k]);
+    if (!r || resetCovers(resets, r.at, "wiki:" + k)) continue;
+    out[k] = r;
+  }
+  return out;
+}
+function capWiki(map) {
+  const keys = Object.keys(map).sort((x, y) => (str(map[y].at) > str(map[x].at) ? 1 : str(map[y].at) < str(map[x].at) ? -1 : x < y ? -1 : 1));
+  return Object.fromEntries(keys.slice(0, 50).map((k) => [k, map[k]]));
 }
 
 function mergeCorpus(a, b) {

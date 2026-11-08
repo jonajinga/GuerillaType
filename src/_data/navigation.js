@@ -139,7 +139,7 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has seven. */
+       the bar's other tabs reach a hub, and Library has eight. */
     sheet: true,
     groups: [
       {
@@ -152,6 +152,7 @@ const sections = [
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
+          { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
           { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
         ],
       },

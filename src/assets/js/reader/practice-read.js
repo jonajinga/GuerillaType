@@ -40,6 +40,8 @@ async function itemFor(kind, id) {
      book        { title, author, chapters: [{ title, n }], sig, ch,
                    page, paraId, load(ch) }
      onTypeFrom  (spec) => the page types from there
+     readAs      { kind, id } the place is kept under, when it is not the
+                 book's own ("wiki" for a Wikipedia article)
    Returns the reader (reader.js), or null when there is nothing to read. */
 export async function openRead(ctx) {
   const { host, kind, id } = ctx;
@@ -59,9 +61,12 @@ export async function openRead(ctx) {
       const i = paras.findIndex((p, k) => `p${k}` === b.paraId || (texts[k] && texts[k].id === b.paraId));
       if (i >= 0) cursor = { ch: b.ch, para: i, part: 0, char: Math.min(ctx.at || 0, paras[i].parts[0].text.length) };
     }
+    /* A Wikipedia article keeps its place as the article's
+       (ctx.readAs, "wiki" and "<lang>:<pageId>"), as the reader page does. */
+    const as = ctx.readAs || { kind: "book", id };
     const reader = mountReader(host, {
-      kind: "book",
-      id,
+      kind: as.kind,
+      id: as.id,
       heading: 0,
       book: { slug: id, title: b.title, author: b.author, chapters: b.chapters, sig: b.sig, load: b.load },
       open: cursor ? { ch: b.ch, para: cursor.para } : { ch: b.ch, para: 0 },

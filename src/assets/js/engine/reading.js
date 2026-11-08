@@ -28,7 +28,13 @@
 
 import { getActive, updateActive, markReset } from "../profiles.js";
 
-export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book"];
+export const READ_KINDS = ["quote", "idiom", "parable", "poem", "book", "wiki"];
+
+/* Kinds read by chapter, whose place carries its chapter and the
+   structure it was saved for: a library book, and a Wikipedia article
+   ("wiki", keyed "<lang>:<pageId>", wikipedia/store.js), whose chapters
+   are its sections and whose `sig` is that of the revision read. */
+const CHAPTERED = new Set(["book", "wiki"]);
 
 export const readKey = (kind, id) => `${kind}:${id}`;
 
@@ -65,7 +71,7 @@ export function readPlace(profile, kind, id, sig) {
   if (!r) return null;
   const para = whole(r.para);
   if (para == null) return null;
-  if (kind === "book" && sig && r.sig && r.sig !== sig) return null;
+  if (CHAPTERED.has(kind) && sig && r.sig && r.sig !== sig) return null;
   return { ch: whole(r.ch) || 0, para };
 }
 
@@ -78,10 +84,10 @@ export function saveReadPlace(kind, id, place) {
     const map = { ...obj(p.reading) };
     const key = readKey(kind, id);
     const cur = obj(map[key]);
-    const sig = kind === "book" && place.sig ? String(place.sig) : null;
+    const sig = CHAPTERED.has(kind) && place.sig ? String(place.sig) : null;
     if (whole(cur.para) === para && (whole(cur.ch) || 0) === (ch || 0) && (cur.sig || null) === sig && cur.at) return p;
     const next = { at: new Date().toISOString(), para };
-    if (kind === "book") next.ch = ch || 0;
+    if (CHAPTERED.has(kind)) next.ch = ch || 0;
     if (sig) next.sig = sig;
     if (cur.done) next.done = cur.done;
     map[key] = next;
@@ -106,7 +112,7 @@ export function markRead(kind, id, place) {
     const next = { ...cur, at: now, done: now };
     const para = whole(place && place.para);
     if (para != null) next.para = para;
-    if (kind === "book" && place) {
+    if (CHAPTERED.has(kind) && place) {
       next.ch = whole(place.ch) || 0;
       if (place.sig) next.sig = String(place.sig);
     }
