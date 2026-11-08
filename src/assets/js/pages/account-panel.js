@@ -386,8 +386,8 @@ if (card) {
 
   /* ---- friends (M9) ----
      Follows and blocks are the only social things the server keeps
-     (workers/api/src/social/routes.ts); tags, presets, favourites and
-     the inbox are in the profile. A friend is a mutual follow, which is
+     (workers/api/src/social/routes.ts); tags, presets and favourites
+     are in the profile. A friend is a mutual follow, which is
      what the leaderboards' friends filter shows.
 
      The three lists are asked for when this card is shown signed in,

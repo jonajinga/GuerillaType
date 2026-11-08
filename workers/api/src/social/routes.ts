@@ -5,7 +5,7 @@ import { limitUser, userIdByHandle } from "./common.js";
 import type { Env } from "../env.js";
 
 /* Social-lite (M9): follows and blocks. Server side only; everything
-   else social (tags, presets, favourites, the inbox) lives in the
+   else social (tags, presets, favourites) lives in the
    browser's profile and syncs with it.
 
    A follow is one-way and a friend is a mutual follow. Handles are found

@@ -113,7 +113,7 @@ async function open(path = "/settings/", { viewport = DESK, mobile = false, redu
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${path}: ${String(e.message || e).slice(0, 160)}`));
   if (prefs || settings) {
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async ([pr, se]) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((q) => { Object.assign(q.preferences, pr || {}); Object.assign(q.settings, se || {}); return q; });
@@ -526,7 +526,7 @@ try {
     });
     const p = await ctx.newPage();
     if (prefs || settings) {
-      await p.goto(B + "/about/", { waitUntil: "load" });
+      await p.goto(B + "/privacy/", { waitUntil: "load" });
       await p.evaluate(async ([pr, se]) => {
         const m = await import("/assets/js/profiles.js");
         m.updateActive((q) => { Object.assign(q.preferences, pr); Object.assign(q.settings, se); return q; });

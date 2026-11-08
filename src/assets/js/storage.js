@@ -176,7 +176,47 @@ const STEPS = [
   [7, () => migrateV6ToV7()],
   [8, () => migrateV7ToV8()],
 ];
+/* Fields of things the site no longer has, taken out of every profile
+   quietly on load, whatever the schema version, so no bump is needed and
+   nothing is said: they are read by nothing, and leaving them would only
+   carry them into backups and sync.
+
+     inboxReadAt  the inbox's read mark; the inbox was removed on
+                  8 November 2026, with its page and its unread count.
+
+   Shared with an imported backup (profiles.js upgradeProfile), so a file
+   from before cannot bring one back; the sync fold drops it as well
+   (sync/merge.js). Also taken out of sync's stored base, which is a copy
+   of the profile as last uploaded. */
+export const RETIRED_FIELDS = ["inboxReadAt"];
+export function dropRetiredFields(p) {
+  if (!p || typeof p !== "object") return false;
+  let changed = false;
+  const strip = (o) => {
+    if (!o || typeof o !== "object") return;
+    for (const k of RETIRED_FIELDS) if (k in o) { delete o[k]; changed = true; }
+  };
+  strip(p);
+  if (p.sync && typeof p.sync === "object") strip(p.sync.base);
+  return changed;
+}
+/* The same, for the profiles as stored. Only a browser that has one of
+   the fields pays for a parse, and only one that had one writes. A
+   refused write is left for the next load: nothing reads the field. */
+function dropRetired() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
+  if (!raw || !RETIRED_FIELDS.some((k) => raw.includes(`"${k}"`))) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  let changed = false;
+  for (const p of ps) if (dropRetiredFields(p)) changed = true;
+  if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
+}
+
 export function migrate() {
+  dropRetired();
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;

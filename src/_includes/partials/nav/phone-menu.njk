@@ -23,12 +23,6 @@
       {%- endif %}{% endfor %}{% endfor %}{% endfor %}
     </div>
 
-    {#- Shown only when an announcement is unread (nav.js paintInboxCount),
-        so the dot on Menu leads somewhere in one look. -#}
-    <a class="phone-menu__news" href="/inbox/" data-inbox-news hidden>
-      {% inlineSvg "inbox" %}<span data-inbox-news-text></span>
-    </a>
-
     <button type="button" class="phone-menu__search" data-menu-search>
       {% inlineSvg "search" %}<span>Search</span>
     </button>
@@ -46,7 +40,6 @@
         <li class="phone-menu__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
           <a class="phone-menu__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
           {%- if i.note == "you" %}<span class="phone-menu__note" data-you-summary hidden></span>{% endif %}
-          {%- if i.note == "inbox" %}<span class="phone-menu__note" data-inbox-count hidden></span>{% endif %}
           {%- if i.note == "account" %}<span class="phone-menu__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
         </li>
         {%- endfor %}

@@ -262,7 +262,7 @@ console.log("\nF. a random theme after each run");
     chk(after !== before && modeOf[after] === "dark", `run ${k + 1}: a different dark theme`, `${before} -> ${after}`);
     seen.add(after);
   }
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   chk(seen.has(await theme(page)), "the theme picked stays on the next page", await theme(page));
   await setPrefs(page, { randomTheme: "favorites", themeFavorites: { "bond-paper": true, "neon-alley": true, nord: false } });
   for (let k = 0; k < 2; k++) {
@@ -319,7 +319,7 @@ console.log("\nG. follow my system");
   await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 3000 }).catch(() => {});
   chk(await theme(page) === "nord", "and dark again: the dark theme", await theme(page));
   // A side chosen by hand stays until the system changes.
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.click("#header-theme");
   await waitTheme(page, "bond-paper");
   chk(await theme(page) === "bond-paper", "the header's button still switches by hand", await theme(page));
@@ -333,7 +333,7 @@ console.log("\nG. follow my system");
   // Between visits: the system turns light while the site is closed.
   await page.goto("about:blank");
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   chk(await theme(page) === "bond-paper", "the system turned light between visits: the next visit opens in the light theme", await theme(page));
   await page.reload({ waitUntil: "load" });
   chk(await theme(page) === "bond-paper", "and stays there on the visit after");
@@ -368,7 +368,7 @@ console.log("\nH. page weight, the first paint, and offline");
   // A page in Light asks for no theme file at all.
   const asked = [];
   page.on("request", (r) => { if (r.url().includes("/assets/css/themes/")) asked.push(r.url()); });
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForTimeout(2500);
   chk(asked.length === 0, "a page in Light loads no theme file", asked.join(", "));
   await ctx.close();
@@ -391,7 +391,7 @@ console.log("\nH. page weight, the first paint, and offline");
     await ctx.route(/\/assets\/css\/themes\//, async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-    await page.goto(B + "/about/", { waitUntil: "commit" });
+    await page.goto(B + "/privacy/", { waitUntil: "commit" });
     const shot = await page.screenshot();
     await page.waitForLoadState("load");
     const paper = ((await (await ctx.request.get(`${B}/assets/css/themes/${id}.css`)).text()).match(/--bg-0:(#[0-9a-fA-F]{6})/) || [])[1].toLowerCase();
@@ -427,7 +427,7 @@ console.log("\nH. page weight, the first paint, and offline");
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => { const l = document.querySelector('link[data-theme-css="nord"]'); return !!(l && l.sheet); }, null, { timeout: 8000 }).catch(() => {});
   chk(await theme(page) === "bond-paper" && await page.evaluate(() => !!document.querySelector('link[data-theme-css="nord"]')), "the other side's theme is loaded while idle, and nothing on screen changes");
   const now = await page.evaluate(() => { document.getElementById("header-theme").click(); return document.documentElement.getAttribute("data-theme"); });
@@ -441,7 +441,7 @@ console.log("\nH. page weight, the first paint, and offline");
   await ctx.addInitScript(() => { try { if (!localStorage.getItem("tt:theme")) localStorage.setItem("tt:theme", "nord"); } catch {} });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
   const v = await page.evaluate(() => window.__cssVersion);
   let kept = false;
@@ -450,7 +450,7 @@ console.log("\nH. page weight, the first paint, and offline");
     if (!kept) await page.waitForTimeout(500);
   }
   chk(kept, "the worker keeps the file of the theme a first visit opened in");
-  await page.goto(B + "/about/", { waitUntil: "load" });   // kept for offline, under the worker
+  await page.goto(B + "/privacy/", { waitUntil: "load" });   // kept for offline, under the worker
   await ctx.setOffline(true);
   await page.reload({ waitUntil: "load" }).catch(() => {});
   const off = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase());

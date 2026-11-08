@@ -152,7 +152,7 @@ const setPrefs = (p, prefs) => p.evaluate(async (o) => {
   (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences = Object.assign(q.preferences || {}, o); q.resume = {}; return q; });
 }, prefs);
 /* Leave the page first, so the spot it saves as it goes is forgotten too. */
-const freshWith = async (p, prefs) => { await p.goto(B + "/about/"); await setPrefs(p, prefs); };
+const freshWith = async (p, prefs) => { await p.goto(B + "/privacy/"); await setPrefs(p, prefs); };
 async function typeText(p, s, delay = 8) { for (const ch of s) await p.keyboard.type(ch, { delay }); }
 const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__tt.target]);
 
@@ -160,7 +160,7 @@ const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__
 console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sentence");
 {
   const { ctx, p } = await page();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   await setPrefs(p, { paragraphRestart: "tab", quickRestart: "off", confidenceMode: "off" });
   await p.goto(B + BOOK, { waitUntil: "load" });
   await ready(p);

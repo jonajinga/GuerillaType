@@ -460,7 +460,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   /* No other page with a contents list loses an entry to the new rule:
      every heading with words in it is listed, except the hidden ones. */
   const lost = [];
-  for (const path of ["/sitemap/", "/settings/", "/terms/", "/license/", "/guide/", "/privacy/", "/why-contribute/", "/about/", "/faq/", "/contact-thanks/"]) {
+  for (const path of ["/sitemap/", "/settings/", "/terms/", "/license/", "/guide/", "/privacy/", "/why-contribute/", "/contact-thanks/"]) {
     await p.goto(B + path, { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(150);
     const r = await p.evaluate(() => {

@@ -817,9 +817,9 @@ test("unionById keeps the later record on a collision, and its order never depen
    Five new things in a profile, all chosen by the person and none of
    them typed: which result tags are on (tagDefs), a run's tags
    (session.tags), settings presets (presets), favourite quotes
-   (favorites) and their ratings (ratings), and how far the inbox has
-   been read (inboxReadAt). Each has its own rule in sync/merge.js
-   foldSocial; each is held here to the three laws, and every one that
+   (favorites) and their ratings (ratings). How far the inbox had been
+   read (inboxReadAt) is dropped since the inbox went (8 November
+   2026). Each has its own rule in sync/merge.js foldSocial; each is held here to the three laws, and every one that
    can be taken back is held to "the taking back travels and stays". */
 
 const T = (d, h = "10") => `2026-07-${String(d).padStart(2, "0")}T${h}:00:00.000Z`;
@@ -946,11 +946,14 @@ test("M9 ratings: last writer per quote, and clearing a rating travels", () => {
   assert.equal(a.p.ratings["q-do-love"].r, 0);
 });
 
-test("M9 inbox: read up to the latest time any device read it", () => {
+test("M9 inbox: gone (8 November 2026); no device carries the read mark on, and none brings it back", () => {
   const a = device("devA"), b = device("devB"), c = device("devC");
   a.p.inboxReadAt = T(3); b.p.inboxReadAt = T(5);
-  catchUp(a, [upload(b), upload(c)]); catchUp(b, [upload(a), upload(c)]); catchUp(c, [upload(a), upload(b)]);
-  for (const d of [a, b, c]) assert.equal(d.p.inboxReadAt, T(5), d.id);
+  assert.ok(!("inboxReadAt" in upload(b)), "an upload leaves the read mark out");
+  /* A blob from a device still on an older build may still carry one. */
+  const old = { ...upload(b), inboxReadAt: T(5) };
+  catchUp(a, [old, upload(c)]); catchUp(b, [upload(a), upload(c)]); catchUp(c, [upload(a), old]);
+  for (const d of [a, b, c]) assert.ok(!("inboxReadAt" in d.p), d.id);
 });
 
 test("M9 laws together: idempotent, commutative and convergent with every new field in play", () => {
@@ -961,7 +964,6 @@ test("M9 laws together: idempotent, commutative and convergent with every new fi
     d.p.presets = { A: { at: T(n), practice: n % 2 ? "time-60" : "words-25", auto: n === 2, settings: { language: "en-1k" }, preferences: {} } };
     d.p.favorites = [{ id: `q-fav${n}`, at: T(n) }, { id: "q-shared", at: T(1) }];
     d.p.ratings = { "q-shared": { r: n, at: T(n) } };
-    d.p.inboxReadAt = T(n + 1);
     return d;
   };
   const a = mk("devA", 1), b = mk("devB", 2), c = mk("devC", 3);
@@ -987,10 +989,9 @@ test("M9 a profile from before M9 keeps its shape through a fold, and a blob car
   catchUp(a, [upload(b)]);
   for (const k of ["tagDefs", "presets", "favorites", "ratings", "inboxReadAt"]) assert.ok(!(k in a.p), k + " is not written into a profile that has none");
   assert.ok(!("tags" in a.p.sessions[0]) && !("tagsAt" in a.p.sessions[0]), "and a run nobody tagged gets no tags field");
-  b.p.favorites = [{ id: "q-do-love", at: T(1) }]; b.p.inboxReadAt = T(2);
+  b.p.favorites = [{ id: "q-do-love", at: T(1) }];
   const blob = upload(b);
   eq(blob.favorites, [{ id: "q-do-love", at: T(1) }]);
-  assert.equal(blob.inboxReadAt, T(2));
   for (const k of ["tagDefs", "presets", "ratings"]) eq(blob[k], {}, k);
 });
 

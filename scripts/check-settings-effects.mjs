@@ -99,7 +99,7 @@ const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWe
 /* ---------------- the browser ---------------- */
 
 async function fresh() {
-  await page.goto(BASE + "/about/", { waitUntil: "domcontentloaded" });
+  await page.goto(BASE + "/privacy/", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   pending = null;
 }
@@ -107,7 +107,7 @@ const profile = () => page.evaluate(async () => (await import("/assets/js/profil
 /* For a control the case needs alongside the one it checks, written as
    Settings writes it (profiles.js updateActive). */
 async function setPrefs(prefs = {}, settings = {}) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/about/");
+  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([p, s]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((x) => { x.preferences = x.preferences || {}; x.settings = x.settings || {}; Object.assign(x.preferences, p); Object.assign(x.settings, s); return x; });
@@ -904,7 +904,7 @@ await category("Keyboard", async () => {
     const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, userAgent: PHONE_UA, serviceWorkers: "block" });
     const p = await phone.newPage();
     const look = async (raw) => {
-      await p.goto(BASE + "/about/"); await p.evaluate((raw) => { localStorage.clear(); if (raw) localStorage.setItem("tt:profiles", raw); }, raw);
+      await p.goto(BASE + "/privacy/"); await p.evaluate((raw) => { localStorage.clear(); if (raw) localStorage.setItem("tt:profiles", raw); }, raw);
       await p.goto(BASE + WORDS); await p.waitForFunction(() => window.__tt && window.__tt.target);
       await p.waitForTimeout(200);
       return p.evaluate(() => ({ waiting: document.getElementById("tt-stage").dataset.mobileWaiting || "", focus: document.activeElement && document.activeElement.id }));
@@ -922,7 +922,7 @@ await category("Keyboard", async () => {
     const store = await page.evaluate(() => localStorage.getItem("tt:profiles"));
     const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, userAgent: PHONE_UA, serviceWorkers: "block" });
     const p = await phone.newPage();
-    await p.goto(BASE + "/about/"); await p.evaluate((raw) => { localStorage.clear(); localStorage.setItem("tt:profiles", raw); }, store);
+    await p.goto(BASE + "/privacy/"); await p.evaluate((raw) => { localStorage.clear(); localStorage.setItem("tt:profiles", raw); }, store);
     await p.goto(BASE + WORDS); await p.waitForFunction(() => window.__tt && window.__tt.target);
     const upright = await p.evaluate(() => { const v = document.getElementById("tt-vkbd"); return !!v && v.getBoundingClientRect().height > 100 && document.getElementById("tt-input").readOnly; });
     /* The typing keyboard (onscreen-keyboard) is drawn at every width,
@@ -1021,7 +1021,7 @@ await category("Accessibility", async () => {
     return [said.length > 0 && said.every((t) => /^Started\./.test(t)), "only the start is said, no word and no mistake", JSON.stringify(said)];
   } });
   const shortcutsOpen = async () => {
-    await page.goto(BASE + "/about/"); await page.waitForTimeout(200);
+    await page.goto(BASE + "/privacy/"); await page.waitForTimeout(200);
     await page.keyboard.press("?"); await page.waitForTimeout(250);
     const open = await page.evaluate(() => [...document.querySelectorAll("dialog")].some((d) => d.open));
     await page.keyboard.press("Escape");

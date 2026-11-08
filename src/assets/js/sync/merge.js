@@ -445,7 +445,6 @@ export function toBlob(profile, deviceId, nowIso) {
     presets: obj(p.presets),
     favorites: arr(p.favorites),
     ratings: obj(p.ratings),
-    inboxReadAt: str(p.inboxReadAt) || null,
 
     resets: obj(p.resets),
   };
@@ -781,8 +780,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
                   dropped here, on each side, before the union. Newest
                   first, capped at FAVORITES_CAP, the id breaking ties so
                   every device cuts the same ones.
-     inboxReadAt  the MAX: the inbox has been read up to the latest time
-                  any device read it.
+     inboxReadAt  gone with the inbox (8 November 2026): dropped from
+                  the folded profile, so a device still on an older
+                  build cannot bring the read mark back.
 
    And one that rides on a record of its own: a run's tags. A session is
    unioned by id (rule 3) and the copies of one run are the same run, so
@@ -843,8 +843,7 @@ function foldSocial(P, L, remotes, resets) {
     .slice(0, FAVORITES_CAP);
   put("favorites", favorites, !favorites.length);
 
-  const readAt = all.reduce((t, s) => laterStr(t, s.inboxReadAt), "");
-  put("inboxReadAt", readAt, !readAt);
+  put("inboxReadAt", null, true);
 
   /* A run's tags: the latest stamped copy anywhere. */
   const tagged = new Map();

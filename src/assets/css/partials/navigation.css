@@ -138,8 +138,6 @@
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
 .header-menu{position:relative}
-.header-menu__dot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0)}
-.header-menu__dot[hidden]{display:none}
 .header-button .icon{width:20px;height:20px}
 /* Search: an icon below 1024 px; from there a quiet field-like button,
    one tinted fill holding the icon, the word and the shortcut, with no
@@ -165,9 +163,6 @@
   content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;
   border-radius:2px;background:var(--fg-0);
 }
-/* Unread announcements: a small dot on You, the count in its name. */
-.header-tool__dot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0)}
-.header-tool__dot[hidden]{display:none}
 
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
@@ -257,16 +252,12 @@
 .tab-bar__tab--menu[aria-expanded="true"] .tab-bar__label{font-weight:var(--fw-semibold)}
 .tab-bar__tab[aria-current] .tab-bar__icon,
 .tab-bar__tab--menu[aria-expanded="true"] .tab-bar__icon{background:var(--bg-3)}
-.tab-bar__dot{position:absolute;top:3px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-1)}
-.tab-bar__dot[hidden]{display:none}
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
   .section-nav__button[aria-current="true"]::after,
   .header-link[aria-current]::after,.header-tool__button[aria-current]::after{background:CanvasText}
   /* Fills are dropped in forced colors; a field-like button keeps its shape. */
   .phone-menu__search{border:1px solid ButtonText}
-  .phone-menu__news{border:1px solid LinkText}
-  .tab-bar__dot,.header-menu__dot,.header-tool__dot{background:CanvasText;forced-color-adjust:none}
 }
 @media (forced-colors:active) and (min-width:1024px){
   .header-search{border:1px solid ButtonText}
@@ -373,16 +364,6 @@ html:has(.phone-menu[open]){overflow:hidden}
   font-family:var(--font-sans);font-size:1rem;text-align:left;
 }
 .phone-menu__search .icon{width:20px;height:20px}
-/* A line naming the unread announcements, only while there are any: the
-   dot on Menu says something is new, and this says what and opens it. */
-.phone-menu__news{
-  display:flex;align-items:center;gap:.6rem;min-height:48px;margin-top:var(--space-3);padding:0 var(--space-3);
-  border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);
-  font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);text-decoration:none;
-}
-.phone-menu__news:hover{background:var(--bg-3);color:var(--fg-0)}
-.phone-menu__news[hidden]{display:none}
-.phone-menu__news .icon{width:20px;height:20px;flex:none}
 .phone-menu__section{margin-top:var(--space-5)}
 .phone-menu__heading{margin:0 0 var(--space-1);padding:0 var(--space-3);font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);color:var(--fg-0);letter-spacing:0}
 .phone-menu__label{margin:var(--space-3) 0 0;padding:0 var(--space-3);font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}
@@ -424,9 +405,11 @@ html:has(.phone-menu[open]){overflow:hidden}
   .phone-menu__knob{background:CanvasText}
 }
 
-/* ---- The footer: one line of links and the copyright ---- */
+/* ---- The footer: one line of text links ----
+   Six short words fit one line from 375 px; on a narrower phone they
+   wrap to two, centered. Each link keeps a 44 px tall target, and the
+   side padding shrinks on a phone so the six fit on one line there. */
 .site-footer{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--space-4);
   margin-top:var(--space-12);
   padding:var(--space-4) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
   border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
@@ -435,12 +418,15 @@ html:has(.phone-menu[open]){overflow:hidden}
 .site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
 .site-footer__links a{
   display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;
-  color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm);
+  color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm);white-space:nowrap;
+}
+@media (max-width:479px){
+  .site-footer__links{gap:0}
+  .site-footer__links a{padding:0 .25rem}
 }
 .site-footer__links a:hover,
 .site-footer__links a:focus-visible{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
 .site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
-.site-footer__copy{margin:0;padding:0 .5rem;line-height:44px}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){

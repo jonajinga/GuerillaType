@@ -95,7 +95,7 @@ const plant = (pg) => pg.evaluate(() => {
 });
 
 console.log("\nA to F. a phone");
-await p.goto(B + "/about/", { waitUntil: "load" });
+await p.goto(B + "/privacy/", { waitUntil: "load" });
 await p.waitForFunction(() => document.readyState === "complete");
 await plant(p);
 
@@ -218,7 +218,7 @@ console.log("\nG. a mouse and a keyboard");
 const desk = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
 const d = await desk.newPage();
 d.on("pageerror", (e) => errs.push("desktop: " + String(e).slice(0, 160)));
-await d.goto(B + "/about/", { waitUntil: "load" });
+await d.goto(B + "/privacy/", { waitUntil: "load" });
 await d.waitForFunction(() => document.readyState === "complete");
 await plant(d);
 await d.hover("#g-one");

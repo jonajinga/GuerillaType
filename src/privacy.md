@@ -131,10 +131,6 @@ A public profile is off unless you turn it on, under Settings → Account → Sh
 
 {% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
 
-## Donations
-
-Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy. Nothing from any of them runs on this site: no script, no widget, no pixel. The processor tells me who paid (a name and an email address), the amount and the date, and I keep that in the processor's own admin pages and nowhere else, except the [supporters wall](/supporters/) if you asked to be on it, which shows the name you typed and nothing more.
-
 ## Your data, your call
 
 - **Export:** Settings → Export JSON gives you your full profile, with its highlights and notes. The [highlights page](/highlights/) also exports them alone, as Markdown or plain text.

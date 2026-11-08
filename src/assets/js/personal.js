@@ -1,5 +1,5 @@
-/* The writers for social-lite (M9): tags, presets, favourites, ratings
-   and the inbox mark. The fixed lists and the readers are in
+/* The writers for social-lite (M9): tags, presets, favourites and
+   ratings. The fixed lists and the readers are in
    engine/social.js, which is pure; this file is the one that saves.
 
    Every writer goes through updateActive(), like every other write of
@@ -14,7 +14,6 @@
      favorites     one stamp per favourite; un-favouriting leaves a
                    reset note ("fav:<id>") that travels like any reset
      ratings       one stamp per quote; clearing writes r: 0 with a stamp
-     inboxReadAt   the time itself; the larger time wins
 
    Each returns what updateActive returns: the saved profile, or null
    when the browser refused the write (a full localStorage), so a
@@ -136,18 +135,6 @@ export function setRating(id, r) {
   return updateActive((p) => {
     const cur = p.ratings && typeof p.ratings === "object" && !Array.isArray(p.ratings) ? p.ratings : {};
     p.ratings = { ...cur, [id]: { r, at: nowIso() } };
-    return p;
-  });
-}
-
-/* ---- inbox ---- */
-
-/* Mark every announcement up to now as read. Only ever moves forward,
-   the same rule the fold uses, so a device with a slow clock cannot
-   make old announcements unread again. */
-export function markInboxRead(at = nowIso()) {
-  return updateActive((p) => {
-    if (typeof p.inboxReadAt !== "string" || at > p.inboxReadAt) p.inboxReadAt = at;
     return p;
   });
 }

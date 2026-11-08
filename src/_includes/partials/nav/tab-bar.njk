@@ -36,12 +36,9 @@
   </a>
   {%- endif %}
   {%- endfor %}
-  {#- The unread dot is on Menu, not You: You opens the stats page, and
-      the Inbox is in the menu, which starts with a line naming what is
-      new (the owner's request of 1 November 2026). -#}
-  <button type="button" class="tab-bar__tab tab-bar__tab--menu" data-tab="menu" data-menu-open data-inbox-menu
+  <button type="button" class="tab-bar__tab tab-bar__tab--menu" data-tab="menu" data-menu-open
           aria-expanded="false" aria-controls="phone-menu">
-    <span class="tab-bar__icon">{% inlineSvg "menu" %}<span class="tab-bar__dot" data-inbox-dot hidden></span></span>
+    <span class="tab-bar__icon">{% inlineSvg "menu" %}</span>
     <span class="tab-bar__label">Menu</span>
   </button>
 </nav>

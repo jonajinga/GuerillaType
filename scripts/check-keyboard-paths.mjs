@@ -93,7 +93,7 @@ console.log("\nC. the closed phone menu is out of the Tab order");
 {
   const ctx = await fresh({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   chk(await p.evaluate(() => { const m = document.getElementById("phone-menu"); return m && m.tagName === "DIALOG" && !m.open; }), "the phone menu is a closed native dialog");
   let inPanel = 0;
   for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
@@ -112,7 +112,7 @@ console.log("\nC. the closed phone menu is out of the Tab order");
 
   const wide = await fresh();
   const w = await wide.newPage();
-  await w.goto(B + "/about/", { waitUntil: "load" });
+  await w.goto(B + "/privacy/", { waitUntil: "load" });
   const shown = await w.evaluate(() => [...document.querySelectorAll("[data-menu-open]")].filter((b) => b.offsetParent !== null || getComputedStyle(b).position === "fixed" && b.getClientRects().length).length);
   chk(shown === 0, "at 1280 px no menu button shows", `${shown} shown`);
   await wide.close();
@@ -266,7 +266,7 @@ console.log("\nI. shortcuts");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.keyboard.press("Shift+Slash");
   await p.waitForTimeout(200);
   chk(await p.evaluate(() => !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open)), "? opens the shortcut list by default");
@@ -319,7 +319,7 @@ console.log("\nJ. the about page claims only what is true");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const text = await p.evaluate(() => document.body.innerText);
   chk(!/Tested with WAVE/i.test(text) && !/44\s*[×x]\s*44/.test(text), "no claim of a WAVE test or of 44-pixel targets everywhere");
   await ctx.close();
@@ -329,7 +329,7 @@ console.log("\nK. the header's sections are disclosures");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
   for (let i = 0; i < 10; i++) {
     await p.keyboard.press("Tab");
@@ -381,7 +381,7 @@ console.log("\nK. the header's sections are disclosures");
   const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
   chk(youFirst.inPanel && youFirst.text === "Stats", "Down on You opens it at Stats", JSON.stringify(youFirst));
   const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
-  chk(!youLinks.includes("/settings/") && youLinks.includes("/inbox/"), "You's panel leaves Settings to its own button and keeps Inbox", youLinks.join(" "));
+  chk(!youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel leaves Settings to its own button, keeps Highlights and notes, and has no Inbox", youLinks.join(" "));
   await p.keyboard.press("End");
   await p.keyboard.press("Tab");
   const youTab = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, inHeader: !!document.activeElement.closest(".site-header") }));

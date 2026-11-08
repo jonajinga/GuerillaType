@@ -14,7 +14,7 @@
    - Next lesson, worked out once when the page is idle, from this
      browser's progress, storing nothing (decision 43).
    - The line beside Stats (streak, level, best speed; decisions 12 and
-     44) and the unread count beside Inbox and as a dot on You.
+     44).
    - The phone menu, a native modal dialog.
    - The bottom bar and every rule for stepping aside (section 7).
    - The header while a test runs: it stays (the owner's request of 1
@@ -263,7 +263,7 @@ const whenIdle = (fn) => ("requestIdleCallback" in window ? requestIdleCallback(
 whenIdle(() => { workOutNextLesson(); });
 
 /* ---------------------------------------------------------------- *
- * The line beside Stats, and the unread count                        *
+ * The line beside Stats                                              *
  * ---------------------------------------------------------------- */
 /* Read straight from storage, so a visit that has saved nothing reads
    nothing and creates nothing. */
@@ -302,47 +302,7 @@ function paintYouSummary() {
   doc.querySelectorAll("[data-you-summary]").forEach((el) => { el.textContent = text; el.hidden = !text; });
 }
 
-/* The unread count (M9). The announcements' times are in the page
-   (data-inbox-dates on the header, from src/_data/announcements.js) and
-   the read mark is profile.inboxReadAt: a comparison of strings in this
-   browser, with no request, signed in or not. An announcement older
-   than the profile was never news to its owner, and with no profile at
-   all nothing is unread. Repainted whenever the profile is saved, which
-   is how opening /inbox/ clears the count on the page it is opened on. */
-function paintInboxCount() {
-  const dates = ((header && header.getAttribute("data-inbox-dates")) || "").split(" ").filter(Boolean);
-  let readAt = new Date().toISOString();
-  const p = storedProfile();
-  if (p) {
-    const read = typeof p.inboxReadAt === "string" ? p.inboxReadAt : "";
-    const born = typeof p.createdAt === "string" ? p.createdAt : "";
-    readAt = read > born ? read : born;
-  }
-  const n = dates.filter((d) => d > readAt).length;
-  const what = `${n} unread ${n === 1 ? "announcement" : "announcements"}`;
-  doc.querySelectorAll("[data-inbox-count]").forEach((el) => { el.textContent = n ? `${n} new` : ""; el.hidden = !n; });
-  doc.querySelectorAll("[data-inbox-dot]").forEach((el) => { el.hidden = !n; });
-  /* The phone menu's first line says what is new and opens the inbox,
-     so the dot on Menu leads somewhere at a glance. */
-  doc.querySelectorAll("[data-inbox-news]").forEach((el) => {
-    const t = el.querySelector("[data-inbox-news-text]");
-    if (t) t.textContent = n ? `${n} new ${n === 1 ? "announcement" : "announcements"} in your inbox` : "";
-    el.hidden = !n;
-  });
-  /* On a computer the dot is on You, whose menu holds the Inbox; on a
-     phone it is on Menu, the bottom bar's or the header's. Each keeps
-     its own name ("You", "Menu") and adds the count to it. */
-  const name = (el, word) => {
-    if (!("baseLabel" in el.dataset)) el.dataset.baseLabel = el.getAttribute("aria-label") || "";
-    const base = el.dataset.baseLabel;
-    if (n) el.setAttribute("aria-label", `${base || word}, ${what}`);
-    else if (base) el.setAttribute("aria-label", base);
-    else el.removeAttribute("aria-label");
-  };
-  doc.querySelectorAll("[data-you-button]").forEach((el) => name(el, "You"));
-  doc.querySelectorAll("[data-inbox-menu]").forEach((el) => name(el, "Menu"));
-}
-function paintProfileLines() { paintYouSummary(); paintInboxCount(); }
+function paintProfileLines() { paintYouSummary(); }
 paintProfileLines();
 window.addEventListener("gt:profiles-saved", paintProfileLines);
 

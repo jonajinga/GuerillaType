@@ -328,7 +328,7 @@ if (!BASE) {
     return { context, page, errors, requests };
   }
   async function setPrefs(page, prefs) {
-    if (!page.url().startsWith(origin)) await page.goto(BASE + "/about/");
+    if (!page.url().startsWith(origin)) await page.goto(BASE + "/privacy/");
     await page.evaluate(async (p) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((prof) => { prof.preferences = prof.preferences || {}; Object.assign(prof.preferences, p); return prof; });
@@ -346,7 +346,7 @@ if (!BASE) {
   console.log("sounds in the browser");
   {
     const { context, page, errors } = await fresh();
-    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/privacy/");
     await page.mouse.click(5, 300); // a gesture, so the page may make sound
     const r = await page.evaluate(async () => {
       const S = await import("/assets/js/engine/sounds.js");
@@ -378,7 +378,7 @@ if (!BASE) {
   /* ---- every sound about as loud as the rest ---- */
   {
     const { context, page } = await fresh();
-    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/privacy/");
     await page.mouse.click(5, 300);
     const r = await page.evaluate(async () => {
       /* Each sound into an offline context of its own, the noise from a
@@ -478,7 +478,7 @@ if (!BASE) {
   /* Every recorded set decodes in this browser and cuts into the number of keys its table lists. */
   {
     const { context, page } = await fresh();
-    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/privacy/");
     await page.mouse.click(5, 300);
     const r = await page.evaluate(async () => {
       const S = await import("/assets/js/engine/sounds.js");
@@ -782,7 +782,7 @@ if (!BASE) {
     chk(mark === "true", "a choice made through the select (Reset, a preset) moves the mark too");
     await page.selectOption("#pref-background", "");
     /* A link to the setting lands on the chosen card, not the hidden select. */
-    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/privacy/");
     await page.goto(BASE + "/settings/#pref-background");
     await settled(page);
     await page.waitForTimeout(500);
@@ -1020,7 +1020,7 @@ if (!BASE) {
       chk(files.length === 1 && files[0].startsWith(origin + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
       seen.push(after);
     }
-    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/privacy/");
     await page.waitForFunction(() => !!document.documentElement.getAttribute("data-backdrop"), null, { timeout: 8000 }).catch(() => {});
     chk(await shown(page) === seen[seen.length - 1], "the picture picked stays on the next page", await shown(page));
     await setPrefs(page, { randomBackground: "kind:night" });
