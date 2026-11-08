@@ -139,11 +139,14 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has nine. */
+       the bar's other tabs reach a hub, and Library has ten. *
     sheet: true,
-    /* Four groups since Speeches came (8 November 2026): a panel holds
-       at most eight links in one group, or twelve in four
-       (scripts/check-menu-coverage.mjs). */
+    /* Four groups since Speeches and Songs came (8 November 2026): a
+       panel holds at most eight links in one group, or twelve in four of
+       at most four (scripts/check-menu-coverage.mjs). Wikipedia's
+       articles are typed a page at a time, as books and speeches are, so
+       they sit with the long texts; songs sit with the poems they are
+       most like. */
     groups: [
       {
         id: "long",
@@ -152,6 +155,7 @@ const sections = [
           { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
           { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
         ],
       },
       {
@@ -159,16 +163,16 @@ const sections = [
         label: "Short texts",
         items: [
           { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
-          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
         ],
       },
       {
-        id: "articles",
-        label: "Articles",
+        id: "verse",
+        label: "Poems and songs",
         items: [
-          { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
+          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
+          { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
         ],
       },
       {

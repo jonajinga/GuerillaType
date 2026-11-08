@@ -482,6 +482,7 @@
         else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
         else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
+        else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book) { if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
         else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
         else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
@@ -1176,7 +1177,7 @@
            book and the page under the text. The book's outline first,
            then the part of the book that holds the chapter. ── */
         var slug = q.get("book");
-        if (slug && !/^(custom|wiki):/.test(slug)) {
+        if (slug && !/^(custom|wiki|song):/.test(slug)) {
           var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
           var base = "/data/books/" + encodeURIComponent(slug) + "/";
           window.__ttWait = get(base + "index.json").then(function (b) {

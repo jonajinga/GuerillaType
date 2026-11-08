@@ -94,6 +94,10 @@ export function tryUrl(model) {
       const [, a, b] = src.parts;
       return `/practice/?book=${encodeURIComponent(`wiki:${m[1]}:${m[2]}`)}&ch=${encodeURIComponent(a || "0")}&page=${encodeURIComponent(b || "0")}`;
     }
+    case "sg": {
+      const [id, a, b] = src.parts;
+      return `/practice/?book=${encodeURIComponent(`song:${id}`)}&ch=${encodeURIComponent(a || "0")}&page=${encodeURIComponent(b || "0")}`;
+    }
     case "bk": {
       const [slug, a, b] = src.parts;
       if (a === "p") return `/practice/?book=${encodeURIComponent(slug)}&p=${encodeURIComponent(b || "")}`;

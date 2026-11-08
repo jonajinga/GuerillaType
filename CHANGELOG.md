@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Songs (2026-11-08)
+
+- A new page, [Songs](/songs/), in the Library menu and the phone's Library sheet: 1,054 songs to read and type, every one published in 1930 or earlier. Ballads (the Child ballads), folk songs (cowboy songs, Australian bush songs, songs of Devon and Cornwall and of the English countryside), sea songs and shanties, popular songs (Robert Burns, the Elizabethan song-books), Gilbert and Sullivan, and patriotic songs and anthems.
+- Search the list by title, writer, year, first line, or any word of a song. Keep one kind, time, country, writer or length, or the songs you typed, started or read, and sort by title, writer, year, length or what you typed last. Random song opens one.
+- A song has no page of its own. Its title opens it in the reader, with highlights, notes and Zen as for a book, and Type types it on the practice page, verse by verse, a page at a time, with your place kept to the character. A long ballad is read and typed in parts.
+- A song's run is its own mode, Song, in your stats and history. It counts toward your totals, your streak and XP, and sets no personal best. A shared run names the song by its id; the link carries none of its words.
+- Each song is typed from a dated printing on Project Gutenberg, word for word. Verse numbers, the word "Chorus" and directions to the singer are left out, and a chorus is typed as often as the printing gives its words. After a run, the results card's Details names the printing and why the song may be here; the license page names every collection.
+- The Library menu sets its ten links in four groups now: Long texts (Books, Short stories, Speeches and Wikipedia), Short texts (Quotes, Idioms, and Fables and parables), Poems and songs (Poetry and Songs), and Words (Word lists).
+- A page of verse left part way and finished after a reload is marked typed. Its stanzas were not, in a book of poems too.
+
+
 ## Speeches (2026-11-08)
 
 - A new Library section, Speeches, at /speeches/: 452 speeches to type, from Pericles over the Athenian dead to the State of the Union address of 2026. Orations of Greece and Rome, sermons, speeches in parliaments and from the dock, every inaugural address, the State of the Union addresses that were spoken, the fireside chats, and speeches of presidents and other officials in office.

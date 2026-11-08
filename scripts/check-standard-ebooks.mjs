@@ -200,7 +200,9 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   const mods = async (n) => { const m = await import(path.resolve(`src/_data/${n}.js`)); const v = typeof m.default === "function" ? await m.default() : m.default; return cardItems(n, v).length; };
   const { BAND_IDS } = await import(path.resolve("lib/og/labels.js"));
   const storyCards = fs.existsSync("src/data/stories") ? fs.readdirSync("src/data/stories").filter((f) => f.endsWith(".json")).length : 0;
-  const expectedCards = ids("quotes.json") + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards
+  /* One card for all the songs, /og/songs.png (notes/songs.md). */
+  const songCards = fs.existsSync("src/data/songs") ? 1 : 0;
+  const expectedCards = ids("quotes.json") + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards + songCards
     + (await mods("lessons")) + (await mods("challenges")) + (await mods("drills")) + BAND_IDS.length * 202;
   let files = 0;
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };
