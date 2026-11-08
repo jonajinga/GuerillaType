@@ -767,5 +767,77 @@
   "facts": [
    "numbers-9"
   ]
+ },
+ {
+  "title": "Red panda",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/red-panda",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-69",
+   "animals-70",
+   "animals-71",
+   "animals-72"
+  ]
+ },
+ {
+  "title": "American bison",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/american-bison",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-73",
+   "animals-74",
+   "animals-75",
+   "animals-76",
+   "animals-77"
+  ]
+ },
+ {
+  "title": "Tiger",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/sumatran-tiger",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-78",
+   "animals-79",
+   "animals-80"
+  ]
+ },
+ {
+  "title": "Western lowland gorilla",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/western-lowland-gorilla",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-81",
+   "animals-82",
+   "animals-83",
+   "animals-84"
+  ]
+ },
+ {
+  "title": "Bald eagle",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/bald-eagle",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-85",
+   "animals-86",
+   "animals-87",
+   "animals-94"
+  ]
+ },
+ {
+  "title": "Komodo dragon",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/komodo-dragon",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-90",
+   "animals-91",
+   "animals-92",
+   "animals-93"
+  ]
  }
 ]

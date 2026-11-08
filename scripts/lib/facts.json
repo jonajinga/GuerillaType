@@ -370,6 +370,48 @@
    "publisher": "Wolfram MathWorld",
    "url": "https://mathworld.wolfram.com/PrimeNumber.html",
    "checked": "2026-11-08"
+  },
+  {
+   "id": "s54",
+   "title": "Red panda",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/red-panda",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s55",
+   "title": "American bison",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/american-bison",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s56",
+   "title": "Tiger",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/sumatran-tiger",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s57",
+   "title": "Western lowland gorilla",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/western-lowland-gorilla",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s58",
+   "title": "Bald eagle",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/bald-eagle",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s59",
+   "title": "Komodo dragon",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nationalzoo.si.edu/animals/komodo-dragon",
+   "checked": "2026-11-08"
   }
  ],
  "facts": [
@@ -2442,6 +2484,150 @@
    "topic": "numbers",
    "text": "The number 1 is not counted as a prime, so the first prime number is 2, and it is the only even prime.",
    "source": "s53"
+  },
+  {
+   "id": "animals-69",
+   "topic": "animals",
+   "text": "The red panda is the one living member of its own animal family, and its closest relatives are probably skunks, raccoons and weasels.",
+   "source": "s54"
+  },
+  {
+   "id": "animals-70",
+   "topic": "animals",
+   "text": "Bamboo makes up about 95 percent of a red panda's diet, and it picks out the most nourishing leaf tips.",
+   "source": "s54"
+  },
+  {
+   "id": "animals-71",
+   "topic": "animals",
+   "text": "Red pandas have such flexible ankles that they can climb down trees head first.",
+   "source": "s54"
+  },
+  {
+   "id": "animals-72",
+   "topic": "animals",
+   "text": "Red pandas make quiet sounds, among them squeals, twitters and a call known as a huff-quack.",
+   "source": "s54"
+  },
+  {
+   "id": "animals-73",
+   "topic": "animals",
+   "text": "A grown male bison can stand about 6 feet tall at the hump and weigh up to about 2,400 pounds.",
+   "source": "s55"
+  },
+  {
+   "id": "animals-74",
+   "topic": "animals",
+   "text": "Bison can run at up to about 30 miles per hour.",
+   "source": "s55"
+  },
+  {
+   "id": "animals-75",
+   "topic": "animals",
+   "text": "Bison hear and smell well but see poorly, so a startled herd may stampede.",
+   "source": "s55"
+  },
+  {
+   "id": "animals-76",
+   "topic": "animals",
+   "text": "In winter, bison sweep their heads from side to side to clear away snow and reach the grass beneath.",
+   "source": "s55"
+  },
+  {
+   "id": "animals-77",
+   "topic": "animals",
+   "text": "Bison roll in dust and mud to keep cool and soothe insect bites.",
+   "source": "s55"
+  },
+  {
+   "id": "animals-78",
+   "topic": "animals",
+   "text": "No two tigers have exactly the same stripes, so researchers can tell wild tigers apart by their markings.",
+   "source": "s56"
+  },
+  {
+   "id": "animals-79",
+   "topic": "animals",
+   "text": "A male Amur tiger can weigh up to about 660 pounds and measure about 10 feet long.",
+   "source": "s56"
+  },
+  {
+   "id": "animals-80",
+   "topic": "animals",
+   "text": "Tiger cubs usually stay with their mothers until they are about 18 to 24 months old.",
+   "source": "s56"
+  },
+  {
+   "id": "animals-81",
+   "topic": "animals",
+   "text": "Grown male gorillas are called silverbacks, after the saddle of white hair across their backs.",
+   "source": "s57"
+  },
+  {
+   "id": "animals-82",
+   "topic": "animals",
+   "text": "An adult male gorilla can have an arm span of about 8 feet.",
+   "source": "s57"
+  },
+  {
+   "id": "animals-83",
+   "topic": "animals",
+   "text": "Scientists have heard about 22 different gorilla calls, each of which seems to mean something of its own.",
+   "source": "s57"
+  },
+  {
+   "id": "animals-84",
+   "topic": "animals",
+   "text": "Wild gorillas usually travel less than a mile a day.",
+   "source": "s57"
+  },
+  {
+   "id": "animals-85",
+   "topic": "animals",
+   "text": "A bald eagle's wings can span up to about 8.5 feet, and females are usually larger than males.",
+   "source": "s58"
+  },
+  {
+   "id": "animals-86",
+   "topic": "animals",
+   "text": "Bald eagles are mostly brown, but adults have a white head, neck and tail.",
+   "source": "s58"
+  },
+  {
+   "id": "animals-87",
+   "topic": "animals",
+   "text": "Bald eagles have a rather squeaky voice for such large birds.",
+   "source": "s58"
+  },
+  {
+   "id": "animals-94",
+   "topic": "animals",
+   "text": "Bald eagles eat mostly fish, and a pair of bald eagles stays together for life.",
+   "source": "s58"
+  },
+  {
+   "id": "animals-90",
+   "topic": "animals",
+   "text": "Wild Komodo dragons live only on a few islands of Indonesia.",
+   "source": "s59"
+  },
+  {
+   "id": "animals-91",
+   "topic": "animals",
+   "text": "A Komodo dragon smells with its forked yellow tongue, and can smell rotting meat up to about 4 kilometers away.",
+   "source": "s59"
+  },
+  {
+   "id": "animals-92",
+   "topic": "animals",
+   "text": "A Komodo dragon can sprint at about 16 to 20 kilometers per hour, but it hunts mostly by waiting in ambush.",
+   "source": "s59"
+  },
+  {
+   "id": "animals-93",
+   "topic": "animals",
+   "text": "Komodo dragons have a venomous bite.",
+   "source": "s59"
   }
  ]
 }
