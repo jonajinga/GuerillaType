@@ -30,6 +30,12 @@
      stays under 4 ms at the 95th percentile.
      J. The games page: four cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
+     K. The targets can be seen: mid-round, with nothing typed, each
+        game's targets (two or more falling words or fragments, the
+        boss's word, the race's next letters) lie inside the arena's
+        visible box, have size and full opacity, keep 4.5:1 against the
+        arena in Light and Dark, and their pixels show it: the
+        screenshot of each holds ink at that contrast.
 
    window.__ttGameRate runs game time faster here, so a 60-second Sprint
    ends in 12; nothing else about the round changes.
@@ -37,6 +43,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games.mjs
           (GAMES=catch,race to run some games only) */
 import { chromium } from "./lib/gate-browser.mjs";
+import sharp from "sharp";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
@@ -368,6 +375,50 @@ if (!ONLY.length) {
   }));
   chk(j.cards.join() === "catch,race,boss,storm" && j.sprint === "1,234" && j.race === "64 wpm" && j.none === "None yet" && !j.retired && !j.overflowX, "J. four cards; each mode's best from the profile; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
+  await ctx.close();
+}
+
+/* K: the targets can be seen. */
+const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1] };
+for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
+  const [sel, need] = TARGETS[g.id];
+  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
+  const p = await ctx.newPage();
+  await openGame(p, g, g.modes[0][0]);
+  await p.evaluate(() => { window.__ttGameRate = 2; });
+  if (view.hasTouch) await p.tap("#game-start"); else await p.click("#game-start");
+  await waitState(p, "play");
+  await p.waitForFunction(([sel, need]) => document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel).length >= need, [sel, need], { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(150);
+  const items = await p.evaluate(([sel]) => {
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
+    const ar = document.getElementById("gx-arena").getBoundingClientRect();
+    const stage = document.getElementById("gx-stage").getBoundingClientRect();
+    const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
+    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].slice(0, 4).map((e) => {
+      const r = e.getBoundingClientRect();
+      let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
+      const cs = getComputedStyle(e);
+      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
+        inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
+    });
+  }, [sel]);
+  const tag = `${g.id} (${view.name}, ${scheme})`;
+  const shown = items.filter((i) => i.inside && i.op > 0.9 && i.vis === "visible" && ratio(i.color, i.bg) >= 4.5 && ratio(i.color, i.arenaBg) >= 4.5);
+  chk(items.length >= need && shown.length >= need, `K. ${tag}: ${need} or more targets inside the arena, opaque, at 4.5:1 against it`, JSON.stringify(items.map((i) => ({ t: i.text, inside: i.inside, op: i.op, c: +ratio(i.color, i.bg).toFixed(1), a: +ratio(i.color, i.arenaBg).toFixed(1) }))));
+  /* The pixels: in each target's box, ink at 3:1 or more from its own background. */
+  let inked = 0;
+  for (const i of shown.slice(0, need)) {
+    const buf = await p.screenshot({ clip: { x: Math.max(0, i.x), y: Math.max(0, i.y), width: Math.max(1, Math.min(i.w, view.viewport.width - i.x)), height: Math.max(1, i.h) } });
+    const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let k = 0; k < data.length; k += info.channels) if (ratio([data[k], data[k + 1], data[k + 2]], i.bg) >= 3) n++;
+    if (n >= 15) inked++;
+  }
+  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}`);
   await ctx.close();
 }
 

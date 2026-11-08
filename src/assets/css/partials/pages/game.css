@@ -157,7 +157,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fall__fill{display:block;height:100%;background:var(--fg-0);transform-origin:left center}
 .gx-fall--single.is-late .gx-fall__fill{background:var(--bad)}
 .gx-fall--single.is-late .gx-fall__bar{border-color:var(--bad)}
-.gx-fall--single{display:grid;grid-template-columns:auto auto;justify-content:center}
+.gx-fall--single{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:0}
 .gx-fall--single .gx-fall__bar{grid-column:1 / -1}
 
 /* ── Typing Race ─────────────────────────────────────────────── */
