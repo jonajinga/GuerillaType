@@ -69,6 +69,7 @@ const PARTS = {
   "../stats/key-numbers.js": ["keyNumbers"],
   "../stats/mode-names.js": ["modeName"],
   "../stats/skill-view.js": ["paintSkill"],
+  "../stats/games-view.js": ["renderGames"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -110,6 +111,7 @@ const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
+const renderGames = lazy("../stats/games-view.js", "renderGames");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -635,6 +637,17 @@ part("#mode-bests", () => {
         + `</div>`;
     }).join("");
   }
+});
+
+// ── Games ────────────────────────────────────────────────────────
+/* Each game's modes, from gameStats.byMode (stats/games-view.js), named
+   from the games' entries the page carries (stats.njk). */
+part("#game-stats-root", () => {
+  const games = JSON.parse(document.getElementById("game-stats-names").textContent);
+  renderGames($("#game-stats-root"), profile, {
+    games, unit: UNIT, speedText,
+    dateText: (iso) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+  });
 });
 
 // ── History: every stored session, filtered, sorted, exported ─────

@@ -3,13 +3,16 @@
    per game, with its modes; `key` is the mode's place in a profile's
    gameStats.byMode, where its personal best is kept. `aliases` sends an
    old ?mode= of a retired mode to the mode that took its place
-   (notes/games-review.md). How to play is HTML. */
+   (notes/games-review.md). How to play is HTML. `words` marks a game
+   whose words come from the language of the person's word list
+   (games/words.js); `wins` one whose rounds can be won. */
 export default [
   {
     id: "catch",
     title: "Catch the Word",
     url: "/practice/game/",
     icon: "arrow-down-to-line",
+    words: true,
     goal: "Type the falling words before they reach the bottom.",
     hook: "Words fall from the top. Type each one before it lands.",
     modes: [
@@ -32,6 +35,8 @@ export default [
     title: "Typing Race",
     url: "/practice/race/",
     icon: "car",
+    words: true,
+    wins: true,
     goal: "Type the text to the finish before the ghost does.",
     hook: "Race a ghost that types at a speed you choose.",
     modes: [
@@ -54,6 +59,8 @@ export default [
     title: "Boss Battle",
     url: "/practice/boss/",
     icon: "swords",
+    words: true,
+    wins: true,
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each tougher than the last. Type their words before they strike.",
     modes: [

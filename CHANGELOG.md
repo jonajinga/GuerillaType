@@ -20,6 +20,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Steadier levels, games in Stats, and games in your language (2026-11-08)
 
 - A level now holds until your speed falls under its floor by more than 2 wpm or 3% of your speed, whichever is larger (it was 2 wpm). At 120 wpm a steady typist's reading wanders by about 4 wpm from run to run, and the level flipped back and forth; now it stays put. Under about 67 wpm nothing changes.
+- Stats has a Games section, after Runs and bests: for each game and mode you have played, your best score, the rounds you kept, your wins (in Typing Race and Boss Battle), your best accuracy and when you last played. Games still add nothing to your level or XP. Accuracy is kept from now on, so rounds played before this say Not recorded. Like every other part of Stats, it says so if it cannot be drawn, with Try again.
+- Catch the Word, Typing Race and Boss Battle use the common words of your word list's language: choose Spanish 5k and the words are Spanish. A list that is not a language's (code, numbers) means English, and so does a language with too few words of the lengths a game needs (Vietnamese, in Catch the Word and Boss Battle); the start screen says which language the words are in, and why when it is English. The word filter applies in each language. A plain letter types its accented form in these games (e types é), and the accented key works too. Punctuation Storm keeps its own fragments.
 
 ## Wikipedia links work when an article is opened again (2026-11-08)
 

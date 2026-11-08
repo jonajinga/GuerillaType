@@ -17,7 +17,10 @@
         passages among the lessons (by tag, or by an author named in
         the title), which are typed as written.
      D. The games' own word pools are clean (Story Mode's passages are
-        public domain and exempt).
+        public domain and exempt), and so are the words they draw from
+        the person's word list's language (games/words.js): each
+        language's words are filtered by that language's list, in the
+        browser too.
      E. The site's own copy is clean: templates, pages, data and
         the strings in its scripts.
      F. Generated practice words never spell a blocked word: the
@@ -124,6 +127,32 @@ console.log("\nD. the games' word pools");
   const games = ["catch", "race", "boss", "storm"].filter((g) => files.includes(`${g}.js`));
   const bad = files.map((g) => [g, f.blockedIn(unname(strings(readFileSync(join(dir, g), "utf8"))))]).filter(([, h]) => h.length).map(([g, h]) => `${g}: ${h.join(",")}`);
   chk(games.length === 4 && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
+
+  /* Since 8 November 2026 Catch the Word, Typing Race and Boss Battle
+     draw from the language of the person's word list. The filter the
+     games run in the browser (cleanWords) takes out each language's own
+     blocked words and the short English set, and keeps an everyday word
+     that is blocked only in English. */
+  globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+  const G = await mod("src/assets/js/games/words.js");
+  const es = BLOCKED_BY_LANG.es;
+  const sample = ["casa", "mierda", "shit", "negro", "tarde", "Casa", "l'eau", "dos"];
+  chk(JSON.stringify(G.cleanWords(sample, { lang: "es", other: es })) === JSON.stringify(["casa", "negro", "tarde", "dos"]), "a game in Spanish drops Spanish and English blocked words, capitals and marks, and keeps \"negro\" (black)", JSON.stringify(G.cleanWords(sample, { lang: "es", other: es })));
+  chk(JSON.stringify(G.cleanWords(["house", "negro", "shit", "café"])) === JSON.stringify(["house"]), "a game in English drops English blocked words and any letter outside a to z");
+  const words = (id) => { const j = JSON.parse(readFileSync(join(ROOT, "src/data/words", `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words; };
+  const shown = (await mod("src/_data/languagesShown.js")).default;
+  const langs = shown.filter((l) => l.lists.some((id) => /^[a-z]{2,3}-1k$/.test(id))).map((l) => l.lists.find((id) => /-1k$/.test(id)).slice(0, -3));
+  const dirty = [], small = [];
+  for (const lang of langs) {
+    const pool = G.cleanWords(words(`${lang}-1k`), { lang, other: BLOCKED_BY_LANG[lang] || null });
+    const hit = pool.filter((w) => f.isBlocked(w, BLOCKED_BY_LANG[lang] || new Set()));
+    if (hit.length) dirty.push(`${lang}: ${hit.join(",")}`);
+    for (const game of ["catch", "race", "boss"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
+  }
+  chk(langs.length > 30 && dirty.length === 0, `every language a game can draw from is clean (${langs.length} languages)`, dirty.join(" | "));
+  chk(small.join() === "vi catch,vi boss", "every language serves every game but Vietnamese, whose short words leave Catch the Word and Boss Battle in English", small.join(", "));
+  chk(G.fits(G.cleanWords(words("en-1k")), "catch") && G.fits(G.cleanWords(words("en-1k")), "boss") && G.fits(G.cleanWords(words("en-1k")), "race"), "English 1k, the fallback, serves every game");
+  chk(G.listLang("es-5k") === "es" && G.listLang("no-1k") === "no" && G.listLang("en-advanced") === "en" && G.listLang("code-js") === "en" && G.listLang("numbers") === "en" && G.listLang(undefined) === "en", "a list's language is its prefix; a list that is not a language's is English");
 }
 
 console.log("\nE. the site's own copy");

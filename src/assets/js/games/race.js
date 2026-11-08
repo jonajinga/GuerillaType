@@ -10,7 +10,7 @@
    keyboard. Each character is a span drawn once; a key changes the
    classes of two of them and the tape's transform. */
 
-import { loadWords, makePicker } from "./words.js";
+import { loadWords, makePicker, typesLetter } from "./words.js";
 import { getActive } from "../profiles.js";
 import { speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
@@ -54,7 +54,8 @@ export default {
 
   async create(api, mode) {
     const ghostWpm = ghostOf(mode, DATA);
-    const pick = makePicker(await loadWords(), { useMissed: false });
+    const { words: pool, lang } = await loadWords("race");
+    const pick = makePicker(pool, { useMissed: false, lang });
     const list = [];
     for (let i = 0; i < WORDS; i++) list.push(pick({ min: 2, max: 8 }) || "word");
     const text = list.join(" ");
@@ -121,7 +122,7 @@ export default {
       key(ch) {
         if (cursor >= N) return "ignore";
         const want = text[cursor];
-        if (ch !== want) {
+        if (!typesLetter(ch, want)) {
           chars[cursor].classList.add("is-bad");
           return "bad";
         }

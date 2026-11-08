@@ -326,6 +326,13 @@ td .session-row__link{justify-content:flex-end}
   .missed-word__age{font-size:.68rem}
 }
 
+/* Games (stats/games-view.js): a table for each game played. */
+.game-stats__game + .game-stats__game{margin-top:var(--space-5)}
+.game-stats__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
+.game-stats__scroll{overflow-x:auto;background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);padding:.4rem}
+.game-stats__table td,.game-stats__table th{white-space:nowrap}
+.game-stats__table th.chart-table__num{text-align:right}
+.game-stats__mode{font-size:var(--fs-200);font-weight:500;color:var(--fg-0);text-align:left}
 .stats-empty{padding:var(--space-6);text-align:center;color:var(--fg-2);background:var(--bg-1);border:1px dashed var(--rule);border-radius:var(--radius)}
 
 /* Empty-state CTA inline in the lede */
