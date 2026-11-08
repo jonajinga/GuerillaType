@@ -299,7 +299,7 @@ The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedi
 - What you type is what Wikipedia wrote. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²"). The line under each article says what was left out of it.
 - You read the version you started on, kept on this device, so an article opens offline too. When Wikipedia has a newer version, the reader says so, and **Get the newer version** moves you to it at the same place when it can find it.
 - A run of an article is its own mode, Wikipedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
-- Wikipedia never sees your address: this site asks Wikipedia for you. The [privacy page](/privacy/#wikipedia-articles) says how. Wikipedia is written for adults, and nothing here filters it.
+- Wikipedia never sees your address: this site asks Wikipedia for you. The [privacy page](/privacy/#wikipedia-articles) says how.
 
 ## Quotes, idioms, parables, and poems
 
