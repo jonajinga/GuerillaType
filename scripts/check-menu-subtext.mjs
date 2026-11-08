@@ -1,6 +1,6 @@
 /* The menus list their pages by label alone.
 
-   Jon: the one-line descriptions under every menu item were information
+   The owner: the one-line descriptions under every menu item were information
    overload. They are gone from the header's section panels and the
    phone menu alike (plans/navigation.md, sections 5 and 6). The words
    they held still find their pages: src/_data/navigation.js keeps them
@@ -12,7 +12,8 @@
         a menu link holds its label and nothing else.
      B. Every navigation link carries keywords richer than its label, and
         the site search finds a page by one of its old description words
-        (proprietary, License; cookies, Privacy; answered, FAQ).
+        (copyright, License; cookies, Privacy; answered, Guide, which
+        holds the FAQ since 8 November 2026).
      C. A panel link is one row, 44 px or taller, its label on one line,
         with no icon in it.
      D. The phone menu's rows are at least 48 px tall at 375 px, and
@@ -109,7 +110,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
 page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 await page.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
-await page.goto(`${B}/about/`, { waitUntil: "load" });
+await page.goto(`${B}/privacy/`, { waitUntil: "load" });
 
 // E. labels and hrefs match the navigation data, in order
 /* Labels as the build sets them: curly quotes (eleventy.config.js
@@ -136,7 +137,7 @@ chk(thin.length === 0, "B. every navigation link keeps keywords richer than its 
 await page.evaluate(() => window.openSearch && window.openSearch());
 await page.waitForSelector("#site-search .site-search__input", { timeout: 8000 });
 await page.waitForTimeout(800);
-for (const [word, label] of [["proprietary", "License"], ["cookies", "Privacy"], ["answered", "FAQ"], ["announcements", "Inbox"]]) {
+for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Guide"]]) {
   await page.fill("#site-search .site-search__input", word);
   await page.waitForTimeout(250);
   const titles = await page.$$eval("#site-search .site-search__title", (els) => els.map((e) => e.textContent.trim()));

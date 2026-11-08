@@ -10,6 +10,7 @@
 import { searchArticles, featuredOn, utcToday, failureText, WikiError } from "../wikipedia/client.js";
 import { recentArticles, forgetArticle, wikiSlug } from "../wikipedia/store.js";
 import { isRead } from "../engine/reading.js";
+import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { getActive } from "../profiles.js";
 import { icon } from "../util/icons.js";
 import { confirmModal } from "../util/modal.js";
@@ -18,18 +19,21 @@ const LANG = "en";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const readHref = (id) => `/read/?wiki=${LANG}:${id}`;
-const typeHref = (id) => `/practice/?book=${encodeURIComponent(wikiSlug(LANG, id))}&ch=0&page=0`;
+/* Type names no page: the practice page types the article from where
+   typing stopped in it, to the character, or from its start
+   (practice-boot.js, continueWiki). */
+const typeHref = (id) => `/practice/?book=${encodeURIComponent(wikiSlug(LANG, id))}`;
 
 const status = $("wiki-status");
 function say(html) { if (status) status.innerHTML = html ? `<p class="lib-summary__count">${html}</p>` : ""; }
 
 /* One row: the title to read it, a quiet line, and Type. */
-function row({ id, title, line, marks = "", extra = "" }) {
+function row({ id, title, line, marks = "", extra = "", typeLabel = "Type" }) {
   const tid = `wt-${id}-${Math.random().toString(36).slice(2, 6)}`;
   return `<li class="lib-item wiki-row" data-id="${id}">`
     + `<div class="lib-item__main"><a class="lib-item__title" id="${tid}" href="${readHref(id)}">${esc(title)}</a>${line ? `<p class="lib-item__line">${esc(line)}</p>` : ""}</div>`
     + `<span class="lib-item__marks">${marks}</span>`
-    + `<span class="wiki-row__acts"><a class="btn btn--small lib-item__type" href="${typeHref(id)}" aria-describedby="${tid}">Type</a>${extra}</span>`
+    + `<span class="wiki-row__acts"><a class="btn btn--small lib-item__type" href="${typeHref(id)}" aria-describedby="${tid}">${typeLabel}</a>${extra}</span>`
     + `</li>`;
 }
 
@@ -102,8 +106,30 @@ if (randomBtn) randomBtn.addEventListener("click", async () => {
   }
 });
 
+/* How far typing has come in an article: "page 3 of 12, 41% typed",
+   from its record's paragraph counts (wikipedia/store.js) and the place
+   and marks the profile keeps (engine/resume-spot.js). The page is the
+   one typing stopped on, or the next when it stopped at a page's end.
+   Null when nothing of it is typed. */
+function typedLine(prof, a) {
+  const slug = wikiSlug(a.lang, a.id);
+  const counts = a.paras;
+  const place = bookPlace(prof, slug);
+  if (!counts) {
+    /* A record from before the counts were kept: the paragraphs typed. */
+    const bp = prof.bookProgress && prof.bookProgress[slug];
+    const typed = bp && bp.typed ? Object.keys(bp.typed).length : 0;
+    return typed ? `${typed === 1 ? "one paragraph" : `${typed} paragraphs`} typed` : null;
+  }
+  const share = typedShare(prof, slug, counts);
+  if (!place && !share.done) return null;
+  let ch = place && place.ch < counts.length ? place.ch : 0;
+  if (place && place.kind === "after" && place.para + 1 >= counts[ch] && ch + 1 < counts.length) ch++;
+  return `page ${ch + 1} of ${counts.length}, ${share.pct}% typed`;
+}
+
 /* ── Recent articles: this profile's, newest first, each with its read
-   mark and how much of it was typed, and Delete. ── */
+   mark and how far it was typed, and Delete. ── */
 function recent() {
   const ul = $("wiki-recent");
   const empty = $("wiki-recent-empty");
@@ -113,13 +139,12 @@ function recent() {
   ul.innerHTML = items.map((a) => {
     const key = `${a.lang}:${a.id}`;
     const read = isRead(prof, "wiki", key);
-    const bp = prof.bookProgress && prof.bookProgress[wikiSlug(a.lang, a.id)];
-    const typed = bp && bp.typed ? Object.keys(bp.typed).length : 0;
+    const typed = typedLine(prof, a);
     const when = new Date(a.at);
-    const line = [`Opened ${Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`, typed ? `${typed === 1 ? "one paragraph" : `${typed} paragraphs`} typed` : ""].filter(Boolean).join(" · ");
+    const line = [`Opened ${Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`, typed || ""].filter(Boolean).join(" · ");
     const marks = read ? `<span class="lib-item__mark" data-tip="You read this article to the end">${icon("book-open-check")}<span class="visually-hidden">Read to the end</span></span>` : "";
     const del = `<button type="button" class="btn btn--small wiki-row__delete" data-delete="${esc(key)}" aria-label="Delete ${esc(a.title)}">Delete</button>`;
-    return row({ id: a.id, title: a.title, line, marks, extra: del });
+    return row({ id: a.id, title: a.title, line, marks, extra: del, typeLabel: bookPlace(prof, wikiSlug(a.lang, a.id)) ? "Continue" : "Type" });
   }).join("");
   if (empty) empty.hidden = items.length > 0;
 }

@@ -14,7 +14,8 @@ where the Source Code Form is. It is the published npm package
 and its repository, both named in satori's entry below. No satori file
 has been modified; the only build-time change is the alias in
 scripts/build-og-browser-bundle.mjs that points its `harfbuzzjs` import
-at scripts/lib/harfbuzz-browser.js, which is this project's own MIT code.
+at scripts/lib/harfbuzz-browser.js, which is this project's own code,
+dedicated to the public domain under CC0 1.0.
 
 ========================================================================
 @shuding/opentype.js 1.4.0-beta.0 — MIT

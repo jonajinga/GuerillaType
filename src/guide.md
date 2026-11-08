@@ -1,7 +1,7 @@
 ---
 layout: layouts/article.njk
 title: "User guide"
-description: "How to use GuerillaType: the kinds of practice, lessons, drills, challenges, your own texts, stats, settings, and keyboard shortcuts."
+description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
 cta:
   title: "Skip the guide"
   body: "Prefer to learn by doing? Jump straight in."
@@ -35,6 +35,35 @@ If you want to skip ahead, here are the three fastest ways to begin.
 - **Pro:** jump into [adaptive mode](/practice/?mode=adaptive). The engine builds a model from a handful of runs and starts targeting your weakest keys.
 
 The site never asks you to sign up. Everything you do is saved to your browser's localStorage on this device.
+
+<h2 id="about">About this site</h2>
+
+<h3 id="who-it-is-for">Who it is for</h3>
+
+Anyone who types and wants to type better: a beginner learning the home row, a typist trying to break 70 wpm, a programmer practicing code, a writer warming up, a student getting ready for a typing test, or someone curious how fast they are. The site does not ask who you are or what you are working toward. Pick a test, type, see where you stand, and type another.
+
+<h3 id="why-it-exists">Why it exists</h3>
+
+Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share or look up a Wikipedia article.
+
+<h3 id="free-and-open">Free and open</h3>
+
+- **Free, with no payments of any kind.** Every feature is there for every visitor, and there is no advertising.{% if site.accounts.enabled %} An account is optional and locks nothing.{% endif %}
+- **In the public domain.** The site's code and its own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
+- **Nothing hidden.** The [privacy page](/privacy/) says exactly what is recorded, every text names its source, and your profile exports as plain JSON whenever you like.
+- **The best support is feedback.** Tell the site what works and what does not, through the [contact page](/contact/).
+- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. The source is on [GitHub](https://github.com/jonajinga/GuerillaType), and [CONTRIBUTING.md](https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md) says how to start.
+
+<h3 id="site-accessibility">Accessibility</h3>
+
+Everyone who types should be able to use this site. It is not all the way there yet, so here is where it stands.
+
+- Text meets the contrast the accessibility guidelines ask for (WCAG 2.2, level AA) in every theme, and every build checks it. In a few themes, typed and untyped text are still too alike; those are being fixed.
+- Every page has a link that skips straight to the main content, and a visible ring shows where the keyboard is.
+- You can use the site with the keyboard alone, and you can always leave the typing area with Escape.
+- If your system asks for less motion, the site's animations stop. In the games the words still fall and the cars still move, since that is the game, but nothing else does. Some scrolling does not follow it yet.
+- Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
+- The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
 
 <h2 id="new-to-touch-typing">New to touch typing</h2>
 
@@ -71,7 +100,7 @@ More also holds **Quick settings**: the theme, the background picture, the sound
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
 
-While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart. Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 
 ### Tests and practice
 
@@ -79,7 +108,7 @@ A timed, word or quote test chosen in the mode bar is a test, and a test keeps a
 
 A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
 
-Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, British spelling, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of five words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty; otherwise *strict* with Opposite-hand Shift on, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
+Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, British spelling, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of five words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty; otherwise *strict* with Opposite-hand Shift on, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. Every best kept before November 1, 2026, was removed, because those were kept by mode and length alone and runs that were not tests could set them. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
 
 A quote also keeps a best of its own, for each set of rules and each layout. The same rules decide it, with one difference: **Repeat** may set it, since typing the same quote again is how you beat your time on it. The results card says your best on the quote, and the stats page lists each quote's best under **Quotes**, by its first words and its author.
 
@@ -121,6 +150,8 @@ The engine watches every keystroke you've ever typed on this device and generate
 
 Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
 
+The model keeps a rolling average of your speed and errors for every character and every pair of letters, and a key with few samples is smoothed toward the average so one slip does not dominate. After a few runs the heatmap on the [stats page](/stats/) shows the keys you struggle with, and adaptive words lean on those keys.
+
 ### Tape
 
 A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
@@ -138,7 +169,9 @@ The [games page](/games/) holds the site's four typing games, and each keeps you
 - **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
 - **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
 
-In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level.
+In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played.
+
+Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
 
 ## Test behavior
 
@@ -251,12 +284,12 @@ The [your texts page](/custom/) is where you add a text to type. One box takes i
 
 Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind. Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
 
-Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. Whole books are fine: nothing is trimmed. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed. The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage. If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
 
 Each saved text can be typed two ways, and its card always offers both:
 
 - **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
 
 **Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 
@@ -294,9 +327,10 @@ Each story's page says where it first appeared and which edition its text is typ
 
 The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedia. Search for one (press Enter or Search), open today's featured article, or press **Random article** for one of Wikipedia's vital articles, the topics its editors count most important. The articles you open are listed under **Recent articles**, newest first, with **Delete** beside each.
 
-- An article opens in the reader, its sections as its chapters, with its lead picture when the picture's license allows it. Everything in Reading, below, works for it as for a book.
-- **Type this article** types it a page at a time, from the paragraph you are reading, and keeps your place as a book does. **Type the introduction** types just its first part, in one run.
-- What you type is what Wikipedia wrote. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²"). The line under each article says what was left out of it.
+- An article opens in the reader, its sections as its pages, with its lead picture when the picture's license allows it. Everything in Reading, below, works for it as for a book, with page where a book says chapter.
+- **Type this article** types it from the paragraph you are reading, a page at a time. A long page is typed in parts, and the practice page says which: "Page 3 of 12, part 2 of 4". **Type the introduction** types just its first page, in one run.
+- Your place is kept to the character. **Type** (or **Continue**) under Recent articles and **Continue typing** in the reader go on from the very character where you stopped. Recent articles, the reader and the practice page say how far you are, such as "page 3 of 12, 41% typed", and the reader marks the paragraphs you typed.
+- What you type is what Wikipedia wrote. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²"), and so are common signs ("20 degrees Celsius", "plus or minus"). Any other sign no key types, such as a Greek letter, stays as written, and the cursor passes over it as you type, counted neither right nor wrong. The line under each article says what was left out of it.
 - You read the version you started on, kept on this device, so an article opens offline too. When Wikipedia has a newer version, the reader says so, and **Get the newer version** moves you to it at the same place when it can find it.
 - A run of an article is its own mode, Wikipedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
 - Wikipedia never sees your address: this site asks Wikipedia for you. The [privacy page](/privacy/#wikipedia-articles) says how.
@@ -314,13 +348,13 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 Every book, quote, idiom, parable, and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
 
-- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes**, the text size, Print and **Zen**. On a phone the text size and Print are under **More**.
+- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes** and **Zen**. The text size is in Settings, Reading.
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
-- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one; **Whole chapter** goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
+- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone, with nothing above it but a thin line that shows how far through the chapter you are. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one, one paragraph for each press; **Whole chapter**, the open book, or `Escape` goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
 - **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
-- The two letter buttons make the text smaller or larger, and the printer prints the text as you see it: the chapter, or the one paragraph. The size is kept on this device.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
+- It also marks where you stopped typing, with a line under the word, and in a book the paragraphs you typed, with a check. When you typed after you last read, it opens where you stopped typing, and **Type this book** (or poem, parable, quote or idiom) types from that very character when its paragraph is the one you are reading.
 - A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
 
 ### Highlights and notes
@@ -332,7 +366,6 @@ Select words in the reader, or on the practice page before a run starts or after
 - A note can be as long as you like, in Markdown: **bold**, *italic*, lists, quotes and links. Links open in a new tab; nothing in a note can load a picture or run a script.
 - **Highlights and notes** in the reader's bar lists this text's highlights in reading order, each a button that goes to it, with one note on the whole text above them, and exports them as Markdown or plain text.
 - With the keyboard: `H` highlights the selected words, or the paragraph with focus; `N` adds a note; `S` selects by word: `←` and `→` move a word, with `Shift` they select, `Enter` opens the bar and `Escape` stops. They follow the switch for one-key shortcuts in Settings → Accessibility.
-- Print asks whether to print the text alone or with your highlights underlined and your notes after it.
 - On the practice page, highlights are hidden during a run, so they never mix with the colors of typed and untyped text. Settings → Reading can show them as a thin underline instead.
 - When a text changes (a book is corrected, say), each highlight is found again by its words. One that cannot be found is kept, listed under **Not found in the current text** with **Find it again**, which opens the text so you can select the passage it belongs to.
 - **Highlights and notes**, under You, lists every one in the profile, grouped by text, with a search over the words and the notes, filters by kind of text and by style, and export as Markdown or plain text.
@@ -348,19 +381,25 @@ On a results card, open Details and press a tag to put it on that run and press 
 
 ## XP and levels
 
-XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you are 2 wpm under it. Every word list counts, in every language, and so do code, books, quotes, lessons and your texts; your level is measured in the language you type most on the layout. Each keyboard layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed, which keys are solid and how many words of each list you type are mastered at the speed of your next level: as fast as that level's floor, counting the spaces between words as a run's speed does, at 95% accuracy or better. Those counts grow as you near the next level and start lower again once you reach it.
+XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you fall under it by more than 2 wpm or 3% of your speed, whichever is larger, so a level does not flip from run to run. Every word list counts, in every language, and so do code, books, quotes, lessons and your texts; your level is measured in the language you type most on the layout. Each keyboard layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed, which keys are solid and how many words of each list you type are mastered at the speed of your next level: as fast as that level's floor, counting the spaces between words as a run's speed does, at 95% accuracy or better. Those counts grow as you near the next level and start lower again once you reach it.
 
-{% if site.accounts.enabled %}## Leaderboards and public profiles
+{% if site.accounts.enabled %}## Accounts, leaderboards and public profiles
 
-**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or End test. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device.
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. Settings → Account signs you in and out.
+
+**Sync.** Sign in on both devices and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.
+
+**Ranked runs.** Open [Leaderboards](/leaderboards/) and press Play ranked. A ranked run is typed against a text the server picks, with the default settings whatever yours are, and no pause; an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board; the card then shows your rank, or why it was refused. Esc or End test ends a ranked run without submitting it. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
-**Public profile.** Settings → Account → Show a public profile. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page.
+**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
+
+**Friends.** Type someone's handle exactly under Settings → Account → Friends to follow them. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
 
 {% endif %}## Stats
 
-The [stats page](/stats/) summarizes everything you've typed, in six parts: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+The [stats page](/stats/) summarizes everything you've typed, in seven parts: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
 
 Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
 
@@ -408,7 +447,7 @@ Your last 60 runs, each with its mode, its length (the time you chose, for a tim
 
 ## Settings
 
-The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, Modifiers, While you type, Look, Text and cursor, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
+The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, Modifiers, While you type, Look, Reading, Text and cursor, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
 Settings opens over the page you are on, as Stats does: from the Settings button at the top right of the header, the menu on a phone, More's Quick settings or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
 
@@ -449,6 +488,10 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
+### Modifiers
+
+The switches that change a test's words, its view or its keyboard layout, the same as in the mode bar's wand. They are described under [Test modifiers](#test-modifiers), above.
+
 ### While you type
 
 - **Speed unit:** wpm (words per minute) by default, or cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). A word is five characters. Every speed the site shows you uses it: the readout above the text, the results card and its charts, your stats, history and its CSV, your personal bests, achievements, the goals of lessons and challenges, the games, {% if site.accounts.enabled %}the leaderboards and public profiles, {% endif %}and a run someone shares with you. What you share stays in wpm for whoever reads it: the text, the picture and the video. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded. This guide gives speeds in wpm.
@@ -479,6 +522,8 @@ Settings → Look → Theme shows all {{ themes.length }} color themes as a grid
 
 **Your own theme** builds a theme from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
+### Text and cursor
+
 A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
 
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
@@ -493,7 +538,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 ### Reading
 
-- **Text size in the reader**, the same as the reader's two size buttons, kept on this device.
+- **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 
@@ -603,14 +648,23 @@ Every page you open while you are connected is kept in your browser, with what i
 
 You can install the site as an app: in Chrome or Edge on a computer, with the install button in the address bar; in Safari on an iPhone or iPad, with Share and then Add to Home Screen; on Android, from the browser's menu. In browsers that allow it, the site also offers to install itself after you finish a test. Firefox on a computer cannot install it, but offline use still works there.
 
-## Contribute hub
+## Contact and suggestions
 
-The [contact page](/contact/) is where you report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. It is one form: choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms straight to me, with no signup and no captcha, and an email address is asked for only if you want a reply.
+The site is free, and the best way to support it is feedback: what works, what does not, and what you would like to type. The [contact page](/contact/) takes all of it in one form: report a problem, suggest an idea or something to type, give feedback on a test, suggest a game, leave a review, say thanks or ask a question. Choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms, with no signup and no captcha, and an email address is asked for only if you want a reply. A question is matched against this guide as you type it, and the sections most like it are offered first.
 
 - **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
-Every list in the library has a **Suggest a…** button that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Each message comes to my inbox, and nothing is published on its own: I check a suggestion's source before I add it, and I add a review or a note by hand, only if its writer asked me to.
+Every list in the library has a **Suggest a…** button that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is added by hand, only if its writer asked.
+
+Especially welcome:
+
+- A native speaker's eye on the word lists. Most of the non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
+- Keyboard layouts that are still missing, such as BÉPO or Neo.
+- Word lists for languages not covered yet.
+- Bug reports with the steps that make the bug happen.
+
+[Why contribute](/why-contribute/) says why the site is worth building together.
 
 ## Completion tracking and reset
 
@@ -637,7 +691,7 @@ Multiple profiles per device. Each profile has its own:
 
 Switch profiles in Settings. The practice page reads from and writes to the active profile.
 
-To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each.{% endif %}
+To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each (see [Accounts, leaderboards and public profiles](#accounts-leaderboards-and-public-profiles)).{% else %} There is no sync between devices, by design.{% endif %}
 
 ### Backups
 
@@ -645,25 +699,35 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 
-## Announcements
+## Sharing a run
 
-The [inbox](/inbox/) holds news about the site, from me. On a computer it is in the You menu at the top right of the header, and a dot on You means something is new; on a phone it is in the Menu. Nobody else can post there, and nothing you do there is sent anywhere.
+**Share**, on a results card or beside a run on the stats page, offers a link to the run, a picture of its card, and, for a run with a keystroke replay, a video of it. Whoever opens the link sees the run's card and can watch it typed again and press **Type this test** to type the same words. Nothing is shared until you press Share.
+
+**What is in a link.** Two parts, and the difference is the whole privacy story. Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consistency, duration, character counts, the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format, and which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That part is in the address, so a server sees it. The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported.
+
+After the # comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
+
+So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public.
+
+**Short links.** A run of a public text, such as a word list, a quote or a lesson, may get a short link instead: guerillatype.com/s/ and ten letters and digits. To make it, Share sends this site the whole run, the part after the `#` included, and the site keeps it for a year so that the short link can open it. It holds no account and no address. **Delete this link**, in the share sheet or beside the run on the stats page, deletes it sooner. A run of one of your texts never gets one.
+
+**Your own texts.** The words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link. The preview image that social apps show is built ahead of time from public content, so it can never contain your text; a picture you save of the card is made on your device. Anyone with the link can read the whole text, so do not share a text you would not publish.
 
 ## Privacy
 
-{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is page-view analytics, which carries no personal data and nothing you typed.
 
-- {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
-- {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
-- I count visits with Umami, which uses no cookies, collects no personal data, and does not follow you from site to site.
-- Share links: numbers and a public content id in the address; the words of one of your texts, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
-- Short links: a run of a public text may get one, which keeps the run on this site for a year so its link can be short. Delete this link, in the share sheet or on the stats page, deletes it sooner. A run of your own text never gets one.
+- **Where your data is.** Profiles, runs, daily activity, your texts: all in your browser's localStorage on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes{% else %} only{% endif %}. Clearing browser storage clears your data, so export to JSON first if you want a backup.
+- **Wikipedia.** An article you look up is asked of Wikipedia by this site, without saying who asked.
+- **Sharing.** A share link carries numbers and a public content id where a server can see them, and anything else after the `#`, which browsers never send to this site; a short link keeps a run of a public text on this site for a year. [Sharing a run](#sharing-a-run), above, has the whole story.
+- {% if site.accounts.enabled %}**Accounts** are optional, and signing in needs no password: Google, GitHub, or a link sent to your email. No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}**No accounts.** No signup. No email collection. No cookies for tracking, sessions, or fingerprinting.{% endif %}
+- **Page views.** The site counts page views with Umami, cookieless and without personal data, and it does not follow you from site to site.
 
-See [Privacy](/privacy/) for the full breakdown.
+The [privacy page](/privacy/) says exactly what each of these records.
 
 ## Troubleshooting
 
@@ -671,9 +735,9 @@ See [Privacy](/privacy/) for the full breakdown.
 
 Click the text or press any key. The input has lost focus. The blur is intentional so you know to refocus.
 
-### Paste doesn't work
+### Why is paste blocked?
 
-Paste is intentionally blocked. Pasting would let you "type" thousands of words instantly and skew your stats.
+Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [your texts page](/custom/) instead.
 
 ### My run was flagged as "suspect"
 
@@ -681,7 +745,7 @@ Runs over 250 wpm are flagged and excluded from "best" totals. If you're genuine
 
 ### The heatmap shows the wrong keys
 
-Set Settings → Keyboard → Keyboard layout to the layout your operating system uses. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. With **Emulate this layout** on, the setting also decides what each key types.
+Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any of thirty-one layouts, from your physical keys, and the heatmap matches by construction.
 
 ### My data disappeared
 
@@ -690,6 +754,32 @@ Browser data clears can delete localStorage. Always Export JSON if you want a ba
 ### The site won't load
 
 Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](/contact/) with the error text and your browser version.
+
+<h2 id="faq">Questions and answers</h2>
+
+### How do I type a long dash or a curly quote?
+
+With the key you already have. The books, stories, poems, and quotes keep the dashes and curly quotation marks their authors used, and their letters with accents. A hyphen types a long or a short dash, ' and " type curly quotes, and in a library text the plain letter types one with an accent (the accented key works too). One key is still one character, so your speed and accuracy count as before. If you are used to typing two hyphens for a dash, that works too: the second one is set aside. An ellipsis is typed as three periods. Texts you import keep their dashes and quotes the same way.
+
+### Why did my run set no personal best?
+
+Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long, and not paused, and each setup keeps its own. [Tests and practice](#tests-and-practice), above, has the whole rule, and the results card says why a run set none.
+
+### Does it work offline?
+
+Once a page has loaded, yes: the test, your stats and your saved texts work without a connection. [Offline and installing](#offline-and-installing), above, says what needs one.
+
+{% if not site.accounts.enabled %}### Why no leaderboards?
+
+Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local personal best tracking does the same job without the noise.
+
+{% endif %}### Can I message other people?
+
+No. There is no messaging and no free text from people anywhere on the site.
+
+### Why an editorial style instead of pure mono?
+
+Reading speed for long-form content, such as the lessons and this guide, is highest with serif display headers and a generous line-height. The practice page stays in monospace because typing tests need characters of equal width. The hybrid is intentional.
 
 ## Where to go next
 

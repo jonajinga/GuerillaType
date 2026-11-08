@@ -44,10 +44,10 @@ const clsOut = {};
    on the build before the alignment work (7 November 2026), which are
    not alignment's to fix: they may not grow. The reader draws its text
    after the first paint (0.53 on a phone, 0.28 on a computer); the
-   guide's and about's contents fill in above the article at 768 px
-   (0.64 and 0.21); announcements fill their status line above the list
-   (0.03); with Hide UI on, the practice page moves 0.018 at 768 px. */
-const KNOWN = { reader: 0.56, "reader-poem": 0.03, guide: 0.65, about: 0.22, inbox: 0.05, "practice-hide-ui": 0.02 };
+   guide's contents fill in above the article at 768 px (0.64); with
+   Hide UI on, the practice page moves 0.018 at 768 px. The about page
+   and the inbox, measured then too, are gone (8 November 2026). */
+const KNOWN = { reader: 0.56, "reader-poem": 0.03, guide: 0.65, "practice-hide-ui": 0.02 };
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -224,10 +224,6 @@ const PAGES = [
   { name: "search", url: "/search/", checks: () => [
     { side: "left", items: [["the head", ".page__head", "box"], ["the search", ".search-page", "box"], ["the field", ".search-page__field", "box"]] },
     { side: "right", items: [["the head", ".page__head", "box"], ["the search", ".search-page", "box"]] }] },
-  { name: "inbox", url: "/inbox/", checks: () => [
-    { side: "left", items: [["the head", ".inbox .page__head", "box"], ["the status", ".inbox__status", "text", true], ["the first item", ".inbox__item", "box"]] },
-    { side: "right", items: [["the head", ".inbox .page__head", "box"], ["the first item", ".inbox__item", "box"]] },
-    { side: "center", items: [COL, ["the head", ".inbox .page__head", "box"]] }] },
   /* Full-column pages: the head's hairline and the content on the column. */
   ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,
@@ -243,7 +239,7 @@ const PAGES = [
   { name: "settings", url: "/settings/", settings: true, checks: (w) => [
     { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the contents and the settings", ".contents-layout", "box"], ...(pc(w) ? [["the contents' first row", ".settings-search", "box"]] : [])] },
     { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the contents and the settings", ".contents-layout", "box"]] }] },
-  ...["guide", "about"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
+  ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),
   /* Item pages and the reader: centered on the column's axis. */
   ...[["library-item", "/library/princess-of-mars/", ".book-header"], ["poem", "/poetry/p-blake-tyger/", ".corpus-page"],

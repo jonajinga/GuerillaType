@@ -1,9 +1,20 @@
 # Third-party notices
 
-GuerillaType is proprietary (see `src/license.md`). The components below are
-used under their own licences. None of them is copyleft in a way that reaches
-the rest of this code: the MPL-2.0 files are shipped unmodified, file by file,
-with their licence text alongside, and the LGPL dependency is build-time only.
+GuerillaType's own code, and the words the site wrote itself (the guide, the
+lessons and drills it made, and the rest of its copy), are dedicated to the
+public domain under CC0 1.0 Universal (see `LICENSE` and `src/license.md`).
+
+The dedication covers only that. Everything listed in this file is not the
+project's to dedicate, and keeps its own licence: among others satori
+(MPL-2.0), PDF.js (Apache-2.0), the fonts (SIL Open Font License 1.1), the
+Tatoeba word lists (CC BY 2.0 FR), the word lists built from wordfreq,
+FrequencyWords and Wikipedia (CC BY-SA 4.0), the one CC BY 3.0 key sound set,
+the Wikipedia articles and the Wikipedia test fixtures in
+`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), the code of conduct
+(CC BY 4.0), and the books, stories, pictures and covers credited below.
+None of them is copyleft in a way that reaches the rest of this code: the
+MPL-2.0 files are shipped unmodified, file by file, with their licence text
+alongside, and the LGPL dependency is build-time only.
 
 ## Shipped to browsers
 
@@ -57,7 +68,7 @@ Licence review of 2026-10-06, from Tatoeba's own pages:
 - Licensing FAQ (https://en.wiki.tatoeba.org/articles/show/faq), "How do I give proper attribution?": "Basically you just need to write somewhere that some/all of your sentences are from Tatoeba, with a link to https://tatoeba.org, and mention that Tatoeba's data is released under CC-BY 2.0 FR."
 - The deed (https://creativecommons.org/licenses/by/2.0/fr/) permits reproduction, distribution, adaptation and commercial use on the condition of attribution: credit the authors, name the licence and link it, and say that the work was changed.
 
-Conclusion: a word-frequency list derived from the exports is an adaptation CC BY 2.0 FR allows, in a closed-source, commercial product too; the only obligation is attribution that a visitor of the public site can see, since this repository is private. The site gives it on every language list page (`src/wordlist-detail.njk`: authors, link to tatoeba.org, the export file, a link to the deed, and the statement that the words were counted, filtered and ranked) and above the "Other languages" group on `/wordlists/`, on `/license/` under Third-party assets, in `/humans.txt`, and on the practice page's results card, as a Source row in Details, after every run whose words came from one of these lists, with a link to the list's page (the words are in `src/_includes/partials/practice/typing-shell.njk`, `#tt-list-credits`; the card draws them in `sourceCreditLines` in `practice-boot.js`), because the practice page is where most people use the lists. Until 2026-11-07 the practice page put the credit as one line under the typing surface; the owner asked for it out of sight, since it pulled the eye from the words, and the licences allow the credit in any reasonable place for the medium, including through a link to a page that holds it (the wording of each licence and the reasoning are in `notes/credit-placement.md`). The deed links are `rel="noopener"`, not `rel="license"`: the licence covers Tatoeba's sentences, not GuerillaType's pages. `scripts/check-word-lists.mjs` checks the licence page and the card's credit; `scripts/check-layouts.mjs` checks in a browser that the card's Details carries it and that nothing shows on the typing surface.
+Conclusion: a word-frequency list derived from the exports is an adaptation CC BY 2.0 FR allows, whatever the licence of the code around it; the only obligation is attribution, which is given where a visitor of the public site can see it, not only in this repository. The site gives it on every language list page (`src/wordlist-detail.njk`: authors, link to tatoeba.org, the export file, a link to the deed, and the statement that the words were counted, filtered and ranked) and above the "Other languages" group on `/wordlists/`, on `/license/` under Third-party assets, in `/humans.txt`, and on the practice page's results card, as a Source row in Details, after every run whose words came from one of these lists, with a link to the list's page (the words are in `src/_includes/partials/practice/typing-shell.njk`, `#tt-list-credits`; the card draws them in `sourceCreditLines` in `practice-boot.js`), because the practice page is where most people use the lists. Until 2026-11-07 the practice page put the credit as one line under the typing surface; the owner asked for it out of sight, since it pulled the eye from the words, and the licences allow the credit in any reasonable place for the medium, including through a link to a page that holds it (the wording of each licence and the reasoning are in `notes/credit-placement.md`). The deed links are `rel="noopener"`, not `rel="license"`: the licence covers Tatoeba's sentences, not GuerillaType's pages. `scripts/check-word-lists.mjs` checks the licence page and the card's credit; `scripts/check-layouts.mjs` checks in a browser that the card's Details carries it and that nothing shows on the typing surface.
 
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-03) | Licence | Retrieved |
 |---|---|---|---|---|
@@ -179,7 +190,7 @@ These languages' Tatoeba exports, listed above, are still read: Tatoeba's capita
 
 ## Colour themes
 
-Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).
+Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. No other typing site's themes were consulted.
 
 | Palette | Source | Licence | Retrieved | Licence seen at |
 |---|---|---|---|---|
@@ -219,7 +230,7 @@ EB Garamond, Inter and JetBrains Mono have been served from this site since 2026
 
 ## Keyboard layouts
 
-The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from MonkeyType.
+The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from another typing site.
 
 ### Verified against
 
@@ -262,7 +273,7 @@ Every entry was compared key by key (base and Shift layers, the ISO extra key, d
 
 Workman's terms (https://github.com/workman-layout/Workman, LICENSE, read 2026-10-08): the layout is public and free to implement without permission or fees; attribution is requested, with the suggested wording "The Workman Keyboard Layout created by OJ Bucao. https://workmanlayout.org"; the name "Workman" is reserved for the unmodified alphabetic arrangement. The registry's arrangement is the unmodified one, so the name stands. The credit is given in that wording under the layout picker in Settings (`credit` on the registry entry, printed by `src/settings.njk`) and in `/humans.txt`. The terms of the other alternative layouts were read on 2026-10-15, from each author's own repository where one exists. Norman (https://github.com/deekayen/norman, LICENSE) and Colemak-DH (https://github.com/ColemakMods/mod-dh, LICENSE) are dedicated to the public domain under CC0 1.0, which asks for nothing. Engram (https://github.com/binarybottle/engram), Gallium (https://github.com/GalileoBlues/Gallium) and Semimak (https://github.com/semilin/semimak, and the post's source in https://github.com/semilin/semilin.github.io, src/blog/semimak.org) state no licence and ask for no credit anywhere in the repository or the post. Colemak and Sturdy could not be read that day (colemak.com and oxey.dev did not resolve from the machine doing the check) and were read on 2026-10-17:
 
-- Colemak (https://colemak.com/License, page last edited 16 February 2022, read 2026-10-17): "The keyboard layout and the implementations are available under the public domain." They may be used for any purpose and built into proprietary works; "Attribution is strongly encouraged, but not required." The home page says the same ("Free software released under the public domain"); the FAQ says nothing more about licensing or the name. Nothing is required of this site. The credit is encouraged, not asked for in set wording; adding one under the layout picker, as Workman has, is the owner's choice.
+- Colemak (https://colemak.com/License, page last edited 16 February 2022, read 2026-10-17): "The keyboard layout and the implementations are available under the public domain." They may be used for any purpose, in any work; "Attribution is strongly encouraged, but not required." The home page says the same ("Free software released under the public domain"); the FAQ says nothing more about licensing or the name. Nothing is required of this site. The credit is encouraged, not asked for in set wording; adding one under the layout picker, as Workman has, is the owner's choice.
 - Sturdy (https://oxey.dev/layouts/sturdy/index.html, read 2026-10-17; the old address https://oxey.dev/sturdy/index.html returns 404 and the site's home page holds only the words "Oxey's layouts."): the page describes the layout and gives its analyser figures, and says nothing about a licence, copyright, terms or credit. Its source repository (https://github.com/O-X-E-Y/layouts, which serves oxey.dev, and https://github.com/O-X-E-Y/o-x-e-y.github.io) has no LICENSE file. The author's analyser (https://github.com/O-X-E-Y/oxeylyzer) is Apache-2.0, which covers that software and not the layout. Nothing is asked of this site, and nothing forbids using the arrangement; key positions are facts, and no file of the author's is copied. The registry's letters match the live page key for key (v m l c p x f o u j / s t r d y . n a e i / z k q g w b h ' ; ,).
 
 Neither requires a public credit. Key positions are facts rather than copied files in every case.
@@ -2261,8 +2272,18 @@ Every picture, by the key its files are named with:
 - `aesop-winter-i111`: "The Fighting Cocks and the Eagle", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i111_th.jpg). Published in 1919 and in the US public domain since 1 January 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on 1 January 2027. The scan is Project Gutenberg's (ebook 19994), a faithful copy, which adds no copyright.
 <!-- covers:end -->
 
+## Test fixtures
+
+`scripts/fixtures/wikipedia/` holds answers Wikipedia's API gave, kept so the Wikipedia gates run without the network (`scripts/wikipedia-dev.mjs` records them). The article text in them is by Wikipedia's contributors, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The one picture, a thumbnail of `MEK_II-371.jpg` from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg), is by GodeNehler, under CC BY-SA 4.0. They are stored compressed and are not changed.
+
+`scripts/fixtures/*lejournal*.txt` are pages of Octave Mirbeau's novel Le Journal d'une femme de chambre (1900), in the public domain, as the site's PDF import read them from a scanned edition.
+
+## Code of conduct
+
+`CODE_OF_CONDUCT.md` is the Contributor Covenant, version 2.1 (https://www.contributor-covenant.org/version/2/1/code_of_conduct/), under the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). The only change is the contact method filled in under Enforcement. The file credits it and names the license at its end.
+
 ## Rules for adding more
 
-- Never copy data or code from GPL or AGPL projects. MonkeyType is GPL-3.0: its language, theme, layout and funbox files are off limits.
+- Never copy data or code from GPL or AGPL projects, or from another typing site: their language, theme, layout and test-modifier files are off limits.
 - Record the source and licence of every new word list, keyboard layout, theme palette, sound pack, or font here when it lands.
 - Keep MPL-2.0 files unmodified and file-by-file, with their notices.

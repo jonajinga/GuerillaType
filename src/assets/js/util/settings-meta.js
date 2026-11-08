@@ -279,7 +279,7 @@ export const KEYWORDS = {
   "result-tags": "tags label",
   "backup": "export import backup json download transfer storage settings file",
   "account-card": "sign in login sync friends public page handle",
-  "modifiers": "funbox modifier modifiers mods",
+  "modifiers": "modifier modifiers mods",
   "pref-mod-backward": "reverse backwards",
   "pref-mod-randomCaps": "random case uppercase shift",
   "pref-mod-capitals": "capital letter uppercase shift title case",

@@ -107,6 +107,19 @@ html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{p
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{display:none}
 html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* ---- Pause and End test in the bar on a computer, while a run goes ----
+   The owner's request of 8 November 2026: what a phone's header shows
+   during a run, from 768 px too. The mode controls (the mode bar, or
+   the button that folds it below 1024 px) give way to Pause and End
+   test, which stand just left of the actions, Restart among them, and
+   come back when the run ends. The bar is still gone while the keys
+   go and back on a mouse move or a focus (decision 15). The mode
+   controls keep their room, only unseen, and the pair takes none, so
+   the bar is as wide as before and nothing in it moves. */
+html:not([data-bar-in-header]) .test-bar__actions{position:relative}
+html:not([data-bar-in-header]) body[data-running] .test-bar :is(.test-bar__modes,.test-bar__summary){visibility:hidden}
+html:not([data-bar-in-header]) body[data-running] .test-bar .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:var(--space-2)}
+html:not([data-bar-in-header]) body[data-running] .test-bar .test-bar__run:not([hidden]){display:inline-flex}
 /* With the header's End test there, the end button in the line above
    the text would be a second one; it stays for Hide UI, which takes
    the bar away, and on a tablet, whose bar is above the text. Gone

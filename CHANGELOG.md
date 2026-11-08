@@ -11,7 +11,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.
 - Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.
 - Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.
-- Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count, and how many runs you typed on each of the last 365 days, at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser.
+- Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count, and how many runs you typed on each of the last 365 days, at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser. Its one badge is Early adopter, for an account made early; no badge is given by hand.
 - Friends: follow someone by typing their handle exactly, under Settings, then Account. A friend is someone you follow who follows you back; the leaderboards' friends filter shows you both. Block and Unblock are there too.
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
@@ -49,11 +49,58 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - /library/ now shows every book, 200 at a time, with Show more, and each cover is drawn as its row comes near. On a phone the filters and the sort are in a sheet that Filters opens.
 - Without JavaScript the library is still a hundred books to a page, with the pager. A page past the first shows its own hundred and the pager until you search or choose a filter.
 - The era filter says "1500 to 1799", which is what it keeps.
+## Anyone may help improve the site (2026-11-08)
+
+- The guide's About this site and the contact page say that the code and the site's own words are in the public domain, so anyone may help improve them, with links to the source on GitHub and to its CONTRIBUTING.md.
+
+## Open and free: the public domain, no payments, and a guide that holds it all (2026-11-08)
+
+- The site's own code and words (the guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, as Standard Ebooks does for its website. Copy, change and use them for anything. The books, word lists, fonts, recordings, pictures and covers keep their own licenses, listed on the license page as before. The license and terms pages say so plainly, and the copyright line is gone from the foot of every page. The license page speaks only of this dedication, with no word of an earlier license.
+- No payments of any kind. The support page, its wall of names and every way to pay are gone, and so is the copy that asked. The contact page says the best support is feedback. /support/ and /supporters/ lead to the contact page.
+- The about page and the FAQ are sections of the user guide now: About this site (who it is for, why it exists, free and open, accessibility) near the top, and Questions and answers near the end. Answers the guide already gave were folded into its sections instead of repeated: sharing has a section of its own, Sharing a run, and data and privacy, sync, friends, public profiles, the size of your texts and the adaptive model joined theirs. /about/ and /faq/ lead to the two sections.
+- The guide now covers every part of the site, with the settings' Reading, Modifiers, and Text and cursor groups named in it, and a section for getting in touch. The site map lists every public page and section: every book, short story, poem, fable, quote, idiom and word list, every part of Stats and Settings, and the guide's sections, read from the guide itself.
+- Ask a question, on the contact page, offers the parts of the guide most like your question.
+- The inbox is gone: its page, the dot and the count on You and on Menu, the line at the top of the phone menu, and the menu entry. A read mark kept for it in a profile is removed quietly. /inbox/ leads to the home page.
+- The footer is one line of text links: Guide, Contact, Privacy, Terms, License and Site map. It wraps to two lines only on the narrowest phones.
+- The site no longer names the person who makes it, or any business of theirs, anywhere.
+
+## Steadier levels, games in Stats, and games in your language (2026-11-08)
+
+- A level now holds until your speed falls under its floor by more than 2 wpm or 3% of your speed, whichever is larger (it was 2 wpm). At 120 wpm a steady typist's reading wanders by about 4 wpm from run to run, and the level flipped back and forth; now it stays put. Under about 67 wpm nothing changes.
+- Stats has a Games section, after Runs and bests: for each game and mode you have played, your best score, the rounds you kept, your wins (in Typing Race and Boss Battle), your best accuracy and when you last played. Games still add nothing to your level or XP. Accuracy is kept from now on, so rounds played before this say Not recorded. Like every other part of Stats, it says so if it cannot be drawn, with Try again.
+- Catch the Word, Typing Race and Boss Battle use the common words of your word list's language: choose Spanish 5k and the words are Spanish. A list that is not a language's (code, numbers) means English, and so does a language with too few words of the lengths a game needs (Vietnamese, in Catch the Word and Boss Battle); the start screen says which language the words are in, and why when it is English. The word filter applies in each language. A plain letter types its accented form in these games (e types é), and the accented key works too. Punctuation Storm keeps its own fragments.
+
+## Resume in your texts goes on where you last typed (2026-11-08)
+
+- Typing one of your texts by chapter, Resume on its card goes on from the very character where you last typed, in whichever chapter that was, even a later one left part way. Before, it went to the page of the last run you finished, and a page left part way after it was reached only by choosing its chapter. Opening a chapter without typing in it does not move it. The card's "reading chapter n, page n" and the chapter list's current chapter say the same place.
+
+## Your place in every text, to the character, and a Wikipedia article's pages (2026-11-08)
+
+- Wikipedia articles keep your place as a library book does, to the character. Type on the Wikipedia page (Continue, once you have typed some of an article) and Continue typing in the reader go on from the very character where you stopped, on any device your profile is on. Before, Type always started again at the introduction.
+- Recent articles, the reader and the practice page say how far you are in an article, such as "page 3 of 12, 41% typed". The reader marks the paragraphs you typed with a check, and a page typed to its end in its list of pages.
+- In Wikipedia mode an article's sections are called its pages: the list of pages, Previous page and Next page, Whole page, the counts, the keyboard shortcuts' names and the guide. A long page is typed in parts, and the practice page says which ("Page 3 of 12, part 2 of 4"); the results card offers Next part or Next page. Books and stories keep their chapters.
+- The reader marks where you stopped typing in any text, with a line under the word, and when you typed after you last read it opens there. Type this book (or poem, parable, quote or idiom) then types from that very character.
+- A quote, an idiom and a segment of one of your texts keep the spot where you left them, as a book's page, a poem and a parable already did.
+- Wikipedia articles keep every paragraph. Common signs no key types are written out ("20 degrees Celsius", "plus or minus", "approximately", "less than or equal to", "micrometers", "1/2"); any other, such as a Greek letter, shows as written and the cursor passes over it as you type, counted neither right nor wrong. Before, a paragraph with such a sign was left out: about two dozen of Water's. An article kept on your device is cleaned again the next time you open it online, so the reader and the practice page number the same paragraphs; typed marks from its older cleaning are set aside.
+
+## Pause and End test on a computer, a quieter reader, and one press per paragraph (2026-11-08)
+
+- On a computer, while a run goes, the bar above the text shows Pause and End test beside Restart, where the mode choices were, as a phone's header already did. Move the mouse to bring the bar back. Each has a tip with the key that does the same: a key resumes a paused run, Esc ends it, Tab then Enter restarts. The mode choices come back when the run ends, and nothing moves as the run starts.
+- Reading one paragraph alone, each press of the left or right arrow (or K and J) moves one paragraph, the first press too, and none is lost while the next chapter loads. Escape goes back to the whole chapter; on the practice page a second Escape goes back to typing.
+- One paragraph alone shows only the paragraph, with a thin line above it for how far through the chapter you are, Previous and Next either side of it, and the open book for the whole chapter. The title, author, chapter name, source and counts are left out of that view; a screen reader still hears which paragraph it is.
+- The reader has no text size buttons and no Print, and on a phone no More. The text size is one setting, in Settings, Reading. The highlights page has no Print the list, and the reader no longer asks how to print.
+- In the highlight bar, the arrow keys move between its buttons again; with a paragraph read alone, they used to move to another paragraph instead.
 
 ## Book pages and quotes no longer move as they load (2026-11-08)
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
 - The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
+
+## No other typing site is named (2026-11-08)
+
+- The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
+- Search no longer answers to another site's word for test modifiers. "modifiers" and "mods" still find them.
+- The terms, the guide and why-contribute say the site takes no payments of any kind, without listing the kinds it does not take.
 
 ## Wikipedia links work when an article is opened again (2026-11-08)
 
@@ -290,7 +337,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
 - The three are in More too, for a phone or a mouse, and in the ? list and the guide.
 - A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
-- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/entertrained-parity.md compares the site with EnterTrained, feature by feature.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-parity.md compares the site with another site for typing books, feature by feature.
 
 ## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
 
@@ -368,7 +415,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
 - A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
-- notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
+- notes/modifiers.md maps each of the 48 modifiers other typing tests offer to what this site does or leaves out, and why.
 
 ## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
 
@@ -971,13 +1018,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.
 - Russian, Ukrainian and Vietnamese lists are shown in your system's monospace font for now, because not every typing font on offer has their letters.
 
-## v0.12 — A support page, for people who want to say thanks with money (2026-10-07)
+## v0.12 — A page about money, since withdrawn (2026-10-07)
 
-- The site has a support page (/support/) with one-time tips by card, Ko-fi and GitHub Sponsors, as plain links to each processor's own page. Nothing from any of them runs on this site: no script, no widget, no pixel.
-- What a donation pays for is listed in the order it would be spent: the domain, then the Cloudflare Workers plan if sign-ins ever outgrow the free one, then emailed sign-in links if those outgrow theirs. What it does not buy is listed too: nothing is unlocked, there is no premium tier and no perk, and every feature stays free for every visitor.
-- A supporters wall (/supporters/) names the people who gave and asked to be named, and shows nothing else: no amounts. A box on the payment page is where the name goes; leave it empty and nothing is published.
-- The terms say a donation is a gift, not a purchase, refundable only when made by mistake, within fourteen days. The privacy page says what a processor tells the maintainer (a name, an address, an amount, a date) and that it goes nowhere else.
-- The cost page, the contribute hub, why-contribute, the footer and the menu lead to the support page. Why-contribute no longer invites a pull request, which has not been possible since the licence changed.
+- The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
+- Why-contribute no longer invites a pull request.
 
 ## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)
 
@@ -992,9 +1036,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Any saved custom text can be used as a word test: in order, at random or shuffled; limited by words, by seconds or by sections; with an optional filter on which words are drawn. The filter is stored with the text on your device and never appears in a page address.
 - Share links carry seven practice settings instead of five: lazy mode and strict space change how a keystroke is read, so a replay needs them. Links made before this open and replay exactly as they did.
 
-## v0.10 — A licence change, a wipe that really wipes, and a round of corrections (2026-10-06)
+## v0.10 — A wipe that really wipes, and a round of corrections (2026-10-06)
 
-- GuerillaType is now proprietary software. The site stays free to use, with every feature for every visitor; the code is no longer open source. Versions released before 6 October 2026 were MIT licensed and stay that way for anyone who has a copy. The licence page has the details and the third-party credits.
 - Bug reports and suggestions go through the contact form and the contribute hub now. The links to the code repository are gone from the footer, the menus and the pages that pointed at it.
 - Wipe everything, in Settings, erases everything. It used to remove five named keys and the imported texts, and left behind the theme, every lesson best, quote collections, form drafts and the keystroke replays. It now clears every key the site owns and the replay database.
 - The profile card in the menu shows the active profile. It read a storage key that never existed, so it always showed the first profile on the device.

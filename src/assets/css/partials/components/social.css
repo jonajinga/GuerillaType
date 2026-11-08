@@ -1,12 +1,11 @@
 /* Social-lite (M9): tag chips (Settings and the results card), the
    favourite switch and star rating (a quote's results card and its
-   page), presets in Settings, the friends lists on the Account card,
-   the inbox page, and the unread count on the menu.
+   page), presets in Settings, and the friends lists on the Account
+   card.
 
    Same square, monochrome language as the rest of the site: a pressed
    chip is filled with the text colour, the way a pressed quotes filter
-   is, and the accent is kept for the one number that matters (the
-   unread count) and the stars that are lit. */
+   is, and the accent is kept for the stars that are lit. */
 
 /* ---- tag chips ---- */
 .tag-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.25rem 0}
@@ -85,20 +84,6 @@ html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}
 .history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
-
-/* ---- inbox ---- */
-/* The narrow column, on the page's edges (no second gutter): its head
-   is inside it. */
-.inbox{max-width:var(--col-list);margin:0 auto;padding:0 0 var(--space-7)}
-.inbox__status{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin:0 0 var(--space-4)}
-.inbox__status:empty{display:none}
-.inbox__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-5)}
-.inbox__item{padding:var(--space-4) var(--space-5);border:1px solid var(--rule)}
-.inbox__item.is-new{border-color:var(--fg-0)}
-.inbox__title{margin:0;font-size:var(--fs-500)}
-.inbox__meta{margin:.25rem 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.inbox__new{margin-left:.5rem;padding:0 .4rem;background:var(--accent);color:var(--bg-0);font-size:.7rem;text-transform:none;letter-spacing:normal}
-
 
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */

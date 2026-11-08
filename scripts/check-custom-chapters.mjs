@@ -508,16 +508,30 @@ eq(JSON.stringify(prog2 && prog2.keys),
   JSON.stringify(["0:p0", "0:p1", "0:p2", "0:p3", "0:p4", "0:p5", "0:p6"]),
   "E. progress GREW by the seventh paragraph — not a fixed number");
 eq(prog2 && prog2.lastChapter, 0, "E. lastChapter is where the finished run was");
-eq(prog2 && prog2.lastPage, 1, "E. lastPage too, which is what /custom/ resumes from");
+eq(prog2 && prog2.lastPage, 1, "E. lastPage too");
 
-/* Resume, read off the same record, BEFORE anything else is typed.
-   Asserted here and again in section G after a run in a different
-   chapter, so a hardcoded href cannot satisfy both. */
+/* Resume goes on from where typing last stopped (the owner's decision
+   of 8 November 2026), to the character: its address names no page,
+   and the practice page finds the place (continueBook). Its label names
+   the page it opens. Asserted here and again in section G after typing
+   stopped part way in another chapter, so a hardcoded label cannot
+   satisfy both. Here typing stopped at the end of chapter one, so
+   Resume goes on at the start of chapter two. */
+const RESUME = `.saved-item [data-action="chapter-resume"]`;
+const resumeLabel = async (want) => {
+  await page.waitForFunction(([sel, w]) => { const a = document.querySelector(sel); return a && a.getAttribute("aria-label") === w; }, [RESUME, want], { timeout: 10000 }).catch(() => {});
+  return page.getAttribute(RESUME, "aria-label");
+};
 await page.goto(`${B}/custom/`, { waitUntil: "domcontentloaded" });
-await need(`.saved-item [data-action="chapter-resume"]`, "E. /custom/ offers a chapter resume after a chapter was read", 20000);
-eq(await page.getAttribute(`.saved-item [data-action="chapter-resume"]`, "href"),
-  `/practice/?book=custom%3A${id}&ch=0&page=1`,
-  "E. /custom/ offers to resume at chapter 1, page 2 — where the reader is");
+await need(RESUME, "E. /custom/ offers a chapter resume after a chapter was typed", 20000);
+eq(await page.getAttribute(RESUME, "href"), `/practice/?book=custom%3A${id}`,
+  "E. Resume's address names the text and no page: the practice page goes on from where typing stopped");
+eq(await resumeLabel("Resume at chapter 2, page 1"), "Resume at chapter 2, page 1",
+  "E. typing stopped at the end of chapter one, so Resume says chapter 2, page 1");
+await page.click(RESUME);
+await need("#tt-text .tt-char", "E. Resume opened the practice page");
+chk(/[?&]ch=1\b/.test(page.url()) && /[?&]page=0\b/.test(page.url()), "E. …at chapter two, page one", page.url());
+eq(await surfaceText(), CH2.slice(0, 6).join(" "), "E. …from its first character");
 
 // ═══════════════════════════ F. the card, and the way back
 console.log("\n## F. With the switch off, the card and its ‘Back to chapter list’");
@@ -597,6 +611,18 @@ chk(afterLibrary.includes("books-1"),
 
 // ═══════════════════════════════ G. the hash opens the picker
 console.log("\n## G. /custom/#chapters-<id> opens that text's chapter list");
+/* Typing stopped part way in chapter two, and then chapter one was
+   opened and nothing typed in it: Resume follows the typing, not the
+   chapter opened last. */
+await page.goto(`${B}/practice/?book=custom:${id}&ch=1&page=0`, { waitUntil: "domcontentloaded" });
+await need("#tt-text .tt-char", "G. chapter two, page one, opened");
+const ch2Page = await surfaceText();
+await page.click(".tt-stage").catch(() => {});
+for (const c of ch2Page.slice(0, 12)) await page.keyboard.type(c, { delay: 70 });
+await page.waitForTimeout(300);
+await page.goto(`${B}/practice/?book=custom:${id}&ch=0&page=0`, { waitUntil: "domcontentloaded" });
+await need("#tt-text .tt-char", "G. chapter one opened after it, with nothing typed");
+await page.waitForTimeout(300);
 await page.goto(`${B}/custom/#chapters-${id}`, { waitUntil: "domcontentloaded" });
 await need(`#chapters-${id} .seg-picker__item`, "G. the hash opened the chapter picker", 20000);
 const rows2 = await page.$$eval(`#chapters-${id} .seg-picker__item`, (els) =>
@@ -607,11 +633,20 @@ chk(/100% typed/.test(rows2[0]),
   JSON.stringify(rows2[0]));
 chk(/0% typed/.test(rows2[1]),
   "G. chapter two, which was only started, does not", JSON.stringify(rows2[1]));
-chk(await page.isVisible(`.saved-item [data-action="chapter-resume"]`),
-  "G. and the card now offers to resume where the reader stopped");
-const resumeHref = await page.getAttribute(`.saved-item [data-action="chapter-resume"]`, "href");
-eq(resumeHref, `/practice/?book=custom%3A${id}&ch=2&page=0`,
-  "G. resume MOVED with the last run — it was chapter 1 page 2 above, it is chapter 3 page 1 now");
+chk(await page.isVisible(RESUME),
+  "G. and the card offers to resume where typing stopped");
+eq(await resumeLabel("Resume at chapter 2, page 1"), "Resume at chapter 2, page 1",
+  "G. Resume follows the typing left part way in chapter two, not chapter one, opened since with nothing typed");
+eq(await page.getAttribute(RESUME, "href"), `/practice/?book=custom%3A${id}`, "G. …by the address that names no page");
+chk(await page.$eval(`#chapters-${id} .seg-picker__item[data-ch="1"]`, (a) => a.classList.contains("is-current")),
+  "G. the chapter list marks chapter two as the current one");
+await page.click(RESUME);
+await need("#tt-text .tt-char", "G. Resume opened the practice page");
+chk(/[?&]ch=1\b/.test(page.url()) && /[?&]page=0\b/.test(page.url()), "G. …at chapter two, page one", page.url());
+const resumed = await surfaceText();
+chk(resumed.length < ch2Page.length && ch2Page.endsWith(resumed) && ch2Page.length - resumed.length >= 8,
+  "G. …at the character where typing stopped, not the top of the page",
+  JSON.stringify(resumed.slice(0, 30)));
 
 // ═════════════════════════════ H. the segment path still works
 console.log("\n## H. The same text, still readable by segment");

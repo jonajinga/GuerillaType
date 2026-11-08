@@ -24,9 +24,11 @@ const MAX_PUBLIC_BYTES = 16 * 1024;
 const MAX_BESTS = 16;
 const ACTIVITY_DAYS = 365;
 
-/* Badge ids the Worker knows. Only these are ever shown, whatever a
-   hand-written user_badges row says. */
-export const KNOWN_BADGES = ["donor", "early-adopter"] as const;
+/* Badge ids the Worker knows. There is one, Early adopter, worked out
+   from the account's age; no badge is granted by hand (the owner's
+   decision of 8 November 2026; migration 0010 drops the table that held
+   them). */
+export const KNOWN_BADGES = ["early-adopter"] as const;
 
 /* The keyboard layouts a level may be on: the site's own list
    (engine/layout-registry.js), plus the numeric pad. */
@@ -162,20 +164,11 @@ export async function getMyPublic(request: Request, env: Env, ctx: ExecutionCont
     : { public: false, handle: user.handle }, request, env);
 }
 
-/* The badges an account holds: the hand-granted ones Worker knows, and
-   Early adopter worked out from the account's age. */
-export async function badgesFor(env: Env, userId: string, createdAt: string): Promise<{ id: string; grantedAt: string }[]> {
-  const { results } = await env.DB.prepare(
-    `SELECT badge, granted_at FROM user_badges WHERE user_id = ? ORDER BY granted_at`,
-  ).bind(userId).all<{ badge: string; granted_at: string }>();
-  const out = (results ?? [])
-    .filter((r) => (KNOWN_BADGES as readonly string[]).includes(r.badge))
-    .map((r) => ({ id: r.badge, grantedAt: r.granted_at }));
+/* The badges an account holds: Early adopter, worked out from the
+   account's age, and nothing else. Nothing is read from the database. */
+export function badgesFor(env: Env, createdAt: string): { id: string; grantedAt: string }[] {
   const cutoff = Date.parse(env.EARLY_ADOPTER_BEFORE ?? "");
-  if (Number.isFinite(cutoff) && Date.parse(createdAt) < cutoff && !out.some((b) => b.id === "early-adopter")) {
-    out.push({ id: "early-adopter", grantedAt: createdAt });
-  }
-  return out;
+  return Number.isFinite(cutoff) && Date.parse(createdAt) < cutoff ? [{ id: "early-adopter", grantedAt: createdAt }] : [];
 }
 
 /* GET /me/badges */
@@ -183,7 +176,7 @@ export async function myBadges(request: Request, env: Env, ctx: ExecutionContext
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const u = await env.DB.prepare(`SELECT created_at FROM users WHERE id = ?`).bind(user.id).first<{ created_at: string }>();
-  return json({ badges: await badgesFor(env, user.id, u?.created_at ?? nowIso()) }, request, env);
+  return json({ badges: badgesFor(env, u?.created_at ?? nowIso()) }, request, env);
 }
 
 /* The leaderboard bests the server verified itself: each all-time board,
@@ -224,10 +217,8 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   if (!row) throw new HttpError(404, "not_found", "No such profile.");
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
-  const [verified, badges] = await Promise.all([
-    verifiedFor(env, row.id, row.handle),
-    badgesFor(env, row.id, row.created_at),
-  ]);
+  const verified = await verifiedFor(env, row.id, row.handle);
+  const badges = badgesFor(env, row.created_at);
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),

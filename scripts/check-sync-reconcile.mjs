@@ -54,11 +54,11 @@ test("signing up on a browser that has never been used makes its empty profile t
 
 test("a second device does not end up with two profiles: its untouched Default gives way", () => {
   const p = untouched();
-  const theirs = remote(uuid(), [[PHONE, "2026-05-02T00:00:00.000Z"]], "Jon");
+  const theirs = remote(uuid(), [[PHONE, "2026-05-02T00:00:00.000Z"]], "Sam");
   const plan = planSync([p], { profiles: [theirs], deleted: [] }, ctx());
   assert.deepEqual(plan, [
     { action: "discard-empty", id: p.id },
-    { action: "adopt", id: theirs.id, name: "Jon" },
+    { action: "adopt", id: theirs.id, name: "Sam" },
   ]);
 });
 

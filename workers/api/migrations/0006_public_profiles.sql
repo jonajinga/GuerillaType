@@ -17,9 +17,7 @@ CREATE TABLE public_profiles (
   updated_at TEXT NOT NULL
 );
 
--- Badges granted by hand (the Donor badge:
---   wrangler d1 execute guerillatype --remote --command
---   "INSERT INTO user_badges (user_id, badge, granted_at) VALUES ('<id>', 'donor', '<iso>')")
+-- Badges granted by hand. None is any longer: 0010 drops this table.
 -- The Early adopter badge is not stored: it is worked out from the
 -- account's creation time and the EARLY_ADOPTER_BEFORE var. Only badge ids
 -- the Worker knows are ever shown, so a mistyped row stays private.

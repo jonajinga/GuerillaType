@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
-import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
@@ -192,7 +191,8 @@ const CSS_ORDER = [
    kind of page and its states (a game started, a test finished and its
    Details open, the stats page with runs in it), by testing each rule's
    selector against the page. Generic class names tie stats.css to the
-   games index and the supporters walls, so their bundles carry it. */
+   games index and the walls of reviews and thanks, so their bundles
+   carry it. */
 const PAGE_BUNDLES = {
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
@@ -214,7 +214,6 @@ const PAGE_BUNDLES = {
   lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
   drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
-  support: ["pages/contribute.css"],
   walls: ["pages/stats.css"],
   article: ["pages/article.css"],
   notfound: ["pages/404.css"],
@@ -247,12 +246,11 @@ const PAGE_CSS_RULES = [
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
-  [/^\/support\/$/, "support"],
-  [/^\/(supporters|reviews|thanks-wall)\/$/, "walls"],
-  [/^\/(about|guide|license|contact-thanks)\/$/, "article"],
+  [/^\/(reviews|thanks-wall)\/$/, "walls"],
+  [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
-  [/^\/(faq|privacy|terms|sitemap|search|inbox|offline|why-contribute|r|sw-reset)\/$/, ""],
+  [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
 export function pageCssFor(url) {
   const u = String(url || "");
@@ -943,78 +941,6 @@ export default function (eleventyConfig) {
       console.warn("[prebuild] library mkdir failed:", e.message);
     }
   });
-
-  // Pre-bake fixed-name responsive variants of the author photo so
-  // dynamically-rendered HTML and Nunjucks macros (which
-  // can't await the async {% image %} shortcode) can reference a
-  // pre-sized sharp source. Hooks the eleventy.before event so files
-  // exist before any template tries to read them.
-  // Outputs land at /assets/img/_gen/jon-ajinga-{120,160,240,...}.{avif,webp,jpeg}.
-  eleventyConfig.on("eleventy.before", async () => {
-    const src = "src/assets/img/jon-ajinga.webp";
-    if (!fs.existsSync(src)) return;
-    try {
-      await Image(src, {
-        widths: [120, 160, 240, 320, 360, 480],
-        formats: ["avif", "webp", "jpeg"],
-        outputDir: "./_site/assets/img/_gen/",
-        urlPath: "/assets/img/_gen/",
-        sharpAvifOptions: { quality: 72, effort: 5 },
-        sharpWebpOptions: { quality: 88, smartSubsample: true },
-        sharpJpegOptions: { quality: 90, mozjpeg: true, progressive: true },
-        filenameFormat: (id, srcPath, width, format) => {
-          const base = path.basename(srcPath, path.extname(srcPath));
-          return `${base}-${width}.${format}`;
-        },
-      });
-    } catch (e) {
-      console.warn("[image] author-photo prebake failed:", e.message);
-    }
-  });
-
-  // Responsive image shortcode -- generates avif + webp + jpeg at
-  // multiple widths and emits a <picture> tag with srcset. Avoids the
-  // blur that comes from browser CSS-scaling a single high-resolution
-  // source down to 120-240 px display sizes.
-  //
-  // Usage in templates:
-  //   {% image "src/assets/img/jon-ajinga.webp", "Jon Ajinga", 240, "120" %}
-  // Args: file path (relative or absolute), alt text, render width
-  // (used for the html attribute), `sizes` attribute (defaults to the
-  // render width in px).
-  eleventyConfig.addShortcode("image", async function (src, alt, displayWidth, sizes) {
-    const w = Number(displayWidth) || 320;
-    // Generate at 1x, 1.5x, and 2x of the display width so retina
-    // devices have a sharp source. Cap at the original's intrinsic
-    // width to skip upscaling.
-    const widths = [w, Math.round(w * 1.5), w * 2];
-    const metadata = await Image(src, {
-      widths,
-      formats: ["avif", "webp", "jpeg"],
-      outputDir: "./_site/assets/img/_gen/",
-      urlPath: "/assets/img/_gen/",
-      sharpOptions: { animated: false },
-      sharpAvifOptions: { quality: 70, effort: 4 },
-      sharpWebpOptions: { quality: 82, smartSubsample: true },
-      sharpJpegOptions: { quality: 88, mozjpeg: true, progressive: true },
-    });
-    const imageAttributes = {
-      alt: alt || "",
-      sizes: sizes ? `${sizes}` : `${w}px`,
-      width: w,
-      height: undefined,
-      loading: "lazy",
-      decoding: "async",
-    };
-    return Image.generateHTML(metadata, imageAttributes, {
-      whitespaceMode: "inline",
-    });
-  });
-
-  // currentYear — used in footer
-  eleventyConfig.addShortcode("currentYear", () =>
-    String(new Date().getUTCFullYear())
-  );
 
   // kbd paired shortcode
   eleventyConfig.addPairedShortcode("kbd", (content) => `<kbd>${content}</kbd>`);

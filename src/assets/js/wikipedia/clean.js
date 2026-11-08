@@ -27,9 +27,7 @@
      pronunciation   pronunciation guides and "listen" links, and the
                      brackets left empty when they go
      scripts         a gloss in another script in brackets
-                     ("Chinese: 毛泽东") and a paragraph that still has
-                     a letter or sign no plain key types (Greek
-                     letters, the degree sign)
+                     ("Chinese: 毛泽东")
      short           a paragraph of fewer than five words
      sections        whole sections of sources and links (See also,
                      References, External links and their kin), by name
@@ -42,6 +40,16 @@
    ellipsis is three periods; a non-breaking or thin space is a space;
    a superscript or subscript number is the superscript or subscript
    digit ("mc²", "H₂O"), typed with the digit's key.
+
+   Signs no key types (the owner's decision of 8 November 2026): the
+   common ones are written out in words (spellOut: "20 °C" is "20
+   degrees Celsius", ± "plus or minus", ≈ "approximately"); any other,
+   a Greek letter say, stays as written, and the practice page passes
+   over it while typing (typeableChar, engine/typing-engine.js
+   autoSkip). No paragraph is left out for a sign any more, so the
+   reader and the practice page number the same paragraphs.
+   CLEAN_VERSION names this way of cleaning: a copy kept on a device
+   from an older one is cleaned again when it can be (client.js).
 
    No imports from the page: scripts/check-wikipedia.mjs runs this in a
    bare browser page against recorded articles. */
@@ -96,6 +104,40 @@ export function typeableChar(ch) {
   return b.length === 1 && b.charCodeAt(0) >= 0x20 && b.charCodeAt(0) < 0x7f;
 }
 export const typeable = (s) => { for (const ch of s) if (!typeableChar(ch)) return false; return true; };
+
+/* The way of cleaning, kept with each copy on a device: 2 since signs
+   are written out and no paragraph is dropped for one. */
+export const CLEAN_VERSION = 2;
+
+/* Signs written out in words. A unit after the degree sign names the
+   scale; a micro sign before a unit is its prefix. Each comes out with a
+   space either side, closed up again before punctuation. */
+const MICRO = { m: "micrometers", g: "micrograms", s: "microseconds", L: "microliters", l: "microliters", mol: "micromoles", A: "microamperes", V: "microvolts", W: "microwatts", Sv: "microsieverts", Gy: "micrograys" };
+const WORDS = [
+  [/°\s*C(?![A-Za-z])/g, " degrees Celsius "],
+  [/°\s*F(?![A-Za-z])/g, " degrees Fahrenheit "],
+  [/°/g, " degrees "],
+  [/±/g, " plus or minus "],
+  [/∓/g, " minus or plus "],
+  [/≈/g, " approximately "],
+  [/≤/g, " less than or equal to "],
+  [/≥/g, " greater than or equal to "],
+  [/≠/g, " not equal to "],
+  [/∞/g, " infinity "],
+  [/(\d)\s*½/g, "$1 1/2"], [/½/g, "1/2"],
+  [/(\d)\s*¼/g, "$1 1/4"], [/¼/g, "1/4"],
+  [/(\d)\s*¾/g, "$1 3/4"], [/¾/g, "3/4"],
+  [/(\d)\s*⅓/g, "$1 1/3"], [/⅓/g, "1/3"],
+  [/(\d)\s*⅔/g, "$1 2/3"], [/⅔/g, "2/3"],
+  [/[µμ](mol|Sv|Gy|m|g|s|L|l|A|V|W)(?![A-Za-z])/g, (m, u) => ` ${MICRO[u]} `],
+  [/µ(?=[A-Za-z])/g, "micro"],
+];
+export function spellOut(text) {
+  let t = String(text);
+  if (!/[°±∓≈≤≥≠∞½¼¾⅓⅔µμ]/.test(t)) return t;
+  for (const [re, to] of WORDS) t = t.replace(re, to);
+  return t.replace(/ {2,}/g, " ").replace(/ +([,.;:!?)\]])/g, "$1").replace(/([(\[]) +/g, "$1").trim();
+}
 
 /* White space and the characters no keyboard needs, as a keyboard
    types them. */
@@ -267,8 +309,8 @@ function paragraphText(el, left) {
   text = text.replace(/\s*\[(?:citation needed|clarification needed|when\?|who\?|according to whom\?|by whom\?|\d+)\]/gi, "");
   if (!text) return null;
   if (words(text) < 5) { left.short++; return why("short", text); }
-  if (!typeable(text)) { left.scripts++; return why("untypeable", text.replace(/[\x20-\x7e]/g, "").slice(0, 40) + " | " + text.slice(0, 300)); }
-  return text;
+  /* Signs written out; any other stays and is passed over in typing. */
+  return spellOut(text);
 }
 
 /* An article from one revision's HTML. `parse` is the browser's
@@ -360,6 +402,7 @@ export function cleanArticle(html, { lang = "en", parse, why = false } = {}) {
     chars,
     words: wordCount,
     left,
+    clean: CLEAN_VERSION,
   };
 }
 

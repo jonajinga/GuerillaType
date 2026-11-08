@@ -4,7 +4,11 @@
    UMAMI_API_KEY is set). When the refresh stops, the pages must say so
    instead of quietly showing months-old numbers, which is what happened
    between 2026-05-11 and late September 2026.
-   STALE_AFTER_DAYS is mirrored in scripts/check-community-stats.mjs. */
+   STALE_AFTER_DAYS is mirrored in scripts/check-community-stats.mjs.
+   The snapshot itself (communityStats.json) was taken out of the
+   repository on 8 November 2026, before it went public: the pages are
+   retired, and the numbers were the analytics service's, not the
+   project's. Without it this reports no date and stale. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -19,6 +19,16 @@
         finish it, and it is marked typed and its spot cleared.
      E. The same for a parable by its id, the whole fable and then its
         moral as a second paragraph: The Tortoise and the Hare.
+     F. A quote by its id (the owner's request of 8 November 2026: every
+        kind of text kept to the character): left part way, it opens at
+        the spot, drawn so before the module loads; finished, its spot
+        is cleared.
+     G. An idiom by its id, the same.
+     H. A segment of one of your texts: left part way, the segment
+        opens at the spot.
+     I. A library book in the reader: where typing stopped is marked,
+        the reader opens there when typing is newer than reading, and
+        Type this book types from that very character.
 
    Run against a built site:
      python3 -m http.server 8765 -d _site
@@ -96,7 +106,7 @@ await p.goto(B + pageUrl, { waitUntil: "load" });
 await ready();
 const full = await typeN(37);
 await p.waitForTimeout(200);
-await p.goto(B + "/about/", { waitUntil: "load" });
+await p.goto(B + "/privacy/", { waitUntil: "load" });
 const saved = (await resumeMap())[key];
 chk(saved && saved.offset === 37 && saved.len === full.length, "B. leaving the page saves the spot: 37 characters into the page", JSON.stringify(saved));
 
@@ -149,7 +159,7 @@ const poemUrl = `/practice/?mode=poem&pid=${encodeURIComponent(poem.id)}`;
 await p.goto(B + poemUrl, { waitUntil: "load" });
 await ready();
 const pfull = await typeN(25);
-await p.goto(B + "/about/", { waitUntil: "load" });
+await p.goto(B + "/privacy/", { waitUntil: "load" });
 chk(((await resumeMap())[`poem:${poem.id}`] || {}).offset === 25, "D. leaving a poem part way saves its spot", JSON.stringify((await resumeMap())[`poem:${poem.id}`]));
 await p.goto(B + poemUrl, { waitUntil: "load" });
 await ready();
@@ -175,7 +185,7 @@ await p.goto(B + fableUrl, { waitUntil: "load" });
 await ready();
 chk(await target() === `${fable.text} ${fable.moral}`, "E. the surface holds the whole story and then its moral", `${(await target()).length} characters`);
 const ffull = await typeN(300);
-await p.goto(B + "/about/", { waitUntil: "load" });
+await p.goto(B + "/privacy/", { waitUntil: "load" });
 const fspot = (await resumeMap())[`parable:${fable.id}`] || {};
 chk(fspot.offset === 300 && fspot.len === ffull.length, "E. leaving it part way saves its spot, against the whole text's length", JSON.stringify(fspot));
 await p.goto(B + fableUrl, { waitUntil: "domcontentloaded" });
@@ -191,6 +201,92 @@ await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch((
 await p.waitForTimeout(300);
 const fdone = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.parable && a.corpusProgress.parable[id]), spot: (a.resume || {})["parable:" + id] }; }, fable.id);
 chk(fdone.typed && fdone.spot && fdone.spot.offset === 0, "E. finished through its moral, the parable is marked typed and its spot cleared", JSON.stringify(fdone));
+
+
+/* ---------------------------------------------------------------- F */
+console.log("\nF. a quote by its id");
+const quotes = JSON.parse(readFileSync(resolve("_site/data/quotes.json"), "utf8"));
+const quote = quotes.filter((x) => x.text && !/\n/.test(x.text) && x.text.length > 120 && x.text.length < 300)[0];
+const quoteUrl = `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(quote.id)}&from=quote`;
+await p.goto(B + quoteUrl, { waitUntil: "load" });
+await ready();
+const qfull = await typeN(40);
+await p.goto(B + "/privacy/", { waitUntil: "load" });
+chk(((await resumeMap())[`quote:${quote.id}`] || {}).offset === 40, "F. leaving a quote part way saves its spot", JSON.stringify((await resumeMap())[`quote:${quote.id}`]));
+await p.goto(B + quoteUrl, { waitUntil: "domcontentloaded" });
+const qdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+await ready();
+const qrest = await target();
+chk(qrest === qfull.slice(firstNonSpace(qfull, 40)), "F. opened again, it starts at the spot", JSON.stringify(qrest.slice(0, 20)));
+chk(!!qdrawn && qrest.replace(/\s+/g, " ").startsWith(qdrawn.replace(/\s+/g, " ").slice(0, 20)), "F. and is drawn from the spot before the page's script loads", JSON.stringify((qdrawn || "").slice(0, 20)));
+await p.click(".tt-stage").catch(() => {});
+for (const ch of qrest) await p.keyboard.type(keyFor(ch, true), { delay: 15 });
+await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch(() => {});
+await p.waitForTimeout(300);
+chk(((await resumeMap())[`quote:${quote.id}`] || {}).offset === 0, "F. finished, its spot is cleared");
+/* The reader page: the quote's place marked, and Type this quote from it. */
+await p.goto(B + quoteUrl, { waitUntil: "load" });
+await ready();
+await typeN(30);
+await p.goto(B + `/read/?quote=${encodeURIComponent(quote.id)}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 15000 });
+const qr = await p.evaluate(() => ({ here: (() => { const h = document.querySelector(".reader__here"); if (!h) return ""; const c = h.cloneNode(true); c.querySelectorAll("[data-hl-ui]").forEach((x) => x.remove()); return c.textContent; })(), type: document.querySelector(".reader__type").getAttribute("href") }));
+const qat = firstNonSpace(qfull, 30);
+chk(!!qr.here && qfull.slice(qat).startsWith(qr.here) && new URL(qr.type, B).searchParams.get("at") === String(qat), "F. the reader marks where typing stopped, and Type this quote types from there", JSON.stringify(qr));
+
+/* ---------------------------------------------------------------- G */
+console.log("\nG. an idiom by its id");
+const idioms = JSON.parse(readFileSync(resolve("_site/data/idioms.json"), "utf8"));
+const idiom = idioms.slice().sort((a, b) => b.text.length - a.text.length)[0];
+const idiomUrl = `/practice/?mode=idiom&iid=${encodeURIComponent(idiom.id)}&from=idiom`;
+await p.goto(B + idiomUrl, { waitUntil: "load" });
+await ready();
+const ifull = await typeN(12);
+await p.goto(B + "/privacy/", { waitUntil: "load" });
+chk(((await resumeMap())[`idiom:${idiom.id}`] || {}).offset === 12, "G. leaving an idiom part way saves its spot", JSON.stringify((await resumeMap())[`idiom:${idiom.id}`]));
+await p.goto(B + idiomUrl, { waitUntil: "load" });
+await ready();
+chk(await target() === ifull.slice(firstNonSpace(ifull, 12)), "G. opened again, it starts at the spot", JSON.stringify((await target()).slice(0, 20)));
+
+/* ---------------------------------------------------------------- H */
+console.log("\nH. a segment of one of your texts");
+const own = await p.evaluate(async () => {
+  const ct = await import("/assets/js/engine/custom-text.js");
+  const s = "The lamp on the desk burned low while the rain kept on at the window. ";
+  const raw = Array.from({ length: 6 }, (_, i) => `Paragraph ${i + 1}. ` + s.repeat(5)).join("\n\n");
+  const r = await ct.saveText({ title: "Rain at the window", raw });
+  return { id: r.id, segs: (await ct.getSegments(r.id)).length };
+});
+const segUrl = `/practice/?mode=custom&custom=${encodeURIComponent(own.id)}&seg=1`;
+await p.goto(B + segUrl, { waitUntil: "load" });
+await ready();
+const sfull = await typeN(33);
+await p.goto(B + "/privacy/", { waitUntil: "load" });
+chk(own.segs > 2 && ((await resumeMap())[`b:custom:${own.id}:s:1`] || {}).offset === 33, "H. leaving a segment part way saves its spot, filed under the text", JSON.stringify({ segs: own.segs, spot: (await resumeMap())[`b:custom:${own.id}:s:1`] }));
+await p.goto(B + segUrl, { waitUntil: "load" });
+await ready();
+chk(await target() === sfull.slice(firstNonSpace(sfull, 33)), "H. opened again, it starts at the spot", JSON.stringify((await target()).slice(0, 20)));
+
+/* ---------------------------------------------------------------- I */
+console.log("\nI. a library book in the reader");
+{
+  const bslug = slug;
+  const bpage = `/practice/?book=${encodeURIComponent(bslug)}&ch=0&page=1`;
+  await p.goto(B + bpage, { waitUntil: "load" });
+  await ready();
+  const bfull = await typeN(45);
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await p.goto(B + `/read/?book=${encodeURIComponent(bslug)}`, { waitUntil: "load" });
+  await p.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
+  const br = await p.evaluate(() => ({ here: (() => { const h = document.querySelector(".reader__here"); if (!h) return ""; const c = h.cloneNode(true); c.querySelectorAll("[data-hl-ui]").forEach((x) => x.remove()); return c.textContent; })(), type: document.querySelector(".reader__type").getAttribute("href"), top: (() => { const r = document.querySelector(".reader__para.is-here"); return r ? Math.round(r.getBoundingClientRect().top) : null; })() }));
+  const bat = firstNonSpace(bfull, 45);
+  const tu = new URL(br.type, B);
+  chk(!!br.here && bfull.slice(bat).startsWith(br.here) && br.top != null && br.top < 900, "I. the reader opens at the paragraph where typing stopped, the word marked", JSON.stringify(br));
+  chk(tu.searchParams.get("page") === "1" && tu.searchParams.get("at") === String(bat), "I. Type this book types from that very character", br.type);
+  await p.click(".reader__type");
+  await ready();
+  chk(await target() === bfull.slice(bat), "I. and does", JSON.stringify((await target()).slice(0, 20)));
+}
 
 chk(errs.length === 0, "no page errors", errs.join(" | "));
 await browser.close();

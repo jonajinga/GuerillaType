@@ -15,7 +15,8 @@
    Every area is a gate (copy phase 2, 16 October 2026; phases 4 and 5
    and the rest of the templates, 17 October):
      A. every page description, and the site's own;
-     B. the home, 404, offline and inbox pages;
+     B. the home, 404 and offline pages (and the inbox's, until it went
+        on 8 November 2026);
      C. the menus (src/_data/navigation.js): the header and its panels,
         the bottom bar, the phone menu and the footer;
      D. the practice page's toolbar, tooltips, mode bar and keyboard;
@@ -224,13 +225,15 @@ console.log("\nA. page descriptions");
      85 with the blog's 23 posts, its index and its tag pages, and the
      contribute hub's nine forms; one contact page replaced the forms and
      the blog went (31 October 2026), leaving 54 pages with a
-     description. */
-  chk(items.length >= 50, `every page has its description read (${items.length})`);
+     description. The about page and the FAQ joined the guide, and the
+     page about money, its wall of names and the inbox went (8 November
+     2026), leaving 49. */
+  chk(items.length >= 45, `every page has its description read (${items.length})`);
   area("no description breaks the voice", items);
 }
 
-console.log("\nB. the home, 404, offline and inbox pages");
-area("their copy keeps the voice", ["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk"].map((p) => [p, templateCopy(read(p))]));
+console.log("\nB. the home, 404 and offline pages");
+area("their copy keeps the voice", ["src/index.njk", "src/404.njk", "src/offline.njk"].map((p) => [p, templateCopy(read(p))]));
 
 console.log("\nC. the menus");
 {
@@ -276,7 +279,7 @@ console.log("\nG. the results card");
 
 console.log("\nH. every other page and template");
 {
-  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk",
+  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk",
     "src/_includes/partials/nav/header.njk", "src/_includes/partials/nav/tab-bar.njk", "src/_includes/partials/nav/phone-menu.njk", "src/_includes/partials/footer/site-footer.njk",
     "src/_includes/partials/practice/typing-shell.njk", "src/_includes/partials/practice/live-stats.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
   const items = [];
@@ -323,7 +326,6 @@ console.log("\nI. the catalogs");
     pick("modes.js", (await load("src/_data/modes.js")).default, items);
     pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ACHIEVEMENTS, items);
     pick("navigation.js", (await load("src/_data/navigation.js")).default, items);
-    for (const a of (await load("src/_data/announcements.js")).default) items.push(["announcements.js", `${a.title || ""}\n${a.body || ""}`]);
   } finally { process.chdir(cwd); }
   chk(items.length > 1000, `catalog names and descriptions are read (${items.length})`);
   area("challenges, drills, word lists, lessons, stages and achievements keep the voice", items);
@@ -355,7 +357,7 @@ console.log("\nK. headings");
      Standard Ebooks manual, 8.1.3). A name keeps its own capitals: a
      heading that is only a name is listed in NAMES, exactly. */
   const SMALL = new Set("a an the and but or nor for so yet as at by in of on to up via per with from into onto over than vs".split(" "));
-  const NAMES = new Set(["GuerillaType", "Pikes Peak Web Designs"]);
+  const NAMES = new Set(["GuerillaType"]);
   const titleCase = (h) => {
     const w = h.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, " ").match(/[A-Za-z][\w'’-]*/g) || [];
     const rest = w.slice(1).filter((x) => !SMALL.has(x.toLowerCase()) && !/^[A-Z0-9]+$/.test(x));
@@ -385,7 +387,7 @@ console.log("\nL. the built pages set curly quotes");
      stay in code, keys and anything a reader types. Skipped, and said
      so, when there is no build to read. */
   const SITE = join(ROOT, "_site");
-  const PAGES = ["index.html", "about/index.html", "faq/index.html", "guide/index.html", "privacy/index.html", "terms/index.html", "license/index.html", "support/index.html", "settings/index.html", "stats/index.html", "inbox/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
+  const PAGES = ["index.html", "guide/index.html", "privacy/index.html", "terms/index.html", "license/index.html", "contact/index.html", "settings/index.html", "stats/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
   let haveSite = true;
   try { readdirSync(SITE); } catch { haveSite = false; }
   if (!haveSite) console.log("  SKIP  no _site to read: build first (npm run build)");

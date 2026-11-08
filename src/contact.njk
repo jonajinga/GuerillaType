@@ -14,7 +14,8 @@ pageSlug: contact
   script. pages/contact-boot.js adds what needs one: required fields for
   the choice in view (and none for the hidden ones, which it disables so
   they are not sent), the subject line, the choice in the address, the
-  test filled in from the practice page, FAQ answers for a question, and
+  test filled in from the practice page, the guide's answers for a
+  question, and
   sending in place with the answer on this page.
 
   Field names are the ones the old forms sent, so the messages read the
@@ -32,6 +33,14 @@ pageSlug: contact
   <input type="hidden" name="redirect" value="https://guerillatype.com/contact-thanks/">
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+  {#- The owner's decision of 8 November 2026: no payments of any kind,
+      and the best support is feedback. Under the title, not in it: a
+      page's heading holds its title alone. -#}
+  <p class="contact__lede">The site is free, and the best way to support it is feedback: tell me what works, what does not, and what you would like to type.</p>
+  {#- The owner's decision of 8 November 2026: contributions are invited.
+      The code and the site's own words are CC0 (/license/). -#}
+  <p class="contact__lede">The code and the site's own words are in the public domain, so anyone may help improve them. The source is on <a href="https://github.com/jonajinga/GuerillaType">GitHub</a>, and <a href="https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> says how to start.</p>
+
   <fieldset class="contact__choices">
     <legend class="contact__legend">What would you like to do?</legend>
     {% set choices = [
@@ -42,7 +51,7 @@ pageSlug: contact
       ["game", "Suggest a game", "A typing game you would play."],
       ["review", "Leave a review", "What you think of the site."],
       ["thanks", "Say thank you", "A short note."],
-      ["question", "Ask a question", "Something the FAQ does not answer."],
+      ["question", "Ask a question", "Something the guide does not answer."],
       ["other", "Something else", "Anything at all."]
     ] %}
     <div class="contact__grid">
@@ -218,7 +227,7 @@ pageSlug: contact
       <textarea id="c-question" name="question" rows="4" maxlength="4000" data-required aria-describedby="c-faq-hint"></textarea>
     </div>
     <div class="contact__faq" id="c-faq" hidden>
-      <p class="contact__faq-title" id="c-faq-hint">The FAQ may already answer it:</p>
+      <p class="contact__faq-title" id="c-faq-hint">The guide may already answer it:</p>
       <ul class="contact__faq-list" id="c-faq-list"></ul>
     </div>
     <script type="application/json" id="c-faq-index">{{ faqIndex | dump | safe }}</script>

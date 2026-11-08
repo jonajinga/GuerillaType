@@ -5,9 +5,11 @@
 
    What it draws into its host:
    - one row of tools at the top: a book's chapters, Type this book (or
-     poem, parable, quote, idiom), the text size (one preference,
-     readerSize, kept on this device like the typing text's size),
-     Print, and Zen reading;
+     poem, parable, quote, idiom), Highlights and notes, and Zen
+     reading. The text size is one setting (readerSize, Settings,
+     Reading), kept on this device like the typing text's size; the
+     reader has no buttons for it, and no Print (the owner's request of
+     8 November 2026);
    - the text: its title (or, on the practice page, only the line under
      it, since the title is already above), a book's chapter as a
      heading, and one block per paragraph (a stanza of a poem);
@@ -16,10 +18,11 @@
 
    Two views. The whole chapter (or the whole poem or parable), and one
    paragraph alone: choosing a paragraph (a click or a tap on it, or
-   Enter on it) shows only that one, with Previous paragraph and Next
+   Enter on it) shows only that one, under a thin line of how far
+   through the chapter it is, with Previous paragraph and Next
    paragraph (the arrow keys, J and K), which go on into the chapters
-   either side, and Whole chapter, which goes back to the chapter at
-   that paragraph. Type this book types from the paragraph in view, or
+   either side, and Whole chapter (or Escape), which goes back to the
+   chapter at that paragraph. Type this book types from the paragraph in view, or
    the one chosen, through the practice page's &at= (practice-boot.js,
    resumeAt).
 
@@ -41,8 +44,9 @@
 
 import { icon } from "../util/icons.js";
 import { getActive, updateActive } from "../profiles.js";
-import { readPlace, saveReadPlace, markRead, isRead } from "../engine/reading.js";
-import { chapterParas } from "./doc.js";
+import { readPlace, readRecord, saveReadPlace, markRead, isRead } from "../engine/reading.js";
+import { bookPlace, readSpot, spotKey, targetLength, SPOT_KINDS } from "../engine/resume-spot.js";
+import { chapterParas, placeInChapter, locate } from "./doc.js";
 
 export const READER_SIZES = 5;
 export const READER_SIZE_DEFAULT = 3;
@@ -97,7 +101,15 @@ function singleKeyOff() {
                        "<kind>:<id>" unless given
      lead              an element shown after the title, before the text
                        (a Wikipedia article's picture and attribution)
-     foot              an element shown after the text's end */
+     foot              an element shown after the text's end
+     typing            true on the reader page: where typing stopped in
+                       the text (engine/resume-spot.js) is marked, Type
+                       this book types from that very character when the
+                       paragraph in view holds it, and the reader opens
+                       there when it is newer than the place read; a
+                       book's typed paragraphs are marked
+     book.unit         what a chapter is called: "chapter", or "page" for
+                       a Wikipedia article, whose pages are its sections */
 export function mountReader(host, opts) {
   const o = opts || {};
   const isBook = !!o.book;
@@ -108,12 +120,54 @@ export function mountReader(host, opts) {
   const Unit = unit[0].toUpperCase() + unit.slice(1);
   const lastCh = isBook ? o.book.chapters.length - 1 : 0;
   const uid = Math.random().toString(36).slice(2, 8);
+  /* A book's chapter, or a Wikipedia article's page. */
+  const chap = (isBook && o.book.unit) || "chapter";
+  const Chap = chap[0].toUpperCase() + chap.slice(1);
+
+  /* ── Where typing stopped (the reader page only) ── */
+  const typing = !!o.typing && !o.cursor;
+  /* A book's place, kept as the profile has it (engine/resume-spot.js),
+     and fitted to a chapter once its text is here. */
+  const bookTp = typing && isBook ? bookPlace(null, o.book.slug, sig) : null;
+  /* The chapter the place falls in, without its text: a place at the end
+     of a chapter is the start of the next. */
+  function typingChapter() {
+    if (!bookTp) return -1;
+    const n = (o.book.chapters[bookTp.ch] || {}).n || 0;
+    if (bookTp.kind === "after" && bookTp.para + 1 >= n) return bookTp.ch + 1 <= lastCh ? bookTp.ch + 1 : -1;
+    return bookTp.ch <= lastCh ? bookTp.ch : -1;
+  }
+  /* The place in chapter c, as { ch, para (index in `list`), page, at,
+     char }, or null. */
+  function typingIn(c, list) {
+    if (!bookTp || typingChapter() !== c) return null;
+    if (bookTp.ch !== c) return { ch: c, para: 0, page: 0, at: 0, char: 0 };
+    const got = placeInChapter(bookTp, list);
+    return got && !got.next ? got : null;
+  }
+  /* An item's place: its spot (a poem, a parable, a quote or an idiom by
+     its id), as an offset in its target. */
+  const itemSpot = typing && !isBook && SPOT_KINDS.has(kind) && o.doc ? readSpot(spotKey({ kind, id }), targetLength(o.doc.target)) : null;
+  /* The typed marks of a book, chapter by chapter ("<ch>:p<n>"), when
+     they were saved against this structure. */
+  const typedMarks = (() => {
+    if (!typing || !isBook) return {};
+    const bp = ((getActive() || {}).bookProgress || {})[o.book.slug];
+    return bp && bp.typed && (!bp.sig || !sig || bp.sig === sig) ? bp.typed : {};
+  })();
+  const isTypedPara = (c, i) => !!typedMarks[`${c}:p${i}`];
+  const chapterTyped = (c) => {
+    const n = (o.book.chapters[c] || {}).n || 0;
+    for (let i = 0; i < n; i++) if (!isTypedPara(c, i)) return false;
+    return n > 0;
+  };
+  let tpHere = null;   // the typing place in the chapter shown
 
   let ch = 0;
   let paras = [];
   let view = "chapter";
   let cur = 0;          // the paragraph shown alone, in the paragraph view
-  let size = readerSize();
+  const size = readerSize();
   let saveTimer = 0;
   let readTimer = 0;
   let pending = null;   // a place not yet saved
@@ -135,7 +189,7 @@ export function mountReader(host, opts) {
   if (isBook) {
     const wrap = document.createElement("label");
     wrap.className = "reader__chapter-pick";
-    wrap.innerHTML = `<span class="visually-hidden">Chapter</span><select id="reader-chapter-${uid}" class="reader__select">${o.book.chapters.map((c, i) => `<option value="${i}">${i + 1}${c.title ? ". " + esc(c.title) : ""}</option>`).join("")}</select>`;
+    wrap.innerHTML = `<span class="visually-hidden">${Chap}</span><select id="reader-chapter-${uid}" class="reader__select">${o.book.chapters.map((c, i) => `<option value="${i}">${i + 1}${c.title ? ". " + esc(c.title) : ""}${typing && chapterTyped(i) ? ", typed" : ""}</option>`).join("")}</select>`;
     picker = wrap.querySelector("select");
     tools.appendChild(wrap);
   }
@@ -154,54 +208,6 @@ export function mountReader(host, opts) {
   hlBtn.innerHTML = icon("highlighter");
   hlBtn.disabled = o.highlights === false;
   if (o.highlights !== false) tools.appendChild(hlBtn);
-  /* On a phone the less used tools (the text size, Print) go into More
-     (notes/reading-features-plan.md, D1): the same controls, shown in a
-     small menu under it. On a wider screen More is not shown and they
-     sit in the row. */
-  const moreBtn = document.createElement("button");
-  moreBtn.type = "button";
-  moreBtn.className = "btn btn--icon reader__more";
-  moreBtn.id = `reader-more-${uid}`;
-  moreBtn.setAttribute("aria-label", "More");
-  moreBtn.setAttribute("aria-expanded", "false");
-  moreBtn.setAttribute("aria-controls", `reader-extra-${uid}`);
-  moreBtn.dataset.tip = "Text size and Print";
-  moreBtn.innerHTML = icon("ellipsis");
-  tools.appendChild(moreBtn);
-  const extra = document.createElement("div");
-  extra.className = "reader__extra";
-  extra.id = `reader-extra-${uid}`;
-  extra.setAttribute("role", "group");
-  extra.setAttribute("aria-label", "Text size and Print");
-  tools.appendChild(extra);
-  const sizeGroup = document.createElement("div");
-  sizeGroup.className = "reader__size";
-  sizeGroup.setAttribute("role", "group");
-  sizeGroup.setAttribute("aria-label", "Text size");
-  sizeGroup.innerHTML = `<button type="button" class="btn btn--icon" data-step="-1" aria-label="Smaller text" data-tip="Smaller text">${icon("a-arrow-down")}</button><button type="button" class="btn btn--icon" data-step="1" aria-label="Larger text" data-tip="Larger text">${icon("a-arrow-up")}</button>`;
-  extra.appendChild(sizeGroup);
-  const printBtn = document.createElement("button");
-  printBtn.type = "button";
-  printBtn.className = "btn btn--icon reader__print";
-  printBtn.setAttribute("aria-label", "Print");
-  printBtn.dataset.tip = "Print the text";
-  printBtn.innerHTML = icon("printer");
-  extra.appendChild(printBtn);
-  const closeMore = ({ focus = false } = {}) => {
-    if (moreBtn.getAttribute("aria-expanded") !== "true") return;
-    moreBtn.setAttribute("aria-expanded", "false");
-    tools.removeAttribute("data-more-open");
-    if (focus) moreBtn.focus({ preventScroll: true });
-  };
-  moreBtn.addEventListener("click", () => {
-    const on = moreBtn.getAttribute("aria-expanded") !== "true";
-    moreBtn.setAttribute("aria-expanded", on ? "true" : "false");
-    tools.toggleAttribute("data-more-open", on);
-    if (on) { const first = extra.querySelector("button:not(:disabled)"); if (first) first.focus({ preventScroll: true }); }
-  });
-  extra.addEventListener("keydown", (e) => { if (e.key === "Escape" && tools.hasAttribute("data-more-open")) { e.preventDefault(); e.stopPropagation(); closeMore({ focus: true }); } });
-  const outside = (e) => { if (tools.hasAttribute("data-more-open") && !extra.contains(e.target) && !moreBtn.contains(e.target)) closeMore(); };
-  document.addEventListener("pointerdown", outside, true);
   const zenBtn = document.createElement("button");
   zenBtn.type = "button";
   zenBtn.className = "btn btn--icon reader__zen";
@@ -253,25 +259,34 @@ export function mountReader(host, opts) {
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
   head.innerHTML = headHtml;
   if (headHtml) article.appendChild(head);
-  if (o.lead) article.appendChild(o.lead);
+  if (o.lead) { o.lead.classList.add("reader__lead"); article.appendChild(o.lead); }
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
   if (isBook) article.appendChild(chapterHead);
 
-  /* One paragraph alone: the way back and forth, above it, so it stays
-     where it is whatever the length of the paragraph. */
+  /* One paragraph alone: above it only a thin line, how far through the
+     chapter (or the text) this paragraph is, between Previous and Next,
+     and the way back to the whole chapter (the owner's request of 8
+     November 2026: no title, author, source or count in this view; a
+     screen reader still hears which paragraph, of how many). It sits
+     above the paragraph, so it stays where it is whatever the
+     paragraph's length. */
+  const whole = `Whole ${isBook ? chap : NOUN[kind] || "text"}`;
   const single = document.createElement("nav");
   single.className = "reader__single";
   single.setAttribute("aria-label", `${Unit}s`);
   single.hidden = true;
-  single.innerHTML = `<button type="button" class="btn btn--icon reader__single-prev" aria-label="Previous ${unit}" data-tip="Previous ${unit} (<kbd>&larr;</kbd> or <kbd>K</kbd>)">${icon("chevron-left")}</button>`
-    + `<span class="reader__single-where"><span class="reader__single-count"></span><button type="button" class="reader__single-all">Whole ${isBook ? "chapter" : NOUN[kind] || "text"}</button></span>`
-    + `<button type="button" class="btn btn--icon reader__single-next" aria-label="Next ${unit}" data-tip="Next ${unit} (<kbd>&rarr;</kbd> or <kbd>J</kbd>)">${icon("chevron-right")}</button>`;
+  single.innerHTML = `<button type="button" class="btn btn--icon reader__single-prev" aria-label="Previous ${unit}" aria-keyshortcuts="ArrowLeft K" data-tip="<strong>Previous ${unit}</strong><br>Or press <kbd>&larr;</kbd> or <kbd>K</kbd>.">${icon("chevron-left")}</button>`
+    + `<span class="reader__single-line" aria-hidden="true"><span class="reader__single-fill"></span></span>`
+    + `<span class="reader__single-count visually-hidden"></span>`
+    + `<button type="button" class="btn btn--icon reader__single-next" aria-label="Next ${unit}" aria-keyshortcuts="ArrowRight J" data-tip="<strong>Next ${unit}</strong><br>Or press <kbd>&rarr;</kbd> or <kbd>J</kbd>.">${icon("chevron-right")}</button>`
+    + `<button type="button" class="btn btn--icon reader__single-all" aria-label="${whole}" aria-keyshortcuts="Escape" data-tip="<strong>${whole}</strong><br>Or press <kbd>Esc</kbd>.">${icon("book-open")}</button>`;
   article.appendChild(single);
   const prevOne = single.querySelector(".reader__single-prev");
   const nextOne = single.querySelector(".reader__single-next");
   const countOne = single.querySelector(".reader__single-count");
+  const fillOne = single.querySelector(".reader__single-fill");
   const allBtn = single.querySelector(".reader__single-all");
 
   const body = document.createElement("div");
@@ -302,12 +317,12 @@ export function mountReader(host, opts) {
   if (isBook) {
     pager = document.createElement("nav");
     pager.className = "reader__pager";
-    pager.setAttribute("aria-label", "Chapters");
-    pager.innerHTML = `<button type="button" class="btn reader__prev">${icon("chevron-left")}<span>Previous chapter</span></button><span class="reader__count"></span><button type="button" class="btn reader__next"><span>Next chapter</span>${icon("chevron-right")}</button>`;
+    pager.setAttribute("aria-label", `${Chap}s`);
+    pager.innerHTML = `<button type="button" class="btn reader__prev">${icon("chevron-left")}<span>Previous ${chap}</span></button><span class="reader__count"></span><button type="button" class="btn reader__next"><span>Next ${chap}</span>${icon("chevron-right")}</button>`;
     end.appendChild(pager);
   }
   article.appendChild(end);
-  if (o.foot) article.appendChild(o.foot);
+  if (o.foot) { o.foot.classList.add("reader__foot"); article.appendChild(o.foot); }
   root.appendChild(article);
 
   host.replaceChildren(root);
@@ -339,7 +354,12 @@ export function mountReader(host, opts) {
         : `<p class="reader__p">${partHtml(p.parts[0], 0, i, cursor)}</p>`;
       const here = cursor && cursor.para === i ? " is-here" : "";
       const desc = pick ? ` aria-describedby="${hint.id}"` : "";
-      return `<div class="reader__para${p.cls ? " reader__para--" + p.cls : ""}${here}" data-para="${i}" tabindex="-1"${desc}>${inner}</div>`;
+      /* A paragraph typed to its end (a book's typed mark), on the
+         reader page: a quiet check beside it, and "Typed" said first. */
+      const typed = typing && isBook && isTypedPara(ch, p.idx);
+      const tick = typed ? `<span class="reader__tick" aria-hidden="true" data-hl-ui>${icon("check")}</span>` : "";
+      const body = typed ? inner.replace(/^(<p class="[^"]*">(?:<span class="reader__line">)?)/, `$1<span class="visually-hidden" data-hl-ui>Typed. </span>`) : inner;
+      return `<div class="reader__para${p.cls ? " reader__para--" + p.cls : ""}${here}${typed ? " is-typed" : ""}" data-para="${i}" tabindex="-1"${desc}>${tick}${body}</div>`;
     }).join("");
     rove(0);
     paintDone();
@@ -365,7 +385,7 @@ export function mountReader(host, opts) {
     if (!pager) return;
     pager.querySelector(".reader__prev").disabled = ch <= 0;
     pager.querySelector(".reader__next").disabled = ch >= lastCh;
-    pager.querySelector(".reader__count").textContent = `Chapter ${ch + 1} of ${lastCh + 1}`;
+    pager.querySelector(".reader__count").textContent = `${Chap} ${ch + 1} of ${lastCh + 1}`;
     if (picker) picker.value = String(ch);
   }
   async function showChapter(next, at, cursor) {
@@ -375,13 +395,13 @@ export function mountReader(host, opts) {
     if (cursor === undefined) cursor = o.cursor && o.cursor.ch === c ? o.cursor : null;
     ch = c;
     loadingCh = c;
-    chapterHead.textContent = o.book.chapters[c].title || `Chapter ${c + 1}`;
+    chapterHead.textContent = o.book.chapters[c].title || `${Chap} ${c + 1}`;
     /* The chapter being typed is named in the practice page's title row
        already: its heading here is for a screen reader only. */
     chapterHead.classList.toggle("visually-hidden", o.quietChapter === c);
     paintPager();
     stopEnd();
-    body.innerHTML = `<p class="reader__status">Loading this chapter.</p>`;
+    body.innerHTML = `<p class="reader__status">Loading this ${chap}.</p>`;
     paras = [];
     let texts;
     try {
@@ -391,11 +411,16 @@ export function mountReader(host, opts) {
     }
     if (destroyed || loadingCh !== c) return false;
     if (!texts) {
-      body.innerHTML = `<p class="reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-retry>Try again</button></p>`;
+      body.innerHTML = `<p class="reader__status">This ${chap} did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-retry>Try again</button></p>`;
       body.querySelector("[data-retry]").addEventListener("click", () => showChapter(c, at, cursor));
       return false;
     }
-    paint(chapterParas(texts, o.book.slug), cursor);
+    const list = chapterParas(texts, o.book.slug);
+    /* Where typing stopped, when it is in this chapter: marked, and the
+       place Type this book types from. */
+    tpHere = typingIn(c, list);
+    if (!cursor && tpHere) cursor = { ch: c, para: tpHere.para, part: 0, char: tpHere.char, atStart: false };
+    paint(list, cursor);
     if (o.onChapter) o.onChapter(c);
     if (at != null) goTo(at, false);
     return true;
@@ -438,6 +463,9 @@ export function mountReader(host, opts) {
   function typeSpec(i) {
     const p = paras[i];
     if (!p) return isBook ? { ch, para: 0, page: 0, at: 0 } : { para: 0, at: 0 };
+    /* The paragraph where typing stopped: from that very character. */
+    if (isBook && tpHere && tpHere.para === p.idx) return { ch, para: p.idx, page: tpHere.page, at: tpHere.at };
+    if (!isBook && itemHit && itemHit.para === i) return { para: i, at: itemSpot.offset };
     return isBook ? { ch, para: p.idx, page: p.page, at: p.parts[0].start } : { para: i, at: p.parts[0].start };
   }
   function paintType() {
@@ -515,7 +543,8 @@ export function mountReader(host, opts) {
     });
     if (view !== "paragraph") return;
     const n = paras.length;
-    countOne.textContent = `${Unit} ${cur + 1} of ${n}${isBook ? `, chapter ${ch + 1}` : ""}`;
+    countOne.textContent = `${Unit} ${cur + 1} of ${n}${isBook ? `, ${chap} ${ch + 1}` : ""}`;
+    fillOne.style.width = `${n ? ((cur + 1) / n) * 100 : 0}%`;
     prevOne.disabled = cur <= 0 && (!isBook || ch <= 0);
     nextOne.disabled = cur >= n - 1 && (!isBook || ch >= lastCh);
   }
@@ -541,13 +570,38 @@ export function mountReader(host, opts) {
     watchEnd();
   }
   function flushIfChapter() { if (view === "chapter") flush(); }
-  async function step(d) {
+  /* One press, one paragraph, every time (the owner's report of 8
+     November 2026: the arrow keys had to be pressed twice). Three
+     things could lose a press, and none does now:
+     - focus left on the paragraph just hidden, which a browser may move
+       to nothing in its own time; focus that was on the text, or on
+       nothing, follows the paragraph shown instead;
+     - a press while the next chapter loads, which found no paragraphs
+       and did nothing; presses now wait their turn and each one counts;
+     - a press while the reader is still opening on one paragraph alone
+       (&view=paragraph), before that view was drawn; it now counts once
+       the paragraph is there. */
+  function focusFollows() {
+    const a = document.activeElement;
+    if (!a || a === document.body || a === document.documentElement || !a.isConnected) return true;
+    if (body.contains(a)) return true;
+    return !a.getClientRects().length;
+  }
+  let steps = Promise.resolve();
+  function step(d) {
+    steps = steps.then(() => stepNow(d)).catch((err) => console.error(err));
+    return steps;
+  }
+  async function stepNow(d) {
+    if (destroyed) return;
+    if (view !== "paragraph" && openingOne) await opened;
     if (view !== "paragraph" || !paras.length) return;
+    const follow = focusFollows();
     const n = cur + d;
-    if (n >= 0 && n < paras.length) { showOne(n); return; }
+    if (n >= 0 && n < paras.length) { showOne(n, { focus: follow }); return; }
     if (!isBook) return;
-    if (d > 0 && ch < lastCh) { if (await showChapter(ch + 1, null)) showOne(0); }
-    else if (d < 0 && ch > 0) { if (await showChapter(ch - 1, null)) showOne(paras.length - 1); }
+    if (d > 0 && ch < lastCh) { if (await showChapter(ch + 1, null)) showOne(0, { focus: follow }); }
+    else if (d < 0 && ch > 0) { if (await showChapter(ch - 1, null)) showOne(paras.length - 1, { focus: follow }); }
   }
   /* Back to the whole chapter, at the paragraph that was alone. */
   function showAll({ focus = true } = {}) {
@@ -560,7 +614,7 @@ export function mountReader(host, opts) {
       rove(cur);
       if (focus) el.focus({ preventScroll: true });
     }
-    say.textContent = `The whole ${isBook ? "chapter" : NOUN[kind] || "text"}, at ${unit} ${cur + 1}.`;
+    say.textContent = `The whole ${isBook ? chap : NOUN[kind] || "text"}, at ${unit} ${cur + 1}.`;
     pending = placeOf(cur);
     paintType();
     flush();
@@ -715,7 +769,9 @@ export function mountReader(host, opts) {
   const onKey = (e) => {
     if (destroyed || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
-    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], input, textarea, select, [contenteditable='true']")) return;
+    /* A dialog, a menu, a field, and the highlight bar (a toolbar,
+       whose arrow keys move between its buttons) keep their own keys. */
+    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], [role='toolbar'], input, textarea, select, [contenteditable='true']")) return;
     /* Highlights' keys first (H, N, S, and Escape while selecting). */
     if (hlApi && hlApi.key(e)) return;
     if (e.key === "Escape" && inZen()) { e.preventDefault(); e.stopImmediatePropagation(); leaveZen(); return; }
@@ -724,7 +780,10 @@ export function mountReader(host, opts) {
       if (inZen()) leaveZen(); else enterZen();
       return;
     }
-    if (view !== "paragraph") return;
+    if (view !== "paragraph" && !openingOne) return;
+    /* One paragraph alone is one Escape from the whole chapter (on the
+       practice page, a second Escape goes back to the typing). */
+    if (e.key === "Escape") { if (view !== "paragraph") return; e.preventDefault(); e.stopImmediatePropagation(); showAll(); return; }
     const next = e.key === "ArrowRight" || ((e.key === "j" || e.key === "J") && !singleKeyOff());
     const prev = e.key === "ArrowLeft" || ((e.key === "k" || e.key === "K") && !singleKeyOff());
     if (!next && !prev) return;
@@ -734,29 +793,6 @@ export function mountReader(host, opts) {
   addEventListener("keydown", onKey, true);
 
   /* ── Tools ── */
-  function setSize(next) {
-    const v = Math.max(1, Math.min(READER_SIZES, next));
-    if (v === size) return;
-    const keep = view === "chapter" && paras.length ? placeIndex() : -1;
-    size = v;
-    root.dataset.size = String(v);
-    sizeGroup.querySelector('[data-step="-1"]').disabled = v <= 1;
-    sizeGroup.querySelector('[data-step="1"]').disabled = v >= READER_SIZES;
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences.readerSize = v;
-      return p;
-    });
-    /* The paragraph that was at the top stays there. */
-    if (keep > 0) goTo(keep, false);
-  }
-  sizeGroup.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-step]");
-    if (b) setSize(size + Number(b.dataset.step));
-  });
-  sizeGroup.querySelector('[data-step="-1"]').disabled = size <= 1;
-  sizeGroup.querySelector('[data-step="1"]').disabled = size >= READER_SIZES;
-  printBtn.addEventListener("click", () => { flush(); closeMore(); if (hlApi) hlApi.print(); else window.print(); });
   async function changeChapter(c) {
     const wasOne = view === "paragraph";
     view = "chapter";
@@ -775,16 +811,30 @@ export function mountReader(host, opts) {
   }
 
   /* ── Open ── */
+  /* Where typing stopped in an item, as a paragraph and a character. */
+  const itemHit = itemSpot && o.doc ? locate(o.doc.paras || [], itemSpot.offset) : null;
   const saved = readPlace(null, kind, id, sig);
-  const open = o.open || saved || { ch: 0, para: 0 };
+  /* Typing that stopped later than the reading did: the reader opens at
+     it. The same when the address names a chapter and no paragraph (the
+     practice page's way back) and typing stopped in that chapter. */
+  const readAt = (readRecord(null, kind, id) || {}).at || "";
+  const typedAt = bookTp ? bookTp.at : itemSpot ? itemSpot.at || "" : "";
+  const typingNewer = !!typedAt && (!saved || typedAt > readAt);
+  let open = o.open || (typingNewer ? null : saved) || { ch: 0, para: 0 };
+  let toTyping = false;
+  if (isBook && typing && typingChapter() >= 0) {
+    if (o.open ? o.open.para == null && (o.open.ch || 0) === typingChapter() : typingNewer) { open = { ch: typingChapter(), para: 0 }; toTyping = true; }
+  } else if (!isBook && itemHit && !o.open && typingNewer) { open = { para: itemHit.para }; }
+  /* Opening on one paragraph alone: true until it is drawn. */
+  let openingOne = o.view === "paragraph";
   const opened = (async () => {
     let i = 0;
     if (isBook) {
       const c = Math.max(0, Math.min(lastCh, open.ch || 0));
-      await showChapter(c, null, o.cursor && o.cursor.ch === c ? o.cursor : null);
-      i = Math.max(0, paras.findIndex((p) => p.idx === (open.para || 0)));
+      await showChapter(c, null, o.cursor && o.cursor.ch === c ? o.cursor : undefined);
+      i = Math.max(0, paras.findIndex((p) => p.idx === (toTyping && tpHere ? tpHere.para : open.para || 0)));
     } else {
-      paint((o.doc && o.doc.paras) || [], o.cursor || null);
+      paint((o.doc && o.doc.paras) || [], o.cursor || (itemHit && !(itemSpot.offset <= 0) ? { ...itemHit, atStart: false } : null));
       i = Math.max(0, Math.min(paras.length - 1, open.para || 0));
     }
     if (o.view === "paragraph" && choosable()) showOne(i, { focus: !!o.focusOpen, announce: false });
@@ -794,7 +844,7 @@ export function mountReader(host, opts) {
       else rove(0);
     }
     paintType();
-  })();
+  })().finally(() => { openingOne = false; });
 
   /* Highlights and notes: loaded once the text is drawn, so the first
      paint never waits for them. */
@@ -846,7 +896,6 @@ export function mountReader(host, opts) {
       removeEventListener("keydown", onKey, true);
       removeEventListener("scroll", zenScrolled);
       for (const t of MOVES) removeEventListener(t, moved, { capture: true });
-      document.removeEventListener("pointerdown", outside, true);
       if (hlApi) { hlApi.destroy(); hlApi = null; }
       document.removeEventListener("visibilitychange", hidden);
       document.removeEventListener("fullscreenchange", fsChange);

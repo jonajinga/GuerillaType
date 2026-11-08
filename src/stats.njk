@@ -32,10 +32,10 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <section class="stats-section"> with an h3, "2". A label may be
     shorter than its heading (data-contents-label), to keep to one line.
 
-    Six categories, in the order a reader asks (notes/
+    Seven categories, in the order a reader asks (notes/
     settings-stats-sections.md): my level, my progress over time, my
-    keys, my letters and words, my runs and bests, and achievements,
-    whose long grid comes last. A new report goes into the category it
+    keys, my letters and words, my runs and bests, my games, and
+    achievements, whose long grid comes last. A new report goes into the category it
     answers, marked "2"; check-contents fails if a heading is left out
     of the list.
 
@@ -261,6 +261,25 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <div class="stats-section__title"><h3 tabindex="-1">Recent runs</h3></div>
     <div id="sessions-list" class="stats-empty">No runs yet. Your finished tests will be listed here.</div>
   </section>
+</section>
+
+{# Games (stats/games-view.js): each game and mode, from the profile's
+   gameStats. A section of its own, like Achievements: games add no XP
+   and no level (the owner's decision of 8 November 2026). The games'
+   names and modes come from src/_data/games.js. #}
+<section class="stats-section" id="game-stats" data-contents-level="1">
+  <div class="stats-section__title"><h2 id="games-title" tabindex="-1">Games</h2></div>
+  <p class="stats-section__lede">For each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played. Games keep their own bests and add nothing to your level or XP.</p>
+  <div id="game-stats-root" class="game-stats"></div>
+  <script type="application/json" id="game-stats-names">[
+    {%- for g in games -%}
+    {"id":{{ g.id | dump | safe }},"title":{{ g.title | dump | safe }},"url":{{ g.url | dump | safe }},"wins":{{ "true" if g.wins else "false" }},"modes":[
+      {%- for m in g.modes -%}
+      {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}}{% if not loop.last %},{% endif %}
+      {%- endfor -%}
+    ]}{% if not loop.last %},{% endif %}
+    {%- endfor -%}
+  ]</script>
 </section>
 
 {# Last: a tile for every achievement, the longest part of the page. #}

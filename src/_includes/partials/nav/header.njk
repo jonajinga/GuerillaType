@@ -42,7 +42,6 @@
                   <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
-                    {%- if i.note == "inbox" %}<span class="section-panel__note" data-inbox-count hidden></span>{% endif %}
                     {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
                   {%- endif %}{% endfor %}
@@ -52,10 +51,7 @@
             </div>
           </div>
 {%- endmacro -%}
-{#- data-inbox-dates: every announcement's time (src/_data/announcements.js),
-    which nav.js compares with the profile's read mark for the unread
-    dot on You and the count beside Inbox, in this browser. -#}
-<header class="site-header" id="site-header" data-inbox-dates="{% for a in announcements %}{{ a.at }}{% if not loop.last %} {% endif %}{% endfor %}">
+<header class="site-header" id="site-header">
   <div class="site-header__inner">
     <a class="site-brand" href="/" aria-label="{{ site.title }} home">
       <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
@@ -107,22 +103,21 @@
       <a class="header-button header-link" id="header-{{ b.headerButton }}" href="{{ b.href }}" aria-label="{{ b.label }}" data-tip="{{ b.label }}" data-header-link{% if page.url == b.href %} aria-current="page"{% endif %}>{% inlineSvg b.headerButton %}</a>
       {%- endfor %}
       {#- You: its section's panel from an icon button, anchored to the
-          button's right edge. The dot is the unread Inbox (nav.js), with
-          the count in the button's name. -#}
+          button's right edge. -#}
       {%- for s in navigation.sections %}{% if s.tool %}
       <div class="section-nav__item header-tool" data-section="{{ s.id }}">
         <button type="button" class="header-button header-tool__button" id="section-button-{{ s.id }}" aria-label="{{ s.label }}" data-tip="{{ s.label }}"
                 aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
                 {% if here == s.id and not onButton %}aria-current="true"{% endif %}
                 {% if s.id == "you" %}data-you-button{% endif %}>
-          {% inlineSvg s.icon %}{% if s.id == "you" %}<span class="header-tool__dot" data-inbox-dot hidden></span>{% endif %}
+          {% inlineSvg s.icon %}
         </button>
 {{ sectionPanel(s, page.url, true) }}
       </div>
       {%- endif %}{% endfor %}
       <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
-              aria-expanded="false" aria-controls="phone-menu" data-menu-open data-inbox-menu>
-        {% inlineSvg "menu" %}<span class="header-menu__dot" data-inbox-dot hidden></span>
+              aria-expanded="false" aria-controls="phone-menu" data-menu-open>
+        {% inlineSvg "menu" %}
       </button>
     </div>
   </div>

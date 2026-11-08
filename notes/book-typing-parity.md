@@ -1,12 +1,12 @@
-# EnterTrained parity
+# Parity with a site for typing books
 
-The owner's request of 7 November 2026: "look at EnterTrained's options of using tab to reset inside of a paragraph and of being able to skip a paragraph or sentence if the user wants to, we should have these features as well. For quotes make sure we have a previous quote/next quote option. See if we need to add anything else to get to parity with EnterTrained too."
+The owner's request of 7 November 2026: "look at [that site]'s options of using tab to reset inside of a paragraph and of being able to skip a paragraph or sentence if the user wants to, we should have these features as well. For quotes make sure we have a previous quote/next quote option. See if we need to add anything else to get to parity with [that site] too." (The owner named the site; the name is left out here.)
 
-Checked 7 November 2026. EnterTrained lives at entertrained.app (entertrained.com redirects elsewhere). It is a single-page app: its pages send only a title, and everything else is drawn by one script. So the sources are:
+Checked 7 November 2026. The book-typing site is a single-page app: its pages send only a title, and everything else is drawn by one script. So the sources are:
 
-- [S1] https://entertrained.app/ and https://entertrained.app/settings (title only: "Entertrained - practice typing by retyping books"; the settings page reports version 1.31.0 in search results).
-- [S2] The app's own script, https://entertrained.app/assets/index-8b29fa0d.js, read for its visible text: the settings' names and descriptions, the shortcuts list, the defaults and the page routes. Read to learn what the features are; nothing was copied, and every line here was written fresh.
-- [S3] The AlternativeTo listing, https://alternativeto.net/software/entertrained (a library of over 100 books, public domain and Creative Commons).
+- [S1] Its home page and settings page (title only: "practice typing by retyping books"; the settings page reports version 1.31.0 in search results).
+- [S2] The app's own script, read for its visible text: the settings' names and descriptions, the shortcuts list, the defaults and the page routes. Read to learn what the features are; nothing was copied, and every line here was written fresh.
+- [S3] Its listing on a software directory (a library of over 100 books, public domain and Creative Commons).
 
 Two page requests and one script request, with a plain User-Agent and no personal details.
 
@@ -14,17 +14,17 @@ Two page requests and one script request, with a plain User-Agent and no persona
 
 ## What the owner asked for
 
-| EnterTrained | Source | GuerillaType |
+| The book-typing site | Source | GuerillaType |
 |---|---|---|
 | **Paragraph Reset**: "Sets the key for a quick restart of the current paragraph." Tab by default, or Esc, or off. In the shortcuts list as "restart paragraph". | S2 | **Built.** Settings → Restart paragraph (Tab, or Off). In a book, a poem, a parable, an idiom or one of your texts, Tab takes the cursor back to the start of the paragraph and keeps what came before; Tab then Enter still restarts the whole text, and Tab, Tab still leaves. Also in More. |
-| **Mark as Read**: "Marks the paragraph as read when you hit Shift+Enter at the beginning of the paragraph." In reading mode, Enter or a click. The paragraph counts as read, not typed. | S2 | **Built, as skips.** Shift+Enter skips the rest of the sentence and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph, from anywhere in it; both are in More. A skipped part counts toward nothing, shows struck through, and its paragraph is not marked typed. EnterTrained has no sentence skip; the owner asked for one. GuerillaType does not mark a skipped paragraph *read* (see the open questions). |
-| Previous quote and next quote | (EnterTrained has no quotes) | **Built.** Previous quote and Next quote beside Restart on a computer and in More everywhere; Next quote on the results card goes on through the same list, and Details has Previous quote. Previous goes back through the quotes of this tab; the length chosen stays. |
+| **Mark as Read**: "Marks the paragraph as read when you hit Shift+Enter at the beginning of the paragraph." In reading mode, Enter or a click. The paragraph counts as read, not typed. | S2 | **Built, as skips.** Shift+Enter skips the rest of the sentence and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph, from anywhere in it; both are in More. A skipped part counts toward nothing, shows struck through, and its paragraph is not marked typed. The book-typing site has no sentence skip; the owner asked for one. GuerillaType does not mark a skipped paragraph *read* (see the open questions). |
+| Previous quote and next quote | (the book-typing site has no quotes) | **Built.** Previous quote and Next quote beside Restart on a computer and in More everywhere; Next quote on the results card goes on through the same list, and Details has Previous quote. Previous goes back through the quotes of this tab; the length chosen stays. |
 
-## Everything else EnterTrained has
+## Everything else the book-typing site has
 
 ### Typing a book
 
-| EnterTrained | Source | GuerillaType |
+| The book-typing site | Source | GuerillaType |
 |---|---|---|
 | Arrow Right and Arrow Left turn to the next and previous page while typing. | S2 (shortcuts list) | partial: Next page or Next paragraph on the results card, and the chapter list and pages on a book's own page. No key for the previous page during a run. |
 | Chapters: "Select chapters that you want to type, skip, or hide completely." A skipped chapter ("Skip This") is not needed for 100% completion. | S2 | no. Every chapter counts toward a book's percentage. |
@@ -40,7 +40,7 @@ Two page requests and one script request, with a plain User-Agent and no persona
 
 ### How the text looks and behaves
 
-| EnterTrained | Source | GuerillaType |
+| The book-typing site | Source | GuerillaType |
 |---|---|---|
 | Stop on error | S2 | yes |
 | Backspace Stop: "Prevents deleting correct words." | S2 | partial: Confidence mode *on* stops Backspace at the start of the word. |
@@ -60,7 +60,7 @@ Two page requests and one script request, with a plain User-Agent and no persona
 
 ### Library, stats and data
 
-| EnterTrained | Source | GuerillaType |
+| The book-typing site | Source | GuerillaType |
 |---|---|---|
 | A library of over 100 books; filters by genre, topic and language; sort by title or year; favorites; new books marked for a week | S2, S3 | partial: 271 books with search; no genre or topic filters. |
 | Upload your own books, with a cover, genres, topics, series, a Goodreads link and descriptions | S2 | partial: your texts (EPUB, PDF, TXT, MD) with a title and author. |
@@ -73,7 +73,7 @@ Two page requests and one script request, with a plain User-Agent and no persona
 
 Each would close a gap above; none is decided.
 
-1. **Mark a skipped paragraph read.** EnterTrained's Shift+Enter counts a paragraph as read. Here a skipped part counts toward nothing and leaves no mark. A "read" mark per paragraph would need the book's marks to tell typed from read.
+1. **Mark a skipped paragraph read.** The book-typing site's Shift+Enter counts a paragraph as read. Here a skipped part counts toward nothing and leaves no mark. A "read" mark per paragraph would need the book's marks to tell typed from read.
 2. **Skip or hide a chapter**, so a book's percentage leaves out a preface or an index.
 3. **A per-chapter percentage and time estimate** on a book's page.
 4. **The previous paragraph's speed and accuracy** shown with the text of a book.

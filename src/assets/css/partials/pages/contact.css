@@ -2,6 +2,9 @@
    chosen choice's fields show, by :has(), so it works without a script. */
 .contact{max-width:var(--col-list);margin:var(--space-6) auto 0;display:grid;gap:var(--space-5)}
 .contact__head{margin-bottom:0}
+.contact__lede{margin:0;color:var(--fg-1);font-size:var(--fs-300);line-height:1.5}
+/* The second line (anyone may help) sits under the first as one lede. */
+.contact__lede + .contact__lede{margin-top:calc(var(--space-2) - var(--space-5))}
 .contact fieldset{border:0;margin:0;padding:0;min-width:0}
 .contact__legend{font-size:var(--fs-500);font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding:0}
 

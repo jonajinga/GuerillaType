@@ -36,7 +36,7 @@
      sheetTop  a link that heads its section's sheet (Next lesson);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
-               is signed in), "inbox" (the unread count);
+               is signed in);
      id        a hook for the browser: "next-lesson" has its address
                worked out from this browser's progress;
      headerButton
@@ -185,26 +185,23 @@ const sections = [
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
           ] : []),
-          { label: "Inbox", href: "/inbox/", note: "inbox", keywords: "inbox announcements news notices updates unread messages" },
         ],
       },
     ],
   },
 ];
 
-/* One line at the foot of every page, and "More" in the phone menu
-   (decision 41). Blog and Contribute are not here: the blog is being
-   removed (decision 42) and the contribute forms are joining the
-   contact page (decisions 28 and 29), each in a change of its own. */
+/* One line of text links at the foot of every page, and "More" in the
+   phone menu (decision 41; the owner's decisions of 8 November 2026 made
+   it these six). The about page and the FAQ are sections of the guide
+   now, the support page is gone because the site takes no payments, and
+   the inbox is gone with its announcements. */
 const footer = [
-  { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know" },
-  { label: "FAQ", href: "/faq/", keywords: "faq questions common answered" },
-  { label: "About", href: "/about/", keywords: "about why this exists site maker" },
-  { label: "Support", href: "/support/", keywords: "support donate tip money ko-fi sponsors stripe supporters" },
-  { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report" },
+  { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
+  { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   { label: "Terms", href: "/terms/", keywords: "terms of use plain-english" },
-  { label: "License", href: "/license/", keywords: "license proprietary copyright code public domain content third party credits" },
+  { label: "License", href: "/license/", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
   { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list" },
 ];
 

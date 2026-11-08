@@ -1,119 +1,77 @@
 # Parity with other typing sites
 
-What GuerillaType has, compared with the major typing sites, so that nothing a typist expects elsewhere is missing here without a reason. Ideas that would close a gap are in [IDEAS.md](IDEAS.md); decided work is in [TODO.md](TODO.md).
+What GuerillaType has, against what typists find on the major typing sites, so that nothing a typist expects elsewhere is missing here without a reason. Ideas that would close a gap are in [IDEAS.md](IDEAS.md); decided work is in [TODO.md](TODO.md).
 
-**How to keep this honest.** Check a competitor's feature on its own site before changing a cell, and write the date in the "Last checked" line. A cell that has not been checked says "?". GuerillaType's column describes main with accounts switched on; features that need accounts are marked "(acct)", and the default build has none of them.
+**How to keep this honest.** Check a feature on the sites that have it before changing a line, and write the date in the "Last checked" line. Name no other site here: say what kind of site has a feature ("racing sites", "school curricula") and how many of those compared have it. GuerillaType's status describes main with accounts switched on, and says "(acct)" for a feature that needs them.
 
-**Key:** yes · partial (see the note) · no · ? (not checked).
-
-Last checked: 2026-10-08. GuerillaType from the code on main; MonkeyType and TypeLit from the original comparison in the project plan (2026-10-06); the rest from the sources at the bottom.
-
-## The sites
-
-| Site | What it is |
-|---|---|
-| **MonkeyType** | Minimal, highly configurable typing tests; accounts, leaderboards, profiles. Open source under GPL-3.0: never copy from it. |
-| **TypeLit** | Typing through books; premium subscription for uploads and cosmetics. |
-| **TypeGG** (typegg.io) | Competitive quote typing: ranked quotes with performance points, real-time Quickplay races. |
-| **TypeRacer** | The original real-time racing site; competitions, private racetracks for classes. |
-| **10FastFingers** | One-minute tests in 40+ languages; competitions, multiplayer, custom training texts. |
-| **keybr** | Adaptive lessons that introduce letters as you master them; profile graphs, multiplayer. |
-| **Nitro Type** | A car-racing game for schools; garage, cash, teams, seasons. |
-| **TypingClub / Typing.com** | School curricula: hundreds of lessons, teacher dashboards, certificates, games. |
-
-EnterTrained (entertrained.app), a site for typing books, is compared feature by feature in [notes/entertrained-parity.md](notes/entertrained-parity.md), checked 2026-11-07.
+Last checked: 2026-10-08, against eight sites: a minimal, highly configurable typing test (open source under the GPL, so never copied); a site for typing through books; a competitive quote-typing site; two real-time racing sites, one of them a car-racing game for schools; a site of one-minute tests in 40 or more languages; an adaptive lesson site; and the school curricula of two lesson sites, counted as one. Test modifiers were brought up to date on 2026-11-08. A site for typing books is compared feature by feature in [notes/book-typing-parity.md](notes/book-typing-parity.md), checked 2026-11-07.
 
 ## Practice
 
-| Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
-|---|---|---|---|---|---|---|---|---|---|
-| Timed and word-count tests | yes | yes | no | ? | no | yes (1 minute) | no | no | partial |
-| Quotes | yes | yes | no | yes (core) | yes (core) | no | no | no | no |
-| Typing through whole books | yes (271) | no | yes (core) | no | no | no | no | no | no |
-| Import your own text | yes (EPUB, PDF, TXT, MD) | partial (text) | partial (premium) | no | no | yes | yes | no | ? |
-| Structured lessons | yes (500) | no | no | no | no | no | yes (adaptive) | no | yes (600+) |
-| Adaptive practice of weak keys | yes | no | no | no | no | no | yes (core) | no | partial |
-| Drills and challenges | yes (71 and 38) | partial (funbox) | no | no | no | no | partial | no | yes |
-| Typing games | yes (16) | no | no | no | no | no | no | yes (core) | yes |
-| Punctuation and numbers toggles | yes | yes | n/a | n/a | n/a | ? | ? | no | ? |
-| Stop on error, difficulty, minimum speed, confidence and lazy modes | yes | yes | partial | ? | no | no | ? | no | ? |
-| Test modifiers ("funbox") | no | yes (about 48) | no | no | no | no | no | no | no |
-| Languages | partial (42) | yes (about 119) | partial (9 for books) | no (English) | partial | yes (40+) | partial | no | partial |
-| Code word lists | yes (20) | yes (about 68) | no | no | no | no | no | no | no |
-| Keyboard layouts | partial (31, with emulation) | yes (about 197, with emulation) | no | ? | no | no | yes | no | partial (Dvorak) |
-| One-handed courses | no | no | no | no | no | no | no | no | yes |
+- **Timed and word-count tests.** Here: yes. Elsewhere: two of the eight (one of them one-minute tests only); the school curricula in part.
+- **Quotes.** Here: yes. Elsewhere: the configurable test, and at the core of the quote site and one racing site.
+- **Typing through whole books.** Here: yes (271). Elsewhere: the core of the book site; no other site of the eight has it.
+- **Importing your own text.** Here: yes (EPUB, PDF, TXT, MD). Elsewhere: in full on two of the eight; in part on the configurable test (plain text) and on the book site.
+- **Structured lessons.** Here: yes (500). Elsewhere: the school curricula (600 or more) and the adaptive lesson site.
+- **Adaptive practice of weak keys.** Here: yes. Elsewhere: the core of the adaptive lesson site; in part in the school curricula.
+- **Drills and challenges.** Here: yes (71 and 38). Elsewhere: the school curricula; in part on two others.
+- **Typing games.** Here: yes (16). Elsewhere: the school curricula and the racing game.
+- **Punctuation and numbers toggles; stop on error, difficulty, minimum speed, confidence and lazy modes.** Here: yes. Elsewhere: the configurable test; in part on the book site.
+- **Test modifiers.** Here: yes (18 of our own, written fresh; notes/modifiers.md). Elsewhere: the configurable test has about 48.
+- **Languages.** Here: in part (42). Elsewhere: the configurable test has about 119; the one-minute test site 40 or more.
+- **Code word lists.** Here: yes (20). Elsewhere: the configurable test has about 68.
+- **Keyboard layouts.** Here: in part (31, with emulation). Elsewhere: the configurable test lists about 197, with emulation; the adaptive lesson site has them too; the school curricula offer Dvorak.
+- **One-handed courses.** Here: no. Elsewhere: the school curricula.
 
 ## Results and stats
 
-| Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
-|---|---|---|---|---|---|---|---|---|---|
-| Per-second chart of a run | yes | yes | no | ? | partial | no | no | no | ? |
-| Character counts (correct, incorrect, extra, missed) | yes | yes | no | ? | no | partial | ? | no | ? |
-| Per-key heatmap and finger report | yes | partial (keymap) | no | ? | no | partial | yes | no | partial |
-| History with filters and CSV export | yes (1,000 runs) | yes (1,000 runs) | partial | ? | yes (premium) | partial | yes | partial | yes (dashboards) |
-| Keystroke replay of a run | yes | yes | no | yes (validation) | partial (premium) | no | no | no | no |
-| Share a result as a link or image | yes | yes | no | ? | no | no | no | no | no |
+- **A per-second chart of a run.** Here: yes. Elsewhere: the configurable test; in part on one racing site.
+- **Character counts (correct, incorrect, extra, missed).** Here: yes. Elsewhere: the configurable test; in part on the one-minute test site.
+- **A per-key heatmap and finger report.** Here: yes. Elsewhere: the adaptive lesson site; in part on three others.
+- **History with filters and CSV export.** Here: yes (1,000 runs). Elsewhere: the configurable test (1,000 runs), the adaptive lesson site, the school dashboards and one racing site; in part on three others.
+- **A keystroke replay of a run.** Here: yes. Elsewhere: the configurable test; the quote site uses one to validate runs; in part on one racing site.
+- **Sharing a result as a link or an image.** Here: yes. Elsewhere: the configurable test.
 
 ## Accounts, social and competition
 
-| Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
-|---|---|---|---|---|---|---|---|---|---|
-| Accounts | yes (acct; optional) | yes | yes | yes | yes | yes | yes | yes | yes |
-| Use without an account | yes (everything) | yes | partial | ? | yes | yes | yes | no | partial |
-| Sync between devices | yes (acct) | yes | yes | yes | yes | yes | yes | yes | yes |
-| Public profile | yes (acct; opt-in) | yes | no | yes | yes | yes | yes | yes | no |
-| XP and levels | yes | yes | partial | ? | partial | no | no | yes | partial |
-| Badges and achievements | yes (204 achievements) | yes | no | ? | partial | no | no | partial | yes |
-| Leaderboards | yes (acct; daily and all-time, replay-verified) | yes (all-time and daily) | no | yes (with performance points) | yes | yes | partial | yes | partial |
-| Real-time multiplayer races | no | no (beta only) | no | yes (Quickplay) | yes | yes | yes | yes (core) | no |
-| Private rooms with friends | no | no | no | ? (custom lobbies planned) | yes | yes | ? | yes | n/a |
-| Competitions (daily, weekly, monthly) | partial (daily board) | partial (daily boards) | no | yes (championship) | yes (Competitions 2.0, quote of the day) | yes | no | yes (seasons) | no |
-| Friends | yes (acct; mutual follows) | yes | no | ? | yes | ? | ? | yes | n/a |
-| Teams | no | no | no | ? | no | no | no | yes | n/a |
-| Performance points or rating | no | no | no | yes | no | no | no | no | no |
-| Classes and teacher dashboards | no | no | no | no | yes (racetracks) | no | no | yes | yes (core) |
-| Certificates | no | no | no | no | partial | no | no | no | yes |
-| Quote submission by visitors | partial (contribute forms) | yes | no | yes (ranked and unranked) | yes | n/a | n/a | n/a | n/a |
+- **Accounts.** Here: yes (acct; optional). Elsewhere: all eight.
+- **Use without an account.** Here: yes, everything. Elsewhere: four of the eight in full, two in part, and the racing game not at all.
+- **Sync between devices.** Here: yes (acct). Elsewhere: all eight.
+- **A public profile.** Here: yes (acct; only when you turn it on). Elsewhere: six of the eight.
+- **Friends.** Here: yes (acct; mutual follows). Elsewhere: three of the eight.
+- **XP and levels; badges and achievements.** Here: yes (204 achievements). Elsewhere: the configurable test, the racing game and the school curricula.
+- **Leaderboards.** Here: yes (acct; daily and all-time, replay-verified). Elsewhere: most; the quote site ranks with performance points.
+- **Real-time multiplayer races and private rooms.** Here: no. Elsewhere: five of the eight have races, three have private rooms.
+- **Competitions (daily, weekly, monthly).** Here: in part (a daily board). Elsewhere: four of the eight run weekly, monthly or seasonal ones.
+- **Teams.** Here: no. Elsewhere: the racing game.
+- **Performance points or a rating.** Here: no. Elsewhere: the quote site.
+- **Classes, teacher dashboards and certificates.** Here: no. Elsewhere: the school curricula, the racing game and one racing site's private tracks.
+- **Quote submission by visitors.** Here: in part (the contribute forms). Elsewhere: the configurable test, the quote site and one racing site.
 
 ## Look and feel
 
-| Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
-|---|---|---|---|---|---|---|---|---|---|
-| Themes | yes (190, favorites, random after a run, follow the system, and a builder) | yes (about 187) | partial (17, premium) | ? | partial | no | partial | partial (cosmetics) | partial |
-| Typing fonts | yes (29 and a local font) | yes (about 43) | partial (23, premium) | ? | no | no | ? | no | no |
-| Caret shapes and a pace caret | yes (8 and a pace caret) | yes (8 and a pace caret) | no | ? | no | no | no | no | no |
-| Key sounds | yes (10 synthesised) | yes (about 26 packs) | no | ? | no | no | ? | partial | partial |
-| Earned cosmetics | no | no | partial (premium) | yes (store) | partial (premium) | no | no | yes (garage) | partial |
+- **Themes.** Here: yes (190, favorites, random after a run, follow the system, and a builder). Elsewhere: about 187 on the configurable test; fewer on the rest.
+- **Typing fonts.** Here: yes (29 and a local font). Elsewhere: about 43 on the configurable test; 23 on the book site, not for everyone.
+- **Cursor shapes and a pace cursor.** Here: yes (8 and a pace cursor). Elsewhere: the same on the configurable test.
+- **Key sounds.** Here: yes (10, made in the browser). Elsewhere: about 26 sound packs on the configurable test; a few in part.
+- **Earned cosmetics.** Here: no. Elsewhere: the racing game's garage and the quote site's store; in part on three others.
 
-## Money and openness
+## Openness
 
-| Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
-|---|---|---|---|---|---|---|---|---|---|
-| Ads | no | optional | ? | ? | yes (free tier) | yes | partial | yes (free tier) | yes (free tier) |
-| Paid tier | no (donations only) | no (donations) | yes | ? (store) | yes (premium) | ? | ? | yes (Gold) | yes |
-| Works offline (PWA) | yes | partial | no | no | no | no | no | no | no |
+- **No ads.** Here: none. Elsewhere: four of the eight show ads, one more in part, and one only if you choose them.
+- **Every feature for everyone.** Here: yes. Elsewhere: most hold some features back.
+- **Works offline (PWA).** Here: yes. Elsewhere: in part on the configurable test; none of the rest.
 
 ## Gaps that matter most
 
 Ordered by how much a visitor from another site would miss them. Each has an entry in IDEAS.md.
 
 1. **Real-time races and private rooms.** Five of the eight sites have them; it is the biggest gap. Needs Workers Paid.
-2. **Competitions beyond the daily board.** TypeRacer, TypeGG, 10FastFingers and Nitro Type run weekly, monthly or seasonal ones.
-3. **Languages and layouts.** 42 languages (English and 41 more, 21 of them added on 2026-11-01) against MonkeyType's 119 and 10FastFingers' 40+; 31 layouts against about 197. Right-to-left scripts and Chinese, Japanese and Korean are next (plans/parity.md, section 3).
-4. **Classes and certificates.** The school market (TypingClub, Typing.com, Nitro Type, TypeRacer racetracks).
-5. **Test modifiers.** MonkeyType's funbox has no counterpart here.
-6. **A rating such as performance points** (TypeGG).
+2. **Competitions beyond the daily board.** Four of the eight run weekly, monthly or seasonal ones.
+3. **Languages and layouts.** 42 languages (English and 41 more, 21 of them added on 2026-11-01) against 119 on the largest list and 40 or more on another; 31 layouts against about 197. Right-to-left scripts and Chinese, Japanese and Korean are next (plans/parity.md, section 3).
+4. **Classes and certificates.** The school market: the school curricula, the racing game and one racing site's private tracks.
+5. **A rating such as performance points**, as the quote site has.
 
 ## Where GuerillaType leads
 
 Books (271), lessons (500), drills and challenges, sixteen games, the per-key and per-finger analytics, adaptive practice, importing EPUB and PDF for free, working offline, keystroke replays on every share, and a privacy model where nothing leaves the browser unless you sign in or press Share.
-
-## Sources (checked 2026-10-08)
-
-- TypeGG: [ranked quotes](https://wiki.typegg.io/Ranked), [Quickplay announcement](https://typegg.io/news/quickplay)
-- TypeRacer: [Competitions 2.0](https://blog.typeracer.com/2026/02/24/introducing-competitions-2-0/), [overview](https://www.educatorstechnology.com/2022/12/typeracer-learn-typing-through-racing.html)
-- 10FastFingers: [feature summary](https://mytour.vn/en/blog/bai-viet/online-typing-speed-test-in-vietnamese-with-10fastfingers.html), [comparison](https://www.typequicker.com/compare/10fastfingers)
-- keybr: [overview](https://www.educationalappstore.com/website/keybr), [README](https://cdn.jsdelivr.net/gh/aradzie/keybr.com@master/README.md)
-- Nitro Type: [Garage](https://nitro.fandom.com/wiki/Garage), [Seasons](https://nitro.fandom.com/wiki/Seasons)
-- TypingClub and Typing.com: [Common Sense review](https://www.commonsense.org/education/reviews/typingclub), [Typing.com dashboards](https://www.typing.com/whats-new/1725042107/just-launched-dashboards)
-- MonkeyType: [releases](https://github.com/monkeytypegame/monkeytype/releases/tag/v1.4.6) and the project plan's comparison of 2026-10-06

@@ -4,7 +4,7 @@ The owner asked, on 7 November 2026, whether the settings page and the stats pag
 
 ## How it was measured
 
-- Wave 7 as merged locally (`task/wave7` at 567b824, which holds speed-units, look-extras, input-extras, entertrained-parity, xp-model, command-line, quiet-credits, covers and reader-paragraphs), built with `OG_SKIP=1` and accounts off.
+- Wave 7 as merged locally (`task/wave7` at 567b824, which holds speed-units, look-extras, input-extras, book-typing parity, xp-model, command-line, quiet-credits, covers and reader-paragraphs), built with `OG_SKIP=1` and accounts off.
 - Playwright, at 390 x 844 (a phone, touch) and 1280 x 800 (a laptop). A "screen" is the window height left under the header and, on a phone, under the Sections bar that stays in view: 723 px on the phone and 743 px on the laptop.
 - Settings with a new profile, every "More settings" fold closed. Stats with 240 runs seeded through the real profile API, as `check-contents` does. Those runs carry no per-key data, so the key and finger charts are drawn at their empty size; with real typing they are taller, which only makes the case below stronger.
 - Scripts: `measure.mjs`, `groups.mjs` and `groups2.mjs` in the session's scratchpad (not in the repository).

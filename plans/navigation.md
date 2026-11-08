@@ -231,8 +231,7 @@ Nothing becomes unreachable. "Two clicks" means open a menu and click, or one cl
 | | Thanks wall | `/support/` links it today; add a link on `/contribute/` | 2 |
 | | Send feedback | Footer: Contact; the practice page's "..." menu: Feedback (decision 17) | 1 |
 | Contribute, About the site | Why contribute | **No hub links it today.** Add a link on `/contribute/` in the same commit, or the page is lost | 2 |
-| | Support the site, Blog, Contact, Privacy, Terms, License | Footer | 1 |
-| | Supporters wall | `/support/` links it | 2 |
+| | Blog, Contact, Privacy, Terms, License | Footer | 1 |
 | | Inbox | You: Inbox | 2 |
 | Drawer only | Tape sprint, 30-second test tiles | Start typing and the mode bar | 2 to 3 |
 | | Today's quote tile, Stats tile | Top button; You: Stats | 1 to 2 |
@@ -379,7 +378,7 @@ These are the facts from section 2 that decide the question.
 - **It must hide whenever typing is possible**, which is most of the time on the home page. Done badly, it rides on top of the keyboard or covers the text.
 - **It costs height:** 56 px, plus 34 px of home indicator on recent iPhones.
 - **It stacks on Safari's bottom bar** in the browser.
-- **Typing sites do without one.** Monkeytype, keybr and Typing.com use a top bar or a menu on phones (general knowledge). But they treat phones as an afterthought, and you want the phone to feel like an app.
+- **Typing sites do without one.** The best known use a top bar or a menu on phones (general knowledge). But they treat phones as an afterthought, and you want the phone to feel like an app.
 
 ### Recommendation: for
 
@@ -482,7 +481,7 @@ All of it ships together, from one branch, after the local preview and the gates
 - Write `src/_data/navigation.js` (section 4). Delete `megamenu.js` and the unused list in the old `navigation.js`. Remove the Featured code from `src/assets/js/megamenu.js`, keeping the Next lesson logic.
 - Add the links on `/contribute/` to Why contribute, Read the reviews and Thanks wall.
 - Make the footer read the data (11 links).
-- Make `search.js` take its section names and the old description words from the data, so search still finds Privacy by "cookies" and License by "proprietary".
+- Make `search.js` take its section names and the old description words from the data, so search still finds Privacy by "cookies" and License by "public domain".
 - Rewrite the menu text in `info-modal.js` in the same commit.
 
 **Done when:** both builds have 27 or 30 panel links, 11 footer links, no address twice on a surface, no label with two addresses, and `/why-contribute/` reachable in two.
@@ -655,7 +654,7 @@ The trail was "Home | section | page" in a band under the header on nearly every
 | The games, `/r/`, `/u/`, offline | none (`hideBreadcrumbs`) | none | A game is a tool, not a document; the Practice section is marked. |
 | The pages the menus list: Your texts, All games, Lessons, Drills, Challenges, Books, Quotes, Poetry, Idioms, Fables and parables, Word lists, Stats, Settings, Inbox, Leaderboards | Home, a section, the page | none | The header marks the section with an underline and its panel marks the page; on a phone the tab is marked. The trail's "Learn" and "You" linked to /lessons/ and /stats/, so a section's name led to one of its pages. |
 | The footer's pages: Guide, FAQ, About, Support, Contact, Privacy, Terms, License, Site map | Home, the page | none | "Home" repeated the logo and the page's name repeated its heading: two links that said nothing new. |
-| Search, Why contribute, the supporters and thanks walls, Reviews, the contact thank-you page, 404 | Home, the page | none | The same. |
+| Search, Why contribute, the thanks wall, Reviews, the contact thank-you page, 404 | Home, the page | none | The same. |
 | **Item pages: a book (271), a quote (441), a poem (122), an idiom (715), a fable or parable (269), a word list (69)** | Home, Library and the title for a book; Home, Word lists and the title for a word list; Home and the title for a quote, a poem, an idiom or a fable, with no parent at all | **one quiet link back to the collection**, named as its menu link is: Books, Quotes, Poetry, Idioms, Fables and parables, Word lists | These are the pages a visitor reaches without a menu having named them (from a search engine, a shared link or a search result), and the one place where nothing on screen named the collection a page belongs to: the menus mark only its section, Library. The title is the heading, so the link does not repeat it. |
 
 - **How it looks.** A chevron (Lucide `chevron-left`, added) and the collection's name, centered above the centered title in the muted ink: 14 px Inter, a 44 px target, no band and no hairline. It takes the place of the eyebrow ("Quote", "Poem", "Public-domain library"), which said less, and of each page's second way back: "← All books" among the book's buttons, "All word lists" beside Start practice, and "← All quotes" (poetry, idioms, parables) beside Previous and Next, which stay.

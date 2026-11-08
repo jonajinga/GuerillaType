@@ -469,7 +469,6 @@ export function toBlob(profile, deviceId, nowIso) {
     presets: obj(p.presets),
     favorites: arr(p.favorites),
     ratings: obj(p.ratings),
-    inboxReadAt: str(p.inboxReadAt) || null,
 
     resets: obj(p.resets),
   };
@@ -814,8 +813,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
                   dropped here, on each side, before the union. Newest
                   first, capped at FAVORITES_CAP, the id breaking ties so
                   every device cuts the same ones.
-     inboxReadAt  the MAX: the inbox has been read up to the latest time
-                  any device read it.
+     inboxReadAt  gone with the inbox (8 November 2026): dropped from
+                  the folded profile, so a device still on an older
+                  build cannot bring the read mark back.
 
    And one that rides on a record of its own: a run's tags. A session is
    unioned by id (rule 3) and the copies of one run are the same run, so
@@ -876,8 +876,7 @@ function foldSocial(P, L, remotes, resets) {
     .slice(0, FAVORITES_CAP);
   put("favorites", favorites, !favorites.length);
 
-  const readAt = all.reduce((t, s) => laterStr(t, s.inboxReadAt), "");
-  put("inboxReadAt", readAt, !readAt);
+  put("inboxReadAt", null, true);
 
   /* A run's tags: the latest stamped copy anywhere. */
   const tagged = new Map();
@@ -998,7 +997,11 @@ const WIKI_KEY = /^[a-z]{2,3}:[1-9]\d{0,11}$/;
 const cleanWiki = (r) => {
   if (!r || typeof r !== "object" || !str(r.at) || Number.isNaN(Date.parse(r.at))) return null;
   if (!Number.isInteger(r.rev) || r.rev <= 0) return null;
-  return { at: r.at, title: str(r.title).slice(0, 200), key: str(r.key).slice(0, 300), rev: r.rev };
+  const out = { at: r.at, title: str(r.title).slice(0, 200), key: str(r.key).slice(0, 300), rev: r.rev };
+  /* The paragraph count of each page, for the progress figure: whole
+     numbers only, at most 500 pages. */
+  if (Array.isArray(r.paras) && r.paras.length && r.paras.length <= 500 && r.paras.every((n) => Number.isInteger(n) && n >= 0 && n <= 100000)) out.paras = r.paras.slice();
+  return out;
 };
 function mergeWiki(a, b) {
   const out = {};
@@ -1118,10 +1121,11 @@ function mergeGameStats(a, b) {
       rounds: max(x.rounds, y.rounds),
       totalCaught: max(x.totalCaught, y.totalCaught),
     };
-    /* The games' shell (games/shell.js) keeps two more: a round's best
-       count and the rounds won. */
+    /* The games' shell (games/shell.js) keeps three more: a round's best
+       count, the rounds won and the best accuracy of a round. */
     if (x.bestCount != null || y.bestCount != null) e.bestCount = max(x.bestCount, y.bestCount);
     if (x.wins != null || y.wins != null) e.wins = max(x.wins, y.wins);
+    if (x.bestAcc != null || y.bestAcc != null) e.bestAcc = max(x.bestAcc, y.bestAcc);
     const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
     if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
     byMode[m] = e;

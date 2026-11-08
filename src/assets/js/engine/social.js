@@ -1,5 +1,5 @@
 /* Social-lite (M9), the browser half: result tags, settings presets,
-   favourite quotes and their ratings, and the inbox's read mark.
+   favourite quotes and their ratings.
 
    Everything here lives in the profile and syncs with it; the server
    never sees any of it except as part of a compressed sync copy it
@@ -289,13 +289,3 @@ export function ratingOf(profile, id) {
   return Number.isInteger(r) && r >= 1 && r <= 5 ? r : 0;
 }
 export const isRating = (r) => Number.isInteger(r) && r >= 0 && r <= 5;
-
-/* ---------------- inbox ---------------- */
-
-/* How many of the site's announcements are newer than the read mark.
-   `dates` are the announcements' ISO times as the build wrote them into
-   the page; `readAt` is profile.inboxReadAt. */
-export function unreadCount(dates, readAt) {
-  const mark = typeof readAt === "string" ? readAt : "";
-  return (Array.isArray(dates) ? dates : []).filter((d) => typeof d === "string" && d && d > mark).length;
-}

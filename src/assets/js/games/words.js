@@ -1,15 +1,29 @@
 /* The words the games ask for (notes/games-review.md).
 
-   The 1,000 most common English words, the list the practice page's
-   English 1k is, read from the site; the word filter applies to the
-   games as it does to every word list (CLAUDE.md). Mixed in, when the
-   profile has at least eight, are the words this person has missed in
-   tests, so the games work on what needs work. If the list cannot be
-   read (offline, before it was ever cached) a short list here stands
-   in, so a game still starts. */
+   The common words of the language of the person's word list (the one
+   chosen in Settings or on the practice page): that language's 1k list,
+   read from the site. A list that is not a language's (code, numbers,
+   capitals) means English. When the language's list has too few words
+   of the lengths a game asks for (WORD_NEEDS, below), the game falls
+   back to English 1k and says so on its start screen: Vietnamese words
+   are short, so Catch the Word and Boss Battle are in English for it.
+   The word filter applies to the games as it does to every word list
+   (CLAUDE.md), in the words' own language.
+
+   Mixed in, when the profile has at least eight, are the words this
+   person has missed in tests, so the games work on what needs work: in
+   English, any of them; in another language, those in its list. If no
+   list can be read (offline, before it was ever cached) a short list
+   here stands in, so a game still starts.
+
+   A plain letter types its accented form in every game (typesLetter,
+   below, as library texts do): the games keep no rules and no assists,
+   and the site's typing keyboard has plain letters. The accented key
+   itself is right too. */
 
 import { isBlocked } from "../engine/wordfilter.js";
 import { getActive } from "../profiles.js";
+import { typesAs, baseLetter } from "../engine/plain-keys.js";
 
 const FALLBACK = [
   "about", "after", "again", "air", "also", "always", "answer", "around", "away", "back",
@@ -31,32 +45,112 @@ const FALLBACK = [
   "white", "without", "word", "work", "world", "would", "write", "year", "young", "your",
 ];
 
-let common = null;
-let loading = null;
+/* The lengths of word each game asks for, as [min, max] letters, from
+   its own rules (catch.js lengths and defuseLengths, race.js, boss.js
+   BOSSES in Normal and in Hard). A language's list serves a game only
+   when each range holds at least NEED_PER_RANGE of its words. */
+export const WORD_NEEDS = {
+  catch: [[3, 5], [3, 7], [4, 9], [5, 12], [6, 12]],
+  race: [[2, 8]],
+  boss: [[3, 5], [4, 6], [4, 7], [5, 8], [6, 10], [4, 6], [5, 7], [5, 8], [6, 9], [7, 11]],
+};
+export const NEED_PER_RANGE = 40;
 
-const clean = (w) => typeof w === "string" && /^[a-z]+$/.test(w) && !isBlocked(w);
-
-/* The common words, loaded once. */
-export function loadWords() {
-  if (common) return Promise.resolve(common);
-  if (!loading) {
-    loading = fetch("/data/words/en-1k.json", { cache: "default" })
-      .then((r) => (r.ok ? r.json() : []))
-      .catch(() => [])
-      .then((list) => {
-        const words = Array.isArray(list) ? list.filter(clean) : [];
-        common = words.length >= 200 ? words : FALLBACK.filter(clean);
-        return common;
-      });
-  }
-  return loading;
+/* The language of a word list: "es-5k" is Spanish ("es"); a list that
+   is not a language's is English. */
+export function listLang(id) {
+  const m = /^([a-z]{2,3})-(1k|5k|10k|20k|50k|advanced)$/.exec(String(id || ""));
+  return m ? m[1] : "en";
 }
 
-/* The words this person has missed, most missed first, clean ones only. */
-export function missedWords() {
+/* The letters of a word, as a person counts them. */
+export const letters = (w) => [...w].length;
+
+/* A list's words that a game may ask for: one word of lowercase letters
+   (no apostrophe, hyphen or space), not blocked in its language.
+   `other` is the language's set from wordfilter-langs.js; English
+   needs none. */
+export function cleanWords(list, { lang = "en", other = null } = {}) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    if (typeof raw !== "string") continue;
+    const w = raw.normalize("NFC");
+    if (!(lang === "en" ? /^[a-z]+$/.test(w) : /^\p{Ll}+$/u.test(w))) continue;
+    if (lang === "en" ? isBlocked(w) : isBlocked(w, other || new Set())) continue;
+    out.push(w);
+  }
+  return out;
+}
+
+/* Does a pool hold enough words of every length a game asks for? */
+export function fits(words, game) {
+  const need = WORD_NEEDS[game] || [[2, 12]];
+  return need.every(([a, b]) => words.filter((w) => letters(w) >= a && letters(w) <= b).length >= NEED_PER_RANGE);
+}
+
+const fetchList = (lang) => fetch(`/data/words/${lang}-1k.json`, { cache: "default" })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((j) => (Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null))
+  .catch(() => null);
+const lists = new Map();
+/* A language's clean common words, loaded once; null when they cannot
+   be read (asked again next time). */
+function wordsOf(lang) {
+  if (!lists.has(lang)) {
+    lists.set(lang, (async () => {
+      const raw = await fetchList(lang);
+      let other = null;
+      if (raw && lang !== "en") {
+        try { other = (await import("../engine/wordfilter-langs.js")).BLOCKED_BY_LANG[lang] || null; }
+        catch { lists.delete(lang); return null; }
+      }
+      if (!raw) { lists.delete(lang); return null; }
+      return cleanWords(raw, { lang, other });
+    })());
+  }
+  return lists.get(lang);
+}
+
+/* The person's word list, from the active profile. */
+export function chosenList() {
   const p = getActive() || {};
+  return (p.settings && p.settings.language) || "en-1k";
+}
+
+/* The words for one game ("catch", "race" or "boss"): { words, lang,
+   wanted, why }. `lang` is the language the words are in, `wanted` the
+   language of the person's list, and `why` says why they differ:
+   "small" (the list has too few words of the lengths this game asks
+   for) or "unread" (it could not be read). Never rejects. */
+export async function loadWords(game) {
+  const wanted = listLang(chosenList());
+  let why = null;
+  if (wanted !== "en") {
+    const own = await wordsOf(wanted);
+    if (own && fits(own, game)) return { words: own, lang: wanted, wanted, why };
+    why = own ? "small" : "unread";
+  }
+  const en = await wordsOf("en");
+  return { words: en && en.length >= 200 ? en : cleanWords(FALLBACK), lang: "en", wanted, why };
+}
+
+/* Does the key `typed` type the letter `want`? Its own key, or the
+   plain letter for an accented one (e for é). */
+export const typesLetter = (typed, want) => typesAs(typed, want, true);
+
+/* The key a word starts with, for Catch the Word's rule that no two
+   words on screen start with the same key: é and e are one key. */
+export const firstKey = (w) => baseLetter(String(w || "")[0] || "");
+
+/* The words this person has missed, most missed first, clean ones
+   only. With `pool` (a game in a language other than English), only
+   those in it. */
+export function missedWords(pool = null) {
+  const p = getActive() || {};
+  const inPool = pool ? new Set(pool) : null;
   return Object.entries(p.missedWords || {})
-    .filter(([w]) => clean(w) && w.length >= 2 && w.length <= 12)
+    .map(([w, v]) => [String(w).normalize("NFC"), v])
+    .filter(([w]) => (inPool ? inPool.has(w) : cleanWords([w]).length === 1) && letters(w) >= 2 && letters(w) <= 12)
     .sort((a, b) => ((b[1] && b[1].n) || 0) - ((a[1] && a[1].n) || 0))
     .slice(0, 60)
     .map(([w]) => w);
@@ -65,16 +159,17 @@ export function missedWords() {
 /* A picker: pick({ min, max, avoid }) gives a word of `min` to `max`
    letters that `avoid(word)` does not refuse, or null. A missed word
    comes up about one time in three when there are eight or more. */
-export function makePicker(words, { useMissed = true } = {}) {
-  const missed = useMissed ? missedWords() : [];
+export function makePicker(words, { useMissed = true, lang = "en" } = {}) {
+  const missed = useMissed ? missedWords(lang === "en" ? null : words) : [];
   const byLen = new Map();
   for (const w of words) {
-    if (!byLen.has(w.length)) byLen.set(w.length, []);
-    byLen.get(w.length).push(w);
+    const n = letters(w);
+    if (!byLen.has(n)) byLen.set(n, []);
+    byLen.get(n).push(w);
   }
   let last = [];
   return function pick({ min = 2, max = 12, avoid = null } = {}) {
-    const ok = (w) => w && w.length >= min && w.length <= max && !last.includes(w) && !(avoid && avoid(w));
+    const ok = (w) => w && letters(w) >= min && letters(w) <= max && !last.includes(w) && !(avoid && avoid(w));
     if (missed.length >= 8 && Math.random() < 0.34) {
       for (let i = 0; i < 6; i++) {
         const w = missed[Math.floor(Math.random() * missed.length)];

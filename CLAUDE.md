@@ -6,7 +6,7 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 
 - `TODO.md`: decided work, in priority order, with the owner's own items marked.
 - `plans/`: the six launch plans (accessibility, achievements, lessons, design system, icons, copy). Each plan says which phases are done and lists the decisions still open.
-- `CHANGELOG.md`: private release notes, newest first. Add an entry for every change a visitor would notice.
+- `CHANGELOG.md`: release notes, newest first, kept off the site. Add an entry for every change a visitor would notice.
 - `notes/`: records kept out of the build, such as the word-filter removals and the screen reader hand tests.
 
 ## Commands
@@ -23,14 +23,15 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 
 These are the owner's standing decisions.
 
-- Donations only. No paid tier, and no perks for donors.
+- Free, with no payments of any kind. Every feature is there for everyone.
 - Accounts are optional and lock nothing. Handles are generated, never typed.
 - Nothing is public by default.
-- Never copy code from MonkeyType or from any GPL or AGPL source. keybr is AGPL: learn from its ideas, write every line fresh.
+- Never copy code from other typing sites or from any GPL or AGPL source; learn from ideas, write every line fresh.
 - Behind-the-scenes pages (changelog, roadmap, internal stats) stay off the public site.
 - Every sentence on the site must be true in both builds, with accounts on (`GT_ACCOUNTS=1`) and off.
 - A sentence that a gate pins changes in the same commit as the gate.
 - Icons are Lucide only. No color emoji anywhere.
+- The repository is public. It names no other typing site, no person and no business, and does not talk about money; `npm run public-clean` checks every file and the built site against `scripts/lib/public-clean-terms.json`.
 - No email address on the site, ever, and nothing that invites people to email. The contact form is the only way to reach the owner.
 - The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games. It never touches public-domain books, quotes, idioms, poems or parables, or a person's own texts.
 

@@ -36,12 +36,13 @@
  * The gate checks the EXPANDED tokens with its own arithmetic, so a
  * bug in the repair would still be caught.
  *
- * Licensing: this site is proprietary, so a palette may be adopted
- * only from a permissively licensed upstream (MIT, BSD, Apache,
- * CC0...). Each third-party row carries `source` and `licence`, and
+ * Licensing: a palette keeps its own licence beside the site's own
+ * code, which is dedicated to the public domain (CC0 1.0), so it may
+ * be adopted only from a permissively licensed upstream (MIT, BSD,
+ * Apache, CC0...). Each third-party row carries `source` and `licence`, and
  * the gate insists that every such row has a matching entry in
- * THIRD-PARTY-NOTICES.md. Nothing here was copied from MonkeyType or
- * any other GPL project; where a palette exists under several
+ * THIRD-PARTY-NOTICES.md. Nothing here was copied from another typing
+ * site or any GPL project; where a palette exists under several
  * licences (Monokai, Zenburn) the row names the permissive
  * implementation it was taken from. Rows without `source` are this
  * site's own.
@@ -126,7 +127,7 @@ const T = (row) => row;
      - good, bad, warn and a blue focus ring tuned for light or dark
        paper.
    Every name and every color here was chosen for this site. None was
-   taken from MonkeyType or any other site's theme list. */
+   taken from another typing site's theme list. */
 const OWN_DEFAULTS = {
   light: { good: "#2B7A3D", bad: "#B8322A", warn: "#8A6410", focus: "#1F5FD1" },
   dark: { good: "#7FCB8A", bad: "#F2766B", warn: "#E5BF66", focus: "#6FA4F5" },
