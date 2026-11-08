@@ -463,7 +463,9 @@ try {
   /* The navigation's own entries (nav: true, src/_data/navigation.js)
      carry their menu's section, Practice, Learn, Library, You or More;
      the rule here is about the generated lists and layouts. */
-  const gen = index.filter((p) => !p.nav && p.url !== "/settings/#set-layout");
+  /* A game the menu does not link (src/search-pages.njk) is under
+     Learn, where the menu has the games. */
+  const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout");
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
   const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
   chk([...navSections].every((x) => ["Practice", "Learn", "Library", "You", "More"].includes(x)) && navSections.size === 5,
