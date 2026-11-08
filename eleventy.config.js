@@ -114,15 +114,6 @@ const CSS_ORDER = [
   "components/panel.css",
   "pages/game.css",
   "pages/games.css",
-  "pages/race.css",
-  "pages/boss.css",
-  "pages/snake.css",
-  "pages/storm.css",
-  "pages/story.css",
-  "pages/tetris.css",
-  "pages/hangman.css",
-  "pages/memory.css",
-  "pages/bigrams.css",
   "pages/article.css",
   "pages/practice.css",
   /* The reader: the reader page, and Read on the practice page. */
@@ -184,8 +175,8 @@ const CSS_ORDER = [
 const PAGE_BUNDLES = {
   practice: ["pages/practice.css", "pages/reader.css"],
   read: ["pages/reader.css"],
-  game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
-    "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
+  /* The four games share one shell and one stylesheet (notes/games-review.md). */
+  game: ["pages/game.css"],
   games: ["pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
@@ -217,7 +208,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|snake|storm|story|tetris|hangman|memory|bigrams)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/(library|quotes|poetry|idioms|parables|stories)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page.

@@ -45,7 +45,7 @@ I want everyone who types to be able to use this site. It is not all the way the
 - Text meets the contrast the accessibility guidelines ask for (WCAG 2.2, level AA) in every theme, and every build checks it. In a few themes, typed and untyped text are still too alike; I am fixing those.
 - Every page has a link that skips straight to the main content, and a visible ring shows where the keyboard is.
 - You can use the site with the keyboard alone, and you can always leave the typing area with Escape.
-- If your system asks for less motion, the site's animations stop. Some scrolling and the games do not follow it yet.
+- If your system asks for less motion, the site's animations stop. In the games the words still fall and the cars still move, since that is the game, but nothing else does. Some scrolling does not follow it yet.
 - Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
 - The typing test is built so a screen reader can follow it. The checks I run pass. Testing with real screen readers is still to come, and if you use one and something gets in your way, tell me.
 

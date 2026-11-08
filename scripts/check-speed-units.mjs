@@ -346,9 +346,11 @@ let sharedQuery = "";
   chk(/^Goal: \d+\.\d cps/.test(goal), "H. a challenge's goal above its text is in cps", goal);
   await p.goto(B + "/practice/race/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const race = await p.evaluate(() => ({ flash: window.__flash, label: [...document.querySelectorAll(".game-stat__label")].map((e) => e.textContent).join("|"), easy: document.querySelector('[data-difficulty="easy"]').textContent.trim(), tip: document.querySelector('[data-difficulty="easy"]').getAttribute("data-tip") }));
+  /* The games' shell (games/shell.js): each ghost's speed on its mode
+     button, and the line under the modes. */
+  const race = await p.evaluate(() => ({ flash: window.__flash, easy: document.querySelector('[data-gx-mode="easy"]').textContent.trim(), line: document.getElementById("gx-mode-line").textContent.trim() }));
   chk(!race.flash.length, "E. a game: no speed shows wpm at any frame of the load", race.flash.slice(0, 3).join("; "));
-  chk(/Speed \(cps\)/.test(race.label) && race.easy === `Easy ${U.speedText(40, "cps")}` && race.tip.includes(U.speedText(40, "cps")), "H. a game's speeds and difficulty are in cps", JSON.stringify(race));
+  chk(race.easy === U.speedText(40, "cps") && race.line === `The ghost types at ${U.speedText(40, "cps")}.`, "H. a game's ghost speeds are in cps", JSON.stringify(race));
   await ctx.close();
 }
 

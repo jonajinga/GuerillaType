@@ -55,7 +55,9 @@ let ro = null;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
-const inputEl = () => document.getElementById("tt-input");
+/* The box it types into: the practice page's, or the one a caller names
+   (a game passes its own, `input` below). */
+const inputEl = () => (opts.input && opts.input.isConnected ? opts.input : document.getElementById("tt-input"));
 const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || "QWERTY (US)";
 
 /* Is the typing keyboard up? */
@@ -65,7 +67,8 @@ export function virtualKeyboardOn() { return mounted; }
    layout   a layout id (the numpad has no letters, so QWERTY stands in);
    needed   the characters the text may ask for, so each has a key;
    lights   "next" marks the next key, as the on-screen keyboard does;
-   onClose  called when Close is pressed, to save the choice. */
+   onClose  called when Close is pressed, to save the choice;
+   input    the box to type into, when it is not the practice page's. */
 export function mountVirtualKeyboard(o = {}) {
   opts = { lights: "next", ...o };
   const id = getLayout(opts.layout) ? opts.layout : "qwerty";

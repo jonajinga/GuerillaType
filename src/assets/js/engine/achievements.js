@@ -102,6 +102,13 @@ function libraryProgress(p) {
   return Object.keys(bp).filter((k) => !isCustomBookSlug(k)).map((k) => bp[k]);
 }
 
+/* A game's modes in a profile, [key, record] pairs, filtered by key. */
+const gameModes = (p, re) => Object.entries(((p && p.gameStats) || {}).byMode || {}).filter(([k, m]) => m && typeof m === "object" && (!re || re.test(k)));
+/* A race is won when its record says so; a best speed is only ever
+   kept from a win, which covers rounds from before wins were counted. */
+const raceWon = (p, key) => gameModes(p, new RegExp("^" + key + "$")).some(([, m]) => (Number(m.wins) || 0) > 0 || (Number(m.highScore) || 0) > 0);
+const fromGame = (s) => !!(s && s.game);
+
 export const ACHIEVEMENTS = [
   // ── First steps ─────────────────────────────────────────────
   { id: "first-session", name: "First keystroke", desc: "Complete your first run.", group: "First steps",
@@ -764,6 +771,28 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 0 && d.getDate() === 1; } catch { return false; } }) },
   { id: "easter-friday-13", name: "Unlucky day", desc: "Practice on Friday the 13th.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 5 && d.getDate() === 13; } catch { return false; } }) },
+
+  // ── Games ──────────────────────────────────────────────────
+  /* From each game's own results, gameStats.byMode (games/shell.js),
+     a modest set per game (plans/achievements.md, phase 4). Celebrated
+     only at the end of a game's round; a practice run that finds one
+     already true adds it quietly. */
+  { id: "game-first-round", name: "First round", desc: "Finish a round of any game.", group: "Games",
+    test: (p) => gameModes(p).some(([, m]) => (Number(m.rounds) || 0) > 0), requires: fromGame },
+  { id: "game-catch-25", name: "Steady hands", desc: "Catch 25 words in a row in Catch the Word.", group: "Games",
+    test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestStreak) || 0) >= 25), requires: fromGame },
+  { id: "game-catch-50", name: "Word catcher", desc: "Catch 50 words in one round of Catch the Word.", group: "Games",
+    test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestCount) || 0) >= 50), requires: fromGame },
+  { id: "game-race-60", name: "Ghost at 60", desc: "Beat the 60 wpm ghost in Typing Race.", group: "Games",
+    test: (p) => raceWon(p, "race-medium"), requires: fromGame },
+  { id: "game-race-100", name: "Ghost at 100", desc: "Beat the 100 wpm ghost in Typing Race.", group: "Games",
+    test: (p) => raceWon(p, "race-pro"), requires: fromGame },
+  { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Games",
+    test: (p) => gameModes(p, /^boss-/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
+  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle on Hard.", group: "Games",
+    test: (p) => gameModes(p, /^boss-hard$/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
+  { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Games",
+    test: (p) => gameModes(p, /^storm/).some(([, m]) => (Number(m.bestCount) || 0) >= 30), requires: fromGame },
 ];
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.

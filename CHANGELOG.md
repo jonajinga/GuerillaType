@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Four games, rebuilt to work on a phone (2026-11-08)
+
+- The games page has four games, each rebuilt: Catch the Word (Classic, Sprint and Defuse), Typing Race (a ghost at 40, 60, 80 or 100 wpm, or at your fastest win), Boss Battle (five bosses in a row, Normal or Hard) and Punctuation Storm (Mixed, Prose or Code).
+- Six games are gone: Hangman Speedrun, Word Snake, Word Tetris, Memory Type, Bigram Drill and Story Mode, and the Endless, Word Shooter, Asteroids, Tower Defense, Combo Sprint and Stroop modes of Catch the Word. Their pages lead to the games page; Bigram Drill's leads to the drills, which have the bigrams, and Story Mode's to the library. Their personal bests stay in your profile.
+- Every game starts, pauses and ends the same way: a start screen with the modes and your personal best, a round that fills the screen, a pause menu, and an end screen with your score, accuracy, speed and personal best.
+- On a phone the round fills the screen above the keyboard, and the page no longer scrolls, zooms or hides the words behind the keyboard. The words you type are never smaller than 16 px; on the old stage they shrank to 5 px. The site's own typing keyboard works in the games.
+- A wrong key is counted and not typed, so there is nothing to delete, and every game now measures accuracy. Curly quotes and dashes from a phone's keyboard type their plain keys.
+- A round pauses when you leave the tab, lock the phone or close its keyboard, and Resume counts down from three. Escape pauses.
+- Typing Race's ghost types at exactly its speed, by characters, over the same text you type; before, it moved by words of any length.
+- Boss Battle can be won and lost: you have three hearts. Endless and Combo Sprint, which never ended and so were never saved, are replaced by Sprint, 60 seconds long.
+- Punctuation Storm builds over 90 seconds instead of 21, uses two lanes on a phone, and can be played with only prose or only code fragments.
+- Catch the Word's personal bests start again, since its scoring changed; Typing Race and Punctuation Storm keep theirs.
+- Eight achievements for the games, in a new Games group. Games add nothing to your level.
+- A screen reader hears each new word, each miss and the end of a round. With reduced motion on, nothing moves but the words and cars that are the game.
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.

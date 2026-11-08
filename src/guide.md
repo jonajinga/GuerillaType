@@ -131,12 +131,14 @@ An idiom (with its meaning) or a public-domain poem is typed from its page: pres
 
 ## Games
 
-The [games page](/games/) holds every typing game the site has, and each one keeps your best score. It is in the Learn menu, with the lessons, drills, and challenges. Press **Play a random game** there if you cannot choose.
+The [games page](/games/) holds the site's four typing games, and each keeps your personal best in every mode. It is in the Learn menu, with the lessons, drills, and challenges. Press **Play a random game** there if you cannot choose.
 
-- **Falling and flying words:** Catch the Word (three misses end the round), Endless (no miss limit, and it speeds up), Word Shooter, Asteroids, and Punctuation Storm.
-- **Against the clock or an opponent:** Typing Race against a ghost at a speed you pick, Boss Battle, Bomb Defuse, Tower Defense, and Combo Sprint.
-- **Puzzles and drills:** Hangman Speedrun, Word Snake, Word Tetris, Memory Type, Stroop Type, and Bigram Drill.
-- **Story Mode:** public-domain passages, word by word, with your speed shown as you go.
+- **Catch the Word:** words fall; type each before it lands. The first letter you type picks the word. Classic has three lives, Sprint lasts 60 seconds, and Defuse gives you one word at a time with a bar that runs out.
+- **Typing Race:** race a ghost that types the same text at 40, 60, 80 or 100 wpm, or at the speed of your fastest win.
+- **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
+- **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
+
+In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level.
 
 ## Test behavior
 

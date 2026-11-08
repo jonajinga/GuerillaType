@@ -806,7 +806,7 @@ await category("Sound", async () => {
   for (const [pick, want] of [["buzz", "sawtooth,square"], ["tick", "triangle"], ["off", ""]]) {
     await setting(`Error sound, ${pick}`, "pref-errorSound", { pick }, { path: "p.errorSound", value: pick, def: ["thud", undefined], before: withClick, effect: async () => {
       const t = await wrongKeyTypes();
-      await page.goto(BASE + "/practice/hangman/"); await page.waitForTimeout(400);
+      await page.goto(BASE + "/practice/storm/"); await page.waitForTimeout(400);
       const g = await soundPrefs();
       return [[t.join() === want, "a wrong key makes that sound", t.join() || "(none)"], [g && g.errorSound === pick, "and a game knows it", JSON.stringify(g)]];
     } });
@@ -816,7 +816,7 @@ await category("Sound", async () => {
     await page.keyboard.type("q#"); await page.waitForTimeout(80);
     const a = await audio();
     const games = [];
-    for (const g of ["/practice/boss/", "/practice/snake/", "/practice/tetris/"]) { await page.goto(BASE + g); await page.waitForTimeout(400); games.push((await soundPrefs() || {}).volume); }
+    for (const g of ["/practice/boss/", "/practice/game/", "/practice/storm/"]) { await page.goto(BASE + g); await page.waitForTimeout(400); games.push((await soundPrefs() || {}).volume); }
     return [[a.osc + a.buf === 0, "silence on the practice page", JSON.stringify(a)], [games.every((v) => v === 0), "and in the games", JSON.stringify(games)]];
   } });
   await setting("Time warning, 5 seconds", "pref-timeWarning", { pick: "5" }, { path: "p.timeWarning", value: "5", def: ["0", undefined], before: withClick, effect: async () => {
@@ -837,7 +837,7 @@ await category("Sound", async () => {
     await openPractice(); await useText("ab cd");
     await page.keyboard.type("ax"); await page.waitForTimeout(60);
     const v = (await audio()).vib;
-    await page.goto(BASE + "/practice/story/"); await page.waitForTimeout(400);
+    await page.goto(BASE + "/practice/boss/"); await page.waitForTimeout(400);
     const g = await soundPrefs();
     return [[v === 1, "a wrong key buzzes, with the sound off", v], [g && g.haptics === true, "a game buzzes too", JSON.stringify(g)]];
   } });

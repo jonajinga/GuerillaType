@@ -136,4 +136,4 @@ One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.nj
 
 Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.
 
-A proposal for the owner, if games should count for something beyond their own bests: a separate "Games" line in the stats page's XP, earned per round from right keys only (one point per 50 right keys, at most 20 a round), never added to the word-list levels. It would be built after the XP and stats work on `task/xp-all-lists` lands.
+The owner, November 8, 2026: no XP for games, not even a separate Games line. Games keep their own personal bests, stats and achievements, and stay out of skill XP entirely.

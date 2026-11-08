@@ -63,7 +63,7 @@ function defaultPages() {
   if (existsSync(practice)) for (const d of readdirSync(practice).sort()) {
     if (existsSync(join(practice, d, "index.html")) && d !== "game") pages.push(`/practice/${d}/`);
   }
-  pages.push("/practice/game/?mode=asteroids", "/practice/?lesson=1", "/practice/?mode=quote&quote=daily", "/r/", "/404.html");
+  pages.push("/practice/game/?mode=sprint", "/practice/?lesson=1", "/practice/?mode=quote&quote=daily", "/r/", "/404.html");
   return [...new Set(pages)];
 }
 const PAGES = process.env.LH_PAGES ? process.env.LH_PAGES.split(",").map((s) => s.trim()).filter(Boolean) : defaultPages();
