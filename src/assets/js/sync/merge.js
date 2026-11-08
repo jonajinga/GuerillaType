@@ -965,7 +965,11 @@ const WIKI_KEY = /^[a-z]{2,3}:[1-9]\d{0,11}$/;
 const cleanWiki = (r) => {
   if (!r || typeof r !== "object" || !str(r.at) || Number.isNaN(Date.parse(r.at))) return null;
   if (!Number.isInteger(r.rev) || r.rev <= 0) return null;
-  return { at: r.at, title: str(r.title).slice(0, 200), key: str(r.key).slice(0, 300), rev: r.rev };
+  const out = { at: r.at, title: str(r.title).slice(0, 200), key: str(r.key).slice(0, 300), rev: r.rev };
+  /* The paragraph count of each page, for the progress figure: whole
+     numbers only, at most 500 pages. */
+  if (Array.isArray(r.paras) && r.paras.length && r.paras.length <= 500 && r.paras.every((n) => Number.isInteger(n) && n >= 0 && n <= 100000)) out.paras = r.paras.slice();
+  return out;
 };
 function mergeWiki(a, b) {
   const out = {};

@@ -87,14 +87,16 @@ function rows() {
   ];
   /* The reader's keys (reader/reader.js), listed where a reader is open:
      the reader page, and Read on the practice page. */
+  /* A Wikipedia article's chapters are its pages (reader.js, book.unit). */
+  const whole = document.querySelector('.reader[data-kind="wiki"]') ? "page" : "chapter";
   const reading = !document.querySelector(".reader") ? [] : [
     { keys: ["Enter"], desc: "Read the paragraph with focus alone" },
     { keys: ["←"], desc: "The previous paragraph, reading one at a time" },
     { keys: ["→"], desc: "The next paragraph, reading one at a time" },
-    { keys: ["K"], desc: off ? "The previous paragraph: turned off, so use the arrow" : "The previous paragraph, or the one above in the whole chapter" },
-    { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : "The next paragraph, or the one below in the whole chapter" },
+    { keys: ["K"], desc: off ? "The previous paragraph: turned off, so use the arrow" : `The previous paragraph, or the one above in the whole ${whole}` },
+    { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : `The next paragraph, or the one below in the whole ${whole}` },
     { keys: ["Z"], desc: off ? "Zen: turned off, so use its button" : "Zen: only the text, full screen where the browser allows it" },
-    { keys: ["Esc"], desc: "Leave Zen, or go back to the whole chapter from one paragraph" },
+    { keys: ["Esc"], desc: `Leave Zen, or go back to the whole ${whole} from one paragraph` },
     /* Highlights and notes (highlights/reader-hl.js). */
     { keys: ["H"], desc: off ? "Highlight: turned off, so select words and use the bar" : "Highlight the selected words, or the paragraph with focus" },
     { keys: ["N"], desc: off ? "Note: turned off, so use Note in the bar" : "Add a note to the selection or the paragraph with focus" },

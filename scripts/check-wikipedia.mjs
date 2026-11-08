@@ -18,9 +18,10 @@
      B. The cleaning (src/assets/js/wikipedia/clean.js) over each
         recorded article: chapters from sections, the introduction
         first; no reference marks, pronunciation or glosses in other
-        scripts; every paragraph typeable with plain keys; simple
-        formulas written out; the sections of sources dropped and
-        counted; the attribution names what was left out.
+        scripts; simple formulas written out; common signs written out
+        in words (° degrees, ± plus or minus...) and no paragraph left
+        out for a sign no key types (Water); the sections of sources
+        dropped and counted; the attribution names what was left out.
      C. Sync (sync/merge.js): the articles opened and their places fold
         per article, a Delete travels, damaged records are dropped.
 
@@ -37,6 +38,22 @@
         share link names the article's version and page and no words;
         the share page shows that page with the credit.
      G. Resume: a page left halfway is typed from where it stopped.
+     J. The place to the character, and progress (the owner's request
+        of 8 November 2026): part of a page typed and left; Recent
+        articles says "page 2 of 5, n% typed" and offers Continue; the
+        practice page, by Continue, a new tab, a reload and Back, types
+        from that very character; the reader, by Recent articles, the
+        practice page's way back and a link, opens at it, marks it,
+        says how far typing has come, and Type this article and
+        Continue typing type from it. A page typed to its end: its
+        paragraphs are marked typed in the reader, its page in the
+        list of pages, and the figures move. Wikipedia's chapters are
+        called pages everywhere: the list, the pager, the counts, the
+        practice page's counter ("Page 2 of 5, part 1 of 2") and the
+        results card.
+     K. A sign no key types, left as written (Water): the practice page
+        passes over it, neither right nor wrong, and the paragraph is
+        still marked typed.
      H. Offline, an article opened before still opens; a relay that
         cannot reach Wikipedia, or a host with no relay, says so plainly.
      I. Delete in Recent articles: gone, with its place, and noted so it
@@ -52,7 +69,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import * as api from "../lib/wikipedia/api.js";
 import { mergeRemote, toBlob, comparable } from "../src/assets/js/sync/merge.js";
-import { texText, typeable } from "../src/assets/js/wikipedia/clean.js";
+import { texText, typeable, typeableChar, spellOut } from "../src/assets/js/wikipedia/clean.js";
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FX = join(ROOT, "scripts", "fixtures", "wikipedia");
@@ -223,6 +241,16 @@ console.log("\nB. the cleaning");
   chk(texText("\\tfrac{1}{2}ab") === "1/2ab" || texText("\\tfrac{1}{2}ab") === "1/2ab", "a simple fraction with a slash", texText("\\tfrac{1}{2}ab"));
   chk(texText("\\sqrt{a^2+b^2}") === null && texText("\\alpha + \\beta") === null && texText("x^n") === null, "anything more is not, and its paragraph goes");
   chk(typeable("Touch typing — “home row” Kyōto ½") === false && typeable("Touch typing — “home row” Kyōto, mc², 3 × 4, 5′") === true, "typeable: plain keys for dashes, curly quotes, accents, × and ′; nothing for ½");
+  const so = [
+    ["Water boils at 100 °C (212 °F) at sea level.", "Water boils at 100 degrees Celsius (212 degrees Fahrenheit) at sea level."],
+    ["a turn of 90° to the left", "a turn of 90 degrees to the left"],
+    ["5 ± 0.2 grams, ≈ 3, x ≤ 4 and y ≥ 5", "5 plus or minus 0.2 grams, approximately 3, x less than or equal to 4 and y greater than or equal to 5"],
+    ["a cell of 10 μm and 3 µg", "a cell of 10 micrometers and 3 micrograms"],
+    ["2½ cups and ¾ of it", "2 1/2 cups and 3/4 of it"],
+  ];
+  const bad = so.filter(([a, b]) => spellOut(a) !== b);
+  chk(!bad.length, "common signs written out in words: degrees, plus or minus, approximately, less or greater than or equal to, micro, fractions", bad.map(([a]) => `${a} -> ${spellOut(a)}`).join(" | "));
+  chk(spellOut("the angle θ and π") === "the angle θ and π" && !typeableChar("θ"), "any other sign stays as written (θ, π), for the practice page to pass over");
 
   const browser = await chromium.launch();
   const page = await browser.newPage();
@@ -246,6 +274,7 @@ console.log("\nB. the cleaning");
         a: { ...a, chapters: a.chapters.map((ch) => ({ title: ch.title, n: ch.paragraphs.length, ids: ch.paragraphs.map((p) => p.id) })) },
         first: all[0] || "", all,
         bad: all.filter((t) => !m.typeable(t)).slice(0, 2),
+        keyless: [...new Set(all.join("").split("").filter((c) => !m.typeableChar(c)))].join(""),
         refs: all.filter((t) => /\[\d+\]|\[citation needed\]|\[[a-z]\]/.test(t)).slice(0, 2),
         marks: all.filter((t) => /|\(\s*[;,]?\s*\)/.test(t)).slice(0, 2),
         short: all.filter((t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length < 5).length,
@@ -256,7 +285,7 @@ console.log("\nB. the cleaning");
     const a = out.a;
     chk(a.id === x.id && a.rev === x.rev && a.title && /^\d{4}-\d\d-\d\d/.test(a.modified || ""), `${name}: its id, revision, title and date from the HTML`, `${a.id} ${a.rev} ${a.modified}`);
     chk(a.chapters.length >= 3 && a.chapters[0].title === "Introduction" && a.chapters.every((c) => c.n > 0 && c.ids.every((id, i) => id === `p${i}`)), `${name}: the introduction, then a chapter per section, each with paragraphs p0, p1...`, a.chapters.map((c) => `${c.title} ${c.n}`).join(", "));
-    chk(!out.bad.length, `${name}: every paragraph can be typed with plain keys`, out.bad.join(" | "));
+    chk(!out.bad.length || out.bad.every((t) => [...t].some((c) => !typeableChar(c))), `${name}: a paragraph with a sign no key types is kept, the sign as written`, out.bad.join(" | ").slice(0, 120));
     chk(!out.refs.length && a.left.references > 0, `${name}: no reference marks (${a.left.references} taken out)`, out.refs.join(" | "));
     chk(!out.marks.length, `${name}: no brackets left empty by a pronunciation or a gloss`, out.marks.join(" | "));
     chk(out.short === 0, `${name}: no line of fewer than five words`);
@@ -265,7 +294,13 @@ console.log("\nB. the cleaning");
     chk(/oldid=\d+/.test(out.credit) && /action=history/.test(out.credit) && /creativecommons\.org\/licenses\/by-sa\/4\.0/.test(out.credit) && /its contributors/.test(out.credit), `${name}: the attribution links the revision, the history and CC BY-SA 4.0`);
     if (name === "Albert Einstein") chk(/^Albert Einstein \(14 March 1879 – 18 April 1955\) was a German-born theoretical physicist/.test(out.first) && out.all.some((t) => /E = mc²/.test(t)), "Albert Einstein: the first paragraph, its pronunciation gone and E = mc² kept", out.first.slice(0, 140));
     if (name === "Kyoto") chk(/^Kyoto, officially Kyoto City \(Kyōto-shi\), is/.test(out.first), "Kyoto: the gloss in Japanese script goes, the romanized name stays", out.first.slice(0, 100));
-    if (name === "Water") chk(/H₂O/.test(out.first) && a.left.scripts > 0, "Water: H₂O with its subscript; paragraphs with signs no key types (°) left out and counted", a.left.scripts);
+    if (name === "Water") {
+      chk(/H₂O/.test(out.first), "Water: H₂O with its subscript", out.first.slice(0, 80));
+      chk(out.all.some((t) => /\d degrees Celsius\b/.test(t)) && !out.all.some((t) => /[°±≈≤≥]/.test(t)), "Water: the degree sign written out (\"100 degrees Celsius\"), and no °, ±, ≈, ≤ or ≥ left", out.all.find((t) => /degrees/.test(t)) ? out.all.find((t) => /degrees/.test(t)).slice(0, 120) : "");
+      const n = out.all.length;
+      chk(n >= 140, `Water: no paragraph left out for a sign (${n} paragraphs; about two dozen were, before)`, n);
+      console.log(`        (signs left as written in Water, passed over in typing: ${JSON.stringify(out.keyless)})`);
+    }
     if (name === "Pythagorean theorem") chk(out.all.some((t) => /a² \+ b² = c²/.test(t)) && a.left.math > 0, "Pythagorean theorem: a² + b² = c² written out, harder formulas left out and counted", a.left.math);
     if (name === "Python (programming language)") chk(a.left.code > 0 && !out.all.some((t) => /^\s*(def|import|print\()/.test(t)), "Python: blocks of code left out", a.left.code);
   }
@@ -295,7 +330,10 @@ console.log("\nC. sync");
   chk(b.p.wikipedia["en:44365"] && b.p.wikipedia["en:44365"].rev === 8, "an article opened again after the Delete is back");
   const bad = dev("devD", (p) => { p.wikipedia = { "en:1": { at: T(1), rev: "x" }, "xx": { at: T(1), rev: 3 }, "en:2": { rev: 3 }, "en:3": { at: T(1), rev: 3, title: "<b>ok</b>", extra: "dropped" } }; p.reading = { "wiki:en:3": { at: T(1), para: 2, ch: 0 }, "wiki:../x": { at: T(1) } }; });
   const d = fold(dev("devE", () => {}), [up(bad)]);
-  chk(JSON.stringify(Object.keys(d.p.wikipedia)) === '["en:3"]' && !("extra" in d.p.wikipedia["en:3"]), "damaged records are dropped, and no field but the four comes in", JSON.stringify(d.p.wikipedia));
+  chk(JSON.stringify(Object.keys(d.p.wikipedia)) === '["en:3"]' && !("extra" in d.p.wikipedia["en:3"]), "damaged records are dropped, and no field but the five comes in", JSON.stringify(d.p.wikipedia));
+  const counted = dev("devH", (p) => { p.wikipedia = { "en:5": { at: T(1), title: "t", key: "t", rev: 3, paras: [4, 7, 2] }, "en:6": { at: T(1), title: "u", key: "u", rev: 3, paras: [4, "x"] } }; });
+  const cd = fold(dev("devI", () => {}), [up(counted)]);
+  chk(JSON.stringify(cd.p.wikipedia["en:5"].paras) === "[4,7,2]" && cd.p.wikipedia["en:6"] && !("paras" in cd.p.wikipedia["en:6"]), "each page's paragraph count travels with the article, for its progress figure; a damaged count is dropped", JSON.stringify(cd.p.wikipedia));
   chk(d.p.reading && d.p.reading["wiki:en:3"] && !d.p.reading["wiki:../x"], "an article's place is kept under wiki:<lang>:<id> only");
   const many = dev("devF", (p) => { p.wikipedia = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`en:${i + 1}`, { at: `2026-11-01T10:${String(i).padStart(2, "0")}:00.000Z`, title: "t", key: "t", rev: 1 }])); });
   const m = fold(dev("devG", () => {}), [up(many)]);
@@ -347,7 +385,7 @@ async function browserHalf() {
   await page.press("#wiki-q", "Enter");
   await page.waitForSelector("#wiki-results .wiki-row", { timeout: 15000 });
   const rows = await page.$$eval("#wiki-results .wiki-row", (rs) => rs.map((r) => ({ t: r.querySelector(".lib-item__title").textContent, h: r.querySelector(".lib-item__title").getAttribute("href"), type: r.querySelector(".lib-item__type").getAttribute("href") })));
-  chk(rows.length > 1 && rows[0].t === "Typewriter" && /^\/practice\/\?book=wiki%3Aen%3A\d+&ch=0&page=0$/.test(rows[0].type), "a search lists articles, each to read or type", JSON.stringify(rows[0]));
+  chk(rows.length > 1 && rows[0].t === "Typewriter" && /^\/practice\/\?book=wiki%3Aen%3A\d+$/.test(rows[0].type), "a search lists articles, each to read or type (Type names no page: it goes on from where typing stopped)", JSON.stringify(rows[0]));
   chk(!/typewriter/i.test(page.url()), "the words searched are not put in the address");
   chk(/articles found/.test(await page.textContent("#wiki-status")), "and says how many it found");
   await page.click("#wiki-random");
@@ -369,7 +407,9 @@ async function browserHalf() {
     back: document.getElementById("reader-back-label").textContent,
     pic: document.querySelector(".reader__wiki-picture figcaption") && document.querySelector(".reader__wiki-picture figcaption").textContent,
   }));
-  chk(r.title === "Touch typing" && r.chapters[0] === "1. Introduction" && r.chapters.length >= 3, "the article, its sections as chapters", r.chapters.join(" | "));
+  chk(r.title === "Touch typing" && r.chapters[0] === "1. Introduction" && r.chapters.length >= 3, "the article, its sections as its pages", r.chapters.join(" | "));
+  const words = await page.evaluate(() => ({ label: document.querySelector(".reader__chapter-pick .visually-hidden").textContent, pager: [...document.querySelectorAll(".reader__pager button span")].map((s) => s.textContent), nav: document.querySelector(".reader__pager").getAttribute("aria-label"), count: document.querySelector(".reader__count").textContent, facts: document.querySelector(".reader__wiki-facts").textContent, whole: document.querySelector(".reader__single-all").getAttribute("aria-label") }));
+  chk(words.label === "Page" && words.pager.join("|") === "Previous page|Next page" && words.nav === "Pages" && /^Page 1 of \d+$/.test(words.count) && /\d+ pages, [\d,]+ words/.test(words.facts) && words.whole === "Whole page" && !/chapter/i.test(JSON.stringify(words)), "and calls them pages: the list, the pager, its count, the facts, Whole page", JSON.stringify(words));
   chk(/oldid=\d+/.test(r.credit) && /action=history/.test(r.credit) && /CC BY-SA 4\.0/.test(r.credit) && /left out/.test(r.credit), "under it, Wikipedia's attribution", r.credit.replace(/<[^>]+>/g, "").slice(0, 200));
   chk(!/Touch typing/.test(r.tab) && /Wikipedia article/.test(r.tab), "the tab's title does not name the article (analytics read it)", r.tab);
   chk(r.type === "Type this article" && /intro=1/.test(r.intro) && r.back === "Back to Wikipedia", "Type this article, Type the introduction, and the way back");
@@ -389,6 +429,16 @@ async function browserHalf() {
   chk(goodLinks(reopened), "and so do they when the article is opened again from this device's copy", reopened.join(" "));
   const keptKey = await page.evaluate(async () => { const s = await import("/assets/js/wikipedia/store.js"); return s.recentArticles().map((a) => a.key); });
   chk(keptKey.length && keptKey.every((k) => !/^[a-z]{2,3}:\d+$/.test(k)), "Recent articles keep each article's title, not a storage label", keptKey.join(" "));
+  /* One paragraph alone: the article's own words (Whole page, and the
+     page in its count), and no credit in that view, as no title or byline
+     is shown there; back on the whole page, the credit is there again. */
+  await page.click('.reader__para[data-para="1"]');
+  await page.waitForFunction(() => document.querySelector(".reader").dataset.view === "paragraph", null, { timeout: 10000 });
+  const one = await page.evaluate(() => { const seen = (s) => { const el = document.querySelector(s); return !!el && el.getClientRects().length > 0; }; return { whole: document.querySelector(".reader__single-all").getAttribute("aria-label"), count: document.querySelector(".reader__single-count").textContent, credit: seen(".reader__wiki-credit") }; });
+  chk(one.whole === "Whole page" && /^Paragraph 2 of \d+, page 1$/.test(one.count) && !one.credit, "one paragraph alone says Whole page, counts within the page, and leaves the credit out", JSON.stringify(one));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.querySelector(".reader").dataset.view === "chapter", null, { timeout: 10000 });
+  chk(await page.evaluate(() => { const el = document.querySelector(".reader__wiki-credit"); return !!el && el.getClientRects().length > 0; }), "back on the whole page, the credit is under it");
   /* The place: chapter 2, paragraph 3, kept and opened again. */
   await page.selectOption(".reader__chapter-pick select", "1");
   await page.waitForFunction(() => document.querySelector(".reader__chapter").textContent !== "Introduction");
@@ -444,6 +494,105 @@ async function browserHalf() {
   const again = await page.evaluate(() => window.__tt.targetArr.join(""));
   chk(again.length < whole.length && whole.endsWith(again), "a page left halfway is typed from where it stopped", `${whole.length} then ${again.length}`);
 
+  console.log("\nJ. the place to the character, and progress");
+  {
+    const slug = `wiki:en:${tt.id}`;
+    const enc = `wiki%3Aen%3A${tt.id}`;
+    const waitT = (pg = page) => pg.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 10 && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
+    const tgt = (pg = page) => pg.evaluate(() => window.__tt.targetArr.join(""));
+    const plainOf = (t) => [...t].filter((c) => typeableChar(c)).map((c) => keyFor(c, true)).join("");
+    /* A fresh start on the second page: G's spot goes. */
+    await page.evaluate(async (slug) => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { for (const k of Object.keys(p.resume || {})) if (k.startsWith("b:" + slug + ":")) delete p.resume[k]; return p; }); }, slug);
+    await page.goto(`${BASE}/practice/?book=${enc}&ch=1&page=0`);
+    await waitT();
+    const pageText = await tgt();
+    const counter = await page.textContent(".tt-book-page");
+    chk(/^Page 2 of \d+, part 1 of \d+ · \d+% typed$/.test(counter), "the practice page's counter: the page, its part, and how much of the article is typed", counter);
+    await page.focus("#tt-input").catch(() => {});
+    await page.keyboard.type(plainOf(pageText.slice(0, 60)), { delay: 3 });
+    await page.waitForTimeout(300);
+    let lead = 60; while (/\s/.test(pageText[lead])) lead++;
+    const want = pageText.slice(lead);
+    await page.goto(BASE + "/wikipedia/");
+    await page.waitForSelector(`#wiki-recent .wiki-row[data-id="${tt.id}"]`);
+    const row = await page.$eval(`#wiki-recent .wiki-row[data-id="${tt.id}"]`, (r) => ({ line: r.querySelector(".lib-item__line").textContent, label: r.querySelector(".lib-item__type").textContent, href: r.querySelector(".lib-item__type").getAttribute("href") }));
+    chk(/page 2 of \d+, \d+% typed/.test(row.line), "Recent articles: how far it is typed, \"page 2 of 5, n% typed\"", row.line);
+    chk(row.label === "Continue" && row.href === `/practice/?book=${enc}`, "and Continue, which names no page", JSON.stringify(row));
+    await page.click(`#wiki-recent .wiki-row[data-id="${tt.id}"] .lib-item__type`);
+    await waitT();
+    const viaContinue = { t: await tgt(), url: page.url() };
+    chk(viaContinue.t === want, "Continue: the practice page types from the very character where typing stopped", JSON.stringify({ want: want.slice(0, 30), got: viaContinue.t.slice(0, 30) }));
+    chk(/[?&]ch=1&page=0$/.test(viaContinue.url), "and the address names that page", viaContinue.url);
+    chk(/Back where you stopped/.test(await page.textContent("#toast").catch(() => "")), "and a note says it is back where you stopped");
+    await page.reload();
+    await waitT();
+    chk(await tgt() === want, "a reload: the same character");
+    const tab = await ctx.newPage();
+    await tab.goto(`${BASE}/practice/?book=${enc}`);
+    await waitT(tab);
+    chk(await tgt(tab) === want, "a new tab, by the same Continue: the same character");
+    await tab.close();
+    await page.goto(BASE + "/wikipedia/");
+    await page.goBack();
+    await waitT();
+    chk(await tgt() === want, "Back to the practice page: the same character");
+
+    /* The reader, by Recent articles. */
+    await page.goto(BASE + "/wikipedia/");
+    await page.click(`#wiki-recent .wiki-row[data-id="${tt.id}"] .lib-item__title`);
+    await page.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
+    const rd = await page.evaluate(() => ({
+      ch: document.querySelector(".reader__chapter-pick select").value,
+      here: (() => { const h = document.querySelector(".reader__here"); if (!h) return ""; const c = h.cloneNode(true); c.querySelectorAll("[data-hl-ui]").forEach((x) => x.remove()); return c.textContent; })(),
+      prog: (document.querySelector("[data-wiki-progress]") || {}).textContent || "",
+      cont: (document.querySelector("[data-wiki-continue]") || {}).getAttribute && document.querySelector("[data-wiki-continue]").getAttribute("href"),
+      type: document.querySelector(".reader__type").getAttribute("href"),
+    }));
+    chk(rd.ch === "1" && rd.here && want.startsWith(rd.here), "the reader, from Recent articles: at that page, the word where typing stopped marked", JSON.stringify(rd));
+    chk(/^Typing: page 2 of \d+, \d+% typed\.$/.test(rd.prog) && rd.cont === `/practice/?book=${enc}`, "it says how far typing has come, with Continue typing", rd.prog);
+    const tu = new URL(rd.type, BASE);
+    chk(tu.searchParams.get("ch") === "1" && tu.searchParams.get("page") === "0" && tu.searchParams.get("at") === String(lead), "Type this article types from that very character", rd.type);
+    await page.click(".reader__type");
+    await waitT();
+    chk(await tgt() === want, "and does", (await tgt()).slice(0, 30));
+    const back = await page.$eval("#tt-back-link", (a) => a.getAttribute("href"));
+    await page.goto(BASE + back);
+    await page.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
+    chk(await page.evaluate(() => document.querySelector(".reader__chapter-pick select").value === "1" && !!document.querySelector(".reader__here")), "the practice page's way back: the reader at that page, the place marked", back);
+    await page.click("[data-wiki-continue]");
+    await waitT();
+    chk(await tgt() === want, "Continue typing in the reader: the same character");
+    const link = await ctx.newPage();
+    await link.goto(`${BASE}/read/?wiki=en:${tt.id}`);
+    await link.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
+    chk(await link.evaluate(() => document.querySelector(".reader__chapter-pick select").value === "1" && !!document.querySelector(".reader__here")), "a link to the article inside the site, in a new tab: at that page, the place marked");
+    await link.close();
+
+    /* The page typed to its end. */
+    await page.goto(`${BASE}/practice/?book=${enc}&ch=1&page=0`);
+    await waitT();
+    const before = Number(/(\d+)% typed/.exec(await page.textContent(".tt-book-page"))[1]);
+    await page.focus("#tt-input").catch(() => {});
+    await page.keyboard.type(plainOf(await tgt()), { delay: 2 });
+    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 30000 });
+    const card = await page.evaluate(() => ({ next: (document.getElementById("tt-next-page") || {}).textContent || "", href: (document.getElementById("tt-next-page") || {}).getAttribute && document.getElementById("tt-next-page").getAttribute("href") }));
+    chk(/Next part/.test(card.next) && /ch=1&page=1$/.test(card.href), "the results card: Next part, the second part of this page", JSON.stringify(card));
+    await page.goto(BASE + "/wikipedia/");
+    await page.waitForSelector(`#wiki-recent .wiki-row[data-id="${tt.id}"]`);
+    const row2 = await page.$eval(`#wiki-recent .wiki-row[data-id="${tt.id}"] .lib-item__line`, (e) => e.textContent);
+    const after = Number((/(\d+)% typed/.exec(row2) || [0, -1])[1]);
+    chk(after > before && /page 2 of/.test(row2), "Recent articles: more of it typed, still on page 2 (its second part)", `${before}% then ${row2}`);
+    await page.click(`#wiki-recent .wiki-row[data-id="${tt.id}"] .lib-item__type`);
+    await waitT();
+    chk(/[?&]ch=1&page=1$/.test(page.url()), "Continue: the next part, from its start", page.url());
+    await page.goto(`${BASE}/read/?wiki=en:${tt.id}&ch=1`);
+    await page.waitForSelector(".reader__para");
+    await page.waitForTimeout(300);
+    const marks = await page.evaluate(() => ({ typed: document.querySelectorAll(".reader__para.is-typed").length, ticks: document.querySelectorAll(".reader__para.is-typed .reader__tick").length, said: (document.querySelector(".reader__para.is-typed .visually-hidden") || {}).textContent, opt0: document.querySelector(".reader__chapter-pick option[value='0']").textContent }));
+    chk(marks.typed >= 2 && marks.ticks === marks.typed && marks.said === "Typed. ", "the reader marks the paragraphs typed, and says so", JSON.stringify(marks));
+    chk(/, typed$/.test(marks.opt0), "and the introduction, typed to its end, is marked typed in the list of pages", marks.opt0);
+  }
+
   console.log("\nH. offline, and failures");
   await page.goto(`${BASE}/read/?wiki=en:${tt.id}`);
   await page.waitForSelector(".reader__para");
@@ -460,6 +609,42 @@ async function browserHalf() {
   await page.waitForFunction(() => /cannot be reached/.test(document.getElementById("wiki-featured").textContent), null, { timeout: 15000 }).catch(() => {});
   chk(/cannot be reached/.test(await page.textContent("#wiki-featured")), "a host with no relay at all (a preview) says the same, and the page stands");
   relayMode = "ok";
+
+  console.log("\nK. a sign no key types, passed over");
+  {
+    const water = ARTICLES["Water"];
+    await page.goto(`${BASE}/read/?wiki=en:${water.id}`);
+    await page.waitForSelector(".reader__para", { timeout: 15000 });
+    const spot = await page.evaluate(async (id) => {
+      const [c, d, k] = await Promise.all([import("/assets/js/wikipedia/client.js"), import("/assets/js/reader/doc.js"), import("/assets/js/wikipedia/clean.js")]);
+      const { article } = await c.loadArticle("en", id);
+      for (let ch = 0; ch < article.chapters.length; ch++) {
+        const paras = d.chapterParas(article.chapters[ch].paragraphs.map((p) => p.text), "wiki:en:" + id);
+        for (const p of paras) {
+          const t = p.parts[0].text;
+          /* A sign of one code unit, in a paragraph with none of two. */
+          if (/[\ud800-\udfff]/.test(t)) continue;
+          for (let i = 12; i < t.length - 2; i++) if (!k.typeableChar(t[i]) && k.typeableChar(t[i - 1])) return { ch, page: p.page, at: p.parts[0].start + i, sign: t[i] };
+        }
+      }
+      return null;
+    }, water.id);
+    if (!spot) chk(false, "Water has a sign left as written");
+    else {
+      await page.goto(`${BASE}/practice/?book=wiki%3Aen%3A${water.id}&ch=${spot.ch}&page=${spot.page}&at=${spot.at - 8}`);
+      await page.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 3 && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
+      const t = await page.evaluate(() => window.__tt.targetArr);
+      const k = t.indexOf(spot.sign);
+      let end = k; while (end < t.length && !typeableChar(t[end])) end++;
+      await page.focus("#tt-input").catch(() => {});
+      await page.keyboard.type(t.slice(0, k).filter((c) => typeableChar(c)).map((c) => keyFor(c, true)).join(""), { delay: 15 });
+      const mid = await page.evaluate(() => ({ cursor: window.__tt.cursor, errors: window.__tt.errors }));
+      await page.keyboard.type(keyFor(t[end], true), { delay: 15 });
+      const got = await page.evaluate(() => ({ cursor: window.__tt.cursor, errors: window.__tt.errors, skipped: window.__tt.skippedSummary().chars, kinds: (window.__tt._skips || []).map((x) => x.kind) }));
+      chk(k > 0 && mid.cursor === end && mid.errors === 0, `the cursor passes over "${spot.sign}" as soon as it reaches it`, JSON.stringify({ k, end, mid }));
+      chk(got.cursor === end + 1 && got.errors === 0 && got.skipped === 0 && got.kinds.every((x) => x === "keyless"), "neither right nor wrong: no error, nothing counted as skipped", JSON.stringify(got));
+    }
+  }
 
   console.log("\nI. Delete");
   await page.goto(BASE + "/wikipedia/");

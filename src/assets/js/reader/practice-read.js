@@ -76,7 +76,8 @@ export async function openRead(ctx) {
       kind: as.kind,
       id: as.id,
       heading: 0,
-      book: { slug: id, title: b.title, author: b.author, chapters: b.chapters, sig: b.sig, load: b.load },
+      /* A Wikipedia article's chapters are its pages. */
+      book: { slug: id, title: b.title, author: b.author, chapters: b.chapters, sig: b.sig, load: b.load, unit: as.kind === "wiki" ? "page" : "chapter" },
       open: cursor ? { ch: b.ch, para: cursor.para } : { ch: b.ch, para: 0 },
       quietChapter: b.ch,
       cursor,
