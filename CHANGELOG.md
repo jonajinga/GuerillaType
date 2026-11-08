@@ -25,6 +25,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The first time you read on a touch screen, a small note says "Swipe to turn the page", once on that device. Settings, Reading has Swipe to turn pages to turn it off.
 - Read on the practice page shows none of the typing test's buttons while you read: the mode, Restart, Previous and Next quote, Restart paragraph, the skips, Pause and End, the background sound and More step aside, and come back as they were when you type again. On a phone they no longer sit over the text or under Zen's X.
 
+## Rhymes and tongue twisters (2026-11-08)
+
+- A new page, [Rhymes](/rhymes/), in the Library menu under Poems and songs: 548 nursery rhymes, limericks, nonsense verse and riddles in verse to read and type, every one printed in 1930 or earlier. The Real Mother Goose, Edward Lear's limericks and nonsense songs, and the riddles of Halliwell's Nursery Rhymes of England.
+- A new page, [Tongue twisters](/tongue-twisters/): 25 tongue twisters printed in 1930 or earlier, from Peter Piper's book and other old printings; none was written for the site. It has no menu link of its own: the Rhymes page, the Drills page, the site map and the search reach it. The Tongue twisters drill stays as it was, and each links to the other.
+- Filter rhymes by kind, collection, writer, length or your marks; filter tongue twisters by the sound they drill, worked out from their words. Sort by title, year, length or what you typed last. Random opens one.
+- Each opens in the reader, with highlights, notes, Zen, and Previous and Next in the list's order, and Type types it on the practice page with your place kept to the character. A riddle's answer is never part of what you type: the reader shows it when you ask, and the results show it once you have typed the riddle.
+- A run is its own mode, Rhyme or Tongue twister, in your stats. It counts toward your totals, your streak and XP, and sets no personal best. A shared run names the item by its id, with none of its words.
+- The license page names every printing they come from.
+- The header's panels hold at most 31 links with accounts off now (30 before), to make room for Rhymes.
+
 ## Songs (2026-11-08)
 
 - A new page, [Songs](/songs/), in the Library menu and the phone's Library sheet: 1,054 songs to read and type, every one published in 1930 or earlier. Ballads (the Child ballads), folk songs (cowboy songs, Australian bush songs, songs of Devon and Cornwall and of the English countryside), sea songs and shanties, popular songs (Robert Burns, the Elizabethan song-books), Gilbert and Sullivan, and patriotic songs and anthems.
