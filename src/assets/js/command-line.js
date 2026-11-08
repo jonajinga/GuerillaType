@@ -37,6 +37,7 @@ import { profileMods, writeModifier, writeWholeSet } from "./util/mods-pref.js";
 import { patchFirstTest } from "./util/first-test.js";
 import { highlightOf } from "./util/text-look.js";
 import { toast } from "./util/dom.js";
+import { cardWriter } from "./util/results-layout.js";
 
 /* ---------------------------------------------------------------- *
  * Words                                                              *
@@ -188,6 +189,10 @@ function writerFor(row) {
     },
   };
   if (row.modOption || (row.kind === "select" && !(row.options || []).length)) return null;
+  /* The results card's layout is saved as one layout, not one key per
+     control (util/results-layout.js). */
+  const card = cardWriter(id);
+  if (card) return card;
   const pref = id.startsWith("pref-") ? id.slice(5) : null;
   const plain = (key, read) => ({
     get: read,

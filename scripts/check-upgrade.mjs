@@ -21,7 +21,9 @@
      C. The Learn menu opens and its All lessons link navigates (the old
         megamenu on the live site, the section panel on this build:
         the helper knows both, since the switch is the point).
-     D. A typing run starts and finishes with the results card.
+     D. A typing run starts and finishes with the results card, and the
+        card is the Standard layout: a profile from before the layout
+        could be changed (util/results-layout.js) keeps the card it had.
      E. Every script and data file the new pages used is this build's:
         scripts carry this build's ?v=, and no data file came from a
         cache that predates the switch.
@@ -283,6 +285,11 @@ chk(newMenu.navigates, "C. its All lessons link navigates", JSON.stringify(newMe
 const newRun = await runWorks();
 chk(newRun.loaded, "D. a practice text loads");
 chk(newRun.finished, "D. typing it to the end shows the results card");
+const cardShape = await ev(() => {
+  const c = document.getElementById("tt-results");
+  return c ? { layout: c.dataset.layout || null, title: (c.querySelector(".results__head .results__title") || {}).dataset?.measure || null, side: [...c.querySelectorAll(".results__head .results__metric")].map((m) => m.dataset.measure).join(",") } : null;
+});
+chk(!!cardShape && cardShape.layout === "standard" && cardShape.title === "speed" && cardShape.side === "accuracy,time", "D. and it is the Standard card, as before the layout could be changed", JSON.stringify(cardShape));
 
 const staleJs = [...new Set(used.filter((u) => u.url.startsWith("/assets/js/") && !u.url.includes(`v=${NEW_VERSION}`)).map((u) => u.url))];
 chk(staleJs.length === 0, "E. every script the new pages ran carries this build's version", staleJs.slice(0, 6).join(" "));

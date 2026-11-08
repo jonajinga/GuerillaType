@@ -46,7 +46,17 @@ export function mountRunDetail(host, input) {
   const keylog = input && input.keylog;
   const target = input && input.target;
   if (!Array.isArray(keylog) || !keylog.length || !target) { if (host) host.hidden = true; return null; }
-  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth: 3 });
+  /* The raw line's average, in seconds: three unless the caller asks
+     for another (the results card's layout, util/results-layout.js). */
+  const smooth = [1, 3, 7].includes(input.smooth) ? input.smooth : 3;
+  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth });
+  /* Which of its three marks the chart draws: all of them unless the
+     caller says otherwise. */
+  const lines = { speed: true, raw: true, errors: true, ...(input.lines || {}) };
+  const tipParts = [lines.speed ? `the solid line is net ${speedUnitOf(input.unit || speedUnit())} so far` : "",
+    lines.raw ? `the dashed line is the raw pace${smooth > 1 ? `, averaged over ${smooth === 3 ? "three" : "seven"} seconds` : ""}` : "",
+    lines.errors ? "a cross marks a second with a wrong key" : ""].filter(Boolean);
+  const tipLines = tipParts.length ? " " + (tipParts.length > 1 ? tipParts.slice(0, -1).join(", ") + ", and " + tipParts[tipParts.length - 1] : tipParts[0]).replace(/^./, (c) => c.toUpperCase()) + "." : "";
   /* The reader's own speed unit (util/speed-unit.js): on /r/, whoever
      opened the link, wpm for a new visitor. The run stays in wpm. */
   const unit = speedUnitOf(input.unit || speedUnit());
@@ -73,15 +83,15 @@ export function mountRunDetail(host, input) {
     </p>`;
   const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>
-      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second. The solid line is net ${unit} so far, the dashed line is the raw pace, averaged over three seconds, and a cross marks a second with a wrong key. Hover, tap, or focus and use the arrow keys, to read a second.">
+      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second.${tipLines} Hover, tap, or focus and use the arrow keys, to read a second.">
         <svg aria-hidden="true"></svg>
         <output class="run-detail__readout" aria-hidden="true"></output>
       </div>
       <p class="visually-hidden" id="${uid}-sum">${htmlEscape(chartLabel(run, unit))}</p>
       <figcaption class="run-detail__legend">
-        <span class="run-detail__key run-detail__key--wpm">${unit}</span>
-        <span class="run-detail__key run-detail__key--raw">raw</span>
-        <span class="run-detail__key run-detail__key--err">errors</span>
+        ${lines.speed ? `<span class="run-detail__key run-detail__key--wpm">${unit}</span>` : ""}
+        ${lines.raw ? `<span class="run-detail__key run-detail__key--raw">raw</span>` : ""}
+        ${lines.errors ? `<span class="run-detail__key run-detail__key--err">errors</span>` : ""}
       </figcaption>
     </figure>`;
   const wordsHtml = run.words.length ? `
@@ -114,6 +124,7 @@ export function mountRunDetail(host, input) {
   /* The chart draws and reads the series in the unit. */
   const series = inUnitSeries(run.series, unit);
   if (chartEl) {
+    chartEl._lines = lines;
     drawChart(chartEl, series, null, fromZero);
     wireReadout(chartEl, series);
     if (useD3) {
@@ -243,8 +254,11 @@ function drawChart(el, series, d3, fromZero = true) {
   const { W, H } = sizeOf(svg);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const n = series.seconds;
-  const yMax = Math.max(toUnit(10, series.unit), ...series.wpm, ...series.raw) * 1.08;
-  const yMin = axisFloor([...series.wpm, ...series.raw], fromZero);
+  const lines = el._lines || { speed: true, raw: true, errors: true };
+  /* The scale fits the lines drawn; crosses alone sit on the raw pace. */
+  const drawn = [...(lines.speed ? series.wpm : []), ...(lines.raw || !lines.speed ? series.raw : [])];
+  const yMax = Math.max(toUnit(10, series.unit), ...drawn) * 1.08;
+  const yMin = axisFloor(drawn, fromZero);
   el.setAttribute("data-axis-min", String(yMin));
   const x = d3 ? d3.scaleLinear().domain([0, n]).range([PAD.l, W - PAD.r]) : linear([0, n], [PAD.l, W - PAD.r]);
   const y = d3 ? d3.scaleLinear().domain([yMin, yMax]).range([H - PAD.b, PAD.t]) : linear([yMin, yMax], [H - PAD.b, PAD.t]);
@@ -265,10 +279,10 @@ function drawChart(el, series, d3, fromZero = true) {
     parts.push(`<text class="chart__tick" x="${x(tv)}" y="${H - PAD.b + 16}" text-anchor="middle">${secondsLabel(tv)}</text>`);
   }
   parts.push(`<line class="chart__axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${H - PAD.b}" y2="${H - PAD.b}"></line>`);
-  parts.push(`<path class="run-chart__raw" d="${path(pts(series.raw))}"></path>`);
-  parts.push(`<path class="run-chart__wpm" d="${path(pts(series.wpm))}"></path>`);
+  if (lines.raw) parts.push(`<path class="run-chart__raw" d="${path(pts(series.raw))}"></path>`);
+  if (lines.speed) parts.push(`<path class="run-chart__wpm" d="${path(pts(series.wpm))}"></path>`);
   series.errors.forEach((e, i) => {
-    if (!e) return;
+    if (!e || !lines.errors) return;
     const cx = x(i + 1), cy = y(series.raw[i]);
     parts.push(`<g class="run-chart__err" transform="translate(${cx} ${cy})"><line x1="-4" y1="-4" x2="4" y2="4"></line><line x1="-4" y1="4" x2="4" y2="-4"></line></g>`);
   });

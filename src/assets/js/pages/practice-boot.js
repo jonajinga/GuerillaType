@@ -294,6 +294,7 @@ import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -4045,6 +4046,8 @@ function renderResults(r) {
     ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
+    /* Edit, on the card: sliders-horizontal. */
+    sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
@@ -4247,25 +4250,20 @@ function renderResults(r) {
       <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
       ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
+      <a class="btn btn--small results__edit" id="tt-card-edit" href="/settings/#results-card" aria-label="Edit the results card" data-tip="Choose what this card shows, and in what order.">${ICONS.sliders}<span>Edit</span></a>
     </header>
-    <div class="results__head">
-      <p class="results__title" data-tip="${htmlEscape(unitTip(unitNow))}"><span class="results__title-num">${cardSpeed(r.wpm)}</span> <small class="results__title-unit">${unitNow}</small></p>
-      ${prBadge}
-      <div class="results__side">
-        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${cardNumber(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
-        <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
-      </div>
-      <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
-      ${segLine}
-    </div>
+    <div class="results__head"></div>
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
-    <div class="results__chart" id="results-speed"></div>
-    <div class="results__actions">${row.join("")}</div>
+    <div class="results__parts">
+    <div class="results__chart" id="results-speed" data-part="chart"></div>
+    <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
+    <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
+    <div class="results__actions" data-part="actions">${row.join("")}</div>
     ${earned.length ? `
     <details class="results__achievements" id="tt-achievements">
       <summary class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
@@ -4277,7 +4275,7 @@ function renderResults(r) {
         </li>`).join("")}
       </ul>
     </details>` : ""}
-    <details class="results__details" id="tt-results-details"${detailsOpen ? " open" : ""}>
+    <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
       <summary class="results__details-summary"><span>Details</span>${ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
@@ -4303,7 +4301,30 @@ function renderResults(r) {
         ${detailRow("More", `<div class="results__more">${more.join("")}</div>`)}
       </div>
     </details>
+    </div>
   `;
+  /* The numbers the card can show, each in the person's unit and with
+     their decimals, for its top row and its row of smaller numbers
+     (util/results-layout.js lays the card out from these). */
+  const xp = meta.xp;
+  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
+  const errs = Math.max(0, Number(r.errors) || 0);
+  resultsEl._card = {
+    measures: {
+      speed: { value: cardSpeed(r.wpm), label: unitNow, tip: unitTip(unitNow) },
+      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm", tip: unitTip("cpm") },
+      accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy", tip: "The share of keys you typed right the first time." },
+      raw: { value: cardSpeed(r.raw), label: "raw", tip: "Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you." },
+      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency", tip: "How steady your speed was. Higher means an even pace; lower means bursts and pauses." },
+      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors", tip: "How many wrong keys you pressed in this run, fixed or not." },
+      time: { value: timeText, label: "time", tip: "How long you typed, from your first key to the end, leaving out any pause." },
+      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "Your XP after this run." : `Your XP after this run, ${xp.change > 0 ? "up" : "down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}.` } : null,
+    },
+    pbHtml: prBadge,
+    xpHtml: xpHtml.replace(' id="tt-xp"', ""),
+    metaHtml: `<p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>${segLine}`,
+  };
+  layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -4345,9 +4366,11 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. Without a log
      the per-word chart takes the first screen instead. */
   let detail = null;
+  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode };
+  const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
   try {
     detail = mountRunDetail(null, {
-      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode,
+      ...runInput, ...chartNow(),
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -4355,6 +4378,28 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
+  /* The chart again, alone, when the layout asks for other smoothing
+     or another height (layoutCard). */
+  resultsEl._card.chart = JSON.stringify(chartNow());
+  resultsEl._card.run = runInput;
+  resultsEl._card.redrawChart = (opts) => {
+    const slot = document.getElementById("results-speed");
+    if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
+    try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
+  };
+  /* Missed words: each word this run had a wrong key in, once, in the
+     order typed (engine/metrics.js, analyseRun). */
+  const missedBox = document.getElementById("tt-missed-words");
+  if (missedBox && detail && Array.isArray(detail.words)) {
+    const seen = new Set();
+    const list = detail.words.filter((w) => w.errors > 0 && w.word && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
+    const SHOWN = 30;
+    missedBox.innerHTML = `<p class="results__missed-title">Missed words</p>`
+      + (list.length ? `<p class="results__missed-words">${list.slice(0, SHOWN).map((w) => `<span class="results__missed-word">${htmlEscape(w)}</span>`).join(" ")}${list.length > SHOWN ? ` <span class="results__missed-more">and ${(list.length - SHOWN).toLocaleString("en-US")} more</span>` : ""}</p>`
+        : `<p class="results__missed-none">No word had a wrong key.</p>`);
+    missedBox.hidden = false;
+    resultsEl._card.missed = list;
+  }
   const speedSlot = document.getElementById("results-speed");
   const perWordChart = document.querySelector("#tt-results .results__words-chart");
   /* A run of a second or so has no shape to draw: the chart goes. */
@@ -4362,6 +4407,10 @@ function renderResults(r) {
   if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
   if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
   if (hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
+  /* Laid out again now the chart and the missed words are drawn: an
+     empty chart takes no room, so the personal best can sit by the
+     speed. */
+  layoutCard();
   const charsRow = document.getElementById("results-chars-row");
   if (charsRow) charsRow.hidden = !detail;
   const wordsRow = document.getElementById("results-words-row");
@@ -4411,7 +4460,7 @@ function renderResults(r) {
        otherwise the card comes first. */
     let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
     const bar = document.getElementById("tt-bar");
-    const actions = resultsEl.querySelector(".results__actions");
+    const actions = resultsEl.querySelector(".results__actions:not([data-off])") || resultsEl.querySelector(".results__head");
     if (bar && bar.offsetParent && !bar.closest(".site-header") && actions) {
       const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
       const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
@@ -4421,6 +4470,34 @@ function renderResults(r) {
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
+
+/* Lay the card out as the profile asks (util/results-layout.js): when
+   it is drawn, and again whenever the layout changes while it is on
+   screen, from the editor in Settings opened over it ("gt:results-card"
+   as each change is made) or from the command line in Search. The
+   chart is drawn again only for other smoothing or another height. */
+function layoutCard() {
+  const data = resultsEl._card;
+  if (!data || !resultsEl.querySelector(".results__parts")) return;
+  const layout = cardLayout((getActive() || profile).preferences);
+  const had = resultsEl.getAttribute("data-chart-height") || "medium";
+  arrangeCard(resultsEl, layout, data);
+  const want = chartInput(layout);
+  const key = JSON.stringify(want);
+  if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
+    data.chart = key;
+    data.redrawChart(want);
+  }
+}
+window.addEventListener("gt:results-card", layoutCard);
+/* The card on screen, for the editor's preview when it opens over it
+   (pages/settings-card.js): its numbers and its run, to draw the
+   preview from this run rather than a sample. */
+window.ttCardPreview = () => {
+  if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
+  const c = resultsEl._card;
+  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, metaHtml: c.metaHtml.replace(/ id="[^"]*"/g, ""), run: c.run || null };
+};
 
 /* What a run was, in words, for the line under the speed on its card
    (engine/test-rules.js, setupWords): a test by its setup ("60 seconds
@@ -5366,6 +5443,9 @@ async function rebootForQuick() {
    rest of what it does go through this page's own code, below. */
 window.addEventListener("gt:settings-changed", (e) => {
   const key = (e.detail && e.detail.key) || "";
+  /* The results card's layout: the card on screen follows; the test
+     is not touched. */
+  if (key === "resultsCard") { layoutCard(); return; }
   const fresh = getActive() || profile;
   if (key === "language" && fresh.settings && fresh.settings.language && fresh.settings.language !== state.language) {
     applyChoice({ language: fresh.settings.language });
@@ -5909,6 +5989,7 @@ window.addEventListener("gt:panel-open", () => {
    change. */
 window.addEventListener("gt:panel-close", (e) => {
   if (!e.detail || e.detail.kind !== "settings" || profileNow() === panelProfile) return;
+  layoutCard();
   const fresh = getActive() || profile;
   Object.assign(prefs, fresh.preferences || {});
   if (settings && fresh.settings) Object.assign(settings, fresh.settings);

@@ -24,6 +24,7 @@ import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { mountReadingSettings } from "./settings-reading.js";
+import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
@@ -472,6 +473,10 @@ export async function mountSettings({ signal } = {}) {
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
   mountReadingSettings();
+  /* Settings > After a run > Results card (settings-card.js). A move
+     changes no control, so it asks for the changed markers itself. */
+  let pageForCard = null;
+  const cardSettings = mountCardSettings({ signal, changed: () => { if (pageForCard) pageForCard.refresh(); } });
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
@@ -1085,6 +1090,7 @@ export async function mountSettings({ signal } = {}) {
      setting, Start here and the preview (settings-page.js). Mounted now,
      when every control shows the profile's values. */
   const settingsPage = mountSettingsPage({ signal });
+  pageForCard = settingsPage;
 
   /* Presets and result tags (M9). Applying a preset changes a couple of
      dozen settings at once, so the cards get a way to repaint every
@@ -1100,6 +1106,7 @@ export async function mountSettings({ signal } = {}) {
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();
+    cardSettings.sync();
     const prefs = getActive().preferences || {};
     for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
       const el = document.getElementById("pref-" + key);

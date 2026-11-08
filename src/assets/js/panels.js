@@ -371,5 +371,18 @@ function returnTo(opener) {
 const focusable = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && !el.closest("[inert], dialog:not([open]), [hidden]");
 function giveFocusBack(list) {
   const el = list.find(focusable);
-  if (el) el.focus({ preventScroll: true });
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  /* With reduced motion every transition lasts .01 ms (reset.css),
+     visibility's too, so for a frame or two the page underneath is
+     still hidden and cannot take focus: it is given again, a frame at a
+     time, until it lands, for a dozen frames at most. */
+  let tries = 0;
+  const again = () => {
+    const a = document.activeElement;
+    if (a === el || !el.isConnected || (a && a !== document.body && !dialog.contains(a)) || ++tries > 12) return;
+    el.focus({ preventScroll: true });
+    if (document.activeElement !== el) requestAnimationFrame(again);
+  };
+  if (document.activeElement !== el) requestAnimationFrame(again);
 }

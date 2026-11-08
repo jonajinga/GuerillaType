@@ -38,6 +38,11 @@
         from a screen reader and the sentences beside them say the same,
         and the results card's XP line reads as one sentence after
         another, its bar hidden.
+     P. The results card's editor (Settings > After a run > Results
+        card, 8 November 2026): every part's switch and arrows are
+        named for the part, a move is said in a status line and keeps
+        focus with the part, the preview is hidden from a screen reader
+        and out of reach, and the card's Edit is a named link.
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
@@ -331,6 +336,47 @@ if (!B) {
     const html = xpResultHtml({ track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: -60, level: 13, levelBefore: 13, wpm: 61.2, reason: "This run was 9% slower than your usual pace.", parts: [6120, 600, 280, 400] });
     chk(/<span class="xp-meter" aria-hidden="true">/.test(html) && /XP 7,400, down 60\.<\/span> <span class="results__xp-why">This run was 9% slower than your usual pace\.<\/span> <span class="results__xp-level">Level 13 on QWERTY \(US\): 60 to 65 wpm\.<\/span>/.test(html),
       "the results card's XP line is sentences, each ending in a full stop, and its bar is hidden", html.slice(0, 160));
+  }
+
+  console.log("\nP. the results card's editor");
+  {
+    await page.goto(B + "/settings/#results-card", { waitUntil: "load" });
+    await page.waitForSelector("#card-preview .results--preview .results__title", { timeout: 15000 });
+    const ed = await page.evaluate(() => {
+      const named = (el) => {
+        const ids = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+        return ids.length ? ids.map((id) => document.getElementById(id).textContent).join(" ").replace(/\s+/g, " ").trim() : (el.getAttribute("aria-label") || "");
+      };
+      const rows = [...document.querySelectorAll("#card-parts > .card-part")];
+      const preview = document.getElementById("card-preview");
+      return {
+        list: document.getElementById("card-parts").tagName,
+        listName: named(document.getElementById("card-parts")),
+        switches: rows.map((r) => named(r.querySelector("input[type=checkbox]"))),
+        arrows: rows.map((r) => [...r.querySelectorAll(".card-part__btn")].map((b) => b.getAttribute("aria-label")).join(" / ")),
+        grips: rows.every((r) => r.querySelector(".card-part__grip").getAttribute("aria-hidden") === "true"),
+        previewHidden: preview.getAttribute("aria-hidden") === "true" && preview.hasAttribute("inert"),
+        previewIds: preview.querySelectorAll("[id]").length,
+        status: document.getElementById("card-editor-status").getAttribute("role"),
+        heads: [1, 2, 3, 4].map((n) => document.querySelector(`label[for="pref-cardHead${n}"]`).textContent.replace(/\s+/g, " ").trim()),
+      };
+    });
+    chk(ed.list === "OL" && ed.listName === "Parts", "the parts are an ordered list named Parts", JSON.stringify([ed.list, ed.listName]));
+    chk(ed.switches.length === 11 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
+    chk(ed.arrows.every((a) => /^Move .+ up \/ Move .+ down$/.test(a)) && ed.grips, "each part has two named arrows; the drag handle is hidden", JSON.stringify(ed.arrows.slice(0, 2)));
+    chk(ed.previewHidden && ed.previewIds === 0, "the preview is hidden from a screen reader, out of reach, and names nothing", JSON.stringify([ed.previewHidden, ed.previewIds]));
+    chk(ed.status === "status" && /^First number in the results card['’]s top row$/.test(ed.heads[0]), "moves are said in a status line; the top row's lists say where they are", JSON.stringify(ed.heads[0]));
+    await page.focus('#card-parts .card-part[data-part="chart"] [data-move="1"]');
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    const mv = await page.evaluate(() => ({ status: document.getElementById("card-editor-status").textContent, focus: document.activeElement.getAttribute("aria-label"), preset: document.getElementById("pref-resultsCard").value }));
+    chk(/^Chart, \d+ of 11\.$/.test(mv.status) && mv.focus === "Move Chart down" && mv.preset === "custom", "Move Chart down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
+    await open("/practice/?mode=words&words=10", "results");
+    const t = await surfaceText();
+    await page.keyboard.type(t, { delay: 90 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+    const edit = page.getByRole("link", { name: "Edit the results card" });
+    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "the card's Edit is a link named Edit the results card");
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

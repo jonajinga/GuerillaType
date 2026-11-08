@@ -24,8 +24,14 @@
 }
 .results__icon{flex:none;width:18px;height:18px}
 
-/* ---- What happened, in words ---- */
-.results__intro{margin:0 0 var(--space-4)}
+/* ---- What happened, in words, and Edit beside it ---- */
+.results__intro{margin:0 0 var(--space-4);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-3)}
+.results__intro > :not(.results__edit){grid-column:1}
+.results__intro > .results__sub{grid-column:1 / -1}
+/* Edit opens the card's layout in Settings, over the card
+   (util/results-layout.js; pages/settings-card.js). */
+.results__edit{grid-column:2;grid-row:1 / span 2;align-self:start;display:inline-flex;align-items:center;gap:.35rem;min-height:36px;color:var(--fg-1)}
+.results__edit .results__icon{width:16px;height:16px}
 .results__eyebrow{margin:0 0 .1rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .results__heading{margin:0;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.011em;color:var(--fg-0)}
 /* The heading takes focus when the card appears, so a screen reader
@@ -91,9 +97,40 @@
    on them. */
 #tt-results:not([hidden]){animation:results-arrive 320ms cubic-bezier(.2,.7,.2,1) both}
 @keyframes results-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#tt-results :is(.results__actions, .results__more){transition:opacity 200ms ease-out}
-#tt-results[data-guard] :is(.results__actions, .results__more){opacity:.45}
+#tt-results :is(.results__actions, .results__more, .results__edit){transition:opacity 200ms ease-out}
+#tt-results[data-guard] :is(.results__actions, .results__more, .results__edit){opacity:.45}
 #tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
+
+/* ---- The parts, in the order the layout gives them ----
+   util/results-layout.js moves them and marks a hidden one data-off: it
+   stays on the card (Enter still presses the first action) and is drawn
+   nowhere. A part with nothing in it takes no room. */
+.results__parts > [data-off],
+.results__parts > .results__xp-part:empty{display:none!important}
+/* Numbers that are not in the top row, smaller, in a row at their place. */
+.results__numbers{margin:0 0 var(--space-4)}
+.results__numbers .results__value{font-size:var(--fs-600)}
+/* The personal best, when a part comes before it, on a line of its own. */
+.results__pb{margin:0 0 var(--space-3)}
+.results__xp-part{margin:0 0 var(--space-4)}
+.results__xp-part .results__xp{margin:0}
+/* Missed words: each word the run had a wrong key in. */
+.results__missed{margin:0 0 var(--space-4)}
+.results__missed[hidden]{display:none}
+.results__missed-title{margin:0 0 .3rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
+.results__missed-words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0}
+.results__missed-word{padding:.15rem .5rem;font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-300);color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-2));border-radius:var(--radius-sm)}
+.results__missed-more,
+.results__missed-none{margin:0;align-self:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* The chart's height, when the layout asks for another. */
+.results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
+.results[data-chart-height="tall"] .results__chart .run-detail__chart{height:260px}
+@media (max-width:640px){
+  .results__numbers{margin-bottom:var(--space-3)}
+  .results__numbers .results__value{font-size:var(--fs-500)}
+  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:80px}
+  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:160px}
+}
 
 /* /r/ draws a shared run with its own four numbers in a row. */
 .results__meta-wrap{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
@@ -260,7 +297,7 @@
 @media (prefers-reduced-motion: reduce){
   .results__pr{animation:none}
   #tt-results:not([hidden]){animation:results-in 160ms linear both}
-  #tt-results :is(.results__actions, .results__more){transition:none}
+  #tt-results :is(.results__actions, .results__more, .results__edit){transition:none}
   .results__btn,
   .results__achievements > summary,
   .results__details > summary,
