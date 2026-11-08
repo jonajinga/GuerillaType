@@ -10,8 +10,8 @@ import twisters from "./twisters.js";
 function sourcesOf(list) {
   const out = [];
   for (const s of list) {
-    let src = out.find((x) => x.ebook === s.ebook);
-    if (!src) out.push(src = { key: s.collection, book: s.source, by: s.by, printed: s.printed, ebook: s.ebook, count: 0 });
+    let src = out.find((x) => x.url === s.url);
+    if (!src) out.push(src = { key: s.collection, book: s.source, by: s.by, printed: s.printed, ebook: s.ebook, url: s.url, where: s.where, count: 0 });
     src.count++;
   }
   return out.sort((a, b) => b.count - a.count || a.book.localeCompare(b.book));

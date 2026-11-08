@@ -1,0 +1,5 @@
+  One's none;
+  Two's some;
+  Three's a many;
+  Four's a penny;
+  Five is a little hundred.

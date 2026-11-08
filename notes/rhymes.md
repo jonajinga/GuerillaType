@@ -22,12 +22,20 @@ The songs' rule (import-songs.mjs `songText`): the words verse by verse, with ve
 
 ## The printings so far
 
-- The Real Mother Goose (1916; ebook 10607): nursery rhymes, the best-known printed versions, kept over Halliwell's where both have a rhyme.
+- The Real Mother Goose (1916; ebook 10607): nursery rhymes, the best-known printed versions, kept over the others where two printings have a rhyme (the builder's rule: the same first line, or more than 60 percent of the words in common; for counting-out rhymes, the same first three words with their vowels taken out).
+- Halliwell, The Nursery Rhymes of England (Warne, 1886, the fifth edition; ebook 32415): its rhymes of every class, and its riddles whose answers the printing gives. Left out: a rhyme set with game directions, speakers' names, numbers or "&c." among its lines; the transcriber's notes after the index; and what demeans a group. A riddle that is a variant of a better-known rhyme was left out. Five of its charms are tongue twisters and are listed there.
 - Edward Lear, Nonsense Books (Little, Brown, 1894; ebook 13650): the limericks of A Book of Nonsense (1846) and More Nonsense (1872), and the songs of Nonsense Songs (1871) and Laughable Lyrics (1877). The year shown is the book's own first publication.
-- Halliwell, The Nursery Rhymes of England (Warne, 1886, the fifth edition; ebook 32415): its riddles whose answers the printing gives. A riddle that is a variant of a better-known rhyme was left out.
+- Robert Ford, Children's Rhymes (Gardner, Paisley, 1904, the second edition; ebook 24271): counting-out rhymes from its chapter on them, English and Scots only.
+- Newell, Games and Songs of American Children (Harper, 1884; ebook 45762): its rhymes for counting out, its numbers "(12.)" read as verse numbers; not the two lists of the Anglo-Cymric score.
+- The Book of Riddles (Concord, 1846; ebook 36571): riddles in verse with the answers printed under them.
 - Peter Piper's Practical Principles of Plain and Perfect Pronunciation (Philadelphia, 1836; ebook 25027): its alphabet of twisters. Its own Peter Piper is a variant of The Real Mother Goose's, which is kept.
 - The Canadian Elocutionist (Toronto, its preface dated 1885; ebook 8093): two articulation sentences.
+- The Journal of American Folk-Lore 31, no. 119 (1918; Internet Archive scan folklorefromgrey00wint, pages 62 and 63) and Games for All Occasions (Chicago, 1909; scan gamesforalloccas00blai, page 58): tongue twisters read word for word from the page images (`text`, `page`, `leaf` in the list). The gate holds their words to the scan's own text.
+
+## Ids
+
+An item's id is its slug, made once. Never change or reuse an id that has shipped: progress, read marks, highlights and shared runs name items by it. When items are added, check that every shipped id still names the same lines.
 
 ## Next to add
 
-Halliwell's other classes (with the Real Mother Goose's versions kept where both have a rhyme), counting-out rhymes (Newell, Games and Songs of American Children, 1884, ebook 45762; Ford, Children's Rhymes, 1904, ebook 24271; Bolton, The Counting-Out Rhymes of Children, 1888, on the Internet Archive), skipping rhymes (Douglas, London Street Games, 1916, ebook 74350), riddles (The Book of Riddles, 1846, ebook 36571), other limericks printed in 1930 or earlier, and tongue twisters from folklore collections and elocution books (an Internet Archive scan needs its text checked against the page images, word for word, before it is used).
+Skipping rhymes (Douglas, London Street Games, 1916, ebook 74350), Bolton's The Counting-Out Rhymes of Children (1888, an Internet Archive scan, to be read against its page images), other limericks printed in 1930 or earlier, Halliwell's Popular Rhymes and Nursery Tales (1849, ebook 35707), and more tongue twisters from folklore journals and elocution books.
