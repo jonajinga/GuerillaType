@@ -139,7 +139,7 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has ten. *
+       the bar's other tabs reach a hub, and Library has ten. */
     sheet: true,
     /* Four groups since Speeches and Songs came (8 November 2026): a
        panel holds at most eight links in one group, or twelve in four of
