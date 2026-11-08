@@ -69,6 +69,13 @@ if (typeof globalThis.localStorage === "undefined") {
 }
 
 const ct = await import("../src/assets/js/engine/custom-text.js");
+/* What /custom/ does to a text before it is cleaned or saved: its
+   paragraphs put back (engine/reflow.js, November 2026). A scanned
+   page's lines are joined into sentences, so the box and the stored
+   text are the passage with its wraps joined; the scanner's marks are
+   untouched by it, which is what this suite is about. */
+const { reflowText } = await import("../src/assets/js/engine/reflow.js");
+const flow = (t) => reflowText(t).text;
 
 /* Off the namespace, not by name. If cleanOcrNoise is deleted or
    renamed, a named import turns the whole suite into a module error --
@@ -925,8 +932,8 @@ const CLEANED_MARKS = '"Avex?...';
 const SPLIT_WORD = "Mon*";
 
 const wantNoisyReport = ocrNoiseReport(PASTE_NOISY);
-const LEN_CLEANED = sanitize(PASTE_NOISY).length;
-const LEN_ORIGINAL = sanitize(PASTE_NOISY, { clean: false }).length;
+const LEN_CLEANED = sanitize(flow(PASTE_NOISY)).length;
+const LEN_ORIGINAL = sanitize(flow(PASTE_NOISY), { clean: false }).length;
 chk(LEN_CLEANED !== LEN_ORIGINAL,
   "the pasted fixture's cleaned and original lengths differ, so a stored character count can tell them apart",
   `${LEN_CLEANED} vs ${LEN_ORIGINAL}`);
@@ -1013,7 +1020,7 @@ eq(st.checked, true,
   "…and puts the off-switch back to its default — there is nothing on screen to hold the answer");
 
 /* ── H5. THE TRUNCATION TRAP ───────────────────────────────────
-   Upload a text longer than the 200,000-character preview, toggle the
+   Upload a text longer than the 50,000-character preview, toggle the
    checkbox, and save. The box only ever holds a preview; pendingFull
    holds the rest. If the toggle's own write to the textarea is ever
    mistaken for a manual edit, the stash is dropped and a 600-page book
@@ -1037,7 +1044,7 @@ function buildNoisyBook() {
 const BOOK = buildNoisyBook();
 const BOOK_CLEANED = sanitize(BOOK).length;
 const BOOK_ORIGINAL = sanitize(BOOK, { clean: false }).length;
-const PREVIEW_CHARS = 200000;
+const PREVIEW_CHARS = 50000;
 const BOOK_TAIL = "Sentence number 4199 of the imported book";
 
 chk(BOOK.length > PREVIEW_CHARS * 2 && BOOK_CLEANED !== BOOK_ORIGINAL,
@@ -1076,7 +1083,7 @@ eq(st.boxLen, PREVIEW_CHARS, "…and the stash was not dropped");
 
 rec = await saveAndRead([BOOK_TAIL]);
 chk(!!rec && rec.bytes > PREVIEW_CHARS,
-  "toggled long upload: the WHOLE text was saved, not the 200,000-character preview",
+  "toggled long upload: the WHOLE text was saved, not the 50,000-character preview",
   rec ? `${rec.bytes.toLocaleString()} chars` : "(nothing saved)");
 eq(rec && rec.bytes, BOOK_ORIGINAL,
   "toggled long upload, unticked: every character of the original is stored");
@@ -1174,7 +1181,7 @@ await settle();
 st = await panelState();
 eq(st.hidden, false, "…and the pending scan does not take it away again");
 eq(st.source, "file", "…nor relabel the file's import as a paste");
-eq(st.box, cleanOcrNoise(SMALL_SCAN), "…and the box holds the file, cleaned, as an upload should");
+eq(st.box, cleanOcrNoise(flow(SMALL_SCAN)), "…and the box holds the file, cleaned, as an upload should");
 eq(st.summary,
   `${ocrNoiseReport(SMALL_SCAN).total} mark in this file looked like scanning noise rather than the book, ` +
   `and was cleaned up:`,
@@ -1196,7 +1203,7 @@ await settle();
 st = await panelState();
 eq(st.hidden, true, "uploading a file with nothing to clean shows no panel either");
 eq(st.source, null, "…and leaves no label behind");
-eq(st.box, PASTE_CLEAN, "…and the file's own text is what is in the box");
+eq(st.box, flow(PASTE_CLEAN), "…and the file's own text is what is in the box, its lines joined");
 
 /* ── H9. Saving in the same tick as the edit ───────────────────── */
 /* The debounce opens a window: paste, then hit Save before the scan
@@ -1217,7 +1224,7 @@ await page.evaluate((clean) => {
   document.querySelector("#paste-save").click();
 }, PASTE_CLEAN);
 rec = await awaitSaved([]);
-eq(rec && rec.bytes, sanitize(PASTE_CLEAN).length,
+eq(rec && rec.bytes, sanitize(flow(PASTE_CLEAN)).length,
   "a save in the same tick as the edit stores the text that is in the box");
 eq(rec && rec.clean, "(no clean field)",
   "…and not the previous text's \"leave it alone\" — the save flushes the pending scan first");

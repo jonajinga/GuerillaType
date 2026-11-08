@@ -79,6 +79,14 @@ const SHORT_CAPS_HEAD = /^\s*[A-Z]{4,15}\s*$/;
 // even when the line is only 2 words ("AUTHOR'S PREFACE").
 const SECTION_KEYWORDS = /\b(PREFACE|FOREWORD|INTRODUCTION|EPILOGUE|PROLOGUE|AFTERWORD|APPENDIX|CONCLUSION|DEDICATION)\b/i;
 
+/* "Chapter One", "PART TWELVE", "Book the First": a chapter label with
+   its number spelled out, on a line of its own between blank lines.
+   Not in ingest-books.mjs (the library's books number in digits or
+   roman numerals), and the reason a pasted manuscript, which nearly
+   always spells its numbers, came back as one "Full text" chapter. */
+const NUMBER_WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|hundred|(?:the )?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|last))";
+const WORD_NUMBER_HEAD = new RegExp(`^\\s*(?:chapter|part|book|section|stave)\\s+${NUMBER_WORD}\\b[\\s.:,\\-\u2013\u2014]*(?:\\S.{0,70})?$`, "i");
+
 // Markdown, which ingest-books has no reason to know about.
 const MD_HEAD = /^\s{0,3}#{1,3}\s+\S/;
 
@@ -125,6 +133,11 @@ function classifyLine(line, i, lines) {
     return "numeric";
   }
   if (isLikelyChapterHeading(line)) return "caps";
+  if (WORD_NUMBER_HEAD.test(line) && /^\s*[A-Z]/.test(line)) {
+    const prev = i > 0 ? lines[i - 1] : "";
+    const next = i + 1 < lines.length ? lines[i + 1] : "";
+    if (isBlankLine(prev) && isBlankLine(next)) return "caps";
+  }
   // Short single-word all-caps heading: only counts when isolated
   // between blank lines ("FRIENDSHIP", "HEROISM").
   if (SHORT_CAPS_HEAD.test(line)) {

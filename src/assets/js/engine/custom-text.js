@@ -79,21 +79,30 @@ const FALLBACK_TOTAL_CHARS = 1024 * 1024;
    Exported so both ends use it: sanitize() cleans text on the way in,
    and the practice page runs it again on the way out, which is what
    repairs the books someone imported before this existed. */
-export function normalizeTypeable(input) {
+export function normalizeTypeable(input, counts = null) {
   let s = String(input || "");
+  /* `counts`, when given, is told how many characters each rule below
+     changed. It is how the import preview on /custom/ lists what will
+     change before anything is saved: the preview counts with the very
+     replacements that do the work, so the two cannot disagree. */
+  const tally = (key, fn) => (m, ...rest) => { if (counts) counts[key] = (counts[key] || 0) + 1; return fn(m, ...rest); };
   /* Compose accents onto their letters. Extraction hands back decomposed
      text more often than not -- "u" followed by a combining diaeresis
      rather than a single "u-umlaut" -- and a combining mark is not
      something a keyboard can send on its own, so the typing surface
      asked for a character that could not be typed at all. NFC is the
      form a keyboard actually produces. */
-  s = s.normalize("NFC");
+  const composed = s.normalize("NFC");
+  if (counts && composed.length !== s.length) counts.accents = (counts.accents || 0) + (s.length - composed.length);
+  s = composed;
   // Invisible: soft hyphen, zero-width space / non-joiner / joiner,
-  // word joiner, BOM. None of these has a key on any keyboard.
-  s = s.replace(/[\u00AD\u200B\u200C\u200D\u2060\uFEFF]/g, "");
+  // word joiner, BOM, and the variation selectors that ask for an
+  // emoji or a text drawing of the character before them. None of
+  // these has a key on any keyboard.
+  s = s.replace(/[\u00AD\u200B\u200C\u200D\u2060\uFEFF\uFE00-\uFE0F]/g, tally("invisible", () => ""));
   // Every other Unicode space becomes the one the spacebar makes.
-  s = s.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ");
-  s = s.replace(/\t/g, " ");
+  s = s.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, tally("spaces", () => " "));
+  s = s.replace(/\t/g, tally("tabs", () => " "));
   s = s.replace(/\r\n?/g, "\n");
   /* A word broken across a line closes up. No space is invented.
 
@@ -107,6 +116,48 @@ export function normalizeTypeable(input) {
   // leading indentation is load-bearing in verse.
   s = s.replace(/(\S) {2,}/g, "$1 ");
   s = s.replace(/ +\n/g, "\n");
+  return s;
+}
+
+/* Characters no key types, taken out of a text on its way in.
+
+   Emoji are the common case: a paste from a message or a web page
+   brings them along, and the typing surface then asked for a hand or a
+   flag that no keyboard has. A skin tone, a family joined with
+   zero-width joiners and a flag (two regional letters) are each one
+   picture and go as one. A keycap ("1" and U+20E3) keeps its digit,
+   which is the part that means something.
+
+   The space before an emoji goes with it when a space or a punctuation
+   mark follows, so "the boat <wave> and" becomes "the boat and" and
+   "cheered <wave>." becomes "cheered." rather than "cheered .".
+
+   Also here: U+FFFD, which is what a decoder writes for bytes it could
+   not read (a file in the wrong encoding), C1 control codes, and the
+   private-use characters a PDF's own fonts leave behind. Each of them
+   draws as a box or nothing at all.
+
+   Only pictures that a browser draws as emoji by default go, or a
+   pictograph that asks to be drawn as one (U+FE0F after it). The
+   copyright, registered and trade marks are pictographs too, but they
+   draw as text, and a text that has a (c) in it keeps it.
+
+   Exported for scripts/check-your-texts-import.mjs. */
+const EMOJI_ONE = "(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)\\p{Emoji_Modifier}?";
+const EMOJI_SEQ = new RegExp(`${EMOJI_ONE}(?:\\u200D\\p{Extended_Pictographic}\\uFE0F?\\p{Emoji_Modifier}?)*|\\p{Regional_Indicator}{1,2}|\\p{Emoji_Modifier}`, "gu");
+const EMOJI_RUN = new RegExp(`[ \\t]*(?:(?:${EMOJI_ONE}(?:\\u200D\\p{Extended_Pictographic}\\uFE0F?\\p{Emoji_Modifier}?)*)|\\p{Regional_Indicator}|\\p{Emoji_Modifier})+`, "gu");
+export function dropUntypeable(input, counts = null) {
+  let s = String(input || "");
+  const add = (k, n = 1) => { if (counts) counts[k] = (counts[k] || 0) + n; };
+  s = s.replace(/([#*0-9])\uFE0F?\u20E3/g, (_m, d) => { add("emoji"); return d; });
+  s = s.replace(EMOJI_RUN, (m, off, str) => {
+    add("emoji", (m.match(EMOJI_SEQ) || []).length || 1);
+    const next = str[off + m.length];
+    const spaced = /^[ \t]/.test(m);
+    return spaced && next && !/[\s.,;:!?)\]\u201d\u2019"']/.test(next) && off > 0 ? " " : "";
+  });
+  s = s.replace(/\uFFFD/g, () => { add("undecodable"); return ""; });
+  s = s.replace(/[\u0080-\u009F]|\p{Co}/gu, () => { add("unknown"); return ""; });
   return s;
 }
 
@@ -410,33 +461,76 @@ export function cleanForDisplay(text, item) {
    import preview's checkbox off, and store that on the record (see
    saveText) so the display path honours the same choice. */
 export function sanitize(raw, { clean = true } = {}) {
+  return sanitizeReport(raw, { clean }).text;
+}
+
+/* What each rule in sanitizeReport() is called in the import preview.
+   Kept beside the rules so a new rule cannot arrive without a name. */
+export const SANITIZE_LABELS = {
+  tags: "HTML tags taken out",
+  entities: "HTML codes such as &amp; turned into their characters",
+  controls: "Control characters taken out",
+  emoji: "Emoji taken out: no key types them",
+  undecodable: "Unreadable characters taken out (the file was not saved as text this browser could read)",
+  unknown: "Unknown characters taken out (from the file's own fonts)",
+  invisible: "Invisible characters taken out (soft hyphens, zero-width spaces)",
+  spaces: "Special spaces (no-break, thin, wide) made into ordinary spaces",
+  tabs: "Tabs made into spaces",
+  accents: "Accents joined to their letters",
+  ellipsis: "Each ellipsis (\u2026) spelled as three dots, one key each",
+};
+
+/* sanitize(), with a count of what each step changed. The preview on
+   /custom/ shows `changes`; saveText keeps `text`. One function, so
+   the list a person reads is the list of what was done. */
+export function sanitizeReport(raw, { clean = true } = {}) {
   let s = String(raw || "");
+  const counts = {};
+  const add = (k) => () => { counts[k] = (counts[k] || 0) + 1; return ""; };
   // Strip script/style blocks entirely
-  s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
-  s = s.replace(/<style[\s\S]*?<\/style>/gi, "");
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, add("tags"));
+  s = s.replace(/<style[\s\S]*?<\/style>/gi, add("tags"));
   // Prologs, doctypes and comments do not start with a letter, so the
   // tag pattern below never matched them and they survived into the
   // typing target.
-  s = s.replace(/<\?[\s\S]*?\?>/g, "");
-  s = s.replace(/<!DOCTYPE[^>]*>/gi, "");
-  s = s.replace(/<!--[\s\S]*?-->/g, "");
+  s = s.replace(/<\?[\s\S]*?\?>/g, add("tags"));
+  s = s.replace(/<!DOCTYPE[^>]*>/gi, add("tags"));
+  s = s.replace(/<!--[\s\S]*?-->/g, add("tags"));
   // Strip remaining HTML tags
-  s = s.replace(/<\/?[a-z][^>]*>/gi, "");
+  s = s.replace(/<\/?[a-z][^>]*>/gi, add("tags"));
   // Decode common entities
-  s = s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const ent = (to) => () => { counts.entities = (counts.entities || 0) + 1; return to; };
+  s = s.replace(/&nbsp;/g, ent(" ")).replace(/&amp;/g, ent("&")).replace(/&lt;/g, ent("<")).replace(/&gt;/g, ent(">")).replace(/&quot;/g, ent('"')).replace(/&#39;/g, ent("'"));
   // Normalize line endings + collapse blank-line runs
   s = s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n");
   // Strip control chars except \t \n
-  s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, add("controls"));
+  // Pictures and undecodable characters: no key types them.
+  s = dropUntypeable(s, counts);
   // Reduce whitespace and invisibles to what a keyboard can produce.
-  s = normalizeTypeable(s);
+  s = normalizeTypeable(s, counts);
+  // One glyph cannot stand for three keys (engine/plain-keys.js).
+  // Not beside Chinese or Japanese, where an input method types the
+  // glyph itself and where it ends a sentence for chunk() below.
+  s = s.replace(/\u2026+/g, (m, off, str) => {
+    if (CJK.test(str[off - 1] || "") || CJK.test(str[off + m.length] || "")) return m;
+    counts.ellipsis = (counts.ellipsis || 0) + m.length;
+    return "...".repeat(m.length);
+  });
   // …then the scanner debris, unless the user asked us not to.
-  if (clean) s = cleanOcrNoise(s);
+  let ocr = null;
+  if (clean) {
+    ocr = ocrNoiseReport(s);
+    s = ocr.text;
+  }
   // Trim only. Truncation used to happen here and silently -- a 900 KB
   // PDF became 200 KB with nothing to tell the user their book had been
   // cut off two thirds of the way through. saveText decides now, and
   // reports it.
-  return s.trim();
+  const changes = Object.keys(SANITIZE_LABELS)
+    .filter((id) => counts[id] > 0)
+    .map((id) => ({ id, label: SANITIZE_LABELS[id], count: counts[id] }));
+  return { text: s.trim(), changes, ocr };
 }
 
 /* Clip to a sentence boundary near the limit, so a truncated text ends
@@ -491,21 +585,30 @@ export function chunk(text, maxLen = 500) {
   const re = /(?:[.!?][\u201d"')\]]?\s+)|(?:[\u3002\uff0e\uff01\uff1f\u2026]+[\u300d\u300f\uff09\u3011\u300b\u201d\u2019]*\s*)/gu;
   let last = 0, m;
   let buf = "";
+  /* Each sentence remembers whether a blank line came before it. A
+     segment is cut at sentence ends and joined back up, and joining
+     every sentence with a space ran each paragraph into the next: the
+     segment view of a story was one block however many paragraphs it
+     had. A sentence that opens a paragraph is joined with the blank
+     line it had, and the practice page draws it as a new paragraph. */
   const sentences = [];
+  let para = false;
   while ((m = re.exec(text))) {
-    sentences.push(text.slice(last, m.index + m[0].length).trim());
+    sentences.push({ s: text.slice(last, m.index + m[0].length).trim(), para });
+    para = /\n[ \t]*\n/.test(m[0]);
     last = m.index + m[0].length;
   }
-  if (last < text.length) sentences.push(text.slice(last).trim());
+  if (last < text.length) sentences.push({ s: text.slice(last).trim(), para });
 
-  const pieces = sentences.flatMap((x) => splitLong(x, maxLen));
+  const pieces = sentences.flatMap((x) => splitLong(x.s, maxLen).map((s, i) => ({ s, para: x.para && i === 0 })));
 
-  for (const s of pieces) {
+  for (const { s, para: opens } of pieces) {
+    if (!s) continue;
     /* Joining with a space is right for a spaced script and wrong for
        one that has none -- it inserts a space into the middle of a
        Japanese sentence, which is the same "added spaces" complaint in
        a different alphabet. */
-    const glue = buf && endsCJK(buf) && startsCJK(s) ? "" : " ";
+    const glue = opens ? "\n\n" : (buf && endsCJK(buf) && startsCJK(s) ? "" : " ");
     if ((buf + glue + s).trim().length > maxLen && buf) {
       out.push(buf.trim());
       buf = s;
@@ -515,6 +618,23 @@ export function chunk(text, maxLen = 500) {
   }
   if (buf.trim()) out.push(buf.trim());
   return out.filter(Boolean);
+}
+
+/* A saved segment as the practice page types it: paragraphs split at
+   blank lines, a single line break inside one read as a space.
+
+   The same steps as textToParagraphs() in pages/practice-boot.js, which
+   is what the practice page calls. The import preview on /custom/ uses
+   this one to show a segment exactly as it will be typed, and
+   scripts/check-your-texts-import.mjs holds the two to the same
+   characters on the practice page itself. */
+export function typedParagraphs(text) {
+  if (!text) return [];
+  return normalizeTypeable(text)
+    .replace(/\r\n?/g, "\n")
+    .split(/\n[ \t]*\n+/)
+    .map((b) => b.replace(/\n/g, " ").replace(/[ \t]{2,}/g, " ").trim())
+    .filter(Boolean);
 }
 
 export function listSaved() {
@@ -616,19 +736,21 @@ function setChapCount(id, n) {
   write(KEY_CUSTOM, list);
 }
 
-export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null }) {
-  const content = sanitize(raw, { clean });
-  if (!content) throw new Error("There is no text left once the formatting is taken out. Paste or choose a text with words in it.");
-
-  const useIdb = idbSupported();
-  const perText = useIdb ? MAX_TEXT_CHARS : FALLBACK_TEXT_CHARS;
+/* Everything saveText() works out about a text before it stores it:
+   the sanitized content, the segments and the chapter structure, and a
+   list of what sanitizing changed. Pure, so the import page can run it
+   in a Web Worker (workers/import-worker.js) to draw its preview, and
+   hand the result back to saveText() as `prepared` -- what was
+   previewed is then what is saved, and a 5 MB book is not worked
+   through twice on the page's own thread. */
+export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS }) {
+  const rep = sanitizeReport(raw, { clean });
+  const content = rep.text;
 
   // Truncate here rather than in sanitize, so the result can say so.
-  let truncatedFrom = content.length > perText ? content.length : 0;
-  let body = truncatedFrom ? clipToSentence(content, perText) : content;
-  let segments = chunk(body);
-
-  const id = "c_" + Math.random().toString(36).slice(2, 8);
+  const truncatedFrom = content.length > perText ? content.length : 0;
+  const body = truncatedFrom ? clipToSentence(content, perText) : content;
+  const segments = content ? chunk(body) : [];
 
   /* The chapter view, built alongside the segments and from the same
      characters. Both structures describe ONE document, so they are
@@ -649,19 +771,73 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      Never fatal. A text whose chapters cannot be built still saves and
      still reads by segment. */
   let structure = [];
-  try {
-    const supplied = (!truncatedFrom && Array.isArray(chapters) && chapters.length)
-      ? chapters
-          .map((c, i) => ({
-            title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
-            body: sanitize((c && c.body) || "", { clean }),
-          }))
-          .filter((c) => c.body)
-      : null;
-    structure = buildChapters(supplied && supplied.length ? supplied : body);
-  } catch {
-    structure = [];
+  if (content) {
+    try {
+      const supplied = (!truncatedFrom && Array.isArray(chapters) && chapters.length)
+        ? chapters
+            .map((c, i) => ({
+              title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
+              body: sanitize((c && c.body) || "", { clean }),
+            }))
+            .filter((c) => c.body)
+        : null;
+      structure = buildChapters(supplied && supplied.length ? supplied : body);
+    } catch {
+      structure = [];
+    }
   }
+  return { content, body, truncatedFrom, segments, structure, changes: rep.changes, ocr: rep.ocr, clean, perText };
+}
+
+/* The saved texts that saving `chars` more characters would delete to
+   make room, oldest first, by title. Empty when it fits. The import
+   page asks before saving when this is not empty: the texts used to be
+   deleted first and reported afterwards. */
+export function planEviction(chars) {
+  const perTotal = idbSupported() ? MAX_TOTAL_CHARS : FALLBACK_TOTAL_CHARS;
+  const list = listSaved().slice();
+  let total = list.reduce((n, x) => n + (x.bytes || 0), 0) + (chars | 0);
+  const out = [];
+  while (total > perTotal && list.length) {
+    const drop = list.pop();
+    total -= drop.bytes || 0;
+    out.push(drop.title);
+  }
+  return out;
+}
+
+export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null, prepared = null }) {
+  const useIdb = idbSupported();
+  const perText = useIdb ? MAX_TEXT_CHARS : FALLBACK_TEXT_CHARS;
+  /* A preview built for this browser's ceiling and this cleanup answer
+     is used as it is; anything else is worked out again here.
+
+     A prepared record can also be REMOTE: its segments and chapters
+     stay in the import worker that built them (pages/custom-boot.js),
+     which writes them to IndexedDB itself when asked. A 5 MB book is
+     then never copied onto the page's thread at all, where copying it
+     held the page for most of a second on a slow phone. `remote.store(id)`
+     writes the bodies; `remote.fallback(chars)` hands back a copy cut to
+     `chars` for the no-database path, which keeps them inline. */
+  const fits = prepared && prepared.perText === perText && prepared.clean === clean;
+  const remote = fits && prepared.remote ? prepared.remote : null;
+  const rec = remote ? prepared
+    : (fits && typeof prepared.body === "string") ? prepared
+    : buildRecord({ raw, clean, chapters, perText });
+  // A prepared record may leave `content` out when it is the same as
+  // `body` (nothing was cut), to save copying a whole book twice.
+  const content = remote ? null : (rec.content != null ? rec.content : rec.body);
+  if (remote ? !rec.bodyLength : !content) throw new Error("There is no text left once the formatting is taken out. Paste or choose a text with words in it.");
+
+  let truncatedFrom = rec.truncatedFrom;
+  let body = remote ? null : rec.body;
+  let segments = remote ? null : rec.segments;
+  let structure = remote ? null : rec.structure;
+  let bodyLength = remote ? rec.bodyLength : body.length;
+  let segCount = remote ? rec.segCount : segments.length;
+  let chapTotal = remote ? rec.chapCount : structure.length;
+
+  const id = "c_" + Math.random().toString(36).slice(2, 8);
 
   // Try IndexedDB first. A rejection here is a real event -- quota,
   // private mode, a corrupt database -- so fall back to the old inline
@@ -670,7 +846,8 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   let fallbackReason = useIdb ? null : "unavailable";
   if (useIdb) {
     try {
-      await idbPut(id, segments, structure);
+      if (remote) await remote.store(id);
+      else await idbPut(id, segments, structure);
       storedInIdb = true;
     } catch {
       // The database exists and turned the write down -- almost always
@@ -679,19 +856,30 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
       fallbackReason = "refused";
     }
   }
-  if (!storedInIdb && body.length > FALLBACK_TEXT_CHARS) {
+  if (!storedInIdb && remote) {
+    const fb = await remote.fallback(FALLBACK_TEXT_CHARS);
+    body = fb.body;
+    segments = fb.segments;
+    structure = fb.structure || [];
+    if (fb.clipped) truncatedFrom = rec.contentLength || bodyLength;
+  } else if (!storedInIdb && body.length > FALLBACK_TEXT_CHARS) {
     truncatedFrom = content.length;
     body = clipToSentence(body, FALLBACK_TEXT_CHARS);
     segments = chunk(body);
     try { structure = buildChapters(body); } catch { structure = []; }
+  }
+  if (!storedInIdb) {
+    bodyLength = body.length;
+    segCount = segments.length;
+    chapTotal = structure.length;
   }
 
   const item = {
     id,
     title: (title || "Untitled").slice(0, 80),
     createdAt: new Date().toISOString(),
-    bytes: body.length,
-    segCount: segments.length,
+    bytes: bodyLength,
+    segCount,
     // Where the reader got to. Without this, coming back to a 481-segment
     // import drops you at segment 1 every time.
     lastSeg: 0,
@@ -731,9 +919,9 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
      just cannot be counted here, so chapCount is left off rather than
      guessed, and the first real read fills it in. */
   const stored = storedInIdb
-    || (structure.length > 0 && body.length <= FALLBACK_INLINE_CHAPTER_CHARS);
+    || (chapTotal > 0 && bodyLength <= FALLBACK_INLINE_CHAPTER_CHARS);
   if (!storedInIdb && stored) item.chapters = structure;
-  if (stored && structure.length) item.chapCount = structure.length;
+  if (stored && chapTotal) item.chapCount = chapTotal;
   /* Say so when the structure could not be kept. getChapters() will
      still produce something readable from the segments, but it will be
      one "Full text" chapter rather than this text's real chapters, and
@@ -771,7 +959,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   // The index is committed, so the evicted bodies are now unreachable.
   for (const dead of evictedIds) idbDelete(dead).catch(() => {});
 
-  return { ...item, truncatedFrom, evicted, storedInIdb, fallbackReason, chapCount: item.chapCount != null ? item.chapCount : structure.length };
+  return { ...item, truncatedFrom, evicted, storedInIdb, fallbackReason, chapCount: item.chapCount != null ? item.chapCount : chapTotal };
 }
 
 /* Move legacy records -- bodies inline in localStorage -- into

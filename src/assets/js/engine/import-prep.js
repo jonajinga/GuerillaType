@@ -1,0 +1,181 @@
+/* The import preview's work, from a file or a paste to the record that
+   will be saved, as plain functions with no DOM.
+
+   Runs in workers/import-worker.js, so a 5 MB book never freezes
+   /custom/; and on the page itself when a browser cannot start a module
+   worker. scripts/check-your-texts-import.mjs runs it in Node.
+
+   Two steps, because they change at different times:
+
+     extract(...)  once per file: the format's reader, then the
+                   paragraphs put back (engine/reflow.js). Its text is
+                   what the box on /custom/ shows and can be edited.
+
+     compose(...)  on every change -- an edit in the box, the scanner
+                   switch, a chapter merged or renamed: the text that
+                   will be saved, its segments, its chapters, and the
+                   list of what was changed on the way and why. Its
+                   `record` is what saveText() stores, unchanged. */
+
+import { parseBytes, pdfPagesToText, FORMAT_NAME } from "./import-parsers.js";
+import { reflowText, reflowNotes } from "./reflow.js";
+import { buildRecord, sanitizeReport, ocrNoiseReport } from "./custom-text.js";
+import { detectChapters, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
+
+/* A file, as bytes (or a PDF already read into pages on the page). */
+export async function extract({ name, bytes, pdf }, onProgress) {
+  let r;
+  if (pdf) r = { format: "pdf", title: pdf.title, text: pdfPagesToText(pdf.pages), chapters: [], notes: [] };
+  else r = await parseBytes(name, bytes, onProgress);
+  if (onProgress) onProgress(0, 0, "paragraphs");
+  // A PDF's lines are always the page's, never the writer's.
+  const flow = reflowText(r.text, { wrapped: r.format === "pdf" });
+  const chapters = (r.chapters || []).map((c) => ({ ...c, body: reflowText(c.body).text }));
+  const ocr = ocrNoiseReport(flow.text);
+  return {
+    format: r.format,
+    formatName: FORMAT_NAME[r.format] || "file",
+    title: r.format === "txt" ? (firstLineTitle(flow.text) || r.title) : r.title,
+    text: flow.text,
+    cleaned: ocr.text,
+    ocr: { total: ocr.total, changes: ocr.changes },
+    chapters,
+    notes: [...(r.notes || []), ...reflowNotes(flow)],
+  };
+}
+
+/* A plain-text file's first line, when it reads as a title: short, no
+   full stop at the end, and not a chapter heading. Otherwise the file's
+   name stands (cleanFilenameTitle). A pasted text is named the same
+   way, see titleFromText(). */
+export function firstLineTitle(text) {
+  const first = String(text || "").trimStart().split("\n")[0].trim();
+  if (!first || first.length > 70 || first.length < 2) return "";
+  if (/[.,;:!?]$/.test(first) && !/[!?]$/.test(first)) return "";
+  if (/^(chapter|part|book|section|contents|preface|introduction)\b/i.test(first)) return "";
+  if (!/\p{L}/u.test(first)) return "";
+  return first.replace(/\s+/g, " ");
+}
+
+/* A title for a pasted text: its first line if that reads as a title,
+   or else its first few words. Never blank, so a paste is never saved
+   as "Untitled". */
+export function titleFromText(text) {
+  const t = firstLineTitle(text);
+  if (t) return t;
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").slice(0, 6).join(" ");
+  if (!words) return "";
+  return (words.length > 50 ? words.slice(0, 50).replace(/\s+\S*$/, "") : words).replace(/[.,;:]+$/, "") + "…";
+}
+
+/* compose({ raw, clean, chapters, plan, perText, edited })
+
+   raw       the text in the box (or the whole file when the box holds
+             only its first part);
+   clean     the scanner switch;
+   chapters  the format's own chapters, or null to find them in the text;
+   plan      what the person changed about the chapters:
+               { none, merged: [i...], titles: { i: title }, skipFront }
+   perText   this browser's ceiling for one text (saveText's);
+   paste     true when raw is a paste: its paragraphs are put back here.
+
+   Returns { record, chapters, front, notes, ocr, stats }. `chapters` is
+   the list the person can adjust, before the plan; `record` is the
+   result after it, and is what saveText() stores. */
+export function compose({ raw, clean = true, chapters = null, plan = {}, perText, paste = false }) {
+  const flow = paste ? reflowText(raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
+  const text = flow.text;
+  const san = sanitizeReport(text, { clean });
+  const ocr = ocrNoiseReport(text);
+  const content = san.text;
+
+  // The chapters a person can adjust: the format's, or found in the text.
+  let base;
+  if (Array.isArray(chapters) && chapters.length >= 2) {
+    base = chapters.map((c) => ({ title: String(c.title || "").replace(/\s+/g, " ").trim(), body: String(c.body || ""), headInText: !!c.headInText, source: "file" }));
+  } else {
+    base = detectChapters(content).map((c) => ({ ...c, headInText: c.title !== FULL_TEXT_TITLE && c.title !== OPENING_TITLE, source: "found" }));
+  }
+  const found = base.length >= 2 ? base : [];
+
+  // What comes before the first real chapter, which can be left out
+  // (a title page, a contents list, a licence).
+  const front = frontMatter(content, found);
+
+  let raw2 = text;
+  let list = found;
+  if (plan.skipFront && front) {
+    raw2 = content.slice(front.chars);
+    list = found.filter((c) => c.title !== OPENING_TITLE || c !== found[0]);
+  }
+  let final = null;
+  if (plan.none) {
+    final = [{ title: FULL_TEXT_TITLE, body: plan.skipFront && front ? raw2 : content }];
+  } else if (list.length >= 2) {
+    const merged = new Set(plan.merged || []);
+    final = [];
+    list.forEach((c) => {
+      const i = found.indexOf(c);
+      const title = (plan.titles && plan.titles[i] != null && String(plan.titles[i]).trim()) || c.title;
+      if (merged.has(i) && final.length) {
+        const prev = final[final.length - 1];
+        prev.body += "\n\n" + (c.headInText ? c.title + "\n\n" : "") + c.body;
+      } else {
+        final.push({ title, body: c.body });
+      }
+    });
+  }
+  const record = buildRecord({
+    raw: raw2,
+    clean,
+    // The format's own chapters, or the found ones as adjusted. Found
+    // chapters left as they were go in as found, which builds the same
+    // structure saveText() would have found by itself.
+    chapters: final,
+    perText,
+  });
+
+  const notes = [
+    ...reflowNotes(flow),
+    ...san.changes,
+  ];
+  if (record.truncatedFrom) {
+    notes.push({ id: "truncated", label: `Too long to keep whole in this browser: the first ${record.body.length.toLocaleString("en-US")} of ${record.truncatedFrom.toLocaleString("en-US")} characters are kept`, count: 0, warn: true });
+  }
+  return {
+    record,
+    chapters: found.map((c) => ({ title: c.title, chars: c.body.length, source: c.source })),
+    front,
+    notes,
+    ocr: { total: ocr.total, changes: ocr.changes },
+    stats: {
+      chars: record.body.length,
+      words: countWords(record.body),
+      segments: record.segments.length,
+      chapters: record.structure.length,
+      paragraphs: record.structure.reduce((n, c) => n + c.paragraphs.length, 0),
+    },
+  };
+}
+
+/* The text before the first chapter that is not "Opening", when there
+   is some: { chars, sample }. `chars` is where the chapter's heading
+   starts in the sanitized text. */
+function frontMatter(content, found) {
+  const first = found.find((c) => c.title !== OPENING_TITLE);
+  if (!first) return null;
+  const bodyAt = content.indexOf(first.body.slice(0, 120));
+  if (bodyAt <= 0) return null;
+  const headLine = first.title.split(/\s+/).slice(0, 3).join(" ");
+  let at = content.lastIndexOf(headLine, bodyAt);
+  if (at < 0 || bodyAt - at > first.title.length + 400) at = bodyAt;
+  if (at <= 0) return null;
+  const sample = content.slice(0, at).replace(/\s+/g, " ").trim();
+  if (!sample) return null;
+  return { chars: at, sample: sample.length > 140 ? sample.slice(0, 140).replace(/\s+\S*$/, "") + "…" : sample, length: sample.length };
+}
+
+function countWords(s) {
+  const m = String(s || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu);
+  return m ? m.length : 0;
+}

@@ -30,7 +30,7 @@ GuerillaType is the typing tutor I wanted to use: instant practice, structured l
 - **Lessons** that introduce the keyboard one cluster at a time.
 - **Drills** for finger-row repetition.
 - **Challenges** with concrete speed and accuracy goals.
-- **Your own texts** so you can practice on whatever you actually want to read. Drop in a `.txt`, `.md`, `.epub` or `.pdf` file.
+- **Your own texts** so you can practice on whatever you actually want to read. Paste a chapter, or add a Word, EPUB, PDF, Markdown or plain-text file.
 - **Adaptive mode** that watches every keystroke and generates targeted practice from your weakest keys.
 - **Stats** that show where you are and where you are improving: a chart of every run, a heatmap of the keys you miss, and your full history, exportable as CSV.
 - **Languages and keyboard layouts.** Word lists in {{ languagesShown.length + 1 }} languages, and 31 keyboard layouts that you can practice even on a machine set to QWERTY.

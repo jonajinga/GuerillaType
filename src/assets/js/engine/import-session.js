@@ -1,0 +1,118 @@
+/* The import worker's side of /custom/: requests in, small answers out.
+
+   workers/import-worker.js runs this beside the page; when a browser
+   cannot start a module worker, pages/custom-boot.js runs the same
+   functions on the page. Either way the whole text, its segments and
+   its chapters stay HERE, held under a token, and the page gets only
+   what it shows: counts, titles, the first page of a chapter, one
+   segment. Copying a 5 MB book and its 13,000 segments to the page was
+   most of a second of a slow phone's time with nothing moving; now the
+   page never holds the book at all. When the person presses Save, the
+   bodies are written to IndexedDB from here (store), and the page
+   writes only the small index record (engine/custom-text.js, saveText).
+
+   Requests:
+     file     { name, bytes | pdf, clean, perText, head }  read a file, then compose
+     compose  compose()'s arguments, with { ref, variant } in place of
+              raw when the text is a file held here
+     part     { token, kind: "chapter" | "segment", index }
+     store    { token, id }   write the bodies to IndexedDB
+     fallback { token, chars } the bodies cut to `chars`, for a browser
+              with no database (they then live in localStorage)
+
+   Nothing here reads or writes anything but the one IndexedDB record a
+   save asks for. */
+import { extract, compose } from "./import-prep.js";
+import { clipToSentence, chunk } from "./custom-text.js";
+import { buildChapters, PARAS_PER_PAGE } from "./chapter-detect.js";
+import { putSegments } from "./custom-store.js";
+
+const files = new Map();     // token -> { text, cleaned, chapters }
+const records = new Map();   // token -> record
+let seq = 0;
+const KEEP_FILES = 2, KEEP_RECORDS = 6;
+const keep = (map, max, token, value) => {
+  map.set(token, value);
+  while (map.size > max) map.delete(map.keys().next().value);
+  return token;
+};
+
+/* What the page needs of a record: everything but the bodies. */
+function summary(rec, token) {
+  return {
+    token,
+    remote: true,
+    perText: rec.perText,
+    clean: rec.clean,
+    bodyLength: rec.body.length,
+    contentLength: rec.content.length,
+    truncatedFrom: rec.truncatedFrom,
+    segCount: rec.segments.length,
+    chapCount: rec.structure.length,
+    chapters: rec.structure.map((c) => ({ title: c.title, paragraphs: c.paragraphs.length })),
+    first: { chapter: part(rec, "chapter", 0), segment: part(rec, "segment", 0) },
+    // The start of the text, for a title when the person gives none.
+    head: rec.body.slice(0, 400),
+  };
+}
+
+function part(rec, kind, index) {
+  if (kind === "chapter") {
+    const c = rec.structure[index];
+    return c ? { index, title: c.title, pages: Math.max(1, Math.ceil(c.paragraphs.length / PARAS_PER_PAGE)), texts: c.paragraphs.slice(0, PARAS_PER_PAGE).map((p) => p.text) } : null;
+  }
+  const s = rec.segments[index];
+  return s == null ? null : { index, text: s };
+}
+
+function composeAndKeep(args) {
+  let input = args;
+  if (args.ref) {
+    const f = files.get(args.ref);
+    if (!f) throw new Error("The file has gone from memory. Add it again.");
+    input = { ...args, raw: args.variant === "text" || f.cleaned == null ? f.text : f.cleaned, chapters: args.chapters === false ? null : f.chapters };
+  }
+  const c = compose(input);
+  const token = keep(records, KEEP_RECORDS, "r" + ++seq, c.record);
+  return { ...c, record: summary(c.record, token) };
+}
+
+export async function handle(op, args, progress) {
+  if (op === "file") {
+    const x = await extract(args, progress);
+    if (progress) progress(0, 0, "preview");
+    const ref = keep(files, KEEP_FILES, "f" + ++seq, { text: x.text, cleaned: x.cleaned === x.text ? null : x.cleaned, chapters: x.chapters });
+    const useClean = args.clean !== false;
+    const c = composeAndKeep({ ref, variant: useClean ? "cleaned" : "text", clean: useClean, perText: args.perText, paste: true });
+    const head = args.head || 50000;
+    return {
+      extract: {
+        ref,
+        format: x.format,
+        formatName: x.formatName,
+        title: x.title,
+        notes: x.notes,
+        ocr: x.ocr,
+        hasChapters: x.chapters.length > 0,
+        length: x.text.length,
+        cleanedLength: x.cleaned.length,
+        textHead: x.text.slice(0, head),
+        cleanedHead: x.cleaned === x.text ? null : x.cleaned.slice(0, head),
+      },
+      compose: c,
+    };
+  }
+  if (op === "compose") return composeAndKeep(args);
+  const rec = records.get(args.token);
+  if (!rec) throw new Error("The preview has gone from memory. Edit the text or add it again.");
+  if (op === "part") return part(rec, args.kind, args.index);
+  if (op === "store") { await putSegments(args.id, rec.segments, rec.structure); return true; }
+  if (op === "fallback") {
+    if (rec.body.length <= args.chars) return { body: rec.body, segments: rec.segments, structure: rec.structure, clipped: false };
+    const body = clipToSentence(rec.body, args.chars);
+    let structure = [];
+    try { structure = buildChapters(body); } catch {}
+    return { body, segments: chunk(body), structure, clipped: true };
+  }
+  throw new Error("Unknown request.");
+}

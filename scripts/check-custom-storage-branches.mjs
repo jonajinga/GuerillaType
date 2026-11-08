@@ -95,6 +95,18 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
     };
   });
   const p = await ctx.newPage();
+  /* The page's import worker writes the bodies (engine/import-session.js),
+     and a full disk refuses it too. An init script does not reach a
+     worker, so the same refusal is put into each one as it starts. */
+  p.on("worker", (w) => {
+    w.evaluate(() => {
+      const orig = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...a) {
+        if (this.name === "segments") throw new DOMException("Quota exceeded", "QuotaExceededError");
+        return orig.apply(this, a);
+      };
+    }).catch(() => {});
+  });
   p.on("pageerror", (e) => console.log("  PAGEERROR(quota):", String(e).slice(0, 160)));
   await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});

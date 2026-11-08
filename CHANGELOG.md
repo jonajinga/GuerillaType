@@ -17,6 +17,23 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Adding your texts, without the jank (2026-11-08)
+
+- One box takes a text three ways: paste it, choose a file, or drop a file on it. Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, with its words, chapters and segments counted.
+- New file types: Word (.docx), OpenDocument (.odt), RTF and saved web pages, besides plain text, Markdown, EPUB and PDF. A .docx dropped on the page used to be saved as the bytes of a zip file, a web page lost its tags to the scanner cleanup and kept its script, and an RTF file was saved as RTF.
+- What is not a text is turned away with what to do: a picture, an old .doc, a Kindle book, an iWork file, an empty file, a locked or broken PDF. The message stays on the page instead of in a toast that vanished after two seconds.
+- Paragraphs come back. A paste from Word or Google Docs keeps its paragraphs (it used to run them all together), text copied out of a PDF viewer has its lines joined and its broken words mended ("sum- mer" is "summer"; "twenty-five" keeps its hyphen), and a page number between its lines goes. A PDF added as a file has real paragraphs in the chapter view, where a paragraph used to be a whole page, and a paragraph that runs over a page is no longer cut in two. The segment view keeps paragraph breaks too.
+- Markdown is typed as its words: no #, *, links in brackets or image marks.
+- A text file saved by an older Windows program keeps its curly quotes and dashes; they used to come in as boxes.
+- An EPUB's contents page and cover are no longer the first thing typed, and its &#8220;quotation marks&#8221; written as codes are read as marks.
+- Characters no key types are taken out and listed in the preview with why: emoji (a skin tone, a family and a flag are each one), unreadable characters, an ellipsis glyph (typed as three dots). The list also says what else changed: special spaces, tabs, invisible characters, accents joined to their letters, lines joined, list bullets.
+- Chapters can be adjusted before saving: join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list. Chapters numbered in words ("Chapter One") are found.
+- The title comes from the file (an EPUB's, a Word document's, a web page's own) or from the first line of a paste; a paste is no longer saved as "Untitled".
+- A 5 MB book no longer freezes the page for seconds: files are read in the background, and the page says how far it has got.
+- After Save, the page offers to start typing the text by chapter or by segment, right where you are.
+- If a new text would not fit, the page asks before deleting your oldest texts to make room, and names them. It used to delete first and say so afterwards.
+- "1 segments" is "1 segment".
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.
