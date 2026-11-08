@@ -155,6 +155,14 @@ const SONG_CARD = "auld-lang-syne";
 counts.songs = 1;
 if (want("og/songs.png", mtime(join(DATA, "songs")))) jobs.push({ t: "content", src: `sg:${SONG_CARD}:0:0`, out: "og/songs.png" });
 
+/* rhymes and tongue twisters: one card each, /og/rhymes.png and
+   /og/tongue-twisters.png (notes/rhymes.md), each the first page of one
+   well-known item, drawn as its kind's card. */
+counts.rhymes = 1;
+if (want("og/rhymes.png", mtime(join(DATA, "rhymes")))) jobs.push({ t: "content", src: "rh:the-owl-and-the-pussy-cat:0:0", out: "og/rhymes.png" });
+counts.twisters = 1;
+if (want("og/tongue-twisters.png", mtime(join(DATA, "twisters")))) jobs.push({ t: "content", src: "tw:peter-piper:0:0", out: "og/tongue-twisters.png" });
+
 /* lessons / challenges / drills live in src/_data as ESM */
 const { cardItems } = await import(new URL("../lib/og/content-cards.js", import.meta.url).href);
 for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "ch", "challenge"], ["drills", "dr", "drill"]]) {

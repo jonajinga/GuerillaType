@@ -69,7 +69,7 @@
     { "text": "gutenberg\\.org\\/(license|donate|contact)", "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips" }
   ],
   "thirdParty": {
-    "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, stories, speeches, songs, poems, parables, quotes and idioms, word lists' own words, vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
+    "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, stories, speeches, songs, rhymes, tongue twisters, poems, parables, quotes and idioms, word lists' own words, vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
     "repo": [
       "src/data/**",
       "src/content/**",
@@ -82,6 +82,8 @@
       "scripts/lib/short-stories.json",
       "scripts/lib/speeches.json",
       "scripts/lib/songs.json",
+      "scripts/lib/rhymes.json",
+      "scripts/lib/twisters.json",
       "scripts/quotes-verification.json",
       "notes/data/**"
     ],
@@ -90,6 +92,10 @@
       "data/stories/**",
       "data/songs/**",
       "data/songs.json",
+      "data/rhymes/**",
+      "data/rhymes.json",
+      "data/twisters/**",
+      "data/twisters.json",
       "data/words/**",
       "data/wikipedia/**",
       "data/spelling/**",
@@ -98,6 +104,8 @@
       "stories/**",
       "speeches/**",
       "songs/**",
+      "rhymes/**",
+      "tongue-twisters/**",
       "poetry/**",
       "parables/**",
       "quotes/**",

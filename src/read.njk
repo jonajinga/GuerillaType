@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Reader"
-description: "Read a quote, idiom, poem, parable, song or book from the library as plain prose, and type it from any paragraph."
+description: "Read a quote, idiom, poem, parable, song, rhyme, tongue twister or book from the library as plain prose, and type it from any paragraph."
 permalink: /read/
 pageSlug: read
 noindex: true
@@ -14,8 +14,9 @@ headScript: "partials/read/early.njk"
    with its kind and id in the address (/read/?poem=<id>,
    /read/?book=<slug>&ch=2, with &p=5&view=paragraph for one paragraph
    alone), a Wikipedia article by its language and page id
-   (/read/?wiki=en:736), and a song by its id (/read/?song=<id>), which
-   has no page of its own. Kept out of the sitemap and the search
+   (/read/?wiki=en:736), and a song, a rhyme or a tongue twister by its id
+   (/read/?song=<id>, ?rhyme=<id>, ?twister=<id>), which has no page of
+   its own. Kept out of the sitemap and the search
    engines: the text's own page is the one to find, and this one draws
    nothing without its address.
 
@@ -39,6 +40,8 @@ headScript: "partials/read/early.njk"
         var kinds = { quote: ["quotes", "the quote"], idiom: ["idioms", "the idiom"], parable: ["parables", "the parable"], poem: ["poetry", "the poem"] };
         if (/^[a-z]{2,3}:\d{1,12}$/.test(q.get("wiki") || "")) { a.href = "/wikipedia/"; l.textContent = "Back to Wikipedia"; return; }
         if (/^[a-z0-9-]{1,80}$/.test(q.get("song") || "")) { a.href = "/songs/"; l.textContent = "Back to songs"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("rhyme") || "")) { a.href = "/rhymes/"; l.textContent = "Back to rhymes"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("twister") || "")) { a.href = "/tongue-twisters/"; l.textContent = "Back to tongue twisters"; return; }
         var slug = q.get("book");
         if (slug && /^[a-z0-9-]{1,120}$/.test(slug)) { a.href = "/library/" + slug + "/"; l.textContent = "Back to the book"; return; }
         /* A quote has no page of its own (notes/quotes.md): the way back is the list. */

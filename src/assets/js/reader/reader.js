@@ -70,7 +70,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song" };
+const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister" };
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
    (WCAG 2.1.4), as ? and / can (shortcuts.js). */

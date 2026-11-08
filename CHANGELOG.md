@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Space pictures behind the page (2026-11-08)
+
+- Settings, Look, Background has a Space group after the museum's pictures: nebulae, galaxies, star clusters, planets and the Earth, from the James Webb and Hubble space telescopes (as released by ESA/Webb and ESA/Hubble under CC BY 4.0) and from NASA's own image library. Each is a wide and a tall picture made for a full window, and only the one you choose is downloaded, from this site; the small pictures in the grid come from a few combined sheets.
+- The credit line of the chosen picture shows under the grid, exactly as its source gives it, with links to its page and its license. The license page lists every one, and says that no space agency endorses the site.
+- Searching the grid finds a Space picture by its name, by what it shows (NGC 3324, Carina Nebula) or by its telescope. The Light pictures and Dark pictures filters, the dimming, blur, brightness, saturation and opacity work on them as on any picture, and at Strong, Medium and Light dimming the text keeps its contrast over them.
+- Random picture after each run has a new choice, A space picture. Any picture still means the museum's pictures, so nothing changes for anyone who chose it before.
+
 ## More quotes, on one list (2026-11-08)
 
 - [Quotes](/quotes/) has 3,904 quotes now, from 199: famous lines from Shakespeare, Milton, Pope, Byron, Wordsworth, Tennyson, Burns, Longfellow, Burke, Emerson, Lincoln and more, every one published in 1930 or earlier, or said by a United States official in office. More are coming.
@@ -32,6 +39,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The text follows your finger a little, slides out and the next slides in; with reduced motion it simply changes. A short or mostly upward swipe does nothing, one that starts at the very edge of the screen is left to the browser's own back and forward, and selecting words, the highlight bar, a field or anything open over the page never turns it. Scrolling and pinching to zoom work as before.
 - The first time you read on a touch screen, a small note says "Swipe to turn the page", once on that device. Settings, Reading has Swipe to turn pages to turn it off.
 - Read on the practice page shows none of the typing test's buttons while you read: the mode, Restart, Previous and Next quote, Restart paragraph, the skips, Pause and End, the background sound and More step aside, and come back as they were when you type again. On a phone they no longer sit over the text or under Zen's X.
+
+## Rhymes and tongue twisters (2026-11-08)
+
+- A new page, [Rhymes](/rhymes/), in the Library menu under Poems and songs: 548 nursery rhymes, limericks, nonsense verse and riddles in verse to read and type, every one printed in 1930 or earlier. The Real Mother Goose, Edward Lear's limericks and nonsense songs, and the riddles of Halliwell's Nursery Rhymes of England.
+- A new page, [Tongue twisters](/tongue-twisters/): 25 tongue twisters printed in 1930 or earlier, from Peter Piper's book and other old printings; none was written for the site. It has no menu link of its own: the Rhymes page, the Drills page, the site map and the search reach it. The Tongue twisters drill stays as it was, and each links to the other.
+- Filter rhymes by kind, collection, writer, length or your marks; filter tongue twisters by the sound they drill, worked out from their words. Sort by title, year, length or what you typed last. Random opens one.
+- Each opens in the reader, with highlights, notes, Zen, and Previous and Next in the list's order, and Type types it on the practice page with your place kept to the character. A riddle's answer is never part of what you type: the reader shows it when you ask, and the results show it once you have typed the riddle.
+- A run is its own mode, Rhyme or Tongue twister, in your stats. It counts toward your totals, your streak and XP, and sets no personal best. A shared run names the item by its id, with none of its words.
+- The license page names every printing they come from.
+- The header's panels hold at most 31 links with accounts off now (30 before), to make room for Rhymes.
 
 ## Songs (2026-11-08)
 

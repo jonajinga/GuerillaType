@@ -8,7 +8,7 @@
 
 const ORDER_NS = "tt:list-order:";
 /* Each kind's list, by the key its list controls keep it under. */
-export const LIST_KEY = { quote: "quotes", idiom: "idiom", parable: "parable", poem: "poem", song: "songs" };
+export const LIST_KEY = { quote: "quotes", idiom: "idiom", parable: "parable", poem: "poem", song: "songs", rhyme: "rhymes", twister: "twisters" };
 
 /* ids: every id in the list's own order. hrefOf(id), titleOf(id).
    Returns { prev, next }, each { href, title } or null. */

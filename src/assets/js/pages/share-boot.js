@@ -98,6 +98,11 @@ export function tryUrl(model) {
       const [id, a, b] = src.parts;
       return `/practice/?book=${encodeURIComponent(`song:${id}`)}&ch=${encodeURIComponent(a || "0")}&page=${encodeURIComponent(b || "0")}`;
     }
+    case "rh":
+    case "tw": {
+      const [id, a, b] = src.parts;
+      return `/practice/?book=${encodeURIComponent(`${src.prefix === "rh" ? "rhyme" : "twister"}:${id}`)}&ch=${encodeURIComponent(a || "0")}&page=${encodeURIComponent(b || "0")}`;
+    }
     case "bk": {
       const [slug, a, b] = src.parts;
       if (a === "p") return `/practice/?book=${encodeURIComponent(slug)}&p=${encodeURIComponent(b || "")}`;
