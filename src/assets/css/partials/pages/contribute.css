@@ -54,7 +54,7 @@
 .contribute-page__head h1{max-width:22ch;margin-inline:auto}
 .contribute-page__head > p{margin-inline:auto;max-width:56ch}
 
-/* Maker byline -- shows Jon's photo + a "real person reads this"
+/* Maker byline -- shows the maker's photo + a "real person reads this"
    note on every contribute form. Used by form-shell.njk's head()
    macro and by /contact/. */
 .contribute-page__byline{

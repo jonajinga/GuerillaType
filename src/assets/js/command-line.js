@@ -520,7 +520,7 @@ function buildActions() {
     () => ({ title: "Repeat this test", sub: "Action · the same words again" }), () => window.ttRepeat(), () => !!hooks() && hooks().canRepeat() && typeof window.ttRepeat === "function");
   action("rules", ["test rules", "rules"], "difficulty strict mistakes assists fail",
     () => ({ title: "Open Test rules", sub: "Action · how strict the test is" }), () => hooks().openRules(), () => !!hooks() && hooks().canRules() && !running());
-  action("mods", ["modifiers", "test modifiers", "funbox"], "mods fun",
+  action("mods", ["modifiers", "test modifiers"], "mods fun",
     () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
   action("shortcuts", ["keyboard shortcuts", "shortcuts", "show the keyboard shortcuts"], "keys hotkeys help",
     () => ({ title: "Show the keyboard shortcuts", sub: "Action" }), () => window.openShortcuts(), () => typeof window.openShortcuts === "function");

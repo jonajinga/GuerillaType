@@ -227,7 +227,7 @@ export default [
      the letters that carry them. */
   { id: "top-right", name: "Top right", keys: "90-=()_+p[]\\{}|;':\"/?<>",
     desc: "The symbols at the top right of the keyboard, nearly all under the right ring finger and pinky. Few home keys are near them, so this drill builds a feel for the reach.",
-    words: ["jon,", "[jon];", "pony,", "(pony-pony);", "p - m = pm,", "p + m = pm;", "pom: pom,", "pom;pom;", "kiln | kiln,", "kiln|kiln;", "Jill {Jill},", "Jill [Jill];", "Jon <Jon>,", "\"Jump\"\\Jump,", "Jump/'Jump',", "pump-09,", "pump_0_9,", "Lump? lump. Lump\\lump,", "Lump/lump;", "[{p+p=pp}*p],", "p],", "p[,", "p0,", "p-,", "p_,", "p=,", "p+"] },
+    words: ["join,", "[join];", "pony,", "(pony-pony);", "p - m = pm,", "p + m = pm;", "pom: pom,", "pom;pom;", "kiln | kiln,", "kiln|kiln;", "Jill {Jill},", "Jill [Jill];", "Join <Join>,", "\"Jump\"\\Jump,", "Jump/'Jump',", "pump-09,", "pump_0_9,", "Lump? lump. Lump\\lump,", "Lump/lump;", "[{p+p=pp}*p],", "p],", "p[,", "p0,", "p-,", "p_,", "p=,", "p+"] },
 
   // ── Bigram targeted drills
   { id: "bigram-th", name: "Bigram: th", keys: "abcdefghijklmnopqrstuvwxyz ",

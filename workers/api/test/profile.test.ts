@@ -154,20 +154,20 @@ describe("public profile: verified bests and badges", () => {
     const { u, h } = await signIn();
     await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} });
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'donor', '2026-05-01T00:00:00Z')").bind(u.id),
+      env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'contributor', '2026-05-01T00:00:00Z')").bind(u.id),
       env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'admin', '2026-05-01T00:00:00Z')").bind(u.id),
     ]);
     const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
     // wrangler.jsonc sets EARLY_ADOPTER_BEFORE in the future, so a new
     // account is an early adopter.
-    expect(p.badges.map((b: any) => b.id).sort()).toEqual(["donor", "early-adopter"]);
+    expect(p.badges.map((b: any) => b.id).sort()).toEqual(["contributor", "early-adopter"]);
     const mine = await (await call("GET", "/me/badges", h)).json<any>();
-    expect(mine.badges.map((b: any) => b.id).sort()).toEqual(["donor", "early-adopter"]);
+    expect(mine.badges.map((b: any) => b.id).sort()).toEqual(["contributor", "early-adopter"]);
 
     // With the cutoff in the past, nobody new is.
     const late = { ...env, EARLY_ADOPTER_BEFORE: "2020-01-01T00:00:00Z" };
     const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
     const r = await worker.fetch(new Request(`${API}/me/badges`, { headers: h }), late, ctx);
-    expect((await r.json<any>()).badges.map((b: any) => b.id)).toEqual(["donor"]);
+    expect((await r.json<any>()).badges.map((b: any) => b.id)).toEqual(["contributor"]);
   });
 });

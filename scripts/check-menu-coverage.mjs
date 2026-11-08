@@ -2,7 +2,7 @@
    footer, at every width, in both builds (plans/navigation.md, section 1,
    standard 1; decision 37 of 17 October, unchanged).
 
-   Jon: every page should be reachable from the menus. One click is a link
+   The owner: every page should be reachable from the menus. One click is a link
    the visible menu offers at that width (a header panel link, or a
    header button that is a link, such as Settings, from 768 px; a bottom
    bar tab or a phone menu link below it), a footer link, the logo, or

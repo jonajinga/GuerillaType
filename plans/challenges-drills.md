@@ -74,14 +74,14 @@ From a survey of the code on main (85a4527) on 8 November 2026: `src/_data/chall
 
 ## The standard
 
-From general knowledge of other tutors, not from a check made today, and for their ideas only: no code or text from any of them, and none from MonkeyType or from any GPL or AGPL source (keybr is AGPL).
+From general knowledge of other tutors, not from a check made today, and for their ideas only: no code or text from any of them, and none from any GPL or AGPL source.
 
-- **Per-key mastery** (keybr): a key counts as learned only when it is fast and accurate enough, and practice adds the next key then. The site's skill table already holds per-key speed and misses.
-- **Stars and rising targets** (TypingClub, Typing.com): every exercise has a clear target and three grades.
+- **Per-key mastery** (adaptive lesson sites): a key counts as learned only when it is fast and accurate enough, and practice adds the next key then. The site's skill table already holds per-key speed and misses.
+- **Stars and rising targets** (school typing curricula): every exercise has a clear target and three grades.
 - **Leveled challenges** (many games and tutors): one goal in a ladder of tiers, shown as one card with its next tier named.
 - **Daily goals** (Duolingo-style streaks, typing sites' daily tests): one challenge a day, the same for everyone, nothing to sign up for.
 - **N-gram drills with thresholds** (open n-gram trainers): a pair or group repeated until it is typed at a target speed, then the next.
-- **Code by language** (typing.io and others): the punctuation, brackets and keywords of one language.
+- **Code by language** (code typing sites): the punctuation, brackets and keywords of one language.
 
 GuerillaType should do all of this and add three things none of them does together:
 

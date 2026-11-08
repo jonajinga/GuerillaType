@@ -1,16 +1,18 @@
-# Test modifiers: MonkeyType's funbox, and what this site does
+# Test modifiers: what other typing tests offer, and what this site does
 
 The owner's decisions: plans/parity.md, section 2 (1 November 2026: a
 modifier layer, a first set of eight original modifiers, a labeled run
 that sets no test best, a reduced-motion version of each, the word
 filter still applying) and section 12, item 9 (2 November 2026: the rest
-of MonkeyType parity, cycling layouts and mixed languages included).
+of the parity with other typing tests, cycling layouts and mixed
+languages included).
 
-Where MonkeyType's list comes from: the 48 funbox names on its settings
-page (notes/monkeytype-settings-parity.md, checked 1 November 2026),
-and what each does from its public site and the one-line descriptions
-the settings page shows. MonkeyType is GPL-3.0: no code, wording, CSS or
-data of its was read or copied. Every modifier here is written fresh,
+Where the list below comes from: the 48 test modifiers on the settings
+page of the most configurable typing test studied (notes/settings-parity.md,
+checked 1 November 2026), and what each does from its public site and the
+one-line descriptions its settings page shows. That site is GPL-3.0: no
+code, wording, CSS or data of its was read or copied, and its names for
+the modifiers are not used here. Every modifier here is written fresh,
 with names of our own (engine/modifiers.js).
 
 The rules every entry was held to:
@@ -64,60 +66,60 @@ next words hidden, read ahead or memory; next words hidden with read
 ahead or memory; read ahead with memory. Each of those pairs either
 undoes itself or hides every word.
 
-## MonkeyType's 48, one by one
+## Other typing tests' 48, one by one
 
-| Funbox | Here | Why |
+| Elsewhere | Here | Why |
 |---|---|---|
-| `58008` | left out | A joke on a crude word spelled in digits. Numbers mixed in and the Numbers word list cover the number row. |
-| `mirror` | Mirrored | The same idea, written fresh. |
-| `upside down` | Upside down | The same idea. Mirrored and upside down together turn the text half a turn. |
-| `nausea` | left out | The text sways all the time: a vestibular risk, and motion is not a skill. |
-| `round round baby` | left out | The text spins: the same reason. |
-| `simon says` | left out | Speaks the words through the browser's speech, whose voices differ by device and are missing on some. The screen reader setting "Read the test aloud" speaks each word for those who need it. |
-| `tts` | left out | The same reason as simon says. |
-| `choo choo` | left out | Letters spin: motion for its own sake. |
-| `arrows` | left out | Arrow keys type no characters, so the engine and the speed cannot read them. |
-| `rAnDoMcAsE` | Random capitals | Letters capitalized at random, about one in three. |
-| `sPoNgEcAsE` | left out | Alternating case is a mocking meme; Random capitals trains Shift the same way. |
-| `capitals` | Capitals | Every word starts with a capital. |
-| `layout mirror` | left out | Needs a mirrored copy of every layout; Layout cycling covers moving between layouts. |
-| `layoutfluid` | Layout cycling | Two to four layouts of your choice, every 5, 10 or 25 words or once a run, through the site's own layout emulation and keyboard drawings. |
-| `earthquake` | left out | The text shakes: a vestibular and photosensitivity risk. |
-| `space balls` | left out | A moving background: decoration, and motion. |
-| `gibberish` | Made-up words | Random letter strings teach little; made-up words built from the list's letter pairs read like the language and still make you read each letter. |
-| `ascii` | More punctuation, in part | Random symbol strings are noise; More punctuation puts the symbol keys among real words. |
-| `specials` | More punctuation, in part | The same. |
-| `plus zero` | One word at a time | Only the word you are on. |
-| `plus one` | Next words hidden | With one word shown after it. |
-| `plus two` | Next words hidden | With two. |
-| `plus three` | Next words hidden | With three. |
-| `read ahead easy` | Read ahead | The word you are on hides once you start. |
-| `read ahead` | Read ahead | With the next word hidden too. |
-| `read ahead hard` | Read ahead | With the next two hidden too. |
-| `memory` | Memory | The words show for a few seconds, then hide, longer for more words. |
-| `nospace` | left out | Removes the spaces that the engine, the word count, the speed and a screen reader's words line all depend on. |
-| `poetry` | left out | Fetches poems from a third-party service. The site has its own public-domain poems, under Library. |
-| `wikipedia` | left out | Fetches text from a third-party service. The Library has whole books. |
-| `weakspot` | left out | Adaptive practice in the mode bar already draws words for the keys that slow you down. |
-| `pseudolang` | Made-up words | The same idea, written fresh: each letter chosen by the two before it. |
-| `IPv4` | left out | Addresses are a niche drill; Numbers mixed in puts the dot and the digits among words. |
-| `IPv6` | left out | The same. |
-| `binary` | left out | Two keys only: no typing skill. |
-| `hexadecimal` | left out | A niche drill; the code word lists and Numbers mixed in cover digits and letters together. |
-| `zipf` | left out | The lists are cut by frequency already: English 1k is the commonest thousand words. |
-| `morse` | left out | Dots and dashes are not keyboard text. |
-| `crt` | left out | A flickering scan-line screen: a photosensitivity risk. |
-| `backwards` | Backward | Each word spelled backward. |
-| `ddoouubblleedd` | left out | Doubling every letter doubles the keystrokes and trains nothing. |
-| `instant messaging` | left out | No capitals and no punctuation: the assists Ignore capitalization and Skip punctuation in Test rules do this. |
-| `underscore_spaces` | left out | Changes the space key the engine splits words on. |
-| `ALL CAPS` | left out | A Caps Lock exercise; Capitals and Random capitals train Shift. |
-| `polyglot` | Mixed languages | Two to four word lists of your choice, a word from each in turn. |
-| `asl` | left out | Needs a third-party sign-language font. |
-| `rot13` | left out | Letters shifted by 13 make strings like gibberish; Made-up words does that job better. |
-| `no quit` | left out | Takes away restart and end test. A run must always be easy to leave (no keyboard trap). |
+| Digits that spell a crude word | left out | A joke on a crude word spelled in digits. Numbers mixed in and the Numbers word list cover the number row. |
+| Mirrored text | Mirrored | The same idea, written fresh. |
+| Upside-down text | Upside down | The same idea. Mirrored and upside down together turn the text half a turn. |
+| Swaying text | left out | The text sways all the time: a vestibular risk, and motion is not a skill. |
+| Spinning text | left out | The text spins: the same reason. |
+| Words spoken aloud, not shown | left out | Speaks the words through the browser's speech, whose voices differ by device and are missing on some. The screen reader setting "Read the test aloud" speaks each word for those who need it. |
+| Words spoken aloud as well as shown | left out | The same reason as the row above. |
+| Spinning letters | left out | Letters spin: motion for its own sake. |
+| Arrow keys in place of letters | left out | Arrow keys type no characters, so the engine and the speed cannot read them. |
+| Random capitals | Random capitals | Letters capitalized at random, about one in three. |
+| Alternating case | left out | Alternating case is a mocking meme; Random capitals trains Shift the same way. |
+| Capitalized words | Capitals | Every word starts with a capital. |
+| A mirrored keyboard layout | left out | Needs a mirrored copy of every layout; Layout cycling covers moving between layouts. |
+| Layouts that change during a run | Layout cycling | Two to four layouts of your choice, every 5, 10 or 25 words or once a run, through the site's own layout emulation and keyboard drawings. |
+| Shaking text | left out | The text shakes: a vestibular and photosensitivity risk. |
+| A moving background | left out | A moving background: decoration, and motion. |
+| Random letter strings | Made-up words | Random letter strings teach little; made-up words built from the list's letter pairs read like the language and still make you read each letter. |
+| Random symbol strings | More punctuation, in part | Random symbol strings are noise; More punctuation puts the symbol keys among real words. |
+| Random special characters | More punctuation, in part | The same. |
+| Only the current word shown | One word at a time | Only the word you are on. |
+| One word shown ahead | Next words hidden | With one word shown after it. |
+| Two words shown ahead | Next words hidden | With two. |
+| Three words shown ahead | Next words hidden | With three. |
+| The current word hidden once typing starts | Read ahead | The word you are on hides once you start. |
+| The current and next word hidden | Read ahead | With the next word hidden too. |
+| The current and next two words hidden | Read ahead | With the next two hidden too. |
+| Words shown for a few seconds, then hidden | Memory | The words show for a few seconds, then hide, longer for more words. |
+| No spaces | left out | Removes the spaces that the engine, the word count, the speed and a screen reader's words line all depend on. |
+| Poems fetched from another service | left out | Fetches poems from a third-party service. The site has its own public-domain poems, under Library. |
+| Articles fetched from another service | left out | Fetches text from a third-party service. The Library has whole books. |
+| Words drawn for weak keys | left out | Adaptive practice in the mode bar already draws words for the keys that slow you down. |
+| Made-up words in the language's letter patterns | Made-up words | The same idea, written fresh: each letter chosen by the two before it. |
+| IPv4 addresses | left out | Addresses are a niche drill; Numbers mixed in puts the dot and the digits among words. |
+| IPv6 addresses | left out | The same. |
+| Binary digits | left out | Two keys only: no typing skill. |
+| Hexadecimal digits | left out | A niche drill; the code word lists and Numbers mixed in cover digits and letters together. |
+| Words weighted by frequency | left out | The lists are cut by frequency already: English 1k is the commonest thousand words. |
+| Morse code | left out | Dots and dashes are not keyboard text. |
+| A flickering scan-line screen | left out | A flickering scan-line screen: a photosensitivity risk. |
+| Words spelled backward | Backward | Each word spelled backward. |
+| Every letter doubled | left out | Doubling every letter doubles the keystrokes and trains nothing. |
+| No capitals and no punctuation | left out | No capitals and no punctuation: the assists Ignore capitalization and Skip punctuation in Test rules do this. |
+| Underscores for spaces | left out | Changes the space key the engine splits words on. |
+| All capitals | left out | A Caps Lock exercise; Capitals and Random capitals train Shift. |
+| Words from several languages | Mixed languages | Two to four word lists of your choice, a word from each in turn. |
+| Sign-language letters | left out | Needs a third-party sign-language font. |
+| Letters shifted by 13 | left out | Letters shifted by 13 make strings like random letter strings; Made-up words does that job better. |
+| No restart or quit | left out | Takes away restart and end test. A run must always be easy to leave (no keyboard trap). |
 
-Added here with no funbox of their own: Growing words, Shrinking words
+Added here with no counterpart elsewhere: Growing words, Shrinking words
 and A letter held back (to rest a finger, or to practice around a key).
 
 ## Where it lives

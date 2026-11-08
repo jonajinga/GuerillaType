@@ -223,7 +223,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
 - The three are in More too, for a phone or a mouse, and in the ? list and the guide.
 - A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
-- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/entertrained-parity.md compares the site with EnterTrained, feature by feature.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-parity.md compares the site with another site for typing books, feature by feature.
 
 ## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
 
@@ -301,7 +301,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
 - A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
-- notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
+- notes/modifiers.md maps each of the 48 modifiers other typing tests offer to what this site does or leaves out, and why.
 
 ## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
 
@@ -904,13 +904,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.
 - Russian, Ukrainian and Vietnamese lists are shown in your system's monospace font for now, because not every typing font on offer has their letters.
 
-## v0.12 — A support page, for people who want to say thanks with money (2026-10-07)
+## v0.12 — A page about money, since withdrawn (2026-10-07)
 
-- The site has a support page (/support/) with one-time tips by card, Ko-fi and GitHub Sponsors, as plain links to each processor's own page. Nothing from any of them runs on this site: no script, no widget, no pixel.
-- What a donation pays for is listed in the order it would be spent: the domain, then the Cloudflare Workers plan if sign-ins ever outgrow the free one, then emailed sign-in links if those outgrow theirs. What it does not buy is listed too: nothing is unlocked, there is no premium tier and no perk, and every feature stays free for every visitor.
-- A supporters wall (/supporters/) names the people who gave and asked to be named, and shows nothing else: no amounts. A box on the payment page is where the name goes; leave it empty and nothing is published.
-- The terms say a donation is a gift, not a purchase, refundable only when made by mistake, within fourteen days. The privacy page says what a processor tells the maintainer (a name, an address, an amount, a date) and that it goes nowhere else.
-- The cost page, the contribute hub, why-contribute, the footer and the menu lead to the support page. Why-contribute no longer invites a pull request, which has not been possible since the licence changed.
+- The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
+- Why-contribute no longer invites a pull request, which has not been possible since the licence changed.
 
 ## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)
 

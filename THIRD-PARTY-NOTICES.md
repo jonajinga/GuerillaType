@@ -179,7 +179,7 @@ These languages' Tatoeba exports, listed above, are still read: Tatoeba's capita
 
 ## Colour themes
 
-Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).
+Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. No other typing site's themes were consulted.
 
 | Palette | Source | Licence | Retrieved | Licence seen at |
 |---|---|---|---|---|
@@ -219,7 +219,7 @@ EB Garamond, Inter and JetBrains Mono have been served from this site since 2026
 
 ## Keyboard layouts
 
-The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from MonkeyType.
+The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from another typing site.
 
 ### Verified against
 
@@ -991,8 +991,12 @@ Every picture, by the key its files are named with:
 - `aesop-winter-i111`: "The Fighting Cocks and the Eagle", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i111_th.jpg). Published in 1919 and in the US public domain since 1 January 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on 1 January 2027. The scan is Project Gutenberg's (ebook 19994), a faithful copy, which adds no copyright.
 <!-- covers:end -->
 
+## Code of conduct
+
+`CODE_OF_CONDUCT.md` is the Contributor Covenant, version 2.1 (https://www.contributor-covenant.org/version/2/1/code_of_conduct/), under the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). The only change is the contact method filled in under Enforcement. The file credits it and names the license at its end.
+
 ## Rules for adding more
 
-- Never copy data or code from GPL or AGPL projects. MonkeyType is GPL-3.0: its language, theme, layout and funbox files are off limits.
+- Never copy data or code from GPL or AGPL projects, or from another typing site: their language, theme, layout and test-modifier files are off limits.
 - Record the source and licence of every new word list, keyboard layout, theme palette, sound pack, or font here when it lands.
 - Keep MPL-2.0 files unmodified and file-by-file, with their notices.

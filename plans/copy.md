@@ -67,7 +67,7 @@ Seventeen files say different things depending on whether accounts are switched 
 - Typed texts keep the dashes and quotation marks their authors used; the plain key types them (see Typography, below).
 - No prices on the site.
 - No invitation to pull requests.
-- No perks for donors.
+- Every feature is there for everyone, with nothing held back.
 - Menus show labels only.
 - About 120 exact sentences are pinned by gates (`check-share-copy`, `check-support-copy`, `check-content-style`, `check-menu-subtext`) and must change with them.
 

@@ -355,7 +355,7 @@ console.log("\nK. headings");
      Standard Ebooks manual, 8.1.3). A name keeps its own capitals: a
      heading that is only a name is listed in NAMES, exactly. */
   const SMALL = new Set("a an the and but or nor for so yet as at by in of on to up via per with from into onto over than vs".split(" "));
-  const NAMES = new Set(["GuerillaType", "Pikes Peak Web Designs"]);
+  const NAMES = new Set(["GuerillaType"]);
   const titleCase = (h) => {
     const w = h.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, " ").match(/[A-Za-z][\w'’-]*/g) || [];
     const rest = w.slice(1).filter((x) => !SMALL.has(x.toLowerCase()) && !/^[A-Z0-9]+$/.test(x));

@@ -39,7 +39,7 @@
         This is scoped to the new text, not the whole page: both pages
         already carry pre-existing em dashes elsewhere (14 in
         src/roadmap.njk, 13 in src/_data/changelog.js, noted in STATE.md
-        as a site-wide open question -- Jon's call, not this task's), so
+        as a site-wide open question -- the owner's call, not this task's), so
         a whole-page scan would fail on a clean build and prove nothing
         about this change. Each block is isolated from its own <li> or
         changelog <article>, not from a fixed character window, so

@@ -291,9 +291,9 @@ The owner asked on 2 November for every book in the library to be checked and fo
    - The Woman in White (`woman-in-white`): Re-ingest from the Preamble.
 
 
-## 2. Donation links (owner)
+## 2. Withdrawn
 
-Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
+The owner decided on 8 November 2026 that the site takes no money of any kind. The page about it and its data are gone (`task/open-free`), and nothing is left to do here.
 
 ## 3. After the merges of 16 and 17 October
 
@@ -326,7 +326,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Choose the Early adopter badge cutoff (`EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`, now 2027-01-01).
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
-- [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost before leaderboards grow beyond English.
+- [ ] Budget Workers Paid ($5 a month) as the first running cost before leaderboards grow beyond English.
 
 ## 6. Deferred on 31 October (for later)
 

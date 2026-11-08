@@ -98,7 +98,7 @@ const DEFAULT_PREFERENCES = {
   quickRestart: "off",        // off | tab | esc | enter
   /* In a text from the library or one of your own: Tab takes the cursor
      back to the start of the paragraph (the owner's request of 7
-     November 2026, after EnterTrained). On from the start, since that
+     November 2026, after a book-typing site). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
   /* Readouts and basics (plans/parity.md, section 1, group 1, the

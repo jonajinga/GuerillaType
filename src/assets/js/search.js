@@ -93,8 +93,8 @@ const PAGES = [
   { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "You" },
   { title: "Settings", url: "/settings/", section: "You" },
   /* The test modifiers (engine/modifiers.js), under their own name and
-     MonkeyType's, and the names of the best known. */
-  { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "funbox modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
+     the names of the best known. */
+  { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
   { title: "About", url: "/about/", section: "More" },
   { title: "Privacy", url: "/privacy/", section: "More" },
   { title: "Terms", url: "/terms/", section: "More" },

@@ -173,7 +173,7 @@ const LESSONS = [
   { id: 80, title: "URLs, email, and slugs", source: "literal", difficulty: 4, tags: ["specialized","tech"],
     text: "https://example.com/path?q=1&r=2#section   user@example.com   contact+tag@host.co.uk   /api/v2/users/42   guerillatype.com/practice/?mode=quote   ssh://git@github.com:user/repo.git" },
 
-  // ── Stage 7: Single-key + bigram drills (TypingClub-style micro lessons)
+  // ── Stage 7: Single-key + bigram drills (micro lessons, one or two keys each)
   { id: 81, title: "F key drill", source: "literal", difficulty: 1, tags: ["foundation","single-key"],
     text: "f f f f f f f ff fff ffff fffff f f f ff fff ffff f f f ff fff f ff fff f f ffff f f f f" },
   { id: 82, title: "J key drill", source: "literal", difficulty: 1, tags: ["foundation","single-key"],
@@ -387,7 +387,7 @@ const LESSONS = [
   { id: 180, title: "Foreign loan phrases", source: "literal", difficulty: 4, tags: ["specialized","language"],
     text: "déjà vu   per se   bona fide   ad hoc   in situ   carpe diem   et cetera   coup d'état   tête-à-tête   joie de vivre   noblesse oblige   c'est la vie" },
 
-  // ── Stage 14: Cross-hand reach drills (TypingClub-style finger isolation)
+  // ── Stage 14: Cross-hand reach drills (finger isolation)
   { id: 181, title: "Left index reach: f r v g t b", source: "literal", difficulty: 2, tags: ["foundation","reach"],
     text: "fr fv fg fb fr fv ft rb tg vb fr ft fv fb gr bg tr vt fr fv fr fb fv fg ft" },
   { id: 182, title: "Right index reach: j u m h y n", source: "literal", difficulty: 2, tags: ["foundation","reach"],
@@ -657,7 +657,7 @@ const LESSONS = [
   { id: 300, title: "Status report paragraph", source: "literal", difficulty: 4, tags: ["professional"],
     text: "This week, the team completed the migration of the events pipeline to the new schema, ran the full backfill across two years of historical data, and shipped the public-facing changelog. Next week, focus shifts to the API consolidation and the deprecation of the legacy webhook endpoint." },
 
-  // ── Stage 29: Letter introduction A–Z (TypingClub-style single-letter mini-lessons)
+  // ── Stage 29: Letter introduction A–Z (single-letter mini-lessons)
   { id: 301, title: "Letter A: anchor, words, sentences", source: "literal", difficulty: 1, tags: ["alphabet","intro"],
     text: "a a a aa aaa as ad an at all also area apple arrow ant ask away again. An ant ate an apple. All animals are awake at dawn." },
   { id: 302, title: "Letter B", source: "literal", difficulty: 1, tags: ["alphabet","intro"],

@@ -1,13 +1,13 @@
 # A typing test of our own
 
-A research note and proposal, written on 1 November 2026, from the owner's remark that the site uses time mode as its "test" when it needs a test of its own with detailed options. It compares what a test is on MonkeyType and TypeGG with what GuerillaType has, and proposes how GuerillaType should define and build its own.
+A research note and proposal, written on 1 November 2026, from the owner's remark that the site uses time mode as its "test" when it needs a test of its own with detailed options. It compares what a test is on two other typing sites, a highly configurable typing test (the configurable test below) and a competitive quote-typing site (the quote site), with what GuerillaType has, and proposes how GuerillaType should define and build its own.
 
-**Scope.** The test itself: what it is, how it is set up before the first key, what it measures, what counts, how a result is shown, and how records and boards are kept. Settings one by one are in [monkeytype-settings-parity.md](monkeytype-settings-parity.md) (written the same day by another agent) and are not repeated here. The stats page's bugs are in [stats-audit.md](stats-audit.md); this note cites them where they touch the test.
+**Scope.** The test itself: what it is, how it is set up before the first key, what it measures, what counts, how a result is shown, and how records and boards are kept. Settings one by one are in [settings-parity.md](settings-parity.md) (written the same day by another agent) and are not repeated here. The stats page's bugs are in [stats-audit.md](stats-audit.md); this note cites them where they touch the test.
 
 **How it was checked.**
 
-- MonkeyType, on 1 November 2026, footer version v26.43.0: the live test page, the about page and the leaderboards page in a headless Chromium, signed out. I clicked every mode, opened the custom length, custom text and share dialogs, and finished one 10-word test to see the result screen. For the rules behind validity, personal bests and leaderboards I read the public repository (monkeytypegame/monkeytype, branch master, through raw.githubusercontent.com) only to learn what each rule does. MonkeyType is GPL-3.0: nothing below is its code, data or wording. Every description is mine, and no source is pasted here.
-- TypeGG, on 1 November 2026 (the site says Beta): the home page, the solo page, the quote browser, the leaderboards page, the GG+ page and the news post of 14 October 2026 in a headless Chromium, signed out; its wiki (Ranked, Daily Quote, Rules, Metrics); and its public API description (api.typegg.io/v1/openapi.yaml). I typed one solo quote as a guest but did not finish it cleanly, so TypeGG's result screen is described from its news post and API, and marked so.
+- The configurable test, on 1 November 2026, footer version v26.43.0: the live test page, the about page and the leaderboards page in a headless Chromium, signed out. I clicked every mode, opened the custom length, custom text and share dialogs, and finished one 10-word test to see the result screen. For the rules behind validity, personal bests and leaderboards I read its public repository (branch master, through raw.githubusercontent.com) only to learn what each rule does. The configurable test is GPL-3.0: nothing below is its code, data or wording. Every description is mine, and no source is pasted here.
+- The quote site, on 1 November 2026 (the site says Beta): the home page, the solo page, the quote browser, the leaderboards page, the membership page and the news post of 14 October 2026 in a headless Chromium, signed out; its wiki (Ranked, Daily Quote, Rules, Metrics); and its public API description. I typed one solo quote as a guest but did not finish it cleanly, so the quote site's result screen is described from its news post and API, and marked so.
 - GuerillaType: the code in this worktree (branch `task/video-speed` at e2ef8bb), and one run in the built site (`_site`, built at 15:51 the same day) served locally, to confirm finding 1 below. Anything I found by reading and did not run says "by reading".
 
 ---
@@ -18,7 +18,7 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 
 1. **A personal best is not tied to a setup.** `bestKey()` in `src/assets/js/engine/session-recorder.js` (line 460) keys a best by mode and length only (`time:60`, `words:25`). The word list, punctuation, numbers and the forgiving settings are not part of it, and punctuation and numbers are not even stored with the run. A 60-second test on Spanish 1k with "forgive errors" on sets the same best as one on English 10k with punctuation. The results card says the best is "on this word list", which is not true.
 2. **Runs that are not tests set test bests.** A test ended early with Esc sets the best for its full length (confirmed: a 60-second test ended after 6.6 seconds was saved as "time · 60s", called a new personal best, and earned 33 achievements). So do a repeated text, Practice my mistakes, a challenge, a "Type this test" run from a shared link, and a paused run.
-3. **The setup is neither visible nor portable.** Before a test you cannot see the rules that judge it (difficulty, stop on error, the forgiving assists live in Settings). The address carries the mode and length but not the word list or the extras (`addressFor()`, `src/assets/js/pages/practice-boot.js` line 3397). MonkeyType's test bar shares a link with all of them.
+3. **The setup is neither visible nor portable.** Before a test you cannot see the rules that judge it (difficulty, stop on error, the forgiving assists live in Settings). The address carries the mode and length but not the word list or the extras (`addressFor()`, `src/assets/js/pages/practice-boot.js` line 3397). The configurable test's test bar shares a link with all of them.
 
 **The proposal in five lines.**
 
@@ -34,7 +34,7 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 
 ## 1. What each site means by a test
 
-### MonkeyType (checked 1 November 2026, v26.43.0)
+### The configurable test (checked 1 November 2026, v26.43.0)
 
 **What a test is.** One run of one of five modes, chosen in a bar above the text. A new visitor gets 30 seconds, timed, on the 200 most common English words (the about page says so, and the bar showed 30 highlighted).
 
@@ -46,7 +46,7 @@ A research note and proposal, written on 1 November 2026, from the owner's remar
 | zen | none | No text; you type freely and end it yourself. |
 | custom | your text | Built simple, repeated, shuffled or random; limited by words, time or sections; words split on spaces or on a pipe; a file can be opened; a word filter and a character generator; tools to clean text; saved texts, and long texts that remember progress. |
 
-**Before a test.** The bar holds punctuation and numbers (two switches), the mode, and the lengths for that mode. A share button opens "share test settings": a link that carries the mode, the length, punctuation, numbers, the language, the difficulty and the modifiers, which I saw in the dialog. Everything else that shapes a test is in Settings: difficulty (normal, expert, master), stop on error, confidence, minimum speed, accuracy and burst, lazy mode, and 48 "funbox" modifiers (the public list on this date; 25 of them still allow a personal best). The settings note covers each.
+**Before a test.** The bar holds punctuation and numbers (two switches), the mode, and the lengths for that mode. A share button opens "share test settings": a link that carries the mode, the length, punctuation, numbers, the language, the difficulty and the modifiers, which I saw in the dialog. Everything else that shapes a test is in Settings: difficulty (normal, expert, master), stop on error, confidence, minimum speed, accuracy and burst, lazy mode, and 48 "test modifier" modifiers (the public list on this date; 25 of them still allow a personal best). The settings note covers each.
 
 **What a result shows** (seen after a 10-word test, signed out):
 
@@ -76,7 +76,7 @@ The server checks key timing on fast runs with a module that is not public. Ther
 - Weekly XP.
 - Who is on them: an account that is not banned, has not opted out, and has typed more than two hours (the public default; the live value is not confirmed). A run counts when it is valid, not ended early, uses an allowed modifier, and did not trigger stop on letter. The all-time board takes each account's fastest 60-second or 15-second best per language, leaving out lazy mode.
 
-### TypeGG (checked 1 November 2026, Beta)
+### The quote site (checked 1 November 2026, Beta)
 
 **What a test is.** One quote, typed to its end. There is no time or word mode. Each quote carries a difficulty rating (the browser's filter runs from 0 to 16 and up; the quotes I saw were 4.15 to 7.49), a complexity rating from 0 to 10, its length in characters, its source (book, film, song, game and others), tags, how often it was played and by how many people, likes, its submitter, and a status: ranked, unranked or pending. Quotes may hold tabs and line breaks, shown as marks in the text; I typed a line break with Enter.
 
@@ -92,7 +92,7 @@ The server checks key timing on fast runs with a module that is not public. Ther
 
 **How points are worked out is not public.** The wiki page on metrics is marked "TBD", and the API names the fields without formulas. The API does say a quote's predicted speed is "the difficulty rating behind pp and nWPM". Not confirmed: the weighting of total points, and what nWPM means exactly.
 
-**Money.** Ads, and GG+ at $4.99 a month or $49.99 a year: no ads, cosmetics, per-quote boards among friends and country, more browser filters, raw point values, a points calculator and "nWPM requirements". As a guest I could type solo; the Daily Quote asks for a login. Whether a guest's runs are kept is not confirmed.
+**Features held back.** Ads, and a membership that removes them and adds cosmetics, per-quote boards among friends and country, more browser filters, raw point values, a points calculator and "nWPM requirements". As a guest I could type solo; the Daily Quote asks for a login. Whether a guest's runs are kept is not confirmed.
 
 ---
 
@@ -142,12 +142,12 @@ Four boards (`engine/ranked.js` lines 28 to 33): 15 seconds, 60 seconds, 50 word
 
 ### Where GuerillaType already matches or leads
 
-- The same five kinds of run as MonkeyType's bar (time, words, quote, zen, and your texts on their own page), with the same preset lengths and custom values up to an hour, plus adaptive practice.
+- The same five kinds of run as the configurable test's bar (time, words, quote, zen, and your texts on their own page), with the same preset lengths and custom values up to an hour, plus adaptive practice.
 - A results card with the same core (speed, accuracy, time, a chart of net and raw speed with error marks, raw, consistency, character counts), plus the speed of each word, the keys that slowed you down, a replay inside the card, Practice my mistakes or slow words, and one-press sharing with a replay link, a short link and a video.
 - "Type this test" on a shared link, with the sharer's run as a ghost cursor. Neither other site lets a friend type your exact words against your run from a link.
-- Everything works without an account and is kept on the device. MonkeyType keeps nothing for a guest.
-- Every ranked run's keystrokes are replayed by the server before it reaches a board, and each entry has a public replay. MonkeyType's timing checks are private; TypeGG's are not documented.
-- The strictness settings match MonkeyType's (stop on error, difficulty, three minimums, confidence, lazy mode, strict space), and presets A to H are tied to a test.
+- Everything works without an account and is kept on the device. The configurable test keeps nothing for a guest.
+- Every ranked run's keystrokes are replayed by the server before it reaches a board, and each entry has a public replay. The configurable test's timing checks are private; the quote site's are not documented.
+- The strictness settings match the configurable test's (stop on error, difficulty, three minimums, confidence, lazy mode, strict space), and presets A to H are tied to a test.
 - 69 word lists, 20 of them code; a screen reader can follow a test (accessibility phase 2).
 
 ### Where it falls short
@@ -162,7 +162,7 @@ Numbered so the gap list and the build plan can point at them.
 6. **A word test longer than its list is cut short.** `uniformText()` shuffles and slices, so 1,000 words on English 1k (824 words) gives 824, the live counter says 1,000 left, and the best is filed as `words:824` (by reading).
 7. **The setup is invisible.** The card's line reads "time · 60s · en-1k" (a code id, and no extras or rules; line 2781). The rules that judge the run are in Settings, not by the test.
 8. **The address and links lose the setup.** No word list or extras in the address (gap 3 in the summary).
-9. **Quotes are thin and have no per-quote best.** 441 quotes: 284 short, 154 medium and 3 long by the site's own buckets (`src/data/quotes.json`, counted 1 November), and the copyright audit proposes removing 204. MonkeyType has 6,488 in English; TypeGG rates each quote. `corpusProgress` keeps the latest finish of a quote, not its best. The best key's quote buckets add "epic" from 500 characters while the rest of the site has three buckets (stats-audit.md, B13).
+9. **Quotes are thin and have no per-quote best.** 441 quotes: 284 short, 154 medium and 3 long by the site's own buckets (`src/data/quotes.json`, counted 1 November), and the copyright audit proposes removing 204. The configurable test has 6,488 in English; the quote site rates each quote. `corpusProgress` keeps the latest finish of a quote, not its best. The best key's quote buckets add "epic" from 500 characters while the rest of the site has three buckets (stats-audit.md, B13).
 10. **The bests panel is thin.** Text order, no raw or consistency, no link to the run, no line for the best on the card's chart.
 11. **No idle measure.** Nothing says how much of a run had no keys.
 12. **Boards are few and separate.** Four boards, English 1k only, and an ordinary test can never become a ranked one (by design: the text must come from the server). Nothing on an ordinary test's card says a board exists for it.
@@ -173,7 +173,7 @@ Numbered so the gap list and the build plan can point at them.
 
 "Add?" means: yes; no by design, with the reason; or later.
 
-| Feature | MonkeyType | TypeGG | GuerillaType now | Add? |
+| Feature | The configurable test | The quote site | GuerillaType now | Add? |
 |---|---|---|---|---|
 | Timed test, presets and custom | 15 to 120, custom, endless | no | 15 to 120, custom 5 to 3,600 | Have. Add a 15-second floor for a best. |
 | Word test, presets and custom | 10 to 100, custom, endless | no | 10 to 100, custom 1 to 1,000 | Have. Floor of 10 for a best; fix lists shorter than the count (6). |
@@ -187,7 +187,7 @@ Numbered so the gap list and the build plan can point at them.
 | Setup in a shareable link | yes, whole | quote link | mode and length only | Yes: list and extras too (8). Never the rules. |
 | Rules visible before a test | Settings | n/a | Settings | Yes: a Rules button by the test (7). |
 | Presets | yes | browser presets | A to H, tied to a test | Have. Later: save the current setup from the Rules dialog. |
-| Modifiers ("funbox") | 48 | no | none | Later, as practice only, never a best. |
+| Modifiers | 48 | no | none | Later, as practice only, never a best. |
 | Too-short rule | 15 s, 10 words | n/a | 20 keys and 5 s for an early end only | Yes: floors for a best (5). |
 | Early end | saved, no best (under 15 s, not saved) | recorded as "quit"; rules not documented | saved, sets the full-length best | Yes: saved, no best (1). |
 | Away from keyboard | not saved | in lobbies, a player who is away is moved to the spectators | nothing | Yes: idle seconds shown; no best if the last 5 seconds had no key (11). |
@@ -215,7 +215,7 @@ Numbered so the gap list and the build plan can point at them.
 | Country and layout boards | no | yes | no | No by design for country (it is stored nowhere). Later for layout. |
 | Weekly XP board | yes | no | no | Later (IDEAS.md). |
 | Minimum account standing for boards | 2 hours typed | not documented | account a day old | Have, in our own form. |
-| Ads, paid tier, paid insights | ads (a new visitor sees one); paid tier not checked | ads; GG+ | none | No by design: donations only, no perks. |
+| Ads, and features held back | ads (a new visitor sees one); the rest not checked | ads; a membership | none | No by design: every feature for everyone. |
 
 ---
 
@@ -256,7 +256,7 @@ A test **counts** (may set a personal best) when every row holds. A test that do
 | Rule | Why | When it fails | Today |
 |---|---|---|---|
 | It reached its own end: the bell, the last word, the last letter of the quote | A 6-second sprint is not a 60-second test | Saved if 20 keys and 5 seconds, as now; no best | Sets the full best (finding 1) |
-| At least 15 seconds or 10 words (quotes any length) | MonkeyType's floor; it matches the smallest presets | Saved; no best | Any length |
+| At least 15 seconds or 10 words (quotes any length) | The configurable test's floor; it matches the smallest presets | Saved; no best | Any length |
 | Not paused | Pause leaves time out, so the speed is of two shorter runs | Saved; no best | Can set a best |
 | A key in its last 5 seconds (timed tests) | A run left to the clock is not a measure | Saved; no best; its idle seconds are shown | Nothing |
 | Not a Repeat of the words just typed | A rehearsed text is not a fresh test | Saved, marked repeated; no length best (a quote's own best still counts) | Can set a best |
@@ -380,18 +380,18 @@ Each step ships on its own, behind no switch, and leaves the site true in both b
 ## 6. Open questions for the owner
 
 1. **Zen and adaptive in the bar.** Keep them in the bar (decision 16), after a divider, as practice that never sets a test best; or move them out of the bar? *Recommended: keep them, after a divider.*
-2. **The floor for a best.** 15 seconds and 10 words, as MonkeyType; or no floor? *Recommended: 15 and 10. Shorter custom tests stay possible; they set no best.*
-3. **A test ended early.** Saved without a best; or not saved at all, as MonkeyType does under 15 seconds? *Recommended: saved without a best, as today's 20-key rule already saves it.*
+2. **The floor for a best.** 15 seconds and 10 words, as the configurable test; or no floor? *Recommended: 15 and 10. Shorter custom tests stay possible; they set no best.*
+3. **A test ended early.** Saved without a best; or not saved at all, as the configurable test does under 15 seconds? *Recommended: saved without a best, as today's 20-key rule already saves it.*
 4. **Pause in a test.** Keep Pause and drop the best of a paused test; or take Pause out of tests? *Recommended: keep it; a paused test sets no best.*
 5. **Idle at the end.** No best when a timed test's last 5 seconds had no key, with idle time on the card? *Recommended: yes.*
-6. **Repeat.** Saved and marked, with no length best (a quote's own best still counts); or not saved, as MonkeyType? *Recommended: saved and marked.*
-7. **What splits a best.** Only the settings that make a test easier (the five assists as one "assisted" mark), as proposed; or also difficulty, as MonkeyType does? *Recommended: only the easier ones.*
+6. **Repeat.** Saved and marked, with no length best (a quote's own best still counts); or not saved, as the configurable test? *Recommended: saved and marked.*
+7. **What splits a best.** Only the settings that make a test easier (the five assists as one "assisted" mark), as proposed; or also difficulty, as the configurable test does? *Recommended: only the easier ones.*
 8. **Layout in the setup.** Keep a separate best for each keyboard layout? *Recommended: yes. The course teaches layouts, and a QWERTY best is out of reach on a new layout.*
 9. **Old bests.** Keep them visible as "Older bests" and start fresh; or try to convert them from the kept runs? *Recommended: keep and start fresh. Their list, extras and assists were never stored, so a conversion would guess.*
 10. **The address.** Carry the word list and extras, never the rules? *Recommended: yes.*
 11. **"Type this test" runs.** No best, because the text came from a link; or a best when every word is found in the named list? *Recommended: no best for now. A check of the words can come later.*
 12. **The badge.** One badge, "New personal best", for this setup, with the lifetime best taken from counted tests only? *Recommended: yes.*
-13. **Performance points or a rating, as TypeGG.** *Recommended: not now. It needs every run kept on a server, which only accounts could do, and nothing is public by default. A computed text difficulty (shown, never scored) is the useful part and can come first.*
+13. **Performance points or a rating, as the quote site.** *Recommended: not now. It needs every run kept on a server, which only accounts could do, and nothing is public by default. A computed text difficulty (shown, never scored) is the useful part and can come first.*
 14. **The Rules button's word.** "standard", "assisted", "expert", "master"? *Recommended: yes, these four, and "Test rules" as the dialog's title. They fit plans/copy.md (plain words, one word for one thing).*
 
 ---
@@ -400,9 +400,9 @@ Each step ships on its own, behind no switch, and leaves the site true in both b
 
 Checked 1 November 2026.
 
-- MonkeyType, live: [the test page](https://monkeytype.com/), [about](https://monkeytype.com/about), [leaderboards](https://monkeytype.com/leaderboards).
-- MonkeyType, public repository (read to learn behavior only, nothing copied): `backend/src/utils/validation.ts` (too short), `frontend/src/ts/test/test-logic.ts` (what makes a result invalid), `backend/src/api/controllers/result.ts` and `backend/src/utils/pb.ts` (saving, personal bests, board eligibility), `backend/src/dal/user.ts` (no personal best for a quote), `backend/src/constants/base-configuration.ts` (two hours typed), `packages/funbox/src/list.ts` (48 modifiers), `frontend/static/quotes/english.json` (6,488 quotes and the four groups; counted, not copied), `frontend/src/ts/utils/misc.ts` (how a quote's length key is named).
-- TypeGG, live: [home](https://typegg.io/), [solo](https://typegg.io/solo), [quote browser](https://typegg.io/quotes), [leaderboards](https://typegg.io/leaderboard), [GG+](https://typegg.io/plus), [news](https://typegg.io/news), [The (Pretty) Major UI Update, 14 October 2026](https://typegg.io/news/major-ui-update).
-- TypeGG wiki: [Ranked](https://wiki.typegg.io/Ranked), [Daily Quote](https://wiki.typegg.io/Daily_Quote), [Rules](https://wiki.typegg.io/Rules), [Metrics (TBD)](https://wiki.typegg.io/Metrics:_nWPM,_Accuracy,_XP,_Performance_Points_(pp)_TBD).
-- TypeGG public API: [documentation](https://api.typegg.io/v1/docs) and its description file, `https://api.typegg.io/v1/openapi.yaml`.
-- GuerillaType: the files named in each section, `plans/app.md`, `plans/minimal-ui.md`, `PARITY.md`, `TODO.md`, `IDEAS.md`, `src/guide.md`, and the two notes of the same day, [monkeytype-settings-parity.md](monkeytype-settings-parity.md) and [stats-audit.md](stats-audit.md).
+- The configurable test, live: the test page, about, leaderboards.
+- The configurable test, public repository (read to learn behavior only, nothing copied): `backend/src/utils/validation.ts` (too short), `frontend/src/ts/test/test-logic.ts` (what makes a result invalid), `backend/src/api/controllers/result.ts` and `backend/src/utils/pb.ts` (saving, personal bests, board eligibility), `backend/src/dal/user.ts` (no personal best for a quote), `backend/src/constants/base-configuration.ts` (two hours typed), `packages/test modifier/src/list.ts` (48 modifiers), `frontend/static/quotes/english.json` (6,488 quotes and the four groups; counted, not copied), `frontend/src/ts/utils/misc.ts` (how a quote's length key is named).
+- The quote site, live: home, solo, quote browser, leaderboards, membership, news, and its news post of 14 October 2026.
+- The quote site's wiki: Ranked, Daily Quote, Rules, Metrics.
+- The quote site's public API: its documentation and its description file.
+- GuerillaType: the files named in each section, `plans/app.md`, `plans/minimal-ui.md`, `PARITY.md`, `TODO.md`, `IDEAS.md`, `src/guide.md`, and the two notes of the same day, [settings-parity.md](settings-parity.md) and [stats-audit.md](stats-audit.md).

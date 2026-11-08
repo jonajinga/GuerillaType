@@ -99,7 +99,7 @@ What was taken away by the old code cannot be recovered from stored data, becaus
    - challenges: one for each of the 12 without;
    - levels: a ladder on XP levels.
 
-   No achievement rewards sharing, publishing a profile or donating. Sharing and publishing would push people toward making things public; donating would be a perk.
+   No achievement rewards sharing or publishing a profile. Both would push people toward making things public.
 3. **Settle the catalog at a size where each achievement means something.** Recommendation: between 150 and 180, every one earnable, every description exact.
 
 ### Phase 5. The words
@@ -135,4 +135,4 @@ The gate passes. The baseline table from phase 0 shows every achievement earnabl
 3. **Easter eggs.** Recommendation: keep them, judged in memory at the end of the run, so nothing about the typed text is stored.
 4. **The size of the catalog.** Recommendation: 150 to 180 achievements, every one earnable.
 5. **Rarity** ("earned by 4 percent of people"). Recommendation: no. It needs data from everyone's browser, which the site's privacy rules rightly forbid.
-6. **The "Donor" label on public profiles.** It is granted by hand and is not an achievement. Recommendation: keep it as a thank-you label, and confirm it carries no perk.
+6. **The hand-granted label on public profiles** (now "Contributor"). It is granted by hand and is not an achievement. Recommendation: keep it as a thank-you label, and confirm it carries no perk.

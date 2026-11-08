@@ -48,7 +48,7 @@ The library has 274 books. 28 Standard Ebooks does not have stay Project Gutenbe
 **The site.**
 - Pages are cut by length (`pageStarts` in `engine/book-structure.js`): a page takes whole paragraphs until it costs 2,000, a paragraph costing its length but each line at least 60. A prose page is four or five paragraphs; Hamlet's first page went from 216 characters to 1,366. The outline carries each chapter's page starts, so the book page, the reader, the practice page and its first paint agree. A text of your own still has six paragraphs to a page.
 - A stanza's lines sit close together on the practice page, with the gap between stanzas (`tt-paragraph--joined`), and show as lines on the book page and in the reader.
-- Every book page names its source: "Translated by Constance Garnett. Text from the Standard Ebooks edition, which its makers dedicate to the public domain.", with the link, and "of Dialogues" for a work taken from a collection; a Gutenberg book says "Text from Project Gutenberg." /license/, the library's description, the human site map and THIRD-PARTY-NOTICES.md credit them, and /license/ links their donation page.
+- Every book page names its source: "Translated by Constance Garnett. Text from the Standard Ebooks edition, which its makers dedicate to the public domain.", with the link, and "of Dialogues" for a work taken from a collection; a Gutenberg book says "Text from Project Gutenberg." /license/, the library's description, the human site map and THIRD-PARTY-NOTICES.md credit them, and /license/ links their home page.
 - Saved marks in a book whose chapters or paragraph counts changed are cleared when its page opens, silently, by the existing rule.
 
 **Updates.** `node scripts/sync-standard-ebooks.mjs check` asks each repository for its latest commit (one `git ls-remote` each, a second apart) and lists the books whose edition moved on, then reads the open new-releases feed for books we lack. `fetch --sources <dir> --changed` clones those again, text only, a pause between; `import --sources <dir> <slug ...>` brings them in, checked. Monthly is plenty.
@@ -163,9 +163,9 @@ Held until the coordinator says to start. Everything here was measured or source
 
 ### Their website, feeds and bulk downloads
 
-- Feeds: "Our New Releases RSS/Atom ebook feeds are open to everyone. Access to our other feeds is a benefit of membership in our Patrons Circle." Producers and corporate sponsors also get access. (https://standardebooks.org/feeds) I confirmed it: `/feeds/atom/new-releases` answers 200 with the latest 15 books; `/feeds/opds` and `/feeds/atom/all` answer 401.
-- Bulk downloads: "Access to our bulk downloads is a benefit of Patrons circle membership." (https://standardebooks.org/bulk-downloads)
-- The Patrons Circle is $15 a month or $150 a year, "limited to individuals only", and its benefits include feed access to "Parse and process the feeds to use our ebooks in your personal software projects." Organizations are pointed to corporate sponsorship, which includes feed and bulk access for the length of the sponsorship. (https://standardebooks.org/donate#patrons-circle, https://standardebooks.org/donate#corporate-sponsors)
+- Feeds: the New Releases RSS and Atom feeds are open to everyone; their other feeds are for members of their paid membership program, and for producers and organizations that support them. (https://standardebooks.org/feeds) I confirmed it: `/feeds/atom/new-releases` answers 200 with the latest 15 books; `/feeds/opds` and `/feeds/atom/all` answer 401.
+- Bulk downloads: for members of the same program only. (https://standardebooks.org/bulk-downloads)
+- The membership is for individuals only, and its benefits include feed access to "Parse and process the feeds to use our ebooks in your personal software projects." Organizations are pointed to a separate arrangement that includes feed and bulk access while it lasts. (standardebooks.org, the pages on membership)
 - I found no terms-of-use page on their site (none is in the sitemap, https://standardebooks.org/sitemap). The CC0 dedication covers the content.
 
 ### Automated downloading
@@ -186,13 +186,13 @@ Held until the coordinator says to start. Everything here was measured or source
 2. **Each book's text** from its GitHub repository, with a shallow, blobless, sparse clone that fetches only `content.opf`, `toc.xhtml` and `src/epub/text/`. For Hamlet that is 0.8 MB against 50 MB for a plain shallow clone, which brings down the cover art and its history. The output is byte for byte the same. The command is in the header of `scripts/import-standard-ebooks.mjs`.
 3. **One book at a time, with a pause.** The catalog pass for this note fetched each book's `content.opf` from raw.githubusercontent.com at about one a second, 1,541 requests over 25 minutes, with no refusals. A full import would be 1,541 small clones spread over an hour or more. Emma's takes 1.8 MB on disk and Hamlet's 0.8 MB, so all of them would take about 2 to 4 GB, and less over the wire, since git compresses.
 4. **Updates** by asking each repository for its latest commit (`git ls-remote`, one short request each) and fetching only those that changed since the commit we recorded. New books from the open new-releases feed.
-5. **Not** the website's `/text` or `/downloads` addresses, and not the patron feeds or bulk downloads unless we become patrons or sponsors and they agree to this use.
+5. **Not** the website's `/text` or `/downloads` addresses, and not the members' feeds or bulk downloads unless we join and they agree to this use.
 
 One repository did not answer at the address its book page implies: `hans-jakob-christoffel-von-grimmelshausen_the-adventurous-simplicissimus_alfred-thomas-scrope-goodrick` (404). Its repository has some other name. Every other book's did.
 
 ## 2. The catalog
 
-From the 1,541 `content.opf` files (title, authors, translators, `schema:genre`, `schema:wordCount`, sources). Their own donate page says "over 1,540 ebooks" (https://standardebooks.org/donate).
+From the 1,541 `content.opf` files (title, authors, translators, `schema:genre`, `schema:wordCount`, sources). Their own site says "over 1,540 ebooks" (standardebooks.org).
 
 **The mix**, one class per book (poetry first, then plays, then story collections, then nonfiction, the rest long fiction), from the genre tags each book carries:
 
@@ -366,7 +366,7 @@ In all, about 1 to 2 weeks for steps 1 to 4 and 6, and 1 to 2 weeks more for ste
 5. **Typing choices** for their typography: keep accented letters (SE has them right; we fold them today), em dash as `--` (the site rule) and whether to make the library's older `-` dashes match, and speaker names in capitals ("HAMLET.") as the library's plays have them now, or as written ("Hamlet.").
 6. **Where the text lives** if the library grows past the drafts: committed JSON (simple, grows the repository by up to 1 GB), or generated into storage outside the repository, such as R2 (https://developers.cloudflare.com/pages/platform/limits/ suggests R2 for larger files), and whether to take Cloudflare's paid plan for 100,000 files.
 7. **How often to pull updates.** They correct books after release. Monthly is plenty; weekly costs about 1,541 short requests to GitHub each time.
-8. **Whether to tell them, and whether to give.** Telling them is polite and costs nothing: say we read their GitHub sources a book at a time, credit them on every book, and never touch their website's texts or patron feeds. They depend on donations ("Our only source of income is donations from readers like you", https://standardebooks.org/about), and their feeds and bulk downloads are what patrons pay for. Giving would be the owner's own money: an individual can join the Patrons Circle at $15 a month or $150 a year; GuerillaType as an organization would be a corporate sponsor (https://standardebooks.org/donate). Our rule of no perks for donors is about GuerillaType's own donors and does not bear on this. If we import all of them, I would ask them first.
+8. **Whether to tell them.** Telling them is polite and costs nothing: say we read their GitHub sources a book at a time, credit them on every book, and never touch their website's texts or members' feeds. They are a volunteer project that readers keep going (https://standardebooks.org/about), and their feeds and bulk downloads are for members. If we import all of them, I would ask them first.
 
 ## How this was found
 
