@@ -1,0 +1,48 @@
+{
+ "slug": "napoleon-to-the-army-in-italy",
+ "kind": "speech",
+ "title": "To the Army in Italy",
+ "author": "Napoleon Bonaparte",
+ "year": "1796",
+ "yearNum": 1796,
+ "dateText": "1796",
+ "place": "",
+ "occasion": "",
+ "speechKind": "troops",
+ "country": "France",
+ "era": "early-modern",
+ "rights": "pre-1930",
+ "rightsReason": "Published in 1906, before 1930, in The World's Famous Orations.",
+ "source": "The World's Famous Orations, Volume 7: Continental Europe (1906) (Wikisource)",
+ "sourceRef": "Wikisource, \"The World's Famous Orations/Volume 7/To the Army in Italy\", revision 11519646",
+ "sourceUrl": "https://en.wikisource.org/w/index.php?title=The_World's_Famous_Orations%2FVolume_7%2FTo_the_Army_in_Italy&oldid=11519646",
+ "sourceName": "Wikisource",
+ "home": "/speeches/napoleon-to-the-army-in-italy/",
+ "wordCount": 187,
+ "chapterCount": 1,
+ "paragraphCount": 4,
+ "charCount": 1161,
+ "chapters": [
+  {
+   "title": "",
+   "paragraphs": [
+    {
+     "id": "p0",
+     "text": "Soldiers, you have, in fifteen days, gained six victories, taken twenty-one stand of colors, fifty pieces of cannon, several fortified places, made fifteen hundred prisoners, and killed or woundedover ten thousand men. You are the equals of the conquerors of Holland and of the Rhine."
+    },
+    {
+     "id": "p1",
+     "text": "Destitute of everything, you have supplied yourselves with everything. You have won battles without cannon, crossed rivers without bridges, made forced marches without shoes, bivouacked without spirituous liquor, and often without bread. The Republican phalanxes—the soldiers of liberty, were alone capable of enduring what you have suffered."
+    },
+    {
+     "id": "p2",
+     "text": "Thanks to you, soldiers! your country has a right to expect of you great things. You have still battles to fight, cities to take, rivers to pass. Is there one among you whose courage flags? One who would prefer returning to the sterile summits of the Apennines and the Alps, to undergo patiently the insults of that slavish soldiery? No, there is not one such among the victors of Montenotte, of Millesimo, of Diego, and of Mondovi!"
+    },
+    {
+     "id": "p3",
+     "text": "Friends, I promise you that glorious conquest: but be the liberators of peoples, be not their scourges!"
+    }
+   ]
+  }
+ ]
+}

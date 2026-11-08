@@ -38,11 +38,22 @@ registerSource("wiki", {
 registerSource("own", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?${q("book", "custom:" + id)}&ch=${ch || 0}&page=0` });
 registerSource("own-seg", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?mode=custom&${q("custom", id)}&seg=${ch || 0}` });
 
+/* Texts typed as books that are listed apart: a speech (src/_data/
+   speeches.js) is a "book:<slug>" text like any book, read and typed
+   with the same marks and place, and its highlights are found the same
+   way. Only the group they are listed under differs. The highlights page
+   names the speeches from /data/speeches.json. */
+const BOOK_GROUPS = new Map();
+export function registerBookGroup(slugs, group, order) {
+  for (const slug of slugs) BOOK_GROUPS.set(String(slug), { group, order });
+}
+
 export function sourceOf(text) {
   const m = /^([a-z][a-z0-9-]{0,15}):(.+)$/.exec(String(text || ""));
   const kind = m ? m[1] : "";
   const id = m ? m[2] : "";
   const s = SOURCES.get(kind) || { group: "Other texts", order: 90, href: null, credit: null };
+  if (kind === "book" && BOOK_GROUPS.has(id)) return { kind, id, ...s, ...BOOK_GROUPS.get(id) };
   return { kind, id, ...s };
 }
 

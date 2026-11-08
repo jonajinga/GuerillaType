@@ -45,6 +45,7 @@
 .contact:has(#c-kind option[value="idiom"]:checked) [data-kind="idiom"],
 .contact:has(#c-kind option[value="parable"]:checked) [data-kind="parable"],
 .contact:has(#c-kind option[value="story"]:checked) [data-kind="story"],
+.contact:has(#c-kind option[value="speech"]:checked) [data-kind="speech"],
 .contact:has(#c-kind option[value="book"]:checked) [data-kind="book"],
 .contact:has(#c-kind option[value="drill"]:checked) [data-kind="drill"]{display:grid}
 .contact:has(#c-kind option[value="quote"]:checked) [data-kind-check~="quote"],

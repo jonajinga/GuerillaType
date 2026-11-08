@@ -3,7 +3,7 @@
    util/list-controls.js; the owner's request of 8 November 2026: "sort,
    search and filter on each mode page"): /challenges/, /drills/,
    /lessons/, /wordlists/, and the library's lists of books, quotes,
-   poems, idioms, parables and stories.
+   poems, idioms, parables, stories and speeches.
 
      A. The data: each mode page's rows are its catalog, every one, and
         each filter value a row carries is one of the filter's options
@@ -71,6 +71,7 @@ const DATA = {
   stories: (await imp("src/_data/stories.js")).length,
   /* A language's drills, a page each (src/drills-language.njk). */
   drillsEn: ((await imp("src/_data/drillsByLanguage.js")).find((l) => l.code === "en") || { drills: [] }).drills.length,
+  speeches: (await imp("src/_data/speeches.js")).length,
 };
 /* The library's books, in the list's order, as the build wrote them
    (reading src/_data/books.js here would read every book). */
@@ -105,6 +106,7 @@ const PAGES = [
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
   { key: "library", path: "/library/", many: "books", paged: 100 },
+  { key: "speeches", path: "/speeches/", many: "speeches" },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -238,7 +240,9 @@ for (const pg of PAGES) {
     await p.fill("[data-lc-q]", q);
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    const want = all.filter((r) => r.text.includes(fold(q))).map((r) => r.id);
+    /* Read the rows' words again: a list may add words to search once
+       the search is used (the speeches' words, /data/speeches-words.json). */
+    const want = s.rows.slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id)).filter((r) => r.text.includes(fold(q))).map((r) => r.id);
     chk(want.length > 0 && same([...s.shown].sort(), visibleOrder(want).sort()), `C1 search "${q}": exactly the rows that hold it, whatever the case`, `${s.shown.length} shown, ${want.length} expected`);
     chk(s.count.startsWith(`${fmt(want.length)} of ${fmt(total)} ${pg.many}`), "C2 the count says how many of how many", s.count);
     chk(new URLSearchParams(s.search).get("q") === q, "C3 the search is in the address", s.search);

@@ -46,6 +46,7 @@
     "quotes": "node scripts/check-quotes.mjs",
     "parables": "node scripts/check-parables.mjs",
     "short-stories": "node scripts/check-short-stories.mjs",
+    "speeches": "node scripts/check-speeches.mjs",
     "caret-proportional": "node scripts/check-caret-proportional.mjs",
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",

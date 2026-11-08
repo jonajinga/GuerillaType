@@ -18,7 +18,7 @@ All of it:
 - Profiles, settings, runs, daily activity, your texts.
 - Per-key and per-bigram timing data used by the adaptive engine.
 - Theme preference, keyboard layout selection.
-- The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables and stories.
+- The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - The keys that can delete the short links this browser made, if it made any.
 - Whether a background sound was playing when you left a page, kept for this tab only, in its `sessionStorage`, so the next page can offer it again.
 - The Wikipedia articles you opened, so you can read and type them offline (see [Wikipedia articles](#wikipedia-articles)).

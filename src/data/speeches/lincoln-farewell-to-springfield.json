@@ -1,0 +1,36 @@
+{
+ "slug": "lincoln-farewell-to-springfield",
+ "kind": "speech",
+ "title": "Farewell Address at Springfield",
+ "author": "Abraham Lincoln",
+ "year": "1861",
+ "yearNum": 1861,
+ "dateText": "February 11, 1861",
+ "place": "The railroad station, Springfield, Illinois",
+ "occasion": "His leaving for Washington, to take office as President",
+ "speechKind": "farewell",
+ "country": "United States",
+ "era": "1800s",
+ "rights": "pre-1930",
+ "rightsReason": "Published in 1861, before 1930.",
+ "source": "Speeches & Letters of Abraham Lincoln, 1832-1865 (1907), edited by Merwin Roe (Project Gutenberg ebook 14721)",
+ "sourceRef": "Project Gutenberg ebook 14721, line 5914, \"_Lincoln's Farewell Address at Springfield, Illinois. February 11, 1861_\"",
+ "sourceUrl": "https://www.gutenberg.org/ebooks/14721",
+ "sourceName": "Project Gutenberg",
+ "home": "/speeches/lincoln-farewell-to-springfield/",
+ "wordCount": 150,
+ "chapterCount": 1,
+ "paragraphCount": 1,
+ "charCount": 794,
+ "chapters": [
+  {
+   "title": "",
+   "paragraphs": [
+    {
+     "id": "p0",
+     "text": "My Friends, No one not in my situation can appreciate my feeling of sadness at this parting. To this place, and the kindness of these people, I owe everything. Here I have lived a quarter of a century, and have passed from a young to an old man. Here my children have been born, and one is buried. I now leave, not knowing when or whether ever I may return, with a task before me greater than that which rested upon Washington. Without the assistance of that Divine Being who ever attended him I cannot succeed. With that assistance I cannot fail. Trusting in Him, who can go with me and remain with you, and be everywhere for good, let us confidently hope that all will yet be well. To His care commending you, as I hope in your prayers you will commend me, I bid you an affectionate farewell."
+    }
+   ]
+  }
+ ]
+}

@@ -139,20 +139,42 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has eight. */
+       the bar's other tabs reach a hub, and Library has nine. */
     sheet: true,
+    /* Four groups since Speeches came (8 November 2026): a panel holds
+       at most eight links in one group, or twelve in four
+       (scripts/check-menu-coverage.mjs). */
     groups: [
       {
-        id: "texts",
-        label: null,
+        id: "long",
+        label: "Long texts",
         items: [
           { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
+          { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+        ],
+      },
+      {
+        id: "short",
+        label: "Short texts",
+        items: [
           { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
+        ],
+      },
+      {
+        id: "articles",
+        label: "Articles",
+        items: [
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
+        ],
+      },
+      {
+        id: "words",
+        label: "Words",
+        items: [
           { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
         ],
       },

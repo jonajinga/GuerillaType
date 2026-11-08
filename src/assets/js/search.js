@@ -47,6 +47,7 @@ const PAGES = [
   { title: "Fables and parables", url: "/parables/", section: "Library" },
   { title: "Wikipedia", url: "/wikipedia/", section: "Library" },
   { title: "Short stories", url: "/stories/", section: "Library" },
+  { title: "Speeches", url: "/speeches/", section: "Library" },
   { title: "Word lists", url: "/wordlists/", section: "Library" },
   { title: "English 1k", url: "/wordlists/en-1k/", section: "Library" },
   { title: "English 5k", url: "/wordlists/en-5k/", section: "Library" },
@@ -110,7 +111,7 @@ const SHOWN = 12;
 const LOOSE_MAX = 40;
 /* The kinds, in the order the search page groups them, with the names
    of its group headings. */
-const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Poem", "Poems"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
+const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 /* Lower case, and literature's own characters read as their plain
@@ -145,7 +146,7 @@ const pageEntry = (p) => ({
   f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords),
 });
 
-function textEntries({ quotes, library, stories, idioms, parables, poetry }) {
+function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry }) {
   const out = [];
   const by = (...parts) => parts.filter(Boolean).join(" · ");
   /* sub: what it is beyond its kind (an author and a year, a source, a
@@ -164,6 +165,12 @@ function textEntries({ quotes, library, stories, idioms, parables, poetry }) {
   for (const s of stories) out.push({
     kind: "Story", title: s.title, sub: [s.author, s.year].filter(Boolean).join(" · "), url: `/stories/${encodeURIComponent(s.slug)}/`,
     f: [[low(s.title), 1, true], [low(s.author), 1, true]],
+  });
+  /* A speech by its title, its speaker, its year and its occasion
+     ("Washington's Birthday", "the dedication of ..."). */
+  for (const s of speeches) out.push({
+    kind: "Speech", title: s.title, sub: [s.author, s.year].filter(Boolean).join(" · "), body: s.occasion || "", url: `/speeches/${encodeURIComponent(s.slug)}/`,
+    f: [[low(s.title), 1, true], [low(s.author), 1, true], [low(s.year), 0.8, false], [low(s.occasion), 0.5, false], [low(s.kind), 0.4, false]],
   });
   for (const p of poetry) out.push({
     kind: "Poem", title: p.title, sub: by(p.author, p.year), body: short(p.text, 200), url: `/poetry/${encodeURIComponent(p.id)}/`,
@@ -186,8 +193,8 @@ function textEntries({ quotes, library, stories, idioms, parables, poetry }) {
 function loadTexts() {
   if (loading) return loading;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json"].map(get))
-    .then(([quotes, library, stories, idioms, parables, poetry, generated]) => {
+  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json"].map(get))
+    .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated]) => {
       const list = (v) => (Array.isArray(v) ? v : []);
       const byUrl = new Map(PAGES.map((p) => [p.url, p]));
       /* A navigation entry for an address PAGES already has gives it the
@@ -199,7 +206,7 @@ function loadTexts() {
         p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
       }
       extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), idioms: list(idioms), parables: list(parables), poetry: list(poetry) });
+      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry) });
       loaded = true;
     });
   return loading;

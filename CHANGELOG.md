@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Speeches (2026-11-08)
+
+- A new Library section, Speeches, at /speeches/: 452 speeches to type, from Pericles over the Athenian dead to the State of the Union address of 2026. Orations of Greece and Rome, sermons, speeches in parliaments and from the dock, every inaugural address, the State of the Union addresses that were spoken, the fireside chats, and speeches of presidents and other officials in office.
+- Every speech was published before 1930, or was given by an official of the United States government in office. Each page says which, who gave the speech, when, where and on what occasion, and links the edition its text is typed from: a Project Gutenberg ebook or a Wikisource transcription.
+- Search the list by title, speaker, year, occasion or any word in a speech, and narrow it by age, country, speaker, kind, length and how far you are.
+- A speech is typed a page at a time, as a book is, with your place kept and the read mark from the reader. A speech over 2,500 words is in parts. Highlights and notes work on it, and the highlights page lists them under Speeches.
+- Speech is its own mode in your history and on the stats page, and counts toward your totals, streak and XP.
+- The site search finds speeches. The Library menu now sets its nine links in four groups: long texts, short texts, articles and words.
+
 ## The results card is yours to arrange (2026-11-08)
 
 - Settings, After a run, Results card, sets what the card after each run shows. Show or hide each part: speed, accuracy, raw speed, consistency, time, the chart, the XP change, the personal best line, missed words, Details and the actions. Move a part by dragging its handle, or with its up and down arrows, which work from the keyboard and a screen reader.
