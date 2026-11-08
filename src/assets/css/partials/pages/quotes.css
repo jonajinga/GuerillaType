@@ -121,15 +121,24 @@
 .library-row__progress .icon{width:16px;height:16px}
 .library-row__read{display:inline-flex;margin-right:.2rem}
 
-/* A cover in a list (partials/cover.njk, lib/covers.js): a thumbnail at
-   the row's start, 32 by 48 for a book or story and a square of 40 for
-   a parable's picture. Its box is set here and by its width and height,
-   so nothing moves when it arrives; a row without a picture keeps the
-   space, empty, so the titles stay in line. */
+/* A cover in a list (partials/cover.njk, lib/cover-sheets.js): a
+   thumbnail at the row's start, 32 by 48 for a book or story and a
+   square of 40 for a parable's picture, drawn from the page's sheet
+   (the element's own style says where in it). Its box is set here, so
+   nothing moves when the sheet arrives; a row without a picture keeps
+   the space, empty, so the titles stay in line. */
 .lib-list--covers .lib-item{grid-template-columns:32px minmax(0, 1fr) auto auto}
 .lib-list--covers .library-row{grid-template-columns:32px minmax(0, 1fr) auto}
 .lib-list--art .lib-item{grid-template-columns:40px minmax(0, 1fr) auto auto}
-.lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);object-fit:cover;background:var(--bg-1)}
+/* A list with covers lays out every row it shows. The list controls
+   leave rows past the first screenful unlaid (.lc-row--far,
+   list-controls.css) at a guessed 5.5rem, and these rows are 69 to 112
+   pixels, so a jump to the end (End, or the scroll bar) moved the rows
+   on screen as they were drawn: 0.25 of layout shift on /stories/ and
+   /parables/ (scripts/check-covers.mjs). At most a few hundred rows are
+   shown at once, so drawing them all costs little. */
+.lib-list--covers .lc-row--far{content-visibility:visible}
+.lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);background-color:var(--bg-1);background-repeat:no-repeat}
 .lib-item__cover--art{width:40px;height:40px}
 .lib-item__cover--none{background:none}
 
@@ -185,4 +194,5 @@
 .lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
 .lib-more{max-width:var(--col-list);margin:var(--space-4) auto 0;text-align:center}
 .lib-more[hidden]{display:none}
-
+.lib-gone{max-width:var(--col-list);margin:0 auto var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.lib-gone[hidden]{display:none}

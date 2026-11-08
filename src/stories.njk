@@ -32,7 +32,7 @@ description: "Public-domain short stories, each typed whole from a named edition
   {% for story in stories %}
   {%- set w = story.wordCount %}
   <li class="lib-item lc-row story-row" data-id="{{ story.slug }}" data-f-by="{{ story.author | slugify }}" data-f-length="{{ 'short' if w < 2500 else ('medium' if w < 5000 else ('long' if w < 10000 else 'longest')) }}" data-s-length="{{ w }}" data-s-author="{{ story.author }}">
-    {{ covers.thumb(story | cover) }}
+    {{ covers.thumb(coverSheets.at("stories", story.slug)) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
       <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words</p>

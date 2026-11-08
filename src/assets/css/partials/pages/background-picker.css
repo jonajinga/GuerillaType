@@ -68,8 +68,20 @@
   content:"";position:absolute;top:0;right:0;z-index:3;width:1.6rem;height:1.6rem;
   background:linear-gradient(225deg,var(--accent) 50%,transparent 50%);
 }
+/* A cover (background-picker.js, coverCard): its thumbnail upright,
+   48 by 72 (a fable's picture a square of 72), from a sheet of a
+   hundred drawn at twice that, with its book's title and author beside
+   it at all times, so a long list can be read without pointing at each
+   card. */
+.bg-grid__list--covers{grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.bg-card--cover .bg-card__pick{display:flex;align-items:center;gap:.6rem;padding:.35rem}
+.bg-card--cover .bg-card__frame{flex:none;width:48px;height:72px;aspect-ratio:auto;background-color:var(--bg-2);background-repeat:no-repeat}
+.bg-card--art .bg-card__frame{width:72px;height:72px}
+.bg-card--cover .bg-card__name{position:static;flex:1;min-width:0;padding:0;background:none;opacity:1;transform:none;transition:none}
+.bg-card--cover .bg-card__title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:480px){
   .bg-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .bg-grid__list--covers{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   .bg-card__name{transition:none;transform:none}

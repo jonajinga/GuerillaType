@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Book pages and quotes no longer move as they load (2026-11-08)
+
+- On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
+- The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
+
 ## No other typing site is named (2026-11-08)
 
 - The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
@@ -26,6 +31,35 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Wikipedia links work when an article is opened again (2026-11-08)
 
 - Opening a Wikipedia article a second time, from the copy kept on your device, made Read it on Wikipedia and the credit's links lead to a page that does not exist, named by a number. They name the article again, and the articles you opened before are put right as you open them.
+
+## The Wikipedia page loses its note on filtering (2026-11-08)
+
+- The line under the Wikipedia search box, "Wikipedia is written for adults, and nothing here filters it.", is gone, and so is the same sentence in the guide.
+
+## Lesson 141 opens with Garnett's Anna Karenina (2026-11-08)
+
+- Lesson 141, Tolstoy: Anna Karenina, began with a sentence in a translation of 2000, the same wording that took a quote off the site. It now begins as Constance Garnett's translation of 1901 does, the translation the rest of the lesson already follows: "Happy families are all alike; every unhappy family is unhappy in its own way." The lesson is one letter longer, and its personal best stands.
+
+## A fable's moral is always one an edition printed (2026-11-08)
+
+- The 77 morals written for the site are gone. A fable now shows a moral only when a published edition prints one for it, and says which edition when it is not the fable's own.
+- 28 of those fables have a printed moral again, found in three more old editions: Sir Roger L'Estrange's fables of 1692, kept in his own spelling and capitals; Henry Thomas Riley's prose Phaedrus; and Croxall's fables with George Fyler Townsend's morals. The other 49 show their story alone, on their page, on the practice page, in the reader, on the results card and on a shared run and its preview.
+- For those 77 fables the text you type changed, so a typed mark made on the old text goes quietly. Your place in a fable is kept only when its text is the same.
+
+## Quotes still under copyright are off the site (2026-11-08)
+
+- 242 quotes are gone from the site, because their words are likely still under copyright in the United States: lines from books, speeches and translations published after 1930, and popular rewordings that no early print backs up. 199 quotes remain.
+- A link to a quote that is gone still works. Its page opens the quotes list, which says the quote is no longer on the site. A practice link to it says so too and gives you another quote, and a shared run on it shows its numbers with the same plain sentence.
+- Today's quote, Previous and Next quote, your collections and your favorites only ever hold quotes that are on the site. Marks you had on a quote that is gone (typed, read, favorite) go quietly. A personal best set on one stays on your stats, marked "No longer on the site".
+
+## A cover for every book, and every cover as a background (2026-11-08)
+
+- Every book from Standard Ebooks now shows its edition's cover: on its page, and as a small picture beside its title in the library, the short stories and a search. The 8 books typed from Project Gutenberg and the stories that come from it still have none, and their space in a list stays empty, so the titles line up.
+- A page of the library asks for one picture for all its covers, a sheet of a hundred, instead of a picture for each. Its thumbnails weigh a little less than a picture each would, and arrive at once. A search that finds books on other pages fetches a page's sheet only as its rows come near.
+- Any cover on the site can be the picture behind the page: Settings, then Look, then Background has the book covers, the covers of the collections the short stories come from, and the fables' pictures, after the paintings. Each shows its book's title and author beside it; the search finds a cover by its title, its author, or the painting and painter it is adapted from, and Light pictures and Dark pictures sort the covers too. Only the cover you choose is downloaded, and the dimming, blur, brightness, saturation and opacity work on it as on any picture. Its credit shows under the picker, with a link to its edition.
+- Random picture after each run can pick a cover: choose A cover, or Any picture or cover. Any picture still means the paintings, prints and papers, which were cut to fit a screen; a cover was made to stand upright on a book, and on a wide screen shows a band across its middle.
+- A cover on a book's page is now one sharper file, the same one a background shows. A browser that cannot show AVIF pictures, such as Safari before version 16, shows no cover rather than a broken one.
+- A long book's chapter now comes in a larger piece: about 137 KB compressed where it was 91 KB, so the first page of a chapter can take a moment longer on a slow connection, and the next chapters are there sooner. It keeps the site within the number of files its host allows.
 
 ## Search, filters and sort on every list (2026-11-08)
 

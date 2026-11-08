@@ -341,7 +341,7 @@ async function browserHalf() {
   await page.waitForSelector("#wiki-featured .wiki-featured__title a", { timeout: 15000 });
   const feat = await page.$eval("#wiki-featured", (el) => ({ title: el.querySelector(".wiki-featured__title").textContent, href: el.querySelector(".wiki-featured__title a").getAttribute("href"), extract: (el.querySelector(".wiki-featured__extract") || {}).textContent || "" }));
   chk(feat.title && /^\/read\/\?wiki=en:\d+$/.test(feat.href) && feat.extract.length > 40, "today's featured article, with its first lines, opens in the reader", JSON.stringify(feat).slice(0, 160));
-  chk(await page.$eval("h1", (h) => h.textContent.trim()) === "Wikipedia" && /nothing here filters it/.test(await page.textContent(".wiki-note")), "the page says Wikipedia is not filtered here");
+  chk(await page.$eval("h1", (h) => h.textContent.trim()) === "Wikipedia" && !(await page.$(".wiki-note")) && !/filters it/.test(await page.textContent("main")), "the page has its title and no note about filtering (the owner, 8 November 2026)");
   chk(await page.$$eval(".site-header a[href='/wikipedia/'], nav a[href='/wikipedia/']", (as) => as.length) > 0, "Wikipedia is in the Library menu");
   await page.fill("#wiki-q", "typewriter");
   await page.press("#wiki-q", "Enter");

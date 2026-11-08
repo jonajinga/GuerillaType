@@ -396,9 +396,9 @@ try {
      credits off the typing screen). The shortest of each kind is typed
      to its end with the plain keys (engine/plain-keys.js). */
   const fables = JSON.parse(readFileSync("src/data/parables.json", "utf8"));
-  const shortest = (list) => list.sort((x, y) => (x.text + x.moral).length - (y.text + y.moral).length)[0];
+  const shortest = (list) => list.sort((x, y) => (x.text + (x.moral || "")).length - (y.text + (y.moral || "")).length)[0];
   const moralRuns = {};
-  for (const [kind, fable] of [["lent", shortest(fables.filter((f) => f.moralSource && f.moralSource !== "GuerillaType"))], ["written", shortest(fables.filter((f) => f.moralSource === "GuerillaType"))]]) {
+  for (const [kind, fable] of [["lent", shortest(fables.filter((f) => f.moralSource))], ["none", shortest(fables.filter((f) => !f.moral))]]) {
     await page.goto(`${BASE}/practice/?mode=parable&pid=${encodeURIComponent(fable.id)}`);
     await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
     const surface = await page.evaluate(() => {
@@ -419,11 +419,11 @@ try {
     const finished = await done();
     moralRuns[kind] = { id: fable.id, source: fable.moralSource, surface, finished, card: await cardCredit() };
   }
-  chk(!moralRuns.lent.surface && !moralRuns.written.surface && moralRuns.lent.finished && moralRuns.written.finished,
-    "a parable's moral credit is not on the typing screen, for a borrowed moral or one written for the site", JSON.stringify(moralRuns).slice(0, 500));
+  chk(!moralRuns.lent.surface && !moralRuns.none.surface && moralRuns.lent.finished && moralRuns.none.finished,
+    "a parable's moral credit is not on the typing screen, and a fable with no moral types to its end", JSON.stringify(moralRuns).slice(0, 500));
   chk(!!moralRuns.lent.card && moralRuns.lent.card.inDetails && moralRuns.lent.card.text.includes(`Moral from ${moralRuns.lent.source}.`)
-    && !!moralRuns.written.card && moralRuns.written.card.inDetails && moralRuns.written.card.text.includes("Moral written for this site."),
-    "the card's Details names whose the moral is: the edition it is from, or the site", JSON.stringify({ lent: moralRuns.lent.card, written: moralRuns.written.card }).slice(0, 500));
+    && !(moralRuns.none.card && /Moral/.test(moralRuns.none.card.text || "")),
+    "the card's Details names the edition a borrowed moral is from, and says nothing of a moral for a fable with none", JSON.stringify({ lent: moralRuns.lent.card, none: moralRuns.none.card }).slice(0, 500));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {

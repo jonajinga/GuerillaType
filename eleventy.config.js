@@ -70,6 +70,20 @@ const CSS_ENTRY = "src/assets/css/global.css";
    (tokens.css) and swaps when the fonts arrive. */
 const FONTS_ENTRY = "src/assets/css/fonts.css";
 const FONTS_ORDER = ["fonts-site.css"];
+/* The one exception: Inter's regular face again, as "Inter GT Text" with
+   font-display: optional, for the typing test's reading box (tokens.css,
+   --font-box). It is in global.css so that it exists when the box first
+   draws, which is the only time an optional face can be used. Only a
+   return visit names it (base.njk), so a first visit
+   asks for no font before it paints. Read from fonts-site.css, so it has
+   the same files and subsets. */
+const textFaces = () => {
+  const faces = fs.readFileSync(path.join(CSS_DIR, "fonts-site.css"), "utf8").split("\n")
+    .filter((l) => l.startsWith("@font-face{font-family:'Inter GT';font-style:normal;font-weight:400;font-display:swap;"))
+    .map((l) => l.replace("'Inter GT'", "'Inter GT Text'").replace("font-display:swap", "font-display:optional"));
+  if (!faces.length) throw new Error("fonts-site.css has no regular Inter faces for the reading box (textFaces in eleventy.config.js)");
+  return faces.join("\n");
+};
 
 const CSS_ORDER = [
   "reset.css",
@@ -494,8 +508,9 @@ export default function (eleventyConfig) {
        output is the same bytes (scripts/lib/html-min-cache.mjs). A bare
        "1" (HTML_MIN_CACHE=1, as a switch) means release-check's own
        folder: taken as a path, it filled a folder named "1" at the top
-       of the checkout, which a commit then carried into the repository. */
-    if (process.env.HTML_MIN_CACHE) {
+       of the checkout, which a commit then carried into the repository.
+       A bare "0" (or false, no, off) means no cache, for the same reason. */
+    if (process.env.HTML_MIN_CACHE && !/^(0|false|no|off)$/i.test(process.env.HTML_MIN_CACHE)) {
       const dir = /^(1|true|yes)$/i.test(process.env.HTML_MIN_CACHE) ? ".cache/html-min" : process.env.HTML_MIN_CACHE;
       eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
     } else {
@@ -569,7 +584,7 @@ export default function (eleventyConfig) {
              over them, and precede every component partial so components
              see their values. Every other theme is a file of its own
              (src/_data/themes.js, DEFAULT_THEMES). */
-          return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
+          return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() + "\n/* the reading box's Inter (generated) */\n" + textFaces() + "\n" : text;
         }).join("\n");
         if (process.env.NODE_ENV === "development") return concatenated;
         try {

@@ -71,6 +71,18 @@ export const FOR_CHILDREN = "The Aesop for Children";
 /* Lends morals only; no parable's text comes from it. Project Gutenberg
    ebook 18732 names no translator, so the publisher stands in his place. */
 export const LOVELL = "Aesop's Fables: A New Revised Version from Original Sources";
+/* Three more that lend morals only (the owner, 8 November 2026: a moral
+   only when an edition prints one). Sir Roger L'Estrange's of 1692 is
+   read from its scan at the Internet Archive (fablesofsopoth00lest), its
+   spelling and capitals as printed but for the long s; the Croxall
+   edition with morals by George Fyler Townsend, from its 1869 second
+   edition's scan (the_fables_of_aesop_1869-geo_fyler_townsend); Henry
+   Thomas Riley's prose Phaedrus, with the fables of unknown authors he
+   printed after it, from Project Gutenberg ebook 25512 (George Bell and
+   Sons, 1887). */
+export const L_ESTRANGE = "Fables of Aesop and Other Eminent Mythologists";
+export const CROXALL = "The Fables of Aesop, with New Applications, Morals, etc.";
+export const PHAEDRUS = "The Fables of Phaedrus";
 export const EDITIONS = {
   [VERNON_JONES]: { credit: "translated by V. S. Vernon Jones", year: 1912, rights: "public domain" },
   [TOWNSEND]: { credit: "translated by George Fyler Townsend", year: 1867, rights: "public domain" },
@@ -78,11 +90,23 @@ export const EDITIONS = {
   [JAMES]: { credit: "translated by Thomas James", year: 1848, rights: "public domain" },
   [FOR_CHILDREN]: { credit: "illustrated by Milo Winter", year: 1919, rights: "public domain" },
   [LOVELL]: { credit: "published by Frank F. Lovell and Company", year: 1884, rights: "public domain" },
+  [L_ESTRANGE]: { credit: "by Sir Roger L'Estrange", year: 1692, rights: "public domain" },
+  [CROXALL]: { credit: "translated by Samuel Croxall, morals by George Fyler Townsend", year: 1869, rights: "public domain" },
+  [PHAEDRUS]: { credit: "translated by Henry Thomas Riley", year: 1887, rights: "public domain" },
 };
 
 /* The edition each Project Gutenberg ebook number stands for, so the
    gate can hold every reference to the edition it is given for. */
-export const GUTENBERG = { 11339: VERNON_JONES, 21: TOWNSEND, 28: JACOBS, 19994: FOR_CHILDREN, 18732: LOVELL };
+export const GUTENBERG = { 11339: VERNON_JONES, 21: TOWNSEND, 28: JACOBS, 19994: FOR_CHILDREN, 18732: LOVELL, 25512: PHAEDRUS };
+
+/* The reference that finds a moral in an edition read from its scan, by
+   edition: the printing, the fable, and the scan. The gate holds every
+   such reference to this shape. */
+export const SCAN_REFS = {
+  [JAMES]: /^John Murray, London, 1882 printing, Fable \d+, ".+" \(Internet Archive aesopsfablesnewv00rcla\)$/,
+  [L_ESTRANGE]: /^R\. Sare, London, 1692, Fable \d+, ".+", page \d+ \(Internet Archive fablesofsopoth00lest\)$/,
+  [CROXALL]: /^Frederick Warne, London, 1869 second edition, ".+", page \d+ \(Internet Archive the_fables_of_aesop_1869-geo_fyler_townsend\)$/,
+};
 
 /* The reference that finds a Vernon Jones fable in its ebook. The
    ebook does not number its fables, so the heading is the reference. */
@@ -182,27 +206,25 @@ export const OTHER_EDITIONS = {
   },
 };
 
-/* Every fable has a moral (the owner, 7 November 2026: "every
-   fable/parable should have a lesson, some are missing theirs").
+/* A moral only where an edition prints one (the owner, 8 November
+   2026: "Only when an edition prints one, but try to find the ones
+   missing somewhere"). Until then 77 fables had a lesson written for the
+   site; those are gone.
 
    A fable keeps the moral its own edition sets on its own line, and
-   nothing is added to it. The rest take one, in this order:
-     1. BORROWED_MORALS: the moral another public-domain edition prints
-        for the same fable, word for word through typeable(), with that
-        edition as `moralSource` and where to check it as `moralRef`.
-        The edition is the one whose telling is closest to ours, among
-        Townsend (ebook 21), The Aesop for Children (19994), Jacobs (28),
-        Lovell (18732) and Thomas James (the John Murray printing, read
-        from the scans, as for The Boy Who Cried Wolf);
-     2. WRITTEN_MORALS: where none of those editions prints a moral for
-        the fable, a short lesson written for this site, with
-        `moralSource: SITE_MORAL`, so it is never shown as a
-        translator's words. notes/fable-morals.md lists them for the
-        owner to review.
-   The page names the edition of a moral that is not the text's own,
-   and says when it was written for the site (engine/moral-credit.js). */
-export const SITE_MORAL = "GuerillaType";
-
+   nothing is added to it. One whose edition sets none takes the moral
+   another public-domain edition prints for the same fable, matched by
+   its story, not only its title: BORROWED_MORALS, word for word through
+   typeable(), with that edition as `moralSource` and where to check it
+   as `moralRef`. The edition is the one whose telling is closest to
+   ours, among Townsend (ebook 21), The Aesop for Children (19994),
+   Jacobs (28), Lovell (18732), Thomas James (the John Murray printing,
+   read from the scans), and, since 8 November, L'Estrange (1692),
+   Croxall's with Townsend's morals (1869) and Riley's Phaedrus (25512).
+   A fable no edition gives a moral has none, and shows none.
+   notes/fable-morals.md lists where each was found and which have none.
+   The page names the edition of a moral that is not the text's own
+   (engine/moral-credit.js). */
 export const BORROWED_MORALS = {
   "p-aesop-fox-grapes": { moralSource: LOVELL, moralRef: "Project Gutenberg ebook 18732, \"The Fox and the Grapes\"", moral: "Revile not things beyond your reach." },
   "p-aesop-lion-mouse": { moralSource: LOVELL, moralRef: "Project Gutenberg ebook 18732, \"The Lion and the Mouse\"", moral: "No one is too weak to do good." },
@@ -323,87 +345,125 @@ export const BORROWED_MORALS = {
   "p-aesop-hawk-the-kite-and-the-pigeons": { moralSource: TOWNSEND, moralRef: "Project Gutenberg ebook 21, \"The Hawk, the Kite, and the Pigeons\"", moral: "Avoid a remedy that is worse than the disease." },
   "p-aesop-goatherd-and-the-wild-goats": { moralSource: TOWNSEND, moralRef: "Project Gutenberg ebook 21, \"The Goatherd and the Wild Goats\"", moral: "Old friends cannot with impunity be sacrificed for new ones." },
   "p-aesop-traveller-and-fortune": { moralSource: TOWNSEND, moralRef: "Project Gutenberg ebook 21, \"The Traveler and Fortune\"", moral: "Everyone is more or less master of his own fate." },
+  /* Found on 8 November 2026 for fables that had a lesson written for the site (notes/fable-morals.md). */
+  "p-aesop-dog-and-the-sow": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 153, \"A Sow and a Bitch\", page 138 (Internet Archive fablesofsopoth00lest)", moral: "The Question among all sorts of Competitors is not Who does Most, but who does Best." },
+  "p-aesop-moon-and-her-mother": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 425, \"The Moon Begs a New Gown\", page 400 (Internet Archive fablesofsopoth00lest)", moral: "'Tis the Humour of many People, to be perpetually Longing for something or other that's not to be had." },
+  "p-aesop-frogs-complaint-against-the-sun": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 405, \"The Frogs and the Sun\", page 380 (Internet Archive fablesofsopoth00lest)", moral: "We take many things at First Blush, for Blessings, that upon Second Thoughts we find would be most Pernicious to us." },
+  "p-aesop-swollen-fox": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 55, \"A Fox and a Weasel\", page 55 (Internet Archive fablesofsopoth00lest)", moral: "Temperance keeps the Whole Man in Order, and in a Good Disposition, either for Thought or Action, but the Indulging of the Appetite brings a Clog, both upon the Body and Mind." },
+  "p-aesop-jackdaw-and-the-pigeons": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 181, \"A Daw and Pigeons\", page 151 (Internet Archive fablesofsopoth00lest)", moral: "He that Trims betwixt Two Interests, loses himself with Both, when he comes to be Detected, for being True to Neither." },
+  "p-aesop-jupiter-and-the-tortoise": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 185, \"Jupiter's Wedding\", page 155 (Internet Archive fablesofsopoth00lest)", moral: "There's a Retreat of Sloth and Affectation, as well as of Choice and Virtue; and a Beggar may be as Proud and as Happy too in a Cottage, as a Prince in a Palace." },
+  "p-aesop-two-bags": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 388, \"Jupiter's Two Wallets\", page 361 (Internet Archive fablesofsopoth00lest)", moral: "Every Man Living is Partial in his own Case; but it is the Humour of Mankind to have our Neighbours Faults always in our Eye, and to cast our own over our Shoulders, out of Sight." },
+  "p-aesop-man-and-the-image": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 105, \"A Man and a Wooden God\", page 99 (Internet Archive fablesofsopoth00lest)", moral: "Most People, Clergy as well as Laity, Accommodate their Religion to their Profit, and reckon that to be the best Church that there's most to be got by." },
+  "p-aesop-image-seller": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 446, \"An Image Expos'd to Sale\", page 423 (Internet Archive fablesofsopoth00lest)", moral: "Ready Mony goes as far in Religion as in Trade: People are willing to Keep what they Have, and to get what they Can, without Launching out into Lives, and Uncertainties. They are well enough Content to deal in the Sale of Reversions, but they do not much care for Buying them." },
+  "p-aesop-sick-man-and-the-doctor": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 95, \"A Doctor and his Patient\", page 89 (Internet Archive fablesofsopoth00lest)", moral: "A Death-bed Flattery is the Worst of Treacheries." },
+  "p-aesop-demades-and-his-fable": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 253, \"Demades the Orator\", page 219 (Internet Archive fablesofsopoth00lest)", moral: "People are sooner Reclaim'd by the Side-Wind of a Surprize, then by Downright Admonition and Councel; for they'l lend an Ear to a Parable when Nothing else will Down with them." },
+  "p-aesop-prophet": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 92, \"A Fortune-Teller\", page 88 (Internet Archive fablesofsopoth00lest)", moral: "There needs no more than Impudence and Ignorance, on the One Side, and a Superstitious Credulity on the Other, to the Setting up of a Fortune Teller." },
+  "p-aesop-witch": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 93, \"A Cunning Woman\", page 88 (Internet Archive fablesofsopoth00lest)", moral: "There needs no more than Impudence and Ignorance, on the One Side, and a Superstitious Credulity on the Other, to the Setting up of a Fortune Teller." },
+  "p-aesop-rogue-and-the-oracle": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 86, \"An Impostor to the Oracle\", page 83 (Internet Archive fablesofsopoth00lest)", moral: "Presumption leades People to Infidelity in a Trice, and so by Insensible Degrees to Atheism: for when Men have once cast off a Reverence for Religion, they are come within One Step of Laughing at it." },
+  "p-aesop-fox-and-the-bramble": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 102, \"A Fox and a Bramble\", page 97 (Internet Archive fablesofsopoth00lest)", moral: "There are some Malicious Natures that Place all their Delight in doing Ill Turns, and That Man is hard put to't, that is first brought into a Distress, and then forc'd to Fly to such People for Relief." },
+  "p-aesop-lion-the-wolf-and-the-fox": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 156, \"A Lyon, Fox, and a Wolfe\", page 141 (Internet Archive fablesofsopoth00lest)", moral: "The Bus'ness of a Pickthank is the Basest of Offices, but yet Diverting enough sometimes, when One Rascal happens to be Encounter'd with Another." },
+  "p-aesop-snake-and-jupiter": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 285, \"A Snake to Jupiter\", page 249 (Internet Archive fablesofsopoth00lest)", moral: "The putting up of One Affront draws on Another." },
+  "p-aesop-eagle-and-his-captor": { moralSource: L_ESTRANGE, moralRef: "R. Sare, London, 1692, Fable 107, \"An Eagle and a Man\", page 101 (Internet Archive fablesofsopoth00lest)", moral: "Persons and Humours may be Jumbled and Disguis'd, but Nature is like Quicksilver, that will never be Kill'd." },
+  "p-aesop-belly-and-the-members": { moralSource: CROXALL, moralRef: "Frederick Warne, London, 1869 second edition, \"The Belly and the Members\", page 122 (Internet Archive the_fables_of_aesop_1869-geo_fyler_townsend)", moral: "None for themselves are born." },
+  "p-aesop-tunny-fish-and-the-dolphin": { moralSource: CROXALL, moralRef: "Frederick Warne, London, 1869 second edition, \"The Flying-Fish and the Dolphin\", page 223 (Internet Archive the_fables_of_aesop_1869-geo_fyler_townsend)", moral: "Revenge is sweet." },
+  "p-aesop-ass-and-the-mule": { moralSource: CROXALL, moralRef: "Frederick Warne, London, 1869 second edition, \"The Horse and the Loaded Ass\", page 240 (Internet Archive the_fables_of_aesop_1869-geo_fyler_townsend)", moral: "A small unkindness is a great offence." },
+  "p-aesop-cobbler-turned-doctor": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Cobbler Turned Physician\"", moral: "This, I should say with good reason, is aimed at those through whose folly impudence makes a profit." },
+  "p-aesop-weasel-and-the-man": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Man and the Weasel\"", moral: "Those persons ought to recognize this as applicable to themselves, whose object is private advantage, and who boast to the unthinking of an unreal merit." },
+  "p-aesop-fly-and-the-draught-mule": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Fly and the Mule\"", moral: "In this Fable, he may be deservedly ridiculed, who, without any strength, gives utterance to vain threats." },
+  "p-aesop-brother-and-sister": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Brother and Sister\"", moral: "Warned by this lesson, often examine yourself." },
+  "p-aesop-hercules-and-plutus": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"Hercules and Plutus\"", moral: "Riches are deservedly despised by a man of worth, because a well-stored chest intercepts praise from its true objects." },
+  "p-aesop-apes-and-the-two-travellers": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Truthful Man, the Liar, and the Apes\"", moral: "A courtly lie is praised by the wicked; plain-spoken truth brings destruction on the good." },
+  "p-aesop-charger-and-the-miller": { moralSource: PHAEDRUS, moralRef: "Project Gutenberg ebook 25512, \"The Chariot-Horse Sold for the Mill\"", moral: "Whatever happens, we must bear it with equanimity." },
 };
 
-export const WRITTEN_MORALS = {
-  "p-aesop-dog-and-the-sow": "Brag about your own, and someone will point out their faults.",
-  "p-aesop-moon-and-her-mother": "Nothing can be made to fit one who keeps changing.",
-  "p-aesop-goods-and-the-ills": "Trouble comes often and unasked; good fortune comes seldom.",
-  "p-aesop-dolphins-the-whales-and-the-sprat": "The proud would rather fight on than take peace from someone they look down on.",
-  "p-aesop-frogs-complaint-against-the-sun": "A hardship you can barely bear grows worse when it multiplies.",
-  "p-aesop-boy-and-the-snails": "Do not mock the cries of those you are hurting.",
-  "p-aesop-apes-and-the-two-travellers": "Those who want flattery will punish the truth.",
-  "p-aesop-lamp": "Do not boast of a light that a puff of wind can put out.",
-  "p-aesop-owl-and-the-birds": "Heed good advice while it can still help you.",
-  "p-aesop-swollen-fox": "What greed gets you into, only patience gets you out of.",
-  "p-aesop-jackdaw-and-the-pigeons": "Pretend to be what you are not, and you may lose your place among your own kind.",
-  "p-aesop-jupiter-and-the-tortoise": "Be careful what you say you want; you may be held to it.",
-  "p-aesop-two-bags": "Look at your own faults before you point out the faults of others.",
-  "p-aesop-olive-tree-and-the-fig-tree": "What looks like strength in fair weather may be a weakness in a storm.",
-  "p-aesop-walnut-tree": "Those who give the most are often treated the worst.",
-  "p-aesop-shipwrecked-man-and-the-sea": "Blame the cause, not the one it acts upon.",
-  "p-aesop-eagle-and-his-captor": "Make peace with those who have harmed you, so they will not harm you again.",
-  "p-aesop-mercury-and-the-tradesmen": "When a seller praises his goods, check them for yourself.",
-  "p-aesop-man-and-the-image": "Some give nothing to kindness and everything to force.",
-  "p-aesop-image-seller": "Beware a seller who will not keep what he praises.",
-  "p-aesop-rich-man-and-the-tanner": "Given time, people get used to almost anything.",
-  "p-aesop-horse-and-his-rider": "Take on what you cannot control, and it will carry you where it likes.",
-  "p-aesop-prophet": "Those who claim to know the future of others often cannot see their own.",
-  "p-aesop-tunny-fish-and-the-dolphin": "Misfortune is easier to bear when the one who caused it shares it.",
-  "p-aesop-hare-and-the-hound": "Need drives harder than want.",
-  "p-aesop-escaped-jackdaw": "Freedom won in haste can cost you your life.",
-  "p-aesop-fly-and-the-draught-mule": "Mind those who have the right to command you, not every busybody.",
-  "p-aesop-charger-and-the-miller": "Accept what fortune brings; regret will not change it.",
-  "p-aesop-cobbler-turned-doctor": "Do not trust your life to someone you would not trust with your shoes.",
-  "p-aesop-belly-and-the-members": "Each part has its work, even the part that seems idle.",
-  "p-aesop-sick-man-and-the-doctor": "Comfort that hides the truth helps no one.",
-  "p-aesop-flea-and-the-ox": "What is a kindness to one may be death to another.",
-  "p-aesop-wolf-and-the-boy": "Plain truth can disarm even an enemy.",
-  "p-aesop-ass-and-the-mule": "Help others with their load, or you may end up carrying all of it.",
-  "p-aesop-brother-and-sister": "Good conduct matters more than good looks.",
-  "p-aesop-kingdom-of-the-lion": "A just ruler lets the weak live without fear beside the strong.",
-  "p-aesop-lion-and-the-hare": "Hold on to what you have instead of chasing more and losing both.",
-  "p-aesop-debtor-and-his-sow": "Praise your goods too much and no one will believe you.",
-  "p-aesop-hound-and-the-fox": "Do not chase what you are not ready to face.",
-  "p-aesop-father-and-his-daughters": "When two people want opposite things, you cannot wish for both.",
-  "p-aesop-fox-and-the-grasshopper": "Learn from what has happened to others, and stay out of reach.",
-  "p-aesop-farmer-his-boy-and-the-rooks": "Watch what people do, not only what they say.",
-  "p-aesop-ass-and-the-dog": "People prize only what is of use to them.",
-  "p-aesop-athenian-and-the-theban": "Winning an argument does not make you right.",
-  "p-aesop-sheep-and-the-dog": "Those who protect you have earned their keep.",
-  "p-aesop-lion-jupiter-and-the-elephant": "Everyone has a fear, and seeing another's makes your own easier to bear.",
-  "p-aesop-gardener-and-his-dog": "Do not bite the hand that comes to help you.",
-  "p-aesop-wasp-and-the-snake": "Some would rather die than let an enemy live.",
-  "p-aesop-fowler-and-the-lark": "Fine words can hide a trap.",
-  "p-aesop-weasel-and-the-man": "A little good does not excuse a lot of harm.",
-  "p-aesop-ploughman-the-ass-and-the-ox": "A hard day does not excuse you from your usual work.",
-  "p-aesop-demades-and-his-fable": "People will attend to a story sooner than to their own affairs.",
-  "p-aesop-rose-and-the-amaranth": "Beauty that fades soon is less to envy than it seems.",
-  "p-aesop-man-the-horse-the-ox-and-the-dog": "Each age of life has its own temper.",
-  "p-aesop-swan": "Some things cannot be had on demand.",
-  "p-aesop-snake-and-jupiter": "Those who never defend themselves invite others to tread on them.",
-  "p-aesop-ploughman-and-the-wolf": "A thief at the plough is still a thief.",
-  "p-aesop-mercury-and-the-man-bitten-by-an-ant": "Do not condemn in others what you do yourself.",
-  "p-aesop-wily-lion": "Beware flattery that asks you to give up your defenses.",
-  "p-aesop-parrot-and-the-cat": "What is welcome from one may be a nuisance from another.",
-  "p-aesop-hercules-and-minerva": "Strike at a quarrel and it grows; leave it alone and it stays small.",
-  "p-aesop-quack-doctor": "Predicting the worst does not make a doctor wise.",
-  "p-aesop-lion-the-wolf-and-the-fox": "Those who plot harm for others often fall into it themselves.",
-  "p-aesop-hercules-and-plutus": "Wealth is often found in bad company.",
-  "p-aesop-witch": "Those who claim great powers are often powerless to save themselves.",
-  "p-aesop-foxes-and-the-river": "A boast of courage can hide a danger the boaster will not admit.",
-  "p-aesop-fox-and-the-bramble": "Do not look for help from those whose nature is to harm.",
-  "p-aesop-fox-and-the-snake": "A bad character keeps bad company.",
-  "p-aesop-man-who-lost-his-spade": "Those who cannot protect their own cannot be expected to protect yours.",
-  "p-aesop-runaway-slave": "Running from hard work can lead you into harder work.",
-  "p-aesop-rogue-and-the-oracle": "You cannot trap the truth with a trick.",
-  "p-aesop-dog-chasing-a-wolf": "Do not take credit for what others make possible.",
-  "p-aesop-grief-and-his-due": "Mourning can feed the sorrow it mourns.",
-  "p-aesop-woman-and-the-farmer": "Pretended grief becomes real when the loss is your own.",
-  "p-aesop-prometheus-and-the-making-of-man": "Not everyone with a human face has a human heart.",
-  "p-aesop-swallow-and-the-crow": "Boasting of what you once were wins no respect.",
-  "p-aesop-hunter-and-the-horseman": "Calling a loss a gift does not undo it.",
-};
+
+/* Fables whose typed text changed on 8 November 2026: the moral written
+   for the site went, and another edition's took its place or none did.
+   A moral is typed as the fable's second paragraph, so a typed mark made
+   on the old text no longer marks this one. Each of these parables
+   carries `changed` with the date, a typed mark made since carries the
+   same as `v` (practice-boot.js), and a mark without it is let go
+   quietly (engine/stale-marks.js). */
+export const TEXT_CHANGED = "2026-11-08";
+export const CHANGED_ON = [
+  "p-aesop-dog-and-the-sow",
+  "p-aesop-moon-and-her-mother",
+  "p-aesop-goods-and-the-ills",
+  "p-aesop-dolphins-the-whales-and-the-sprat",
+  "p-aesop-frogs-complaint-against-the-sun",
+  "p-aesop-boy-and-the-snails",
+  "p-aesop-apes-and-the-two-travellers",
+  "p-aesop-lamp",
+  "p-aesop-owl-and-the-birds",
+  "p-aesop-swollen-fox",
+  "p-aesop-jackdaw-and-the-pigeons",
+  "p-aesop-jupiter-and-the-tortoise",
+  "p-aesop-two-bags",
+  "p-aesop-olive-tree-and-the-fig-tree",
+  "p-aesop-walnut-tree",
+  "p-aesop-shipwrecked-man-and-the-sea",
+  "p-aesop-eagle-and-his-captor",
+  "p-aesop-mercury-and-the-tradesmen",
+  "p-aesop-man-and-the-image",
+  "p-aesop-image-seller",
+  "p-aesop-rich-man-and-the-tanner",
+  "p-aesop-horse-and-his-rider",
+  "p-aesop-prophet",
+  "p-aesop-tunny-fish-and-the-dolphin",
+  "p-aesop-hare-and-the-hound",
+  "p-aesop-escaped-jackdaw",
+  "p-aesop-fly-and-the-draught-mule",
+  "p-aesop-charger-and-the-miller",
+  "p-aesop-cobbler-turned-doctor",
+  "p-aesop-belly-and-the-members",
+  "p-aesop-sick-man-and-the-doctor",
+  "p-aesop-flea-and-the-ox",
+  "p-aesop-wolf-and-the-boy",
+  "p-aesop-ass-and-the-mule",
+  "p-aesop-brother-and-sister",
+  "p-aesop-kingdom-of-the-lion",
+  "p-aesop-lion-and-the-hare",
+  "p-aesop-debtor-and-his-sow",
+  "p-aesop-hound-and-the-fox",
+  "p-aesop-father-and-his-daughters",
+  "p-aesop-fox-and-the-grasshopper",
+  "p-aesop-farmer-his-boy-and-the-rooks",
+  "p-aesop-ass-and-the-dog",
+  "p-aesop-athenian-and-the-theban",
+  "p-aesop-sheep-and-the-dog",
+  "p-aesop-lion-jupiter-and-the-elephant",
+  "p-aesop-gardener-and-his-dog",
+  "p-aesop-wasp-and-the-snake",
+  "p-aesop-fowler-and-the-lark",
+  "p-aesop-weasel-and-the-man",
+  "p-aesop-ploughman-the-ass-and-the-ox",
+  "p-aesop-demades-and-his-fable",
+  "p-aesop-rose-and-the-amaranth",
+  "p-aesop-man-the-horse-the-ox-and-the-dog",
+  "p-aesop-swan",
+  "p-aesop-snake-and-jupiter",
+  "p-aesop-ploughman-and-the-wolf",
+  "p-aesop-mercury-and-the-man-bitten-by-an-ant",
+  "p-aesop-wily-lion",
+  "p-aesop-parrot-and-the-cat",
+  "p-aesop-hercules-and-minerva",
+  "p-aesop-quack-doctor",
+  "p-aesop-lion-the-wolf-and-the-fox",
+  "p-aesop-hercules-and-plutus",
+  "p-aesop-witch",
+  "p-aesop-foxes-and-the-river",
+  "p-aesop-fox-and-the-bramble",
+  "p-aesop-fox-and-the-snake",
+  "p-aesop-man-who-lost-his-spade",
+  "p-aesop-runaway-slave",
+  "p-aesop-rogue-and-the-oracle",
+  "p-aesop-dog-chasing-a-wolf",
+  "p-aesop-grief-and-his-due",
+  "p-aesop-woman-and-the-farmer",
+  "p-aesop-prometheus-and-the-making-of-man",
+  "p-aesop-swallow-and-the-crow",
+  "p-aesop-hunter-and-the-horseman",
+];
 
 /* Every fable in Project Gutenberg ebook 11339, in the book's order:
    [{ heading, title, body, moral }]. A fable there is a heading in

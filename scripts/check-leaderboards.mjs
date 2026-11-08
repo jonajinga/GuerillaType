@@ -174,6 +174,11 @@ if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.st
 let apiLog = "";
 const api = spawn(process.execPath, [
   WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
+  // The Worker is set up as the Custom Domain api.guerillatype.com
+  // (wrangler.jsonc), and wrangler dev would hand it requests addressed
+  // there, which a local-mode Worker refuses (assertDevIsLocal). It sees
+  // the address the page really uses instead.
+  "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
   "--var", `APP_ORIGIN:${B}`,
   "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
   "--var", "DEV_LINKS:1",

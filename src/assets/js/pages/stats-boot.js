@@ -36,6 +36,7 @@ import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KE
 import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
+import { goneQuoteIds } from "../engine/gone-quotes.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -634,6 +635,16 @@ part("#mode-bests", () => {
         + (quotes.length ? `<h5 class="mode-bests__sub">By quote</h5><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
         + `</div>`;
     }).join("");
+    /* A best set on a quote since taken off the site keeps its place,
+       and says the quote is gone (engine/gone-quotes.js). */
+    if (qrows.length) {
+      goneQuoteIds().then((gone) => {
+        for (const el of mb.querySelectorAll('[data-by="quote"] .mode-best')) {
+          const s = parseQuoteKey(el.dataset.bestKey);
+          if (s && gone.has(s.id) && !el.querySelector(".mode-best__gone")) el.insertAdjacentHTML("beforeend", '<div class="mode-best__more mode-best__gone">No longer on the site</div>');
+        }
+      });
+    }
   }
 });
 

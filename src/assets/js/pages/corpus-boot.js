@@ -15,6 +15,7 @@ import { getActive, updateActive, markReset } from "../profiles.js";
 import { icon } from "../util/icons.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
 import { mountListControls } from "../util/list-controls.js";
+import { dropStaleMarks } from "../engine/stale-marks.js";
 
 const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"] };
 
@@ -29,6 +30,10 @@ if (host) {
   const TYPED = `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>`;
   const READ = `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this to the end">${icon("book-open-check")}</span>`;
 
+  /* A typed mark made on a text that has changed since goes, quietly
+     (engine/stale-marks.js), before the marks are drawn. */
+  const changedOf = new Map([...host.querySelectorAll(".lib-item[data-changed]")].map((el) => [el.dataset.id, el.dataset.changed]));
+
   const list = mountListControls({
     root: document.querySelector(`[data-lc="${kind}"]`),
     results: host,
@@ -36,6 +41,7 @@ if (host) {
        moves; the "Your marks" filter and the "Recently typed" sort read
        the same record. */
     progress() {
+      if (changedOf.size) dropStaleMarks(kind, (id) => changedOf.get(id));
       const done = progress();
       const read = readIds(getActive(), kind);
       const out = new Map();

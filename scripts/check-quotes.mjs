@@ -7,7 +7,14 @@
    here, all of them well-known misattributions rather than genuine
    scholarly disputes.
 
-   No browser needed. Run: node scripts/check-quotes.mjs */
+   Since 8 November 2026 it also holds the quotes taken off the site,
+   likely still under copyright in the United States
+   (notes/quote-copyright-audit.md; src/data/quotes-removed.json), to
+   staying off, and, with BASE_URL, what a visitor sees who follows an
+   old link to one.
+
+   Run: node scripts/check-quotes.mjs
+        BASE_URL=http://127.0.0.1:PORT node scripts/check-quotes.mjs */
 
 import { typedOk } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
@@ -74,7 +81,11 @@ chk(returned.length === 0, "no discarded quotation has returned",
    pass by being DELETED -- `q &&` skipped the missing id and the message
    still announced the full count it had never checked. So assert the
    entries are present first, then that each carries its true author. */
-const wanted = Object.entries(verdicts.reattribute);
+/* A corrected attribution may since have been taken off the site for
+   copyright (below); every other one must still be here. */
+const removed = JSON.parse(readFileSync(resolve("src/data/quotes-removed.json"), "utf8"));
+const gone = new Set(removed.ids);
+const wanted = Object.entries(verdicts.reattribute).filter(([id]) => !gone.has(id));
 const absent = wanted.filter(([id]) => !a.some((q) => q.id === id));
 chk(absent.length === 0, "every reattributed quotation is still in the corpus",
   absent.length ? absent.slice(0, 3).map(([id]) => id).join(", ") : `all ${wanted.length} present`);
@@ -86,7 +97,97 @@ chk(reverted.length === 0, "reattributed quotations kept their true author",
   reverted.length ? reverted.slice(0, 3).map(([q, w]) => `${q.id} should be ${w}`).join("; ")
                   : `${wanted.length - absent.length} verified`);
 
-chk(a.length >= 441, "corpus has not shrunk unexpectedly", `${a.length}`);
+chk(a.length + gone.size >= 441, "corpus has not shrunk unexpectedly: every quote that left is on the removed list", `${a.length} here, ${gone.size} removed`);
+
+console.log("\n## Quotes taken off the site (8 November 2026)");
+/* The owner: "Remove the 204, check the 40." Every quote the audit puts
+   under Remove is on the list; every one under Check is on it too unless
+   the audit's Kept after checking table gives the print of 1930 or
+   earlier that keeps it. */
+const audit = readFileSync(resolve("notes/quote-copyright-audit.md"), "utf8");
+const section = (name, next) => { const i = audit.indexOf(`## ${name}`); const j = next ? audit.indexOf(`## ${next}`, i + 1) : -1; return i < 0 ? "" : audit.slice(i, j < 0 ? undefined : j); };
+const idsIn = (text) => [...text.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]);
+const toRemove = idsIn(section("Remove", "Check"));
+const toCheck = idsIn(section("Check", "Kept after checking"));
+const keptAfter = idsIn(section("Kept after checking", "Removed after checking"));
+chk(toRemove.length === 204 && toCheck.length === 40, "the audit lists 204 to remove and 40 to check", `${toRemove.length} and ${toCheck.length}`);
+chk(toRemove.every((id) => gone.has(id)), "every quote under Remove is on the removed list", toRemove.filter((id) => !gone.has(id)).slice(0, 3).join(", "));
+const undecided = toCheck.filter((id) => gone.has(id) === keptAfter.includes(id));
+chk(undecided.length === 0, "every quote under Check is either removed or kept with its evidence, never both", undecided.slice(0, 3).join(", "));
+chk(keptAfter.every((id) => a.some((q) => q.id === id)), "every quote kept after checking is on the site", keptAfter.filter((id) => !a.some((q) => q.id === id)).join(", "));
+const back = a.filter((q) => gone.has(q.id));
+chk(back.length === 0, "no quote taken off the site is in the corpus", back.slice(0, 3).map((q) => q.id).join(", "));
+chk(new Set(removed.ids).size === removed.ids.length && removed.ids.every((id) => /^q-[a-z0-9-]+$/.test(id)), "the removed list names each quote once, by its id", `${removed.ids.length} ids`);
+chk(removed.ids.every((id) => toRemove.includes(id) || toCheck.includes(id)), "nothing is on the removed list that the audit did not judge");
+
+if (process.env.BASE_URL) await browserHalf(process.env.BASE_URL.replace(/\/$/, ""));
+else console.log("\n(BASE_URL not set: the browser half is skipped)");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
+
+/* What a visitor sees who follows an old link to a quote taken off the
+   site: a plain sentence, never an error, and the site still works. */
+async function browserHalf(B) {
+  console.log("\n## In the browser: old links to a quote taken off the site");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e && e.message || e)));
+  const goneId = removed.ids[0];
+  const live = a.find((q) => q.text.length < 60) || a[0];
+  try {
+    /* The practice page: the link names a gone quote. */
+    await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${goneId}`, { waitUntil: "domcontentloaded" });
+    const said = await page.waitForFunction(() => { const t = document.getElementById("toast"); return t && !t.hidden && /no longer on the site/.test(t.textContent) ? t.textContent : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+    const typed = await page.waitForFunction(() => window.__tt && window.__tt.target ? String(window.__tt.target) : null, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+    const isLive = a.some((q) => String(q.text).replace(/\s+/g, " ").startsWith(String(typed).replace(/\s+/g, " ").slice(0, 30)));
+    chk(/no longer on the site/.test(said) && typed.length > 0 && isLive, "the practice page says the quote is no longer on the site, and gives another quote on the site to type", `${said} | ${String(typed).slice(0, 40)}`);
+
+    /* Previous and Next skip a gone quote left in this tab's trail. */
+    await page.evaluate(([g, l]) => sessionStorage.setItem("tt:quote-trail", JSON.stringify({ ids: [l, g], pos: 1 })), [goneId, live.id]);
+    await page.goto(`${B}/practice/?mode=quote&quote=short`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
+    const trail = await page.evaluate(() => JSON.parse(sessionStorage.getItem("tt:quote-trail") || "{}"));
+    chk(Array.isArray(trail.ids) && !trail.ids.includes(goneId) && trail.ids.includes(live.id), "the tab's trail of quotes lets the gone one go, so Previous and Next skip it", JSON.stringify(trail));
+
+    /* The quote's old page goes to the list, which says why. */
+    await page.goto(`${B}/quotes/?gone=1`, { waitUntil: "domcontentloaded" });
+    const note = await page.waitForFunction(() => { const n = document.getElementById("quotes-gone"); return n && !n.hidden ? n.textContent.trim() : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+    const rows = await page.evaluate(() => document.querySelectorAll("#quotes-list .lib-item").length);
+    const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
+    chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
+    chk(rows === a.length && count.startsWith(`${a.length} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
+
+    /* A profile's marks on a gone quote are let go quietly there. */
+    await page.evaluate(async ([g, l]) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((p) => {
+        p.corpusProgress = { ...(p.corpusProgress || {}), quote: { [g]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" }, [l]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" } } };
+        p.favorites = [{ id: g, at: "2026-11-01T00:00:00.000Z" }, { id: l, at: "2026-11-01T00:00:00.000Z" }];
+        return p;
+      });
+    }, [goneId, live.id]);
+    await page.goto(`${B}/quotes/`, { waitUntil: "domcontentloaded" });
+    const kept = await page.waitForFunction(([g]) => {
+      const p = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0];
+      if (!p) return null;
+      const typed = Object.keys((p.corpusProgress || {}).quote || {});
+      const favs = (p.favorites || []).map((f) => f.id);
+      return typed.includes(g) || favs.includes(g) ? null : { typed, favs };
+    }, [goneId], { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+    chk(!!kept && kept.typed.includes(live.id) && kept.favs.includes(live.id), "the quotes page lets go of the typed mark and the favorite on a gone quote, and keeps the others", JSON.stringify(kept));
+
+    /* A shared run that names a gone quote. */
+    await page.goto(`${B}/r/?v=1&wpm=62&raw=68&acc=97&con=84&dur=30&mode=quote&src=q:${goneId}&d=2026-09-16`, { waitUntil: "domcontentloaded" });
+    const shared = await page.waitForFunction(() => { const t = document.querySelector('[data-r="text"]'); return t && !t.hidden ? t.textContent.trim() : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+    const card = await page.evaluate(() => !document.getElementById("tt-shared").hidden && document.getElementById("tt-invalid").hidden);
+    chk(shared === "This quote is no longer on the site." && card, "a shared run on a gone quote shows its numbers and says the quote is no longer on the site", shared);
+
+    chk(errors.length === 0, "no page error on the way", errors.slice(0, 2).join(" | "));
+  } finally {
+    await browser.close();
+  }
+}

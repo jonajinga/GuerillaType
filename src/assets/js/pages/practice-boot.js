@@ -20,13 +20,14 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
-import { moralCredit, SITE_MORAL } from "../engine/moral-credit.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
+import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -1222,6 +1223,9 @@ async function buildText() {
   }
   if (state.mode === "quote") {
     const all = await loadQuotes();
+    /* A quote taken off the site (engine/gone-quotes.js) leaves the
+       trail of this tab, so Previous and Next never land on it. */
+    pruneQuoteTrail(all);
     let q;
     /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
        by its id, whatever the address or the length chosen. */
@@ -1244,6 +1248,9 @@ async function buildText() {
       // Adopted, or taken from the trail: nothing to pick.
     } else if (params.get("qid")) {
       q = all.find((x) => x.id === params.get("qid"));
+      /* A link to a quote taken off the site: say so plainly, and type
+         another (the fallback below picks one). */
+      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
       const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
       const collId = params.get("collection");
@@ -1251,9 +1258,12 @@ async function buildText() {
       const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
       if (cur !== collId) setActiveCollection(collId);
       const c = getCollection(collId);
-      if (c && c.ids.length) {
+      /* Only the quotes still on the site: one taken off since it was
+         added is passed over (the quotes page lets it go). */
+      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      if (live.length) {
         const idx = getActiveIndex();
-        const qid = c.ids[idx % c.ids.length];
+        const qid = live[idx % live.length];
         q = all.find((x) => x.id === qid);
         // Pre-advance for next session.
         advanceActiveIndex();
@@ -1463,6 +1473,8 @@ async function buildText() {
           moral: item.moral || null,
           // Whose moral it is, when not the text's own edition's.
           moralSource: item.moralSource || null,
+          // When its typed text last changed (engine/stale-marks.js).
+          changed: item.changed || null,
         };
         state._customTitle = item.title;
         // Two paragraphs when there is a moral -- the renderer turns
@@ -2712,7 +2724,9 @@ function handleFinish(result) {
     updateActive((p) => {
       p.corpusProgress = p.corpusProgress || {};
       const bucket = p.corpusProgress[cm.kind] = p.corpusProgress[cm.kind] || {};
-      bucket[cm.sourceId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      /* A piece whose typed text changed marks which text was typed
+         (engine/stale-marks.js). */
+      bucket[cm.sourceId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString(), ...(cm.changed ? { v: cm.changed } : {}) };
       return p;
     });
   }
@@ -3071,7 +3085,7 @@ async function applyAdvance(action) {
     let next = null;
     for (let k = 1; k < items.length; k++) {
       const it = items[(start + k) % items.length];
-      if (it && it.id !== curId && !done[it.id]) { next = it; break; }
+      if (it && it.id !== curId && !(done[it.id] && markIsCurrent(done[it.id], it.changed))) { next = it; break; }
     }
     if (!next) next = items[(start + 1) % items.length];
     if (!next || next.id === curId) return false;
@@ -3771,8 +3785,7 @@ function sourceCreditLines() {
      typing screen), as the parable's page and the reader say it beside
      the text (engine/moral-credit.js). */
   if (meta && meta.kind === "parable" && state.mode === "parable" && meta.moral && meta.moralSource) {
-    out.push(line(meta.moralSource === SITE_MORAL ? `${htmlEscape(moralCredit(meta))}.`
-      : `Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
+    out.push(line(`Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
   }
   return out;
 }
@@ -6065,6 +6078,25 @@ const quoteTrail = (() => {
 })();
 function saveQuoteTrail() {
   try { sessionStorage.setItem(QUOTE_TRAIL_KEY, JSON.stringify(quoteTrail)); } catch {}
+}
+/* Drop from the trail every id that is not a quote on the site now (one
+   taken off since this tab had it), keeping the place on the quote the
+   test is at, or the nearest one before it. */
+function pruneQuoteTrail(all) {
+  if (!Array.isArray(all) || !all.length || !quoteTrail.ids.length) return;
+  const live = new Set(all.map((x) => x.id));
+  if (quoteTrail.ids.every((id) => live.has(id))) return;
+  let pos = -1;
+  const ids = [];
+  quoteTrail.ids.forEach((id, i) => {
+    if (!live.has(id)) return;
+    ids.push(id);
+    if (i <= quoteTrail.pos) pos = ids.length - 1;
+  });
+  quoteTrail.ids = ids;
+  quoteTrail.pos = ids.length ? Math.max(pos, 0) : -1;
+  saveQuoteTrail();
+  syncQuoteSteps();
 }
 /* A quote drawn fresh (not by Previous or Next): it becomes the newest,
    and any quotes after the place the test was at are let go, as a

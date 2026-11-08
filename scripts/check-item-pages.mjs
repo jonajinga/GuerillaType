@@ -34,7 +34,7 @@
  *     page and its own "Type this" disagreed about the shape of the
  *     poem -- section L.
  *
- * Sections run A B C D K M E F G H J L I. K and L were added to the end
+ * Sections run A B C D K M N E F G H J L I. K and L were added to the end
  * of the alphabet rather than renumbered in, so that the diff that
  * added them touches only the lines it added.
  *
@@ -155,6 +155,20 @@ for (const c of CORPORA) {
   chk(built === data.length, `/${c.dir}/ has exactly one page per ${c.kind}`,
     `${built} pages vs ${data.length} items${missing.length ? " — missing " + missing.join(", ") : ""}`);
 }
+
+/* The quotes taken off the site on 8 November 2026
+   (src/data/quotes-removed.json): no page and no card is built for one,
+   and its old address is sent to the quotes list by src/_redirects. */
+const goneIds = readJson(join(SRC, "data", "quotes-removed.json")).ids;
+const goneBuilt = goneIds.filter((id) => existsSync(join(ROOT, "quotes", id, "index.html")));
+chk(goneBuilt.length === 0, `no page is built for any of the ${goneIds.length} quotes taken off the site`, goneBuilt.slice(0, 3).join(", "));
+const goneCards = goneIds.filter((id) => existsSync(join(ROOT, "og", "quote", `${id}.png`)));
+chk(goneCards.length === 0, "and no link-preview card", goneCards.slice(0, 3).join(", "));
+const redirects = readFileSync(join(SRC, "_redirects"), "utf8");
+const unsent = goneIds.filter((id) => !redirects.includes(`\n/quotes/${id} /quotes/?gone=1 301\n`) || !redirects.includes(`\n/quotes/${id}/ /quotes/?gone=1 301\n`));
+chk(unsent.length === 0, "src/_redirects sends each one's page to the quotes list", unsent.slice(0, 3).join(", "));
+const liveSent = items.quote.filter((q) => redirects.includes(`/quotes/${q.id} `) || redirects.includes(`/quotes/${q.id}/ `));
+chk(liveSent.length === 0, "and no quote still on the site is sent away", liveSent.slice(0, 3).map((q) => q.id).join(", "));
 
 // ── C. every page's card, link and metadata ─────────────────────────
 console.log("\nC. og:image, its PNG, and the Type this link — on every page");
@@ -330,6 +344,8 @@ else {
     chk(missing.length === 0, `sitemap lists all ${data.length} ${c.kind} pages`,
       missing.length ? `${missing.length} missing, e.g. ${missing.slice(0, 3).map((x) => x.id).join(", ")}` : "");
   }
+  const goneListed = goneIds.filter((id) => locs.has(`${ORIGIN}/quotes/${id}/`));
+  chk(goneListed.length === 0, "sitemap lists no quote taken off the site", goneListed.slice(0, 3).join(", "));
 }
 
 // ── K. the same five attributes on every /library/<slug>/ page ──────
@@ -471,6 +487,33 @@ console.log("\nM. each page names its source the way the copy guide says");
   const fable = items.parable.find((p) => p.credit);
   const fb = fable ? byline(page("parables", fable.id)) : "";
   chk(!!fable && fb.includes(fable.credit) && fb.includes(`(${fable.year})`), "a parable names its translator and year", fable ? fable.id : "none");
+}
+
+console.log("\nN. a parable's picture is its one file");
+{
+  /* Since every cover came to the site (8 November 2026) a picture is
+     one AVIF, the same file a background shows (lib/covers.js); the
+     JPEG fallback and the separate thumbnails are gone. A parable page
+     with a picture shows that file, with its size, alt text and lazy
+     loading, and drops its figure if the browser cannot show AVIF; the
+     list's thumbnail is a cell of a sheet, never a file of its own. */
+  const covers = readJson(resolve("scripts/lib/covers.json"));
+  const page = (id) => readFileSync(join(ROOT, "parables", id, "index.html"), "utf8");
+  const faults = [];
+  let shown = 0;
+  for (const it of items.parable) {
+    const key = covers.parables[it.id];
+    const r = key && covers.images[key];
+    const fig = (/<figure\b[^>]*item-cover[\s\S]*?<\/figure>/.exec(page(it.id)) || [])[0] || "";
+    if (!r || !r.avif) { if (fig) faults.push(`${it.id}: a picture it has none for`); continue; }
+    const img = (/<img\b[^>]*>/.exec(fig) || [""])[0];
+    const ok = img.includes(r.avif) && /\balt=/.test(img) && /\bwidth=/.test(img) && /\bheight=/.test(img) && /loading=["']?lazy/.test(img)
+      && /onerror=/.test(img) && !/<source\b|\.jpg|\/thumbs\//.test(fig) && existsSync(join(ROOT, r.avif));
+    ok ? shown++ : faults.push(it.id);
+  }
+  chk(shown > 100 && faults.length === 0, `${shown} parable pages show their picture's one AVIF, sized, with alt text, lazily, and drop it where AVIF cannot show`, faults.slice(0, 5).join(", "));
+  const list = readFileSync(join(ROOT, "parables", "index.html"), "utf8").replace(/<script\b[\s\S]*?<\/script>/g, "");
+  chk(!/<img\b[^>]*lib-item__cover/.test(list) && /lib-item__cover[^>]*background-image:url\(\/assets\/img\/covers\/sheets\//.test(list), "/parables/ draws its thumbnails from a sheet, not a file each");
 }
 
 console.log("\nE. the server answering is this build");

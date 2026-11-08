@@ -301,7 +301,7 @@ const LESSONS = [
 
   // ── Stage 10: Long-form prose -- expanded
   { id: 141, title: "Tolstoy: Anna Karenina", source: "literal", difficulty: 4, tags: ["prose","literature"],
-    text: "All happy families are alike; each unhappy family is unhappy in its own way. Everything was in confusion in the Oblonskys’ house. The wife had discovered that the husband was carrying on an intrigue with a French girl, who had been a governess in their family." },
+    text: "Happy families are all alike; every unhappy family is unhappy in its own way. Everything was in confusion in the Oblonskys’ house. The wife had discovered that the husband was carrying on an intrigue with a French girl, who had been a governess in their family." },
   { id: 142, title: "Dostoevsky: Crime and Punishment", source: "literal", difficulty: 5, tags: ["prose","literature"],
     text: "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge. He had successfully avoided meeting his landlady on the staircase." },
   { id: 143, title: "Hugo: Les Misérables", source: "literal", difficulty: 4, tags: ["prose","literature"],

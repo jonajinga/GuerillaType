@@ -1,0 +1,9 @@
+---
+permalink: /data/cover-files.json
+eleventyExcludeFromCollections: true
+---
+{#- The version of every cover's file, by its key, so a cover chosen as
+    the background (preferences.background "cover:<key>") finds its file,
+    /assets/img/covers/<key>-<v>.avif (backdrop.js), and a random cover
+    after each run can be picked (engine/cover-backgrounds.js). -#}
+{{ coverSheets.files | dump | safe }}

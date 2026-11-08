@@ -776,20 +776,72 @@ export const OWN_BACKGROUND = "own";
 export const OWN_BACKGROUND_NAME = "Your picture";
 export const isOwnBackground = (id) => id === OWN_BACKGROUND;
 
+/* The covers on the site as backgrounds (the owner's decision of 8
+   November 2026: "Any book cover on the site should be available as a
+   background as well"): every book's and story collection's cover and
+   every parable's picture (lib/covers.js). preferences.background is
+   "cover:<key>", the picture's key in scripts/lib/covers.json. The
+   covers are not in BACKGROUNDS: there are well over a thousand, so the
+   picker fetches their list (/data/cover-backgrounds.json) when it is
+   drawn, and backdrop.js the file versions (/data/cover-files.json) when
+   one is chosen (engine/cover-backgrounds.js). Each is one AVIF of the
+   picture, 1000 by 1500 for a book's cover, the file its page shows. */
+export const COVER_PREFIX = "cover:";
+export const isCoverBackground = (id) => typeof id === "string" && id.startsWith(COVER_PREFIX) && /^[a-z0-9_-]+$/i.test(id.slice(COVER_PREFIX.length));
+export const coverKeyOf = (id) => (isCoverBackground(id) ? id.slice(COVER_PREFIX.length) : "");
+export const coverBackgroundId = (key) => COVER_PREFIX + key;
+export const coverFile = (key, v) => `/assets/img/covers/${key}-${v}.avif`;
+/* The picker's groups for them, after the museum's kinds. */
+export const COVER_GROUPS = [
+  { id: "book-covers", name: "Book covers" },
+  { id: "story-covers", name: "Story covers" },
+  { id: "fable-pictures", name: "Fable pictures" },
+];
+/* A row of /data/cover-backgrounds.json (src/_data/coverSheets.js):
+   [key, v, group, title, by, more, tone, sheet, col, row, picture
+   title, artist, year, work], read by name. */
+export function coverChoice(row) {
+  const [key, v, group, title, by, more, tone, sheet, col, row_, picTitle, artist, year, work] = row;
+  return { id: coverBackgroundId(key), key, v, group, title, by, more, tone, sheet, col, row: row_, picTitle, artist, year, work };
+}
+/* The credit of a cover as a background, as Settings shows it under the
+   picker: [text, link text, address, text after]. A Standard Ebooks
+   cover links its edition, a fable's picture the scanned book. */
+export function coverCredit(c) {
+  const what = [c.picTitle || "A picture", c.artist || "artist unknown", c.year].filter(Boolean).join(", ");
+  if (/^aesop-/.test(c.key)) {
+    const winter = /^aesop-winter-/.test(c.key);
+    return [`${what}. From `, winter ? "The Aesop for Children" : "Aesop's Fables", `https://www.gutenberg.org/ebooks/${winter ? 19994 : 11339}`, ", scanned by Project Gutenberg, public domain."];
+  }
+  return [`${what}. The cover of `, `the Standard Ebooks edition of ${c.work || c.title}`, `https://standardebooks.org/ebooks/${c.key.replace(/_/g, "/")}`, ", public domain (CC0)."];
+}
+
 /* A random picture after each run (the owner's request of 2 November
    2026), preferences.randomBackground. Its values: "off", the default;
    "any", "light" or "dark", by the tone the fetch script measured; or
-   "kind:<id>" for one kind. When a run is saved, look.js puts on a
-   picture picked from that set, never the one already showing, and
-   saves it as the choice, as the random theme after each run saves its
-   theme (theme-auto.js). Settings and Quick settings offer these. */
+   "kind:<id>" for one kind; or, with the covers, "covers" for a cover
+   only and "everything" for a picture or a cover. When a run is saved,
+   look.js puts on a picture picked from that set, never the one already
+   showing, and saves it as the choice, as the random theme after each
+   run saves its theme (theme-auto.js). Settings and Quick settings
+   offer these.
+
+   "Any picture" stays the museum's pictures. A cover was made to stand
+   upright on a book, and on a wide screen it is cut to a band across
+   its middle and made larger than its file, so it is a choice to make,
+   not a surprise; and a random cover needs the list of covers fetched
+   first. So the covers join the random set only when asked for. */
 export const RANDOM_BACKGROUND_SETS = [
   { id: "off", name: "Off" },
   { id: "any", name: "Any picture" },
   { id: "light", name: "A light picture" },
   { id: "dark", name: "A dark picture" },
+  { id: "covers", name: "A cover" },
+  { id: "everything", name: "Any picture or cover" },
 ];
 export const randomKindValue = (groupId) => `kind:${groupId}`;
+/* Whether a set takes the covers, so the list of them must be fetched. */
+export const randomTakesCovers = (v) => v === "covers" || v === "everything";
 /* Any value that is not one of these, from an old backup or a kind
    since removed, counts as off. */
 export function randomBackgroundSet(v) {
@@ -797,10 +849,15 @@ export function randomBackgroundSet(v) {
   if (typeof v === "string" && v.startsWith("kind:") && BACKGROUND_GROUPS.some((g) => g.id === v.slice(5))) return v;
   return "off";
 }
-export function randomBackgroundPool(v) {
+/* The pictures of a set. `coverKeys` are the covers' keys, from
+   /data/cover-files.json; without them a set of covers holds none. */
+export function randomBackgroundPool(v, coverKeys = []) {
   const set = randomBackgroundSet(v);
+  const covers = () => coverKeys.map((k) => ({ id: coverBackgroundId(k), cover: true }));
   if (set === "off") return [];
   if (set === "any") return BACKGROUNDS.slice();
+  if (set === "covers") return covers();
+  if (set === "everything") return [...BACKGROUNDS, ...covers()];
   if (set === "light" || set === "dark") return BACKGROUNDS.filter((b) => b.tone === set);
   return BACKGROUNDS.filter((b) => b.group === set.slice(5));
 }
@@ -814,8 +871,8 @@ export function randomBackgroundName(v) {
 }
 /* One picture from the set, never `current`; null when the set is off
    or holds nothing else. `rand` is Math.random unless a test pins it. */
-export function pickRandomBackground(v, current, rand = Math.random) {
-  const pool = randomBackgroundPool(v).filter((b) => b.id !== current);
+export function pickRandomBackground(v, current, rand = Math.random, coverKeys = []) {
+  const pool = randomBackgroundPool(v, coverKeys).filter((b) => b.id !== current);
   return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
 }
 
