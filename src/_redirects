@@ -52,3 +52,19 @@
 /library/oresteia/ /library/agamemnon/ 301
 /library/turn-of-screw /library/turn-of-the-screw/ 301
 /library/turn-of-screw/ /library/turn-of-the-screw/ 301
+
+# Games retired on November 8, 2026 (notes/games-review.md): six game
+# pages that did not teach typing, could not be played on a phone, or
+# repeated another page. Their personal bests stay in each profile.
+/practice/hangman /games/ 301
+/practice/hangman/ /games/ 301
+/practice/snake /games/ 301
+/practice/snake/ /games/ 301
+/practice/tetris /games/ 301
+/practice/tetris/ /games/ 301
+/practice/memory /games/ 301
+/practice/memory/ /games/ 301
+/practice/bigrams /drills/ 301
+/practice/bigrams/ /drills/ 301
+/practice/story /library/ 301
+/practice/story/ /library/ 301

@@ -1,0 +1,139 @@
+# Games review
+
+November 8, 2026. The owner asked for every game and mode to be evaluated, because "many are broken and poorly constructed", and for world-class games that work on a phone. This note records what was found on main (85a4527), the decision for each game, and the design of each game kept. It stays out of the build.
+
+## How it was tested
+
+Every game page and every Catch the Word mode was opened in Chromium at 390x844 (a phone, touch, `isMobile`), 768x1024 (a tablet, touch), 1280x800 and 1920x1080, in the light and dark themes. Each was started, played with simulated typing where the page exposes its target, and timed with `requestAnimationFrame` for three seconds under a 4x CPU slowdown (`Emulation.setCPUThrottlingRate`). The numbers below come from that run (`scratchpad/gms-tools/eval.mjs`); screenshots of the worst problems are in `scratchpad/games/before/`. A soft keyboard cannot be raised in a headless browser, so "above the keyboard" was judged against the room a phone keyboard leaves: about 500 px of an 844 px screen in portrait, and about 150 px of 390 in landscape.
+
+The games page listed 17 cards: Catch the Word with eight modes (Classic, Endless, Word Shooter, Asteroids, Bomb Defuse, Tower Defense, Combo Sprint, Stroop Type), Typing Race, Boss Battle, Hangman Speedrun, Word Snake, Punctuation Storm, Story Mode, Word Tetris, Memory Type and Bigram Drill. Each is its own page under /practice/ with its own script, its own markup and its own copy of the start, pause, end and saving code.
+
+## What every game shared
+
+These problems were in all ten pages, so they are listed once.
+
+**Phones.**
+
+- The page scrolls during play. Start sits below the fold on a phone (Catch the Word: the Start button at y = 869 on an 844 px screen), so the visitor scrolls to it, and the page stays scrolled: when play starts the score and the mode buttons are off the top of the screen, and the stage is cut by the header (`practice_game-390x844m-light-playing.png`).
+- The stage is an SVG with an 800 px wide viewBox scaled to the phone's width, so everything in it shrinks by more than half. The smallest text on the stage measured 5.3 px in Catch the Word (the instructions), 4.9 px in Typing Race (FINISH and the progress line), 5.3 px in Boss Battle (the HP readout), 6.5 px in Hangman and 8 px in Punctuation Storm, whose falling fragments are the game. At 1280 px the same text is 16 px.
+- Nothing reacts to the phone's keyboard. The stage is a fixed 282 px tall box with the input under it, the HUD is above it, and Start, Pause and Reset are below it, so with the keyboard up a phone shows part of the stage and none of the controls. In landscape nothing of the stage is left.
+- The site's own typing keyboard (Settings, Keyboard, This device) is never mounted; a comment in game-boot.js says it "covered the falling-word stage on small screens". A visitor who chose it, for Dvorak on a phone for example, gets the phone's keyboard in the games.
+- The input is 16 px, so iOS does not zoom on focus. That was right.
+- No game pauses when the tab is hidden or the phone is locked. Catch the Word, Storm and Snake keep running behind a lock screen; the round is lost while the phone is in a pocket.
+
+**Typing.**
+
+- A wrong key empties the box in Catch the Word and Typing Race ("Clear the input so they don't have to backspace their way out of a typo"). One slip throws away the whole word, the slip itself is not counted, and nothing measures accuracy. Boss Battle and the drills count a whole wrong word as one miss.
+- Space or Enter commits a word in Boss Battle, Snake, Tetris, Memory, Bigrams and Story, but a typed word completes at once in Catch the Word and Storm. The games disagree on the most basic rule.
+- Composition (dead keys, an IME, Android's predictive keyboard) is not handled; the games read the box's value, which during composition holds a partial character.
+- iOS turns `'` into `’` and `--` into `—`. Storm compares characters exactly, so on an iPhone with smart punctuation on (the default) `"Don't!"` can never be typed.
+- Catch the Word can show the same word twice at once (two "without" in one screenshot), and a word can be a prefix of another on screen ("the" and "there"); which one a keystroke catches depends on array order.
+
+**Rules and feedback.**
+
+- Endless and Combo Sprint have no end. Their only way out is Reset, and Reset in game-boot.js does not call `endRound`, so a round of either is never saved and can never set a personal best, although the page promises both.
+- Boss Battle cannot be lost. Misses heal the boss and nothing hurts the player, so a round ends only when the visitor presses Reset, which is the only thing that saves it.
+- Word Snake is lost before it can be played. The snake starts moving at once, one cell every 220 ms, toward a wall 17 cells away; it crashes in under four seconds unless "right" or "r" plus Space is typed and committed in time. On a phone, where the keyboard first has to rise, it crashed every time.
+- Word Tetris asks for a dictionary word spelled by the top letters of three or more adjacent columns of random letters. Such a word rarely exists, so rounds end with the grid full and nothing cleared. Its word list has typos ("dimm", "prob", "septa") and words the site's word filter removes elsewhere.
+- Hangman tests spelling and guessing, not typing: one key every few seconds.
+- Memory Type and Bigram Drill are not games: one is a recall test, the other the bigram drills the drills page already has, with no adaptation although the old copy said it adapted.
+- Story Mode is nine hard-coded book openings typed a word at a time, a smaller copy of the library (1,560 books) without its plain-key rules, its marks or its progress.
+- The end overlays draw `--fg-1` text on a near-black box. In the light theme that is dark grey on black, about 1.3:1; the Snake and Catch the Word overlays cannot be read in Light.
+- The overlays say "Click Reset, then Start to race again" while a "Race again" button sits under them, and Catch the Word's says "Click Play again" on a phone.
+- Typing Race says the ghost types at 60 wpm but moves it at 60 words a minute of any length; the visitor's words average more than five letters, so the medium ghost really types near 70 wpm, and the race is won or lost by word count, not by typing.
+
+**Speed and smoothness.** Frame times were 17 ms at the median under the 4x slowdown in every game, with spikes to 33 to 67 ms. That hides real waste: Race, Boss, Snake and Tetris delete and redraw their whole SVG every frame (`selectAll("*").remove()` sixty times a second), Boss Battle advances its timer by a fixed 16 ms per frame whatever the frame took (on a slow phone its timers run slow), and Catch the Word runs D3 transitions for every explosion. Storm was the one game built to move nodes rather than rebuild them.
+
+**Accessibility.**
+
+- Keyboard: Start, the mode buttons and Pause are reachable, but Escape does nothing in any game, and focus is left on the box after a round ends in some games and dropped to the body in others.
+- Screen readers hear almost nothing. Typing Race announces every word change in a live region (noisy); Hangman announces its letters; no game announces a catch, a miss, a life lost, a boss defeated or the end of a round.
+- Color: Stroop Type paints words in six fixed colors, chosen as hex values outside the theme, and is unplayable for anyone who cannot tell red from green; Boss Battle's health bar changes color as its only signal.
+- Reduced motion: only the power-up ring in Catch the Word honors it. The about page says so ("the games do not follow it yet").
+- Controls under 44 px: the mode buttons in Catch the Word are 44 px tall but the speed slider's thumb is not.
+
+**What results feed.** Each game writes `gameStats.byMode[mode]` (personal best, best streak, rounds, a count, last played) in the active profile, which sync merges and the games page reads for its "Your best" lines. Nothing else: no game has an achievement, the stats page shows no game, and games feed no XP. Analytics get game_start, game_over and game_new_best.
+
+## Decisions
+
+| Game | Decision | Why |
+|---|---|---|
+| Catch the Word, Classic | Rebuild | The genre is right and it teaches word recognition under time pressure; the build was not. |
+| Endless, Combo Sprint | Fold into Catch the Word's Sprint | No end, so never saved. Sprint keeps their point (score against a clock, a combo to build) with an end. |
+| Bomb Defuse | Fold into Catch the Word's Defuse | A good, distinct idea: one word, a shrinking timer. It becomes a mode with lives. |
+| Word Shooter, Asteroids, Tower Defense | Retire | The same game with words moving another way. Asteroids, coming from every side, cannot be read on a phone. |
+| Stroop Type | Retire | It tests color naming, not typing, and depends on color alone. |
+| Typing Race | Rebuild | Racing a ghost at a chosen speed is the clearest way to feel a speed goal. The ghost now types the same text at the stated speed, by characters. |
+| Boss Battle | Rebuild | Needed a way to lose and a way to win. Now a gauntlet of five bosses with hearts. |
+| Punctuation Storm | Fix | The best-built game, with real teaching value (punctuation is where typists are slowest). It moves into the shared shell, gets lanes that fit a phone, plain keys for iOS smart punctuation, and three fragment sets. |
+| Hangman Speedrun | Retire | A guessing game, not typing practice. |
+| Word Snake | Retire | Steering by typing four words does not teach typing, and it is lost before it can be played on a phone. |
+| Word Tetris | Retire | Rarely winnable, and a word list with typos and filtered words. |
+| Memory Type | Retire | A memory test; little typing. |
+| Bigram Drill | Retire, to /drills/ | The drills page has the bigram drills, with the practice page's results. |
+| Story Mode | Retire, to /library/ | The library does this properly for 1,560 books. |
+
+Retiring six of ten pages leaves four games that each teach something the others do not: reading and reacting (Catch the Word), sustained speed against a target (Typing Race), accuracy under a timer (Boss Battle) and punctuation (Punctuation Storm). The set has no gap that a fifth game would fill better than polish on these four, so no game is added. Each retired page answers with a permanent redirect (`src/_redirects`), and its old personal bests stay in the profile untouched.
+
+## The shared shell
+
+One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.njk`, `pages/game.css`) runs all four games, so they look and behave as one family:
+
+- **Start screen**, in the page: the title, a one-line goal, the modes as one segmented control with each mode's line under it, the personal best for the chosen mode, Start, and How to play.
+- **Play**: the arena is fixed to the visible part of the screen. On a computer it sits under the site's header; on a phone, or wherever the visible height is under 600 px, it covers the header, since the room above a phone's keyboard is the whole game. Its height follows the VisualViewport API, so it ends where the phone's keyboard begins, or above the site's typing keyboard when that is on. The page cannot scroll or be pinched while the arena is up. A HUD row (Pause, the game's two or three numbers, the personal best), the stage, and the typing line, in that order, so the line being typed sits right above the keyboard. Safe-area insets are respected in both orientations.
+- **Typing**: the practice page's own key capture (`engine/input-capture.js`), so a key is counted once, dead keys and IMEs compose before they count, paste types nothing, and the site's typing keyboard works as on the practice page. Curly quotes and dashes from a phone's smart punctuation type their plain keys. A wrong key is counted, shown, and not typed: the line turns red until the next right key, and nothing has to be deleted. Backspace takes back the last right key; Enter clears the line.
+- **Pause**: the Pause button, Escape, leaving the tab, locking the phone, or closing the phone's keyboard pause the round. Resume counts down from three before play goes on.
+- **End screen**: the result in words ("You won", "Round over", "New personal best"), the score, accuracy, speed in the visitor's unit, the game's own count, the personal best, any achievement earned, Play again (focused), Change mode, and All games. The site's share sheet is built around a practice run (the text, the chart, the keystroke replay), and a game round has none of those, so games do not offer Share.
+- **Recording**: a round with fewer than 10 right keys is not kept, as the practice page keeps no run that short. A kept round updates `gameStats.byMode` as before, plus two numbers for achievements (the round's own count and whether it was won), and is judged for achievements.
+- **Sound** follows the site's sound settings (theme, error sound, volume, the buzz on a mistake). **Reduced motion** removes every effect that is only decoration (pops, floats, shakes, the countdown's growth); the falling and racing that are the game still move, smoothly rather than in jumps. Nothing flashes: an error is a state that lasts until the next right key, not a blink. **Screen readers** hear the new target, each catch or miss, each life lost, and the end of the round, through one polite live region.
+- **Rendering** is the DOM, not SVG: each falling word is one element moved with `transform`, positions are worked out from sizes cached by a ResizeObserver, and nothing in the frame loop reads layout. The loop is `requestAnimationFrame` with game time that stops during a pause and a clamp on long frames.
+
+## Designs
+
+### Catch the Word
+
+- **Goal**: type the falling words before they reach the bottom.
+- **Rules**: the first letter picks the word (no two words on screen share a first letter, so the choice is never ambiguous); the rest must follow it. A word completes the moment its last letter is typed. Enter lets go of a word.
+- **Modes**: Classic (three lives; a word that lands costs one), Sprint (60 seconds, no lives; a word that lands breaks the combo), Defuse (one word at a time in the middle, with a bar that runs out; three lives).
+- **Difficulty**: by time survived, never by how well you play, so it is predictable. Words get longer every 20 seconds (3 to 5 letters, then up to 7, 9 and 12), the gap between words falls from 2.4 to 0.9 seconds, and a fall takes 9 seconds at first and 4 at the fastest. In Defuse the bar starts at 3 seconds plus 0.45 per letter and shrinks by 4% a word, to 45% of that.
+- **Scoring**: 10 points a letter, times the combo (1.5x from 5 words in a row, 2x from 10, 3x from 20). Defuse adds up to half again for time left on the bar.
+- **Power-ups** (Classic and Sprint): every eighth catch brings a bonus word, freeze (the stage stops for 5 seconds) or clear (every word on screen is caught for half its points). Letting one fall costs nothing.
+- **Words**: the 1,000 most common English words, with the word filter, mixed with the visitor's missed words when there are at least eight.
+- **Teaches**: recognizing a word and committing to it fast; accuracy, since a wrong key costs time and the combo.
+- **Phone**: 20 px words on a stage that fills the room above the keyboard; fewer words at once on a narrow stage.
+
+### Typing Race
+
+- **Goal**: finish the text before the ghost.
+- **Rules**: both start together after the countdown. You move by each right character; the ghost moves at exactly its speed in characters (one wpm is five characters a minute) over the same text.
+- **Modes**: ghosts at 40, 60, 80 and 100 wpm, and Your best, a ghost at the speed of your fastest win.
+- **Text**: 30 common words, about 160 characters, so a race at 60 wpm takes about half a minute.
+- **Scoring**: your speed. A win at a ghost's speed is a personal best for that ghost if it is your fastest.
+- **Teaches**: holding a target speed over a whole passage, with accuracy, since a wrong key stops you until you type the right one.
+- **Phone**: two thin lanes and the text as one line that scrolls under a fixed cursor.
+
+### Boss Battle
+
+- **Goal**: defeat five bosses in a row.
+- **Rules**: the boss shows a word and an attack bar. Type the word before the bar fills to hit the boss for one point per letter, more with a combo; when the bar fills, the boss hits you and you lose a heart. Three hearts. A wrong key breaks the combo.
+- **Bosses**: The Typo, The Slow Key, The Stuck Shift, The Backspace and The Deadline, each drawn with a Lucide icon, each with more health and longer words than the last.
+- **Modes**: Normal and Hard (a shorter bar and longer words).
+- **Scoring**: 10 points per point of damage, plus 500 per heart left and a time bonus for a win.
+- **Teaches**: accuracy under a deadline.
+- **Phone**: the boss, its health and the word sit in the top half; the word is at least 28 px.
+
+### Punctuation Storm
+
+- **Goal**: clear falling punctuation-heavy fragments before they reach the gutter.
+- **Rules**: as before: type a fragment exactly and it clears the moment it matches; a fragment in the gutter costs a shield and the combo; three shields. A key that matches no fragment on screen is counted and not typed.
+- **Modes**: Mixed (every fragment), Prose (quotes, brackets, citations and sentences) and Code.
+- **Difficulty**: by time survived, as before, but over 90 seconds instead of 21: a fragment every 2 seconds at first and every 0.7 at the fastest, and a fall from 10 seconds down to 5. The first version reached its fastest rate, a fragment every 0.42 seconds, after 21 seconds, which no one could keep up with on a phone, where every bracket is behind the symbols key.
+- **Scoring**: unchanged: 10 points a punctuation mark plus 1 a character, plus 10% for each fragment already in the combo.
+- **Teaches**: the keys most typists avoid.
+- **Phone**: two lanes on a phone, three on a tablet, four on a computer, at 18 px or more.
+
+## XP
+
+Games do not feed skill XP, and this branch does not change `engine/skill.js`. A skill level measures typing on a word list in a test (`notes/xp-model.md`); a game round is not that. Its pace is set by the game (waiting for a word to fall, a ghost, a bar), its text is not one word list, and a wrong key is refused rather than left in the text, so its speed and accuracy are not comparable with a test's. Feeding them in would move a level for reasons that have nothing to do with the skill it measures.
+
+The owner, November 8, 2026: no XP for games, not even a separate Games line. Games keep their own personal bests, stats and achievements, and stay out of skill XP entirely.

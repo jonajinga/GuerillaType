@@ -335,13 +335,7 @@ const map = {
   "practice-game": () => import("./pages/game-boot.js" + _v),
   "practice-race": () => import("./pages/race-boot.js" + _v),
   "practice-boss": () => import("./pages/boss-boot.js" + _v),
-  "practice-snake": () => import("./pages/snake-boot.js" + _v),
   "practice-storm": () => import("./pages/storm-boot.js" + _v),
-  "practice-story": () => import("./pages/story-boot.js" + _v),
-  "practice-tetris": () => import("./pages/tetris-boot.js" + _v),
-  "practice-hangman": () => import("./pages/hangman-boot.js" + _v),
-  "practice-memory": () => import("./pages/memory-boot.js" + _v),
-  "practice-bigrams": () => import("./pages/bigrams-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */
   index: () => import("./pages/practice-boot.js" + _v),

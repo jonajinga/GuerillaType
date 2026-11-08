@@ -1,102 +1,22 @@
-/* /games/ landing page styles. */
+/* /games/: one card for each game, its modes and their personal bests. */
 
-.game-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
-  gap:var(--space-4);margin-top:var(--space-4);
-}
-.game-card{
-  display:flex;flex-direction:column;gap:var(--space-2);
-  padding:var(--space-4);background:transparent;
-  border:1px solid var(--rule);border-radius:var(--radius);
-  transition:border-color var(--t-fast);
-}
-.game-card:hover{border-color:var(--fg-0)}
-.game-card--coming{opacity:.72}
-.game-card__icon{
-  width:48px;height:48px;display:inline-flex;
-  align-items:center;justify-content:center;
-  color:var(--fg-0);
-  margin-bottom:.4rem;
-}
-.game-card__title{
-  font-family:var(--font-display);font-weight:500;
-  font-size:var(--fs-500);color:var(--fg-0);line-height:1.2;
-  margin:0;
-}
-.game-card__tag{
-  display:inline-block;margin-left:.4rem;
-  font-family:var(--font-sans);font-size:.7rem;
-  padding:.15rem .45rem;border:1px solid var(--rule);
-  border-radius:var(--radius);color:var(--fg-2);font-weight:600;
-  vertical-align:middle;text-transform:none;letter-spacing:normal}
-.game-card__desc{
-  color:var(--fg-1);margin:0;line-height:1.5;font-size:var(--fs-300);
-}
-.game-card__meta{
-  list-style:none;margin:.2rem 0 var(--space-2);padding:0;
-  display:flex;flex-direction:column;gap:.1rem;
-  font-family:var(--font-sans);font-size:.7rem;color:var(--fg-2);
-}
-.game-card__meta strong{
-  color:var(--fg-2);font-weight:600;
-  font-size:.7rem;margin-right:.4rem;display:inline-block;min-width:6em;text-transform:none;letter-spacing:normal}
-.game-card .btn{margin-top:auto;align-self:flex-start}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr));gap:var(--space-4);margin-top:var(--space-5)}
+.game-card{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-5);background:var(--bg-1);border-radius:var(--radius)}
+.game-card__top{display:flex;align-items:center;gap:var(--space-3)}
+.game-card__icon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--rule);border-radius:var(--radius);color:var(--fg-0);background:var(--bg-0)}
+.game-card__icon .icon{width:26px;height:26px;stroke-width:1.75}
+.game-card__title{font-family:var(--font-display);font-weight:var(--fw-medium);font-size:var(--fs-600);line-height:1.2;margin:0}
+.game-card__title a{color:var(--fg-0);text-decoration:none}
+.game-card__title a:hover{text-decoration:underline}
+.game-card__desc{margin:0;color:var(--fg-1);line-height:1.5}
+.game-card__modes{margin:0;display:flex;flex-direction:column;border-top:1px solid var(--rule-soft)}
+.game-card__mode{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);min-height:44px;border-bottom:1px solid var(--rule-soft)}
+.game-card__mode dt a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-0)}
+.game-card__mode dd{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.game-card__mode dd.has-best{color:var(--fg-0);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.game-card__play{margin-top:auto;align-self:stretch;justify-content:center;min-height:48px}
 
-/* Personal-best chip on each game card. Painted at boot by an
-   inline script that reads profile.gameStats.byMode[<mode>].
-   Hidden until the user has played that mode at least once. */
-.game-card__best{
-  display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;
-  margin:.2rem 0 var(--space-2);padding:.55rem .75rem;
-  background:transparent;
-  border:1px solid var(--fg-0);
-  border-radius:var(--radius);
-}
-.game-card__best[hidden]{display:none}
-.game-card__best-label{
-  font-family:var(--font-sans);font-size:.7rem;
-  color:var(--fg-2);font-weight:600;text-transform:none;letter-spacing:normal}
-.game-card__best-score{
-  font-family:var(--font-display);font-size:var(--fs-500);
-  font-weight:500;color:var(--accent);line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-.game-card__best-streak{
-  font-family:var(--font-sans);font-size:.7rem;color:var(--fg-2);
-  letter-spacing:.02em;
-}
-.game-card__best-streak:empty{display:none}
-
-.games-footer{
-  margin-top:var(--space-7);padding-top:var(--space-5);
-  border-top:1px solid var(--rule);max-width:62ch;
-}
-.games-footer h2{
-  font-family:var(--font-display);font-weight:500;
-  font-size:var(--fs-500);margin:0 0 var(--space-3);
-}
+.games-footer{margin-top:var(--space-7);padding-top:var(--space-5);border-top:1px solid var(--rule);max-width:62ch}
+.games-footer h2{font-family:var(--font-display);font-weight:var(--fw-medium);font-size:var(--fs-500);margin:0 0 var(--space-3)}
 .games-footer p{margin:0 0 var(--space-3);color:var(--fg-1);line-height:1.65}
 .games-footer a{color:var(--fg-0)}
-
-/* Section wrappers around the 16-card grid. Each section gets a
-   title + lede + grid. */
-.games-section{
-  margin-top:var(--space-6);
-}
-.games-section h2{
-  font-family:var(--font-display);font-weight:500;
-  font-size:var(--fs-500);margin:0 0 .25rem;
-}
-.games-section > p.muted{
-  font-family:var(--font-sans);font-size:var(--fs-200);
-  color:var(--fg-2);margin:0;max-width:62ch;
-}
-
-/* A Lucide icon (src/assets/img/icons/), drawn in the card's ink. */
-.game-card__icon .icon{width:32px;height:32px;stroke-width:1.75}
-
-/* The flat and quiet look (the owner's decisions of 31 October 2026,
-   plans/app.md 3 to 5), folded in from look.css on 1 November. */
-.game-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
-a.game-card:hover{background:var(--bg-2);border-color:transparent}

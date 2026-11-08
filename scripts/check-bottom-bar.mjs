@@ -484,16 +484,17 @@ console.log("\nG. a game shares the run mark");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "G");
-  await p.goto(B + "/practice/bigrams/", { waitUntil: "load" });
+  await p.goto(B + "/practice/game/", { waitUntil: "load" });
   await p.waitForTimeout(400);
   await p.tap("#game-start");
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(600);
   const on = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), hide: document.getElementById("tab-bar").dataset.hide }));
   chk(on.running && /running/.test(on.hide), "starting a game marks the run and the bar steps aside", JSON.stringify(on));
-  const reset = await p.$("#game-reset");
-  if (reset && await reset.isVisible()) await reset.tap();
-  else await p.evaluate(() => { const b = document.getElementById("game-reset"); if (b) b.click(); });
-  await p.waitForTimeout(400);
+  /* The games' shell: Pause, then End round. */
+  await p.tap("#game-pause");
+  await p.waitForTimeout(200);
+  await p.tap("#gx-quit");
+  await p.waitForTimeout(600);
   const off = await p.evaluate(() => document.body.hasAttribute("data-running"));
   chk(!off, "ending it clears the mark", String(off));
   await ctx.close();

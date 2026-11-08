@@ -1,88 +1,61 @@
 ---
 layout: layouts/base.njk
 title: "Games"
-description: "Typing games for when drills start to feel like chores: falling words, races, boss fights, puzzles, and memory games, each keeping your best score."
+description: "Four typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, and a storm of punctuation. Each keeps your personal best."
 permalink: /games/
 pageSlug: games
 ---
 <header class="page__head">
   <h1>Games</h1>
+  <p class="page__hint">The same work as practice, in another form. Each game keeps your personal best in every mode.</p>
   <div class="page__head-actions">
     <button type="button" class="btn btn--primary" id="games-random">{% inlineSvg "shuffle" %}Play a random game</button>
   </div>
 </header>
 
-{#- The list of games is src/_data/games.js, shared with the site map. -#}
-
-{% macro gamecard(g) %}
-  <article class="game-card" data-game-slug="{{ g.slug }}">
-    <div class="game-card__icon">{% inlineSvg g.icon %}</div>
-    <h3 class="game-card__title">{{ g.title }}</h3>
-    <p class="game-card__desc">{{ g.hook }}</p>
-    <div class="game-card__best" data-game-best="{{ g.bestKey }}" hidden>
-      <span class="game-card__best-label">Your best</span>
-      <span class="game-card__best-score" data-game-best-score>0</span>
-      <span class="game-card__best-streak" data-game-best-streak></span>
+{#- The games are src/_data/games.js, shared with each game's page and the site map. -#}
+<div class="game-grid">
+  {%- for g in games %}
+  <article class="game-card" data-game-id="{{ g.id }}">
+    <div class="game-card__top">
+      <span class="game-card__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
+      <h2 class="game-card__title"><a href="{{ g.url }}">{{ g.title }}</a></h2>
     </div>
-    <a class="btn btn--primary" href="{{ g.url }}">Play →</a>
+    <p class="game-card__desc">{{ g.hook }}</p>
+    <dl class="game-card__modes">
+      {%- for m in g.modes %}
+      <div class="game-card__mode">
+        <dt><a href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</a></dt>
+        <dd data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}>None yet</dd>
+      </div>
+      {%- endfor %}
+    </dl>
+    <a class="btn btn--primary game-card__play" href="{{ g.url }}">{% inlineSvg "play" %}Play {{ g.title }}</a>
   </article>
-{% endmacro %}
-
-<section class="games-section">
-  <h2>Catch the Word family</h2>
-  <p class="muted">One stage, eight modes. Mode switcher inside the game lets you swap freely without leaving the page.</p>
-  <div class="game-grid">
-    {% for g in games %}{% if g.section == "catch" %}{{ gamecard(g) }}{% endif %}{% endfor %}
-  </div>
-</section>
-
-<section class="games-section">
-  <h2>Race and combat</h2>
-  <p class="muted">Games with a clear way to win: beat the AI, beat the boss, beat the timer.</p>
-  <div class="game-grid">
-    {% for g in games %}{% if g.section == "combat" %}{{ gamecard(g) }}{% endif %}{% endfor %}
-  </div>
-</section>
-
-<section class="games-section">
-  <h2>Puzzle and memory</h2>
-  <p class="muted">Games for the mind as well as the fingers: pattern matching, working memory, reading flow, and pure muscle-memory drills.</p>
-  <div class="game-grid">
-    {% for g in games %}{% if g.section == "puzzle" %}{{ gamecard(g) }}{% endif %}{% endfor %}
-  </div>
-</section>
+  {%- endfor %}
+</div>
 
 <section class="games-footer" id="why">
   <h2>Why games?</h2>
-  <p>The practice page is for deliberate work: settle in, type a quote, watch your accuracy climb. When that starts to feel like a chore, the games give your fingers the same work in another form. They keep you typing when you're tired or bored, and some of them lean toward the weaknesses you'd otherwise avoid (the falling-word, boss, and hangman pickers draw from your missed-words list; the bigram drill runs the most common letter pairs at speed).</p>
-  <p>If you have an idea for a game you'd play, <a href="/contact/?about=game">pitch it on the contact page</a>. Tell me how one round goes, why it's fun, and what habit it builds. That's all I need.</p>
+  <p>The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form, and each one leans on something tests can let you avoid: reacting to a word you did not expect (Catch the Word), holding a speed for a whole passage (Typing Race), staying accurate with a clock running (Boss Battle), and the punctuation keys (Punctuation Storm). Catch the Word and Boss Battle bring back the words you have missed in tests.</p>
+  <p>Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.</p>
+  <p>If you have an idea for a game you'd play, <a href="/contact/?about=game">pitch it on the contact page</a>. Tell me how one round goes, why it's fun, and what habit it builds.</p>
 </section>
 
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-(function() {
-  const p = getActive();
-  const gs = (p && p.gameStats) || {};
-  const byMode = gs.byMode || {};
-  const legacyClassic = { highScore: gs.highScore || 0, bestStreak: gs.bestStreak || 0 };
-  document.querySelectorAll(".game-card__best").forEach((el) => {
-    const mode = el.dataset.gameBest;
-    const m = byMode[mode] || (mode === "classic" ? legacyClassic : null);
-    if (!m || !m.highScore) return;
-    el.hidden = false;
-    const score = el.querySelector("[data-game-best-score]");
-    const streak = el.querySelector("[data-game-best-streak]");
-    if (score) score.textContent = m.highScore.toLocaleString();
-    if (streak && m.bestStreak) streak.textContent = "best streak " + m.bestStreak;
-  });
-  // Random game button
-  const cards = Array.from(document.querySelectorAll(".game-card a.btn"));
-  const btn = document.getElementById("games-random");
-  if (btn && cards.length) {
-    btn.addEventListener("click", () => {
-      const pick = cards[Math.floor(Math.random() * cards.length)];
-      window.location.href = pick.getAttribute("href");
-    });
-  }
-})();
+import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+const p = getActive() || {};
+const byMode = ((p.gameStats || {}).byMode) || {};
+const unit = speedUnit(p);
+document.querySelectorAll("[data-game-best]").forEach((el) => {
+  const m = byMode[el.dataset.gameBest];
+  const best = m && Number(m.highScore);
+  if (!best) return;
+  el.textContent = el.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString();
+  el.classList.add("has-best");
+});
+const links = Array.from(document.querySelectorAll(".game-card__play"));
+const btn = document.getElementById("games-random");
+if (btn && links.length) btn.addEventListener("click", () => { location.href = links[Math.floor(Math.random() * links.length)].getAttribute("href"); });
 </script>

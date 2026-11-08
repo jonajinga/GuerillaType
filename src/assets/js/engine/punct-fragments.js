@@ -119,20 +119,36 @@ export function scoreFor(frag, streakAfterClear) {
   return Math.round(baseScore(frag) * (1 + 0.1 * (n - 1)));
 }
 
+/* The fragment sets of the three modes (notes/games-review.md). Code
+   is the code group and the bracket fragments that are code; Prose is
+   everything else. */
+const isCodeLike = (f) => CODE.includes(f) || /\w\[|\+=|->|[{}]/.test(f);
+export const MODE_POOLS = {
+  mixed: FRAGMENTS,
+  prose: FRAGMENTS.filter((f) => !isCodeLike(f)),
+  code: FRAGMENTS.filter(isCodeLike),
+};
+
 /* THE STORM. Difficulty is a function of elapsed time only -- not of
    how well you are playing. Two reasons. A player who is clearing fast
-   should not be punished for it (Catch-the-Word already does that and
-   it feels bad), and a rate that depends on the player's own actions
-   cannot be measured by a test without the test's own typing speed
-   becoming part of the result. */
+   should not be punished for it, and a rate that depends on the
+   player's own actions cannot be measured by a test without the test's
+   own typing speed becoming part of the result.
+
+   Gentler than the first version (November 8, 2026), which reached its
+   fastest rate, a fragment every 0.42 seconds, after 21 seconds: past
+   that no one could keep up, least of all on a phone, where every
+   bracket is behind the symbols key. Now the storm builds over 90
+   seconds. A fall is measured in time from the top to the gutter, so it
+   is the same on a phone as on a wide screen. */
 export const STORM = {
-  SPAWN_START_MS: 1600,
-  SPAWN_RAMP_MS_PER_SEC: 55,
-  SPAWN_FLOOR_MS: 420,
-  FALL_START_PX_S: 55,
-  FALL_RAMP_PX_S2: 2.2,
-  FALL_MAX_PX_S: 130,
-  MAX_ON_SCREEN: 12,
+  SPAWN_START_MS: 2000,
+  SPAWN_RAMP_MS_PER_SEC: 14,
+  SPAWN_FLOOR_MS: 700,
+  FALL_START_MS: 10000,
+  FALL_RAMP_MS_PER_SEC: 55,
+  FALL_FLOOR_MS: 5000,
+  MAX_ON_SCREEN: 8,
   SHIELDS: 3,
 };
 
@@ -141,18 +157,19 @@ export function spawnIntervalMs(elapsedSec) {
   return Math.max(STORM.SPAWN_FLOOR_MS, STORM.SPAWN_START_MS - t * STORM.SPAWN_RAMP_MS_PER_SEC);
 }
 
-export function fallSpeedPxPerSec(elapsedSec) {
+/* How long a fragment takes to fall from the top to the gutter. */
+export function fallMs(elapsedSec) {
   const t = Math.max(0, Number(elapsedSec) || 0);
-  return Math.min(STORM.FALL_MAX_PX_S, STORM.FALL_START_PX_S + t * STORM.FALL_RAMP_PX_S2);
+  return Math.max(STORM.FALL_FLOOR_MS, STORM.FALL_START_MS - t * STORM.FALL_RAMP_MS_PER_SEC);
 }
 
-/* Pick a fragment, avoiding whatever is already on screen so the player
-   never has two identical targets (which would make "type the exact
-   text" ambiguous -- and would make the clear-one-remove-one rule
-   impossible to state honestly). */
-export function pickFragment(excluded = []) {
-  const taken = new Set(excluded);
-  const free = FRAGMENTS.filter((f) => !taken.has(f));
-  const pool = free.length ? free : FRAGMENTS;
-  return pool[Math.floor(Math.random() * pool.length)];
+/* Pick a fragment, avoiding whatever is already on screen and any
+   fragment that starts another on screen or is started by one, so the
+   player never has two targets the same keys could clear. */
+export function pickFragment(excluded = [], pool = FRAGMENTS) {
+  const taken = [...excluded];
+  const clash = (f) => taken.some((t) => t === f || t.startsWith(f) || f.startsWith(t));
+  const free = pool.filter((f) => !clash(f));
+  if (!free.length) return null;
+  return free[Math.floor(Math.random() * free.length)];
 }

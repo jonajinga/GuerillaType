@@ -2,76 +2,11 @@
 layout: layouts/base.njk
 permalink: /practice/game/
 title: "Catch the Word: a typing game"
-description: "Words fall from the top of the screen; type each one before it lands. They come from the words you miss most, or the keys that slow you down."
+description: "Words fall from the top of the screen; type each one before it lands. Three modes: Classic, a 60-second Sprint, and Defuse."
 hideBreadcrumbs: true
 hidePageHeader: true
 pageSlug: practice-game
+gameId: catch
 ---
-
-<div class="game-page" data-game-root>
-  <header class="game-header">
-    <div class="game-header__brand">
-      <h1 id="game-title">Catch the Word</h1>
-      <p class="muted" id="game-subtitle">Type the falling words before they hit the bottom. Weighted toward letters and words you've struggled with.</p>
-    </div>
-    <div class="game-header__stats" id="game-stats">
-      <div class="game-stat game-stat--score"><span class="game-stat__label">Score</span><span class="game-stat__value" data-score>0</span></div>
-      <div class="game-stat"><span class="game-stat__label">Caught</span><span class="game-stat__value" data-caught>0</span></div>
-      <div class="game-stat"><span class="game-stat__label">Missed</span><span class="game-stat__value" data-missed>0</span></div>
-      <div class="game-stat"><span class="game-stat__label">Streak</span><span class="game-stat__value" data-streak>0</span></div>
-      <div class="game-stat game-stat--best" data-tip="Your personal best on this mode. Beat it to set a new high score."><span class="game-stat__label">Best</span><span class="game-stat__value" data-best>0</span></div>
-    </div>
-  </header>
-
-  <nav class="game-mode-switch" aria-label="Game mode">
-    <button type="button" class="game-mode-switch__btn is-active" data-game-mode="classic" data-tip="Catch the Word: words fall, you type them. Three misses end the round.">Classic</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="endless" data-tip="No three-miss cap. Spawns forever, faster each catch. Personal high score saved.">Endless</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="shooter" data-tip="Words drift across the screen. Type the next one to shoot it before it leaves the frame.">Shooter</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="asteroids" data-tip="Words approach the center from every direction. Type to destroy before they impact.">Asteroids</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="bomb" data-tip="One bomb at a time: defuse it before the timer runs out. Each defuse brings a faster bomb.">Bomb Defuse</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="tower" data-tip="Words march toward your base on the left. Type to stop them. HP runs out, round ends.">Tower</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="combo-sprint" data-tip="Words zoom past sideways. There is no limit on misses, so build a chain for huge multipliers.">Combo Sprint</button>
-    <button type="button" class="game-mode-switch__btn" data-game-mode="stroop" data-tip="Words are painted in colors that don't match the word. Type the literal word; ignore the color.">Stroop</button>
-  </nav>
-
-  <section class="game-stage">
-    <span class="game-mult" data-mult hidden aria-live="polite" data-tip="Combo multiplier. Builds with consecutive catches: 5+ caught = 1.5x, 10+ = 2x, 20+ = 3x, 40+ = 5x. Miss to reset."></span>
-    <span class="game-freeze" data-freeze hidden aria-live="polite" data-tip="Time freeze is running. Nothing moves, nothing spawns, no timer ticks."></span>
-    <svg id="game-svg" class="game-svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-label="Falling words"></svg>
-    <div class="game-input-wrap">
-      <input
-        id="game-input"
-        class="game-input"
-        type="text"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        inputmode="text"
-        enterkeyhint="done"
-        aria-label="Type the falling words"
-        placeholder="Type a falling word…"
-      >
-    </div>
-  </section>
-
-  <section class="game-speed" aria-label="Fall speed control">
-    <label class="game-speed__label" for="game-speed">Speed</label>
-    <input id="game-speed" class="game-speed__range" type="range" min="0.5" max="2.5" step="0.1" value="1.0" aria-label="Fall speed multiplier" data-tip="Drag to control how fast words fall.">
-    <span class="game-speed__val" data-speed-val>1.0×</span>
-  </section>
-
-  <section class="game-actions">
-    <button type="button" class="btn btn--primary" id="game-start">Start</button>
-    <button type="button" class="btn" id="game-pause" hidden>Pause</button>
-    <button type="button" class="btn" id="game-reset" hidden>Reset</button>
-    <a href="/practice/" class="btn btn--ghost">Back</a>
-  </section>
-
-  <section class="game-howto" aria-label="How to play">
-    <h2 id="game-howto-title">How to play</h2>
-    <ul id="game-howto-list"></ul>
-  </section>
-</div>
-
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
 <script type="module" src="/assets/js/pages/game-boot.js?v={{ cssVersion }}"></script>

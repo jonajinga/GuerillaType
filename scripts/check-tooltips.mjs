@@ -151,13 +151,10 @@ await p.tap("#g-blank"); await settle(p);
 await p.goto(B + "/practice/game/", { waitUntil: "load" });
 await p.waitForFunction(() => document.readyState === "complete");
 await p.waitForTimeout(600);
-await p.tap('[data-game-mode="endless"]'); await settle(p);
+await p.tap('[data-gx-mode="sprint"]'); await settle(p);
 s = await shown(p);
-const endless = await p.evaluate(() => document.querySelector('[data-game-mode="endless"]').classList.contains("is-active"));
-chk(s.n === 0 && endless, "E. on a game, tapping Endless switches the mode and opens no tooltip", JSON.stringify({ s, endless }));
-await p.tap(".game-stat--best"); await settle(p);
-s = await shown(p);
-chk(s.n === 1 && /personal best/.test(s.boxes[0].text), "A. the game's Best figure opens its tooltip on a tap", JSON.stringify(s));
+const sprint = await p.evaluate(() => document.querySelector('[data-gx-mode="sprint"]').getAttribute("aria-pressed") === "true");
+chk(s.n === 0 && sprint, "E. on a game, tapping Sprint switches the mode and opens no tooltip", JSON.stringify({ s, sprint }));
 
 /* A. The results card's slow keys, the case that asked for all this. */
 await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
