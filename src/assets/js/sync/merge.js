@@ -1089,10 +1089,11 @@ function mergeGameStats(a, b) {
       rounds: max(x.rounds, y.rounds),
       totalCaught: max(x.totalCaught, y.totalCaught),
     };
-    /* The games' shell (games/shell.js) keeps two more: a round's best
-       count and the rounds won. */
+    /* The games' shell (games/shell.js) keeps three more: a round's best
+       count, the rounds won and the best accuracy of a round. */
     if (x.bestCount != null || y.bestCount != null) e.bestCount = max(x.bestCount, y.bestCount);
     if (x.wins != null || y.wins != null) e.wins = max(x.wins, y.wins);
+    if (x.bestAcc != null || y.bestAcc != null) e.bestAcc = max(x.bestAcc, y.bestAcc);
     const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
     if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
     byMode[m] = e;

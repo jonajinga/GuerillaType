@@ -22,7 +22,8 @@
         seconds set no pace, so sprints alone earn no level.
      G. Sync: the fold is idempotent, commutative and associative, byte
         for byte, track by track; caps hold after it.
-     H. Levels: 5 wpm bands, kept until 2 wpm under the floor; nothing
+     H. Levels: 5 wpm bands, kept until the larger of 2 wpm and 3% of
+        the speed under the floor; nothing
         until 800 presses; the mastery target is the next level's floor;
         and XP does not dip when a level is gained.
      I. Words: the sentences for what changed and for one run.
@@ -204,7 +205,12 @@ console.log("\n## H. Levels");
 {
   chk(K.levelFor(0) === 1 && K.levelFor(4.9) === 1 && K.levelFor(5) === 2 && K.levelFor(60) === 13 && K.levelFor(64.9) === 13, "one level every 5 wpm: 60 to 65 wpm is level 13");
   chk(same(K.levelBand(13), [60, 65]) && K.masteryTarget(13) === 65, "level 13's band is 60 to 65 wpm, and its mastery target is the next level's floor, 65 wpm");
-  chk(K.levelFor(68.5, 15) === 15 && K.levelFor(68, 15) === 15 && K.levelFor(67.9, 15) === 14, "a level is kept until the speed is 2 wpm under its floor");
+  chk(K.levelFor(68.5, 15) === 15 && K.levelFor(68, 15) === 15 && K.levelFor(67.9, 15) === 14, "under about 67 wpm, a level is kept until the speed is 2 wpm under its floor");
+  /* Level 25's floor is 120 wpm: 3% of 116.6 is 3.5, so 116.6 holds it
+     and 116.4 (3% of it is 3.49) does not. Level 41's floor is 200 wpm:
+     194.2 holds it, 194.1 does not. */
+  chk(K.levelFor(116.6, 25) === 25 && K.levelFor(116.4, 25) === 24 && K.levelFor(194.2, 41) === 41 && K.levelFor(194.1, 41) === 39, "faster, a level is kept until the speed is 3% of itself under its floor");
+  chk(K.levelHold(40) === 2 && Math.abs(K.levelHold(120) - 3.6) < 1e-9 && Math.abs(K.levelHold(200) - 6) < 1e-9, "the hold is the larger of 2 wpm and 3% of the speed", [40, 120, 200].map((w) => K.levelHold(w)).join());
   chk(K.levelFor(76, 14) === 16, "rising is immediate");
   const first = steady(40, 1, 1, 2).at(-1).rd;
   chk(first.provisional && first.level === 0, `one minute is not enough: no level before ${K.PARAMS.PROVISIONAL_KEYS} presses`, `${first.speed.keys} presses`);

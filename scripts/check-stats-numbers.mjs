@@ -40,6 +40,14 @@
         skill.js works out from the same table in Node; the other tracks
         are listed; the menu shows the track used most lately; and a
         profile with no level says what it needs.
+     K. Games (stats/games-view.js, 8 November 2026): each game and
+        mode played shows its best score, rounds, wins (in the games
+        that can be won), best accuracy and the day it was last played,
+        from gameStats.byMode; a mode never played and a retired game
+        are left out; a round from before accuracy was kept says so;
+        Games sits after Runs and bests and before Achievements, in the
+        page and in its contents; and with no game, it says how to
+        start one.
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -621,6 +629,45 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   await p.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
   const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent, menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | ") }));
   chk(none.level === "None yet" && /after a few runs of 30 seconds or more/.test(none.line) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
+}
+
+console.log("\n## K. Games: each game and mode, from gameStats");
+{
+  const at = "2026-11-02T10:00:00.000Z";
+  const byMode = {
+    "catch-classic": { highScore: 4210, bestStreak: 18, rounds: 7, totalCaught: 160, bestCount: 41, lastPlayedAt: at, bestAcc: 96.4 },
+    "race-medium": { highScore: 72, rounds: 3, wins: 2, bestCount: 30, lastPlayedAt: at, bestAcc: 98.04 },
+    "race-pro": { highScore: 0, rounds: 1, wins: 0, bestCount: 12, lastPlayedAt: at, bestAcc: 91 },
+    "boss-hard": { highScore: 3120, rounds: 2, wins: 1, bestCount: 5, lastPlayedAt: at },
+    "hangman": { highScore: 999, rounds: 4 },
+  };
+  await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.gameStats = { rounds: 17, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: arg };`, byMode);
+  await p.waitForFunction(() => document.querySelector("#game-stats-root table"), null, { timeout: 15000 }).catch(() => {});
+  const v = await p.evaluate(() => ({
+    games: [...document.querySelectorAll("#game-stats-root [data-game]")].map((g) => ({
+      id: g.dataset.game, title: g.querySelector("h4").textContent, href: g.querySelector("h4 a").getAttribute("href"),
+      cols: [...g.querySelectorAll("thead th")].map((t) => t.textContent),
+      rows: [...g.querySelectorAll("tbody tr")].map((r) => [r.dataset.mode, ...[...r.children].map((c) => c.textContent)]),
+    })),
+    order: [...document.querySelectorAll("#stats-main [data-contents-level='1']")].map((e) => e.id),
+    contents: [...document.querySelectorAll(".contents__link")].map((a) => a.getAttribute("href") + "=" + a.textContent.trim()),
+  }));
+  const day = new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  const g = (id) => v.games.find((x) => x.id === id) || { cols: [], rows: [] };
+  chk(v.games.map((x) => x.id).join() === "catch,race,boss", "the games played are shown, in the games' order; Punctuation Storm, never played, and Hangman, retired, are not", v.games.map((x) => x.id).join());
+  chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
+  chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Best accuracy|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Best accuracy|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
+  chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", "96%", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
+  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72 wpm", "3", "2", "98%", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", "91%", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
+  chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", "Not recorded", day]]), "Boss Battle: a round from before accuracy was kept says Not recorded", JSON.stringify(g("boss").rows));
+  const i = v.order.indexOf("game-stats");
+  chk(i > 0 && v.order[i - 1] === "runs-and-bests" && v.order[i + 1] === "achievements", "Games comes after Runs and bests and before Achievements", v.order.join(","));
+  chk(v.contents.includes("#game-stats=Games") && v.contents.indexOf("#game-stats=Games") === v.contents.indexOf("#achievements=Achievements") - 1, "and the contents list it there", v.contents.join(" | "));
+
+  await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g0", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }];`);
+  await p.waitForFunction(() => /No games yet/.test(document.getElementById("game-stats-root").textContent), null, { timeout: 15000 }).catch(() => {});
+  const none = await p.evaluate(() => ({ text: document.getElementById("game-stats-root").textContent, href: (document.querySelector("#game-stats-root a") || {}).getAttribute?.("href") }));
+  chk(none.text === "No games yet. Play one from the games page, and its best score, rounds and wins appear here." && none.href === "/games/", "with no game, Games says how to start one", JSON.stringify(none));
 }
 
 await b.close();

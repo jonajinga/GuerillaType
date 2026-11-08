@@ -20,6 +20,7 @@
 .gx-modes .tabs__btn[data-blocked]{color:var(--fg-2)}
 .gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300);min-height:1.5em}
 .gx-start__best{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.gx-start__words{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .gx-start__go{margin-top:var(--space-2);min-height:52px;min-width:12rem;justify-content:center}
 .gx-start__go .icon{width:20px;height:20px}
 .gx-howto{margin-top:var(--space-5);border-top:1px solid var(--rule-soft);padding-top:var(--space-3)}

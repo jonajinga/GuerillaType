@@ -22,6 +22,11 @@
       </div>
       <p class="gx-start__line" id="gx-mode-line">{% if g.modes[0].ghost %}The ghost types at <span data-speed-wpm="{{ g.modes[0].ghost }}">{{ g.modes[0].ghost }} wpm</span>.{% else %}{{ g.modes[0].line }}{% endif %}</p>
       <p class="gx-start__best" id="gx-best" aria-live="polite">No personal best yet.</p>
+      {%- if g.words %}
+      {#- Which language the words are in, when it is not English or the
+          person's list could not serve this game (games/words.js). #}
+      <p class="gx-start__words" id="gx-words" hidden></p>
+      {%- endif %}
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
     </div>
     <details class="gx-howto">
@@ -78,3 +83,6 @@
   </section>
 </div>
 <script type="application/json" id="gx-data">{{ g | dump | safe }}</script>
+{%- if g.words %}
+<script type="application/json" id="gx-langs">{{ gameLangs | dump | safe }}</script>
+{%- endif %}

@@ -19,7 +19,8 @@
    mistake charged the time it takes to fix. That is the EFFECTIVE SPEED.
 
      level  1 + floor(effective wpm / 5): level 13 is 60 to 65 wpm. A
-            level is kept until the speed falls 2 wpm under its floor.
+            level is kept until the speed falls under its floor by more
+            than 2 wpm or 3% of the speed, whichever is larger.
      XP     100 x effective wpm
             + 10 x the average key's own effective wpm (letters 70%,
               digits 15%, punctuation 15%), each key counted for as much
@@ -89,7 +90,13 @@ export const PARAMS = {
      four one-minute runs at 40 wpm. */
   PROVISIONAL_KEYS: 800,
   LEVEL_STEP,
+  /* The hold: a level is kept while the speed is within the larger of
+     LEVEL_HOLD wpm and LEVEL_HOLD_SHARE of the speed under its floor
+     (the owner's decision of 8 November). A reading wobbles by about 3%
+     of the speed from run to run, about 4 wpm at 120 wpm, so 2 wpm alone
+     let a fast typist's level flip back and forth. */
   LEVEL_HOLD: 2,
+  LEVEL_HOLD_SHARE: 0.03,
   /* Mastery (owner's decision 7): a key or a word is mastered when it is
      solid at the speed of the next level and at 95% accuracy or better. */
   MASTERY_ACC: 0.95,
@@ -396,11 +403,17 @@ export function effectiveSpeed(t, ref, P = PARAMS) {
   return { wpm, grossWpm: 12000 / ms, acc: 1 - err, se, coverage: cov, keys: pc.n };
 }
 
+/* How far under a level's floor the level is kept, at this speed: the
+   larger of LEVEL_HOLD wpm and LEVEL_HOLD_SHARE of the speed. */
+export function levelHold(wpm, P = PARAMS) {
+  return Math.max(P.LEVEL_HOLD, P.LEVEL_HOLD_SHARE * Math.max(0, Number(wpm) || 0));
+}
+
 /* Level from effective speed, with the hold: `prev` is the level shown
-   before, kept while the speed is within LEVEL_HOLD wpm of its floor. */
+   before, kept while the speed is within levelHold() of its floor. */
 export function levelFor(wpm, prev = 0, P = PARAMS) {
   const raw = 1 + Math.floor(Math.max(0, Number(wpm) || 0) / P.LEVEL_STEP);
-  if (prev && raw < prev && wpm >= (prev - 1) * P.LEVEL_STEP - P.LEVEL_HOLD) return prev;
+  if (prev && raw < prev && wpm >= (prev - 1) * P.LEVEL_STEP - levelHold(wpm, P)) return prev;
   return raw;
 }
 export const DIGITS = [..."1234567890"];

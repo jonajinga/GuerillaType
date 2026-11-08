@@ -30,6 +30,12 @@
      stays under 4 ms at the 95th percentile.
      J. The games page: four cards, every mode's personal best computed
         from the profile, and the retired games gone from it.
+     L. The words' language (games/words.js): with Spanish chosen, Catch
+        the Word, Typing Race and Boss Battle draw from Spanish 1k, say
+        so on the start screen, and take a plain letter for an accented
+        one (e for é) with no wrong key; with English, the start screen
+        says nothing about it; with Vietnamese, Boss Battle is in
+        English and says why, and Typing Race is in Vietnamese.
      K. The targets can be seen: mid-round, with nothing typed, each
         game's targets (two or more falling words or fragments, the
         boss's word, the race's next letters) lie inside the arena's
@@ -105,7 +111,7 @@ async function typeFor(p, ms, { stopWhen } = {}) {
 const freshProfile = async (p, extra = {}) => {
   await p.evaluate((extra) => {
     localStorage.clear();
-    const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { ...(extra.preferences || {}) }, settings: {}, sessions: [], gameStats: extra.gameStats || { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, achievements: [] }];
+    const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { ...(extra.preferences || {}) }, settings: { ...(extra.settings || {}) }, sessions: [], gameStats: extra.gameStats || { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, achievements: [] }];
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
     localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
   }, extra);
@@ -232,6 +238,7 @@ for (const view of VIEWS) {
       const prof = await profile(p);
       const m = ((prof.gameStats || {}).byMode || {})[key] || {};
       chk(m.rounds === 1 && typeof m.lastPlayedAt === "string" && m.bestCount != null, `E. ${tag}: the round is kept under ${key}`, JSON.stringify(m));
+      chk(typeof m.bestAcc === "number" && m.bestAcc > 0 && m.bestAcc <= 100, `E. ${tag}: with its accuracy, the best so far, for Stats`, JSON.stringify(m));
       if (g.id === "race" && longPlay) chk(m.wins === 1 && m.highScore > 0, `E. ${tag}: a win counts, and its speed is the personal best`, JSON.stringify(m));
       if (g.id === "race" && mode === "pro") chk(!m.highScore && !m.wins, `E. ${tag}: a lost race sets no personal best`, JSON.stringify(m));
       chk((prof.achievements || []).includes("game-first-round"), `E. ${tag}: First round is earned`, JSON.stringify(prof.achievements));
@@ -376,6 +383,58 @@ if (!ONLY.length) {
   chk(j.cards.join() === "catch,race,boss,storm" && j.sprint === "1,234" && j.race === "64 wpm" && j.none === "None yet" && !j.retired && !j.overflowX, "J. four cards; each mode's best from the profile; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
+}
+
+/* L: the words' language. Played on a computer, typing each target
+   with its accents taken off: the plain letters must type it. */
+{
+  console.log("\nL. the words follow the word list's language");
+  const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
+  const view = VIEWS[1];
+  let accented = 0;
+  for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "normal", "es-1k", "es"], ["boss", "normal", "en-1k", "en"], ["boss", "normal", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
+    const g = GAMES.find((x) => x.id === id);
+    if (!g) continue;
+    const { ctx, p } = await newPage(view);
+    await openGame(p, g, mode, { settings: { language: lang } });
+    await p.waitForFunction(() => { const e = document.getElementById("gx-words"); return e && (!e.hidden || window.__gtWordsChecked); }, null, { timeout: 3000 }).catch(() => {});
+    const line = await p.evaluate(() => { const e = document.getElementById("gx-words"); return e && !e.hidden ? e.textContent : ""; });
+    const tag = `${id} ${mode} with ${lang}`;
+    if (want === "es") chk(/^The words are in Spanish, the language of your word list\. A plain letter types its accented form: [a-z] types \S\.$/.test(line), `L. ${tag}: the start screen says the words are Spanish, and how to type an accent`, line);
+    else if (lang === "vi-1k" && want === "en") chk(line === "The words are in English: your word list's language, Vietnamese, has too few words of the lengths this game needs.", `L. ${tag}: the start screen says why the words are English`, line);
+    else if (lang === "vi-1k") chk(/^The words are in Vietnamese, the language of your word list\./.test(line), `L. ${tag}: the start screen says the words are Vietnamese`, line);
+    else chk(line === "", `L. ${tag}: with English chosen the start screen says nothing about it`, line);
+    const list = new Set(await p.evaluate(async (l) => { const j = await (await fetch(`/data/words/${l}-1k.json`)).json(); return (Array.isArray(j) ? j : j.words).map((w) => w.normalize("NFC")); }, want));
+    await p.evaluate(() => { window.__ttGameRate = 2; });
+    await p.click("#game-start");
+    await waitState(p, "play");
+    const words = new Set();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 6000 && (await stateOf(p)) === "play") {
+      const s = await snap(p);
+      for (const w of seen(s)) words.add(w.normalize("NFC"));
+      const t = nextText(s);
+      if (!t) { await p.waitForTimeout(60); continue; }
+      const typed = plain(t);
+      for (let i = 0; i < t.length; i++) if (t[i] !== typed[i]) accented++;
+      /* A letter with no key on the gate's keyboard (Vietnamese đ) comes
+         as an input event, and the key catcher takes one within 50 ms of
+         a key as a phone's double (engine/input-capture.js): a person
+         typing it on their own keyboard is not that fast, so wait. */
+      for (const c of typed) {
+        if (c.charCodeAt(0) > 127) await p.waitForTimeout(60);
+        await p.keyboard.type(c, { delay: 8 });
+      }
+    }
+    const s = await snap(p);
+    const foreign = [...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w));
+    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size} words; not in it: ${foreign.slice(0, 5).join(", ")}`);
+    chk(s.right >= 10 && s.wrong === 0, `L. ${tag}: plain letters type every word, with no wrong key`, `${s.right} right, ${s.wrong} wrong`);
+    chk(p.errors.length === 0, `L. ${tag}: no console errors`, p.errors.join(" | "));
+    await ctx.close();
+  }
+  if (!ONLY.length || ["catch", "race", "boss"].every((x) => ONLY.includes(x))) chk(accented > 0, "L. some of those words had accents, typed with plain letters", `${accented} accented letters`);
 }
 
 /* K: the targets can be seen. */
