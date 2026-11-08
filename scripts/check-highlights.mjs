@@ -332,7 +332,10 @@ async function open(path, { viewport = { width: 1280, height: 900 }, mobile = fa
   await p.goto(BASE + path, { waitUntil: "load" });
   return { ctx: c, p };
 }
-const readerReady = (p) => p.waitForFunction(() => document.querySelector(".reader__para") && document.querySelector(".reader__hl") && !document.querySelector(".reader__hl").disabled && window.CSS && CSS.highlights, null, { timeout: 15000 }).then(() => p.waitForTimeout(700));
+/* Ready once the highlights module has drawn its bar (the reader loads
+   it after the text, highlights/reader-hl.js): on a busy machine the
+   button was there well before the module. */
+const readerReady = (p) => p.waitForFunction(() => document.querySelector(".reader__para") && document.querySelector(".reader__hl") && !document.querySelector(".reader__hl").disabled && document.querySelector(".hl-bar") && window.CSS && CSS.highlights, null, { timeout: 20000 }).then(() => p.waitForTimeout(700));
 /* Select words the way a person's drag or long press leaves them. */
 const selectIn = (p, sel, from, to) => p.evaluate(([sel, from, to]) => {
   const els = [...document.querySelectorAll(sel)];
