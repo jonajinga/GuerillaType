@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Quotes still under copyright are off the site (2026-11-08)
+
+- 242 quotes are gone from the site, because their words are likely still under copyright in the United States: lines from books, speeches and translations published after 1930, and popular rewordings that no early print backs up. 199 quotes remain.
+- A link to a quote that is gone still works. Its page opens the quotes list, which says the quote is no longer on the site. A practice link to it says so too and gives you another quote, and a shared run on it shows its numbers with the same plain sentence.
+- Today's quote, Previous and Next quote, your collections and your favorites only ever hold quotes that are on the site. Marks you had on a quote that is gone (typed, read, favorite) go quietly. A personal best set on one stays on your stats, marked "No longer on the site".
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.

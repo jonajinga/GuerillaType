@@ -441,7 +441,7 @@ const typeRealRun = async () => {
 
 // =============================================================== B
 console.log("\nB. a quote run names the quote and carries no text");
-await page.goto(`${B}/practice/?mode=quote&qid=q-do-love`, { waitUntil: "domcontentloaded" });
+await page.goto(`${B}/practice/?mode=quote&qid=q-emerson-friend`, { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector(".tt-char", { timeout: t }), "B. the quote is on the surface");
 await page.click(".tt-stage").catch(() => {});
 await typeRealRun();
@@ -454,11 +454,11 @@ const quoteRow = await shareFromStats(quoteSession.id);
 if (!quoteRow) await bail("B. the quote row has a Share button");
 {
   const q = qOf(quoteRow.ds.shareShortUrl);
-  chk(q.get("src") === "q:q-do-love", "B. the row shares src=q:q-do-love", q.get("src"));
+  chk(q.get("src") === "q:q-emerson-friend", "B. the row shares src=q:q-emerson-friend", q.get("src"));
   const f = fragOf(quoteRow.ds.shareUrl);
   chk(!f.get("t"), "B. and no t at all — the landing page looks the words up", f.get("t") || "(absent)");
   chk(q.get("mode") === "quote", "B. the mode reads quote, not custom", q.get("mode"));
-  chk(quoteCardSrc === "q:q-do-love" && q.get("src") === quoteCardSrc,
+  chk(quoteCardSrc === "q:q-emerson-friend" && q.get("src") === quoteCardSrc,
     "B. and the results card named the same quote", `card ${quoteCardSrc} / row ${q.get("src")}`);
   /* The counterweight to sections C and D2: a replay travels wherever
      the link can say what was typed, and a public id says it. Without
@@ -598,13 +598,13 @@ console.log("\nC2. a published quote read through /custom/ keeps nothing");
    two is asked first decides whether this browser keeps the words of a
    published quote for fifty runs. It shares by id, so it must not. */
 const CORPUS_TEXT_ID = "c_corpusquote";
-const CORPUS_BODY = "The only way to do great work is to love what you do.";
+const CORPUS_BODY = "The only way to have a friend is to be one.";
 await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
 await page.evaluate(({ id, body }) => {
   localStorage.setItem("tt:custom-texts", JSON.stringify([{
-    id, title: "Steve Jobs", createdAt: new Date().toISOString(), bytes: body.length,
+    id, title: "Ralph Waldo Emerson", createdAt: new Date().toISOString(), bytes: body.length,
     lastSeg: 0, segments: [body],
-    meta: { kind: "quote", sourceId: "q-do-love", title: "Steve Jobs" },
+    meta: { kind: "quote", sourceId: "q-emerson-friend", title: "Ralph Waldo Emerson" },
   }]));
 }, { id: CORPUS_TEXT_ID, body: CORPUS_BODY });
 await page.goto(`${B}/practice/?mode=custom&custom=${CORPUS_TEXT_ID}&seg=0`, { waitUntil: "domcontentloaded" });
@@ -630,7 +630,7 @@ await page.goto(`${B}/practice/?mode=custom&custom=${CORPUS_TEXT_ID}&seg=0`, { w
     const row = await shareFromStats(sess.id);
     if (row) {
       const q = qOf(row.ds.shareShortUrl), f = fragOf(row.ds.shareUrl);
-      chk(q.get("src") === "q:q-do-love", "C2. the row shares it by id", q.get("src"));
+      chk(q.get("src") === "q:q-emerson-friend", "C2. the row shares it by id", q.get("src"));
       chk(!f.get("t"), "C2. with no words in the link", f.get("t") || "(absent)");
     } else {
       chk(false, "C2. the row has a Share button");

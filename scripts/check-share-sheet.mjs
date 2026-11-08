@@ -449,8 +449,8 @@ chk(bookSrc === "bk:a-christmas-carol:0:0",
   "I. a book page links back to that exact page", bookSrc);
 const lessonSrc = await endEarly(`${B}/practice/?lesson=3`);
 chk(lessonSrc === "ls:3", "I. a lesson links back to the lesson", lessonSrc);
-const quoteSrc = await endEarly(`${B}/practice/?mode=quote&qid=q-do-love`);
-chk(quoteSrc === "q:q-do-love", "I. a quote links back by public id", quoteSrc);
+const quoteSrc = await endEarly(`${B}/practice/?mode=quote&qid=q-emerson-friend`);
+chk(quoteSrc === "q:q-emerson-friend", "I. a quote links back by public id", quoteSrc);
 const drillSrc = await endEarly(`${B}/practice/?drill=home-row`);
 chk(/^dr:/.test(drillSrc || ""), "I. a drill links back to the drill", drillSrc);
 

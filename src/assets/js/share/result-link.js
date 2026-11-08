@@ -3,7 +3,7 @@
    One run produces three URLs and the difference between them is the
    privacy rule of this whole feature, so it is worth stating plainly:
 
-     shortUrl   /r/?v=1&wpm=..&acc=..&src=q:q-do-love
+     shortUrl   /r/?v=1&wpm=..&acc=..&src=q:q-emerson-friend
                 Numbers, and at most a PUBLIC id. This is what goes to
                 X, Bluesky, Threads, Facebook, LinkedIn, Reddit,
                 Mastodon and WhatsApp -- the places a crawler reads.

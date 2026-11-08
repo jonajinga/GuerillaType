@@ -509,11 +509,11 @@ const FIXTURES = {
     result: {
       wpm: 84, raw: 90, accuracy: 99, consistency: 88, ms: 30100,
       chars: 210, errors: 2, mode: "custom", lang: "en-1k", layout: "qwerty",
-      target: "The only way to do great work is to love what you do.",
+      target: "The only way to have a friend is to be one.",
       keylog: [["T", 0], ["h", 80]],
       _meta: {},
     },
-    state: { mode: "custom", language: "en-1k", layout: "qwerty", _customMeta: { kind: "quote", sourceId: "q-do-love" } },
+    state: { mode: "custom", language: "en-1k", layout: "qwerty", _customMeta: { kind: "quote", sourceId: "q-emerson-friend" } },
   },
   customBook: {
     result: {
@@ -591,7 +591,7 @@ for (const [name, link] of Object.entries(built)) {
 }
 {
   const q = qOf(built.quote), f = fragOf(built.quote);
-  chk(q.get("src") === "q:q-do-love", "B. quote: named by its public id", q.get("src"));
+  chk(q.get("src") === "q:q-emerson-friend", "B. quote: named by its public id", q.get("src"));
   chk(!f.has("t"), "B. quote: and the text does NOT travel — the page looks it up", f.get("t") || "(absent)");
   chk(q.get("mode") === "quote", "B. quote: a quote typed through custom mode still says quote", q.get("mode"));
 }

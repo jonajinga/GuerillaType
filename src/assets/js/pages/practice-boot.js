@@ -25,6 +25,7 @@ import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/p
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
+import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -1194,6 +1195,9 @@ async function buildText() {
   }
   if (state.mode === "quote") {
     const all = await loadQuotes();
+    /* A quote taken off the site (engine/gone-quotes.js) leaves the
+       trail of this tab, so Previous and Next never land on it. */
+    pruneQuoteTrail(all);
     let q;
     /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
        by its id, whatever the address or the length chosen. */
@@ -1216,6 +1220,9 @@ async function buildText() {
       // Adopted, or taken from the trail: nothing to pick.
     } else if (params.get("qid")) {
       q = all.find((x) => x.id === params.get("qid"));
+      /* A link to a quote taken off the site: say so plainly, and type
+         another (the fallback below picks one). */
+      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
       const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
       const collId = params.get("collection");
@@ -1223,9 +1230,12 @@ async function buildText() {
       const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
       if (cur !== collId) setActiveCollection(collId);
       const c = getCollection(collId);
-      if (c && c.ids.length) {
+      /* Only the quotes still on the site: one taken off since it was
+         added is passed over (the quotes page lets it go). */
+      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      if (live.length) {
         const idx = getActiveIndex();
-        const qid = c.ids[idx % c.ids.length];
+        const qid = live[idx % live.length];
         q = all.find((x) => x.id === qid);
         // Pre-advance for next session.
         advanceActiveIndex();
@@ -5883,6 +5893,25 @@ const quoteTrail = (() => {
 })();
 function saveQuoteTrail() {
   try { sessionStorage.setItem(QUOTE_TRAIL_KEY, JSON.stringify(quoteTrail)); } catch {}
+}
+/* Drop from the trail every id that is not a quote on the site now (one
+   taken off since this tab had it), keeping the place on the quote the
+   test is at, or the nearest one before it. */
+function pruneQuoteTrail(all) {
+  if (!Array.isArray(all) || !all.length || !quoteTrail.ids.length) return;
+  const live = new Set(all.map((x) => x.id));
+  if (quoteTrail.ids.every((id) => live.has(id))) return;
+  let pos = -1;
+  const ids = [];
+  quoteTrail.ids.forEach((id, i) => {
+    if (!live.has(id)) return;
+    ids.push(id);
+    if (i <= quoteTrail.pos) pos = ids.length - 1;
+  });
+  quoteTrail.ids = ids;
+  quoteTrail.pos = ids.length ? Math.max(pos, 0) : -1;
+  saveQuoteTrail();
+  syncQuoteSteps();
 }
 /* A quote drawn fresh (not by Previous or Next): it becomes the newest,
    and any quotes after the place the test was at are let go, as a

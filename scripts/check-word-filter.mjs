@@ -162,8 +162,11 @@ console.log("\nF. generated practice words");
 console.log("\nG. what must not be filtered is not");
 {
   /* Words the filter blocks that must still be there, because these
-     collections are typed as written: Aesop's ass, the idiom "a cock and
-     bull story", and a quote that swears. */
+     collections are typed as written: Aesop's ass and the idiom "a cock
+     and bull story". The quote that swore (Alice Walker's, from The Color
+     Purple) left the site on 8 November 2026 with the other quotes still
+     under copyright, and no quote left holds a blocked word, so for
+     quotes the check is that their loader never asks the filter. */
   const item = (file, id) => {
     const d = JSON.parse(readFileSync(join(ROOT, "src/data", file), "utf8"));
     return (Array.isArray(d) ? d : Object.values(d)).find((x) => x && x.id === id) || null;
@@ -171,10 +174,11 @@ console.log("\nG. what must not be filtered is not");
   const kept = [
     ["parables.json", "p-aesop-ass-and-the-lap-dog", "Ass"],
     ["idioms.json", "id-cock-bull", "cock"],
-    ["quotes.json", "q-walker-purple", "pisses"],
   ].map(([file, id, word]) => [id, word, JSON.stringify(item(file, id) || "")]);
   const lost = kept.filter(([, word, text]) => !new RegExp(`\\b${word}\\b`).test(text)).map(([id]) => id);
-  chk(lost.length === 0, "parables, idioms and quotes keep words the filter would block (Aesop's ass, a cock and bull story)", lost.join(","));
+  chk(lost.length === 0, "parables and idioms keep words the filter would block (Aesop's ass, a cock and bull story)", lost.join(","));
+  const quoteSrc = ["src/assets/js/engine/quotes.js"].filter((p) => /wordfilter/.test(readFileSync(join(ROOT, p), "utf8")));
+  chk(quoteSrc.length === 0, "quotes are typed as written: the quote loader does not import the filter", quoteSrc.join(","));
   const books = readdirSync(join(ROOT, "src/content/books"));
   const moby = readFileSync(join(ROOT, "src/content/books", books.find((b) => /moby/.test(b))), "utf8");
   chk(books.length > 50 && /\bMoby[- ]Dick\b/.test(moby) && f.blockedIn(moby).length > 0, "the library's books are unfiltered (Moby-Dick still has every word)", `${f.blockedIn(moby).length} words the filter would block`);

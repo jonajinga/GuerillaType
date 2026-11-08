@@ -32,6 +32,11 @@ description: "Browse every quote in the library. Pick the one you want to type, 
   </div>
 </div>
 
+{#- A link to a quote taken off the site on 8 November 2026 lands here
+   (src/_redirects, scripts/apply-quote-removals.mjs) with ?gone=1, and
+   quotes-boot.js shows this line. #}
+<p class="lib-gone" id="quotes-gone" role="status" hidden>The quote that link opened is no longer on the site. Pick another from the list below.</p>
+
 <div class="lib-summary">
   <p class="lib-summary__count" id="quotes-count" aria-live="polite">{{ quotes.length }} quotes</p>
   <a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
