@@ -35,7 +35,7 @@
  * Autoplay policy: a browser lets a page make sound only after a
  * user gesture. The AudioContext is created lazily on the first
  * play, which during a run is always after a keystroke, and
- * ensureCtx() additionally refuses to create it while
+ * audioContext() (engine/audio-context.js) additionally refuses to create it while
  * navigator.userActivation says the page has never been interacted
  * with. So calling any play function before a gesture is a silent
  * no-op rather than a console warning, which is what the look gate
@@ -48,6 +48,8 @@
  *   playMistake();       // wrong keystroke
  *   playTimeWarning();   // a few seconds before a timed test ends
  */
+
+import { liveContext, existingContext, keyOutput, setKeySoundsOn } from "./audio-context.js";
 
 /* `kind` is "synth" (made in the browser) or "recorded". A recorded
    row also names its file, the cuts in it ([start, length] in seconds,
@@ -157,7 +159,6 @@ export const ERROR_SOUNDS = [
   { id: "off", name: "Off", note: "keys still sound; errors do not" },
 ];
 
-let ctx = null;
 let theme = "off";
 let errorSound = "thud";
 /* A short buzz on a mistake, where the phone supports it (the owner's
@@ -167,31 +168,11 @@ let haptics = false;
 let volume = 0.5;
 let hummer = 0; // running index for the "hum" theme's melody
 
-function activated() {
-  const ua = typeof navigator !== "undefined" ? navigator.userActivation : null;
-  return !ua || ua.hasBeenActive !== false;
-}
-
-// Stale-context guard. Some browsers suspend the AudioContext after
-// long idle; we resume() before each play to keep schedule timing
-// from drifting.
-function ensureCtx() {
-  if (ctx) return ctx;
-  if (!activated()) return null;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    ctx = new Ctx({ latencyHint: "interactive" });
-  } catch {
-    ctx = null;
-  }
-  return ctx;
-}
+/* The page's one context and its key-sound stage (engine/audio-context.js,
+   shared with the background sound). Made on the first play after a
+   gesture; a call before one is a silent no-op. */
 function live() {
-  const c = ensureCtx();
-  if (!c) return null;
-  if (c.state === "suspended") { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch {} }
-  return c;
+  return liveContext();
 }
 
 export function setSoundPrefs(prefs) {
@@ -200,6 +181,7 @@ export function setSoundPrefs(prefs) {
   if (typeof prefs.errorSound === "string") errorSound = prefs.errorSound;
   if (typeof prefs.volume === "number") volume = Math.max(0, Math.min(1, prefs.volume));
   if (typeof prefs.haptics === "boolean") haptics = prefs.haptics;
+  setKeySoundsOn(theme !== "off");
   /* A recorded set starts loading the moment it is the chosen one, so
      it is usually ready by the first keystroke. Nothing is fetched for
      any other theme. */
@@ -251,7 +233,7 @@ function tone({ freq = 800, type = "sine", attack = 0.001, release = 0.04, peak 
     osc.connect(lp); src = lp;
   }
   src.connect(g);
-  g.connect(c.destination);
+  g.connect(keyOutput(c));
   osc.start(now);
   osc.stop(now + attack + release + 0.02);
 }
@@ -298,7 +280,7 @@ function noise({ dur = 0.04, peak = 0.3, lowpass = 1200, highpass = 0, bandpass 
   }
   g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   node.connect(g);
-  g.connect(c.destination);
+  g.connect(keyOutput(c));
   src.start(now);
 }
 
@@ -497,6 +479,7 @@ const banks = new Map();
 /* The context that decodes: the live one if it exists, otherwise an
    offline one, which needs no gesture and makes no sound. */
 function decoder() {
+  const ctx = existingContext();
   if (ctx) return ctx;
   const Off = typeof window !== "undefined" ? (window.OfflineAudioContext || window.webkitOfflineAudioContext) : null;
   if (!Off) return null;
@@ -596,7 +579,7 @@ function playRecorded(row) {
   const g = c.createGain();
   g.gain.value = (row.gain || 0.5) * volume;
   src.connect(g);
-  g.connect(c.destination);
+  g.connect(keyOutput(c));
   src.start();
 }
 

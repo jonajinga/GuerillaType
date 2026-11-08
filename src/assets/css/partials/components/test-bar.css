@@ -282,6 +282,14 @@ html[data-read-text] .test-bar__read{display:inline-flex}
 .test-bar__read[aria-disabled="true"]:hover{color:var(--fg-2);background:transparent}
 .site-header__slot .test-bar__read{width:44px;padding:0}
 .site-header__slot .test-bar__read-word{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* The background sound (bg-sound-ui.js): only while a sound is chosen
+   (html[data-bg-sound], set in the head). Its icon says whether it
+   plays; the accent while it plays (aria-pressed, above), and the accent
+   alone when the last page left it playing and one press plays it again.
+   Its icons' rules are in pages/reader.css, which the reader shares. */
+.test-bar__bg{display:none}
+html[data-bg-sound] .test-bar__bg{display:inline-flex}
+.test-bar__bg[data-bg-offer]{color:var(--accent)}
 /* Touch screens: every control at least 44 px (plans/app.md). */
 @media (hover:none) and (pointer:coarse){
   .test-bar__btn{width:44px;height:44px}

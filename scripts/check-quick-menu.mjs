@@ -325,7 +325,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
 /* ── E: Quick settings on a computer ─────────────────────────────── */
 console.log("\nE. Quick settings");
 const ITEMS = ["theme", "background", "sound", "font", "readouts", "keyboard", "look", "pace"];
-const LABELS = ["Theme", "Background picture", "Key sound", "Typing font and size", "Live readouts", "On-screen keyboard", "How the text looks", "Pace cursor"];
+const LABELS = ["Theme", "Background picture", "Sound", "Typing font and size", "Live readouts", "On-screen keyboard", "How the text looks", "Pace cursor"];
 /* What each item chooses, as a list of [option id] pressed in turn, and
    the profile fields it must leave, as Settings would. */
 const PLAN = {

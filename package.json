@@ -110,6 +110,7 @@
     "look": "node scripts/check-look.mjs",
     "look-extras": "node scripts/check-look-extras.mjs",
     "sounds-backgrounds": "node scripts/check-sounds-backgrounds.mjs",
+    "background-sound": "node scripts/check-background-sound.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
     "xp": "node scripts/check-xp.mjs",

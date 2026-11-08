@@ -18,6 +18,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), and the other typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
 | Recorded key sounds: eleven sets cut from recordings on OpenGameArt and Kenney.nl | CC0 1.0 (ten), CC BY 3.0 (one) | `src/assets/sounds/`; see "Recorded key sounds" below |
+| Background sound: four ambience loops and ten pieces of music from OpenGameArt, Wikimedia Commons and Free Music Archive | CC0 1.0 (thirteen), Public domain (one) | `src/assets/audio/`; see "Background sound" below |
 | Background pictures: 231 works from the Cleveland Museum of Art (CC0), the Metropolitan Museum of Art (Open Access), the National Gallery of Art (open access), Statens Museum for Kunst (Public Domain Mark) and the Rijksmuseum (CC0) | CC0 / public domain | `src/assets/img/backgrounds/`; see "Background pictures" below |
 | Cover pictures: the covers of the Standard Ebooks editions the books and short stories are typed from, Arthur Rackham's drawings for Aesop's Fables (1912) and Milo Winter's pictures for The Aesop for Children (1919) | CC0 / public domain | `src/assets/img/covers/`; see "Cover pictures" below |
 | Lucide icons 1.57.0 (lucide-static; some derived from Feather, MIT) | ISC | `src/assets/img/icons/`, each file with its licence line, and drawn inline by the `inlineSvg` shortcode; the race game's car and ghost are inlined in `race-boot.js`. Full licence text, Feather's included, in `src/assets/vendor/licenses/lucide-LICENSE.txt`. Owner's decision of 2026-10-15: icons are Lucide only. Added 2026-10-15; earlier interface icons drawn by hand after Feather and Lucide were never credited, and the icon plan replaces them with this set. |
@@ -266,6 +267,40 @@ Workman's terms (https://github.com/workman-layout/Workman, LICENSE, read 2026-1
 Neither requires a public credit. Key positions are facts rather than copied files in every case.
 
 Not verifiable from the named sources: nothing. The eleventh home-row key and the number row of Sturdy, Semimak and Gallium are not shown by their authors (their diagrams stop at 3x10 letters); those caps keep the US QWERTY characters, a choice of this registry rather than something the authors specify.
+
+<!-- bg-sound:start (scripts/make-bg-audio.mjs) -->
+## Background sound
+
+The recorded background sounds in Settings -> Sound -> Background sound (notes/reading-features-plan.md, part C): 4 ambience loops and 10 pieces of music, each one AAC file in `src/assets/audio/`, fetched only when it is played (`src/assets/js/engine/bg-sound.js`). The sounds made in the browser (white, pink and brown noise, rain, a fan and waves) are written in `src/assets/js/engine/bg-noise.js` and use no file. Each license was read on the recording's own page on the date given. Every file was decoded, evened to -20 LUFS with one fixed gain (EBU R128; lowered where needed to keep the true peak at or under -1.5 dBTP) and encoded as AAC-LC, 80 kbps for a loop and 96 kbps for music, by `scripts/make-bg-audio.mjs` from `scripts/bg-audio-sources.json`. A loop's file holds its first second again after its end, so a decoder's padding never reaches the join. Nothing was added to any recording.
+
+Ambience:
+
+| Sound (file) | Source page | Author | License, as the page states it | Checked | What was changed |
+|---|---|---|---|---|---|
+| Rain (`rain-1.m4a`) | https://opengameart.org/content/rain-loopable ("Rain (loopable)"; source file `3.ogg` in `Rain OGG.zip`) | Ylmir | CC0: License(s): CC0 | 2026-11-08 | the whole recording, unchanged; loudness -22.1 LUFS, changed by +2.1 dB |
+| Forest (`forest-1.m4a`) | https://opengameart.org/content/forest-ambience ("Forest Ambience"; source file `Forest_Ambience.mp3`) | TinyWorlds | CC0: License(s): CC0; the page says "It loops seamlessly" | 2026-11-08 | the whole recording, unchanged; loudness -46.3 LUFS, changed by +26.3 dB |
+| Cafe (`cafe-1.m4a`) | https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg ("Cafe ambiance"; source file `Cafe_ambiance.ogg`) | Marble Toast | CC0: {{self\|cc-zero}}: "The gentle back ground sound of a cafe with people chatting", own work, 2024-07-07 | 2026-11-08 | 60 s from 300 s, its last 3 s crossfaded into the sound before its start; loudness -16.7 LUFS, changed by -3.3 dB |
+| Waves (`waves-1.m4a`) | https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg ("On a pebble beach"; source file `On_a_pebble_beach.ogg`) | earthcalling | Public domain: {{PD-author\|earthcalling}}, from PDSounds.org | 2026-11-08 | 37 s from 0 s, its last 3 s crossfaded into the sound before its start; loudness -20.7 LUFS, changed by -1.6 dB |
+
+Music:
+
+| Sound (file) | Source page | Author | License, as the page states it | Checked | What was changed |
+|---|---|---|---|---|---|
+| Washed Up (`washed-up-1.m4a`) | https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/washed-up/ ("Washed Up", from the album "Ocean Memory (Lo-fi Chill)"; source file `nOI7iSZu1JomcCiZGL8R8hwVQEQjcDv49AUyCLnz.mp3`) | HoliznaCC0 | CC0: licensed under a CC0 1.0 Universal License | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -11.7 LUFS, changed by -8.3 dB |
+| Calm Currents (`calm-currents-1.m4a`) | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/calm-currents-lofi-relax-calm/ ("Calm Currents ( Lofi , Relax , Calm )", from the album "Public Domain Lofi"; source file `4rKapZUMNnNSPAOvpjlfSH6B5Ib8rgEWdvjnM7C6.mp3`) | HoliznaCC0 | CC0: licensed under a CC0 1.0 Universal License | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -15.0 LUFS, changed by -5.0 dB |
+| Peaceful Drift (`peaceful-drift-1.m4a`) | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/peaceful-drift-lofi-nostalgic-calm/ ("Peaceful Drift ( Lofi , Nostalgic , Calm )", from the album "Public Domain Lofi"; source file `SQvtLguk6S1VSthv0oXWycoB6ipUS0pt8jzAxxPq.mp3`) | HoliznaCC0 | CC0: licensed under a CC0 1.0 Universal License | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -15.8 LUFS, changed by -4.2 dB |
+| Tokyo Sunset (`tokyo-sunset-1.m4a`) | https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/ ("Tokyo Sunset ( Lofi , Peaceful , Soft )", from the album "Public Domain Lofi"; source file `Xnd9Hr5AVzB68IlWcImKtXPlwCePD2G2m8ZFSVj4.mp3`) | HoliznaCC0 | CC0: licensed under a CC0 1.0 Universal License | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -15.5 LUFS, changed by -4.5 dB |
+| Calm Piano 1 (Vaporware) (`calm-piano-1.m4a`) | https://opengameart.org/content/calm-piano-1-vaporware ("Calm Piano 1 (Vaporware)"; source file `003_Vaporware_2.mp3`) | cynicmusic | CC0: License(s): CC0. Copyright/attribution notice: "ATTRIBUTION: The Cynic Project / cynicmusic.com / pixelsphere.org" | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -18.4 LUFS, changed by -1.6 dB |
+| Another August (`another-august-1.m4a`) | https://opengameart.org/content/another-august ("Another August"; source file `013_Another_August_0.mp3`) | cynicmusic | CC0: License(s): CC0. Copyright/attribution notice: "ATTRIBUTION: The Cynic Project / cynicmusic.com / pixelsphere.org" | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -18.8 LUFS, changed by -1.2 dB |
+| Goldberg Variations: Aria (J. S. Bach) (`goldberg-aria-1.m4a`) | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg ("Aria (Open Goldberg Variations, BWV 988)"; source file `Kimiko_Ishizaka_-_01_-_Aria.ogg`) | Kimiko Ishizaka | CC0: CC0 on the file's page; the project's site: "free of copyright (all uses allowed)" | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -26.5 LUFS, changed by +6.5 dB |
+| Goldberg Variations: Variation 13 (J. S. Bach) (`goldberg-13-1.m4a`) | https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg ("Variatio 13 a 2 Clav. (Open Goldberg Variations, BWV 988)"; source file `Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg`) | Kimiko Ishizaka | CC0: CC0 on the file's page | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -24.5 LUFS, changed by +4.5 dB |
+| Nocturne in E-flat major, Op. 9 No. 2 (Frédéric Chopin) (`nocturne-9-2-1.m4a`) | https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg ("Nocturne No. 2 in E-flat Major, Op. 9"; source file `Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg`) | Peter Johnston (Musopen) | CC0: CC0 on the file's page; "This work comes from the non profit U.S. organization Musopen" | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -14.8 LUFS, changed by -5.2 dB |
+| Nocturne in F-sharp major, Op. 15 No. 2 (Frédéric Chopin) (`nocturne-15-2-1.m4a`) | https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg ("Nocturne in F sharp major, Op. 15, no. 2"; source file `Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg`) | Musopen (the performer is not named) | CC0: CC0 on the file's page; "This work comes from the non profit U.S. organization Musopen" | 2026-11-08 | silence at each end trimmed to a quarter second; loudness -26.5 LUFS, changed by +3.9 dB |
+
+The Cynic Project asks for this credit with its CC0 music: "The Cynic Project / cynicmusic.com / pixelsphere.org".
+
+Not yet found: a fire recording under CC0 or in the public domain. The owner will take one from freesound.org with their own account.
+<!-- bg-sound:end -->
 
 ## Recorded key sounds
 

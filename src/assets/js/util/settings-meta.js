@@ -106,6 +106,11 @@ export const DEFAULTS = {
   "pref-haptics": false,
   "pref-timeWarning": "0",
   "pref-soundVolume": "50",
+  /* The background sound (bg-sound-ui.js): off, 30%, and not with the
+     first key. */
+  "pref-bgSound": "off",
+  "pref-bgVolume": "30",
+  "pref-bgFirstKey": false,
   "pref-themeFollowSystem": false,
   "pref-randomTheme": "off",
   "pref-background": "",
@@ -253,6 +258,9 @@ export const KEYWORDS = {
   "pref-soundTheme": "sound click audio noise",
   "pref-errorSound": "sound mistake audio",
   "pref-soundVolume": "sound loud quiet audio",
+  "pref-bgSound": "ambient ambience noise white noise brown noise pink noise rain fan waves cafe forest music lofi lo-fi piano focus",
+  "pref-bgVolume": "background sound loud quiet music noise",
+  "pref-bgFirstKey": "autoplay start background sound music noise",
   "pref-timeWarning": "sound timer",
   "pref-haptics": "vibration vibrate buzz haptic",
   "pref-readAloud": "screen reader speech voiceover nvda jaws talkback",

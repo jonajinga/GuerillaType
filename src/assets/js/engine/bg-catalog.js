@@ -1,0 +1,78 @@
+/* The background sounds (notes/reading-features-plan.md, part C; the
+   owner's answers of 7 November 2026): one list for Settings, Quick
+   settings, the player, the /license/ page (src/_data/bgSounds.js) and
+   the gate. Plain data and small helpers, safe to import at build time.
+
+   Kinds:
+     off      nothing plays
+     noise    made in the browser (engine/bg-noise.js); downloads nothing
+     loop     a recorded ambience loop, downloaded whole when played
+     shuffle  every music track, in a shuffled order
+     music    one music track, streamed when played
+
+   The recorded rows come from engine/bg-tracks.js, which
+   scripts/make-bg-audio.mjs writes from scripts/bg-audio-sources.json:
+   change the music there. */
+import { BG_TRACKS } from "./bg-tracks.js";
+
+export const BG_DEFAULT_VOLUME = 0.3;
+
+export const BG_NOISES = [
+  { id: "brown", kind: "noise", name: "Brown noise", note: "a deep, soft rumble" },
+  { id: "pink", kind: "noise", name: "Pink noise", note: "softer than white, like steady wind" },
+  { id: "white", kind: "noise", name: "White noise", note: "an even hiss" },
+  { id: "rain", kind: "noise", name: "Rain", note: "drops and a soft hiss" },
+  { id: "fan", kind: "noise", name: "Fan", note: "a low hum" },
+  { id: "waves", kind: "noise", name: "Waves", note: "slow swells" },
+];
+
+export const BG_OFF = { id: "off", kind: "off", name: "Off" };
+export const BG_SHUFFLE = { id: "music", kind: "shuffle", name: "All music, shuffled" };
+
+export const BG_LOOPS = BG_TRACKS.filter((t) => t.kind === "loop");
+export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
+
+export const BG_SOUNDS = [BG_OFF, ...BG_NOISES, ...BG_LOOPS, ...(BG_MUSIC.length ? [BG_SHUFFLE] : []), ...BG_MUSIC];
+
+export const bgById = (id) => BG_SOUNDS.find((s) => s.id === id) || null;
+
+/* A name that tells two of the same name apart: the Rain made in the
+   browser and the recorded one. */
+export function bgName(row) {
+  if (!row) return "";
+  const twin = BG_SOUNDS.some((s) => s !== row && s.name === row.name);
+  return twin && row.kind === "loop" ? `${row.name}, recorded` : row.name;
+}
+
+/* The background choices in a profile's preferences, with their
+   defaults: off, 30%, and "Start with my first key" off. */
+export function bgPrefsOf(prefs) {
+  const p = prefs || {};
+  const sound = typeof p.bgSound === "string" && bgById(p.bgSound) ? p.bgSound : "off";
+  const v = Number(p.bgVolume);
+  return {
+    sound,
+    volume: typeof p.bgVolume === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : BG_DEFAULT_VOLUME,
+    firstKey: p.bgFirstKey === true,
+  };
+}
+
+/* What plays, and who made it, as parts the page puts together: plain
+   text, and a link where a source page exists. */
+export function bgCreditParts(row) {
+  if (!row || row.kind === "off") return [];
+  if (row.kind === "noise") return [`${row.name}, made in your browser.`];
+  if (row.kind === "shuffle") return ["All music, shuffled."];
+  const c = row.credit || {};
+  const lic = c.license === "CC0" ? "CC0" : c.license === "Public domain" ? "Public domain" : c.license;
+  if (row.kind === "music") {
+    const what = row.composer ? `${row.name} (${row.composer})` : row.name;
+    return [`${what} by `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
+  }
+  return [`${row.name}, recorded by `, { href: c.url, text: c.by }, ` (${c.site}). ${lic}.`];
+}
+
+export const bgCreditText = (row) => bgCreditParts(row).map((p) => (typeof p === "string" ? p : p.text)).join("");
+
+/* The file sizes, for a person who asked the browser to save data. */
+export const bgSizeText = (row) => (row && row.bytes ? `${(row.bytes / 1e6).toFixed(1)} MB` : "");

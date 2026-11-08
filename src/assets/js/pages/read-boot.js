@@ -18,6 +18,7 @@
 import { mountReader } from "../reader/reader.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
+import { getActive } from "../profiles.js";
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -94,6 +95,7 @@ async function openBook(slug) {
     },
     onPlace: follow,
   });
+  soundButton();
 }
 
 async function openItem(kind, id) {
@@ -125,6 +127,17 @@ async function openItem(kind, id) {
     hrefFor: (s) => practiceHref(kind, id, s.at),
     onPlace: follow,
   });
+  soundButton();
+}
+
+/* The background sound's button in the reader's bar, before Zen
+   (bg-sound-ui.js; notes/reading-features-plan.md, part C), only while a
+   sound is chosen, and its script loaded only then. */
+function soundButton() {
+  const chosen = ((getActive() || {}).preferences || {}).bgSound;
+  if (!chosen || chosen === "off") { document.documentElement.removeAttribute("data-bg-sound"); try { localStorage.removeItem("tt:bg"); } catch {} return; }
+  const tools = host.querySelector(".reader__tools");
+  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__zen"))).catch(() => {});
 }
 
 const slug = q.get("book");

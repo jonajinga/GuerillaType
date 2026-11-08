@@ -19,6 +19,7 @@ All of it:
 - Per-key and per-bigram timing data used by the adaptive engine.
 - Theme preference, keyboard layout selection.
 - The keys that can delete the short links this browser made, if it made any.
+- Whether a background sound was playing when you left a page, kept for this tab only, in its `sessionStorage`, so the next page can offer it again.
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
 
@@ -69,6 +70,7 @@ This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless ag
 - IP address (discarded after country lookup).
 - Name, email, account, or any persistent identifier.
 - Cross-site tracking. Nothing follows you off this domain.
+- The background sound: which one you choose, or whether you play one at all.
 - Keystroke content. For public texts only, a finished run reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
 
 Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.

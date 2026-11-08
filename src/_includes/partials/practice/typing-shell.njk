@@ -247,6 +247,11 @@
       <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
       <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
+      {#- The background sound (bg-sound-ui.js; notes/reading-features-plan.md,
+          part C): plays and pauses the sound chosen in Sound. Shown only
+          while one is chosen, by html[data-bg-sound], which the head sets
+          from tt:bg before anything is drawn, so it never arrives late. -#}
+      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" aria-label="Background sound" aria-pressed="false" data-tip="<strong>Background sound</strong><br>Press to play."><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
       <div class="test-bar__more">
         <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
         {# The rest of what a test can do (decision 17), as a menu:
@@ -341,7 +346,7 @@
           {%- set quickSettings = [
             { id: "theme", label: "Theme", icon: "palette" },
             { id: "background", label: "Background picture", icon: "image" },
-            { id: "sound", label: "Key sound", icon: "volume-2" },
+            { id: "sound", label: "Sound", icon: "volume-2" },
             { id: "font", label: "Typing font and size", icon: "a-large-small" },
             { id: "readouts", label: "Live readouts", icon: "gauge" },
             { id: "keyboard", label: "On-screen keyboard", icon: "keyboard" },

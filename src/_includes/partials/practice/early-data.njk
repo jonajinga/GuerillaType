@@ -14,6 +14,12 @@
    book page asks for the book's outline and then the part that holds
    its chapter (scripts/lib/book-parts.mjs). The home page asks only
    when the test it opens on is a quote. #}
+{# The background sound's button (bg-sound-ui.js), when a sound is
+   chosen in this browser: set on <html> before the bar is drawn, so the
+   button is there from the first paint and nothing beside it moves. #}
+<script>{% minscript %}
+(function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
+{% endminscript %}</script>
 <script>{% minscript %}
 (function(){
   try{
