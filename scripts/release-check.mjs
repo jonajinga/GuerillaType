@@ -120,7 +120,7 @@ const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
 const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social"];
 /* Run against both builds: their sentences differ with accounts on. */
-const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy"];
+const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

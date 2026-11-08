@@ -121,20 +121,37 @@ self.addEventListener("fetch", (event) => {
   // goes through the same HTTP cache the browser would use, with no
   // timeout and no stale answer while online. The runtime cache is
   // named for the build, so a kept copy never outlives its deploy.
+  //
+  // A module that fails is remembered as a failure by the page for as
+  // long as it stays open (Stats would stay empty until a reload), so a
+  // failure here is worth a second look: the kept copy of this build if
+  // there is one, and otherwise the network once more, half a second
+  // later. A server error (5xx, 429) counts as a failure for this.
   if (url.pathname.startsWith("/assets/js/") && url.pathname.endsWith(".js")) {
     event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
+      const bad = (r) => r.status >= 500 || r.status === 429;
+      const keep = async (fresh) => {
         if (fresh.ok && fresh.type === "basic") {
           const cache = await caches.open(RUNTIME_CACHE);
           cache.put(req, fresh.clone());
         }
         return fresh;
+      };
+      let first;
+      try {
+        first = await fetch(req);
+        if (!bad(first)) return keep(first);
+      } catch (err) { first = err; }
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      await new Promise((r) => setTimeout(r, 500));
+      try {
+        const again = await fetch(req);
+        if (!bad(again) || first instanceof Error) return keep(again);
       } catch (err) {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        throw err;
+        if (first instanceof Error) throw err;
       }
+      return first;
     })());
     return;
   }

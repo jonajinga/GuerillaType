@@ -80,7 +80,7 @@ console.log("\nS. the source");
   chk(/import "\.\/panel-links\.js";/.test(main), "main.js, on every page, imports the link code");
   chk(!/(from|import)\s*\(?\s*"\.\/panels\.js/.test(main) && /import\("\.\/panels\.js" \+ V\)/.test(read("src/assets/js/panel-links.js")), "the dialog's own code is fetched only when one opens");
   chk(/export async function mountSettings\(/.test(read("src/assets/js/pages/settings-boot.js")), "settings-boot.js exports mountSettings");
-  chk(/export function mountStats\(/.test(read("src/assets/js/pages/stats-boot.js")), "stats-boot.js exports mountStats");
+  chk(/export (async )?function mountStats\(/.test(read("src/assets/js/pages/stats-boot.js")), "stats-boot.js exports mountStats");
   chk(/m\.mountSettings\(\)/.test(main) && /m\.mountStats\(/.test(main), "main.js mounts them on their own pages");
   chk(/"components\/panel\.css",/.test(read("eleventy.config.js")), "the dialog's stylesheet is in CSS_ORDER");
   chk(!/openSettingsModal|tt:pref/.test(main) && !/embed=1/.test(read("src/_includes/layouts/base.njk")) && !/settings-modal/.test(read("src/assets/css/partials/components/info-modal.css")), "the old iframe modal is gone");

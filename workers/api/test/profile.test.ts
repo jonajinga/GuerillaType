@@ -98,6 +98,10 @@ describe("public profile: the summary is validated and clamped", () => {
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "<b>evil</b>", input: "keyboard" } }).skill).toBeUndefined();
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "pen" } }).skill).toBeUndefined();
     expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "numpad", input: "keyboard" } }).skill).toEqual({ level: 5, xp: 10, layout: "numpad", input: "keyboard" });
+    /* A level in Cyrillic or Greek letters names its alphabet; any other value is no level at all. */
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "cyrl" } }).skill).toEqual({ level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "cyrl" });
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "latn" } }).skill).toBeUndefined();
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "keyboard", script: "<b>" } }).skill).toBeUndefined();
     expect(cleanSummary([1, 2])).toEqual(cleanSummary({}));
   });
 

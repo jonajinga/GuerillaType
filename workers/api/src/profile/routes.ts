@@ -42,6 +42,9 @@ export interface Skill {
   xp: number;
   layout: string;
   input: "keyboard" | "touch";
+  /* The alphabet, when it is not the Latin one (src/assets/js/engine/
+     skill-summary.js, SCRIPTS). Absent for a Latin level. */
+  script?: "cyrl" | "grek";
 }
 
 export interface Summary {
@@ -79,8 +82,9 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
     const level = num(k.level, 1, 1000, true);
     const xp = num(k.xp, 0, 1e9, true);
     if (level !== undefined && xp !== undefined && typeof k.layout === "string" && LAYOUT_IDS.includes(k.layout)
-      && (k.input === "keyboard" || k.input === "touch")) {
+      && (k.input === "keyboard" || k.input === "touch") && (k.script === undefined || k.script === "cyrl" || k.script === "grek")) {
       out.skill = { level, xp, layout: k.layout, input: k.input };
+      if (k.script === "cyrl" || k.script === "grek") out.skill.script = k.script;
     }
   }
 

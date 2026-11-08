@@ -7,21 +7,46 @@
 export const LEVEL_STEP = 5;
 
 export const INPUTS = ["keyboard", "touch"];
-/* One table, and one level, per keyboard layout and kind of input. */
-export const trackId = (layout, input = "keyboard") => `${typeof layout === "string" && /^[a-z0-9-]{1,24}$/.test(layout) ? layout : "qwerty"}|${input === "touch" ? "touch" : "keyboard"}`;
+
+/* The alphabets a track can be typed in besides the Latin one, each
+   with the language its reference is read in until a list of its own is
+   typed (notes/xp-all-lists.md). Latin text, code, numbers and every
+   other list share the layout's own track; a run mostly in Cyrillic or
+   Greek letters has a track of its own beside it, because its keys are
+   other keys and its speed is another skill. */
+export const SCRIPTS = { cyrl: { name: "Cyrillic", lang: "ru" }, grek: { name: "Greek", lang: "el" } };
+/* The alphabet of each language the site has a list for, where it is
+   not the Latin one. */
+export const LANG_SCRIPT = { ru: "cyrl", uk: "cyrl", bg: "cyrl", mk: "cyrl", be: "cyrl", sr: "cyrl", el: "grek" };
+export const langScript = (lang) => (Object.hasOwn(LANG_SCRIPT, String(lang)) ? LANG_SCRIPT[lang] : "latn");
+const isScript = (s) => typeof s === "string" && Object.hasOwn(SCRIPTS, s);
+
+/* One table, and one level, per keyboard layout, kind of input and
+   alphabet: "qwerty|keyboard", "qwerty|touch", "qwerty|keyboard|cyrl".
+   The Latin alphabet is the two-part id every track had before. */
+export const trackId = (layout, input = "keyboard", script = "latn") => `${typeof layout === "string" && /^[a-z0-9-]{1,24}$/.test(layout) ? layout : "qwerty"}|${input === "touch" ? "touch" : "keyboard"}${isScript(script) ? "|" + script : ""}`;
 export function parseTrackId(id) {
-  const m = /^([a-z0-9-]{1,24})\|(keyboard|touch)$/.exec(String(id || ""));
-  return m ? { layout: m[1], input: m[2] } : null;
+  const m = /^([a-z0-9-]{1,24})\|(keyboard|touch)(?:\|(cyrl|grek))?$/.exec(String(id || ""));
+  return m ? { layout: m[1], input: m[2], script: m[3] || "latn" } : null;
 }
+
+/* The language a track is read in: the one typed most on it, or, for a
+   track that has typed no list yet, its alphabet's (English for Latin). */
+export const trackLang = (tid, t) => {
+  if (t && typeof t.lang === "string" && t.lang) return t.lang;
+  const p = parseTrackId(tid);
+  return p && isScript(p.script) ? SCRIPTS[p.script].lang : "en";
+};
 
 /* The band a level stands for: level 13 is 60 to 65 wpm. */
 export const levelBand = (level) => [(Math.max(1, level) - 1) * LEVEL_STEP, Math.max(1, level) * LEVEL_STEP];
 /* The mastery target (the owner's decision 7): the next level's floor. */
 export const masteryTarget = (level) => Math.max(1, level) * LEVEL_STEP;
 
-/* The track of a stored run: its layout and whether it was typed on a
-   touch screen (session-recorder.js marks those `tch: 1`). */
-export const runTrack = (s) => trackId(s && s.layout, s && s.tch ? "touch" : "keyboard");
+/* The track of a stored run: its layout, whether it was typed on a
+   touch screen (session-recorder.js marks those `tch: 1`) and its
+   alphabet when that was not the Latin one (`scr: "cyrl"`). */
+export const runTrack = (s) => trackId(s && s.layout, s && s.tch ? "touch" : "keyboard", s && s.scr);
 
 /* The track shown in the menu and on a public profile: the one with a
    level that was used most in the last 30 days (the owner's decision
