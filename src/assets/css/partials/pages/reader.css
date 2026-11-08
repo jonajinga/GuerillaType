@@ -297,6 +297,9 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__other--next{margin-left:auto}
 .reader__other-link{gap:var(--space-1)}
 .reader__other-link .icon{width:18px;height:18px}
+/* A fact's source under it (read-boot.js openShort): quiet, in the
+   site's own type, as the wiki credit is. */
+.reader__source{margin:1.6em auto 0;font-family:var(--font-sans);font-size:.8em;line-height:1.5;color:var(--text-muted, inherit);text-align:center}
 /* A riddle's answer (notes/rhymes.md): after the riddle, shown only when asked. */
 .reader__answer{margin-top:var(--space-5)}
 .reader__answer-text{margin:0;color:var(--text);font-style:italic}

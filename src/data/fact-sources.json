@@ -1,0 +1,894 @@
+[
+ {
+  "title": "Planetary Fact Sheet",
+  "publisher": "NASA Goddard Space Flight Center",
+  "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-1",
+   "space-2",
+   "space-3",
+   "space-4",
+   "space-5",
+   "space-6",
+   "space-7",
+   "space-8",
+   "space-9",
+   "space-10",
+   "space-11",
+   "space-12",
+   "space-13",
+   "space-14",
+   "space-15",
+   "space-16",
+   "space-17",
+   "space-18",
+   "space-19",
+   "space-20",
+   "space-21",
+   "space-22",
+   "space-23",
+   "space-24",
+   "space-26",
+   "space-27",
+   "space-28",
+   "space-29",
+   "space-30",
+   "space-31",
+   "space-32",
+   "space-33",
+   "space-34"
+  ]
+ },
+ {
+  "title": "Introduction to the Skeletal System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-1",
+   "body-2",
+   "body-3",
+   "body-4",
+   "body-5",
+   "body-6"
+  ]
+ },
+ {
+  "title": "Sun: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/sun/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-35",
+   "space-36",
+   "space-37",
+   "space-38",
+   "space-39",
+   "space-40",
+   "space-41",
+   "space-42",
+   "space-43",
+   "space-44",
+   "space-45",
+   "space-46",
+   "space-47",
+   "space-48",
+   "space-49",
+   "language-1",
+   "space-50",
+   "space-51",
+   "space-52"
+  ]
+ },
+ {
+  "title": "Moon Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/moon/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-53",
+   "space-54",
+   "space-55",
+   "space-56",
+   "space-57",
+   "space-58",
+   "space-59",
+   "language-2",
+   "space-60",
+   "space-61",
+   "space-62",
+   "space-63",
+   "space-64"
+  ]
+ },
+ {
+  "title": "Mars: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/mars/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-65",
+   "space-66",
+   "space-67",
+   "space-68",
+   "space-69",
+   "space-70",
+   "space-71",
+   "space-72",
+   "space-73",
+   "space-74",
+   "space-75",
+   "space-76",
+   "space-77",
+   "space-78",
+   "space-104"
+  ]
+ },
+ {
+  "title": "Jupiter Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/jupiter/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-80",
+   "space-105",
+   "space-82",
+   "space-83",
+   "space-84",
+   "space-85",
+   "space-86",
+   "space-87",
+   "space-88",
+   "space-89",
+   "space-90",
+   "space-91"
+  ]
+ },
+ {
+  "title": "Saturn: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/saturn/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-92",
+   "space-93",
+   "space-94",
+   "space-95",
+   "space-96",
+   "space-97",
+   "space-98",
+   "space-99",
+   "space-100",
+   "space-101",
+   "space-102",
+   "space-103"
+  ]
+ },
+ {
+  "title": "Divisions of the Skeleton",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/divisions/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-7",
+   "body-8"
+  ]
+ },
+ {
+  "title": "Heart",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-9"
+  ]
+ },
+ {
+  "title": "Introduction to the Cardiovascular System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-10"
+  ]
+ },
+ {
+  "title": "Introduction to the Muscular System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/muscular/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-11",
+   "body-12"
+  ]
+ },
+ {
+  "title": "Introduction to the Human Body",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/body/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-13"
+  ]
+ },
+ {
+  "title": "Introduction to the Respiratory System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/respiratory/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-14"
+  ]
+ },
+ {
+  "title": "Introduction to the Digestive System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/digestive/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-15",
+   "body-16",
+   "body-17"
+  ]
+ },
+ {
+  "title": "Introduction to the Urinary System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/urinary/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-18",
+   "body-19"
+  ]
+ },
+ {
+  "title": "Introduction to the Endocrine System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/endocrine/",
+  "checked": "2026-11-08",
+  "facts": [
+   "language-3",
+   "body-20"
+  ]
+ },
+ {
+  "title": "Introduction to the Lymphatic System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/lymphatic/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-21",
+   "body-22"
+  ]
+ },
+ {
+  "title": "Mercury: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/mercury/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-79",
+   "space-81",
+   "space-106",
+   "space-107",
+   "space-108",
+   "space-109",
+   "space-110",
+   "space-111",
+   "space-112",
+   "space-113",
+   "space-114",
+   "space-115"
+  ]
+ },
+ {
+  "title": "Venus: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/venus/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-116",
+   "space-117",
+   "space-118",
+   "space-119",
+   "space-120",
+   "space-121",
+   "space-122",
+   "space-123",
+   "space-25",
+   "space-125",
+   "space-126",
+   "space-127",
+   "space-128"
+  ]
+ },
+ {
+  "title": "Uranus: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/uranus/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-129",
+   "space-130",
+   "space-131",
+   "space-132",
+   "space-133",
+   "space-134",
+   "space-135",
+   "space-136",
+   "space-137",
+   "space-138",
+   "space-139"
+  ]
+ },
+ {
+  "title": "Neptune: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/neptune/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-140",
+   "space-141",
+   "space-142",
+   "space-143",
+   "space-144",
+   "space-145",
+   "space-146",
+   "space-147",
+   "space-175",
+   "space-149",
+   "space-150",
+   "space-151",
+   "space-152",
+   "space-153"
+  ]
+ },
+ {
+  "title": "Facts About Earth",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/earth/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "language-4",
+   "space-154",
+   "space-176",
+   "space-156",
+   "space-157",
+   "earth-1",
+   "space-158",
+   "earth-2",
+   "earth-3",
+   "earth-4",
+   "earth-5",
+   "oceans-1",
+   "oceans-2",
+   "earth-6",
+   "earth-7",
+   "earth-8",
+   "space-159",
+   "space-160"
+  ]
+ },
+ {
+  "title": "Pluto: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-161",
+   "space-162",
+   "space-163",
+   "space-164",
+   "space-165",
+   "space-166",
+   "space-177",
+   "space-168",
+   "space-169",
+   "space-170",
+   "space-171",
+   "space-172",
+   "space-173",
+   "space-174"
+  ]
+ },
+ {
+  "title": "Understanding Lightning Science",
+  "publisher": "National Weather Service",
+  "url": "https://www.weather.gov/safety/lightning-science-overview",
+  "checked": "2026-11-08",
+  "facts": [
+   "earth-9",
+   "earth-10",
+   "earth-11",
+   "earth-12",
+   "earth-13",
+   "earth-14"
+  ]
+ },
+ {
+  "title": "How much oxygen comes from the ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "oceans-3"
+  ]
+ },
+ {
+  "title": "How Much Water is There on Earth?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth",
+  "checked": "2026-11-08",
+  "facts": [
+   "earth-15",
+   "earth-16",
+   "earth-17",
+   "earth-18",
+   "earth-19"
+  ]
+ },
+ {
+  "title": "Blue Whale",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/blue-whale",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-1",
+   "animals-2",
+   "animals-3",
+   "animals-4",
+   "animals-5",
+   "animals-6",
+   "animals-7"
+  ]
+ },
+ {
+  "title": "Humpback Whale",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-8",
+   "animals-9",
+   "animals-10",
+   "animals-11"
+  ]
+ },
+ {
+  "title": "Sperm Whale",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/sperm-whale",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-12",
+   "animals-13",
+   "animals-14",
+   "animals-15",
+   "animals-16"
+  ]
+ },
+ {
+  "title": "Killer Whale",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/killer-whale",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-17",
+   "animals-18",
+   "animals-19",
+   "animals-20"
+  ]
+ },
+ {
+  "title": "Green Turtle",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/green-turtle",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-21",
+   "animals-22",
+   "animals-23",
+   "animals-24",
+   "animals-25"
+  ]
+ },
+ {
+  "title": "Leatherback Turtle",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/leatherback-turtle",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-26",
+   "animals-27",
+   "animals-28",
+   "animals-29",
+   "animals-30"
+  ]
+ },
+ {
+  "title": "Common Bottlenose Dolphin",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/common-bottlenose-dolphin",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-31",
+   "animals-32",
+   "animals-33"
+  ]
+ },
+ {
+  "title": "Gray Whale",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/gray-whale",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-34",
+   "animals-35",
+   "animals-36",
+   "animals-37",
+   "animals-38"
+  ]
+ },
+ {
+  "title": "Hawaiian Monk Seal",
+  "publisher": "NOAA",
+  "url": "https://www.fisheries.noaa.gov/species/hawaiian-monk-seal",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-39",
+   "animals-40",
+   "animals-41",
+   "animals-42"
+  ]
+ },
+ {
+  "title": "Giant panda",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/giant-panda",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-43",
+   "animals-44",
+   "animals-45",
+   "animals-46",
+   "animals-47"
+  ]
+ },
+ {
+  "title": "Asian elephant",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/asian-elephant",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-48",
+   "animals-49",
+   "animals-50",
+   "animals-51",
+   "animals-52",
+   "animals-53",
+   "animals-54",
+   "animals-55"
+  ]
+ },
+ {
+  "title": "Cheetah",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/cheetah",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-56",
+   "animals-57",
+   "animals-58",
+   "animals-59",
+   "animals-60"
+  ]
+ },
+ {
+  "title": "Sloth bear",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/sloth-bear",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-61",
+   "animals-62",
+   "animals-63"
+  ]
+ },
+ {
+  "title": "Naked mole-rat",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/naked-mole-rat",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-64",
+   "animals-65",
+   "animals-66",
+   "animals-67",
+   "animals-68"
+  ]
+ },
+ {
+  "title": "What is Pollination?",
+  "publisher": "USDA Forest Service",
+  "url": "https://www.fs.usda.gov/wildflowers/pollinators/What_is_Pollination/index.shtml",
+  "checked": "2026-11-08",
+  "facts": [
+   "plants-1",
+   "plants-2",
+   "plants-3",
+   "plants-4",
+   "plants-5",
+   "plants-6"
+  ]
+ },
+ {
+  "title": "The General Sherman Tree - Sequoia & Kings Canyon National Parks (U.S. National Park Service)",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/seki/learn/nature/sherman.htm",
+  "checked": "2026-11-08",
+  "facts": [
+   "plants-7"
+  ]
+ },
+ {
+  "title": "Meet the Constants",
+  "publisher": "National Institute of Standards and Technology",
+  "url": "https://www.nist.gov/si-redefinition/meet-constants",
+  "checked": "2026-11-08",
+  "facts": [
+   "physics-1",
+   "physics-2",
+   "physics-3",
+   "physics-4",
+   "chemistry-1",
+   "physics-5",
+   "physics-6"
+  ]
+ },
+ {
+  "title": "Introduction to the Electromagnetic Spectrum",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/ems/01_intro/",
+  "checked": "2026-11-08",
+  "facts": [
+   "physics-15",
+   "physics-8",
+   "physics-9"
+  ]
+ },
+ {
+  "title": "Visible Light",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/ems/09_visiblelight/",
+  "checked": "2026-11-08",
+  "facts": [
+   "physics-10",
+   "physics-7",
+   "physics-12",
+   "physics-13",
+   "physics-11",
+   "space-124"
+  ]
+ },
+ {
+  "title": "PubChem Periodic Table of Elements (data table)",
+  "publisher": "National Center for Biotechnology Information, U.S. National Library of Medicine",
+  "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV",
+  "checked": "2026-11-08",
+  "facts": [
+   "chemistry-2",
+   "chemistry-3",
+   "chemistry-4",
+   "chemistry-5",
+   "chemistry-6",
+   "chemistry-7",
+   "chemistry-8",
+   "chemistry-9",
+   "chemistry-10",
+   "chemistry-11",
+   "chemistry-12",
+   "chemistry-13",
+   "chemistry-14",
+   "chemistry-15",
+   "chemistry-16",
+   "chemistry-17",
+   "chemistry-18",
+   "chemistry-19"
+  ]
+ },
+ {
+  "title": "How many oceans are there?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/howmanyoceans.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "geography-1",
+   "geography-2"
+  ]
+ },
+ {
+  "title": "How much water is in the ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/oceanwater.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "oceans-4"
+  ]
+ },
+ {
+  "title": "How fast is the Gulf Stream?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/gulfstreamspeed.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "oceans-5",
+   "oceans-6",
+   "geography-3"
+  ]
+ },
+ {
+  "title": "Googol",
+  "publisher": "Wolfram MathWorld",
+  "url": "https://mathworld.wolfram.com/Googol.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "numbers-1",
+   "language-5"
+  ]
+ },
+ {
+  "title": "Perfect Number",
+  "publisher": "Wolfram MathWorld",
+  "url": "https://mathworld.wolfram.com/PerfectNumber.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "numbers-2",
+   "numbers-3"
+  ]
+ },
+ {
+  "title": "Pi",
+  "publisher": "Wolfram MathWorld",
+  "url": "https://mathworld.wolfram.com/Pi.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "numbers-4",
+   "numbers-5",
+   "numbers-6",
+   "numbers-7"
+  ]
+ },
+ {
+  "title": "Prime Number",
+  "publisher": "Wolfram MathWorld",
+  "url": "https://mathworld.wolfram.com/PrimeNumber.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "numbers-9"
+  ]
+ },
+ {
+  "title": "Red panda",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/red-panda",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-69",
+   "animals-70",
+   "animals-71",
+   "animals-72"
+  ]
+ },
+ {
+  "title": "American bison",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/american-bison",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-73",
+   "animals-74",
+   "animals-75",
+   "animals-76",
+   "animals-77"
+  ]
+ },
+ {
+  "title": "Tiger",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/sumatran-tiger",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-78",
+   "animals-79",
+   "animals-80"
+  ]
+ },
+ {
+  "title": "Western lowland gorilla",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/western-lowland-gorilla",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-81",
+   "animals-82",
+   "animals-83",
+   "animals-84"
+  ]
+ },
+ {
+  "title": "Bald eagle",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/bald-eagle",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-85",
+   "animals-86",
+   "animals-87",
+   "animals-94"
+  ]
+ },
+ {
+  "title": "Komodo dragon",
+  "publisher": "Smithsonian Institution",
+  "url": "https://nationalzoo.si.edu/animals/komodo-dragon",
+  "checked": "2026-11-08",
+  "facts": [
+   "animals-90",
+   "animals-91",
+   "animals-92",
+   "animals-93"
+  ]
+ },
+ {
+  "title": "Comet Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/solar-system/comets/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-148",
+   "space-155",
+   "space-167",
+   "space-178",
+   "space-179",
+   "space-180"
+  ]
+ },
+ {
+  "title": "Asteroid Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/solar-system/asteroids/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-181",
+   "space-182",
+   "space-183",
+   "space-184",
+   "space-185",
+   "space-186",
+   "space-187",
+   "space-188",
+   "space-189",
+   "space-190"
+  ]
+ },
+ {
+  "title": "Blood",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-23"
+  ]
+ },
+ {
+  "title": "Structure of Bone Tissue",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/tissue.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-24",
+   "body-25"
+  ]
+ }
+]

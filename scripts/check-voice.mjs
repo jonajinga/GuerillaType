@@ -414,5 +414,16 @@ console.log("\nL. the built pages set curly quotes");
   }
 }
 
+console.log("\nM. the facts");
+{
+  /* The facts at /facts/ are the site's own words (notes/facts.md), so
+     they keep the voice as any other copy does; self-talk lines are
+     public-domain texts and are not read. */
+  const M = JSON.parse(read("scripts/lib/facts.json"));
+  const items = M.facts.map((f) => [`facts.json ${f.id}`, f.text]);
+  chk(items.length >= 100, `the facts are read (${items.length})`);
+  area("every fact keeps the voice", items);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

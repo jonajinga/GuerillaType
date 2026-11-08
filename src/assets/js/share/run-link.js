@@ -22,7 +22,7 @@ import { MODES } from "../og/labels.js";
    title and a blurb -- useful on a preview card, and nothing like the
    words that were typed -- so a replay is not offered for those
    rather than played against the wrong target. */
-export const REPLAYABLE_KINDS = new Set(["quote", "idiom", "parable", "poem", "book", "song", "rhyme", "twister"]);
+export const REPLAYABLE_KINDS = new Set(["quote", "idiom", "parable", "poem", "book", "song", "rhyme", "twister", "selftalk", "fact"]);
 
 /* The string the ENGINE typed for this piece, to the character, which
    is not the string painted above it. A poem was typed as its non-blank
@@ -109,7 +109,7 @@ export async function readRunLink(url, opts = {}) {
 /* The modes a viewer can type again, given the text. A lesson, a drill,
    a challenge and a game travel by id and their words are not in the
    link, so they are not here. */
-export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "quote", "idiom", "poem", "parable", "book", "custom", "wikipedia", "song", "rhyme", "twister"]);
+export const TYPEABLE = new Set(["time", "tape", "words", "zen", "adaptive", "quote", "idiom", "poem", "parable", "book", "custom", "wikipedia", "song", "rhyme", "twister", "selftalk", "fact"]);
 export const TIMED = new Set(["time", "tape"]);
 export const STANDARD_SECONDS = [15, 30, 60, 120];
 

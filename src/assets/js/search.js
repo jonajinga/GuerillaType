@@ -16,8 +16,8 @@
    generated /data/search-pages.json, which also gives each place the
    menus name its section, Practice, Learn, Library, You or More, and the
    old description words), and every book, poem, idiom and fable, each
-   opening its own page, and every quote, song, rhyme and tongue twister,
-   opening in the reader. Long texts match only where they hold the
+   opening its own page, and every quote, song, rhyme, tongue twister,
+   self-talk line and fact, opening in the reader. Long texts match only where they hold the
    words as typed; titles, authors and sections also match letters in
    order, so "chrstmas" still finds A Christmas Carol.
 
@@ -50,6 +50,8 @@ const PAGES = [
   { title: "Short stories", url: "/stories/", section: "Library" },
   { title: "Speeches", url: "/speeches/", section: "Library" },
   { title: "Songs", url: "/songs/", section: "Library", keywords: "lyrics folk songs ballads shanties" },
+  { title: "Self-talk", url: "/self-talk/", section: "Library", keywords: "affirmations encouragement stoic marcus aurelius epictetus emerson" },
+  { title: "Facts", url: "/facts/", section: "Library", keywords: "science trivia space body animals earth oceans" },
   { title: "Rhymes", url: "/rhymes/", section: "Library", keywords: "nursery rhymes mother goose limericks edward lear nonsense verse riddles" },
   { title: "Tongue twisters", url: "/tongue-twisters/", section: "Library", keywords: "tongue twisters peter piper alliteration elocution" },
   { title: "Word lists", url: "/wordlists/", section: "Library" },
@@ -115,7 +117,7 @@ const SHOWN = 12;
 const LOOSE_MAX = 40;
 /* The kinds, in the order the search page groups them, with the names
    of its group headings. */
-const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Rhyme", "Rhymes"], ["Tongue twister", "Tongue twisters"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
+const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Rhyme", "Rhymes"], ["Tongue twister", "Tongue twisters"], ["Self-talk", "Self-talk"], ["Fact", "Facts"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 /* Lower case, and literature's own characters read as their plain
@@ -150,7 +152,8 @@ const pageEntry = (p) => ({
   f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords),
 });
 
-function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [] }) {
+const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals", plants: "Plants", earth: "The earth and weather", oceans: "Oceans", physics: "Physics", chemistry: "Chemistry", numbers: "Numbers and mathematics", language: "Language and words", inventions: "Inventions", geography: "Geography" };
+function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [] }) {
   const out = [];
   const by = (...parts) => parts.filter(Boolean).join(" · ");
   /* sub: what it is beyond its kind (an author and a year, a source, a
@@ -188,6 +191,16 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
     kind: "Song", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?song=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
+  /* A self-talk line and a fact open in the reader too, found by their
+     words (/data/self-talk.json, /data/facts.json). */
+  for (const l of selftalk) out.push({
+    kind: "Self-talk", title: l.text, sub: by(l.writer, l.work), url: `/read/?selftalk=${encodeURIComponent(l.id)}`,
+    f: [[low(l.text), 1, false], [low(l.writer), 0.8, true], [low(l.work), 0.5, true]], mult: 0.7,
+  });
+  for (const f of facts) out.push({
+    kind: "Fact", title: f.text, sub: TOPIC_NAMES[f.topic] || "", url: `/read/?fact=${encodeURIComponent(f.id)}`,
+    f: [[low(f.text), 1, false]], mult: 0.7,
+  });
   /* A rhyme and a tongue twister likewise (notes/rhymes.md). */
   for (const s of rhymes) out.push({
     kind: "Rhyme", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?rhyme=${encodeURIComponent(s.id)}`,
@@ -214,8 +227,8 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
 function loadTexts() {
   if (loading) return loading;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json"].map(get))
-    .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters]) => {
+  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json"].map(get))
+    .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters, selftalk, facts]) => {
       const list = (v) => (Array.isArray(v) ? v : []);
       const byUrl = new Map(PAGES.map((p) => [p.url, p]));
       /* A navigation entry for an address PAGES already has gives it the
@@ -227,7 +240,7 @@ function loadTexts() {
         p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
       }
       extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters) });
+      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts) });
       loaded = true;
     });
   return loading;

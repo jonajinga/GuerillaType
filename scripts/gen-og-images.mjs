@@ -155,6 +155,15 @@ const SONG_CARD = "auld-lang-syne";
 counts.songs = 1;
 if (want("og/songs.png", mtime(join(DATA, "songs")))) jobs.push({ t: "content", src: `sg:${SONG_CARD}:0:0`, out: "og/songs.png" });
 
+/* self-talk and facts: one card for each list, at /og/self-talk.png and
+   /og/facts.png (no line or fact has a page of its own), each drawn as
+   that kind's card from one line or fact. */
+const SELFTALK_CARD = "marcus-37";
+const FACT_CARD = "space-21";
+counts.selftalk = 1;
+counts.facts = 1;
+if (want("og/self-talk.png", mtime(join(DATA, "self-talk")))) jobs.push({ t: "content", src: `st:${SELFTALK_CARD}`, out: "og/self-talk.png" });
+if (want("og/facts.png", mtime(join(DATA, "facts")))) jobs.push({ t: "content", src: `ft:${FACT_CARD}`, out: "og/facts.png" });
 /* rhymes and tongue twisters: one card each, /og/rhymes.png and
    /og/tongue-twisters.png (notes/rhymes.md), each the first page of one
    well-known item, drawn as its kind's card. */

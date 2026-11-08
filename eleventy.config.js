@@ -235,7 +235,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],

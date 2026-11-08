@@ -28,18 +28,20 @@
         two places. Settings has a button of its own in the header from
         768 px (the owner's request of 7 November 2026), so You's panel
         leaves it out; the phone menu keeps it under You.
-     G. At most 31 links in all the panels, or 34 with accounts on (the
+     G. At most 33 links in all the panels, or 36 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
-        and Highlights and notes in You and Wikipedia in Library, and 34
-        makes room for Speeches and Songs in Library; 31 with accounts off
-        makes room for Rhymes in Library, notes/rhymes.md),
+        and Highlights and notes in You and Wikipedia in Library, 34 made
+        room for Speeches and Songs in Library, and 33 and 36 make room
+        for Rhymes, Self-talk and Facts, notes/rhymes.md and
+        plans/navigation.md, section 17),
         a link that is a header button of its own, Settings, being in
         none; and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
-        in You's), or 12 in one of four groups (Learn, since
-        the owner moved Games there on 1 November: Lessons, Drills,
-        Challenges, Games), so a panel stays at most four short lists.
+        in You's), or 13 in one of four groups (Learn, since the owner
+        moved Games there on 1 November: Lessons, Drills, Challenges,
+        Games; Library, since Rhymes, Self-talk and Facts came), so a
+        panel stays at most four short lists.
      H. The phone menu holds every panel and footer link, and every tab's
         address is a menu link; the Library tab's sheet holds the Library
         menu's links, and the Learn tab's sheet Next lesson and the page
@@ -310,10 +312,12 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-const PANEL_MAX = site.accounts.enabled ? 34 : 31;
-chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 12 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+const PANEL_MAX = site.accounts.enabled ? 36 : 33;
+/* Four groups of at most four hold 13 at most: Library's, since Rhymes,
+   Self-talk and Facts came (plans/navigation.md, section 17). */
+chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 13 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 13 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 31 (34 with accounts on). */
+   panel, so it is not one of the panels' 33 (36 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
