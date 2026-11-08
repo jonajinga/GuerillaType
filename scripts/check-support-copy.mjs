@@ -25,7 +25,10 @@
         dedication covers; and no built page claims a copyright for the
         site or speaks of a license it had before (the "license history"
         group of scripts/lib/public-clean-terms.json).
-     E. No page invites a pull request.
+     E. Contributions are invited (the owner's decision of 8 November
+        2026): the guide's About this site and the contact page say that
+        anyone may help improve the site, and link to the repository and
+        its CONTRIBUTING.md.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
           npm run support-copy */
@@ -160,13 +163,15 @@ for (const f of all) {
 }
 chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
-console.log("\nE. nothing contradicts it");
-const prs = [];
-for (const f of all) {
-  const t = text(readFileSync(f, "utf8"));
-  if (/open a pull request|pull requests? (are )?welcome/i.test(t)) prs.push(f.slice(SITE.length));
+console.log("\nE. anyone may help");
+const REPO = "https://github.com/jonajinga/GuerillaType";
+for (const route of ["/guide/", "/contact/"]) {
+  say(route, "The code and the site's own words are in the public domain, so anyone may help improve them.");
+  const html = page(route) || "";
+  const linked = (u) => new RegExp(`href="?${u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}["\\s>]`).test(html);
+  chk(linked(REPO) && linked(`${REPO}/blob/main/CONTRIBUTING.md`), `${route} links to the repository and its CONTRIBUTING.md`);
 }
-chk(prs.length === 0, "no page invites a pull request", prs.slice(0, 4).join(" | "));
+chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "the repository has the CONTRIBUTING.md they link to");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
