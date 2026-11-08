@@ -9,7 +9,7 @@ The screenshots are in `/tmp/nav-audit/`, outside the repository. Comparisons wi
 Best in class here means the navigation disappears while a person types, and gets them anywhere in two clicks the rest of the time. Measurably:
 
 1. **Two clicks.** From any page, at any width, in both builds: every section and index page is at most two clicks away (open a menu, click; or one click on a footer link or a tab), and every single item is at most three. `check-menu-coverage` proves it. (This is decision 37, unchanged.)
-2. **Few links, none repeated.** At most 8 links per section's panel and 30 in all the header panels together (34 with accounts on, since the owner's decisions of 8 November 2026; sections 15 and 16); at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
+2. **Few links, none repeated.** At most 8 links per section's panel and 32 in all the header panels together (35 with accounts on, since the owner's decisions of 8 November 2026; sections 15, 16 and 17); at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
 3. **Short paths for the keyboard.** At most 8 Tab stops before the main content (today 14). Crossing a whole panel takes at most 8 Tabs (today 27 for Practice).
 4. **Targets.** Every navigation control is at least 44 by 44 CSS pixels (WCAG 2.5.5, the AAA level the accessibility plan wants where it is cheap). Nothing is under 24 pixels with too little space around it (2.5.8, AA).
 5. **The right pattern for the job.** Header menus are disclosures (a button that shows a list of links), not ARIA menus; Escape closes and returns focus to the button; nothing opens on hover (decision 38).
@@ -726,3 +726,11 @@ Wave 13 brought Speeches (`/speeches/`) and Songs (`/songs/`) to Library, which 
 - **Library** is four groups of at most four: Long texts (Books, Short stories, Speeches, Wikipedia), Short texts (Quotes, Idioms, Fables and parables), Poems and songs (Poetry, Songs) and Words (Word lists). Wikipedia's articles are typed a page at a time, as books and speeches are; songs sit beside the poems they are most like.
 - **Counts.** The panels hold 30 links with accounts off and 33 with them on (Practice 4, Learn 12 in four groups, Library 10 in four groups, You 4 or 7, Settings being the header's own button).
 - **Gates:** `check-menu-coverage` G allows 30 links in the panels with accounts off and 34 with them on, and 12 in a section's four groups of at most four.
+
+## 17. Self-talk and Facts in Library: 32 links, 35 with accounts on (8 November 2026)
+
+Self-talk (`/self-talk/`) and Facts (`/facts/`) came to Library, which grows from 10 links to 12. The owner's decision of 8 November 2026: both go in the Library menu, and the link limit rises as far as they need, to exactly the counts that result.
+
+- **Library** stays four groups of at most four: Long texts (Books, Short stories, Speeches, Wikipedia), Short texts (Quotes, Idioms, Fables and parables, Self-talk), Poems and songs (Poetry, Songs) and Words and facts (Word lists, Facts). Self-talk lines are short texts like quotes; facts sit with the word lists, the other plain material to type, so no group grows past four and Poems and songs keeps its room for Rhymes.
+- **Counts.** The panels hold 32 links with accounts off and 35 with them on (Practice 4, Learn 12 in four groups, Library 12 in four groups, You 4 or 7, Settings being the header's own button).
+- **Gates:** `check-menu-coverage` G allows exactly 32 links in the panels with accounts off and 35 with them on, and 12 in a section's four groups of at most four. Rhymes, added to Poems and songs on another branch at the same time, takes Library to 13 and each total one higher; whichever branch lands second raises these caps by one in the same commit.

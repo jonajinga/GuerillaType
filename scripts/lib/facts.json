@@ -1,0 +1,1514 @@
+{
+ "sources": [
+  {
+   "id": "s1",
+   "title": "Planetary Fact Sheet",
+   "publisher": "NASA Goddard Space Flight Center",
+   "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s2",
+   "title": "Introduction to the Skeletal System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/skeletal/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s3",
+   "title": "Sun: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/sun/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s4",
+   "title": "Moon Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/moon/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s5",
+   "title": "Mars: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mars/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s6",
+   "title": "Jupiter Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/jupiter/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s7",
+   "title": "Saturn: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/saturn/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s8",
+   "title": "Divisions of the Skeleton",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/skeletal/divisions/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s9",
+   "title": "Heart",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s10",
+   "title": "Introduction to the Cardiovascular System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s11",
+   "title": "Introduction to the Muscular System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/muscular/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s12",
+   "title": "Introduction to the Human Body",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/body/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s13",
+   "title": "Introduction to the Respiratory System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/respiratory/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s14",
+   "title": "Introduction to the Digestive System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/digestive/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s15",
+   "title": "Introduction to the Urinary System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/urinary/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s16",
+   "title": "Introduction to the Endocrine System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/endocrine/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s17",
+   "title": "Introduction to the Lymphatic System",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/lymphatic/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s18",
+   "title": "Mercury: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mercury/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s19",
+   "title": "Venus: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/venus/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s20",
+   "title": "Uranus: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/uranus/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s21",
+   "title": "Neptune: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/neptune/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s22",
+   "title": "Facts About Earth",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/earth/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s23",
+   "title": "Pluto: Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s24",
+   "title": "Understanding Lightning Science",
+   "publisher": "National Weather Service",
+   "url": "https://www.weather.gov/safety/lightning-science-overview",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s25",
+   "title": "How much oxygen comes from the ocean?",
+   "publisher": "NOAA National Ocean Service",
+   "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s26",
+   "title": "How Much Water is There on Earth?",
+   "publisher": "U.S. Geological Survey",
+   "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth",
+   "checked": "2026-11-08"
+  }
+ ],
+ "facts": [
+  {
+   "id": "space-1",
+   "topic": "space",
+   "text": "Mercury is about 4,900 kilometers across, a little more than a third as wide as Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-2",
+   "topic": "space",
+   "text": "A year on Mercury lasts about 88 Earth days.",
+   "source": "s1"
+  },
+  {
+   "id": "space-3",
+   "topic": "space",
+   "text": "A full day on Mercury, from one sunrise to the next, lasts about 176 Earth days, twice as long as its year.",
+   "source": "s1"
+  },
+  {
+   "id": "space-4",
+   "topic": "space",
+   "text": "Venus turns on its axis in the opposite direction from Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-5",
+   "topic": "space",
+   "text": "Venus takes about 243 Earth days to turn once on its axis, which is longer than its year of about 225 days.",
+   "source": "s1"
+  },
+  {
+   "id": "space-6",
+   "topic": "space",
+   "text": "The average temperature at the surface of Venus is about 464 degrees Celsius, hotter than on Mercury, which is closer to the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-7",
+   "topic": "space",
+   "text": "The air at the surface of Venus presses down about 92 times as hard as the air at the surface of Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-8",
+   "topic": "space",
+   "text": "Earth's axis is tilted about 23.4 degrees from upright compared with the path of its orbit.",
+   "source": "s1"
+  },
+  {
+   "id": "space-9",
+   "topic": "space",
+   "text": "The Moon is about 3,475 kilometers across, a little more than a quarter as wide as Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-10",
+   "topic": "space",
+   "text": "Gravity on the Moon is about one sixth as strong as gravity on Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-11",
+   "topic": "space",
+   "text": "The Moon is on average about 384,000 kilometers from Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-12",
+   "topic": "space",
+   "text": "The Moon takes about 27.3 days to travel once around Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-13",
+   "topic": "space",
+   "text": "Mars is about 6,800 kilometers across, roughly half as wide as Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-14",
+   "topic": "space",
+   "text": "A day on Mars lasts about 24.7 hours, only a little longer than a day on Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-15",
+   "topic": "space",
+   "text": "A year on Mars lasts about 687 Earth days.",
+   "source": "s1"
+  },
+  {
+   "id": "space-16",
+   "topic": "space",
+   "text": "Gravity at the surface of Mars is about 38 percent as strong as gravity on Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-17",
+   "topic": "space",
+   "text": "Jupiter is about 143,000 kilometers across, more than 11 times as wide as Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-18",
+   "topic": "space",
+   "text": "Jupiter turns once on its axis in just under 10 hours, the shortest day of any planet in the solar system.",
+   "source": "s1"
+  },
+  {
+   "id": "space-19",
+   "topic": "space",
+   "text": "Jupiter takes about 12 Earth years to travel once around the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-20",
+   "topic": "space",
+   "text": "Jupiter has more than 300 times the mass of Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-21",
+   "topic": "space",
+   "text": "Saturn is the only planet in the solar system that is less dense than water.",
+   "source": "s1"
+  },
+  {
+   "id": "space-22",
+   "topic": "space",
+   "text": "Saturn takes about 29 Earth years to travel once around the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-23",
+   "topic": "space",
+   "text": "Uranus is tipped on its side: its axis is tilted about 98 degrees.",
+   "source": "s1"
+  },
+  {
+   "id": "space-24",
+   "topic": "space",
+   "text": "Uranus takes about 84 Earth years to travel once around the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-26",
+   "topic": "space",
+   "text": "Neptune is on average about 4.5 billion kilometers from the Sun, about 30 times as far as Earth.",
+   "source": "s1"
+  },
+  {
+   "id": "space-27",
+   "topic": "space",
+   "text": "Earth is on average about 150 million kilometers, or 93 million miles, from the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-28",
+   "topic": "space",
+   "text": "Earth is about 147 million kilometers from the Sun at its closest and about 152 million kilometers at its farthest.",
+   "source": "s1"
+  },
+  {
+   "id": "space-29",
+   "topic": "space",
+   "text": "Earth travels around the Sun at about 30 kilometers per second.",
+   "source": "s1"
+  },
+  {
+   "id": "space-30",
+   "topic": "space",
+   "text": "To escape Earth's gravity without further push, an object must reach a speed of about 11.2 kilometers per second.",
+   "source": "s1"
+  },
+  {
+   "id": "space-31",
+   "topic": "space",
+   "text": "Pluto takes about 248 Earth years to travel once around the Sun.",
+   "source": "s1"
+  },
+  {
+   "id": "space-32",
+   "topic": "space",
+   "text": "Of the eight planets, Mercury has the most stretched, least circular orbit.",
+   "source": "s1"
+  },
+  {
+   "id": "space-33",
+   "topic": "space",
+   "text": "Mercury and Venus have no moons.",
+   "source": "s1"
+  },
+  {
+   "id": "space-34",
+   "topic": "space",
+   "text": "Jupiter, Saturn, Uranus and Neptune all have rings.",
+   "source": "s1"
+  },
+  {
+   "id": "body-1",
+   "topic": "body",
+   "text": "The skeleton, with its cartilage, ligaments and tendons, makes up about 20 percent of the body's weight.",
+   "source": "s2"
+  },
+  {
+   "id": "body-2",
+   "topic": "body",
+   "text": "Bones hold more calcium than any other organ in the body.",
+   "source": "s2"
+  },
+  {
+   "id": "body-3",
+   "topic": "body",
+   "text": "Most of the body's blood cells are made in the red marrow inside bones.",
+   "source": "s2"
+  },
+  {
+   "id": "body-4",
+   "topic": "body",
+   "text": "In adults, red marrow is found mainly in the skull, ribs, breastbone, collarbones, spine and pelvis.",
+   "source": "s2"
+  },
+  {
+   "id": "body-5",
+   "topic": "body",
+   "text": "Bones are living tissue: they need a blood supply, use oxygen and change shape in response to stress.",
+   "source": "s2"
+  },
+  {
+   "id": "body-6",
+   "topic": "body",
+   "text": "When there is too little calcium in the blood, the bones release some of theirs.",
+   "source": "s2"
+  },
+  {
+   "id": "space-35",
+   "topic": "space",
+   "text": "The Sun formed about 4.6 billion years ago from a spinning cloud of gas and dust.",
+   "source": "s3"
+  },
+  {
+   "id": "space-36",
+   "topic": "space",
+   "text": "The Sun is about 100 times as wide as Earth.",
+   "source": "s3"
+  },
+  {
+   "id": "space-37",
+   "topic": "space",
+   "text": "At its equator the Sun turns once in about 25 Earth days, but near its poles a turn takes about 36 days.",
+   "source": "s3"
+  },
+  {
+   "id": "space-38",
+   "topic": "space",
+   "text": "The center of the Sun is about 15 million degrees Celsius, hot enough for nuclear fusion.",
+   "source": "s3"
+  },
+  {
+   "id": "space-39",
+   "topic": "space",
+   "text": "It would take more than 330,000 Earths to match the mass of the Sun.",
+   "source": "s3"
+  },
+  {
+   "id": "space-40",
+   "topic": "space",
+   "text": "About 1.3 million Earths could fit inside the Sun.",
+   "source": "s3"
+  },
+  {
+   "id": "space-41",
+   "topic": "space",
+   "text": "The Sun holds about 99.8 percent of all the mass in the solar system.",
+   "source": "s3"
+  },
+  {
+   "id": "space-42",
+   "topic": "space",
+   "text": "The nearest star to the Sun is Proxima Centauri, about 4.2 light-years away.",
+   "source": "s3"
+  },
+  {
+   "id": "space-43",
+   "topic": "space",
+   "text": "A light-year is the distance light travels in one year, about 9.5 trillion kilometers.",
+   "source": "s3"
+  },
+  {
+   "id": "space-44",
+   "topic": "space",
+   "text": "The Sun takes about 230 million years to travel once around the center of the Milky Way.",
+   "source": "s3"
+  },
+  {
+   "id": "space-45",
+   "topic": "space",
+   "text": "The Sun is made mostly of hydrogen and helium.",
+   "source": "s3"
+  },
+  {
+   "id": "space-46",
+   "topic": "space",
+   "text": "The Sun's outer atmosphere, the corona, is much hotter than the surface below it.",
+   "source": "s3"
+  },
+  {
+   "id": "space-47",
+   "topic": "space",
+   "text": "Solar flares are the most powerful explosions in the solar system.",
+   "source": "s3"
+  },
+  {
+   "id": "space-48",
+   "topic": "space",
+   "text": "In 1859, a great solar storm made telegraph lines spark, shocking operators and setting their paper on fire.",
+   "source": "s3"
+  },
+  {
+   "id": "space-49",
+   "topic": "space",
+   "text": "In 1989, a solar storm knocked out power to about 6 million people in Quebec, Canada, for about 9 hours.",
+   "source": "s3"
+  },
+  {
+   "id": "language-1",
+   "topic": "language",
+   "text": "The Latin word for the Sun is \"sol,\" which gives English the word \"solar.\"",
+   "source": "s3"
+  },
+  {
+   "id": "space-50",
+   "topic": "space",
+   "text": "Scientists expect the Sun to shine for about another 5 billion years before it ends as a white dwarf.",
+   "source": "s3"
+  },
+  {
+   "id": "space-51",
+   "topic": "space",
+   "text": "The core of the Sun is about 8 times as dense as gold.",
+   "source": "s3"
+  },
+  {
+   "id": "space-52",
+   "topic": "space",
+   "text": "The Sun's corona can reach about 2 million degrees Celsius.",
+   "source": "s3"
+  },
+  {
+   "id": "space-53",
+   "topic": "space",
+   "text": "The Moon turns once on its axis in the time it takes to go around Earth, so the same side of the Moon always faces Earth.",
+   "source": "s4"
+  },
+  {
+   "id": "space-54",
+   "topic": "space",
+   "text": "No one saw the far side of the Moon until 1959, when a Soviet spacecraft flew past and photographed it.",
+   "source": "s4"
+  },
+  {
+   "id": "space-55",
+   "topic": "space",
+   "text": "The Apollo astronauts brought back about 382 kilograms of lunar rock and soil.",
+   "source": "s4"
+  },
+  {
+   "id": "space-56",
+   "topic": "space",
+   "text": "About 30 planets the size of Earth could fit side by side in the gap between Earth and the Moon.",
+   "source": "s4"
+  },
+  {
+   "id": "space-57",
+   "topic": "space",
+   "text": "The Moon moves about 2.5 centimeters, or an inch, farther from Earth each year.",
+   "source": "s4"
+  },
+  {
+   "id": "space-58",
+   "topic": "space",
+   "text": "The Moon goes once around Earth in about 27 days, but its phases take about 29 days to repeat, because Earth is moving around the Sun at the same time.",
+   "source": "s4"
+  },
+  {
+   "id": "space-59",
+   "topic": "space",
+   "text": "The Moon most likely formed after a body about the size of Mars crashed into the young Earth.",
+   "source": "s4"
+  },
+  {
+   "id": "language-2",
+   "topic": "language",
+   "text": "The dark patches on the Moon are called maria, Latin for \"seas,\" though they are plains of old lava.",
+   "source": "s4"
+  },
+  {
+   "id": "space-60",
+   "topic": "space",
+   "text": "In full sunlight the Moon's surface reaches about 127 degrees Celsius, and in darkness it falls to about minus 173 degrees.",
+   "source": "s4"
+  },
+  {
+   "id": "space-61",
+   "topic": "space",
+   "text": "The Moon's crust is thicker on its far side than on the side that faces Earth.",
+   "source": "s4"
+  },
+  {
+   "id": "space-62",
+   "topic": "space",
+   "text": "Earth's magnetic field is thousands of times stronger than the Moon's.",
+   "source": "s4"
+  },
+  {
+   "id": "space-63",
+   "topic": "space",
+   "text": "Tycho, a crater on the Moon, is more than 85 kilometers wide.",
+   "source": "s4"
+  },
+  {
+   "id": "space-64",
+   "topic": "space",
+   "text": "The Moon has only a very thin atmosphere, which gives no protection from the Sun's radiation or from falling meteoroids.",
+   "source": "s4"
+  },
+  {
+   "id": "space-65",
+   "topic": "space",
+   "text": "The ancient Romans named Mars after their god of war, because its reddish color reminded them of blood.",
+   "source": "s5"
+  },
+  {
+   "id": "space-66",
+   "topic": "space",
+   "text": "Mars looks red because the iron in its rocks and dust has rusted.",
+   "source": "s5"
+  },
+  {
+   "id": "space-67",
+   "topic": "space",
+   "text": "Sunlight takes about 13 minutes to travel from the Sun to Mars.",
+   "source": "s5"
+  },
+  {
+   "id": "space-68",
+   "topic": "space",
+   "text": "A day on Mars is called a sol, short for \"solar day.\"",
+   "source": "s5"
+  },
+  {
+   "id": "space-69",
+   "topic": "space",
+   "text": "Mars has two small, potato-shaped moons, Phobos and Deimos.",
+   "source": "s5"
+  },
+  {
+   "id": "space-70",
+   "topic": "space",
+   "text": "The moons of Mars, Phobos and Deimos, are named after the horses that pulled the chariot of Ares, the Greek god of war.",
+   "source": "s5"
+  },
+  {
+   "id": "space-71",
+   "topic": "space",
+   "text": "Phobos is slowly moving closer to Mars, and scientists expect it to crash into the planet or break apart in about 50 million years.",
+   "source": "s5"
+  },
+  {
+   "id": "space-72",
+   "topic": "space",
+   "text": "Mars is about half as wide as Earth, yet its surface has nearly the same area as all of Earth's dry land.",
+   "source": "s5"
+  },
+  {
+   "id": "space-73",
+   "topic": "space",
+   "text": "Valles Marineris, a canyon system on Mars, is about 3,900 kilometers long, long enough to stretch from California to New York.",
+   "source": "s5"
+  },
+  {
+   "id": "space-74",
+   "topic": "space",
+   "text": "Olympus Mons, a volcano on Mars, stands more than 40 kilometers tall from base to summit.",
+   "source": "s5"
+  },
+  {
+   "id": "space-75",
+   "topic": "space",
+   "text": "The thin air of Mars is made mostly of carbon dioxide, with some nitrogen and argon.",
+   "source": "s5"
+  },
+  {
+   "id": "space-76",
+   "topic": "space",
+   "text": "Temperatures on Mars range from about 20 degrees Celsius down to about minus 153 degrees.",
+   "source": "s5"
+  },
+  {
+   "id": "space-77",
+   "topic": "space",
+   "text": "Dust storms on Mars can grow large enough to cover much of the planet.",
+   "source": "s5"
+  },
+  {
+   "id": "space-78",
+   "topic": "space",
+   "text": "Mars's axis is tilted about 25 degrees, so Mars has seasons as Earth does, but each one lasts longer.",
+   "source": "s5"
+  },
+  {
+   "id": "space-104",
+   "topic": "space",
+   "text": "Mars has no rings, though its moon Phobos may one day break apart and leave a dusty ring around it.",
+   "source": "s5"
+  },
+  {
+   "id": "space-80",
+   "topic": "space",
+   "text": "If Jupiter were a hollow shell, about 1,000 Earths could fit inside it.",
+   "source": "s6"
+  },
+  {
+   "id": "space-105",
+   "topic": "space",
+   "text": "Jupiter is named after the chief god of Roman myth.",
+   "source": "s6"
+  },
+  {
+   "id": "space-82",
+   "topic": "space",
+   "text": "The stripes on Jupiter are cold, windy clouds of ammonia and water floating in an atmosphere of hydrogen and helium.",
+   "source": "s6"
+  },
+  {
+   "id": "space-83",
+   "topic": "space",
+   "text": "Sunlight takes about 43 minutes to travel from the Sun to Jupiter.",
+   "source": "s6"
+  },
+  {
+   "id": "space-84",
+   "topic": "space",
+   "text": "Jupiter spins nearly upright, tilted only about 3 degrees, so its seasons are mild.",
+   "source": "s6"
+  },
+  {
+   "id": "space-85",
+   "topic": "space",
+   "text": "Galileo first saw Jupiter's four big moons, Io, Europa, Ganymede and Callisto, in 1610.",
+   "source": "s6"
+  },
+  {
+   "id": "space-86",
+   "topic": "space",
+   "text": "Ganymede, a moon of Jupiter, is bigger than the planet Mercury.",
+   "source": "s6"
+  },
+  {
+   "id": "space-87",
+   "topic": "space",
+   "text": "Jupiter's moon Io has more active volcanoes than any other body in the solar system.",
+   "source": "s6"
+  },
+  {
+   "id": "space-88",
+   "topic": "space",
+   "text": "Jupiter's thin, dark rings were discovered in 1979 by the Voyager 1 spacecraft.",
+   "source": "s6"
+  },
+  {
+   "id": "space-89",
+   "topic": "space",
+   "text": "Jupiter has no true surface: it is mostly swirling gases and liquids.",
+   "source": "s6"
+  },
+  {
+   "id": "space-90",
+   "topic": "space",
+   "text": "Some winds on Jupiter blow at about 540 kilometers per hour.",
+   "source": "s6"
+  },
+  {
+   "id": "space-91",
+   "topic": "space",
+   "text": "Scientists have found signs of a vast ocean of liquid water beneath the icy crust of Europa, a moon of Jupiter.",
+   "source": "s6"
+  },
+  {
+   "id": "space-92",
+   "topic": "space",
+   "text": "Saturn is about 9 times as wide as Earth.",
+   "source": "s7"
+  },
+  {
+   "id": "space-93",
+   "topic": "space",
+   "text": "Sunlight takes about 80 minutes to travel from the Sun to Saturn.",
+   "source": "s7"
+  },
+  {
+   "id": "space-94",
+   "topic": "space",
+   "text": "Saturn is named after the Roman god of farming, who in the myths was the father of Jupiter.",
+   "source": "s7"
+  },
+  {
+   "id": "space-95",
+   "topic": "space",
+   "text": "Saturn is the farthest planet from Earth that people can see without a telescope, and it has been known since ancient times.",
+   "source": "s7"
+  },
+  {
+   "id": "space-96",
+   "topic": "space",
+   "text": "Saturn's rings stretch as far as 282,000 kilometers from the planet, yet the main rings are usually only about 10 meters thick.",
+   "source": "s7"
+  },
+  {
+   "id": "space-97",
+   "topic": "space",
+   "text": "Saturn's rings are named with letters of the alphabet in the order they were discovered.",
+   "source": "s7"
+  },
+  {
+   "id": "space-98",
+   "topic": "space",
+   "text": "Saturn's rings are made of billions of chunks of ice and rock, most of them between the size of a grain of dust and the size of a house.",
+   "source": "s7"
+  },
+  {
+   "id": "space-99",
+   "topic": "space",
+   "text": "Winds near Saturn's equator reach about 500 meters per second.",
+   "source": "s7"
+  },
+  {
+   "id": "space-100",
+   "topic": "space",
+   "text": "A six-sided jet stream circles Saturn's north pole.",
+   "source": "s7"
+  },
+  {
+   "id": "space-101",
+   "topic": "space",
+   "text": "Saturn's axis is tilted about 27 degrees, so Saturn has seasons as Earth does.",
+   "source": "s7"
+  },
+  {
+   "id": "space-102",
+   "topic": "space",
+   "text": "Enceladus, a moon of Saturn, sprays jets of water out into space.",
+   "source": "s7"
+  },
+  {
+   "id": "space-103",
+   "topic": "space",
+   "text": "Titan, a hazy moon of Saturn, has lakes of methane.",
+   "source": "s7"
+  },
+  {
+   "id": "body-7",
+   "topic": "body",
+   "text": "An adult human skeleton usually has 206 named bones.",
+   "source": "s8"
+  },
+  {
+   "id": "body-8",
+   "topic": "body",
+   "text": "Of an adult's 206 bones, 80 form the skull, spine, ribs and breastbone, and the other 126 are in the arms, legs, shoulders and hips.",
+   "source": "s8"
+  },
+  {
+   "id": "body-9",
+   "topic": "body",
+   "text": "A healthy adult heart pumps about 5 liters of blood every minute.",
+   "source": "s9"
+  },
+  {
+   "id": "body-10",
+   "topic": "body",
+   "text": "Blood reaches every cell in the body through tiny vessels called capillaries, which add up to thousands of miles.",
+   "source": "s10"
+  },
+  {
+   "id": "body-11",
+   "topic": "body",
+   "text": "Nearly every movement the body makes comes from muscles contracting.",
+   "source": "s11"
+  },
+  {
+   "id": "body-12",
+   "topic": "body",
+   "text": "Working muscles also make heat, which helps keep the body warm.",
+   "source": "s11"
+  },
+  {
+   "id": "body-13",
+   "topic": "body",
+   "text": "Every human body begins as a single fertilized cell.",
+   "source": "s12"
+  },
+  {
+   "id": "body-14",
+   "topic": "body",
+   "text": "Nerve signals start a new breath every 3 to 5 seconds.",
+   "source": "s13"
+  },
+  {
+   "id": "body-15",
+   "topic": "body",
+   "text": "The digestive tract is one long tube that runs from the mouth through the stomach and the small and large intestines.",
+   "source": "s14"
+  },
+  {
+   "id": "body-16",
+   "topic": "body",
+   "text": "Digestion begins in the mouth, as chewing breaks food into smaller pieces.",
+   "source": "s14"
+  },
+  {
+   "id": "body-17",
+   "topic": "body",
+   "text": "The waves of muscle that push food along the digestive tract are called peristalsis.",
+   "source": "s14"
+  },
+  {
+   "id": "body-18",
+   "topic": "body",
+   "text": "The urinary system helps control how many red blood cells the body makes, by releasing a hormone called erythropoietin.",
+   "source": "s15"
+  },
+  {
+   "id": "body-19",
+   "topic": "body",
+   "text": "The skin gets rid of some of the body's wastes through its sweat glands.",
+   "source": "s15"
+  },
+  {
+   "id": "language-3",
+   "topic": "language",
+   "text": "The word \"endocrine\" comes from Greek words meaning \"within\" and \"to separate.\"",
+   "source": "s16"
+  },
+  {
+   "id": "body-20",
+   "topic": "body",
+   "text": "Endocrine glands have no ducts: they release their hormones straight into the blood.",
+   "source": "s16"
+  },
+  {
+   "id": "body-21",
+   "topic": "body",
+   "text": "About 90 percent of the fluid that leaks out of the capillaries goes back into them, and the lymphatic system returns the rest to the blood.",
+   "source": "s17"
+  },
+  {
+   "id": "body-22",
+   "topic": "body",
+   "text": "Lymph nodes filter the fluid called lymph and remove germs from it.",
+   "source": "s17"
+  },
+  {
+   "id": "space-79",
+   "topic": "space",
+   "text": "Seen from Mercury, the Sun would look more than three times as large as it does from Earth.",
+   "source": "s18"
+  },
+  {
+   "id": "space-81",
+   "topic": "space",
+   "text": "Mercury is named after the swiftest of the ancient Roman gods.",
+   "source": "s18"
+  },
+  {
+   "id": "space-106",
+   "topic": "space",
+   "text": "Sunlight takes about 3.2 minutes to travel from the Sun to Mercury.",
+   "source": "s18"
+  },
+  {
+   "id": "space-107",
+   "topic": "space",
+   "text": "Mercury races around the Sun at nearly 47 kilometers per second, faster than any other planet.",
+   "source": "s18"
+  },
+  {
+   "id": "space-108",
+   "topic": "space",
+   "text": "Mercury turns once on its axis every 59 Earth days.",
+   "source": "s18"
+  },
+  {
+   "id": "space-109",
+   "topic": "space",
+   "text": "Mercury's axis is tilted only about 2 degrees, so the planet has no real seasons.",
+   "source": "s18"
+  },
+  {
+   "id": "space-110",
+   "topic": "space",
+   "text": "Mercury's metal core reaches about 85 percent of the way from its center to its surface.",
+   "source": "s18"
+  },
+  {
+   "id": "space-111",
+   "topic": "space",
+   "text": "Craters on Mercury are named after artists, musicians and writers who have died, among them Dr. Seuss.",
+   "source": "s18"
+  },
+  {
+   "id": "space-112",
+   "topic": "space",
+   "text": "Daytime on Mercury can reach about 430 degrees Celsius, and at night it can fall to about minus 180 degrees.",
+   "source": "s18"
+  },
+  {
+   "id": "space-113",
+   "topic": "space",
+   "text": "Mercury may hold water ice in deep craters near its poles, where sunlight never reaches.",
+   "source": "s18"
+  },
+  {
+   "id": "space-114",
+   "topic": "space",
+   "text": "At the surface, Mercury's magnetic field is only about 1 percent as strong as Earth's.",
+   "source": "s18"
+  },
+  {
+   "id": "space-115",
+   "topic": "space",
+   "text": "The Caloris basin on Mercury, made by an asteroid long ago, is about 1,550 kilometers across.",
+   "source": "s18"
+  },
+  {
+   "id": "space-116",
+   "topic": "space",
+   "text": "After the Sun and the Moon, Venus is the brightest object in Earth's sky.",
+   "source": "s19"
+  },
+  {
+   "id": "space-117",
+   "topic": "space",
+   "text": "Venus is named after the Roman goddess of love and beauty, and it is the only planet named after a goddess.",
+   "source": "s19"
+  },
+  {
+   "id": "space-118",
+   "topic": "space",
+   "text": "About 50 kilometers above the surface of Venus, the temperature is between 30 and 70 degrees Celsius and the air pressure is close to Earth's.",
+   "source": "s19"
+  },
+  {
+   "id": "space-119",
+   "topic": "space",
+   "text": "Sunlight takes about six minutes to reach Venus and about eight minutes to reach Earth.",
+   "source": "s19"
+  },
+  {
+   "id": "space-120",
+   "topic": "space",
+   "text": "Through a telescope, Venus shows phases like the Moon's, and Galileo was the first to see them.",
+   "source": "s19"
+  },
+  {
+   "id": "space-121",
+   "topic": "space",
+   "text": "At its closest, Venus comes within about 38 million kilometers of Earth.",
+   "source": "s19"
+  },
+  {
+   "id": "space-122",
+   "topic": "space",
+   "text": "The air of Venus is mostly carbon dioxide, and its thick clouds are made of sulfuric acid.",
+   "source": "s19"
+  },
+  {
+   "id": "space-123",
+   "topic": "space",
+   "text": "One mountain on Venus rises about 11 kilometers, higher than Mount Everest.",
+   "source": "s19"
+  },
+  {
+   "id": "space-25",
+   "topic": "space",
+   "text": "The surface of Venus is dotted with thousands of volcanoes.",
+   "source": "s19"
+  },
+  {
+   "id": "space-125",
+   "topic": "space",
+   "text": "Most of the features on Venus are named after women, real or from myth.",
+   "source": "s19"
+  },
+  {
+   "id": "space-126",
+   "topic": "space",
+   "text": "Venus is tilted only about 3 degrees, too little to give it seasons.",
+   "source": "s19"
+  },
+  {
+   "id": "space-127",
+   "topic": "space",
+   "text": "Venus has no magnetic field of its own.",
+   "source": "s19"
+  },
+  {
+   "id": "space-128",
+   "topic": "space",
+   "text": "The ancient Egyptians and Greeks saw Venus as two objects, a morning star and an evening star.",
+   "source": "s19"
+  },
+  {
+   "id": "space-129",
+   "topic": "space",
+   "text": "Uranus was the first planet found with a telescope, by William Herschel in 1781.",
+   "source": "s20"
+  },
+  {
+   "id": "space-130",
+   "topic": "space",
+   "text": "William Herschel wanted to name Uranus after King George III, but it was named for the Greek god of the sky.",
+   "source": "s20"
+  },
+  {
+   "id": "space-131",
+   "topic": "space",
+   "text": "Sunlight takes about 2 hours and 40 minutes to travel from the Sun to Uranus.",
+   "source": "s20"
+  },
+  {
+   "id": "space-132",
+   "topic": "space",
+   "text": "A day on Uranus lasts about 17 hours.",
+   "source": "s20"
+  },
+  {
+   "id": "space-133",
+   "topic": "space",
+   "text": "Uranus and Venus are the only planets that spin in the opposite direction from the rest.",
+   "source": "s20"
+  },
+  {
+   "id": "space-134",
+   "topic": "space",
+   "text": "The moons of Uranus are named after characters in the works of William Shakespeare and Alexander Pope.",
+   "source": "s20"
+  },
+  {
+   "id": "space-135",
+   "topic": "space",
+   "text": "Uranus looks blue-green because methane in its air absorbs the red part of sunlight.",
+   "source": "s20"
+  },
+  {
+   "id": "space-136",
+   "topic": "space",
+   "text": "Winds on Uranus can blow at about 900 kilometers per hour.",
+   "source": "s20"
+  },
+  {
+   "id": "space-137",
+   "topic": "space",
+   "text": "Uranus is a little wider than Neptune, but Neptune has more mass.",
+   "source": "s20"
+  },
+  {
+   "id": "space-138",
+   "topic": "space",
+   "text": "Uranus may have been knocked onto its side by a collision with an object the size of Earth long ago.",
+   "source": "s20"
+  },
+  {
+   "id": "space-139",
+   "topic": "space",
+   "text": "The air of Uranus can be as cold as about minus 224 degrees Celsius.",
+   "source": "s20"
+  },
+  {
+   "id": "space-140",
+   "topic": "space",
+   "text": "Neptune cannot be seen from Earth without a telescope.",
+   "source": "s21"
+  },
+  {
+   "id": "space-141",
+   "topic": "space",
+   "text": "Sunlight on Earth is about 900 times as bright as sunlight on Neptune.",
+   "source": "s21"
+  },
+  {
+   "id": "space-142",
+   "topic": "space",
+   "text": "Neptune was the first planet found by working out where it had to be with mathematics, rather than by searching the sky.",
+   "source": "s21"
+  },
+  {
+   "id": "space-143",
+   "topic": "space",
+   "text": "Galileo saw Neptune in 1612 and 1613, but he took it for a star.",
+   "source": "s21"
+  },
+  {
+   "id": "space-144",
+   "topic": "space",
+   "text": "Sunlight takes about 4 hours to travel from the Sun to Neptune.",
+   "source": "s21"
+  },
+  {
+   "id": "space-145",
+   "topic": "space",
+   "text": "A day on Neptune lasts about 16 hours, and its year about 165 Earth years.",
+   "source": "s21"
+  },
+  {
+   "id": "space-146",
+   "topic": "space",
+   "text": "For about 20 years of every 248, Pluto's oval orbit brings it closer to the Sun than Neptune.",
+   "source": "s21"
+  },
+  {
+   "id": "space-147",
+   "topic": "space",
+   "text": "Each of Neptune's four seasons lasts more than 40 years.",
+   "source": "s21"
+  },
+  {
+   "id": "space-175",
+   "topic": "space",
+   "text": "Triton, Neptune's biggest moon, was discovered in 1846, just 17 days after Neptune itself.",
+   "source": "s21"
+  },
+  {
+   "id": "space-149",
+   "topic": "space",
+   "text": "Neptune is named after the Roman god of the sea, and its moons after lesser sea gods and nymphs of Greek myth.",
+   "source": "s21"
+  },
+  {
+   "id": "space-150",
+   "topic": "space",
+   "text": "Triton is the only large moon in the solar system that travels around its planet in the opposite direction to the planet's spin.",
+   "source": "s21"
+  },
+  {
+   "id": "space-151",
+   "topic": "space",
+   "text": "The surface of Triton, a moon of Neptune, is about minus 235 degrees Celsius.",
+   "source": "s21"
+  },
+  {
+   "id": "space-152",
+   "topic": "space",
+   "text": "Winds on Neptune can blow at more than 2,000 kilometers per hour.",
+   "source": "s21"
+  },
+  {
+   "id": "space-153",
+   "topic": "space",
+   "text": "In 1989, Voyager 2 found a storm on Neptune big enough to hold the whole Earth.",
+   "source": "s21"
+  },
+  {
+   "id": "language-4",
+   "topic": "language",
+   "text": "Earth is the only planet whose English name does not come from Greek or Roman myth: it comes from Old English and Germanic words meaning \"the ground.\"",
+   "source": "s22"
+  },
+  {
+   "id": "space-154",
+   "topic": "space",
+   "text": "Earth is the only planet in the solar system with liquid water on its surface.",
+   "source": "s22"
+  },
+  {
+   "id": "space-176",
+   "topic": "space",
+   "text": "Earth is bigger than Mercury, Venus and Mars, the other rocky planets near the Sun.",
+   "source": "s22"
+  },
+  {
+   "id": "space-156",
+   "topic": "space",
+   "text": "Life on Earth may have begun in its oceans about 3.8 billion years ago.",
+   "source": "s22"
+  },
+  {
+   "id": "space-157",
+   "topic": "space",
+   "text": "A trip around the Sun takes Earth about 365.25 days, which is why the calendar adds a leap day every four years.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-1",
+   "topic": "earth",
+   "text": "The tilt of Earth's axis gives the planet its seasons: each half has summer when it leans toward the Sun.",
+   "source": "s22"
+  },
+  {
+   "id": "space-158",
+   "topic": "space",
+   "text": "The Moon steadies the wobble of Earth's axis, which has kept Earth's climate from swinging as widely as it might.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-2",
+   "topic": "earth",
+   "text": "Earth's inner core is a solid ball of iron and nickel, as hot as about 5,400 degrees Celsius.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-3",
+   "topic": "earth",
+   "text": "Earth's mantle, the layer between the core and the crust, is about 2,900 kilometers thick.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-4",
+   "topic": "earth",
+   "text": "Earth's crust is about 30 kilometers thick under the land on average, but only about 5 kilometers thick under the ocean.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-5",
+   "topic": "earth",
+   "text": "The plate that carries North America moves about as fast as your fingernails grow.",
+   "source": "s22"
+  },
+  {
+   "id": "oceans-1",
+   "topic": "oceans",
+   "text": "The ocean covers about 71 percent of Earth's surface and holds about 97 percent of its water.",
+   "source": "s22"
+  },
+  {
+   "id": "oceans-2",
+   "topic": "oceans",
+   "text": "The ocean is on average about 3.6 kilometers deep.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-6",
+   "topic": "earth",
+   "text": "Measured from its base on the sea floor, Mauna Kea in Hawaii is taller than Mount Everest, but most of it is underwater.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-7",
+   "topic": "earth",
+   "text": "The air near Earth's surface is about 78 percent nitrogen and 21 percent oxygen.",
+   "source": "s22"
+  },
+  {
+   "id": "earth-8",
+   "topic": "earth",
+   "text": "Earth's magnetic field flips direction, on average about once every 300,000 years, though not on any regular schedule.",
+   "source": "s22"
+  },
+  {
+   "id": "space-159",
+   "topic": "space",
+   "text": "If the Sun were as tall as a front door, Earth would be about the size of a nickel.",
+   "source": "s22"
+  },
+  {
+   "id": "space-160",
+   "topic": "space",
+   "text": "Most meteoroids that reach Earth burn up in the air before they can hit the ground.",
+   "source": "s22"
+  },
+  {
+   "id": "space-161",
+   "topic": "space",
+   "text": "Pluto was discovered in 1930 and was reclassified as a dwarf planet in 2006.",
+   "source": "s23"
+  },
+  {
+   "id": "space-162",
+   "topic": "space",
+   "text": "The name Pluto, after the Roman god of the underworld, was suggested in 1930 by Venetia Burney, a schoolgirl in Oxford, England.",
+   "source": "s23"
+  },
+  {
+   "id": "space-163",
+   "topic": "space",
+   "text": "Sunlight takes about 5.5 hours to travel from the Sun to Pluto.",
+   "source": "s23"
+  },
+  {
+   "id": "space-164",
+   "topic": "space",
+   "text": "At noon on Pluto the Sun is about 1/900 as bright as on Earth, but still about 300 times as bright as a full moon.",
+   "source": "s23"
+  },
+  {
+   "id": "space-165",
+   "topic": "space",
+   "text": "Pluto is about one fifth as wide as Earth.",
+   "source": "s23"
+  },
+  {
+   "id": "space-166",
+   "topic": "space",
+   "text": "A day on Pluto lasts about 153 hours.",
+   "source": "s23"
+  },
+  {
+   "id": "space-177",
+   "topic": "space",
+   "text": "Charon, Pluto's biggest moon, is about half as wide as Pluto, so the two are often called a double planet.",
+   "source": "s23"
+  },
+  {
+   "id": "space-168",
+   "topic": "space",
+   "text": "Charon goes around Pluto once in the time Pluto takes to spin once, so it hangs over the same spot on Pluto's surface.",
+   "source": "s23"
+  },
+  {
+   "id": "space-169",
+   "topic": "space",
+   "text": "The moons of Pluto are named after figures from the myths of the underworld.",
+   "source": "s23"
+  },
+  {
+   "id": "space-170",
+   "topic": "space",
+   "text": "The mountains of Pluto are huge blocks of water ice, 2 to 3 kilometers high.",
+   "source": "s23"
+  },
+  {
+   "id": "space-171",
+   "topic": "space",
+   "text": "Gravity on Pluto is about 6 percent as strong as gravity on Earth.",
+   "source": "s23"
+  },
+  {
+   "id": "space-172",
+   "topic": "space",
+   "text": "Pluto's thin air spreads out as Pluto nears the Sun and collapses as it moves away.",
+   "source": "s23"
+  },
+  {
+   "id": "space-173",
+   "topic": "space",
+   "text": "In 2015, NASA's New Horizons spacecraft flew past Pluto and its moons.",
+   "source": "s23"
+  },
+  {
+   "id": "space-174",
+   "topic": "space",
+   "text": "Pluto has about one sixth the mass of Earth's Moon.",
+   "source": "s23"
+  },
+  {
+   "id": "earth-9",
+   "topic": "earth",
+   "text": "Thunder is the sound of air that lightning has heated so fast that it bursts outward.",
+   "source": "s24"
+  },
+  {
+   "id": "earth-10",
+   "topic": "earth",
+   "text": "Lightning can heat the air it passes through to about 28,000 degrees Celsius, about five times as hot as the surface of the Sun.",
+   "source": "s24"
+  },
+  {
+   "id": "earth-11",
+   "topic": "earth",
+   "text": "To find how many miles away lightning struck, count the seconds from the flash to the thunder and divide by 5.",
+   "source": "s24"
+  },
+  {
+   "id": "earth-12",
+   "topic": "earth",
+   "text": "Thunder can usually be heard about 10 miles from a lightning strike, and lightning can strike about 10 miles from its storm.",
+   "source": "s24"
+  },
+  {
+   "id": "earth-13",
+   "topic": "earth",
+   "text": "Lightning is a giant spark that leaps when the electric charges in a storm grow too strong for the air to keep apart.",
+   "source": "s24"
+  },
+  {
+   "id": "earth-14",
+   "topic": "earth",
+   "text": "In a thunderstorm cloud, the top becomes positively charged and the middle and lower parts negatively charged.",
+   "source": "s24"
+  },
+  {
+   "id": "oceans-3",
+   "topic": "oceans",
+   "text": "About half of the oxygen made on Earth comes from the ocean, though ocean life uses up about as much.",
+   "source": "s25"
+  },
+  {
+   "id": "earth-15",
+   "topic": "earth",
+   "text": "If all of Earth's water were gathered into one ball, the ball would be about 1,385 kilometers across.",
+   "source": "s26"
+  },
+  {
+   "id": "earth-16",
+   "topic": "earth",
+   "text": "If all the water vapor in the air fell as rain at once, it would cover Earth with only about 2.5 centimeters of water.",
+   "source": "s26"
+  },
+  {
+   "id": "earth-17",
+   "topic": "earth",
+   "text": "More than two thirds of Earth's fresh water is frozen in ice caps and glaciers, and about 30 percent is under the ground.",
+   "source": "s26"
+  },
+  {
+   "id": "earth-18",
+   "topic": "earth",
+   "text": "Far more fresh water is stored under the ground than flows in all the rivers and lakes.",
+   "source": "s26"
+  },
+  {
+   "id": "earth-19",
+   "topic": "earth",
+   "text": "Every day, about 1,170 cubic kilometers of water rise into the air from Earth's surface as vapor.",
+   "source": "s26"
+  }
+ ]
+}

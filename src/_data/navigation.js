@@ -146,7 +146,9 @@ const sections = [
        at most four (scripts/check-menu-coverage.mjs). Wikipedia's
        articles are typed a page at a time, as books and speeches are, so
        they sit with the long texts; songs sit with the poems they are
-       most like. */
+       most like. Self-talk joined the short texts and Facts the word
+       lists on 8 November 2026 (the owner: both in Library, the link
+       limit raised as needed; plans/navigation.md, section 17). */
     groups: [
       {
         id: "long",
@@ -165,6 +167,7 @@ const sections = [
           { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
+          { label: "Self-talk", href: "/self-talk/", keywords: "self-talk affirmations encouragement stoic marcus aurelius epictetus emerson james allen" },
         ],
       },
       {
@@ -177,9 +180,10 @@ const sections = [
       },
       {
         id: "words",
-        label: "Words",
+        label: "Words and facts",
         items: [
           { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
+          { label: "Facts", href: "/facts/", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
         ],
       },
     ],

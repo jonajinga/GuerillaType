@@ -32,7 +32,7 @@ import { buildFragment, prefsMask } from "./codec.js";
    the file, not a copy of it: a mode id added in one place cannot go
    missing in the other. */
 import { MODES, LANGS, LAYOUTS } from "../og/labels.js";
-import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug } from "../engine/book-structure.js";
+import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, shortKindOf } from "../engine/book-structure.js";
 /* Which runs may have a short link: one rule, shared with the Pages
    Function that keeps them (functions/s/index.js). */
 import { splitRunLink } from "../og/short-run.js";
@@ -124,6 +124,16 @@ export function srcFor(ctx) {
     return `sg:${id}:${ch}:${state.bookPage}`;
   }
 
+  /* A self-talk line or a fact: its id, never its words (lib/og/
+     resolve.js, "st" and "ft"). A run that did not start at its start
+     keeps its words in the fragment instead. */
+  if (shortKindOf(state.bookSlug)) {
+    const kind = shortKindOf(state.bookSlug);
+    const id = String(state.bookSlug).slice(kind.length + 1);
+    if (state._resumeFrom || !okId(id)) return null;
+    return `${kind === "fact" ? "ft" : "st"}:${id}`;
+  }
+
   if (state.bookSlug) {
     const slug = String(state.bookSlug);
     if (!okId(slug)) return null;
@@ -153,6 +163,7 @@ export function modeFor(ctx) {
   if (isCustomBookSlug(state.bookSlug)) return "custom";
   if (isWikiBookSlug(state.bookSlug)) return "wikipedia";
   if (isSongBookSlug(state.bookSlug)) return "song";
+  if (shortKindOf(state.bookSlug)) return shortKindOf(state.bookSlug);
   const cm = state._customMeta || {};
   const candidates = [cm.kind, state.mode, result.mode];
   for (const m of candidates) {
@@ -232,6 +243,8 @@ export function shareText(ctx) {
     : state.lessonId != null ? `lesson ${state.lessonId}`
     : isWikiBookSlug(state.bookSlug) ? "Wikipedia article"
     : isSongBookSlug(state.bookSlug) ? "song"
+    : shortKindOf(state.bookSlug) === "selftalk" ? "self-talk line"
+    : shortKindOf(state.bookSlug) === "fact" ? "fact"
     : state.bookSlug ? "book page"
     : mode ? MODES[mode].toLowerCase()
     : "test";

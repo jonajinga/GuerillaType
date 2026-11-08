@@ -1,0 +1,431 @@
+[
+ {
+  "title": "Planetary Fact Sheet",
+  "publisher": "NASA Goddard Space Flight Center",
+  "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-1",
+   "space-2",
+   "space-3",
+   "space-4",
+   "space-5",
+   "space-6",
+   "space-7",
+   "space-8",
+   "space-9",
+   "space-10",
+   "space-11",
+   "space-12",
+   "space-13",
+   "space-14",
+   "space-15",
+   "space-16",
+   "space-17",
+   "space-18",
+   "space-19",
+   "space-20",
+   "space-21",
+   "space-22",
+   "space-23",
+   "space-24",
+   "space-26",
+   "space-27",
+   "space-28",
+   "space-29",
+   "space-30",
+   "space-31",
+   "space-32",
+   "space-33",
+   "space-34"
+  ]
+ },
+ {
+  "title": "Introduction to the Skeletal System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-1",
+   "body-2",
+   "body-3",
+   "body-4",
+   "body-5",
+   "body-6"
+  ]
+ },
+ {
+  "title": "Sun: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/sun/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-35",
+   "space-36",
+   "space-37",
+   "space-38",
+   "space-39",
+   "space-40",
+   "space-41",
+   "space-42",
+   "space-43",
+   "space-44",
+   "space-45",
+   "space-46",
+   "space-47",
+   "space-48",
+   "space-49",
+   "language-1",
+   "space-50",
+   "space-51",
+   "space-52"
+  ]
+ },
+ {
+  "title": "Moon Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/moon/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-53",
+   "space-54",
+   "space-55",
+   "space-56",
+   "space-57",
+   "space-58",
+   "space-59",
+   "language-2",
+   "space-60",
+   "space-61",
+   "space-62",
+   "space-63",
+   "space-64"
+  ]
+ },
+ {
+  "title": "Mars: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/mars/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-65",
+   "space-66",
+   "space-67",
+   "space-68",
+   "space-69",
+   "space-70",
+   "space-71",
+   "space-72",
+   "space-73",
+   "space-74",
+   "space-75",
+   "space-76",
+   "space-77",
+   "space-78",
+   "space-104"
+  ]
+ },
+ {
+  "title": "Jupiter Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/jupiter/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-80",
+   "space-105",
+   "space-82",
+   "space-83",
+   "space-84",
+   "space-85",
+   "space-86",
+   "space-87",
+   "space-88",
+   "space-89",
+   "space-90",
+   "space-91"
+  ]
+ },
+ {
+  "title": "Saturn: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/saturn/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-92",
+   "space-93",
+   "space-94",
+   "space-95",
+   "space-96",
+   "space-97",
+   "space-98",
+   "space-99",
+   "space-100",
+   "space-101",
+   "space-102",
+   "space-103"
+  ]
+ },
+ {
+  "title": "Divisions of the Skeleton",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/divisions/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-7",
+   "body-8"
+  ]
+ },
+ {
+  "title": "Heart",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/heart/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-9"
+  ]
+ },
+ {
+  "title": "Introduction to the Cardiovascular System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-10"
+  ]
+ },
+ {
+  "title": "Introduction to the Muscular System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/muscular/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-11",
+   "body-12"
+  ]
+ },
+ {
+  "title": "Introduction to the Human Body",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/body/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-13"
+  ]
+ },
+ {
+  "title": "Introduction to the Respiratory System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/respiratory/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-14"
+  ]
+ },
+ {
+  "title": "Introduction to the Digestive System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/digestive/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-15",
+   "body-16",
+   "body-17"
+  ]
+ },
+ {
+  "title": "Introduction to the Urinary System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/urinary/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-18",
+   "body-19"
+  ]
+ },
+ {
+  "title": "Introduction to the Endocrine System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/endocrine/",
+  "checked": "2026-11-08",
+  "facts": [
+   "language-3",
+   "body-20"
+  ]
+ },
+ {
+  "title": "Introduction to the Lymphatic System",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/lymphatic/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-21",
+   "body-22"
+  ]
+ },
+ {
+  "title": "Mercury: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/mercury/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-79",
+   "space-81",
+   "space-106",
+   "space-107",
+   "space-108",
+   "space-109",
+   "space-110",
+   "space-111",
+   "space-112",
+   "space-113",
+   "space-114",
+   "space-115"
+  ]
+ },
+ {
+  "title": "Venus: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/venus/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-116",
+   "space-117",
+   "space-118",
+   "space-119",
+   "space-120",
+   "space-121",
+   "space-122",
+   "space-123",
+   "space-25",
+   "space-125",
+   "space-126",
+   "space-127",
+   "space-128"
+  ]
+ },
+ {
+  "title": "Uranus: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/uranus/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-129",
+   "space-130",
+   "space-131",
+   "space-132",
+   "space-133",
+   "space-134",
+   "space-135",
+   "space-136",
+   "space-137",
+   "space-138",
+   "space-139"
+  ]
+ },
+ {
+  "title": "Neptune: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/neptune/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-140",
+   "space-141",
+   "space-142",
+   "space-143",
+   "space-144",
+   "space-145",
+   "space-146",
+   "space-147",
+   "space-175",
+   "space-149",
+   "space-150",
+   "space-151",
+   "space-152",
+   "space-153"
+  ]
+ },
+ {
+  "title": "Facts About Earth",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/earth/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "language-4",
+   "space-154",
+   "space-176",
+   "space-156",
+   "space-157",
+   "earth-1",
+   "space-158",
+   "earth-2",
+   "earth-3",
+   "earth-4",
+   "earth-5",
+   "oceans-1",
+   "oceans-2",
+   "earth-6",
+   "earth-7",
+   "earth-8",
+   "space-159",
+   "space-160"
+  ]
+ },
+ {
+  "title": "Pluto: Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-161",
+   "space-162",
+   "space-163",
+   "space-164",
+   "space-165",
+   "space-166",
+   "space-177",
+   "space-168",
+   "space-169",
+   "space-170",
+   "space-171",
+   "space-172",
+   "space-173",
+   "space-174"
+  ]
+ },
+ {
+  "title": "Understanding Lightning Science",
+  "publisher": "National Weather Service",
+  "url": "https://www.weather.gov/safety/lightning-science-overview",
+  "checked": "2026-11-08",
+  "facts": [
+   "earth-9",
+   "earth-10",
+   "earth-11",
+   "earth-12",
+   "earth-13",
+   "earth-14"
+  ]
+ },
+ {
+  "title": "How much oxygen comes from the ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "oceans-3"
+  ]
+ },
+ {
+  "title": "How Much Water is There on Earth?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth",
+  "checked": "2026-11-08",
+  "facts": [
+   "earth-15",
+   "earth-16",
+   "earth-17",
+   "earth-18",
+   "earth-19"
+  ]
+ }
+]

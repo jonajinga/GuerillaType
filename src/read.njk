@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Reader"
-description: "Read a quote, idiom, poem, parable, song or book from the library as plain prose, and type it from any paragraph."
+description: "Read a quote, idiom, poem, parable, song, self-talk line, fact or book from the library as plain prose, and type it from any paragraph."
 permalink: /read/
 pageSlug: read
 noindex: true
@@ -39,6 +39,8 @@ headScript: "partials/read/early.njk"
         var kinds = { quote: ["quotes", "the quote"], idiom: ["idioms", "the idiom"], parable: ["parables", "the parable"], poem: ["poetry", "the poem"] };
         if (/^[a-z]{2,3}:\d{1,12}$/.test(q.get("wiki") || "")) { a.href = "/wikipedia/"; l.textContent = "Back to Wikipedia"; return; }
         if (/^[a-z0-9-]{1,80}$/.test(q.get("song") || "")) { a.href = "/songs/"; l.textContent = "Back to songs"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("selftalk") || "")) { a.href = "/self-talk/"; l.textContent = "Back to self-talk"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("fact") || "")) { a.href = "/facts/"; l.textContent = "Back to facts"; return; }
         var slug = q.get("book");
         if (slug && /^[a-z0-9-]{1,120}$/.test(slug)) { a.href = "/library/" + slug + "/"; l.textContent = "Back to the book"; return; }
         for (var k in kinds) {

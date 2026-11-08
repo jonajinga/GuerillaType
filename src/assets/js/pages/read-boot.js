@@ -387,6 +387,72 @@ async function openSong(id) {
   soundButton();
 }
 
+/* ── A self-talk line or a fact (shorts/data.js) ──
+   Opened as a song is, by its address, and read as a book of one
+   paragraph. A fact's source is linked under it (the owner's decision:
+   every fact cites its source), with the list of every source; a line's
+   printing is named after a run, in the results card's Details, and on
+   /license/, as a song's is. */
+async function openShort(kind, id) {
+  const m = await import("../shorts/data.js");
+  const info = m.SHORTS[kind];
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = info.list;
+  if (backLabel) backLabel.textContent = `Back to ${info.listName}`;
+  say(`Loading the ${info.one}.`);
+  let r;
+  try { r = await m.loadShort(kind, id); } catch {
+    say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  if (!r) {
+    say(`There is no ${info.one} at this address. Choose one from the <a href="${info.list}">${info.listName}</a>.`);
+    return;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  document.title = `${kind === "fact" ? `A fact about ${m.topicName(r.topic).toLowerCase()}` : `A line by ${r.writer}`} (reader) | ${SITE}`;
+  const slug = `${kind}:${id}`;
+  const chapters = r.chapters;
+  const sig = bookStructureSig(chapters);
+  let foot = null;
+  if (kind === "fact" && r.source && /^https:\/\//.test(r.source.url)) {
+    foot = document.createElement("p");
+    foot.className = "reader__source";
+    foot.innerHTML = `Source: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.title)}</a>, ${esc(r.source.publisher)}, checked ${esc(r.source.checked)}. <a href="/data/fact-sources.json">Every fact's source</a>.`;
+  }
+  /* The lines or facts either side, in the list's order. */
+  const siblings = json(`/data/${info.dir}.json`).then((rows) => {
+    const list = Array.isArray(rows) ? rows.filter((x) => x && x.id) : [];
+    const short = (t) => { const s = String(t || ""); return s.length > 60 ? `${s.slice(0, 57).replace(/\s+\S*$/, "")}…` : s; };
+    const titles = new Map(list.map((x) => [x.id, short(x.text)]));
+    return siblingsOf(kind, id, list.map((x) => x.id), (x) => m.shortReadUrl(kind, x), (x) => titles.get(x));
+  });
+  mountReader(host, {
+    kind,
+    siblings,
+    id,
+    heading: 1,
+    foot,
+    book: {
+      slug,
+      title: r.title,
+      author: m.shortByline(kind, r),
+      unit: "part",
+      single: true,
+      chapters: [{ title: "", n: 1 }],
+      sig,
+      load: async () => [r.text],
+    },
+    findHighlight: HL,
+    open: null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+    onPlace: follow,
+  });
+  soundButton();
+}
+
 /* The person's own average speed, over their last twenty runs (three
    at least), or null: a time is left out rather than guessed. */
 function averageWpm() {
@@ -407,8 +473,10 @@ const slug = q.get("book");
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
 const song = q.get("song");
+const short = ["selftalk", "fact"].map((k) => [k, q.get(k)]).find(([, v]) => v && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80);
 if (wiki) openWiki(wiki[1], Number(wiki[2]));
 else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) openSong(song);
+else if (short) openShort(short[0], short[1]);
 else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
-else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/self-talk/">self-talk</a>, <a href="/facts/">facts</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

@@ -36,6 +36,9 @@ registerSource("wiki", {
 });
 /* Songs (notes/songs.md): in the reader by their id. */
 registerSource("song", { group: "Songs", order: 3, href: (id, ch) => `/read/?${q("song", id)}${ch ? `&ch=${ch}` : ""}` });
+/* Self-talk lines and facts (shorts/data.js): in the reader by their id. */
+registerSource("selftalk", { group: "Self-talk", order: 3, href: (id) => `/read/?${q("selftalk", id)}` });
+registerSource("fact", { group: "Facts", order: 3, href: (id) => `/read/?${q("fact", id)}` });
 /* A person's own texts: on the practice page, by their id. */
 registerSource("own", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?${q("book", "custom:" + id)}&ch=${ch || 0}&page=0` });
 registerSource("own-seg", { group: "Your texts", order: 7, href: (id, ch) => `/practice/?mode=custom&${q("custom", id)}&seg=${ch || 0}` });

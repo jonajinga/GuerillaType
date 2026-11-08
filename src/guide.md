@@ -339,6 +339,22 @@ The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every 
 - What you type is the song's words as a dated printing gives them. Verse numbers, the word "Chorus" and directions to the singer are left out, and a chorus is typed as often as the printing gives its words. The [license page](/license/#songs) names the collections.
 - A run of a song is its own mode, Song, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
 
+## Self-talk
+
+[Self-talk](/self-talk/) holds {{ selfTalk.lines.length | num }} short lines to say to yourself when you need steadying or courage, from writers published in 1930 or earlier: Marcus Aurelius, Epictetus, Ralph Waldo Emerson, James Allen, Samuel Smiles and others. Search them by their words, writer or book, or keep one writer, one theme (calm, courage, persistence, focus, kindness or growth) or one length.
+
+- A line has no page of its own. The line opens it in the reader, where **Next** and **Previous** go on through the list, and **Type** types it on the practice page.
+- Every line is word for word as a dated printing gives it, never rewritten. The [license page](/license/#self-talk) names the books and their printings, and the results card's Details names the book after a run.
+- A run of a line is its own mode, Self-talk, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+
+## Facts
+
+[Facts](/facts/) holds {{ facts.list.length | num }} short facts about space, the human body and the natural world, each one or two plain sentences that I wrote and checked against a source. Search them by their words, or keep one topic or one length.
+
+- A fact has no page of its own. It opens in the reader, with a link to its source and the day it was checked, and **Type** types it on the practice page. The results card's Details names the source too.
+- The facts are written to stay true: no records that someone may break, no counts that change from year to year. If you find a mistake, [tell me](/contact/).
+- A run of a fact is its own mode, Fact, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+
 ## Wikipedia
 
 The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedia. Search for one (press Enter or Search), open today's featured article, or press **Random article** for one of Wikipedia's vital articles, the topics its editors count most important. The articles you open are listed under **Recent articles**, newest first, with **Delete** beside each.
@@ -501,7 +517,7 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, and games. The books, short stories, speeches, songs, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, and facts. The books, short stories, speeches, songs, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -717,7 +733,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, self-talk lines, facts, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song, a self-talk line, or a fact opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 

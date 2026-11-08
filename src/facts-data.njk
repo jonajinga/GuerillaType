@@ -1,0 +1,10 @@
+---
+permalink: /data/facts.json
+eleventyExcludeFromCollections: true
+---
+{#- The facts for the site search (assets/js/search.js) and the reader's
+    Previous and Next: each fact's id, topic and words, in the list's
+    order. Their sources are in /data/fact-sources.json. -#}
+{%- set rows = [] -%}
+{%- for f in facts.list -%}{%- set rows = (rows.push({ id: f.id, topic: f.topic, text: f.text }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

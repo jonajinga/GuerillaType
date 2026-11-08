@@ -114,5 +114,20 @@ export const SONG_BOOK_PREFIX = "song:";
 export const SONG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSongBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(SONG_BOOK_PREFIX) && slug.length <= 85 && SONG_ID.test(slug.slice(SONG_BOOK_PREFIX.length));
-/* Not a library book: a text of your own, a Wikipedia article or a song. */
-export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug);
+/* A self-talk line or a fact (shorts/data.js): ?book=selftalk:<id> or
+   ?book=fact:<id>, typed as a book of one chapter and one paragraph, its
+   typed marks under that slug, opened by its address in the reader
+   (/read/?selftalk=<id>, /read/?fact=<id>) as a song is. Each kind's
+   runs are their own mode ("selftalk", "fact"), and neither earns a
+   library badge. */
+export const SHORT_BOOK_KINDS = ["selftalk", "fact"];
+export const shortKindOf = (slug) => {
+  if (typeof slug !== "string" || slug.length > 90) return null;
+  const i = slug.indexOf(":");
+  const kind = i > 0 ? slug.slice(0, i) : "";
+  return SHORT_BOOK_KINDS.includes(kind) && SONG_ID.test(slug.slice(i + 1)) ? kind : null;
+};
+export const isShortBookSlug = (slug) => shortKindOf(slug) !== null;
+/* Not a library book: a text of your own, a Wikipedia article, a song,
+   a self-talk line or a fact. */
+export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug) || isShortBookSlug(slug);
