@@ -57,9 +57,18 @@
         printed alone; fits 320 px.
      N. Zen reading: its button and Z hide everything of the site but
         the text, keep the theme, the size and the background picture,
-        say so to a screen reader, and Escape or the corner control
-        leaves; kept on this device and drawn so from the first paint,
-        without a layout shift; on the practice page too.
+        say so to a screen reader, and Escape or the X in the corner
+        leaves. The X (named Leave Zen) shows as Zen begins, goes on a
+        scroll down and comes back on a scroll up or a focus, fading only
+        without reduced motion and moving nothing. Kept on this device
+        and drawn so from the first paint, without a layout shift; on
+        the practice page too.
+     O. No cursor in read mode (the owner's report of 8 November 2026):
+        for a book, a poem and a quote, at full speed and with the
+        computer slowed six times, Read pressed at once, toggled, and
+        pressed after a run: in no frame is the typing cursor, the pace
+        cursor or a line beside the place mark drawn, nor is focus in a
+        field; the very start of a text has no place mark.
 
    Usage: node scripts/check-read-mode.mjs            (A and B)
           BASE_URL=http://127.0.0.1:8775 node scripts/check-read-mode.mjs */
@@ -429,8 +438,8 @@ chk(btnInfo.tag === "BUTTON" && btnInfo.pressed === "false" && !btnInfo.hidden, 
 }
 await p.click("#tt-read-btn");
 await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
-let st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, here: !!document.querySelector('#tt-read .reader__para[data-para="0"].is-here .reader__here'), focus: document.activeElement && document.activeElement.classList.contains("is-here") }));
-chk(st.pressed === "true" && st.stage === "none" && st.here && st.focus, "before a run: pressed, the text gone, the first stanza marked as the place, with focus", JSON.stringify(st));
+let st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, para: !!document.querySelector('#tt-read .reader__para[data-para="0"].is-here'), mark: !!document.querySelector("#tt-read .reader__here"), focus: document.activeElement && document.activeElement.classList.contains("is-here") }));
+chk(st.pressed === "true" && st.stage === "none" && st.para && !st.mark && st.focus, "before a run: pressed, the text gone, focus on the first stanza, and no place marked at the very start (it looked like a cursor)", JSON.stringify(st));
 await p.click("#tt-read-btn");
 await p.waitForTimeout(200);
 st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt.cursor, focus: document.activeElement && document.activeElement.id }));
@@ -733,9 +742,67 @@ console.log("\nN. zen reading");
   await q.keyboard.press("z");
   await q.waitForTimeout(300);
   chk((await chrome()).zen, "Z enters it");
-  await q.mouse.move(400, 400); await q.mouse.move(420, 410);
-  await q.waitForTimeout(100);
-  chk(await q.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).opacity === "1"), "the way out shows when the pointer moves");
+  /* The way out (the owner's request of 8 November 2026): an X, named
+     Leave Zen, shown as Zen begins, gone on a scroll down, back on a
+     scroll up, moving nothing as it comes and goes. In a short window,
+     so the poem scrolls, with Zen kept from a visit before (a browser
+     will not resize a window it has made full screen). */
+  {
+    const zc = await browser.newContext({ viewport: { width: 1280, height: 420 }, serviceWorkers: "block", reducedMotion: "reduce" });
+    await zc.addInitScript(() => { try { localStorage.setItem("tt:reader-zen", "1"); } catch {} });
+    const z2 = await zc.newPage();
+    z2.on("pageerror", (e) => qerrs.push(String(e).slice(0, 200)));
+    await z2.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+    await z2.waitForSelector(".reader__para", { timeout: 10000 });
+    await z2.waitForTimeout(400);
+    const exitNow = () => z2.evaluate(() => { const e = document.querySelector(".reader__zen-exit"); const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return { zen: document.documentElement.hasAttribute("data-zen"), op: cs.opacity, pe: cs.pointerEvents, name: e.getAttribute("aria-label"), text: e.textContent.trim(), tip: e.dataset.tip || "", icon: !!e.querySelector("svg"), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), y: Math.round(scrollY), trans: cs.transitionDuration }; });
+    let ex = await exitNow();
+    chk(ex.zen && ex.op === "1" && ex.pe === "auto" && ex.name === "Leave Zen" && ex.text === "" && ex.icon && /Leave Zen/.test(ex.tip) && ex.w >= 44 && ex.h >= 44,
+      "the way out is an X named Leave Zen, with its tip, at least 44 px, shown as Zen begins", JSON.stringify(ex));
+    const top0 = ex.top;
+    chk(parseFloat(ex.trans) <= 0.001, "with reduced motion it shows and goes without a fade", ex.trans);
+    await z2.mouse.move(640, 300);
+    for (let i = 0; i < 4; i++) { await z2.mouse.wheel(0, 250); await z2.waitForTimeout(80); }
+    await z2.waitForTimeout(300);
+    ex = await exitNow();
+    chk(ex.op === "0" && ex.pe === "none" && ex.y > 0, "scrolling down hides it, and a tap there reaches the text", JSON.stringify(ex));
+    await z2.mouse.wheel(0, -200);
+    await z2.waitForTimeout(300);
+    ex = await exitNow();
+    chk(ex.op === "1" && ex.pe === "auto" && ex.top === top0, "scrolling up shows it again, in the same place", JSON.stringify(ex));
+    for (let i = 0; i < 2; i++) { await z2.mouse.wheel(0, 250); await z2.waitForTimeout(80); }
+    await z2.waitForTimeout(1400);
+    await z2.evaluate(() => window.scrollBy(0, -150));
+    await z2.waitForTimeout(250);
+    chk((await exitNow()).op === "0", "a scroll the page makes by itself does not show it");
+    await z2.focus(".reader__zen-exit");
+    await z2.waitForTimeout(250);
+    chk((await exitNow()).op === "1", "focused by keyboard, it shows");
+    await z2.keyboard.press("Escape");
+    await z2.waitForTimeout(250);
+    chk(!(await exitNow()).zen, "and Escape leaves Zen");
+    await zc.close();
+    const m = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block", reducedMotion: "no-preference" });
+    const mp = await m.newPage();
+    await mp.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+    await mp.waitForSelector(".reader__para", { timeout: 10000 });
+    await mp.click(".reader__zen");
+    await mp.waitForTimeout(300);
+    const t = await mp.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).transitionDuration);
+    chk(parseFloat(t) >= 0.05 && parseFloat(t) <= 0.3, "without reduced motion it fades, briefly", t);
+    await m.close();
+  }
+  {
+    const m = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block", reducedMotion: "no-preference" });
+    const mp = await m.newPage();
+    await mp.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+    await mp.waitForSelector(".reader__para", { timeout: 10000 });
+    await mp.click(".reader__zen");
+    await mp.waitForTimeout(300);
+    const t = await mp.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).transitionDuration);
+    chk(parseFloat(t) >= 0.05 && parseFloat(t) <= 0.3, "without reduced motion it fades, briefly", t);
+    await m.close();
+  }
   /* Kept on this device, and drawn so from the first paint. */
   await q.addInitScript(() => { window.__ls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} });
   await q.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "domcontentloaded" });
@@ -780,6 +847,76 @@ console.log("\nN. zen reading");
   chk(!p1.zen && p1.reading && !p2.reading, "Escape leaves zen reading first, then the reader", JSON.stringify([p1, p2]));
   chk(qerrs.length === 0, "no page errors in zen reading", qerrs.slice(0, 2).join(" | "));
   await q.context().close();
+}
+
+/* ---------------------------------------------------------------- O */
+console.log("\nO. no cursor in read mode");
+{
+  /* Anything that draws like a cursor while the text is read: the
+     typing cursor, a letter marked as the cursor, the pace cursor, a
+     line beside the place mark, or a text caret in a field. Measured
+     every frame from the press of Read, so a cursor drawn for one frame
+     (the first paint, a slow machine, a toggle) is caught. */
+  const WATCH = () => {
+    window.__cursorSeen = [];
+    const look = () => {
+      const page = document.querySelector(".practice-page");
+      if (page && page.hasAttribute("data-reading")) {
+        for (const el of document.querySelectorAll(".tt-caret, .tt-pace-caret, .tt-char--cursor, #tt-read .reader__here")) {
+          const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+          const drawn = r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && Number(cs.opacity) > 0 && el.getClientRects().length > 0;
+          if (!drawn) continue;
+          if (el.classList.contains("reader__here")) { if (cs.boxShadow !== "none" || cs.borderLeftStyle !== "none") window.__cursorSeen.push("a line beside the place mark"); }
+          else window.__cursorSeen.push(el.className.toString().slice(0, 40));
+        }
+        const a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.getClientRects().length) window.__cursorSeen.push("focus in " + (a.id || a.tagName));
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  };
+  const seen = (pg) => pg.evaluate(() => [...new Set(window.__cursorSeen || [])]);
+  const CASES = [
+    ["a book", "/practice/?book=pride-and-prejudice&ch=0&page=0", true],
+    ["a poem", pUrl, true],
+    /* A quote starts again from the top after a run, so has no place. */
+    ["a quote", "/practice/?mode=quote&quote=short", false],
+  ];
+  for (const slow of [false, true]) {
+    for (const [name, url, keepsPlace] of CASES) {
+      const q = await newPage();
+      await q.addInitScript(WATCH);
+      if (slow) { const cdp = await q.context().newCDPSession(q); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 }); }
+      await q.goto(B + url, { waitUntil: "load" });
+      await ready(q);
+      /* Read at once, off and on again, and once more after a few
+         letters typed and the run ended. */
+      await q.click("#tt-read-btn");
+      await q.waitForSelector("#tt-read .reader__para", { timeout: 20000 });
+      await q.waitForTimeout(400);
+      const atStart = await q.evaluate(() => !!document.querySelector("#tt-read .reader__here"));
+      await q.click("#tt-read-btn");
+      await q.waitForTimeout(300);
+      await q.click("#tt-read-btn");
+      await q.waitForSelector("#tt-read .reader__para", { timeout: 20000 });
+      await q.waitForTimeout(400);
+      await q.click("#tt-read-btn");
+      await ready(q);
+      await q.focus("#tt-input");
+      const t = await target(q);
+      await q.keyboard.type(String(t).slice(0, 12), { delay: 20 });
+      await q.keyboard.press("Escape");
+      await q.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await q.click("#tt-read-btn");
+      await q.waitForSelector("#tt-read .reader__para", { timeout: 20000 });
+      await q.waitForTimeout(400);
+      const later = await q.evaluate(() => { const h = document.querySelector("#tt-read .reader__here"); return h ? h.textContent.replace("Your place: ", "") : null; });
+      const got = await seen(q);
+      chk(got.length === 0 && !atStart && (!keepsPlace || !!later), `${name}${slow ? ", the computer slowed six times" : ""}: no cursor in read mode, at its start, toggled, and after a run${keepsPlace ? ", where the place is marked by a line under it" : ""}`, JSON.stringify({ got, atStart, later }));
+      await q.context().close();
+    }
+  }
 }
 
 chk(errs.length === 0, "no page errors", errs.slice(0, 3).join(" | "));

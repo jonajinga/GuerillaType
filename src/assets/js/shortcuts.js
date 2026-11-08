@@ -36,6 +36,15 @@ function quickRestart() {
 function paragraphRestart() {
   try { return testConfig(getActive()).paragraphRestart || "tab"; } catch { return "tab"; }
 }
+/* A typing test's or a game's own input: "/" there opens search until
+   the run begins. */
+const TYPING_INPUTS = new Set(["tt-input", "tt-ghost-input", "game-input"]);
+const typingInput = (el) => !!(el && TYPING_INPUTS.has(el.id));
+/* A run in progress and not paused (util/run-state.js). */
+function runGoing() {
+  const b = document.body;
+  return !!b && b.hasAttribute("data-running") && !b.hasAttribute("data-paused");
+}
 const ALT_LABEL = isMac ? "⌥" : "Alt";
 const MOD_LABEL = isMac ? "⌘" : "Ctrl";
 
@@ -70,7 +79,7 @@ function rows() {
   }
   const site = [
     { keys: [MOD_LABEL, "K"], desc: "Search" },
-    { keys: ["/"], desc: off ? "Search, on a page without a test: turned off" : "Search, on a page without a test" },
+    { keys: ["/"], desc: off ? "Search, when no test or game is going: turned off" : "Search, when no test or game is going" },
     { keys: ["?"], desc: off ? `This list: turned off, so press ${MOD_LABEL} / instead` : `This list, as does ${MOD_LABEL} /` },
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
@@ -165,13 +174,20 @@ document.addEventListener("keydown", (e) => {
   }
 
   /* "/" opens search as well, as on many sites, wherever it cannot be
-     meant as typing: not in a field or a list, not on a page with a
-     typing test or a game (where any key goes to the text, and "/" may
-     be its first character), not over an open dialog, and not with the
-     one-key shortcuts turned off (WCAG 2.1.4). */
-  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !editable && tag !== "SELECT" && !singleKeyOff()
-      && !document.getElementById("tt-input") && !document.getElementById("game-input") && !document.querySelector("dialog[open]")) {
-    e.preventDefault(); e.stopPropagation();
+     meant as typing (the owner's request of 8 November 2026): on every
+     page, a typing test's or a game's own input included, whenever no
+     run is going (ready, paused or on the results). No text begins
+     with "/" (pages/practice-boot.js, firstNotSlash), so a test never
+     needs one to start. During a run it types, since code, paths and
+     some books hold it. Not in any other field or a list, not over an
+     open dialog, and not with the one-key shortcuts turned off
+     (WCAG 2.1.4). The early script in layouts/base.njk keeps the same
+     rule until this file has loaded. */
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && (typingInput(e.target) || (!editable && tag !== "SELECT"))
+      && !singleKeyOff() && !runGoing() && !document.querySelector("dialog[open]")) {
+    /* Immediate: the typing input's own listener on the document
+       (engine/input-capture.js) must not take focus back. */
+    e.preventDefault(); e.stopImmediatePropagation();
     if (window.openSearch) window.openSearch();
     return;
   }

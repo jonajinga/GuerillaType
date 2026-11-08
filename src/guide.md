@@ -99,7 +99,7 @@ Use this mode when you want a defined finish line rather than a clock.
 
 Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote a day is the same for everyone: Today's quote, in the Practice menu.
 
-**Previous quote** and **Next quote** sit beside Restart, and in More on a phone. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
+**Previous quote** and **Next quote** sit beside Restart, and on a phone in a row over the quote. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
 
 Use this mode when you want a more rewarding text than random words.
 
@@ -277,7 +277,7 @@ Books are long. A chapter or two at a sitting is plenty.
 
 ### Restart and skip in a long text
 
-In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is in More too:
+In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row over the text):
 
 - **Restart paragraph** (`Tab`) takes the cursor back to the start of the paragraph you are typing. What you typed before it stays. `Tab` then `Enter` restarts the whole text, and a second `Tab` moves on through the page. Settings → Restart paragraph can give Tab back to Quick restart.
 - **Skip sentence** (`Shift + Enter`) moves on to the next sentence without typing the rest of this one.
@@ -308,7 +308,7 @@ Every book, quote, idiom, parable, and poem can be read as well as typed. **Read
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
 - Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one; **Whole chapter** goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
-- **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the button that shows in the corner when you move the pointer, tap or press `Tab`, leaves it. It is kept on this device until you leave it.
+- **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
 - The two letter buttons make the text smaller or larger, and the printer prints the text as you see it: the chapter, or the one paragraph. The size is kept on this device.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
@@ -534,7 +534,7 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 | `Shift + ?` | Open a short list of the keyboard shortcuts, when you are not typing |
 | `Ctrl + /` | Open the same list, even while you type |
 | `Ctrl + K` | Open site search |
-| `/` | Open site search, on pages without a typing test; in Settings, search the settings |
+| `/` | Open site search whenever no test or game is going, the typing test included (no text begins with `/`); in Settings, search the settings |
 | `Esc` | Close any open overlay or modal |
 | `Alt + T` | Toggle day / night theme |
 
@@ -557,7 +557,7 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 
 On a Mac, use Option for Alt. In a text box or on the practice page, Option and a letter types the letter (that is how accents are typed on a Mac) instead of going anywhere.
 
-The `?` and `/` keys work only when you are not typing: not in a text box, and not while a test or a game is going. If they get in your way, or you use speech input, turn them off under [Settings → Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work. On a Mac, `Command + /` and `Command + K` work as well.
+The `/` key opens search whenever no test or game is going: before the first key, while a test is paused, and on the results. No text begins with `/`; one of your texts that does starts after it, and says so. During a run `/` types, since code and some books hold it. The `?` key works only when you are not typing: not in a text box or the typing test, and not while a test or a game is going. Neither works in another text box. If they get in your way, or you use speech input, turn them off under [Settings → Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work. On a Mac, `Command + /` and `Command + K` work as well.
 
 ## Fullscreen
 
@@ -611,7 +611,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 

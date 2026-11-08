@@ -13,7 +13,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
-import { setRunning } from "../util/run-state.js";
+import { setRunning, setPaused } from "../util/run-state.js";
 
 const COMMON_FALLBACK_WORDS = [
   "the", "and", "for", "you", "this", "with", "have", "from", "they",
@@ -1017,6 +1017,7 @@ function startRound() {
 
 function pauseRound() {
   running = !running;
+  setPaused(!running);
   pauseBtn.textContent = running ? "Pause" : "Resume";
   if (running) {
     lastSpawnTs = performance.now();

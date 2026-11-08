@@ -25,8 +25,8 @@
 
    Zen reading hides everything of the site but the text, asks the
    browser for the full screen where it allows it, and keeps the theme,
-   the size and the background picture. Escape, or the small control in
-   the corner (shown on a hover, a focus or a tap), leaves it. The
+   the size and the background picture. Escape, or the X in the corner
+   (shown as it begins, on a scroll up and on a focus), leaves it. The
    choice is kept on this device (tt:reader-zen).
 
    It remembers the place: the paragraph at the top of the window, or
@@ -159,12 +159,17 @@ export function mountReader(host, opts) {
   tools.appendChild(zenBtn);
   root.appendChild(tools);
 
-  /* The way out of Zen reading: in the corner, shown on a hover, a
-     focus or a tap. */
+  /* The way out of Zen reading: an X in the corner (the owner's request
+     of 8 November 2026), shown when Zen begins, gone while the reader
+     scrolls down and back when they scroll up, as a phone's browser
+     shows its toolbar; shown too when it has focus. Escape leaves as
+     well. */
   const zenExit = document.createElement("button");
   zenExit.type = "button";
   zenExit.className = "reader__zen-exit";
-  zenExit.innerHTML = `${icon("x")}<span>Leave Zen</span>`;
+  zenExit.setAttribute("aria-label", "Leave Zen");
+  zenExit.dataset.tip = "<strong>Leave Zen</strong><br>Or press <kbd>Esc</kbd>.";
+  zenExit.innerHTML = icon("x");
   root.appendChild(zenExit);
   /* What a screen reader is told: entering and leaving Zen reading, and
      which paragraph is shown alone. */
@@ -256,7 +261,11 @@ export function mountReader(host, opts) {
   const choosable = () => paras.length > 1 || isBook;
   function partHtml(part, j, i, cursor) {
     let t = esc(part.text);
-    if (cursor && cursor.para === i && cursor.part === j) {
+    /* No mark at the very start of a text (cursor.atStart, set by the
+       practice page when nothing has been typed): there is no place to
+       show yet, and a mark before the first word read as a typing
+       cursor (the owner's report of 8 November 2026). */
+    if (cursor && cursor.para === i && cursor.part === j && !cursor.atStart) {
       const raw = part.text;
       const c = Math.max(0, Math.min(raw.length, cursor.char || 0));
       let e = c;
@@ -574,6 +583,7 @@ export function mountReader(host, opts) {
   }
   function enterZen({ fullscreen = true, quiet = false } = {}) {
     html.setAttribute("data-zen", "");
+    showExit(true);
     rememberZen(true);
     paintZen();
     if (fullscreen && html.requestFullscreen && !document.fullscreenElement) {
@@ -591,6 +601,7 @@ export function mountReader(host, opts) {
   function leaveZen({ remember = true, focus = true } = {}) {
     if (!inZen()) return;
     html.removeAttribute("data-zen");
+    html.removeAttribute("data-zen-awake");
     if (remember) rememberZen(false);
     paintZen();
     if (document.fullscreenElement && document.exitFullscreen) {
@@ -606,16 +617,28 @@ export function mountReader(host, opts) {
      page never hears) leaves Zen reading too. */
   const fsChange = () => { if (!document.fullscreenElement && fullscreenByUs) { fullscreenByUs = false; leaveZen(); } };
   document.addEventListener("fullscreenchange", fsChange);
-  /* A tap, or the pointer moving, shows the way out for a moment. */
-  let showTimer = 0;
-  const wake = () => {
+  /* The X: shown (data-zen-awake) as Zen begins and whenever the reader
+     scrolls up, gone when they scroll down. Only a scroll the person
+     made counts, one within a second of a wheel, a touch, a key or a
+     press: the reader's own scroll to the place it opens at hides
+     nothing. */
+  let lastY = scrollY, lastInput = 0;
+  function showExit(on) {
+    lastY = scrollY;
+    html.toggleAttribute("data-zen-awake", !!on);
+  }
+  const moved = () => { lastInput = performance.now(); };
+  const MOVES = ["wheel", "touchmove", "keydown", "pointerdown"];
+  for (const t of MOVES) addEventListener(t, moved, { passive: true, capture: true });
+  const zenScrolled = () => {
     if (!inZen()) return;
-    html.setAttribute("data-zen-awake", "");
-    clearTimeout(showTimer);
-    showTimer = setTimeout(() => html.removeAttribute("data-zen-awake"), 2500);
+    const y = scrollY, dy = y - lastY;
+    if (Math.abs(dy) < 8 && y > 0) return;
+    lastY = y;
+    if (performance.now() - lastInput > 1000) return;
+    html.toggleAttribute("data-zen-awake", dy < 0 || y <= 0);
   };
-  addEventListener("pointermove", wake, { passive: true });
-  addEventListener("touchstart", wake, { passive: true });
+  addEventListener("scroll", zenScrolled, { passive: true });
   if (zenRemembered()) enterZen({ fullscreen: false, quiet: true });
   paintZen();
 
@@ -724,8 +747,8 @@ export function mountReader(host, opts) {
       removeEventListener("scroll", scrolled);
       removeEventListener("pagehide", leave);
       removeEventListener("keydown", onKey, true);
-      removeEventListener("pointermove", wake);
-      removeEventListener("touchstart", wake);
+      removeEventListener("scroll", zenScrolled);
+      for (const t of MOVES) removeEventListener(t, moved, { capture: true });
       document.removeEventListener("visibilitychange", hidden);
       document.removeEventListener("fullscreenchange", fsChange);
       host.replaceChildren();

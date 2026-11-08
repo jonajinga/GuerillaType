@@ -137,7 +137,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    computer that can take a second, during which Ctrl K, "/" and the
    header's Search did nothing and the word typed after them was lost
    (or, on a page with a typing test, typed into the test). From the
-   first frame this takes those three on the same terms as shortcuts.js
+   first frame this takes those three on the same terms as shortcuts.js ("/" on every page,
+   the typing test's text included, until a run begins)
    and keeps every key typed after them, Backspace included, until
    search.js opens the dialog and puts them in its field. Escape lets
    go. Before the typing test's own early listener
@@ -156,9 +157,25 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
       return !!(p && p.preferences && p.preferences.singleKeyShortcutsOff);
     } catch (e) { return false; }
   };
+  /* A run going and not paused, or keys already kept for the test
+     (window.__ttEarlyTyped, partials/practice/typing-shell.njk): "/"
+     is typed then, as shortcuts.js has it. */
+  var running = function () {
+    var b = d.body;
+    return !!window.__ttEarlyTyped || (!!b && b.hasAttribute("data-running") && !b.hasAttribute("data-paused"));
+  };
+  /* Whether this key is a "/" that opens search. Kept on window for the
+     typing test's early listener (typing-shell.njk), which must leave
+     such a key alone for this script, or for shortcuts.js once this one
+     has let go. */
+  var slash = window.__gtSlashSearch = function (e) {
+    var t = e.target || {}, tag = t.tagName || "";
+    return e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && (/^(tt-input|tt-ghost-input|game-input)$/.test(t.id || "") || (!/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !t.isContentEditable))
+      && !running() && !d.querySelector("dialog[open]") && !oneKeyOff();
+  };
   var ask = function () { if (!keys) { keys = []; from = d.activeElement; } };
   var onKey = function (e) {
-    var k = e.key || "", t = e.target || {}, tag = t.tagName || "";
+    var k = e.key || "";
     if (keys) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (k === "Escape") keys = null;
@@ -166,8 +183,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
       else if (k.length === 1) keys.push(k);
       else return;
     } else if ((k === "k" || k === "K") && (e.ctrlKey || e.metaKey) && !e.altKey) ask();
-    else if (k === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !t.isContentEditable
-      && !d.getElementById("tt-input") && !d.getElementById("game-input") && !d.querySelector("dialog[open]") && !oneKeyOff()) ask();
+    else if (slash(e)) ask();
     else return;
     e.preventDefault();
     e.stopImmediatePropagation();

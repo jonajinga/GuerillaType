@@ -37,6 +37,12 @@
     /* Previous and Next quote in the bar, for a quote test, from the
        first paint (practice-boot.js, syncQuoteSteps, keeps it right). */
     if (!deep && rm === "quote") document.documentElement.setAttribute("data-quote-test", "");
+    /* Restart paragraph, Skip sentence and Skip paragraph in the bar, for
+       a long text (a book, a poem, a parable, an idiom or one of your
+       texts typed as itself), from the first paint (practice-boot.js,
+       longTextRun and syncLongTextItems, keeps it right). */
+    if (!q.has("challenge") && !q.has("ranked") && !q.has("lesson") && !q.has("drill") && !((rm === "custom" || q.has("custom")) && q.get("cm") === "1")
+      && (book || q.has("custom") || /^(custom|book|idiom|poem|parable|fable)$/.test(rm || ""))) document.documentElement.setAttribute("data-long-text", "");
     if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
     else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
     else if (q.has("drill")) f.push("/data/drills.json");

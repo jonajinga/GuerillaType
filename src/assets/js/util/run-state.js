@@ -10,5 +10,17 @@ export function setRunning(on) {
   const b = typeof document !== "undefined" && document.body;
   if (!b) return;
   if (on) { if (!b.hasAttribute("data-running")) b.setAttribute("data-running", ""); }
-  else if (b.hasAttribute("data-running")) b.removeAttribute("data-running");
+  else {
+    if (b.hasAttribute("data-running")) b.removeAttribute("data-running");
+    if (b.hasAttribute("data-paused")) b.removeAttribute("data-paused");
+  }
+}
+
+/* data-paused on <body>, beside data-running, while a run is paused by
+   the person (Pause in More, a game's Pause): "/" opens search then, as
+   it does when no run is going (shortcuts.js). */
+export function setPaused(on) {
+  const b = typeof document !== "undefined" && document.body;
+  if (!b) return;
+  b.toggleAttribute("data-paused", !!on && b.hasAttribute("data-running"));
 }

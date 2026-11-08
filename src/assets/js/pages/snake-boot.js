@@ -5,7 +5,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
-import { setRunning } from "../util/run-state.js";
+import { setRunning, setPaused } from "../util/run-state.js";
 
 const COLS = 20, ROWS = 15;
 const STAGE_W = 600, STAGE_H = 450;
@@ -231,6 +231,7 @@ startBtn.addEventListener("click", startRound);
 pauseBtn.addEventListener("click", () => {
   paused = !paused;
   pauseBtn.textContent = paused ? "Resume" : "Pause";
+  setPaused(paused);
 });
 resetBtn.addEventListener("click", reset);
 

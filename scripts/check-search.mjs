@@ -14,10 +14,12 @@
         in the test's More menu (the owner's request of 1 November 2026).
      B. Fast to open and type into. Ctrl+K opens the dialog with focus
         already in the field, so the keys typed straight after it land
-        there. "/" opens it on a page without a typing test; on the
-        practice page and in a game it does not; with the one-key
-        shortcuts turned off it does nothing; a "/" typed in a field is
-        typed.
+        there. "/" opens it on every page whenever no run is going:
+        on the practice page before the first key (focus in the text or
+        not), while paused and on the results card, and in a game before
+        it starts; during a run, and in a game being played, it types.
+        With the one-key shortcuts turned off it does nothing; a "/"
+        typed in a field is typed.
      C. Quiet. Until something is typed the dialog is the field and its
         Close button, nothing else; no border round the dialog, no
         outline or ring round the field (its focus is a line under it),
@@ -52,8 +54,8 @@
         "/", Ctrl+K and the header's Search, each used as soon as the
         page shows (before its script has run) on a first visit and a
         later one, then a word typed with no pause: the whole word is in
-        the field. On the practice page Ctrl+K at once does the same and
-        the test does not start. Closing with Escape and pressing "/" at
+        the field. On the practice page "/" and Ctrl+K at once do the
+        same and the test does not start. Closing with Escape and pressing "/" at
         once opens it again with the whole word (focus had stayed in the
         hidden field, and the keys went there).
 
@@ -172,21 +174,71 @@ console.log("\nB. fast to open and type into");
     chk(!(await isOpen(p)) && (await f.inputValue()).endsWith("a/b"), "a \"/\" typed in a field is typed, and opens nothing");
   } else chk(false, "the contact page has a text area to type in");
 
+  /* The typing test (the owner's request of 8 November 2026): no text
+     begins with "/", so it opens search whenever no run is going, focus
+     in the text or not; during a run it types. */
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
-  await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
+  await p.focus("#tt-input");
+  await p.keyboard.press("Slash");
+  await p.keyboard.type("frost");
+  await p.waitForTimeout(150);
+  let t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, value: document.querySelector(".site-search__input")?.value, running: document.body.hasAttribute("data-running"), cursor: window.__tt.cursor }));
+  chk(t.open && t.value === "frost" && !t.running && t.cursor === 0, "on the practice page, before the first key, \"/\" opens it with focus in the text, and the test does not start", JSON.stringify(t));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  chk(!(await isOpen(p)), "on the practice page \"/\" does not open search (it may be the text's first character)");
+  chk(await isOpen(p), "and with focus off the text");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  await p.focus("#tt-input");
+  const first = await p.evaluate(() => window.__tt.targetArr.slice(0, 3).join(""));
+  await p.keyboard.type(first);
+  await p.keyboard.press("Slash");
+  await p.waitForTimeout(150);
+  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), cursor: window.__tt.cursor, typed: window.__tt.typed.slice(0, 4).map((x) => x && x.ch).join("") }));
+  chk(!t.open && t.running && t.cursor === 4 && t.typed.endsWith("/"), "during a run \"/\" is typed into the test, and opens nothing", JSON.stringify(t));
+  /* Pause, past the guard against a tap that bled from typing. */
+  await p.waitForTimeout(600);
+  await p.evaluate(() => window.ttPause && window.ttPause());
+  await p.waitForTimeout(150);
+  const paused = await p.evaluate(() => document.body.hasAttribute("data-paused"));
+  await p.focus("#tt-input");
+  await p.keyboard.press("Slash");
+  await p.waitForTimeout(150);
+  t = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt.cursor }));
+  chk(paused && t.open && t.cursor === 4, "paused, \"/\" opens it, and types nothing", JSON.stringify({ paused, ...t }));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
   await p.keyboard.press("Control+KeyK");
   await p.waitForTimeout(150);
   chk(await isOpen(p), "Ctrl+K opens it there");
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => window.ttFinish ? window.ttFinish() : document.getElementById("tt-stop")?.click());
+  await p.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "done", null, { timeout: 8000 }).catch(() => {});
+  await p.keyboard.press("Slash");
+  await p.waitForTimeout(150);
+  chk(await isOpen(p), "and on the results card", await p.evaluate(() => document.getElementById("tt-stage").dataset.state));
   await p.keyboard.press("Escape");
 
   await p.goto(B + "/practice/race/", { waitUntil: "load" });
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  chk(!(await isOpen(p)), "nor in a game");
+  chk(await isOpen(p), "in a game before it starts, \"/\" opens it");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  await p.click("#game-start, .game-start, [data-game-start]").catch(() => {});
+  await p.waitForFunction(() => document.body.hasAttribute("data-running"), null, { timeout: 8000 }).catch(() => {});
+  await p.focus("#game-input").catch(() => {});
+  /* The race clears a word that does not fit, so what reached the field
+     is read as it arrives. */
+  await p.evaluate(() => { window.__gv = []; document.getElementById("game-input")?.addEventListener("input", (e) => window.__gv.push(e.target.value), true); });
+  await p.keyboard.press("Slash");
+  await p.waitForTimeout(150);
+  const g = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), typed: window.__gv }));
+  chk(g.running && !g.open && g.typed.some((v) => /\/$/.test(v)), "and while it is going, \"/\" types", JSON.stringify(g));
 
   await p.goto(B + "/about/", { waitUntil: "load" });
   await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = true; return q; }); });
@@ -480,16 +532,29 @@ console.log("\nJ. no key lost on a slow machine");
       chk(r.open && r.value === "frost" && /site-search__input/.test(r.focus), `${later ? "a later" : "a first"} visit: ${name} as the page shows, then "frost" with no pause: the whole word is in the field`, JSON.stringify(r));
       await ctx.close();
     }
-    {
+    for (const [name, open] of ways.slice(0, 2)) {
       const { ctx, p } = await slow("/practice/", later);
       await shown(p, "/practice/");
-      await p.keyboard.press("Control+KeyK");
+      await open(p);
       await p.keyboard.type("frost");
       const r = await box(p);
       const test = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), typed: (document.getElementById("tt-input") || {}).value || "" }));
-      chk(r.open && r.value === "frost" && !test.running && !test.typed, `${later ? "a later" : "a first"} visit to the practice page: Ctrl+K as it shows, then "frost": the word is in the field and the test has not started`, JSON.stringify({ ...r, ...test }));
+      chk(r.open && r.value === "frost" && !test.running && !test.typed, `${later ? "a later" : "a first"} visit to the practice page: ${name} as it shows, then "frost": the word is in the field and the test has not started`, JSON.stringify({ ...r, ...test }));
       await ctx.close();
     }
+  }
+  /* A run begun before the page's script has run: "/" after its first
+     keys is typed, as in any run. */
+  {
+    const { ctx, p } = await slow("/practice/", false);
+    await shown(p, "/practice/");
+    await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    const first = await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 2).map((e) => e.textContent).join(""));
+    await p.keyboard.type(first + "/");
+    await p.waitForFunction(() => window.__tt && window.__tt.cursor >= 3, null, { timeout: 20000 }).catch(() => {});
+    const r = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt && window.__tt.cursor, running: document.body.hasAttribute("data-running") }));
+    chk(!r.open && r.cursor === 3 && r.running, "a first visit to the practice page: two letters as it shows, then \"/\": the run has all three, and search stays shut", JSON.stringify(r));
+    await ctx.close();
   }
   /* Closed with Escape (it was opened with nothing focused, so there is
      nothing to give focus back to), then "/" at once. */

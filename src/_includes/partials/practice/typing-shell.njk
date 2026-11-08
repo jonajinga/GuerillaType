@@ -239,12 +239,23 @@
           html[data-read-text], which the head sets from the address
           (early-data.njk) before anything is drawn, so it never arrives
           late. -#}
-      {#- Previous and Next quote, in a quote test, beside the other
-          actions on a computer (on a phone they are in More). Shown by
-          html[data-quote-test], which the early script and
-          practice-boot.js set. -#}
+      {#- The actions of this kind of text (the owner's request of 8
+          November 2026: with the mode, not in More). Previous and Next
+          quote in a quote test (html[data-quote-test]); Restart
+          paragraph, Skip sentence and Skip paragraph in a long text, a
+          book, a poem, a parable, an idiom or one of your texts
+          (html[data-long-text]). The head sets both from the address
+          before anything is drawn (early-data.njk) and practice-boot.js
+          keeps them right. Here, beside Restart, from 768 px; on a phone,
+          whose header has no room, the script under the bar moves the
+          group to a row of its own over the text (#tt-mode-row). -#}
+      <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
       <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">{% inlineSvg "skip-back" %}</button>
       <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">{% inlineSvg "undo-2" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">{% inlineSvg "step-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">{% inlineSvg "fast-forward" %}</button>
+      </span>
       <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
       <div class="test-bar__more">
@@ -262,33 +273,6 @@
           <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
             <span class="more-menu__icon">{% inlineSvg "square" %}</span>
             <span class="more-menu__label">End test</span>
-          </button>
-          {#- A long text's own actions (the owner's request of 7 November
-              2026): a book, a poem, a parable, an idiom or one of your
-              texts. Shown by practice-boot.js (syncLongTextItems) only
-              for such a text; the keys are Tab, Shift+Enter and
-              Ctrl+Enter. -#}
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-para-restart" tabindex="-1" hidden data-long-text-action="restart-paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">
-            <span class="more-menu__icon">{% inlineSvg "undo-2" %}</span>
-            <span class="more-menu__label">Restart paragraph</span>
-          </button>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-skip-sentence" tabindex="-1" hidden data-long-text-action="skip-sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">
-            <span class="more-menu__icon">{% inlineSvg "step-forward" %}</span>
-            <span class="more-menu__label">Skip sentence</span>
-          </button>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-skip-para" tabindex="-1" hidden data-long-text-action="skip-paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">
-            <span class="more-menu__icon">{% inlineSvg "fast-forward" %}</span>
-            <span class="more-menu__label">Skip paragraph</span>
-          </button>
-          {#- A quote test: back through the quotes of this visit, and on to
-              the next (practice-boot.js, the quote trail). -#}
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-prev-quote" tabindex="-1" hidden data-quote-step="prev" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">
-            <span class="more-menu__icon">{% inlineSvg "skip-back" %}</span>
-            <span class="more-menu__label">Previous quote</span>
-          </button>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-next-quote" tabindex="-1" hidden data-quote-step="next" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">
-            <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
-            <span class="more-menu__label">Next quote</span>
           </button>
           <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
             <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
@@ -367,6 +351,12 @@
     </div>
   </div>
 
+  {# On a phone, the actions of this kind of text (#tt-mode-acts, in the
+     bar above), in a row of their own over the text, after the text's
+     title (which the script further down puts after the bar's place). Empty, and not
+     shown, from 768 px, and for any other test. #}
+  <div class="tt-mode-row" id="tt-mode-row"></div>
+
   {# On a phone the bar sits in the header's own row (header.njk, the
      slot): the room a bar of its own took goes to the text (the owner's
      request of 1 November 2026). Moved here, before the first paint, and
@@ -380,9 +370,17 @@
         var mq = window.matchMedia("(max-width: 767px)"), mark = d.createComment("tt-bar");
         bar.parentNode.insertBefore(mark, bar);
         bar._ttHome = mark;
+        /* The text's own actions go to their row over the text, with
+           a mark where they stand in the bar. */
+        var acts = d.getElementById("tt-mode-acts"), row = d.getElementById("tt-mode-row"), actsMark = d.createComment("tt-mode-acts");
+        if (acts && row) acts.parentNode.insertBefore(actsMark, acts);
         var place = function(){
           if (mq.matches) { if (bar.parentNode !== slot) slot.appendChild(bar); }
           else if (bar.parentNode === slot) mark.parentNode.insertBefore(bar, mark);
+          if (acts && row) {
+            if (mq.matches) { if (acts.parentNode !== row) row.appendChild(acts); }
+            else if (acts.parentNode === row) actsMark.parentNode.insertBefore(acts, actsMark);
+          }
           d.documentElement.toggleAttribute("data-bar-in-header", mq.matches);
         };
         place();
@@ -941,12 +939,18 @@
             if (a !== inp && a !== d.body) return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape"))) return;
+            /* A "/" before the first key opens search (layouts/base.njk,
+               then shortcuts.js): not the test's. */
+            if (window.__gtSlashSearch && window.__gtSlashSearch(e)) return;
             e.preventDefault();
             if (a !== inp) inp.focus({ preventScroll: true });
             early.push({ k: e.key, t: e.timeStamp || performance.now() });
+            /* The test has its first key: "/" types from here
+               (layouts/base.njk). */
+            if (e.key.length === 1) window.__ttEarlyTyped = true;
           };
           d.addEventListener("keydown", keep, true);
-          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); window.__ttEarlyTyped = false; return early; };
         };
         var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
         var title = function (id, text) {
