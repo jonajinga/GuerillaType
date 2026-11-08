@@ -53,6 +53,14 @@
      P. A phone: the bar docks at the foot, clear of the selection; More
         holds the text size and Print; nothing wider than 320 px.
      Q. Settings > Reading, after Look; the backup file carries them.
+     R. A Wikipedia article (the relay answered from the recorded answers
+        of scripts/fixtures/wikipedia/): the reader names its text
+        wiki:<lang>:<id>:<rev> (data-text-source); H highlights a
+        paragraph, filed under the article (wiki:<lang>:<id>, the
+        sources.js kind "wiki") with the version it was made on; kept
+        after a reload; listed under Wikipedia on /highlights/, its link
+        opens the article at the highlight; its export and copied quote
+        carry Wikipedia's credit and the article's address.
 
    Usage: node scripts/check-highlights.mjs           (A to G)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-highlights.mjs */
@@ -669,6 +677,74 @@ try {
     await m.waitForTimeout(300);
     chk(await m.evaluate(() => document.documentElement.scrollWidth <= 320), "nothing wider than 320 px", await m.evaluate(() => document.documentElement.scrollWidth));
     await c3.close();
+  }
+
+  /* ── R ── */
+  console.log("\nR. A Wikipedia article");
+  {
+    const { gunzipSync } = await import("node:zlib");
+    const api = await import("../lib/wikipedia/api.js");
+    const FX = join(ROOT, "scripts", "fixtures", "wikipedia");
+    const INDEX = JSON.parse(readFileSync(join(FX, "index.json"), "utf8"));
+    const ARTICLES = JSON.parse(readFileSync(join(FX, "articles.json"), "utf8"));
+    const DAY = "2026-11-08";
+    const recorded = async (url) => {
+      const u = new URL(url);
+      const kept = INDEX[u.hostname + u.pathname + u.search];
+      if (!kept) return new Response("not recorded", { status: 404, headers: { "Content-Type": "text/plain" } });
+      return new Response(gunzipSync(readFileSync(join(FX, kept.file))), { status: kept.status, headers: { "Content-Type": kept.type } });
+    };
+    const mem = new Map();
+    const cache = { async match(k) { const r = mem.get(String(k)); return r ? r.clone() : undefined; }, async put(k, res) { mem.set(String(k), new Response(await res.arrayBuffer(), { status: res.status, headers: res.headers })); } };
+    const waits = [];
+    const handler = api.makeHandler({ fetch: recorded, cache, now: () => Date.parse(DAY + "T12:00:00Z"), state: api.makeState(), waitUntil: (w) => waits.push(w) });
+    const c4 = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true });
+    await c4.route("**/wikipedia-api/**", async (route) => {
+      const u = new URL(route.request().url());
+      const res = await handler(new Request("https://guerillatype.com" + u.pathname.replace(/\/featured\/\d{4}-\d{2}-\d{2}$/, `/featured/${DAY}`) + u.search));
+      while (waits.length) await waits.shift();
+      const headers = {};
+      res.headers.forEach((v, k) => { headers[k] = v; });
+      route.fulfill({ status: res.status, headers, body: Buffer.from(await res.arrayBuffer()) });
+    });
+    const tt = ARTICLES["Touch typing"];
+    const { p: w } = await open(`/read/?wiki=en:${tt.id}`, { ctx: c4 });
+    await readerReady(w);
+    const src = await w.evaluate(() => document.querySelector(".reader").dataset.textSource);
+    chk(src === `wiki:en:${tt.id}:${tt.rev}`, "the reader names the article and its version (data-text-source)", src);
+    await w.evaluate(() => getSelection().removeAllRanges());
+    await w.focus('.reader__para[data-para="0"]');
+    await w.keyboard.press("h");
+    await w.waitForTimeout(600);
+    const para0 = await w.evaluate(() => document.querySelector('.reader__para[data-para="0"] .reader__p').textContent.trim());
+    const drawn = JSON.stringify(await hlState(w));
+    chk(drawn.includes(para0.slice(0, 30)), "H highlights a paragraph of the article", para0.slice(0, 60));
+    await w.keyboard.press("Escape");
+    const recs = await store(w, "listFor", `wiki:en:${tt.id}`);
+    const rec = (recs || []).find((r) => !r.deleted && r.exact);
+    chk(rec && rec.text === `wiki:en:${tt.id}` && rec.rev === tt.rev && rec.title === "Touch typing", "filed under the article, with the version it was made on and its title", JSON.stringify(rec && { text: rec.text, rev: rec.rev, title: rec.title }));
+    const fwd = await w.evaluate(async ([t, rec]) => { const f = await import("/assets/js/highlights/fold.js"); const s = await import("/assets/js/highlights/sources.js"); return { group: s.sourceOf(t).group, href: s.readerHref(t, 0), sync: !!rec && f.forSync([rec]).length === 1 }; }, [`wiki:en:${tt.id}`, rec || null]);
+    chk(fwd.group === "Wikipedia" && fwd.href === `/read/?wiki=en%3A${tt.id}&ch=0`, "its kind is registered: the Wikipedia group, the reader's own address for the article", JSON.stringify(fwd));
+    chk(fwd.sync, "and it goes with the profile to an account, as a library text's do");
+    await w.reload();
+    await readerReady(w);
+    chk(JSON.stringify(await hlState(w)).includes(para0.slice(0, 30)), "kept after a reload");
+    await w.goto(BASE + "/highlights/", { waitUntil: "load" });
+    await w.waitForFunction(() => !/Loading/.test(document.getElementById("hl-status").textContent));
+    const pg = await w.evaluate(() => ({ groups: [...document.querySelectorAll(".hl-page__group > h2")].map((h) => h.textContent), links: [...document.querySelectorAll("a.hl-item__quote")].map((a) => a.getAttribute("href")) }));
+    const link = pg.links.find((h) => h.startsWith(`/read/?wiki=en%3A${tt.id}&ch=0&hl=`));
+    chk(pg.groups.includes("Wikipedia") && !!link, "/highlights/ lists it under Wikipedia, linked to the article", JSON.stringify(pg));
+    if (link) {
+      await w.goto(BASE + link, { waitUntil: "load" });
+      await readerReady(w);
+      await w.waitForTimeout(500);
+      const found = await w.evaluate((id) => { const el = document.activeElement; return { drawn: [...CSS.highlights].some(([, h]) => h.size > 0), focus: !!(el && (el.closest(".reader__para") || el.closest(".hl-bar") || el.closest(".hl-note-mark"))), url: location.search }; }, rec && rec.id);
+      chk(found.drawn && found.focus, "its link opens the article at the highlight", JSON.stringify(found));
+    }
+    const ex = await w.evaluate(async (t) => { const [st, pr, ex] = await Promise.all([import("/assets/js/highlights/store.js"), import("/assets/js/profiles.js"), import("/assets/js/highlights/export.js")]); const recs = (await st.listFor(pr.getActiveId(), t)).filter((r) => !r.deleted); return ex.buildExport(recs, "md", {}); }, `wiki:en:${tt.id}`);
+    const exText = typeof ex === "string" ? ex : (ex && (ex.text || ex.body)) || JSON.stringify(ex);
+    chk(/Wikipedia, CC BY-SA 4\.0/.test(exText), "its export carries Wikipedia's credit", exText.slice(0, 160));
+    await c4.close();
   }
 } catch (e) {
   chk(false, "the browser sections ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 3).join(" ") : e);

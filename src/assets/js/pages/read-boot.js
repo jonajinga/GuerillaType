@@ -226,7 +226,16 @@ async function openWiki(lang, id) {
         chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
         sig,
         load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
+        /* For a highlight (highlights/reader-hl.js): the version it was
+           made on, and the article's address for its copied quote. The
+           highlight itself is filed under the article ("wiki:<lang>:<id>",
+           the reader's kind and id), not the version, so it is found
+           again in a newer one. */
+        rev: a.rev,
+        link: client.articleUrl(lang, a.key),
       },
+      /* A highlight's link from /highlights/ goes to it here too. */
+      findHighlight: HL,
       open: ch != null ? { ch: Math.min(ch, a.chapters.length - 1), para: para || 0 } : null,
       view: VIEW,
       hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
