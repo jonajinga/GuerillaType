@@ -94,9 +94,9 @@ One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.nj
 
 - **Goal**: type the falling words before they reach the bottom.
 - **Rules**: the first letter picks the word (no two words on screen share a first letter, so the choice is never ambiguous); the rest must follow it. A word completes the moment its last letter is typed. Enter lets go of a word.
-- **Modes**: Classic (three lives; a word that lands costs one), Sprint (60 seconds, no lives; a word that lands breaks the combo), Defuse (one word at a time in the middle, with a ring that empties; three lives).
-- **Difficulty**: by time survived, never by how well you play, so it is predictable. Words get longer every 20 seconds (3 to 5 letters, then up to 7, 9 and 12), the gap between words falls from 2.4 to 0.9 seconds, and a fall takes 9 seconds at first and 4 at the fastest. In Defuse the ring starts at 3 seconds plus 0.45 per letter and shrinks by 4% a word, to 45% of that.
-- **Scoring**: 10 points a letter, times the combo (1.5x from 5 words in a row, 2x from 10, 3x from 20). Defuse adds up to half again for time left on the ring.
+- **Modes**: Classic (three lives; a word that lands costs one), Sprint (60 seconds, no lives; a word that lands breaks the combo), Defuse (one word at a time in the middle, with a bar that runs out; three lives).
+- **Difficulty**: by time survived, never by how well you play, so it is predictable. Words get longer every 20 seconds (3 to 5 letters, then up to 7, 9 and 12), the gap between words falls from 2.4 to 0.9 seconds, and a fall takes 9 seconds at first and 4 at the fastest. In Defuse the bar starts at 3 seconds plus 0.45 per letter and shrinks by 4% a word, to 45% of that.
+- **Scoring**: 10 points a letter, times the combo (1.5x from 5 words in a row, 2x from 10, 3x from 20). Defuse adds up to half again for time left on the bar.
 - **Power-ups** (Classic and Sprint): every eighth catch brings a bonus word, freeze (the stage stops for 5 seconds) or clear (every word on screen is caught for half its points). Letting one fall costs nothing.
 - **Words**: the 1,000 most common English words, with the word filter, mixed with the visitor's missed words when there are at least eight.
 - **Teaches**: recognizing a word and committing to it fast; accuracy, since a wrong key costs time and the combo.
@@ -127,7 +127,7 @@ One shell (`src/assets/js/games/shell.js`, `src/_includes/partials/game-shell.nj
 - **Goal**: clear falling punctuation-heavy fragments before they reach the gutter.
 - **Rules**: as before: type a fragment exactly and it clears the moment it matches; a fragment in the gutter costs a shield and the combo; three shields. A key that matches no fragment on screen is counted and not typed.
 - **Modes**: Mixed (every fragment), Prose (quotes, brackets, citations and sentences) and Code.
-- **Difficulty**: by time survived, as before (a fragment every 1.6 seconds at first, every 0.42 at the fastest).
+- **Difficulty**: by time survived, as before, but over 90 seconds instead of 21: a fragment every 2 seconds at first and every 0.7 at the fastest, and a fall from 10 seconds down to 5. The first version reached its fastest rate, a fragment every 0.42 seconds, after 21 seconds, which no one could keep up with on a phone, where every bracket is behind the symbols key.
 - **Scoring**: unchanged: 10 points a punctuation mark plus 1 a character, plus 10% for each fragment already in the combo.
 - **Teaches**: the keys most typists avoid.
 - **Phone**: two lanes on a phone, three on a tablet, four on a computer, at 18 px or more.

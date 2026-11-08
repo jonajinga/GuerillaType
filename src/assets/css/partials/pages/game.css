@@ -211,7 +211,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* ── Punctuation Storm ───────────────────────────────────────── */
 .gx-storm{--lanes:2}
 .gx-storm__lanes{position:absolute;inset:0;background:repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes)))}
-.gx-storm__gutter{position:absolute;left:0;right:0;bottom:0;height:44px;border-top:2px solid var(--fg-0);background:var(--bg-1)}
+.gx-storm__gutter{position:absolute;left:0;right:0;bottom:0;height:var(--gx-gutter,44px);border-top:2px solid var(--fg-0);background:var(--bg-1)}
 .gx-storm__gutter.is-hit{animation:gx-gutter .5s ease-out}
 @keyframes gx-gutter{from{border-top-color:var(--bad);border-top-width:5px}to{border-top-color:var(--fg-0);border-top-width:2px}}
 .gx-fall--frag{border:1px solid var(--rule)}

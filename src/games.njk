@@ -26,7 +26,7 @@ pageSlug: games
       {%- for m in g.modes %}
       <div class="game-card__mode">
         <dt><a href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</a></dt>
-        <dd data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}>No best yet</dd>
+        <dd data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}>None yet</dd>
       </div>
       {%- endfor %}
     </dl>

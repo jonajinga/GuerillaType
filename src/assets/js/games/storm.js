@@ -33,7 +33,7 @@ export default {
   create(api, mode) {
     const pool = MODE_POOLS[mode] || MODE_POOLS.mixed;
     const stage = api.stage;
-    let W = api.width, H = api.height, fs = 18, lanes = 2;
+    let W = api.width, H = api.height, fs = 18, lanes = 2, gutterH = 44;
     let live = [];          // { text, lane, p, fallMs, el }
     let score = 0, cleared = 0, combo = 0, bestCombo = 0, shields = STORM.SHIELDS, leaks = 0, over = false;
     let spawnIn = 300;
@@ -50,7 +50,7 @@ export default {
       api.hud("combo", String(combo));
     }
     const laneW = () => W / lanes;
-    const gutterY = () => Math.max(40, H - 44);
+    const gutterY = () => Math.max(40, H - gutterH);
     function place(f) {
       const x = f.lane * laneW() + Math.max(4, (laneW() - f.text.length * 0.6 * fs - 16) / 2);
       const y = f.p * (gutterY() - fs * 1.6);
@@ -110,6 +110,8 @@ export default {
       start() { paintHud(); spawn(); spawnIn = spawnIntervalMs(0); },
       resize(w, h) {
         W = w; H = h;
+        gutterH = H < 260 ? 24 : 44;
+        stage.style.setProperty("--gx-gutter", gutterH + "px");
         lanes = W < 480 ? 2 : W < 900 ? 3 : 4;
         fs = Math.round(Math.max(16, Math.min(22, (W / lanes - 20) / (15 * 0.6))));
         stage.style.setProperty("--gx-word", fs + "px");

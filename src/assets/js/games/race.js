@@ -87,8 +87,8 @@ export default {
     const wpm = () => (api.gameMs > 500 ? Math.round((cursor / 5) / (api.gameMs / 60000)) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
+    let lineW = W;
     function moveTape() {
-      const lineW = typed.clientWidth || W;
       const x = Math.round(lineW * 0.35 - cursor * cw);
       tape.style.transform = `translate3d(${x}px, 0, 0)`;
     }
@@ -110,6 +110,7 @@ export default {
         cw = tapeFs * 0.6;
         typed.style.setProperty("--gx-tape", tapeFs + "px");
         roadW = Math.max(40, (road.clientWidth || W - 80) - 34);
+        lineW = typed.clientWidth || W;
         moveTape(); moveCars();
       },
       frame() {

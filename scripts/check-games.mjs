@@ -366,7 +366,7 @@ if (!ONLY.length) {
     retired: /Hangman|Snake|Tetris|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "catch,race,boss,storm" && j.sprint === "1,234" && j.race === "64 wpm" && j.none === "No best yet" && !j.retired && !j.overflowX, "J. four cards; each mode's best from the profile; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === "catch,race,boss,storm" && j.sprint === "1,234" && j.race === "64 wpm" && j.none === "None yet" && !j.retired && !j.overflowX, "J. four cards; each mode's best from the profile; no retired game", JSON.stringify(j));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }
