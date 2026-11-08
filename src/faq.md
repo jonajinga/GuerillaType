@@ -29,7 +29,7 @@ Use the [contact page](/contact/?about=type) and choose **Suggest something to t
 
 ## Where is my data stored?
 
-In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share. Then a server sees the numbers and a public content id, and, if Share keeps a run of a public text so its link can be short, the whole run; a text of your own never reaches it.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data, so export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
+In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share, or look up a Wikipedia article, which this site asks Wikipedia for without saying who asked. Then a server sees the numbers and a public content id, and, if Share keeps a run of a public text so its link can be short, the whole run; a text of your own never reaches it.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data, so export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
 
 ## What is in a share link?
 

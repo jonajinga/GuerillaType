@@ -632,7 +632,7 @@ The [inbox](/inbox/) holds news about the site, from me. On a computer it is in 
 
 ## Privacy
 
-{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share.{% endif %} The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
 
 - {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
