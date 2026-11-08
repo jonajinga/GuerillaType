@@ -113,8 +113,8 @@ chk(blankTitles === 0, "no chapter anywhere is untitled", `${blankTitles} chapte
 
      mountains-of-madness  20 -> 11   the licence, shipped as chapters
                                       ("The Full Project Gutenberg
-                                      License", "Information About
-                                      Donations...") -- 9
+                                      License" and the rest of its
+                                      boilerplate) -- 9
      puddnhead-wilson      34 -> 22   the transcriber's Detailed Notes,
                                       renumbered by the polish pass into
                                       "Chapter 23".."Chapter 34" -- 12

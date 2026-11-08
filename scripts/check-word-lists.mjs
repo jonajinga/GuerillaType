@@ -15,7 +15,7 @@
      - one Cyrillic or Greek look-alike inside a Latin list is
        untypeable on that language's keyboard;
      - a list without a recorded source and licence is a legal problem,
-       not a typing one: this project is proprietary and may only ship
+       not a typing one: this project's own code is CC0, and it may only ship
        third-party data under public-domain, CC0, CC-BY or permissive
        terms, each recorded in THIRD-PARTY-NOTICES.md;
      - a list whose id is not in lib/og/labels.js produces share links
@@ -288,7 +288,7 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
     "a saved setting or address naming one gets English 1k and a one-time note that history and bests are kept");
   chk(/wordlistsHidden/.test(src("src/stats.njk")), "the stats page can still name a best set on one");
   chk(/setLang\.value = "en-1k"/.test(src("src/assets/js/pages/settings-boot.js")), "Settings shows English 1k for a profile that still names one");
-  const counts = ["src/guide.md", "src/about.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(src(p)));
+  const counts = ["src/guide.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(src(p)));
   chk(counts.length === 0, "no page counts or lists the languages from languages.js, which includes held-back lists", few(counts));
   /* The built site, when there is one (npm run build): nothing of a
      hidden list is published. */

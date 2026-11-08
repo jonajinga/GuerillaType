@@ -1,7 +1,7 @@
 ---
 layout: layouts/article.njk
 title: "License"
-description: "The GuerillaType license: code that is free to use, public-domain texts, word lists credited to their sources, and credits for the work of others."
+description: "GuerillaType's own code and words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
 cta:
   title: "Questions about the license?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -10,17 +10,18 @@ cta:
     - { label: "Read terms", url: "/terms/" }
 ---
 
-## Copyright
+## Public domain
 
-Copyright © 2026 Pikes Peak Web Designs. All rights reserved.
+GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers:
 
-The GuerillaType website, its source code, its design, and the way its features fit together are proprietary. You may use the site, free of charge, under the [terms of use](/terms/). You may not copy, redistribute, modify, reverse-engineer, or host your own copy of the code, in whole or in part, without written permission.
+- **The code:** the site's source code, its design and its build.
+- **The site's own words:** the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
 
-## Releases before October 6, 2026
+You may copy, change, share and use all of it, for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does, and the same text is in the `LICENSE` file that comes with the source.
 
-Earlier versions of GuerillaType were published under the MIT license. Anyone who received a copy under that license keeps the rights it granted for that copy. Versions released from October 6, 2026, onward are not covered by it.
+The dedication covers only what is the site's own. Everything the site uses from others keeps its own license or public-domain status: for example satori (MPL-2.0), pdf.js (Apache-2.0), the fonts (SIL Open Font License), the word lists from Tatoeba (CC BY 2.0 FR) and from wordfreq, FrequencyWords and Wikipedia (CC BY-SA 4.0), the recorded sounds (each under the license its maker chose, named beside it below), and Wikipedia's articles (CC BY-SA 4.0). The books, stories, poems, quotes, idioms and parables, and the pictures and covers, are in the public domain. Every one is listed below, under Third-party assets, with its license.
 
-## What stays free and open
+## Your data and the texts
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, runs, stats, and progress) as plain JSON whenever you like.
 - **The texts are public domain.** Every book, short story, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists are not: most are derived from Tatoeba under CC BY 2.0 FR, and some from wordfreq, FrequencyWords and Wikipedia under CC BY-SA 4.0 (see Third-party assets below). Neither are the [Wikipedia](/wikipedia/) articles, which are under CC BY-SA 4.0 too.
@@ -28,11 +29,11 @@ Earlier versions of GuerillaType were published under the MIT license. Anyone wh
 ## Third-party assets
 
 - **Fonts:** EB Garamond, Inter, JetBrains Mono, and Iosevka, served from this site, and the other typing fonts via Bunny Fonts, once you pick one. SIL Open Font License 1.1, except Ubuntu Mono and Ubuntu Sans Mono, which are under the Ubuntu Font Licence 1.0. License texts for the self-hosted fonts live under `/assets/fonts/licenses/`.
-- **Color themes:** {{ themes | selectattr("source") | length }} of the {{ themes.length }} themes use color palettes published by Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine, Atom One, GitHub Primer, Everforest, Kanagawa, Ayu, Material, Nightfox, Oxocarbon, Monokai, Night Owl, Poimandres, Vesper, Zenburn, Melange, Flexoki, Moonlight, SynthWave '84, Cobalt2, Horizon, Andromeda, and Iceberg, under the MIT license (Tokyo Night under Apache-2.0). Only the color values were taken, some adjusted for contrast. The rest are my own. Each project's copyright notice and license text: [`/assets/vendor/licenses/colour-themes-LICENSES.txt`](/assets/vendor/licenses/colour-themes-LICENSES.txt).
+- **Color themes:** {{ themes | selectattr("source") | length }} of the {{ themes.length }} themes use color palettes published by Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine, Atom One, GitHub Primer, Everforest, Kanagawa, Ayu, Material, Nightfox, Oxocarbon, Monokai, Night Owl, Poimandres, Vesper, Zenburn, Melange, Flexoki, Moonlight, SynthWave '84, Cobalt2, Horizon, Andromeda, and Iceberg, under the MIT license (Tokyo Night under Apache-2.0). Only the color values were taken, some adjusted for contrast. The rest are the site's own, and dedicated to the public domain with it. Each project's copyright notice and license text: [`/assets/vendor/licenses/colour-themes-LICENSES.txt`](/assets/vendor/licenses/colour-themes-LICENSES.txt).
 - **satori** (MPL-2.0) and **HarfBuzz** via harfbuzzjs (MIT), vendored unmodified into `/assets/vendor/satori/` so a result typed from your own text can be turned into a picture in your browser, which is the only place that text exists. Loaded only when you share or save a picture of such a result. Full licenses for those and the fifteen other packages in that bundle: [`/assets/vendor/licenses/satori-bundle-LICENSES.txt`](/assets/vendor/licenses/satori-bundle-LICENSES.txt).
 - **D3, tippy.js with Popper, fflate, and pdf.js:** served from this site and loaded only when a page needs them, under their own ISC, MIT, MIT, MIT, and Apache-2.0 licenses. Each library's license text sits beside it under `/assets/vendor/`.
 - **Public-domain quote text:** sourced from established public-domain attributions or marked as paraphrase where the original wording can't be verified.
-- **Public-domain library texts:** most books are the editions of [Standard Ebooks](https://standardebooks.org/), who dedicate their work on them to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/); the rest come from [Project Gutenberg](https://www.gutenberg.org/). All are out of copyright in the United States. Each book's page says which edition it is. Standard Ebooks is free and runs on donations: [standardebooks.org/donate](https://standardebooks.org/donate).
+- **Public-domain library texts:** most books are the editions of [Standard Ebooks](https://standardebooks.org/), who dedicate their work on them to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/); the rest come from [Project Gutenberg](https://www.gutenberg.org/). All are out of copyright in the United States. Each book's page says which edition it is.
 - **Short stories:** {% set seCount = 0 %}{% for s in stories %}{% if s.sourceName == "Standard Ebooks" %}{% set seCount = seCount + 1 %}{% endif %}{% endfor %}{{ seCount }} of the {{ stories.length }} [short stories](/stories/) are typed from [Standard Ebooks](https://standardebooks.org/) editions, whose makers dedicate their own work on them to the public domain under the [CC0 1.0 dedication](https://creativecommons.org/publicdomain/zero/1.0/), and the rest from [Project Gutenberg](https://www.gutenberg.org/) ebooks. Each story was first published before 1931, and its page names and links the edition its text comes from. The [Library of Short Stories](https://www.libraryofshortstories.com/) was the reading list they were chosen from; no text was taken from it.
 - **Speeches:** the {{ speeches.length | num }} [speeches](/speeches/) are typed from [Project Gutenberg](https://www.gutenberg.org/) ebooks and from [Wikisource](https://en.wikisource.org/) transcriptions of printed books, each read at a named revision. Every speech was published before 1930, or was given by an official of the United States government in office, a work of that government, which has no copyright in the United States. Each speech's page names and links the edition its text comes from, and says why it may be published.
 - **Umami:** the analytics script is loaded from Umami's hosted service under its own terms.

@@ -3,7 +3,7 @@ export default {
   shortTitle: "GuerillaType",
   description: "A free typing tutor for everyone, from your first lesson on the home row to 100 wpm. Lessons, drills, challenges and practice that adapts to you. No account needed.",
   url: process.env.SITE_URL || "https://guerillatype.com",
-  author: "Pikes Peak Web Designs",
+  author: "GuerillaType contributors",
   language: "en",
   locale: "en_US",
   themeColor: "#F6F5F1",

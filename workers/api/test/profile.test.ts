@@ -150,24 +150,25 @@ describe("public profile: verified bests and badges", () => {
     expect(p.verified.daily).toMatchObject({ wpm: 80, period: "2026-02-02", proof: null });
   });
 
-  it("shows hand-granted badges the Worker knows, hides unknown ones, and works out Early adopter", async () => {
+  it("shows Early adopter, worked out from the account's age, and no other badge", async () => {
     const { u, h } = await signIn();
     await call("PUT", "/me/public", h, { profileId: PROFILE, summary: {} });
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'donor', '2026-05-01T00:00:00Z')").bind(u.id),
-      env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'admin', '2026-05-01T00:00:00Z')").bind(u.id),
-    ]);
     const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
     // wrangler.jsonc sets EARLY_ADOPTER_BEFORE in the future, so a new
     // account is an early adopter.
-    expect(p.badges.map((b: any) => b.id).sort()).toEqual(["donor", "early-adopter"]);
+    expect(p.badges.map((b: any) => b.id)).toEqual(["early-adopter"]);
     const mine = await (await call("GET", "/me/badges", h)).json<any>();
-    expect(mine.badges.map((b: any) => b.id).sort()).toEqual(["donor", "early-adopter"]);
+    expect(mine.badges.map((b: any) => b.id)).toEqual(["early-adopter"]);
 
-    // With the cutoff in the past, nobody new is.
+    // With the cutoff in the past, nobody new is, and the account holds none.
     const late = { ...env, EARLY_ADOPTER_BEFORE: "2020-01-01T00:00:00Z" };
     const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
     const r = await worker.fetch(new Request(`${API}/me/badges`, { headers: h }), late, ctx);
-    expect((await r.json<any>()).badges.map((b: any) => b.id)).toEqual(["donor"]);
+    expect((await r.json<any>()).badges).toEqual([]);
+  });
+
+  it("has no table of badges granted by hand (migration 0010)", async () => {
+    const t = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'user_badges'").first();
+    expect(t).toBeNull();
   });
 });

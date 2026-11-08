@@ -110,7 +110,7 @@ console.log("\nC. tabbing out of a section panel closes it");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(`${B}/about/`, { waitUntil: "load" });
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
   await p.focus("#section-button-learn");
   await p.keyboard.press("ArrowDown");
   chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.getElementById("section-panel-learn").contains(document.activeElement)), "the panel opens, with focus on its first link");
@@ -132,7 +132,7 @@ console.log("\nD. the header's light and dark button and a theme built in Settin
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(`${B}/about/`, { waitUntil: "load" });
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
   await p.evaluate(async () => {
     localStorage.setItem("tt:theme", "light");
     const m = await import("/assets/js/profiles.js");
@@ -192,7 +192,7 @@ console.log("\nE. a first visit is not mistaken for old data");
   }));
   /* A visit stores nothing until the first save (profiles.js,
      getProfiles): the Default a visitor types into is held in memory. */
-  for (const path of ["/", "/practice/", "/about/", "/inbox/"]) {
+  for (const path of ["/", "/practice/", "/privacy/", "/guide/"]) {
     await p.goto(B + path, { waitUntil: "load" });
     await p.waitForTimeout(800);
     const r = await trace();
@@ -216,7 +216,7 @@ console.log("\nE. a first visit is not mistaken for old data");
   chk(stored.active === first.id && !!stored.device, "with its active id and a device id", JSON.stringify({ active: stored.active, device: !!stored.device }));
   chk(r.meta && r.meta.version === stored.ps[0].version, "and the current schema marker", JSON.stringify(r.meta));
   chk(r.upgrades.length === 0, "the first save runs no schema upgrade", r.upgrades.join(","));
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(800);
   r = await trace();
   chk(r.upgrades.length === 0 && r.wrote.length === 0, "the next visit runs no upgrade and writes nothing", r.wrote.join(","));

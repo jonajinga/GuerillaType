@@ -1,5 +1,5 @@
 /* Highlights and notes (highlights/*.js): the four styles, the bar, a
-   note's mark, the note and print dialogs, the reader's list of one
+   note's mark, the note dialog, the reader's list of one
    text, the highlights page and the preview in Settings > Reading.
 
    The four styles. The site is flat ink on paper in about 190 themes, so
@@ -87,20 +87,6 @@
   content:attr(data-count);position:absolute;top:2px;right:2px;min-width:1.2em;padding:0 .25em;
   border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font-size:.65rem;line-height:1.2em;font-weight:var(--fw-semibold, 600);
 }
-/* More, on a phone: the text size and Print under it. */
-.reader__more{display:none}
-@media (max-width:520px){
-  .reader__tools{position:relative}
-  .reader__more{display:inline-flex}
-  .reader__extra{display:none}
-  .reader__tools[data-more-open] .reader__extra{
-    display:flex;position:absolute;right:0;top:100%;z-index:20;gap:2px;padding:4px;
-    border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:var(--shadow-2, 0 4px 16px rgba(0,0,0,.18));
-  }
-}
-.reader__extra{display:inline-flex;align-items:center;gap:var(--space-1)}
-@media (max-width:520px){.reader__extra{display:none}}
-
 /* S: selecting by word. */
 .reader[data-hl-selecting] .reader__body{outline:2px dashed var(--focus);outline-offset:6px}
 
@@ -189,24 +175,6 @@ a.hl-item__quote{text-decoration:none}
   ::highlight(gt-hl-1),::highlight(gt-hl-2),::highlight(gt-hl-3),::highlight(gt-hl-4){background-color:Mark;color:MarkText}
   ::highlight(gt-hl-focus){background-color:Highlight;color:HighlightText}
 }
-
-/* ── On paper ── */
-@media print{
-  .hl-bar,.hl-attach,.hl-note-dialog,.hl-panel,.hl-print{display:none !important}
-  ::highlight(gt-hl-1),::highlight(gt-hl-2),::highlight(gt-hl-3),::highlight(gt-hl-4),::highlight(gt-hl-focus){background-color:transparent;color:#000}
-  .hl-mark{background:none !important;color:#000 !important}
-  .hl-note-mark{display:none}
-  html[data-print-hl] .hl-note-mark[data-n]{display:inline;width:auto;height:auto;margin:0;vertical-align:super;font-size:.7em;color:#000}
-  html[data-print-hl] .hl-note-mark[data-n] .icon{display:none}
-  html[data-print-hl] .hl-note-mark[data-n]::after{content:attr(data-n)}
-  .reader__print-notes{break-before:page;font-family:var(--font-sans);font-size:11pt;color:#000}
-  .reader__print-notes h2{font-size:14pt}
-  .reader__print-quote{font-family:var(--font-reading);font-style:italic;margin:0 0 .3em}
-  .reader__print-notes li{margin:0 0 .8em;break-inside:avoid}
-  .hl-page__tools,.hl-page__export,.hl-item__actions{display:none !important}
-}
-.reader__print-notes{display:none}
-@media print{.reader__print-notes{display:block}}
 
 /* The practice page: the text can be selected while no run is going
    (highlights/practice-hl.js sets data-hl-select). */

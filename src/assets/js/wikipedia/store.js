@@ -3,13 +3,17 @@
 
    In the profile, profile.wikipedia, keyed "<lang>:<pageId>":
 
-     { at, title, key, rev }
+     { at, title, key, rev, paras }
 
      at     when it was last opened (an ISO time)
      title  its title, for Recent articles and the reader's way back
      key    its name in Wikipedia's addresses ("Albert_Einstein")
      rev    the revision this person reads and types: the one they
             started on, until they choose a newer one
+     paras  how many paragraphs each of its pages (its sections) has
+            in that revision, so Recent articles can say how far the
+            person has typed ("page 3 of 12, 41% typed") on any device,
+            before the article itself is here. Counts, never text.
 
    Small, and in the profile like a book's place, so it goes to the
    person's account with the rest of the profile when accounts are on
@@ -51,14 +55,21 @@ export function titleKey(key, title) {
   return String(title || "").trim().replace(/ /g, "_");
 }
 
-/* The articles opened, newest first: [{ lang, id, title, key, rev, at }]. */
+/* A record's paragraph counts, page by page, or null. */
+const MAX_PAGES = 500;
+export function cleanCounts(v) {
+  if (!Array.isArray(v) || !v.length || v.length > MAX_PAGES) return null;
+  return v.every((n) => Number.isInteger(n) && n >= 0 && n <= 100000) ? v.slice() : null;
+}
+
+/* The articles opened, newest first: [{ lang, id, title, key, rev, at, paras }]. */
 export function recentArticles(profile) {
   const map = obj((profile || getActive() || {}).wikipedia);
   const out = [];
   for (const [k, r] of Object.entries(map)) {
     const a = parseArticleKey(k);
     if (!a || !r || typeof r.at !== "string") continue;
-    out.push({ ...a, title: String(r.title || ""), key: titleKey(r.key, r.title), rev: Number(r.rev) || null, at: r.at });
+    out.push({ ...a, title: String(r.title || ""), key: titleKey(r.key, r.title), rev: Number(r.rev) || null, at: r.at, paras: cleanCounts(r.paras) });
   }
   return out.sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
 }
@@ -67,12 +78,16 @@ export function recentRecord(profile, lang, id) {
   return r && typeof r.at === "string" ? r : null;
 }
 
-/* Remember an article as opened now, at this revision. */
-export function noteOpened({ lang, id, title, key, rev }) {
+/* Remember an article as opened now, at this revision, with the
+   paragraph count of each of its pages. */
+export function noteOpened({ lang, id, title, key, rev, paras }) {
   if (!lang || !id || !rev) return;
   updateActive((p) => {
     const map = { ...obj(p.wikipedia) };
-    map[articleKey(lang, id)] = { at: new Date().toISOString(), title: String(title || "").slice(0, 200), key: titleKey(key, title).slice(0, 300), rev: Number(rev) };
+    const rec = { at: new Date().toISOString(), title: String(title || "").slice(0, 200), key: titleKey(key, title).slice(0, 300), rev: Number(rev) };
+    const n = cleanCounts(paras);
+    if (n) rec.paras = n;
+    map[articleKey(lang, id)] = rec;
     const keys = Object.keys(map).sort((a, b) => (String(map[b].at) > String(map[a].at) ? 1 : -1));
     for (const k of keys.slice(RECENT_KEPT)) delete map[k];
     p.wikipedia = map;

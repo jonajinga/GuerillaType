@@ -9,7 +9,7 @@
    place is kept as fractions of the stage (xf across, p down), so a
    resize or a turn of the phone moves nothing a player is reading. */
 
-import { loadWords, makePicker } from "./words.js";
+import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { icon } from "../util/icons.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -58,8 +58,8 @@ export default {
   startSay: (mode) => (mode === "defuse" ? "One word at a time." : "Words fall from the top."),
 
   async create(api, mode) {
-    const words = await loadWords();
-    const pick = makePicker(words);
+    const { words, lang } = await loadWords("catch");
+    const pick = makePicker(words, { lang });
     const stage = api.stage;
     const single = mode === "defuse";
     const powered = POWER.MODES.includes(mode);
@@ -138,11 +138,11 @@ export default {
       const active = live.filter((w) => !w.gone);
       if (single) { if (!active.length) spawnWord(defuseLengths(defused)); return; }
       if (active.length >= maxOnScreen()) return;
-      const used = new Set(active.map((w) => w.text[0]));
+      const used = new Set(active.map((w) => firstKey(w.text)));
       if (powered && caught >= nextPowerAt && !active.some((w) => w.power)) {
         const kind = POWER.CYCLE[powerCount % POWER.CYCLE.length];
         const word = POWER.WORDS[kind];
-        if (!used.has(word[0])) {
+        if (!used.has(firstKey(word))) {
           powerCount++;
           nextPowerAt = caught + POWER.EVERY;
           spawn(word, kind);
@@ -152,9 +152,9 @@ export default {
       spawnWord(lengths(secs()), used);
     }
     function spawnWord([min, max], used) {
-      const taken = used || new Set(live.filter((w) => !w.gone).map((w) => w.text[0]));
+      const taken = used || new Set(live.filter((w) => !w.gone).map((w) => firstKey(w.text)));
       const powerWords = Object.values(POWER.WORDS);
-      const word = pick({ min, max, avoid: (w) => taken.has(w[0]) || powerWords.includes(w) });
+      const word = pick({ min, max, avoid: (w) => taken.has(firstKey(w)) || powerWords.includes(w) });
       if (word) spawn(word);
     }
 
@@ -279,7 +279,7 @@ export default {
       key(ch, buf) {
         if (!buf) {
           if (ch === " ") return "ignore";
-          const w = live.find((o) => !o.gone && o.text[0] === ch);
+          const w = live.find((o) => !o.gone && typesLetter(ch, o.text[0]));
           if (!w) { combo = 0; paintHud(); return "bad"; }
           lock(w);
           if (w.text.length === 1) { catchWord(w); return "done"; }
@@ -288,7 +288,7 @@ export default {
         }
         const w = target;
         if (!w || w.gone) return "bad";
-        if (w.text[buf.length] !== ch) { combo = 0; paintHud(); return "bad"; }
+        if (!typesLetter(ch, w.text[buf.length])) { combo = 0; paintHud(); return "bad"; }
         if (buf.length + 1 === w.text.length) { catchWord(w); return "done"; }
         draw(w, buf.length + 1);
         return "ok";

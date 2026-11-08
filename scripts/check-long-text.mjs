@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* What a long text and a quote test gained for parity with EnterTrained
-   (the owner's request of 7 November 2026; notes/entertrained-parity.md).
+/* What a long text and a quote test gained for parity with other sites
+   for typing books (the owner's request of 7 November 2026;
+   notes/book-typing-parity.md).
 
      A. Node only. Where a sentence ends (engine/sentences.js): titles,
         initials, an ellipsis, a closing quote, a word in small letters
@@ -41,8 +42,8 @@
         shifts under 0.01, on a computer and on a phone loaded as
         practice-shift loads one, and a skip does not move the text.
 
-   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-entertrained.mjs
-          (npm run entertrained; Part A runs without BASE_URL) */
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-long-text.mjs
+          (npm run long-text; Part A runs without BASE_URL) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -152,7 +153,7 @@ const setPrefs = (p, prefs) => p.evaluate(async (o) => {
   (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences = Object.assign(q.preferences || {}, o); q.resume = {}; return q; });
 }, prefs);
 /* Leave the page first, so the spot it saves as it goes is forgotten too. */
-const freshWith = async (p, prefs) => { await p.goto(B + "/about/"); await setPrefs(p, prefs); };
+const freshWith = async (p, prefs) => { await p.goto(B + "/privacy/"); await setPrefs(p, prefs); };
 async function typeText(p, s, delay = 8) { for (const ch of s) await p.keyboard.type(ch, { delay }); }
 const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__tt.target]);
 
@@ -160,7 +161,7 @@ const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__
 console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sentence");
 {
   const { ctx, p } = await page();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   await setPrefs(p, { paragraphRestart: "tab", quickRestart: "off", confidenceMode: "off" });
   await p.goto(B + BOOK, { waitUntil: "load" });
   await ready(p);

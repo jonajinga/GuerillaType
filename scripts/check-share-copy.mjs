@@ -122,7 +122,7 @@ console.log("\nA. build freshness and the text extractor");
 if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — run `OG_SKIP=1 npm run build` first.");
 
 const SOURCES = [
-  "src/privacy.md", "src/about.md", "src/faq.md", "src/guide.md",
+  "src/privacy.md", "src/guide.md",
   "src/index.njk", "src/why-contribute.njk",
   "src/_data/site.js",
 ];
@@ -245,7 +245,9 @@ for (const f of files) {
     }
   }
 }
-chk(qualifiedSeen >= 6, "the qualified claims are still on the site (this gate is not passing on an empty site)", `${qualifiedSeen} occurrences`);
+/* Six until the about page joined the guide (8 November 2026), where
+   its claim and the guide's own were one sentence twice. */
+chk(qualifiedSeen >= 5, "the qualified claims are still on the site (this gate is not passing on an empty site)", `${qualifiedSeen} occurrences`);
 chk(unqualified.length === 0, "no page claims nothing leaves the device without naming Share", unqualified.slice(0, 4).join(" | "));
 
 // ── D. the new copy, as exact sentences, on the pages that owe it ───
@@ -305,15 +307,17 @@ const MUST = [
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
   ["/terms/", "Remove my entries on the leaderboards page takes all of it down at any time.", "on"],
-  ["/faq/", "How do the leaderboards work?", "on"],
-  ["/faq/", "When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board", "on"],
-  ["/faq/", "Why no leaderboards?", "off"],
+  /* The FAQ joined the guide on 8 November 2026: its answers are in the
+     sections they repeated, and the rest are under Questions and answers. */
+  ["/guide/", "Accounts, leaderboards and public profiles", "on"],
+  ["/guide/", "When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board", "on"],
+  ["/guide/", "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
   ["/guide/", "Every number on a board was measured by the server", "on"],
   ["/leaderboards/", "the request carries no cookie and nothing about you, and nothing is asked until you press the button.", "on"],
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
-  ["/faq/", "Sign in on both devices", "on"],
-  ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/guide/", "Sign in on both devices", "on"],
+  ["/guide/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/settings/", "Sync now", "on"],
   ["/settings/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
@@ -332,17 +336,19 @@ const MUST = [
   ["/privacy/", "The tracker is loaded with data-exclude-search and data-exclude-hash, so /practice/?book=custom:c_9f3a1b is recorded as /practice/."],
   ["/privacy/", "The pre-built preview image can never show one of your texts"],
   ["/privacy/", "Umami is the only analytics this site runs."],
-  ["/about/", "Nothing leaves your device unless you press Share or look up a Wikipedia article.", "off"],
-  ["/about/", "Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article", "on"],
-  ["/about/", "The site counts page views with Umami, cookieless and without personal data"],
-  ["/about/", "ride after the #, which browsers never send to this site. They travel with the link, so they go where you send it."],
-  ["/faq/", "What is in a share link?"],
-  ["/faq/", "Can I share one of my texts?"],
-  ["/faq/", "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
-  ["/faq/", "Nothing goes anywhere unless you press Share"],
-  ["/faq/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
-  ["/faq/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
-  ["/about/", "unless you press Share"],
+  /* The about page and the FAQ joined the guide on 8 November 2026:
+     its Sharing a run section holds the FAQ's two answers on links. */
+  ["/guide/", "The site counts page views with Umami, cookieless and without personal data"],
+  ["/guide/", "Browsers never send that part to this site."],
+  ["/guide/", "it travels with the link, so it goes wherever you send it."],
+  ["/guide/", "Sharing a run"],
+  ["/guide/", "What is in a link. Two parts, and the difference is the whole privacy story."],
+  ["/guide/", "Your own texts. The words travel in the part of the link after the #."],
+  ["/guide/", "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
+  ["/guide/", "Nothing is shared until you press Share."],
+  ["/guide/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
+  ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
+  ["/guide/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share or look up a Wikipedia article.", "off"],
   ["/guide/", "Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
@@ -367,13 +373,13 @@ const MUST = [
   ["/privacy/", "deletes the run from this site at once; for about a minute after, a copy can still open in other parts of Cloudflare's network."],
   ["/privacy/", "A run of one of your texts never gets a short link, so its words never reach this site."],
   ["/privacy/", "Analytics never hear a short link or its code."],
-  ["/faq/", "if Share keeps a run of a public text so its link can be short, the whole run; a text of your own never reaches it."],
-  ["/faq/", "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
-  ["/faq/", "A run of one of your texts never gets one."],
-  ["/faq/", "A run of your own text never gets a short link."],
-  ["/about/", "A run of a public text may get a short link instead, which keeps the run on this site for a year; a run of your own text never does."],
+  ["/guide/", "To make it, Share sends this site the whole run, the part after the # included"],
+  ["/guide/", "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
+  ["/guide/", "A run of one of your texts never gets one."],
+  ["/guide/", "A run of your own text never gets a short link."],
+  ["/guide/", "a short link keeps a run of a public text on this site for a year"],
   ["/guide/", "A run of one of your texts keeps the long link, with its words after the #."],
-  ["/guide/", "Short links: a run of a public text may get one, which keeps the run on this site for a year so its link can be short."],
+  ["/guide/", "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
@@ -499,12 +505,13 @@ chk(missingBits.length === 0,
   "the fragment paragraph names every practice setting that travels after the #", missingBits.join(", "));
 
 
-const faqFrag = (pageText("/faq/") || "");
+/* The FAQ's answer, in the guide's Sharing a run since 8 November 2026. */
+const faqFrag = (pageText("/guide/") || "");
 const faqStart = faqFrag.indexOf("After the # comes anything the site cannot look up for itself");
 const faqPara = faqStart === -1 ? "" : faqFrag.slice(faqStart, faqStart + 400);
 const faqMissing = prefBits.map((k) => PREF_PHRASES[k]).filter(Boolean)
   .filter((phrase) => !faqPara.toLowerCase().includes(phrase));
-chk(faqMissing.length === 0, "the FAQ's answer names them too", faqMissing.join(", ") || (faqStart === -1 ? "the FAQ paragraph was not found" : ""));
+chk(faqMissing.length === 0, "the guide's Sharing a run names them too", faqMissing.join(", ") || (faqStart === -1 ? "the guide's paragraph was not found" : ""));
 
 /* Naming all five is not the whole claim: the sentence also COUNTS
    them. A verifier added a sixth bit to codec.js, its phrase here, and
@@ -515,14 +522,13 @@ chk(faqMissing.length === 0, "the FAQ's answer names them too", faqMissing.join(
 const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const expectedWord = NUMWORDS[prefBits.length] || String(prefBits.length);
 const COUNTED = /the (zero|one|two|three|four|five|six|seven|eight|nine|ten) practice settings/gi;
-for (const [label, para] of [["the privacy page's fragment paragraph", fragPara], ["the FAQ's answer", faqPara]]) {
+for (const [label, para] of [["the privacy page's fragment paragraph", fragPara], ["the guide's Sharing a run", faqPara]]) {
   const found = [...para.matchAll(COUNTED)].map((m) => m[1].toLowerCase());
   chk(found.length > 0 && found.every((w) => w === expectedWord),
     `${label} counts the practice settings correctly ("the ${expectedWord} practice settings")`,
     found.length === 0 ? "no count in that sentence at all" : `says "${found.join('", "')}" for ${prefBits.length} bits in codec.js`);
 }
-/* Same sentence, other pages: about.md and the changelog carry the
-   numeral too, and a fix that reached only the two paragraphs above
+/* Same sentence, other pages: any page that carries the numeral too, and a fix that reached only the two paragraphs above
    would leave those two lying. */
 const miscounted = [];
 for (const f of files) {
@@ -569,19 +575,18 @@ for (const cs of CALL_SITES) {
   chk(days > 0 && codeLen > 0, "read the short link's lifetime and code length out of lib/og/short-run.js", `${days} days, ${codeLen} characters`);
   const yearWords = days === 365 ? "for a year" : null;
   const codeWords = `${NUMWORDS[codeLen] || codeLen} letters and digits`;
-  const shortPages = [["/privacy/", priv], ["/faq/", pageText("/faq/") || ""], ["/about/", about0()], ["/guide/", pageText("/guide/") || ""]];
+  const shortPages = [["/privacy/", priv], ["/guide/", pageText("/guide/") || ""]];
   for (const [route, t] of shortPages) {
     chk(!!yearWords && t.includes(yearWords), `${route} says how long a short link lasts in the words the code allows ("${yearWords}")`);
   }
-  chk(priv.includes(codeWords) && (pageText("/faq/") || "").includes(codeWords), `the privacy page and the FAQ say a code is ${codeWords}`);
+  chk(priv.includes(codeWords) && (pageText("/guide/") || "").includes(codeWords), `the privacy page and the guide say a code is ${codeWords}`);
 }
-function about0() { return pageText("/about/") || ""; }
 
-/* about.md's stale analytics claim, checked on its own because it is the
-   one the task names. */
-const about = pageText("/about/") || "";
-chk(!/disabled by default/i.test(about), "about page no longer says analytics are disabled by default");
-chk(!/Umami and Cloudflare Web Analytics are wired in/i.test(about), "about page no longer lumps Umami in with the switched-off one");
+/* The about page's old analytics claim, checked on its own because it
+   was the one a task named; the about page is a section of the guide now. */
+const about = pageText("/guide/") || "";
+chk(!/disabled by default/i.test(about), "the guide does not say analytics are disabled by default");
+chk(!/Umami and Cloudflare Web Analytics are wired in/i.test(about), "the guide does not lump Umami in with the switched-off one");
 
 // ── E. what must have survived ──────────────────────────────────────
 console.log("\nE. the copy that must not have been deleted to pass");
@@ -593,10 +598,11 @@ const SURVIVE = [
   ["/privacy/", "Signed out, this site uses no cookies.", "on"],
   ["/privacy/", "None of these include user-typed text"],
   ["/privacy/", "Export: Settings → Export JSON gives you your full profile, with its highlights and notes."],
-  ["/about/", "Profiles, runs, daily activity, your texts"],
-  ["/faq/", "Where is my data stored?"],
-  ["/faq/", "Why is paste disabled?"],
-  ["/faq/", "Can I sync between devices?"],
+  ["/guide/", "Profiles, runs, daily activity, your texts"],
+  ["/guide/", "Where your data is."],
+  ["/guide/", "Why is paste blocked?"],
+  ["/guide/", "There is no sync between devices, by design.", "off"],
+  ["/guide/", "Sync. Sign in on both devices and add a profile to your account", "on"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
   ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
   ["/guide/", "There is no upload, no sync, no telemetry."],
@@ -607,11 +613,11 @@ for (const [route, sentence] of forThisBuild(SURVIVE)) {
   chk(t.includes(asBuilt(sentence)), `${route} still says "${sentence.slice(0, 48)}${sentence.length > 48 ? "…" : ""}"`);
 }
 
-const faq = pageText("/faq/") || "";
-chk((readFileSync(join(SITE, "faq", "index.html"), "utf8").match(/<h2\b/gi) || []).length >= 17,
-  "the FAQ still has every entry, plus the two new ones",
-  String((readFileSync(join(SITE, "faq", "index.html"), "utf8").match(/<h2\b/gi) || []).length));
-chk(faq.length > 4000, "the FAQ page is a full page, not a stub", `${faq.length} chars`);
+/* The FAQ is the guide's Questions and answers since 8 November 2026,
+   and the about page its About this site. */
+const guideHtml = readFileSync(join(SITE, "guide", "index.html"), "utf8");
+chk(/<h2 id="?faq"?[\s>]/.test(guideHtml) && /<h2 id="?about"?[\s>]/.test(guideHtml), "the guide has Questions and answers and About this site, by id");
+chk((pageText("/guide/") || "").length > 60000, "the guide is a full page, not a stub", `${(pageText("/guide/") || "").length} chars`);
 
 // ── F. the SVG share card is gone ───────────────────────────────────
 console.log("\nF. og-default.svg");

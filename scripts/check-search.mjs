@@ -93,7 +93,7 @@ console.log("\nA. the header's Search");
 {
   const ctx = await desk();
   const p = await ctx.newPage(); watch(p, "A");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const s = await p.evaluate(() => {
     const b = document.getElementById("header-search");
     const cs = getComputedStyle(b);
@@ -118,7 +118,7 @@ console.log("\nA. the header's Search");
   for (const [w, h, touch] of [[1023, 800, false], [390, 844, true]]) {
     const c = touch ? await phone() : await desk(w, h);
     const q = await c.newPage(); watch(q, `A ${w}`);
-    await q.goto(B + "/about/", { waitUntil: "load" });
+    await q.goto(B + "/privacy/", { waitUntil: "load" });
     const t = await q.evaluate(() => {
       const b = document.getElementById("header-search");
       const r = b.getBoundingClientRect();
@@ -152,7 +152,7 @@ console.log("\nB. fast to open and type into");
 {
   const ctx = await desk();
   const p = await ctx.newPage(); watch(p, "B");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.keyboard.press("Control+KeyK");
   await p.keyboard.type("colemak");
   const typed = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, value: document.querySelector(".site-search__input")?.value, focus: document.activeElement && document.activeElement.className }));
@@ -244,7 +244,7 @@ console.log("\nB. fast to open and type into");
   g.keys = (await keysOf()) - k0;
   chk(g.running && !g.open && g.state === "play" && g.keys === 1, "and while it is going, \"/\" is a key of the game", JSON.stringify(g));
 
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = true; return q; }); });
   await p.reload({ waitUntil: "load" });
   await p.keyboard.press("Slash");
@@ -262,7 +262,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   const ctx = await desk();
   await ctx.addInitScript(SHIFTS);
   const p = await ctx.newPage(); watch(p, "C");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(400);
   await p.evaluate(() => { window.__shifts = []; });
   await p.click("#header-search");
@@ -339,7 +339,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   /* G. A first search on a fresh page, typed before the texts have
      arrived: the list keeps its height when they do. */
   await p.route("**/data/parables.json", async (r) => { await new Promise((res) => setTimeout(res, 900)); r.continue(); });
-  await p.goto(B + "/support/", { waitUntil: "load" });
+  await p.goto(B + "/terms/", { waitUntil: "load" });
   await p.waitForTimeout(300);
   await p.evaluate(() => { window.__shifts = []; });
   await p.keyboard.press("Control+KeyK");
@@ -395,7 +395,7 @@ console.log("\nE. every kind of result, each opening its own page");
   ];
   const ctx = await desk();
   const p = await ctx.newPage(); watch(p, "E");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate(() => window.openSearch());
   await p.waitForTimeout(1200);
   for (const [kind, q, url] of CASES) {
@@ -441,7 +441,7 @@ console.log("\nH. on a phone");
     window.__setVV = (h) => { window.__vvH = h; fake.dispatchEvent(new Event("resize")); };
   });
   const p = await ctx.newPage(); watch(p, "H");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.tap(".tab-bar__tab--menu");
   await p.waitForTimeout(200);
   await p.tap("[data-menu-search]");
@@ -530,8 +530,8 @@ console.log("\nJ. no key lost on a slow machine");
   const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["the header's Search", (p) => p.click("#header-search", { noWaitAfter: true })]];
   for (const later of [false, true]) {
     for (const [name, open] of ways) {
-      const { ctx, p } = await slow("/about/", later);
-      await shown(p, "/about/");
+      const { ctx, p } = await slow("/privacy/", later);
+      await shown(p, "/privacy/");
       await open(p);
       await p.keyboard.type("frost");
       const r = await box(p);
@@ -565,8 +565,8 @@ console.log("\nJ. no key lost on a slow machine");
   /* Closed with Escape (it was opened with nothing focused, so there is
      nothing to give focus back to), then "/" at once. */
   for (let i = 0; i < 3; i++) {
-    const { ctx, p } = await slow("/about/", false);
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    const { ctx, p } = await slow("/privacy/", false);
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.keyboard.press("Control+KeyK");
     await p.keyboard.type("colemak");
     await p.keyboard.press("Escape");

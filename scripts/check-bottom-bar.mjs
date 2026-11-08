@@ -14,8 +14,6 @@
         You are icon buttons at its top right (the owner's request of 7
         November 2026), each 44 by 44 and named; below 768 px neither is
         in the header, which the bar and the phone menu stand in for.
-        With an unread announcement, on a computer, the dot is on You,
-        with the count in its name.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the tab's own page and "true" deeper in the
         section; Learn and Library, which open a sheet, are "true" on
@@ -30,7 +28,8 @@
         with a short slide, and with none when reduced motion is asked.
      D. Living with it. The page's last line can be scrolled clear of
         it; the toast lifts above it; the back-to-top button gives way;
-        the unread dot carries its count in the tab's name; its CSS pads
+        no unread dot or inbox line is left since the inbox went (8
+        November 2026); its CSS pads
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
      E. Pressing a tab: You, on Settings, opens Stats over the page
@@ -104,7 +103,7 @@ console.log("\nA. where the bar shows");
 for (const [w, h] of [[390, 844], [360, 740]]) {
   const ctx = await phoneCtx(w, h);
   const p = await ctx.newPage(); watch(p, `${w}x${h}`);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const st = await barState(p);
   const tabs = await p.$$eval("#tab-bar .tab-bar__tab", (els) => els.map((t) => {
     const r = t.getBoundingClientRect();
@@ -125,7 +124,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
   const ctx = touch ? await phoneCtx(w, h) : await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
   const p = await ctx.newPage(); watch(p, `${w}x${h}`);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const st = await barState(p);
   chk(!st.shown, `${w}x${h}: no bar`);
   if (w < 768) {
@@ -168,8 +167,8 @@ console.log("\nB. the current tab");
     ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     ["/speeches/", "library", "true"], ["/speeches/gettysburg-address/", "library", "true"],
     [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
-    ["/stats/", "you", "page"], ["/settings/", "you", "true"], ["/inbox/", "you", "true"],
-    ["/about/", null, null], ["/guide/", null, null], ["/privacy/", null, null],
+    ["/stats/", "you", "page"], ["/settings/", "you", "true"],
+    ["/guide/", null, null], ["/privacy/", null, null],
   ];
   if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "you", "true"], ["/practice/?ranked=daily", "you", "true"]);
   const ctx = await phoneCtx();
@@ -248,7 +247,7 @@ console.log("\nC. when it steps aside");
     chk((await barState(p)).shown, "and comes back when it lets go");
   } else chk(false, "the contact page has a field to focus");
 
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate(() => window.__setVV(window.innerHeight * 0.6));
   await p.waitForTimeout(50);
   st = await barState(p);
@@ -289,7 +288,7 @@ console.log("\nC. when it steps aside");
 
   const rm = await phoneCtx(390, 844, { reducedMotion: "reduce" });
   const q = await rm.newPage();
-  await q.goto(B + "/about/", { waitUntil: "load" });
+  await q.goto(B + "/privacy/", { waitUntil: "load" });
   await q.focus(".tab-bar__tab");
   await q.evaluate(() => { const i = document.createElement("input"); i.id = "probe"; document.querySelector("main").prepend(i); i.focus(); });
   await q.evaluate(() => document.getElementById("probe").blur());
@@ -304,12 +303,12 @@ console.log("\nD. living with it");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "D");
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const clear = await p.evaluate(async () => {
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((r) => setTimeout(r, 200));
     const bar = document.getElementById("tab-bar").getBoundingClientRect();
-    const last = document.querySelector(".site-footer__copy").getBoundingClientRect();
+    const last = [...document.querySelectorAll(".site-footer a")].pop().getBoundingClientRect();
     const back = document.getElementById("back-to-top");
     return { lastBottom: Math.round(last.bottom), barTop: Math.round(bar.top), backShown: !!back && getComputedStyle(back).display !== "none" && !back.hidden };
   });
@@ -330,53 +329,25 @@ console.log("\nD. living with it");
   });
   chk(inset, "its CSS pads the bar and the page by env(safe-area-inset-bottom)");
 
-  /* An unread announcement: the dot on Menu, which holds the Inbox, with
-     the count in the name; You opens the stats page and has neither. */
+  /* The inbox is gone (the owner's decision of 8 November 2026): no
+     dot on Menu or on You, their plain names, and no line about
+     announcements at the top of the phone menu, even for a profile older
+     than every announcement there was. */
   await p.evaluate(() => {
     const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [] }];
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
     localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
   });
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const dot = await p.evaluate(() => {
     const tab = document.querySelector('#tab-bar [data-tab="menu"]');
-    const you = document.querySelector("[data-you-tab]");
-    const n = (document.getElementById("site-header").getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean).length;
-    const d = tab.querySelector("[data-inbox-dot]");
-    return { n, shown: !!d && !d.hidden && d.getBoundingClientRect().width > 0, name: tab.getAttribute("aria-label"), youDot: !!you.querySelector("[data-inbox-dot]"), youName: you.getAttribute("aria-label") };
+    return { dots: document.querySelectorAll("[data-inbox-dot], .tab-bar__dot, .header-menu__dot, .header-tool__dot").length, name: tab.getAttribute("aria-label"), dates: document.getElementById("site-header").hasAttribute("data-inbox-dates") };
   });
-  chk(dot.shown && dot.name === `Menu, ${dot.n} unread ${dot.n === 1 ? "announcement" : "announcements"}` && !dot.youDot && dot.youName === null, "the unread dot is on Menu, with its count in the tab's name, and not on You", JSON.stringify(dot));
-  {
-    /* On a computer the same dot is on You at the top right. */
-    const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
-    const d = await dctx.newPage(); watch(d, "1280x800");
-    await d.goto(B + "/about/", { waitUntil: "load" });
-    await d.evaluate(() => {
-      const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [] }];
-      localStorage.setItem("tt:profiles", JSON.stringify(ps));
-      localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
-    });
-    await d.goto(B + "/about/", { waitUntil: "load" });
-    const you = await d.evaluate(() => {
-      const b = document.getElementById("section-button-you");
-      const dot = b.querySelector("[data-inbox-dot]");
-      const r = dot && dot.getBoundingClientRect(), br = b.getBoundingClientRect();
-      const n = (document.getElementById("site-header").getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean).length;
-      return { n, shown: !!dot && !dot.hidden && r.width > 0 && r.left >= br.left && r.right <= br.right && r.top >= br.top, name: b.getAttribute("aria-label") };
-    });
-    chk(you.shown && you.name === `You, ${you.n} unread ${you.n === 1 ? "announcement" : "announcements"}`, "1280x800: the unread dot is on You at the top right, with the count in its name", JSON.stringify(you));
-    await dctx.close();
-  }
+  chk(dot.dots === 0 && !dot.dates && (dot.name === null || dot.name === "Menu"), "no unread dot on Menu or anywhere, and Menu keeps its plain name", JSON.stringify(dot));
   await p.tap('#tab-bar [data-tab="menu"]');
   await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
-  const news = await p.evaluate(() => {
-    const a = document.querySelector("#phone-menu [data-inbox-news]");
-    const r = a && a.getBoundingClientRect();
-    return a ? { hidden: a.hidden, text: a.textContent.replace(/\s+/g, " ").trim(), href: a.getAttribute("href"), inView: r.top >= 0 && r.bottom <= innerHeight, h: Math.round(r.height) } : null;
-  });
-  chk(news && !news.hidden && news.href === "/inbox/" && /^\d+ new announcements? in your inbox$/.test(news.text) && news.inView && news.h >= 44, "the menu it opens shows, without scrolling, a line naming the new announcements that opens the inbox", JSON.stringify(news));
-  await Promise.all([p.waitForURL(/\/inbox\/$/, { timeout: 8000 }).catch(() => {}), p.tap("#phone-menu [data-inbox-news]")]);
-  chk(/\/inbox\/$/.test(p.url()), "and a tap on it opens the inbox", p.url());
+  const news = await p.evaluate(() => ({ line: !!document.querySelector("#phone-menu [data-inbox-news], #phone-menu .phone-menu__news"), inbox: !!document.querySelector('#phone-menu a[href="/inbox/"]') }));
+  chk(!news.line && !news.inbox, "the phone menu has no line about announcements and no Inbox", JSON.stringify(news));
   await p.evaluate(() => localStorage.clear());
   await ctx.close();
 }
@@ -622,7 +593,7 @@ console.log("\nH. the Library sheet");
   const noJs = await phoneCtx(390, 844, { javaScriptEnabled: true });
   const q = await noJs.newPage();
   await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
-  await q.goto(B + "/about/", { waitUntil: "load" });
+  await q.goto(B + "/privacy/", { waitUntil: "load" });
   await Promise.all([q.waitForURL(/\/library\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="library"]')]);
   chk(/\/library\/$/.test(q.url()), "without the page's script a press on Library goes to the library", q.url());
   await noJs.close();
@@ -637,7 +608,7 @@ console.log("\nH. the Library sheet");
 
   const rm = await phoneCtx(390, 844, { reducedMotion: "reduce" });
   const r = await rm.newPage();
-  await r.goto(B + "/about/", { waitUntil: "load" });
+  await r.goto(B + "/privacy/", { waitUntil: "load" });
   await r.tap('#tab-bar [data-tab="library"]');
   await r.waitForTimeout(50);
   const anim = await r.evaluate(() => getComputedStyle(document.querySelector("#library-sheet .tab-sheet__inner")).animationName);
@@ -686,13 +657,13 @@ console.log("\nI. the Learn sheet");
   chk(await p.evaluate(() => document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current")) === "true", "a game page marks Learn too");
 
   /* Next lesson follows this browser's progress, as the menus' does. */
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.evaluate((first) => {
     const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [], lessonBests: { [first]: { wpm: 30, acc: 99 } } }];
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
     localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
   }, nav.courseOrder[0]);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   const next = `/practice/?lesson=${nav.courseOrder[1]}`;
   await p.waitForFunction((next) => document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href") === next, next, { timeout: 8000 }).catch(() => {});
   const nl = await p.evaluate(() => ({ sheet: document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href"), panel: document.querySelector("#section-panel-learn [data-next-lesson]").getAttribute("href") }));
@@ -703,7 +674,7 @@ console.log("\nI. the Learn sheet");
   const noJs = await phoneCtx();
   const q = await noJs.newPage();
   await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
-  await q.goto(B + "/about/", { waitUntil: "load" });
+  await q.goto(B + "/privacy/", { waitUntil: "load" });
   await Promise.all([q.waitForURL(/\/lessons\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="learn"]')]);
   chk(/\/lessons\/$/.test(q.url()), "without the page's script a press on Learn goes to the lessons", q.url());
   await noJs.close();

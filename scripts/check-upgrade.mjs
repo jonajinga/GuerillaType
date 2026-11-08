@@ -1,6 +1,6 @@
 /* A returning visitor survives a deploy.
 
-   Jon, 2026-10-08: after a push, a browser that had used the site had
+   The owner, 2026-10-08: after a push, a browser that had used the site had
    no working links and no working modes; a fresh browser had everything.
    Whatever a browser keeps between visits -- the HTTP cache, the service
    worker and its caches, localStorage -- outlived the deploy. A fresh

@@ -159,7 +159,7 @@ Count: 2 serious, 8 medium, 9 minor.
 
 ## 3. Enhancements worth building
 
-Everything here stays in the browser and is private by default. It costs nothing and is the same for donors as for anyone. Any new field in the profile needs a merge rule in `sync/merge.js`, and its cap goes in `limits.js`.
+Everything here stays in the browser and is private by default. It costs nothing and is the same for everyone. Any new field in the profile needs a merge rule in `sync/merge.js`, and its cap goes in `limits.js`.
 
 | # | What | What it gives a typist | Size | Rules to respect |
 |---|---|---|---|---|

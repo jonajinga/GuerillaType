@@ -1,4 +1,4 @@
-import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
@@ -98,7 +98,7 @@ const DEFAULT_PREFERENCES = {
   quickRestart: "off",        // off | tab | esc | enter
   /* In a text from the library or one of your own: Tab takes the cursor
      back to the start of the paragraph (the owner's request of 7
-     November 2026, after EnterTrained). On from the start, since that
+     November 2026, after a book-typing site). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
   /* Readouts and basics (plans/parity.md, section 1, group 1, the
@@ -353,8 +353,7 @@ export function getProfiles() {
   return p;
 }
 /* Whether this browser has stored profiles: false for a visitor who has
-   not saved anything yet. The inbox asks, because a read mark is not a
-   reason to start storing a profile (pages/inbox-boot.js). */
+   not saved anything yet. */
 export function hasStoredProfiles() {
   const p = read(KEY_PROFILES, null);
   return Array.isArray(p) && p.some(isProfile);
@@ -738,6 +737,9 @@ export function upgradeProfile(p) {
   clearOldBests(out);
   /* And from before schema 8, the old XP (storage.js migrateV7ToV8). */
   clearOldXp(out);
+  /* And fields of things the site no longer has, such as the inbox's
+     read mark (storage.js dropRetiredFields). */
+  dropRetiredFields(out);
   out.version = SCHEMA_VERSION;
   return out;
 }

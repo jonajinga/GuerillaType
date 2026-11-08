@@ -124,7 +124,7 @@ const WORDS = "/practice/?mode=words&words=10";
 /* Open `url` with these preferences / settings on the active profile.
    null resets a key to "absent", which is what an old profile has. */
 async function open(url, prefs = {}, settings = {}) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/about/");
+  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([p, s, keys]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => {
@@ -555,7 +555,7 @@ console.log("\nP. what sets a best");
   /* A fresh profile, so the first run's best is this section's. Keys
      at 75 ms, about 160 wpm: a run typed faster than 250 wpm is flagged
      and sets no best for that reason alone. */
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   await page.evaluate(() => localStorage.clear());
   const SLOW = 75;
   const lastRun = () => page.evaluate(async () => {
@@ -712,7 +712,7 @@ console.log("\nP. what sets a best");
 // ================================================================== Q
 console.log("\nQ. a best for each quote");
 {
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   await page.evaluate(() => localStorage.clear());
   const QUOTE = "/practice/?mode=quote&qid=q-emerson-friend";
   const QKEY = "qid:q-emerson-friend|standard|qwerty";

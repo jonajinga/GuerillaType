@@ -13,7 +13,8 @@
         was sent, in place.
      E. The address opens the form at a choice (?about=, ?kind=), and the
         practice page's test arrives filled in (?test=).
-     F. A question offers the FAQ answers most like it.
+     F. A question offers the parts of the guide most like it (the FAQ
+        joined the guide on 8 November 2026), each a link to its section.
      G. Without a script, choosing still shows the right fields (:has).
      H. The old addresses redirect to the matching choice (src/_redirects),
         and nothing in the site links to them any more.
@@ -144,14 +145,14 @@ console.log("\nE. the address opens the form at a choice");
   await ctx.close();
 }
 
-console.log("\nF. a question offers the FAQ");
+console.log("\nF. a question offers the guide");
 {
   const { ctx, page } = await fresh();
   await page.goto(B + "/contact/?about=question", { waitUntil: "load" });
   await page.fill("#c-question", "Why is paste disabled?");
   await page.waitForTimeout(500);
   const links = await page.$$eval("#c-faq-list a", (as) => as.map((a) => ({ t: a.textContent, h: a.getAttribute("href") })));
-  chk(links.length >= 1 && /paste/i.test(links[0].t) && /^\/faq\/#/.test(links[0].h), "the matching FAQ answer is offered first", JSON.stringify(links[0] || null));
+  chk(links.length >= 1 && /paste/i.test(links[0].t) && links[0].h === "/guide/#why-is-paste-blocked", "the matching part of the guide is offered first, linked to its section", JSON.stringify(links[0] || null));
   await ctx.close();
 }
 

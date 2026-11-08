@@ -157,7 +157,6 @@ $("hl-export").addEventListener("click", (e) => {
   const b = e.target.closest("[data-export]");
   if (b) exportEverything(recs, b.dataset.export);
 });
-$("hl-print").addEventListener("click", () => window.print());
 
 /* A highlight made in another tab, or brought by a sync. */
 addEventListener("gt:highlights-folded", () => void load());

@@ -5,7 +5,7 @@
    and more with a combo. A full bar is a strike: one heart gone. Three
    hearts. Win by defeating all five; lose by running out of hearts. */
 
-import { loadWords, makePicker } from "./words.js";
+import { loadWords, makePicker, typesLetter } from "./words.js";
 import { icon } from "../util/icons.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -41,7 +41,8 @@ export default {
 
   async create(api, mode) {
     const hard = mode === "hard";
-    const pick = makePicker(await loadWords());
+    const { words, lang } = await loadWords("boss");
+    const pick = makePicker(words, { lang });
     const stage = api.stage;
     let bi = 0, hp = BOSSES[0].hp, hearts = HEARTS, combo = 0, bestCombo = 0, dealt = 0;
     let word = "", total = 1, left = 1, breakMs = 0, defeated = 0, over = false;
@@ -164,7 +165,7 @@ export default {
       key(ch, buf) {
         if (!word) return ch === " " ? "ignore" : "bad";
         if (ch === " " && !buf) return "ignore";
-        if (word[buf.length] !== ch) { combo = 0; return "bad"; }
+        if (!typesLetter(ch, word[buf.length])) { combo = 0; return "bad"; }
         if (buf.length + 1 === word.length) { hit(); return "done"; }
         paintWord(buf.length + 1);
         return "ok";

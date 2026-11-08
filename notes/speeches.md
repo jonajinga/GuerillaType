@@ -112,6 +112,8 @@ books; speeches have none of their own, as stories and Wikipedia have
 none. Highlights are filed under "book:<slug>" and listed under Speeches
 on the highlights page (`highlights/sources.js`, `registerBookGroup`).
 
-The menus' panels hold at most 32 links in all with accounts on
-(`scripts/check-menu-coverage.mjs`), and was full, so Word lists moved
-from the Library menu to the footer to make room for Speeches.
+The Library menu had eight links, the most one group may hold
+(`scripts/check-menu-coverage.mjs`); with Speeches it has nine, in the
+four groups the gate allows (at most twelve, four to a group): Long
+texts, Short texts, Articles and Words. With accounts on the panels hold
+32 links, the limit.

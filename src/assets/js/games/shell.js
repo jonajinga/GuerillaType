@@ -35,6 +35,8 @@ import { setRunning, setPaused } from "../util/run-state.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { Analytics } from "../analytics.js";
+import { loadWords } from "./words.js";
+import { baseLetter } from "../engine/plain-keys.js";
 
 /* A round with fewer right keys than this is not kept, as the practice
    page keeps no run that short. */
@@ -46,6 +48,22 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const rate = () => Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
 const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* The start screen's line about the words: null when they are English
+   because the person's list is. `names` are the languages' names by
+   list prefix (src/_data/gameLangs.js); a language not among them has
+   no list the site offers, and its words are English with no line. */
+export function wordsLine({ words, lang, wanted, why }, names) {
+  if (why === "small" && names[wanted]) return `The words are in English: your word list's language, ${names[wanted]}, has too few words of the lengths this game needs.`;
+  if (why === "unread" && names[wanted]) return `The words are in English this time: the ${names[wanted]} words could not be loaded. Check your connection, then reload the page.`;
+  if (lang === "en" || !names[lang]) return null;
+  let example = null;
+  for (const w of words) {
+    for (const c of w) { const b = baseLetter(c); if (b !== c && /^[a-z]$/.test(b)) { example = [b, c]; break; } }
+    if (example) break;
+  }
+  return `The words are in ${names[lang]}, the language of your word list.` + (example ? ` A plain letter types its accented form: ${example[0]} types ${example[1]}.` : "");
+}
 
 export function runGame(game) {
   const data = JSON.parse(($("gx-data") || {}).textContent || "{}");
@@ -106,6 +124,22 @@ export function runGame(game) {
   }));
   paintModes();
 
+  /* ---- the words' language ----
+     A game of words (`words` in src/_data/games.js) says on its start
+     screen which language its words are in, when that is not English or
+     the person's list cannot serve it (games/words.js). */
+  if (data.words && $("gx-words")) {
+    let names = {};
+    try { names = JSON.parse(($("gx-langs") || {}).textContent || "{}") || {}; } catch {}
+    loadWords(game.id).then((src) => {
+      const line = wordsLine(src, names);
+      const p = $("gx-words");
+      if (!p || !line) return;
+      p.textContent = line;
+      p.hidden = false;
+    });
+  }
+
   /* ---- HUD ---- */
   function paintHud() {
     const items = typeof game.hud === "function" ? game.hud(mode) : game.hud || [];
@@ -162,7 +196,9 @@ export function runGame(game) {
     },
     bump(kind) { tally.events[kind] = (tally.events[kind] || 0) + 1; },
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
-    nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : ch); },
+    /* An accented Latin letter lights its plain letter, which types it
+       (games/words.js): the typing keyboard may have no key for it. */
+    nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
     hint(text) { el.hint.textContent = text || ""; },
   };
 
@@ -455,6 +491,8 @@ export function runGame(game) {
           if (tally.bestStreak > (m.bestStreak || 0)) m.bestStreak = tally.bestStreak;
           m.bestCount = Math.max(Number(m.bestCount) || 0, sum.count || 0);
           if (sum.won) m.wins = (m.wins || 0) + 1;
+          /* The best accuracy of a kept round, for Stats (stats/games-view.js). */
+          if (keys) m.bestAcc = Math.max(Number(m.bestAcc) || 0, acc);
           m.rounds = (m.rounds || 0) + 1;
           m.totalCaught = (m.totalCaught || 0) + (sum.count || 0);
           m.lastPlayedAt = new Date().toISOString();

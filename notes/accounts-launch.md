@@ -43,6 +43,8 @@ npm run db:migrate:remote
 
 It applies every migration in `workers/api/migrations/`, 0001 to the newest. Check: it ends without an error and lists each one as applied.
 
+0010 drops `user_badges`, the table 0006 made for badges granted by hand. No badge is granted by hand any more (the owner's decision of 8 November 2026), the Worker no longer reads it, and nobody was ever given one, so nothing is lost; `DROP TABLE IF EXISTS` makes it safe to run on a database where the table is already gone.
+
 ## 5. Set the secrets
 
 Each command asks for the value; it is stored in Cloudflare and never in the repository.
@@ -106,7 +108,7 @@ Everything above fits the free tiers at first:
 - **Resend:** 100 mails a day, 3,000 a month free.
 - **Google and GitHub sign-in:** free.
 
-Workers Paid ($5 a month) is needed only if the daily limits are reached. The site takes no donations (decided 8 November 2026), so that cost would be the owner's.
+Workers Paid ($5 a month) is needed only if the daily limits are reached.
 
 ## What accounts give
 

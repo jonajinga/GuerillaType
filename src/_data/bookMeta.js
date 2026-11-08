@@ -52,7 +52,6 @@ export default {
   "macbeth":                     { pubYear: 1606, genre: "play" },
   "madame-bovary":               { pubYear: 1856, genre: "fiction" },
   "meditations":                 { pubYear: 180,  genre: "philosophy" },
-  "metamorphosis":               { pubYear: 1915, genre: "fiction" },
   "moby-dick":                   { pubYear: 1851, genre: "adventure" },
   "notes-from-underground":      { pubYear: 1864, genre: "fiction" },
   "oliver-twist":                { pubYear: 1838, genre: "fiction" },

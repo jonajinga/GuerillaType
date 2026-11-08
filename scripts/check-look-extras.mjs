@@ -181,14 +181,14 @@ async function newPage(opts = {}) {
   return { ctx, page, errors, requests };
 }
 async function fresh(p) {
-  await p.goto(BASE + "/about/");
+  await p.goto(BASE + "/privacy/");
   await p.evaluate(async () => {
     localStorage.clear(); sessionStorage.clear();
     await new Promise((r) => { const q = indexedDB.deleteDatabase("gt-own-picture"); q.onsuccess = q.onerror = q.onblocked = () => r(); });
   });
 }
 async function setPrefs(p, prefs) {
-  if (!p.url().startsWith(BASE)) await p.goto(BASE + "/about/");
+  if (!p.url().startsWith(BASE)) await p.goto(BASE + "/privacy/");
   await p.evaluate(async (pr) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => { prof.preferences = { ...(prof.preferences || {}), ...pr }; return prof; });

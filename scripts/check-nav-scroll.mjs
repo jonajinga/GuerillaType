@@ -50,7 +50,7 @@ for (const size of PANEL_SIZES) {
   const ctx = await b.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
-  await p.goto(B + "/about/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector("[data-section-button]", { timeout: 20000 }).catch(() => {});
   const buttons = await p.$$("[data-section-button]");
   chk(buttons.length === 4, `${label}: the four section buttons, You among them`, `${buttons.length}`);
@@ -136,7 +136,7 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
     const ctx = await b.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block", colorScheme: theme });
     const p = await ctx.newPage();
     await p.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
-    for (const [where, url] of [["a page", "/about/"], ["a run", "/practice/?mode=time&duration=60"]]) {
+    for (const [where, url] of [["a page", "/privacy/"], ["a run", "/practice/?mode=time&duration=60"]]) {
       await p.goto(B + url, { waitUntil: "load" });
       if (where === "a run") {
         await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
@@ -164,7 +164,7 @@ for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
   const label = `${size.width}x${size.height}`;
   const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
-  await p.goto(B + "/about/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
   const btn = await p.waitForSelector("#header-menu", { state: "visible", timeout: 10000 }).catch(() => null);
   chk(!!btn, `${label}: the header's Menu button shows`);
   if (!btn) { await ctx.close(); continue; }

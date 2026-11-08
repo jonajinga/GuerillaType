@@ -12,7 +12,7 @@
    The service worker never keeps these answers (src/sw.njk): no search
    words or article names sit in its cache. */
 
-import { cleanArticle } from "./clean.js";
+import { cleanArticle, CLEAN_VERSION } from "./clean.js";
 import { getCopy, putCopy, recentRecord } from "./store.js";
 
 export class WikiError extends Error {
@@ -88,9 +88,10 @@ export async function loadArticle(lang, id, { rev: wantRev = null } = {}) {
     return about;
   };
   if (rev) {
-    const kept = await getCopy(lang, rev);
-    if (kept) {
+    const old = await getCopy(lang, rev);
+    if (old) {
       await askAbout();
+      const kept = await recleaned(lang, old, about);
       return { article: kept, about, newer: about && about.rev > kept.rev ? about.rev : null };
     }
     await askAbout();
@@ -106,10 +107,28 @@ export async function loadArticle(lang, id, { rev: wantRev = null } = {}) {
   return { article, about, newer: null };
 }
 
+/* A copy kept from an older way of cleaning (clean.js, CLEAN_VERSION),
+   cleaned again from the same revision when the relay answers; the copy
+   as it is when it does not (offline, say). The text of the revision is
+   the same, so only what cleaning made of it can change, and marks saved
+   against the old copy's structure are then set aside as stale. */
+async function recleaned(lang, kept, about) {
+  if (!kept || kept.clean === CLEAN_VERSION) return kept;
+  try {
+    const got = await fetchRevision(lang, kept.rev, about);
+    /* What `about` would have said, from the old copy when it is not here. */
+    const article = { ...got, key: about ? got.key : kept.key || got.key, description: got.description || kept.description || "", picture: got.picture || kept.picture || null };
+    try { await putCopy(article); } catch { /* kept next time, perhaps */ }
+    return article;
+  } catch {
+    return kept;
+  }
+}
+
 /* The newer revision, fetched and kept, for "Get the newer version". */
 export async function loadRevision(lang, rev, about) {
   const kept = await getCopy(lang, rev);
-  if (kept) return kept;
+  if (kept) return recleaned(lang, kept, about);
   const article = await fetchRevision(lang, rev, about);
   try { await putCopy(article); } catch { /* kept next time, perhaps */ }
   return article;

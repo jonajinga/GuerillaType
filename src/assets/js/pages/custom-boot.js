@@ -31,6 +31,8 @@ import { reflowText } from "../engine/reflow.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { bookStructureSig, customBookSlug } from "../engine/book-structure.js";
 import { getActive } from "../profiles.js";
+import { bookPlace } from "../engine/resume-spot.js";
+import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 
@@ -1071,6 +1073,57 @@ function chapterUrl(id, ch, page) {
   return `/practice/?book=${encodeURIComponent(customBookSlug(id))}&ch=${ch}&page=${page}`;
 }
 
+/* Where Resume by chapter goes on from (the owner's decision of 8
+   November 2026): the page and character where typing last stopped, in
+   whichever chapter that was, even a later one left part way
+   (engine/resume-spot.js, bookPlace). Its address names no page, and the
+   practice page finds the very character (practice-boot.js,
+   continueBook); this finds the same page the same way, so the label
+   names the page Resume opens. With nothing typed yet, the chapter and
+   page of the last run (lastChapter, lastPage), as before. `chapters`
+   is null until they are read back from storage; until then the page
+   is told from the place alone (refineResume puts it right).
+   Returns { ch, page, url }. */
+function chapterResume(id, bp, chapters) {
+  const slug = customBookSlug(id);
+  const place = bp ? bookPlace(getActive(), slug, chapters ? bookStructureSig(chapters) : bp.sig) : null;
+  if (!place) {
+    const ch = bp ? (bp.lastChapter | 0) : 0, page = bp ? (bp.lastPage | 0) : 0;
+    return { ch, page, url: chapterUrl(id, ch, page) };
+  }
+  const url = `/practice/?book=${encodeURIComponent(slug)}`;
+  if (chapters) {
+    const c = chapters[place.ch];
+    const got = c && Array.isArray(c.paragraphs) ? placeInChapter(place, chapterParas(c.paragraphs.map((x) => x.text), slug)) : null;
+    if (got && !(got.next && !chapters[got.ch])) return { ch: got.ch, page: got.page, url };
+    return { ch: 0, page: 0, url };
+  }
+  const m = place.kind === "spot" ? /^p(\d+)$/.exec(place.key || "") : null;
+  if (m) return { ch: place.ch, page: Number(m[1]), url };
+  if (place.kind === "after") return { ch: place.ch, page: Math.floor((place.para + 1) / PARAS_PER_PAGE), url };
+  return { ch: place.ch, page: 0, url };
+}
+const resumeAt = (r) => `chapter ${nf.format(r.ch + 1)}, page ${nf.format(r.page + 1)}`;
+
+/* Once a card is drawn, read its chapters back and put Resume's page
+   right where the place alone could not tell it (the paragraph after
+   the last one typed may open the next chapter). */
+async function refineResume(id) {
+  const bp = bookProgressFor(id, null);
+  if (!bp || !bookPlace(getActive(), customBookSlug(id), bp.sig)) return;
+  let chapters = [];
+  try { chapters = await getChapters(id); } catch { chapters = []; }
+  if (!chapters.length || !bookProgressFor(id, chapters)) return;
+  const card = document.getElementById("text-" + id);
+  const btn = card && card.querySelector('[data-action="chapter-resume"]');
+  if (!btn) return;
+  const r = chapterResume(id, bp, chapters);
+  btn.setAttribute("aria-label", `Resume at ${resumeAt(r)}`);
+  btn.setAttribute("href", r.url);
+  const where = card.querySelector(".saved-item__resume-at");
+  if (where) where.textContent = resumeAt(r);
+}
+
 function pagesIn(chapter) {
   return Math.max(1, Math.ceil(((chapter && chapter.paragraphs) || []).length / PARAS_PER_PAGE));
 }
@@ -1089,12 +1142,14 @@ function renderChapterPicker(id, host, chapters) {
   const bp = bookProgressFor(id, chapters) || { typed: {}, lastChapter: 0, lastPage: 0 };
   const typed = bp.typed || {};
   const totalPages = chapters.reduce((n, c) => n + pagesIn(c), 0);
+  /* The chapter Resume goes on in is the current one. */
+  const resumeCh = chapterResume(id, bookProgressFor(id, chapters), chapters).ch;
   const rows = chapters.map((c, i) => {
     const paras = (c.paragraphs || []).length;
     const done = Object.keys(typed).filter((k) => k.startsWith(`${i}:`)).length;
     const pct = paras ? Math.round((Math.min(done, paras) / paras) * 100) : 0;
     const pages = pagesIn(c);
-    const isCurrent = (bp.lastChapter | 0) === i;
+    const isCurrent = resumeCh === i;
     return `
     <li>
       <a class="seg-picker__item${isCurrent ? " is-current" : ""}" href="${chapterUrl(id, i, 0)}" data-ch="${i}">
@@ -1215,10 +1270,9 @@ function savedItemHtml(it) {
      chapter, which is why "Resume" only appears then. */
   const bp = bookProgressFor(it.id, null);
   const chCount = chapCountOf(it);
-  const resumeCh = bp ? (bp.lastChapter | 0) : 0;
-  const resumePage = bp ? (bp.lastPage | 0) : 0;
+  const resume = chapterResume(it.id, bp, null);
   const title = htmlEscape(it.title);
-  const at = `chapter ${nf.format(resumeCh + 1)}, page ${nf.format(resumePage + 1)}`;
+  const at = resumeAt(resume);
   return `
     <article class="saved-item${it.forLesson ? " is-pinned" : ""}" id="text-${it.id}"${chCount ? ` data-chap-count="${chCount}"` : ""}>
       <div class="saved-item__head">
@@ -1238,7 +1292,7 @@ function savedItemHtml(it) {
       <span class="saved-item__meta">${nf.format(count)} segment${count === 1 ? "" : "s"}${
         resuming ? ` · resuming at ${nf.format(Math.min((it.lastSeg | 0) + 1, count))} of ${nf.format(count)}` : ""
       }<span class="saved-item__chapmeta">${chCount ? ` · ${nf.format(chCount)} chapter${chCount === 1 ? "" : "s"}` : ""}</span>${
-        bp ? ` · reading ${at}` : ""
+        bp ? ` · reading <span class="saved-item__resume-at">${at}</span>` : ""
       } · Saved <span class="saved-item__when">${savedOn(it.createdAt)}</span></span>
       <div class="saved-item__actions saved-item__actions--segment">
         <span class="saved-item__how">Segments</span>
@@ -1254,7 +1308,7 @@ function savedItemHtml(it) {
         <span class="saved-item__how">Chapters</span>
         <div class="saved-item__ways">${
         bp
-          ? `\n          <a class="btn btn--small btn--primary" data-action="chapter-resume" aria-label="Resume at ${at}" href="${chapterUrl(it.id, resumeCh, resumePage)}">Resume</a>` +
+          ? `\n          <a class="btn btn--small btn--primary" data-action="chapter-resume" aria-label="Resume at ${at}" href="${resume.url}">Resume</a>` +
             `\n          <a class="btn btn--small" data-action="chapter-start" aria-label="Start over by chapter" href="${chapterUrl(it.id, 0, 0)}">Start over</a>`
           : `\n          <a class="btn btn--small btn--primary" data-action="chapter-start" aria-label="Type by chapter" href="${chapterUrl(it.id, 0, 0)}">Type</a>`
       }
@@ -1343,6 +1397,7 @@ function render() {
     return;
   }
   list.innerHTML = saved.map(savedItemHtml).join("");
+  saved.forEach((it) => { refineResume(it.id); });
   list.querySelectorAll('[data-action="delete"]').forEach((b) => {
     b.addEventListener("click", async () => {
       const isSample = (listSaved().find((x) => x.id === b.dataset.id) || {}).sample;

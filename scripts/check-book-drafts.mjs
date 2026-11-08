@@ -158,14 +158,13 @@ if (!existsSync(join(SITE, "library"))) {
   chk(rows === LIVE.length, "and lists that many, over its pages", `${rows} on ${listPages.length} pages`);
   const guide = (text("guide/index.html").match(/holds (\d+) public-domain books/) || [])[1];
   chk(Number(guide) === LIVE.length, "the guide's count of books is the books on the site", `${guide}`);
-  const faq = text("faq/index.html");
+  /* The FAQ joined the guide on 8 November 2026; the sentence about the
+     longest book is in the guide's part on your texts now. */
   const longest = LIVE.map((s) => ({ s, b: readBook(s) })).sort((x, y) => y.b.charCount - x.b.charCount)[0].b;
   liveShown = longest;
-  const faqCount = (faq.match(/the longest of the (\d+) books/) || [])[1];
-  chk(Number(faqCount) === LIVE.length && faq.includes(`length of ${longest.title}, the longest`), "the FAQ names the longest book on the site and counts them", `${longest.title}; ${faqCount}`);
-  /* As its own paragraph under its heading: the template that computes
-     it once swallowed the blank line and ran it into the heading. */
-  chk(/<\/h2>\s*<p>Whole books are fine\./.test(readFileSync(join(SITE, "faq/index.html"), "utf8")), "and the sentence is a paragraph of its own, under its heading");
+  const guideText = text("guide/index.html");
+  const longCount = (guideText.match(/the longest of the (\d+) books/) || [])[1];
+  chk(Number(longCount) === LIVE.length && guideText.includes(`length of ${longest.title}, the longest`), "the guide names the longest book on the site and counts them", `${longest.title}; ${longCount}`);
 }
 
 if (!B) {

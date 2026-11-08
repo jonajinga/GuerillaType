@@ -24,7 +24,8 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
-import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
+import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
+import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
@@ -143,8 +144,8 @@ function loadCustomText() {
 let wikiLoading = null;
 function loadWiki() {
   if (!wikiLoading) {
-    wikiLoading = Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js")])
-      .then(([client, credit, store]) => ({ client, credit, store }));
+    wikiLoading = Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js"), import("../wikipedia/clean.js")])
+      .then(([client, credit, store, clean]) => ({ client, credit, store, clean }));
     wikiLoading.catch(() => { wikiLoading = null; });
   }
   return wikiLoading;
@@ -152,6 +153,49 @@ function loadWiki() {
 const isWiki = () => isWikiBookSlug(state.bookSlug);
 /* The article in the reader, at the chapter being typed. */
 const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}&ch=${state.bookCh || 0}`;
+/* The page of the article (or text of your own) where typing stopped
+   (engine/resume-spot.js, bookPlace: a page left part way, or the
+   paragraph after the last one typed), and the character on it; the
+   start for a text not typed yet, or typed to its end. The address then
+   names that page, so a reload, a new tab or Back comes to it again. */
+function continueBook(book) {
+  let ch = 0, page = 0, at = 0;
+  const place = bookPlace(getActive(), state.bookSlug, bookSig(book));
+  const c = place && book.chapters[place.ch];
+  if (c && Array.isArray(c.paragraphs)) {
+    const got = placeInChapter(place, chapterParas(c.paragraphs.map((p) => p.text), state.bookSlug));
+    if (got && !(got.next && !book.chapters[got.ch])) ({ ch, page, at } = got);
+  }
+  state.bookCh = ch;
+  state.bookPage = page;
+  params.set("ch", String(ch));
+  params.set("page", String(page));
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("ch", String(ch));
+    u.searchParams.set("page", String(page));
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch {}
+  if (at > 0) startAt = { key: spotKey({ book: state.bookSlug, ch, page }), at, back: true };
+}
+/* How far through the article typing is: "Page 3 of 12, part 2 of 4 ·
+   41% typed". A Wikipedia article's pages are its sections; a long
+   section is typed in parts. */
+function wikiParts() {
+  const c = state._book && state._book.chapters[state.bookCh || 0];
+  return c ? chapterPageStarts(c).length : 1;
+}
+function wikiWhere() {
+  const book = state._book;
+  if (!book) return "";
+  const parts = wikiParts();
+  return `Page ${(state.bookCh || 0) + 1} of ${book.chapters.length}${parts > 1 ? `, part ${(state.bookPage || 0) + 1} of ${parts}` : ""}`;
+}
+function wikiTypedPct() {
+  const book = state._book;
+  if (!book) return 0;
+  return typedShare(getActive(), state.bookSlug, book.chapters.map((c) => chapterSize(c)), bookSig(book)).pct;
+}
 
 /* The ids and settings session-recorder files beside the numbers.
    Everything here is read from `state`, the same object the results
@@ -750,6 +794,12 @@ if (state.drillId) state.mode = "drill";
 if (state.bookSlug) state.mode = "book";
 /* A Wikipedia article's introduction alone, the reader's quick choice. */
 state._wikiIntro = isWikiBookSlug(state.bookSlug) && params.get("intro") === "1";
+/* A Wikipedia article, or a text of your own by chapter, named without a
+   page (Type on the Wikipedia page, Continue typing in the reader):
+   typed from where typing stopped in it, to
+   the character, found once its text is here (continueBook). */
+state._continue = (isWikiBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
+if (state._continue) { state.bookCh = 0; state.bookPage = 0; }
 
 // "Corpus" modes have an attribution card above the typing surface
 // (idiom title + meaning, quote source, book chapter, etc.). They
@@ -954,7 +1004,7 @@ function ruleScope() {
 
 /* Is this run a long text, one with paragraphs and sentences to go
    back over or skip (the owner's request of 7 November 2026, after
-   EnterTrained)? A book, a poem, a parable, an idiom or one of your
+   a book-typing site)? A book, a poem, a parable, an idiom or one of your
    texts, read as itself: not a word test drawn from your text, a
    lesson, a drill, a challenge or a ranked run. Read per keypress by
    the engine, through a function. */
@@ -1040,7 +1090,7 @@ function withLineJoins(target, joins) {
 let startAt = (() => {
   const at = parseInt(params.get("at"), 10);
   if (!(at > 0)) return null;
-  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") });
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") });
   return key ? { key, at } : null;
 })();
 function dropAtParam() {
@@ -1073,7 +1123,13 @@ function resumeAt(key, full) {
     state._pageParaEnds = state._pageParaEnds.slice(cut.skip).map((e) => e - cut.offset);
   }
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
-  if (chosen) {
+  /* Where typing stopped, found for an address that named no page
+     (a Wikipedia article's Type and Continue typing): the person's own
+     place, said as one. */
+  if (chosen && chosen.back) {
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else if (chosen) {
     saveSpot(key, cut.offset, state._spotFullLen);
     setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
   } else {
@@ -1326,8 +1382,10 @@ async function buildText() {
     }
     /* A quote from verse keeps its lines (plans/copy.md, Typography):
        typed as a poem is, one block per line, a space between lines. */
-    if (q && /\n/.test(q.text)) return quoteToTarget(q.text);
-    return q ? q.text : "the quick brown fox jumps over the lazy dog";
+    const qt = q ? (/\n/.test(q.text) ? quoteToTarget(q.text) : q.text) : "the quick brown fox jumps over the lazy dog";
+    /* A quote by its id keeps the spot where it was left, as a poem
+       does; one picked at random has no place to come back to. */
+    return q && q.id && params.get("qid") === q.id ? resumeAt(spotKey({ kind: "quote", id: q.id }), qt) : qt;
   }
   // Random idiom / poem modes -- pick from the public-domain
   // corpus and surface as a typing session with attribution.
@@ -1421,7 +1479,7 @@ async function buildText() {
           meaning: item.meaning || null,
         };
         state._customTitle = item.text;
-        return item.text;
+        return params.get("iid") === item.id ? resumeAt(spotKey({ kind: "idiom", id: item.id }), item.text) : item.text;
       }
     } catch {}
     return "the early bird catches the worm";
@@ -1577,7 +1635,9 @@ async function buildText() {
        Deliberately NOT inside textToParagraphs(): that helper is
        shared with book mode, where nobody asked for this and where
        the off-switch cannot reach. */
-    return textToParagraphs(customText.cleanForDisplay(segments[idx], item));
+    /* The spot in this segment, so a long one left part way comes
+       back to the very character, as a book's page does. */
+    return resumeAt(spotKey({ custom: item.id, seg: idx }), textToParagraphs(customText.cleanForDisplay(segments[idx], item)));
   }
   if (state.mode === "lesson") {
     /* The lesson's own small file and the course order (2 KB), not the
@@ -1624,10 +1684,13 @@ async function buildText() {
           return "Wikipedia cannot be reached through this site right now. Try again later.";
         }
         const a = got.article;
-        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev });
+        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((c) => c.paragraphs.length) });
         state._wiki = a;
         state._book = { title: a.title, author: "Wikipedia", chapters: a.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
         state._wikiCredit = w.credit.creditHtml(a).line;
+        /* A sign no key types, left as Wikipedia wrote it, is passed over
+           while typing (engine/typing-engine.js, autoSkip). */
+        state._keyless = (ch) => !w.clean.typeableChar(ch);
       } else if (isCustomBook(state.bookSlug)) {
         /* A text the user imported, read by chapter. Same JSON shape as
            a library book -- {title, author, chapters:[{title,
@@ -1665,6 +1728,7 @@ async function buildText() {
       }
     }
     const book = state._book;
+    if (state._continue) { state._continue = false; continueBook(book); }
     const chIx = (state.bookCh != null && book.chapters[state.bookCh]) ? state.bookCh : 0;
     // A library book arrives a part at a time: fetch the part that holds
     // this chapter if it is not here yet (the next chapter, say).
@@ -2073,6 +2137,8 @@ function startEngine(target) {
   warned = false;
   applySpeedUnit();
   engine = new TypingEngine({
+    /* A Wikipedia article's signs no key types: passed over. */
+    autoSkip: isWiki() && state._keyless ? state._keyless : null,
     host: stage,
     inputEl,
     textEl,
@@ -3177,7 +3243,7 @@ function lastRunSummary(result, action) {
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
   else if (action.kind === "book") {
     const pos = bookParaPos();
-    label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
+    label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
   else if (action.kind === "lesson") {
     const num = lessonNumber();
@@ -3439,8 +3505,11 @@ function captionParts() {
     const counter = pos ? `Paragraph ${pos.n} of ${pos.total}` : `Page ${(state.bookPage != null ? state.bookPage : 0) + 1} of ${state._totalPages || 1}`;
     if (isWiki()) {
       /* A Wikipedia article: its title, and Wikipedia's attribution
-         (wikipedia/credit.js), which goes wherever an article is shown. */
-      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author tt-wiki-credit", state._wikiCredit || ""], ["tt-book-page", counter]];
+         (wikipedia/credit.js), which goes wherever an article is shown.
+         Its pages are its sections, a long one typed in parts, so the
+         counter names both, and how much of the article is typed. */
+      const where = pos ? `Page ${(state.bookCh || 0) + 1}, paragraph ${pos.n} of ${pos.total}` : wikiWhere();
+      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author tt-wiki-credit", state._wikiCredit || ""], ["tt-book-page", `${where} · ${wikiTypedPct()}% typed`]];
     }
     if (isCustomBook(state.bookSlug)) {
       /* A text of your own read by chapter: its title, and the author
@@ -3962,8 +4031,18 @@ function renderResults(r) {
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
     const whole = bookNoun();
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() || isSpeech() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
+    if (isWiki() && !paraMode) {
+      /* A Wikipedia article's pages are its sections, and a long one is
+         typed in parts: the next is a part of this page, or the next page. */
+      const nx = nextBookPos();
+      const inPage = !!(nx && nx.ch === (state.bookCh || 0));
+      const parts = wikiParts() > 1;
+      row.push(wrap(ICONS.next, inPage ? "Next part" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, inPage ? "Move on to the next part of this page." : "Move on to the next page of this article.", true));
+      row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
+    } else {
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isWiki() ? "page" : isStory() || isSpeech() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
+    }
     if (isStory() || isSpeech()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
@@ -5618,6 +5697,10 @@ bindModeBar();
    sometimes prefers it), pointerup (Android Chrome edge cases). */
 (function wireStopButtons() {
   document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+  /* The bar's Pause, on a computer: a press keeps the typing input's
+     focus, as End test does, so the next key typed resumes the run. */
+  const pause = document.getElementById("tt-bar-pause");
+  if (pause) pause.addEventListener("mousedown", (e) => e.preventDefault());
 })();
 function wireStopButton(stopBtn) {
   if (!stopBtn) return;
@@ -5794,22 +5877,25 @@ async function typeFromSpot(spec) {
     startAt = at > 0 ? { key, at } : null;
     /* From the top of the page: the same page, not the saved spot. */
     if (!(at > 0)) lastSpotKey = key;
-  } else if (kind === "poem" || kind === "parable") {
+  } else if (kind === "poem" || kind === "parable" || ((kind === "quote" || kind === "idiom") && at > 0 && state._customMeta && state._customMeta.sourceId)) {
     /* A piece picked at random is pinned by its id first, as Next does
        (applyAdvance), so the next run types the same one and the spot
-       has a text to belong to. */
+       has a text to belong to. A quote or an idiom too, typed from a
+       spot inside it. */
     const sid = state._customMeta.sourceId;
-    if (params.get("pid") !== sid) {
-      params.set("pid", sid);
+    const idParam = kind === "quote" ? "qid" : kind === "idiom" ? "iid" : "pid";
+    if (params.get(idParam) !== sid) {
+      params.set(idParam, sid);
       const from = params.get("from");
-      try { history.replaceState(null, "", `/practice/?mode=${kind}&pid=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+      const q = kind === "quote" ? `mode=quote&quote=id&qid=${encodeURIComponent(sid)}` : `mode=${kind}&${idParam}=${encodeURIComponent(sid)}`;
+      try { history.replaceState(null, "", `/practice/?${q}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
     }
     const key = spotKey({ kind, id: sid });
     startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else {
-    /* A quote or an idiom is one paragraph: the same text again, from
-       the top, with everything that describes it. */
+    /* A quote or an idiom from its start: the same text again, from the
+       top, with everything that describes it. */
     const full = state._spotFull != null ? state._spotFull : state._lastTarget;
     if (full != null) state._repeatTarget = full;
   }
@@ -5997,7 +6083,7 @@ document.addEventListener("keydown", (e) => {
 
 
 /* ── A long text: restart the paragraph, skip a sentence or a paragraph
-   (the owner's request of 7 November 2026, after EnterTrained) ──────
+   (the owner's request of 7 November 2026, after a book-typing site) ─
    The keys are the typing input's (engine/input-capture.js: Tab,
    Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are buttons
    beside Restart, or over the text on a phone. The engine does the work and the log keeps

@@ -4,7 +4,7 @@ The owner asked, on 1 November 2026, for a settings page that is much easier to 
 
 ## 1. What the best settings pages do
 
-Read on 1 November 2026. Where a point comes from general knowledge and was not checked today, it says so. Patterns only: no code, wording or design was copied from any of them, and nothing at all from MonkeyType, which is GPL.
+Read on 1 November 2026. Where a point comes from general knowledge and was not checked today, it says so. Patterns only: no code, wording or design was copied from any of them, and nothing at all from the GPL-licensed typing test.
 
 ### macOS System Settings and iOS Settings
 
@@ -46,8 +46,8 @@ What to take: dangerous actions together, last, and clearly marked; small headin
 
 ### Typing sites
 
-- MonkeyType (looked at, not copied: `notes/monkeytype-settings-parity.md` lists its 79 settings in our own words). One long page in sections (behavior, input, sound, caret, appearance, theme, hide elements, danger zone), a row of buttons at the top that jump to each section, and a search box that filters the settings. Typists who come from it expect to find quick restart, difficulty and stop on error together, the caret settings together, the theme as a grid near the end, and a danger zone last.
-- keybr (AGPL: ideas only). Settings in a handful of tabs, for lessons, typing, the keyboard and sounds (general knowledge).
+- The most configurable typing test (GPL; looked at, not copied: `notes/settings-parity.md` lists its 79 settings in our own words). One long page in sections (behavior, input, sound, caret, appearance, theme, hide elements, danger zone), a row of buttons at the top that jump to each section, and a search box that filters the settings. Typists who come from it expect to find quick restart, difficulty and stop on error together, the caret settings together, the theme as a grid near the end, and a danger zone last.
+- An adaptive lesson site (AGPL: ideas only). Settings in a handful of tabs, for lessons, typing, the keyboard and sounds (general knowledge).
 
 What to take: one long page with a jump list, because typists compare settings across sections and like to scroll; the order they think in, from the test outward to the look and then the data; the dangerous things last.
 

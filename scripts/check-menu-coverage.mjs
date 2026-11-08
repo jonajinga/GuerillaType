@@ -2,7 +2,7 @@
    footer, at every width, in both builds (plans/navigation.md, section 1,
    standard 1; decision 37 of 17 October, unchanged).
 
-   Jon: every page should be reachable from the menus. One click is a link
+   The owner: every page should be reachable from the menus. One click is a link
    the visible menu offers at that width (a header panel link, or a
    header button that is a link, such as Settings, from 768 px; a bottom
    bar tab or a phone menu link below it), a footer link, the logo, or
@@ -32,7 +32,8 @@
         owner's decision of 8 November 2026, which keeps both Personal
         bests and Highlights and notes in You and Wikipedia in Library),
         a link that is a header button of its own, Settings, being in
-        none; and at most 11 in the footer;
+        none; and the footer is exactly Guide, Contact, Privacy, Terms,
+        License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 12 in one of four groups (Learn, since
         the owner moved Games there on 1 November: Lessons, Drills,
@@ -48,7 +49,7 @@
         header's Menu button.
      I. Breadcrumbs (plans/navigation.md, section 12), read from every
         built page: an item page (an address one level under a page the
-        menus or the footer link: a book, a quote, a poem, an idiom, a fable, a word
+        menus link: a book, a quote, a poem, an idiom, a fable, a word
         list) has one link back, to that page, named as the menu names
         it; no other page has a breadcrumb at all. Each item page's
         BreadcrumbList is Home, that page and the item, the same trail,
@@ -92,7 +93,11 @@ const EXEMPT = {
 };
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
    with its feed (owner decision, 31 October 2026). */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml"];
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
+  /* The owner's decisions of 8 November 2026: about and the FAQ joined
+     the guide, the support pages went because the site takes no payments,
+     the inbox with its announcements. */
+  "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
 
 // ---------------------------------------------------------------- server
 const TYPES = {
@@ -158,7 +163,7 @@ for (const w of WIDTHS) {
   const ctx = await browser.newContext({ viewport: w.viewport, hasTouch: !!w.touch, isMobile: !!w.touch, serviceWorkers: "block" });
   await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
   const page = await ctx.newPage();
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   const got = { menu: [], tabs: [], footer: [], logo: [], search: [], header: [] };
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
@@ -309,7 +314,9 @@ chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4
    panel, so it is not one of the panels' 30 (32 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
+const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
+chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
+  "G. the footer is Guide, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
 
 // ------------------------------------- H. the phone menu and every width
 const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
@@ -340,10 +347,8 @@ for (const w of WIDTHS) {
 
 // --------------------------------------------------- I. breadcrumbs
 {
-  /* The pages the menus and the footer link that hold item pages, with
-     the menu's name (Word lists is in the footer since speeches took its
-     place in the Library menu, and its lists keep their breadcrumb). */
-  const index = new Map([...panelItems, ...nav.footer].filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+  /* The pages the menus link that hold item pages, with the menu's name. */
+  const index = new Map(panelItems.filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
   const pages = [];
   const walk = async (dir, url) => {
     const { readdir } = await import("node:fs/promises");

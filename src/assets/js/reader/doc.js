@@ -149,6 +149,75 @@ function next(paras, i, j) {
   return { para: i, part: j, char: paras[i].parts[j].text.length };
 }
 
+/* Where typing stopped (engine/resume-spot.js, bookPlace), fitted to a
+   chapter's paragraphs as chapterParas gives them (the chapter the place
+   names): { ch, page, at, para, char }, `at` the offset in the page's
+   target and `para` the index in the chapter; or { ch: place.ch + 1,
+   page: 0, at: 0, para: 0, char: 0, next: true } when the place is the
+   end of the chapter. Null when a spot no longer fits the text (saved
+   against another version, or another cut of the page), so a stale spot
+   is ignored rather than guessed at.
+
+   A spot is filed under its page ("p<n>"), or under a paragraph's id
+   when that paragraph was typed alone; a paragraph id looks like a page
+   ("p3"), so the length saved with the spot tells which it was. A spot
+   of the whole first chapter typed in one run (a Wikipedia article's
+   introduction) fits by that chapter's length. */
+export function placeInChapter(place, paras) {
+  if (!place || !Array.isArray(paras) || !paras.length) return null;
+  const out = (i, char) => {
+    const p = paras[i];
+    return { ch: place.ch, page: p.page, at: p.parts[0].start + char, para: i, char };
+  };
+  if (place.kind === "after") {
+    const i = place.para + 1;
+    if (i >= paras.length) return { ch: place.ch + 1, page: 0, at: 0, para: 0, char: 0, next: true };
+    return out(i, 0);
+  }
+  if (place.kind !== "spot") return null;
+  const lenOf = (list) => (list.length ? list[list.length - 1].parts[0].start + list[list.length - 1].parts[0].text.length : 0);
+  /* The offset, past any white space as the cut moves it (sliceTarget),
+     on a paragraph of `list`, whose offsets start at `base`. */
+  const find = (list, offset) => {
+    for (let k = 0; k < list.length; k++) {
+      const t = list[k].parts[0].text, s = list[k].parts[0].start;
+      if (offset < s) return { i: list[k].idx, char: 0 };
+      if (offset < s + t.length) {
+        let c = offset - s;
+        while (c < t.length && /\s/.test(t[c])) c++;
+        if (c < t.length) return { i: list[k].idx, char: c };
+      }
+    }
+    return null;
+  };
+  const m = /^p(\d+)$/.exec(place.key || "");
+  if (m) {
+    const page = Number(m[1]);
+    const onPage = paras.filter((p) => p.page === page);
+    if (onPage.length && lenOf(onPage) === place.len) {
+      const hit = find(onPage, place.offset);
+      return hit ? out(hit.i, hit.char) : null;
+    }
+    /* The whole chapter in one run, from its start. */
+    if (page === 0) {
+      let acc = 0;
+      const whole = paras.map((p) => { const r = { idx: p.idx, parts: [{ text: p.parts[0].text, start: acc }] }; acc += p.parts[0].text.length + 1; return r; });
+      if (lenOf(whole) === place.len) {
+        const hit = find(whole, place.offset);
+        return hit ? out(hit.i, hit.char) : null;
+      }
+    }
+  }
+  /* A paragraph typed alone, by its id ("p<n>", its index). */
+  const pm = /^p(\d+)$/.exec(place.key || "");
+  const i = pm ? Number(pm[1]) : -1;
+  if (i >= 0 && paras[i] && paras[i].parts[0].text.length === place.len) {
+    const hit = find([{ idx: i, parts: [{ text: paras[i].parts[0].text, start: 0 }] }], place.offset);
+    return hit ? out(hit.i, hit.char) : null;
+  }
+  return null;
+}
+
 /* The practice page's address for Type this book, from a paragraph. `at` is left out
    at the very start, where it means nothing. */
 export function practiceHref(kind, id, at, extra = {}) {
@@ -164,7 +233,7 @@ export function practiceHref(kind, id, at, extra = {}) {
   } else {
     q.set("mode", kind); q.set("pid", id); q.set("from", kind);
   }
-  if (at > 0 && (kind === "book" || kind === "poem" || kind === "parable")) q.set("at", String(at));
+  if (at > 0) q.set("at", String(at));
   return "/practice/?" + q.toString();
 }
 

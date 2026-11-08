@@ -63,8 +63,8 @@ console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
   // The guide lost its eyebrow on 31 October 2026 (headings keep only
   // titles), and the book page its on 1 November 2026 (its link back to
   // Books took the place, plans/navigation.md section 12). The support
-  // page keeps one.
-  await p.goto(B + "/support/", { waitUntil: "domcontentloaded" });
+  // page went on 8 November 2026; the thanks wall keeps one.
+  await p.goto(B + "/thanks-wall/", { waitUntil: "domcontentloaded" });
   var eyebrow = await p.evaluate(() => {
     const el = document.querySelector(".eyebrow, .section-label");
     if (!el) return null;

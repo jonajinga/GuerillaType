@@ -19,8 +19,8 @@
    - the eleven ids that existed before M7a still exist, because they
      are saved in profiles;
    - every third-party row has a THIRD-PARTY-NOTICES.md row naming its
-     source URL, because the site is proprietary and a palette may be
-     adopted only with its licence recorded;
+     source URL, because a palette keeps its own licence beside the
+     site's CC0 code and may be adopted only with that licence recorded;
    - the site's own rows (no source) are readable in every part of the
      page, not only on the paper: typed, secondary and untyped text reach
      4.5:1 on the panel (bg-1) and the inset (bg-2) too, and the cursor

@@ -4,7 +4,7 @@ title: "Terms"
 description: "Terms of use for GuerillaType."
 ---
 
-GuerillaType is provided as it is, with no warranty. Use the site freely; the code behind it stays mine.
+GuerillaType is free, and provided as it is, with no warranty. Use the site freely. Its own code and words are in the public domain, so you may use those freely too.
 
 ## What you get
 
@@ -17,9 +17,9 @@ GuerillaType is provided as it is, with no warranty. Use the site freely; the co
 - Texts you upload are yours. You're responsible for having the right to use them.
 - Stats are best-effort; suspect-flagged runs may be excluded from "bests".
 
-## Donations
+## No payments
 
-A donation is a gift to the site's maintainer, not a purchase. It buys no feature, no priority and no perk; every feature is available to every visitor whether they gave or not. Gifts are not refundable, with one exception: a payment made by mistake is refunded if you write through the [contact form](/contact/) within fourteen days. Payments are handled by Stripe, Ko-fi or GitHub Sponsors under their own terms; this site never sees your card. If you ask to be named on the [supporters wall](/supporters/), the name you give is published as you wrote it, and removed on request.
+Every feature is free for every visitor. The site takes no payments of any kind.
 
 {% if site.accounts.enabled %}## If you sign in
 
@@ -41,4 +41,4 @@ GuerillaType is a hobby project. I am not liable for any lost data, missed deadl
 
 ## License
 
-The site and its code are proprietary, copyright Pikes Peak Web Designs. Versions released before October 6, 2026, were MIT licensed and remain so for anyone who received them. See [License](/license/).
+The site's own code and words are dedicated to the public domain under CC0 1.0. The texts, word lists, fonts, recordings and pictures it uses keep their own licenses. See [License](/license/).

@@ -31,7 +31,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on("pageerror", (e) => chk(false, "no uncaught error on the page", e.message));
 
 async function setPrefs(prefs = {}, settings = {}) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/about/");
+  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([p, s]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => {
@@ -63,7 +63,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(themes.length >= 180, `settings shows at least 180 themes (${themes.length})`);
   await setPrefs({ themePreset: "nord" });
   await page.evaluate(() => { try { localStorage.setItem("tt:theme", "nord"); } catch {} });
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   chk((await rootVar("--bg-0")).toLowerCase() === "#2e3440", "nord paper applied after reload");
   const early = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
   chk(early === "nord", "data-theme set by the pre-paint script");
@@ -79,7 +79,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   /* The themes are chosen in Settings (decision 8 of 31 October);
      the header's button only switches light and dark, and never drops
      a chosen theme: each side keeps the theme last used on it. */
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   const btn = await page.evaluate(() => {
     const b = document.getElementById("header-theme");
     return { tag: b.tagName, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
@@ -88,7 +88,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await page.click("#header-theme");
   const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), pressed: document.getElementById("header-theme").getAttribute("aria-pressed") }));
   chk(toLight.theme === "light" && toLight.pressed === "false", "from Nord it switches to Light", JSON.stringify(toLight));
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   chk(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "and Light survives the next page");
   await page.click("#header-theme");
   // Nord is a file of its own: the button switches once it has loaded.
@@ -242,7 +242,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
 
 /* ---- sounds ---- */
 {
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   const r = await page.evaluate(async () => {
     const S = await import("/assets/js/engine/sounds.js");
     const out = { themes: S.SOUND_THEMES.length, errors: S.ERROR_SOUNDS.length, threw: null };

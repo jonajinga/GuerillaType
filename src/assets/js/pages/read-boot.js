@@ -15,8 +15,14 @@
    (&at=, practice-boot.js resumeAt): the page types the text from the
    paragraph being read.
 
+   The reader page marks where typing stopped in the text, and a book's
+   typed paragraphs (reader.js, `typing`); without &p= it opens there when
+   typing is newer than reading (the owner's request of 8 November 2026:
+   a person's place kept to the character).
+
    A Wikipedia article (?wiki=<lang>:<pageId>, the owner's answers of 7
-   November 2026) is read as a book whose chapters are its sections: the
+   November 2026) is read as a book whose chapters are its sections, and
+   called its pages (the owner's request of 8 November 2026): the
    revision this person reads, from this device's copy or through the
    site's relay (wikipedia/client.js), with its picture when its license
    allows, Wikipedia's attribution under it, and a note when a newer
@@ -26,6 +32,7 @@ import { mountReader } from "../reader/reader.js";
 import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
+import { bookPlace, typedShare } from "../engine/resume-spot.js";
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -96,8 +103,9 @@ async function openBook(slug) {
     id: slug,
     heading: 1,
     book: { slug, title: index.title, author: index.author, chapters, sig, load },
-    open: ch != null ? { ch: Math.min(ch, chapters.length - 1), para: para || 0 } : null,
+    open: ch != null ? { ch: Math.min(ch, chapters.length - 1), para } : null,
     view: VIEW,
+    typing: true,
     hrefFor: (s) => practiceHref("book", slug, s.at, { ch: s.ch, page: s.page }),
     onChapter: (c) => {
       const u = new URL(location.href);
@@ -136,6 +144,7 @@ async function openItem(kind, id) {
     srTitle: name,
     open: para != null ? { para } : null,
     view: VIEW,
+    typing: true,
     hrefFor: (s) => practiceHref(kind, id, s.at),
     onPlace: follow,
     findHighlight: HL,
@@ -175,7 +184,7 @@ async function openWiki(lang, id) {
 
   function show(a, { about, newer }) {
     const key = `${lang}:${id}`;
-    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev });
+    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length) });
     const sig = bookStructureSig(a.chapters);
     const slug = store.wikiSlug(lang, id);
     const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -197,11 +206,24 @@ async function openWiki(lang, id) {
     }
     const facts = [];
     if (a.description) facts.push(esc(a.description[0].toUpperCase() + a.description.slice(1)));
-    facts.push(`${a.chapters.length === 1 ? "One section" : `${a.chapters.length} sections`}, ${Math.round(a.words).toLocaleString("en-US")} words`);
+    facts.push(`${a.chapters.length === 1 ? "One page" : `${a.chapters.length} pages`}, ${Math.round(a.words).toLocaleString("en-US")} words`);
     const avg = averageWpm();
     if (avg) facts.push(`about ${duration(a.words / avg)} at your average of ${Math.round(avg)} wpm`);
     html += `<p class="reader__byline reader__wiki-facts">${facts.join(" · ")}</p>`;
-    html += `<p class="reader__wiki-acts"><a class="btn" href="${esc(practiceHref("book", slug, 0, { ch: 0, page: 0 }))}&intro=1" data-wiki-intro>Type the introduction</a> <a class="btn btn--ghost" href="${esc(client.articleUrl(lang, a.key))}" rel="noopener">Read it on Wikipedia</a></p>`;
+    /* How far typing has come, as Recent articles says it, and the way
+       back to that very character (the practice page finds it:
+       practice-boot.js, continueWiki). */
+    const counts = a.chapters.map((x) => x.paragraphs.length);
+    const place = bookPlace(null, slug, sig);
+    const share = typedShare(null, slug, counts, sig);
+    let acts = "";
+    if (place || share.done) {
+      let pg = place && place.ch < counts.length ? place.ch : 0;
+      if (place && place.kind === "after" && place.para + 1 >= counts[pg] && pg + 1 < counts.length) pg++;
+      html += `<p class="reader__byline reader__wiki-progress" data-wiki-progress>Typing: page ${pg + 1} of ${counts.length}, ${share.pct}% typed.</p>`;
+      if (place) acts += `<a class="btn" href="${esc(`/practice/?book=${encodeURIComponent(slug)}`)}" data-wiki-continue>Continue typing</a> `;
+    }
+    html += `<p class="reader__wiki-acts">${acts}<a class="btn" href="${esc(practiceHref("book", slug, 0, { ch: 0, page: 0 }))}&intro=1" data-wiki-intro>Type the introduction</a> <a class="btn btn--ghost" href="${esc(client.articleUrl(lang, a.key))}" rel="noopener">Read it on Wikipedia</a></p>`;
     lead.innerHTML = html;
 
     /* Under the text: Wikipedia's attribution, for every article. */
@@ -223,6 +245,8 @@ async function openWiki(lang, id) {
         slug,
         title: a.title,
         author: "",
+        /* Its sections are called its pages. */
+        unit: "page",
         chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
         sig,
         load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
@@ -236,8 +260,9 @@ async function openWiki(lang, id) {
       },
       /* A highlight's link from /highlights/ goes to it here too. */
       findHighlight: HL,
-      open: ch != null ? { ch: Math.min(ch, a.chapters.length - 1), para: para || 0 } : null,
+      open: ch != null ? { ch: Math.min(ch, a.chapters.length - 1), para } : null,
       view: VIEW,
+      typing: true,
       hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
       onChapter: (n) => {
         const u = new URL(location.href);
