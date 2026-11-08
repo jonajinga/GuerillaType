@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Lesson 141 opens with Garnett's Anna Karenina (2026-11-08)
+
+- Lesson 141, Tolstoy: Anna Karenina, began with a sentence in a translation of 2000, the same wording that took a quote off the site. It now begins as Constance Garnett's translation of 1901 does, the translation the rest of the lesson already follows: "Happy families are all alike; every unhappy family is unhappy in its own way." The lesson is one letter longer, and its personal best stands.
+
 ## A fable's moral is always one an edition printed (2026-11-08)
 
 - The 77 morals written for the site are gone. A fable now shows a moral only when a published edition prints one for it, and says which edition when it is not the fable's own.
