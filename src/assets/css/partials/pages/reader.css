@@ -275,3 +275,7 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 /* The practice page's caption: the attribution under an article's page. */
 .tt-wiki-credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 html[data-zen] .reader__wiki :is(.reader__wiki-acts,.reader__wiki-newer){display:none}
+/* A riddle's answer (notes/rhymes.md): after the riddle, shown only when asked. */
+.reader__answer{margin-top:var(--space-5)}
+.reader__answer-text{margin:0;color:var(--text);font-style:italic}
+.reader__answer-text:focus{outline:none}

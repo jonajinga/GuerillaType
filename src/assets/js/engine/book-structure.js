@@ -114,5 +114,18 @@ export const SONG_BOOK_PREFIX = "song:";
 export const SONG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isSongBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(SONG_BOOK_PREFIX) && slug.length <= 85 && SONG_ID.test(slug.slice(SONG_BOOK_PREFIX.length));
-/* Not a library book: a text of your own, a Wikipedia article or a song. */
-export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug);
+/* A rhyme or a tongue twister (notes/rhymes.md), each as a song is:
+   ?book=rhyme:<id> or ?book=twister:<id>, read at /read/?rhyme=<id> or
+   /read/?twister=<id>, its words from its kind's files
+   (rhymes/data.js), its runs their own mode ("rhyme", "twister"). */
+export const RHYME_ID = SONG_ID;
+const RHYME_SLUG = /^(rhyme|twister):([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+/* "rhyme" or "twister" for such a slug, else null. */
+export const rhymeKindOf = (slug) => {
+  const m = typeof slug === "string" && slug.length <= 90 ? RHYME_SLUG.exec(slug) : null;
+  return m && m[2].length <= 80 ? m[1] : null;
+};
+export const isRhymeBookSlug = (slug) => rhymeKindOf(slug) != null;
+/* Not a library book: a text of your own, a Wikipedia article, a song,
+   a rhyme or a tongue twister. */
+export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug) || isRhymeBookSlug(slug);

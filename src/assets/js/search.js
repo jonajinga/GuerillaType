@@ -16,7 +16,8 @@
    generated /data/search-pages.json, which also gives each place the
    menus name its section, Practice, Learn, Library, You or More, and the
    old description words), and every quote, book, poem, idiom and fable,
-   each opening its own page, and every song, opening in the reader. Long texts match only where they hold the
+   each opening its own page, and every song, rhyme and tongue twister,
+   opening in the reader. Long texts match only where they hold the
    words as typed; titles, authors and sections also match letters in
    order, so "chrstmas" still finds A Christmas Carol.
 
@@ -49,6 +50,8 @@ const PAGES = [
   { title: "Short stories", url: "/stories/", section: "Library" },
   { title: "Speeches", url: "/speeches/", section: "Library" },
   { title: "Songs", url: "/songs/", section: "Library", keywords: "lyrics folk songs ballads shanties" },
+  { title: "Rhymes", url: "/rhymes/", section: "Library", keywords: "nursery rhymes mother goose limericks edward lear nonsense verse riddles" },
+  { title: "Tongue twisters", url: "/tongue-twisters/", section: "Library", keywords: "tongue twisters peter piper alliteration elocution" },
   { title: "Word lists", url: "/wordlists/", section: "Library" },
   { title: "English 1k", url: "/wordlists/en-1k/", section: "Library" },
   { title: "English 5k", url: "/wordlists/en-5k/", section: "Library" },
@@ -112,7 +115,7 @@ const SHOWN = 12;
 const LOOSE_MAX = 40;
 /* The kinds, in the order the search page groups them, with the names
    of its group headings. */
-const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
+const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Speech", "Speeches"], ["Poem", "Poems"], ["Song", "Songs"], ["Rhyme", "Rhymes"], ["Tongue twister", "Tongue twisters"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 /* Lower case, and literature's own characters read as their plain
@@ -147,7 +150,7 @@ const pageEntry = (p) => ({
   f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords),
 });
 
-function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs }) {
+function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [] }) {
   const out = [];
   const by = (...parts) => parts.filter(Boolean).join(" · ");
   /* sub: what it is beyond its kind (an author and a year, a source, a
@@ -183,6 +186,15 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
     kind: "Song", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?song=${encodeURIComponent(s.id)}`,
     f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
   });
+  /* A rhyme and a tongue twister likewise (notes/rhymes.md). */
+  for (const s of rhymes) out.push({
+    kind: "Rhyme", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?rhyme=${encodeURIComponent(s.id)}`,
+    f: [[low(s.title), 1, true], [low(s.writer), 0.8, true], [low(s.first), 0.6, false]],
+  });
+  for (const s of twisters) out.push({
+    kind: "Tongue twister", title: s.title, sub: by(s.writer, s.year), body: s.first || "", url: `/read/?twister=${encodeURIComponent(s.id)}`,
+    f: [[low(s.title), 1, true], [low(s.first), 0.6, false]],
+  });
   for (const p of parables) out.push({
     kind: "Fable", title: p.title, sub: p.source || "Aesop", body: short(p.text, 200), url: `/parables/${encodeURIComponent(p.id)}/`,
     f: [[low(p.title), 1, true], [low(p.text), 1, false]],
@@ -200,8 +212,8 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
 function loadTexts() {
   if (loading) return loading;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json"].map(get))
-    .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs]) => {
+  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json"].map(get))
+    .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters]) => {
       const list = (v) => (Array.isArray(v) ? v : []);
       const byUrl = new Map(PAGES.map((p) => [p.url, p]));
       /* A navigation entry for an address PAGES already has gives it the
@@ -213,7 +225,7 @@ function loadTexts() {
         p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
       }
       extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs) });
+      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters) });
       loaded = true;
     });
   return loading;
