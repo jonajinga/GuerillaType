@@ -20,7 +20,8 @@
         feedback.
      D. The license: the license page dedicates the site's own code and
         words to the public domain under CC0 1.0 and links the legal
-        code; the repository's LICENSE is the CC0 1.0 legal code;
+        code, and names no earlier license for the site; the
+        repository's LICENSE is the CC0 1.0 legal code;
         package.json says CC0-1.0; THIRD-PARTY-NOTICES.md says what the
         dedication covers; and no built page calls the site proprietary
         or claims a copyright for it.
@@ -132,6 +133,12 @@ const licText = text(lic);
 chk(licText.includes(asBuilt("GuerillaType's own work is dedicated to the public domain under the CC0 1.0 Universal Public Domain Dedication")), "the license page dedicates the site's own work to the public domain under CC0 1.0");
 chk(/href="?https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/legalcode"?/.test(lic), "and links the legal code");
 chk(licText.includes(asBuilt("The dedication covers only what is the site's own.")), "and says what it does not cover");
+/* The owner's decision of 8 November 2026: the license page names no
+   earlier license and no relicensing; the site's own work is CC0, and
+   that is all it says about it. The MIT that remains on the page is the
+   third-party assets' own. */
+const ownPart = licText.split(asBuilt("Third-party assets"))[0];
+chk(!/\bMIT\b|earlier release|released before|relicens|proprietary/i.test(ownPart) && !/October 6, 2026/.test(licText), "the license page names no earlier license for the site", (ownPart.match(/[^.]*\b(MIT|earlier release|released before|relicens|proprietary)\b[^.]*\./i) || [""])[0]);
 chk(/\bThird-party assets\b/.test(licText) && /Tatoeba/.test(licText) && /CC BY-SA 4\.0/.test(licText), "the third-party licenses are still listed");
 const legal = existsSync(join(ROOT, "LICENSE")) ? readFileSync(join(ROOT, "LICENSE"), "utf8") : "";
 chk(/^Creative Commons Legal Code\s+CC0 1\.0 Universal\b/.test(legal) && /Statement of Purpose/.test(legal) && /Public License Fallback/.test(legal) && /Limitations and Disclaimers/.test(legal),
