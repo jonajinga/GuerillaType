@@ -13,7 +13,7 @@
    set. "Add quotes" on a collection turns each row's Type into Add or
    Remove until Done. */
 
-import { foldText } from "../util/fold.js";
+import { mountListControls } from "../util/list-controls.js";
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
   addToCollection, removeFromCollection, reorderCollection, getCollection,
@@ -25,11 +25,7 @@ import { favoriteIds, ratingOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
 
-const search = document.getElementById("quote-search");
-const chips = [...document.querySelectorAll(".lib-chip[data-bucket]")];
 const randomBtn = document.getElementById("quote-random");
-const countEl = document.getElementById("quotes-count");
-const emptyEl = document.getElementById("quotes-empty");
 const favLink = document.getElementById("quote-favorites");
 const clearBtn = document.getElementById("quotes-clear-marks");
 const collsGrid = document.getElementById("collections-grid");
@@ -37,20 +33,16 @@ const collsBar = document.getElementById("quotes-collection-bar");
 const activeCollName = document.getElementById("active-collection-name");
 const activeCollCount = document.getElementById("active-collection-count");
 
-/* Each row, and what the filters read: its length bucket, and its text,
-   author and tags. */
+/* Each row: its id, its text, its marks and its Type. */
 const rows = [...document.querySelectorAll("#quotes-list .lib-item")].map((el) => {
   const title = el.querySelector(".lib-item__title");
   return {
-    el, id: el.dataset.id, bucket: el.dataset.bucket, text: title.textContent.trim(),
+    el, id: el.dataset.id, text: title.textContent.trim(),
     marks: el.querySelector(".lib-item__marks"), type: el.querySelector(".lib-item__type"),
-    hay: foldText(`${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ")),
   };
 });
 const byId = new Map(rows.map((r) => [r.id, r]));
 
-let bucketFilter = "all";
-let q = "";
 let collectingFor = null; // the collection "Add quotes" is filling
 let favSet = new Set();
 let readSet = new Set();
@@ -58,61 +50,53 @@ let readSet = new Set();
 const progress = () => ((getActive().corpusProgress || {}).quote) || {};
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-/* "Favorites" is a filter beside the lengths rather than a length: the
-   quotes this profile has made favorites, read again on each draw so a
-   favorite added on a quote's page shows when you come back. */
-function matches(r) {
-  if (bucketFilter === "favorites") { if (!favSet.has(r.id)) return false; }
-  else if (bucketFilter !== "all" && r.bucket !== bucketFilter) return false;
-  return !q || r.hay.includes(q);
-}
-
-/* The marks go in the space each row keeps for them, so nothing moves. */
-function mark() {
-  const p = getActive();
-  favSet = new Set(favoriteIds(p));
-  readSet = readIds(p, "quote");
-  const done = progress();
-  for (const r of rows) {
-    const typed = !!done[r.id], fav = favSet.has(r.id);
-    const rating = fav ? ratingOf(p, r.id) : 0;
-    r.el.classList.toggle("is-done", typed);
-    r.marks.innerHTML = (typed ? `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>` : "")
-      + (readSet.has(r.id) ? `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this in the reader">${icon("book-open-check")}</span>` : "")
-      + (fav ? `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${rating ? `, rated ${rating} of 5` : ""}">${icon("heart")}</span>` : "");
-  }
-  filter();
-}
-
-/* Hide the rows the filters rule out, and say how many are left. */
-function filter() {
-  const done = progress();
-  let shown = 0, typed = 0, wasRead = 0;
-  for (const r of rows) {
-    const ok = matches(r);
-    r.el.hidden = !ok;
-    if (ok) { shown++; if (done[r.id]) typed++; if (readSet.has(r.id)) wasRead++; }
-  }
-  countEl.textContent = plural(shown, "quote", "quotes") + (typed ? ` · ${typed} typed` : "") + (wasRead ? ` · ${wasRead} read` : "");
-  emptyEl.hidden = shown > 0;
-  emptyEl.textContent = shown ? "" : bucketFilter === "favorites" && !favSet.size
-    ? "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card."
-    : "No quotes match. Try fewer letters, or another length.";
-  favLink.hidden = !(bucketFilter === "favorites" && favSet.size);
-  clearBtn.hidden = Object.keys(done).length === 0 && readSet.size === 0;
-}
-
-chips.forEach((b) => b.addEventListener("click", () => {
-  chips.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  bucketFilter = b.dataset.bucket;
-  filter();
-}));
-search.addEventListener("input", () => { q = foldText(search.value.trim()); filter(); });
+/* The search, the length and the marks, and the sort: the list controls
+   every list page shares (util/list-controls.js). "Favorites" is one of
+   the marks: the quotes this profile has made favorites, read again on
+   each draw so a favorite added on a quote's page shows when you come
+   back. The marks go in the space each row keeps for them, so nothing
+   moves. */
+const list = mountListControls({
+  root: document.querySelector('[data-lc="quotes"]'),
+  results: document.getElementById("quotes-list"),
+  progress() {
+    const p = getActive();
+    favSet = new Set(favoriteIds(p));
+    readSet = readIds(p, "quote");
+    const done = progress();
+    const out = new Map();
+    for (const r of rows) {
+      const typed = done[r.id], fav = favSet.has(r.id), read = readSet.has(r.id);
+      const rating = fav ? ratingOf(p, r.id) : 0;
+      r.el.classList.toggle("is-done", !!typed);
+      r.marks.innerHTML = (typed ? `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>` : "")
+        + (read ? `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this in the reader">${icon("book-open-check")}</span>` : "")
+        + (fav ? `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${rating ? `, rated ${rating} of 5` : ""}">${icon("heart")}</span>` : "");
+      if (typed || fav || read) out.set(r.id, { status: [typed ? "done" : "todo", ...(fav ? ["fav"] : []), ...(read ? ["read"] : [])], best: typed ? typed.wpm : null, recent: typed ? Date.parse(typed.at) || null : null });
+    }
+    clearBtn.hidden = Object.keys(done).length === 0 && readSet.size === 0;
+    return out;
+  },
+  tally(matched) {
+    const typed = matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
+    const read = matched.filter((r) => r.prog && r.prog.status.includes("read")).length;
+    return (typed ? ` · ${typed} typed` : "") + (read ? ` · ${read} read` : "");
+  },
+  emptyText(state) {
+    if (state.f.status === "fav" && !favSet.size) return "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card.";
+    const said = state.q.trim();
+    return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No quotes match these filters.";
+  },
+  onRender(matched) {
+    favLink.hidden = !(list && list.state.f.status === "fav" && favSet.size && matched.length);
+  },
+});
+function mark() { if (list) list.refresh(); }
 
 randomBtn.addEventListener("click", () => {
-  const shown = rows.filter((r) => !r.el.hidden);
+  const shown = list ? list.matched() : [];
   if (!shown.length) return;
-  window.location.href = shown[Math.floor(Math.random() * shown.length)].type.getAttribute("href");
+  window.location.href = shown[Math.floor(Math.random() * shown.length)].el.querySelector(".lib-item__type").getAttribute("href");
 });
 
 /* Clear all marks: the typed marks and the read marks both (the hearts
@@ -299,7 +283,5 @@ document.getElementById("collection-new").addEventListener("click", async () => 
 /* Back to this page from a quote's page or a test: the browser may show
    it from memory, so draw the marks, favorites and collections again. A
    search the browser kept in the field is applied too. */
-window.addEventListener("pageshow", (e) => { if (e.persisted) { mark(); renderCollections(); } });
-q = foldText(search.value.trim());
-mark();
+window.addEventListener("pageshow", (e) => { if (e.persisted) renderCollections(); });
 renderCollections();

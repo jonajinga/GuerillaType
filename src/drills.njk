@@ -7,15 +7,37 @@ description: "Short drills on one part of the keyboard: a row, a hand, one finge
   <h1>Drills</h1>
 </header>
 
-<div class="drills-grid">
-  {% for d in drills %}
-  <a class="drill-card" href="/practice/?mode=words&words=20&drill={{ d.id }}">
-    <span class="drill-card__title">{{ d.name }}</span>
-    <span class="drill-card__keys">{{ d.keys }}</span>
-    {% if d.desc %}<span class="drill-card__desc">{{ d.desc }}</span>{% endif %}
-    <span class="drill-card__count muted">{{ d.words.length }} word set</span>
-  </a>
-  {% endfor %}
+{# One row per drill (the owner's request of 8 November 2026): its name,
+   what it drills, its kind and keys, your best, and Start. The list
+   controls (partials/list-controls.njk) search, filter and sort them.
+   The row, hand and finger of each drill are worked out from its keys
+   for the person's keyboard layout (pages/drills-boot.js), and QWERTY's
+   in the HTML (engine/mode-lists.js). #}
+{% import "partials/list-controls.njk" as lc %}
+{% set L = modeLists.drills %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<p class="lc-note">The filters for rows, hands and fingers follow the keyboard layout chosen in <a href="/settings/#keyboard">Settings</a>.</p>
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lc-list">
+  {%- for r in L.rows %}
+  <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}>
+    <div class="lib-item__main">
+      <span class="lib-item__title" id="d-{{ r.id }}">{{ r.name }}</span>
+      {%- if r.line %}<p class="lib-item__line">{{ r.line }}</p>{% endif %}
+      <p class="lc-meta">
+        <span>{{ r.kindLabel }}</span>
+        {%- if r.positional %}<span>Keys placed as on QWERTY</span>{% endif %}
+        <span><span class="lc-keys drill-card__keys" translate="no">{{ r.keys }}</span></span>
+      </p>
+    </div>
+    <span class="lc-row__progress" data-lc-progress></span>
+    <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="d-{{ r.id }}">Start</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
 </div>
 
 <aside class="corpus-suggest-cta">

@@ -7,48 +7,38 @@ description: "Browse every quote in the library. Pick the one you want to type, 
   <h1>Quotes</h1>
 </header>
 
-{# A calm list (the owner's request of 1 November 2026): a search, the
-   length filters, a random pick, and one row per quote, in the HTML so
+{# A calm list (the owner's request of 1 November 2026): the list
+   controls every list page shares (partials/list-controls.njk, 8
+   November 2026: a search, the length and your marks, a sort), a
+   random pick, and one row per quote, in the HTML so
    it shows with the page. A row is the quote, linked to its own page,
    its author, a space kept for its marks, and Type. The rest of what a
    quote offers (favorite, rating, Save to my texts, Share) is on its
    page. quotes-boot.js adds the marks, runs the filters and keeps the
    collections. #}
-<div class="lib-tools">
-  <div class="lib-tools__row">
-    <label class="lib-search">
-      {% inlineSvg "search" %}
-      <span class="visually-hidden">Search quotes</span>
-      <input type="search" id="quote-search" placeholder="Search quotes and authors" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-    <button type="button" class="btn" id="quote-random" data-tip="Type a quote picked at random from the ones shown">{% inlineSvg "shuffle" %}<span>Random quote</span></button>
-  </div>
-  <div class="lib-chips" role="group" aria-label="Show">
-    <button type="button" class="lib-chip" data-bucket="all" aria-pressed="true">All</button>
-    <button type="button" class="lib-chip" data-bucket="short" aria-pressed="false">Short</button>
-    <button type="button" class="lib-chip" data-bucket="medium" aria-pressed="false">Medium</button>
-    <button type="button" class="lib-chip" data-bucket="long" aria-pressed="false">Long</button>
-    <button type="button" class="lib-chip" data-bucket="favorites" aria-pressed="false">{% inlineSvg "heart" %}Favorites</button>
-  </div>
-</div>
-
-<div class="lib-summary">
-  <p class="lib-summary__count" id="quotes-count" aria-live="polite">{{ quotes.length }} quotes</p>
-  <a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
-  <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>
-</div>
+{% import "partials/list-controls.njk" as lc %}
+{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length,
+  filters: [
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]] },
+    { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Default order", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}<a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
+  <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
 
 <div id="quotes-collection-bar" class="lib-collecting" hidden>
   <p>Adding to <strong id="active-collection-name"></strong> <span id="active-collection-count" class="muted"></span></p>
   <button type="button" class="btn btn--small btn--primary" id="quotes-clear-collection">Done</button>
 </div>
 
-<div id="quotes-list" class="lib-list-host">
+<div id="quotes-list" class="lib-list-host lc-results" data-lc-results>
+  {{ lc.wait(cfg) }}
   <ul class="lib-list">
     {%- for q in quotes %}
     {#- The practice page's own lengths (engine/quotes.js, bucket). #}
     {%- set n = q.text | length %}
-    <li class="lib-item" data-id="{{ q.id }}" data-bucket="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
+    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}" data-s-length="{{ n }}" data-s-author="{{ q.author or '' }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
       <div class="lib-item__main">
         <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text | verseInline }}</a>
         {%- if q.author %}<p class="lib-item__line">{{ q.author }}</p>{% endif %}
@@ -58,7 +48,7 @@ description: "Browse every quote in the library. Pick the one you want to type, 
     </li>
     {%- endfor %}
   </ul>
-  <p class="lib-empty" id="quotes-empty" hidden></p>
+  {{ lc.tail(cfg) }}
 </div>
 
 <p class="lib-suggest">Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>

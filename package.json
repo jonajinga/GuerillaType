@@ -101,6 +101,7 @@
     "short-links": "node scripts/check-short-links.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
     "menu-coverage": "node scripts/check-menu-coverage.mjs",
+    "mode-pages": "node scripts/check-mode-pages.mjs",
     "upgrade": "node scripts/check-upgrade.mjs",
     "practice-followups": "node scripts/check-practice-followups.mjs",
     "test-config": "node scripts/check-test-config.mjs",

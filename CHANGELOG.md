@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Search, filters and sort on every list (2026-11-08)
+
+- Challenges, drills, lessons, word lists, quotes, poems, idioms, parables and short stories share one set of controls: a search that finds as you type (capitals and accents do not matter), filters that suit each list, a sort, and a count of what is shown. Clear filters, beside the count and in an empty list, puts the whole list back.
+- Each list's filters: challenges by kind, difficulty and whether you cleared them; drills by kind, row, hand, finger, keyboard layout and whether you typed them; lessons by stage, kind of text, difficulty and whether you passed them; word lists by language, kind, size and whether you practiced on them; quotes by length and your marks (favorites, typed, read); poems by poet and length; parables by length; stories by author, length and how far you are.
+- Sorts: the list's own order, name, easiest first, newest first, your best first and recently played, where each makes sense.
+- What you choose is in the address, so a filtered list can be shared and Back undoes a filter, and this browser remembers it for the next visit. Without JavaScript each page is its whole list.
+- On a phone the filters and the sort are in a sheet that Filters opens, with a count of the filters chosen on the button.
+- The rows of challenges, drills, lessons and word lists are redrawn as calm lists in one column, like the library's: the name, one line, the facts (kind, difficulty, goal, keys, size), your best, and Start. A tap anywhere on a row starts it. Challenges you tried and did not clear say Tried.
+- The drills page works out each drill's row, hand and finger on the keyboard layout chosen in Settings, so "Home row" means your home row, and Suits my keyboard layout leaves out drills whose keys are not on it or not where QWERTY puts them. Drills of rows and fingers say that their keys are placed as on QWERTY.
+- Long lists show 200 rows at a time, with Show more.
+- The word lists' sources are credited under the list, where they stay whatever is chosen.
+
 ## Four games, rebuilt to work on a phone (2026-11-08)
 
 - The games page has four games, each rebuilt: Catch the Word (Classic, Sprint and Defuse), Typing Race (a ghost at 40, 60, 80 or 100 wpm, or at your fastest win), Boss Battle (five bosses in a row, Normal or Hard) and Punctuation Storm (Mixed, Prose or Code).

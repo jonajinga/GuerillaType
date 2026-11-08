@@ -373,7 +373,10 @@ try {
   await page.waitForFunction(() => document.querySelectorAll("#quotes-list .lib-item .lib-item__mark--fav").length >= 2, null, { timeout: 10000 }).catch(() => {});
   chk(await page.$$eval("#quotes-list .lib-item .lib-item__mark--fav", (els) => els.length) === 2, "the list marks the two favourites with a heart");
   chk(await page.isHidden("#quote-favorites"), "Type my favorites waits for the Favorites filter");
-  await page.click('.lib-chip[data-bucket="favorites"]');
+  /* One set of list controls on every list page since 8 November 2026:
+     Favorites is a choice under "Your marks". */
+  await page.selectOption('[data-lc-filter="status"]', "fav");
+  await page.waitForTimeout(150);
   const favRows = await page.$$eval("#quotes-list .lib-item:not([hidden])", (els) => els.map((e) => e.dataset.id).sort());
   chk(JSON.stringify(favRows) === JSON.stringify([q1, q2].sort()), "the quotes page filters to favourites", JSON.stringify(favRows));
   chk(await page.isVisible("#quote-favorites") && (await page.getAttribute("#quote-favorites", "href")) === "/practice/?mode=quote&quote=favorites", "and links to typing only them");

@@ -88,28 +88,32 @@ const open = async (path, theme = "light", width = 1280) => {
   await ctx.close();
 }
 
-// ── B. The active filter chip is legible in BOTH themes ──────────
+// ── B. A chosen filter is legible in BOTH themes ─────────────────
 /* On the library's genre, era and length chips until 1 November 2026,
-   when those became three selects (the owner's request: a cleaner,
-   more minimal library) and the chips that stayed are the quotes'
-   lengths and Favorites. The duty is the same. */
+   when those became three selects, and on the quotes' lengths and
+   Favorites until 8 November, when every list page took one set of
+   controls (partials/list-controls.njk): a chosen filter is a select
+   showing its choice, and on a phone a count on the Filters button. The
+   duty is the same: readable on its own fill. */
 for (const theme of ["light", "dark"]) {
-  const { ctx, p } = await open("/quotes/", theme);
+  const { ctx, p } = await open("/quotes/?length=short", theme);
+  await p.waitForFunction(() => { const r = document.querySelector("[data-lc-results]"); return r && !r.hasAttribute("data-lc-wait"); }, null, { timeout: 10000 }).catch(() => {});
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".lib-chip[aria-pressed=\"true\"]");
-    if (!e) return null;
-    const c = getComputedStyle(e);
-    return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, size: parseFloat(c.fontSize) };
+    const e = document.querySelector('[data-lc-filter="length"]');
+    const b = document.querySelector("[data-lc-badge]");
+    if (!e || !b) return null;
+    const c = getComputedStyle(e), d = getComputedStyle(b);
+    let bg = c.backgroundColor;
+    for (let el = e; el && /rgba\(0, 0, 0, 0\)|transparent/.test(bg); el = el.parentElement) bg = getComputedStyle(el).backgroundColor;
+    return { value: e.value, fg: c.color, bg, size: parseFloat(c.fontSize), bfg: d.color, bbg: d.backgroundColor, radius: d.borderRadius };
   });
-  chk(got !== null, `B1 ${theme}: an active filter chip exists`);
+  chk(got !== null && got.value === "short", `B1 ${theme}: the chosen filter shows its choice`);
   if (got) {
     const ratio = contrast(got.fg, got.bg);
-    chk(ratio >= 4.5, `B2 ${theme}: active chip text is readable on its own fill`,
-        `${ratio.toFixed(2)}:1  ${got.fg} on ${got.bg}`);
-    /* Square until the flat look of 31 October 2026, which gives chips
-       a pill shape (decision 3, plans/app.md). */
-    chk(/^(999px|9999px)$/.test(got.radius) || parseFloat(got.radius) >= 100, `B3 ${theme}: active chip is a pill`, got.radius);
-    chk(got.size >= 11, `B4 ${theme}: active chip text is at least 11px`, `${got.size}px`);
+    chk(ratio >= 4.5, `B2 ${theme}: a chosen filter's text is readable on its own fill`, `${ratio.toFixed(2)}:1  ${got.fg} on ${got.bg}`);
+    const r2 = contrast(got.bfg, got.bbg);
+    chk(r2 >= 4.5 && (parseFloat(got.radius) >= 100 || /999/.test(got.radius)), `B3 ${theme}: the count of chosen filters is a readable pill`, `${r2.toFixed(2)}:1 ${got.radius}`);
+    chk(got.size >= 16, `B4 ${theme}: a filter's text is at least 16px, so a phone does not zoom into it`, `${got.size}px`);
   }
   await ctx.close();
 }

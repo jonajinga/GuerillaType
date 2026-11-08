@@ -1,12 +1,3 @@
-.drills-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:var(--space-3);margin-top:var(--space-4)}
-.drill-card{display:flex;flex-direction:column;gap:.4rem;padding:var(--space-3);background:transparent;border:1px solid var(--rule);text-decoration:none;color:inherit;min-height:120px}
-.drill-card:hover{border-color:var(--fg-0)}
-.drill-card__title{font-weight:600}
-.drill-card__keys{font-family:var(--font-sans);color:var(--fg-2);font-size:var(--fs-200);letter-spacing:.18em;word-break:break-all;line-height:1.5}
-.drill-card__desc{color:var(--fg-2);font-size:var(--fs-200);line-height:1.5;margin-top:.2rem}
-.drill-card__count{margin-top:auto;padding-top:.4rem;font-size:var(--fs-200);color:var(--fg-2);font-family:var(--font-sans);letter-spacing:.04em}
-
-/* The flat and quiet look (the owner's decisions of 31 October 2026,
-   plans/app.md 3 to 5), folded in from look.css on 1 November. */
-.drill-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
-a.drill-card:hover{background:var(--bg-2);border-color:transparent}
+/* /drills/: one calm list (quotes.css) with the list controls
+   (list-controls.css), and the way to suggest a drill (contribute.css). */
+.drill-card .lc-keys{max-width:20em}
