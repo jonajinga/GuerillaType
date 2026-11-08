@@ -80,6 +80,12 @@
 .reader__para:focus{outline:none}
 .reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
 .reader__p{margin:0;text-wrap:pretty;hyphens:auto}
+/* A paragraph typed to its end (a book's or an article's typed mark), on
+   the reader page: a quiet check in the margin, as on a book's page. */
+.reader__tick{position:absolute;left:-1.4em;top:.3em;display:inline-flex;color:var(--fg-2)}
+.reader__tick .icon{width:.8em;height:.8em}
+@media (max-width:40rem){.reader__tick{left:-1.05em}}
+@media print{.reader__tick{display:none}}
 /* A book's verse paragraph (a stanza, a speech in verse) holds its lines
    with "\n" (scripts/import-standard-ebooks.mjs); prose has none. */
 .reader__p{white-space:pre-line}
@@ -254,6 +260,8 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .reader__wiki{margin:0 0 1.6em;font-family:var(--font-sans);text-align:center}
 .reader__wiki :is(p,figure){max-width:none}
 .reader__wiki-facts{margin:0 0 .9em}
+/* How far typing has come in the article, under its facts. */
+.reader__wiki-progress{margin:-.5em 0 .9em}
 .reader__wiki-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--fs-200)}
 .reader__wiki .reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 16rem)}
 .reader__wiki-picture img{display:block;width:100%;height:auto;max-height:18rem;object-fit:contain;margin:0 auto;border-radius:var(--radius-sm)}

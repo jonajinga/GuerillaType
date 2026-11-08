@@ -179,6 +179,12 @@ export class TypingEngine {
        two i's; see case-fold.js). Undefined means default folding. */
     this.locale = opts.locale || undefined;
     this.skipPunctuation = !!opts.skipPunctuation;
+    /* A character no key types, by a test of each character: the cursor
+       passes over it as it comes, and it counts as neither right nor
+       wrong (_passKeyless). A Wikipedia article's rarer signs, shown as
+       written (the owner's decision of 8 November 2026). Logged as a
+       skip, so a replay through a plain engine paints the same. */
+    this.autoSkip = typeof opts.autoSkip === "function" ? opts.autoSkip : null;
 
     /* ── Test behaviour ──────────────────────────────────────────
        Every one of these defaults to "today": an engine built without
@@ -539,6 +545,9 @@ export class TypingEngine {
        keystroke count stay one-to-one: every key that counts is in the
        log, and a key dropped by the _ignoreUntil guard above is in
        neither. */
+    /* A keyless character under the cursor (a backspace went back over
+       one, or the text starts with one) is passed first. */
+    if (this._passKeyless() && this.finished) return;
     this._klog(ch, ts);
     this.totalKeystrokes++;
 
@@ -728,6 +737,11 @@ export class TypingEngine {
     /* Delete on error: the wrong key, counted above, erases itself
        before anything asks whether the text is done. */
     if (!correct && this.deleteOnError !== "off") this._eraseError(at, ts);
+
+    /* The cursor passes over a keyless character as soon as it reaches
+       one; at the end of the text that ends the run. */
+    this._passKeyless();
+    if (this.finished) return;
 
     // Check end conditions. Adaptive mode is bounded (a 60-word session
     // generated from your weak keys); zen mode is endless and only ends
@@ -1023,6 +1037,14 @@ export class TypingEngine {
     return count;
   }
 
+  /* Pass the keyless characters at the cursor (opts.autoSkip). */
+  _passKeyless() {
+    if (!this.autoSkip || this.finished) return 0;
+    let n = 0;
+    while (this.cursor + n < this.targetArr.length && this.autoSkip(this.targetArr[this.cursor + n])) n++;
+    return n ? this.skip(n, "keyless") : 0;
+  }
+
   /* One of the three actions of a long text, by its name, from a key
      or a button: done, and then told to the page (opts.onLongText), so
      it can say what happened. Returns what the action returned. */
@@ -1066,6 +1088,8 @@ export class TypingEngine {
   skippedSummary() {
     const out = { chars: 0, sentences: 0, paragraphs: 0, parts: 0 };
     for (const k of this._skips || []) {
+      /* A keyless character passed over was not skipped by the person. */
+      if (k.kind === "keyless") continue;
       const len = Math.max(0, k.to - k.from);
       if (!len) continue;
       out.chars += len;
@@ -1343,7 +1367,7 @@ export class TypingEngine {
          skipped word as one. `skipped` says what was skipped. */
       target: this.target, typed: this.typed.map((t, i) => t ? (t.skipped ? this.targetArr[i] : t.ch) : ""),
       skipped: this.skippedSummary(),
-      skippedSpans: (this._skips || []).filter((k) => k.to > k.from).map((k) => [k.from, k.to]),
+      skippedSpans: (this._skips || []).filter((k) => k.to > k.from && k.kind !== "keyless").map((k) => [k.from, k.to]),
       perWordWpm: this.perWordWpm.slice(),
       /* The append-only record of the session. Never persisted by
          session-recorder.js and never sent anywhere: the results card
