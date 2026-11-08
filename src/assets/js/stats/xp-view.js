@@ -12,7 +12,7 @@
    markup is safe to drop into the card's template. */
 
 import { LAYOUT_LIST } from "../engine/layouts.js";
-import { parseTrackId, levelBand, masteryTarget } from "../engine/skill.js";
+import { parseTrackId, levelBand, masteryTarget, SCRIPTS } from "../engine/skill.js";
 import { speedUnit, speedValue, speedText, preciseValue } from "../util/speed-unit.js";
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -23,11 +23,18 @@ export function layoutName(id) {
   const l = LAYOUT_LIST.find((x) => x.id === id);
   return l ? l.name : String(id || "");
 }
-/* "QWERTY (US)", or "QWERTY (US) on a touch screen". */
+/* "QWERTY (US)", "QWERTY (US) on a touch screen", "QWERTY (US) in
+   Cyrillic": the alphabet is named when it is not the layout's own (a
+   Cyrillic layout typing Latin letters is "in Latin"). */
 export function trackLabel(tid) {
   const t = parseTrackId(tid);
   if (!t) return "";
-  return `${layoutName(t.layout)}${t.input === "touch" ? " on a touch screen" : ""}`;
+  const l = LAYOUT_LIST.find((x) => x.id === t.layout);
+  const family = l ? l.family : "";
+  const own = Object.hasOwn(SCRIPTS, t.script) ? SCRIPTS[t.script].name : "Latin";
+  const ownFamily = Object.values(SCRIPTS).some((x) => x.name === family) ? family : "Latin";
+  const alphabet = own === ownFamily ? "" : ` in ${own}`;
+  return `${layoutName(t.layout)}${alphabet}${t.input === "touch" ? " on a touch screen" : ""}`;
 }
 /* "55 to 60 wpm", in the person's speed unit (util/speed-unit.js):
    a level is defined in wpm, and shown in the unit like every speed. */
@@ -37,6 +44,14 @@ export function bandWords(level, unit = speedUnit()) {
 }
 /* An effective speed to the tenth of a wpm: "57.3 wpm". */
 export const effSpeed = (wpm, unit = speedUnit()) => `${preciseValue(wpm, unit)} ${unit}`;
+/* "English", "Spanish": a language code from a list id, in words. */
+export function languageName(code) {
+  try {
+    const n = new Intl.DisplayNames(["en"], { type: "language" }).of(code);
+    if (n && n !== code) return n;
+  } catch {}
+  return code === "en" ? "English" : String(code || "English");
+}
 /* "Level 12 on QWERTY (US)". */
 export const levelOn = (level, tid) => `Level ${fmt(level)} on ${trackLabel(tid)}`;
 /* "3.2 wpm to level 13". */
@@ -58,7 +73,7 @@ const SKIPPED = {
   flagged: "This run was flagged as unusual, so it counts toward nothing.",
   assisted: "Runs with assists count toward your stats but not your level.",
   modified: "Runs with modifiers count toward your stats but not your level.",
-  ime: "Runs typed through an input method count toward your stats but not your level.",
+  script: "Runs in this alphabet count toward your stats but not a level, because the site has no word list in it to measure one against.",
   short: "A run needs 10 seconds of typing to count toward your level.",
   failed: "A failed run counts toward nothing.",
 };
@@ -86,6 +101,7 @@ export function xpResultHtml(xp) {
     data = ` data-xp="${Math.max(0, Math.round(Number(xp.xp) || 0))}" data-change="${ch == null ? "" : Math.round(ch)}"`;
     head = ch == null ? `XP ${fmt(xp.xp)}` : ch > 0 ? `XP ${fmt(xp.xp)}, up ${fmt(ch)}` : ch < 0 ? `XP ${fmt(xp.xp)}, down ${fmt(-ch)}` : `XP ${fmt(xp.xp)}, no change`;
     if (xp.reason) parts.push(esc(xp.reason));
+    if (xp.langChanged && xp.lang) parts.push(`Your level on ${esc(trackLabel(xp.track))} is now measured on everyday ${esc(languageName(xp.lang))}, the language you type most on it.`);
     if (ch != null && ch < 0 && !xp.reason) parts.push("One run moves XP only a little; a few runs in a row show a real change.");
   }
   let level = "";

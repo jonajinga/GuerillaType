@@ -9,36 +9,17 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
-import { getActive, updateActive } from "../profiles.js";
+import { getActive, updateActive, markReset } from "../profiles.js";
 import { Analytics } from "../analytics.js";
-import { renderKeyboard } from "../stats/viz-keyboard.js";
-import { renderTrend } from "../stats/viz-trend.js";
-import { renderTrendD3 } from "../stats/viz-trend-d3.js";
-import { renderContribution, renderDayStrip } from "../stats/viz-contribution.js";
-import { renderContributionD3 } from "../stats/viz-contribution-d3.js";
-import { renderPerKey } from "../stats/viz-per-key.js";
-import { renderPerKeyD3 } from "../stats/viz-per-key-d3.js";
-import { renderPerFinger, summarizePerFinger } from "../stats/viz-per-finger.js";
-import { renderPerFingerD3 } from "../stats/viz-per-finger-d3.js";
-import { renderCharacterTable } from "../stats/viz-character-table.js";
-import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
-import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
-import { renderSessionsD3, runLength } from "../stats/viz-sessions-d3.js";
-import { mountHistory, applyPresetChange, buildRows } from "../stats/history.js";
-import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
-import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
-import { renderKeyStrip } from "../stats/viz-key-strip.js";
-import { keyNumbers } from "../stats/key-numbers.js";
-import { modeName } from "../stats/mode-names.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { graphsFromZero } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
-import { paintSkill } from "../stats/skill-view.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
 import { confirmModal } from "../util/modal.js";
+import { partFailed } from "../stats/part-error.js";
 /* A past run, turned back into the link the results card would have
    offered for it. Every rule about what may be in one lives there and
    in share/result-link.js; this page only draws the button. */
@@ -56,7 +37,106 @@ import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 
-export function mountStats({ root = document.body, signal } = {}) {
+
+/* ── The parts, loaded so that one can fail alone ────────────────────
+   The charts and reports are each their own module, fetched when Stats
+   opens rather than as imports of this file. Imports would make the
+   whole page one download: a single file that did not arrive (a phone
+   between two masts, a server that answered once with an error) and
+   the browser keeps the failure for the life of the page, so Stats
+   stayed empty until a reload, over any page and as a page of its own.
+   Fetched here, each is asked for once more at once if it fails, and
+   again under a new address when Try again is pressed, and a part
+   whose code never came says so in its own place while the rest of
+   the page is drawn (part, below). */
+const VQ = typeof window !== "undefined" && window.__cssVersion ? "v=" + window.__cssVersion : "";
+const PARTS = {
+  "../stats/viz-keyboard.js": ["renderKeyboard"],
+  "../stats/viz-trend-d3.js": ["renderTrendD3"],
+  "../stats/viz-contribution.js": ["renderDayStrip"],
+  "../stats/viz-contribution-d3.js": ["renderContributionD3"],
+  "../stats/viz-per-key-d3.js": ["renderPerKeyD3"],
+  "../stats/viz-per-finger.js": ["summarizePerFinger"],
+  "../stats/viz-per-finger-d3.js": ["renderPerFingerD3"],
+  "../stats/viz-character-table.js": ["renderCharacterTable"],
+  "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
+  "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
+  "../stats/viz-sessions-d3.js": ["renderSessionsD3", "runLength"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
+  "../stats/viz-bigram-chord-d3.js": ["renderBigramChordD3"],
+  "../stats/viz-key-strip.js": ["renderKeyStrip"],
+  "../stats/key-numbers.js": ["keyNumbers"],
+  "../stats/mode-names.js": ["modeName"],
+  "../stats/skill-view.js": ["paintSkill"],
+};
+const loaded = new Map();
+const tries = new Map();
+function fetchPart(path) {
+  const n = tries.get(path) || 0;
+  const q = [VQ, n ? `retry=${n}` : ""].filter(Boolean).join("&");
+  return import(path + (q ? "?" + q : "")).then((m) => { loaded.set(path, m); return m; }, (e) => { tries.set(path, n + 1); throw e; });
+}
+/* Every part not yet in hand, each tried twice. Never rejects. */
+export function loadParts() {
+  return Promise.all(Object.keys(PARTS).filter((p) => !loaded.has(p)).map((p) => fetchPart(p).catch(() => fetchPart(p)).catch((e) => console.warn("[stats] part did not load:", p, e))));
+}
+/* The parts' code, as functions that look it up when they are called,
+   so a part that arrives on Try again is used from then on. */
+class PartMissing extends Error {}
+const lazy = (path, name) => (...args) => {
+  const m = loaded.get(path);
+  if (!m) throw new PartMissing(`${path} did not load`);
+  return m[name](...args);
+};
+const renderKeyboard = lazy("../stats/viz-keyboard.js", "renderKeyboard");
+const renderTrendD3 = lazy("../stats/viz-trend-d3.js", "renderTrendD3");
+const renderDayStrip = lazy("../stats/viz-contribution.js", "renderDayStrip");
+const renderContributionD3 = lazy("../stats/viz-contribution-d3.js", "renderContributionD3");
+const renderPerKeyD3 = lazy("../stats/viz-per-key-d3.js", "renderPerKeyD3");
+const summarizePerFinger = lazy("../stats/viz-per-finger.js", "summarizePerFinger");
+const renderPerFingerD3 = lazy("../stats/viz-per-finger-d3.js", "renderPerFingerD3");
+const renderCharacterTable = lazy("../stats/viz-character-table.js", "renderCharacterTable");
+const renderCharacterTableD3 = lazy("../stats/viz-character-table-d3.js", "renderCharacterTableD3");
+const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMissedWordsD3");
+const renderSessionsD3 = lazy("../stats/viz-sessions-d3.js", "renderSessionsD3");
+const runLength = lazy("../stats/viz-sessions-d3.js", "runLength");
+const mountHistory = lazy("../stats/history.js", "mountHistory");
+const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
+const buildRows = lazy("../stats/history.js", "buildRows");
+const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
+const renderBigramChordD3 = lazy("../stats/viz-bigram-chord-d3.js", "renderBigramChordD3");
+const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
+const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
+const modeName = lazy("../stats/mode-names.js", "modeName");
+const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
+
+/* Draw one part of the page; if it throws (its code did not arrive, or
+   it met data it did not expect), a short line in its own section says
+   so, with Try again, and the rest of the page is drawn all the same. */
+function part(sel, fn) {
+  const fail = (e) => {
+    const host = typeof sel === "string" ? document.querySelector(sel) : sel;
+    const box = host && (host.closest(".stats-section, .stats-category") || host.parentElement);
+    if (box && box.hidden) box.hidden = false;
+    partFailed(box, {
+      text: "This part of Stats could not be drawn.",
+      error: e,
+      retry: async () => { await loadParts(); await fn(); },
+    });
+  };
+  try {
+    const r = fn();
+    if (r && typeof r.then === "function") r.catch(fail);
+  } catch (e) { fail(e); }
+}
+
+export async function mountStats(opts = {}) {
+  await loadParts();
+  return draw(opts);
+}
+
+function draw({ root = document.body, signal } = {}) {
 Analytics.statsViewed({});
 const profile = getActive();
 /* The speed charts start at zero unless Settings > After a run > Charts
@@ -98,7 +178,7 @@ $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
    Shown once there is a run; the section says what a level needs when
    no track has one yet. */
 if (sessionCount > 0) {
-  paintSkill(document.getElementById("level"), profile).catch((e) => console.error(e));
+  part("#level [data-xp=detail]", () => paintSkill(document.getElementById("level"), profile));
 }
 
 const summary = $("#stats-summary");
@@ -265,7 +345,7 @@ document.querySelectorAll(".contrib-toggle__btn").forEach((btn) => {
 });
 const closeBtn = document.getElementById("contrib-detail-close");
 if (closeBtn) closeBtn.addEventListener("click", () => { detailPanel.hidden = true; });
-paintContrib();
+part("#contrib-svg", paintContrib);
 
 function humanDate(iso) {
   // Parse as a LOCAL midnight, not UTC midnight, so the displayed
@@ -284,29 +364,30 @@ function escapeText(s) {
 // per-point hover). Lazy-loads d3 (served from this site) on first call. The
 // legacy renderTrend fallback fires inside renderTrendD3 if D3
 // fails to load (offline, blocked CDN, etc.).
-{
+part("#trend-svg", () => {
   /* As many runs as the heading names (site.trendRuns, put on the svg by
      the template), and a line saying which runs were left out. */
   const trendSvg = document.getElementById("trend-svg");
-  renderTrendD3(trendSvg, profile.sessions || [], {
+  return renderTrendD3(trendSvg, profile.sessions || [], {
     n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
     noteEl: document.getElementById("trend-note"),
     fromZero,
   });
-}
+});
 
 /* Samples, errors and press time for each key, from the lifetime sums
    (stats/key-numbers.js). The heatmap, Slowest keys, the character
    report and the keystroke count below all read this one map, so they
    agree with each other and with Keys at a glance. */
-const keyStats = keyNumbers(profile.perCharDetail, profile.perKey);
+let keyStatsMemo = null;
+const keyStats = () => (keyStatsMemo || (keyStatsMemo = keyNumbers(profile.perCharDetail, profile.perKey)));
 
 // Keyboard heatmap
 const kbSvg = document.getElementById("kb-svg");
 const kbSum = document.getElementById("kb-summary");
 let kbMetric = "errorRate";
 function paintKb() {
-  renderKeyboard(kbSvg, keyStats, { layout: profile.settings.layout, metric: kbMetric });
+  renderKeyboard(kbSvg, keyStats(), { layout: profile.settings.layout, metric: kbMetric });
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
@@ -319,36 +400,37 @@ function paintKb() {
     }
   }
 }
-paintKb();
+part("#kb-svg", paintKb);
 document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", "false"));
     b.setAttribute("aria-pressed", "true");
     kbMetric = b.dataset.metric;
-    paintKb();
+    part("#kb-svg", paintKb);
   });
 });
 
 // Per-key bars
-renderPerKeyD3(document.getElementById("perkey-svg"), keyStats);
+part("#perkey-svg", () => renderPerKeyD3(document.getElementById("perkey-svg"), keyStats()));
 
 // New v2 reports — per-finger errors, character table, lesson trends.
-renderKeyStrip(document.getElementById("key-strip-host"), keyStats);
-renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
-{
+part("#key-strip-host", () => renderKeyStrip(document.getElementById("key-strip-host"), keyStats()));
+part("#perfinger-svg", () => {
+  const drawn = renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
   const sum = summarizePerFinger(profile.perFinger || {});
   const target = document.getElementById("perfinger-summary");
   if (target && sum) target.textContent = sum.message;
-}
+  return drawn;
+});
 // D3 character table -- richer than the legacy renderCharacterTable
 // (inline bar viz, sort toggles). Falls back to legacy if d3 fails.
-(async () => {
+part("#char-table-host", async () => {
   const host = document.getElementById("char-table-host");
   if (!host) return;
-  const ok = await renderCharacterTableD3(host, keyStats);
-  if (!ok) renderCharacterTable(host, keyStats);
-})();
-(async () => {
+  const ok = await renderCharacterTableD3(host, keyStats());
+  if (!ok) renderCharacterTable(host, keyStats());
+});
+part("#lesson-trends-svg", async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
   // as the book rather than as "Lesson custom:c_ab7f".
   const labels = {}, numbers = {};
@@ -364,19 +446,19 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   /* The Stats dialog may have closed while the list was on its way. */
   if (!svg || !svg.isConnected) return;
   renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
-})();
+});
 
 // Bigram chord — ribbons are perBigram (recorded since the model
 // existed), chains are perTrigram (recorded only since the chart
 // needed them, because no arithmetic on aggregate bigram counts can
 // recover which trigram they came from). Lazy-loads d3; the legacy
 // hand-rolled chord renders instead if that fails.
-renderBigramChordD3(
+part("#bigram-chord-svg", () => renderBigramChordD3(
   document.getElementById("bigram-chord-svg"),
   profile.perBigram || {},
   profile.perTrigram || {},
   { chainHost: document.getElementById("bigram-chord-chains") },
-);
+));
 
 // ── Missed-words ranked list ─────────────────────────────────────
 // Render missed-words via the D3 viz; falls back to the legacy
@@ -388,7 +470,7 @@ function renderMissedWords() {
   const section = document.getElementById("missed-words-section");
   if (!summary || !listEl) return;
   // Try D3 first.
-  (async () => {
+  return (async () => {
     const ok = await renderMissedWordsD3(listEl, map);
     if (ok) {
       const total = Object.keys(map).length;
@@ -397,7 +479,6 @@ function renderMissedWords() {
         : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
     }
   })();
-  return; // skip legacy
   const now = Date.now();
   const halfLifeMs = 14 * 24 * 60 * 60 * 1000;
   const ranked = Object.entries(map).map(([w, e]) => {
@@ -443,12 +524,11 @@ function formatAgo(ms) {
   if (day < 30) return `${day}d ago`;
   return `${Math.floor(day / 30)}mo ago`;
 }
-renderMissedWords();
+part("#missed-words-list", renderMissedWords);
 const resetMissedBtn = document.getElementById("missed-words-reset");
 if (resetMissedBtn) {
   resetMissedBtn.addEventListener("click", async () => {
     try {
-      const { confirmModal } = await import("../util/modal.js?v=1");
       const ok = await confirmModal({
         title: "Clear your missed words?",
         message: "The list starts again with the next word you miss.",
@@ -459,14 +539,14 @@ if (resetMissedBtn) {
     } catch {
       if (!window.confirm("Clear your missed-words history?")) return;
     }
-    const { updateActive, markReset } = await import("../profiles.js?v=1");
     updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
     profile.missedWords = {};
-    renderMissedWords();
+    part("#missed-words-list", renderMissedWords);
   });
 }
 
 // ── Achievements grid ────────────────────────────────────────────
+part("#achievements-grid", () => {
 const grid = $("#achievements-grid");
 const earnedSet = new Set(profile.achievements || []);
 /* One tile per achievement. Each id is defined once in the catalog
@@ -489,6 +569,7 @@ grid.innerHTML = catalog.map((a) => {
     </div>
   `;
 }).join("");
+});
 
 // ── Personal bests ──────────────────────────────────────────────
 /* One for each setup a counted test was typed under (profile.testBests,
@@ -499,7 +580,7 @@ grid.innerHTML = catalog.map((a) => {
    author, since a quote's best is about that text. The layout is named
    only when the bests are on more than one. The old mode bests were
    removed for everyone in schema 7 and are not read. */
-{
+part("#mode-bests", () => {
   const mb = $("#mode-bests");
   let names = { lists: {}, layouts: {} };
   try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
@@ -554,19 +635,19 @@ grid.innerHTML = catalog.map((a) => {
         + `</div>`;
     }).join("");
   }
-}
+});
 
 // ── History: every stored session, filtered, sorted, exported ─────
 /* The presets are the one thing the table writes back, and they go
    through updateActive like everything else that belongs to the
    person: one preference, one plain JSON list, so sync can carry it
    as a field. */
-{
+part("#history-root", () => {
   const historyRoot = $("#history-root");
   const all = profile.sessions || [];
   if (historyRoot && all.length) {
     historyRoot.classList.remove("stats-empty");
-    try {
+    {
       mountHistory(historyRoot, all, {
         unit: UNIT,
         presets: (profile.preferences || {}).historyPresets,
@@ -583,11 +664,9 @@ grid.innerHTML = catalog.map((a) => {
           return saved ? (saved.preferences || {}).historyPresets || [] : null;
         },
       });
-    } catch (err) {
-      console.warn("[stats] history", err);
     }
   }
-}
+});
 
 // ── Recent sessions (D3 with sparklines) ─────────────────────────
 const sl = $("#sessions-list");
@@ -871,7 +950,7 @@ document.addEventListener("click", async (e) => {
 
 if (sessions.length) {
   sl.classList.remove("stats-empty");
-  (async () => {
+  part("#sessions-list", async () => {
     const ok = await renderSessionsD3(sl, sessions, { onRows: (rows) => { wireRowShare(rows); } });
     if (!ok) {
       /* Legacy fallback if D3 fails to load. The same sixty rows the
@@ -886,6 +965,6 @@ if (sessions.length) {
           </tbody></table>`;
       await wireRowShare(sl);
     }
-  })();
+  });
 }
 }

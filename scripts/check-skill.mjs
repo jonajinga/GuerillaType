@@ -8,8 +8,9 @@
    layout, a spread per press and per day, seeded). Each section says
    which promise it holds.
 
-     A. Which runs feed it: flagged, failed, assisted, modified, input-
-        method and very short runs change nothing.
+     A. Which runs feed it: flagged, failed, assisted, modified and very
+        short runs change nothing, nor does a run in an alphabet the site
+        has no word list in; a run typed through an input method feeds.
      B. It measures: a steady typist reads near the truth at three
         speeds; faster, or fewer mistakes, reads higher.
      C. Down as well as up: a sustained slowdown costs XP and levels, and
@@ -87,7 +88,7 @@ console.log("\n## A. Which runs feed it");
     ["a failed run", { failed: { reason: "minAcc" } }, "failed"],
     ["an assisted run (any of the five assists makes the rule word assisted)", { rule: "assisted" }, "assisted"],
     ["a run under a modifier", { mods: "mirror" }, "modified"],
-    ["a run typed through an input method", { ime: true }, "ime"],
+    ["a run in an alphabet the site has no word list in", { script: "other" }, "script"],
     ["a run under 10 seconds", { seconds: 8 }, "short"],
   ]) {
     const fed = K.feedRun(base, { ...run, ...flags });
@@ -95,6 +96,7 @@ console.log("\n## A. Which runs feed it");
   }
   const ok = K.feedRun(base, run);
   chk(ok.used && !same(ok.track, base), "an ordinary run feeds the table");
+  chk(K.feedRun(base, { ...run, ime: true }).used, "a run typed through an input method (a dead key for an accent) feeds it like any other");
   chk(same(K.feedRun(base, run).track, ok.track), "feeding is deterministic");
   chk(K.trackId("dvorak", "touch") === "dvorak|touch" && K.trackId(null) === "qwerty|keyboard" && K.trackId("<b>") === "qwerty|keyboard", "a track is a layout and a kind of input, and a strange layout id is not one");
   chk(K.listLanguage("es-5k") === "es" && K.listLanguage("code-js") === null && ok.track.lang === "en", "a run's word list sets the track's reference language; a code list does not");

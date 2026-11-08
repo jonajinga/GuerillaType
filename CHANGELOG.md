@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## XP and levels on every list, and Stats that always loads (2026-11-08)
+
+- Every word list counts toward your level and XP, in every language, and so do code, books, quotes, lessons and your texts. A run with an accent typed through a dead key (Option and E on a Mac, for é) used to count toward nothing, as if it were typed through an input method; it counts like any other now.
+- Your level is measured in the language you type most on the layout, not the one you typed last, so one Spanish run no longer turns an English level into a Spanish one. When the language you type most changes, the results card says so.
+- Typing in Cyrillic or Greek letters has a level of its own beside the layout's Latin one, named "QWERTY (US) in Cyrillic" on the results card, in Stats and on a public profile. Russian runs no longer pull an English level down. A run in an alphabet the site has no word list in counts toward your stats, and the card says why it does not count toward a level.
+- Keys you rarely type (a brace in a code list, a capital, an accented letter) no longer make a run look slow for every other key, and a track keeps the pairs of letters a level is read from even after a lot of code or books.
+- Solid keys and mastered words count the spaces between words, as every speed on the site does. They used to leave them out, so every key and word read slower than your level and the counts hardly grew. A word you missed once in the last two weeks is no longer struck off: the miss already counts in its accuracy.
+- Stats names the solid letters, gives the average speed of your letters, says the speed and the level the counts are measured at, and shows mastered words for the lists you have typed lately, not only the 1k list. It says why the counts start lower again after you reach a new level.
+- The XP change on the results card is what the run did: the table after it less the table before it, read the same way.
+- A missed word with accents or in Cyrillic is kept whole for Practice my mistakes ("café", not "caf").
+- An effective speed of 64.96 wpm shows as 64.9, not 65.0 beside "60 to 65 wpm".
+- Stats always shows. One file that did not arrive used to leave Stats empty until the page was reloaded, over any page and as a page of its own. Each chart and report now loads on its own, is asked for again when it fails, and a part that still cannot be drawn says so in its own place, with Try again, while the rest of Stats is drawn.
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.

@@ -36,8 +36,8 @@
    The prototype this was ported from, with its tables and checks, is
    scripts/xp-model/. */
 
-import { INPUTS, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget, LEVEL_STEP } from "./skill-summary.js";
-export { INPUTS, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget };
+import { INPUTS, SCRIPTS, LANG_SCRIPT, langScript, trackLang, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget, LEVEL_STEP } from "./skill-summary.js";
+export { INPUTS, SCRIPTS, LANG_SCRIPT, langScript, trackLang, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget };
 
 /* ------------------------------------------------------------------ */
 /* Parameters. Each number the notes mention, with its reason. */
@@ -74,6 +74,17 @@ export const PARAMS = {
      teach which keys are hard but set no pace (owner's decision 8). */
   MIN_SECONDS: 10,
   PACE_MIN_SECONDS: 30,
+  /* A key sets a run's pace only once the table knows how slow it is,
+     from this many presses: a key never typed before (a brace in a code
+     list, a capital in a list of acronyms, a letter with an accent) is
+     learned against the pace, and does not drag it down. A track still
+     without a level, and a run with fewer than PACE_KNOWN_MIN such
+     presses, use them all. */
+  PACE_KEY_N: 20,
+  PACE_KNOWN_MIN: 50,
+  /* Which language a track's reference is read in: the one with the
+     most presses in about the last two thousand words on the track. */
+  LANG_CAP: 10000,
   /* No level (and no XP) until the pace holds this many presses: about
      four one-minute runs at 40 wpm. */
   PROVISIONAL_KEYS: 800,
@@ -95,7 +106,7 @@ export const PARAMS = {
 
 /* How much of a profile the skill data may take (limits.js names them;
    they live here so this file needs nothing from the site). */
-export const MAX_PAIRS = 400;
+export const MAX_PAIRS = 900;
 export const MAX_DAYS = 120;
 export const MAX_TRACKS = 12;
 
@@ -105,18 +116,40 @@ export const MAX_TRACKS = 12;
 /* Why a run feeds nothing, or null when it feeds. A flagged or failed
    run counts toward nothing; an assisted run's misses do not mean what
    misses mean (all five assists, owner's decision 9); a modifier
-   changes what a key is; an input method turns several keys into one
-   character. */
+   changes what a key is. A run in an alphabet the site has no word list
+   in has no reference to be read against (`script`, from textScript).
+   A run typed through an input method counts like any other since 8
+   November 2026 (notes/xp-all-lists.md): a letter made with a dead key
+   is timed as the presses it took, and a run in another alphabet has
+   a track of its own, so nothing it does reaches a Latin level. */
 export function skipReason(run, P = PARAMS) {
   if (!run) return "none";
   if (run.failed) return "failed";
   if (run.suspect) return "flagged";
   if (run.rule === "assisted") return "assisted";
   if (run.mods) return "modified";
-  if (run.ime) return "ime";
+  if (run.script && run.script !== "latn" && !Object.hasOwn(SCRIPTS, run.script)) return "script";
   if (!(run.seconds >= P.MIN_SECONDS)) return "short";
   if (!Array.isArray(run.keys) || run.keys.length < 20) return "short";
   return null;
+}
+
+/* The alphabet a run was typed in: "latn", "cyrl", "grek", or "other"
+   for any other, by the letters most of its keys were. A run with no
+   letters at all (a list of numbers) is Latin, the layout's own. */
+export function textScript(keys) {
+  const n = { latn: 0, cyrl: 0, grek: 0, other: 0 };
+  for (const k of Array.isArray(keys) ? keys : []) {
+    const c = k && k.ch;
+    if (typeof c !== "string" || c.length !== 1 || !/\p{L}/u.test(c)) continue;
+    if (/\p{Script=Latin}/u.test(c)) n.latn++;
+    else if (/\p{Script=Cyrillic}/u.test(c)) n.cyrl++;
+    else if (/\p{Script=Greek}/u.test(c)) n.grek++;
+    else n.other++;
+  }
+  let best = "latn";
+  for (const sc of ["cyrl", "grek", "other"]) if (n[sc] > n[best]) best = sc;
+  return best;
 }
 
 /* The reference language for a word list id: "en" for "en-5k", null
@@ -226,15 +259,22 @@ export function feedRun(track, run, P = PARAMS) {
   if (reason) return { track: base, used: false, reason, w: 0, z: 0 };
   const presses = cleanPresses(run.keys);
   const t = { ...base, pace: base.pace.slice(), keys: { ...base.keys }, bg: { ...base.bg }, runs: base.runs.slice() };
-  const { w, z } = runWeight(base, presses, P);
+  /* The keys that set the pace: those the table already knows the
+     slowness of, when the run has enough of them (PACE_KEY_N). */
+  const known = (ch) => { const e = base.keys[ch]; return !!e && e[0] >= P.PACE_KEY_N; };
+  let nKnown = 0;
+  for (const k of presses) if (usable(k.ms) && known(k.ch)) nKnown++;
+  const setsPace = base.pace[0] >= P.PROVISIONAL_KEYS && nKnown >= P.PACE_KNOWN_MIN ? (k) => known(k.ch) : () => true;
+  const pacePresses = presses.filter(setsPace);
+  const { w, z } = runWeight(base, pacePresses, P);
   const at = Math.floor((Number(run.at) || 0) / 60000);
   const before = {};
   const rk = (ch) => (before[ch] ??= rawRatio(base.keys[ch]));
   let sumMs = 0, sumR = 0;
-  for (const k of presses) if (usable(k.ms)) { sumMs += k.ms; sumR += rk(k.ch); }
+  for (const k of pacePresses) if (usable(k.ms)) { sumMs += k.ms; sumR += rk(k.ch); }
   const runPace = sumR > 0 ? sumMs / sumR : pace(base).ms;
   if (run.seconds >= P.PACE_MIN_SECONDS) {
-    for (const k of presses) {
+    for (const k of pacePresses) {
       const ok = usable(k.ms);
       t.pace = addTo(t.pace, P.PACE_CAP, w, [0, k.ok ? 0 : 1, 0, ok ? k.ms / rk(k.ch) : 0, ok ? 1 : 0, at]);
     }
@@ -258,8 +298,23 @@ export function feedRun(track, run, P = PARAMS) {
     t.runs = [n + w, cons + a * (run.cons - cons), Math.max(t.runs[2], at)];
   }
   t.at = Math.max(t.at || 0, at);
+  /* The reference language: the one typed most on this track lately
+     (LANG_CAP presses), not the one typed last, so a run on another
+     list does not change what the level is read against. A track from
+     before this kept only `lang`, which starts the tally at a fifth. A
+     list in another alphabet than the track's says nothing about it. */
   const lang = listLanguage(run.lang);
-  if (lang) t.lang = lang;
+  if (lang && (!run.script || langScript(lang) === run.script)) {
+    const lc = { ...(base.lc || {}) };
+    if (base.lang && !Object.keys(lc).length) lc[base.lang] = P.LANG_CAP / 5;
+    lc[lang] = (lc[lang] || 0) + presses.length;
+    const total = Object.values(lc).reduce((a, b) => a + b, 0);
+    if (total > P.LANG_CAP) for (const k of Object.keys(lc)) lc[k] *= P.LANG_CAP / total;
+    let top = base.lang && lc[base.lang] ? base.lang : lang;
+    for (const k of Object.keys(lc).sort()) if (lc[k] > lc[top]) top = k;
+    t.lc = lc;
+    t.lang = top;
+  }
   return { track: tidy(t), used: true, reason: null, w, z };
 }
 
@@ -269,12 +324,22 @@ export function feedRun(track, run, P = PARAMS) {
 const r1 = (x) => Math.round(x * 10) / 10;
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const roundEntry = (e) => [r1(e[0]), r3(e[1]), r3(e[2]), Math.round(e[3]), Math.round(e[4]), Math.floor(e[5])];
+/* A pair of small letters and spaces, the kind a reference is made of:
+   kept before pairs with capitals, digits or signs when a track has
+   more pairs than it may keep, so typing code or a book never pushes
+   out the pairs a level is read from. */
+const plainChar = (c) => c === " " || c === "'" || (/\p{L}/u.test(c) && c === c.toLowerCase());
+const pairClass = (ab) => ([...ab].every(plainChar) ? 0 : 1);
 export function tidy(t) {
   const out = { ...t, pace: roundEntry(t.pace), keys: {}, bg: {}, runs: [r1(t.runs[0]), r1(t.runs[1]), Math.floor(t.runs[2])] };
+  if (t.lc) {
+    out.lc = {};
+    for (const k of Object.keys(t.lc).sort()) if (t.lc[k] >= 1) out.lc[k] = Math.round(t.lc[k]);
+  }
   for (const k of Object.keys(t.keys).sort()) out.keys[k] = roundEntry(t.keys[k]);
   let pairs = Object.keys(t.bg);
   if (pairs.length > MAX_PAIRS) {
-    pairs.sort((a, b) => (t.bg[b][0] - t.bg[a][0]) || (t.bg[b][5] - t.bg[a][5]) || (a < b ? -1 : 1));
+    pairs.sort((a, b) => (pairClass(a) - pairClass(b)) || (t.bg[b][0] - t.bg[a][0]) || (t.bg[b][5] - t.bg[a][5]) || (a < b ? -1 : 1));
     pairs = pairs.slice(0, MAX_PAIRS);
   }
   for (const k of pairs.sort()) out.bg[k] = roundEntry(t.bg[k]);
@@ -348,59 +413,97 @@ export function keyKinds(ref) {
 
 const effWpm = (ms, err, P) => 12000 / (ms * (1 + P.LAMBDA * err));
 
+/* A key's speed and a word's speed are said the way a run's speed is:
+   in words of five characters, the spaces between words included
+   (notes/xp-all-lists.md, section 3). A key's time is taken with its
+   share of the spaces that come between words in the reference, so a
+   typist whose every letter is as fast as their level reads at their
+   level; a word's time runs from the space before it to the space after
+   it. Before 8 November 2026 the spaces were left out of both, which
+   made every key and word read slower than the level it was measured
+   against, and kept the counts of solid keys and mastered words low
+   however much a person practiced. */
+function spaceShare(ref) {
+  const sp = (ref && ref.chars && ref.chars.get(" ")) || 0;
+  return sp > 0 && sp < 1 ? sp / (1 - sp) : 0;
+}
+export function keySpeed(t, ch, ref, P = PARAMS, pc = pace(t), space = keyEstimate(t, " ", P, pc)) {
+  const est = keyEstimate(t, ch, P, pc);
+  const s = spaceShare(ref);
+  const ms = (est.ms + s * space.ms) / (1 + s), err = (est.err + s * space.err) / (1 + s);
+  return { wpm: effWpm(ms, err, P), acc: 1 - est.err, n: est.n };
+}
+
 /* Key mastery at a target speed: per kind, the keys solid at it (20
-   presses or more, at least that fast, 95% accuracy or better), and
-   the XP part, which does not depend on the target (so XP never dips at
-   a level-up): each key's own effective speed, at most 150 wpm, counted
-   for as much evidence as it has, averaged by kind. */
+   presses or more, at least that fast, and that key itself pressed
+   right 95% of the time or better), and the XP part, which does not
+   depend on the target (so XP never dips at a level-up): each key's
+   speed, at most 150 wpm, counted for as much evidence as it has,
+   averaged by kind. `letters` lists every letter with its numbers, for
+   the stats page to name them. */
 export function keyMastery(t, ref, targetWpm, P = PARAMS) {
   const pc = pace(t);
+  const space = keyEstimate(t, " ", P, pc);
   const kinds = keyKinds(ref);
-  const out = { score: 0, kinds: {}, slowest: [] };
+  const out = { score: 0, kinds: {}, slowest: [], letters: [] };
   const all = [];
   for (const [kind, list] of Object.entries(kinds)) {
     let s = 0, solid = 0, seen = 0;
+    const solidKeys = [];
     for (const ch of list) {
-      const est = keyEstimate(t, ch, P, pc);
-      const conf = est.n / (est.n + P.N0);
-      const wpm = effWpm(est.ms, est.err, P);
-      s += conf * Math.min(P.PART_CAP_WPM, wpm);
-      if (est.n >= P.SOLID_KEY_N) {
+      const k = keySpeed(t, ch, ref, P, pc, space);
+      const conf = k.n / (k.n + P.N0);
+      s += conf * Math.min(P.PART_CAP_WPM, k.wpm);
+      const isSolid = k.n >= P.SOLID_KEY_N && k.wpm >= targetWpm && k.acc >= P.MASTERY_ACC;
+      if (k.n >= P.SOLID_KEY_N) {
         seen++;
-        if (wpm >= targetWpm && 1 - est.err >= P.MASTERY_ACC) solid++;
-        if (kind === "letters") all.push({ ch, wpm });
+        if (isSolid) { solid++; solidKeys.push(ch); }
+        if (kind === "letters") all.push({ ch, wpm: k.wpm });
       }
+      if (kind === "letters") out.letters.push({ ch, wpm: k.wpm, acc: k.acc, n: k.n, solid: isSolid });
     }
     const avg = list.length ? s / list.length : 0;
-    out.kinds[kind] = { solid, seen, of: list.length };
+    out.kinds[kind] = { solid, seen, of: list.length, keys: solidKeys };
     out.score += KIND_WEIGHT[kind] * avg;
   }
   out.slowest = all.sort((a, b) => a.wpm - b.wpm || (a.ch < b.ch ? -1 : 1)).slice(0, 3).map((k) => k.ch);
   return out;
 }
 
+/* One word's predicted speed and accuracy, from the space before it to
+   the space after it, and the fewest presses behind any of its pairs. */
+export function wordSpeed(t, word, P = PARAMS, pc = pace(t), cache = {}) {
+  const s = " " + String(word).toLowerCase() + " ";
+  let ms = 0, err = 0, minN = Infinity;
+  const chars = s.length - 1;
+  for (let j = 1; j < s.length; j++) {
+    const est = pairEstimate(t, s[j - 1] + s[j], P, pc, cache);
+    ms += est.ms; err += est.err; minN = Math.min(minN, est.n);
+  }
+  const acc = 1 - err / chars;
+  return { wpm: effWpm(ms / chars, 1 - acc, P), acc, minN };
+}
+
 /* Word list mastery at a target speed: the share of the list's words the
    table predicts at that speed or faster and at 95% accuracy or better,
-   with every pair in the word seen five times, and not missed lately.
+   with every pair in the word, the spaces around it included, seen five
+   times. A miss is already in the accuracy of the pairs it was made in,
+   so a word is not also struck off for having been missed lately (it
+   was, until 8 November 2026, which took the commonest words off the
+   list first: they are typed most, so they are missed most often).
    `score` is the XP part, which does not depend on the target. */
-export function listMastery(t, words, targetWpm, P = PARAMS, recentlyMissed = new Set()) {
+export function listMastery(t, words, targetWpm, P = PARAMS) {
   const pc = pace(t), cache = {};
   let score = 0, mastered = 0, n = 0;
+  const seen = new Set();
   for (const raw of words || []) {
     const w = String(raw).toLowerCase();
-    if (!w) continue;
+    if (!w || seen.has(w)) continue;
+    seen.add(w);
     n++;
-    const s = " " + w;
-    let ms = 0, err = 0, minN = Infinity;
-    for (let j = 1; j < s.length; j++) {
-      const est = pairEstimate(t, s[j - 1] + s[j], P, pc, cache);
-      ms += est.ms; err += est.err; minN = Math.min(minN, est.n);
-    }
-    const perChar = ms / w.length, acc = 1 - err / w.length;
-    const wpm = effWpm(perChar, 1 - acc, P);
-    score += (minN / (minN + P.N0)) * Math.min(P.PART_CAP_WPM, wpm);
-    if (recentlyMissed.has(w)) continue;
-    if (wpm >= targetWpm && acc >= P.MASTERY_ACC && minN >= P.WORD_MIN_N) mastered++;
+    const ws = wordSpeed(t, w, P, pc, cache);
+    score += (ws.minN / (ws.minN + P.N0)) * Math.min(P.PART_CAP_WPM, ws.wpm);
+    if (ws.wpm >= targetWpm && ws.acc >= P.MASTERY_ACC && ws.minN >= P.WORD_MIN_N) mastered++;
   }
   return { score: n ? score / n : 0, mastered, of: n, share: n ? mastered / n : 0 };
 }
@@ -427,7 +530,9 @@ export function curOf(r, atMin) {
   let left = r.xp - floors.reduce((a, b) => a + b, 0);
   const order = r.parts.map((p, i) => [p - Math.floor(p), i]).sort((a, b) => b[0] - a[0]);
   for (let i = 0; i < order.length && left > 0; i++, left--) floors[order[i][1]]++;
-  return { x: r.xp, w: r1(r.speed.wpm), l: r.level, p: floors, at: atMin };
+  /* The speed to the tenth below, never above: 64.96 wpm is level 13
+     and shows as 64.9, not as 65.0 beside "60 to 65 wpm". */
+  return { x: r.xp, w: Math.floor(r.speed.wpm * 10 + 1e-9) / 10, l: r.level, p: floors, at: atMin };
 }
 
 /* ------------------------------------------------------------------ */
@@ -545,6 +650,11 @@ export function cleanTrack(t) {
   for (const [k, e] of Object.entries(obj(t.keys))) if (typeof k === "string" && [...k].length === 1 && isEntry(e)) out.keys[k] = e.slice();
   for (const [k, e] of Object.entries(obj(t.bg))) if (typeof k === "string" && [...k].length === 2 && isEntry(e)) out.bg[k] = e.slice();
   if (typeof t.lang === "string" && /^[a-z]{2}$/.test(t.lang)) out.lang = t.lang;
+  if (t.lc && typeof t.lc === "object" && !Array.isArray(t.lc)) {
+    const lc = {};
+    for (const [k, v] of Object.entries(t.lc)) if (/^[a-z]{2}$/.test(k) && typeof v === "number" && Number.isFinite(v) && v >= 1) lc[k] = Math.round(v);
+    if (Object.keys(lc).length) out.lc = lc;
+  }
   const c = t.cur;
   if (c && typeof c === "object" && Number.isFinite(c.x) && Number.isFinite(c.w) && Number.isInteger(c.l) && c.l >= 1 && Array.isArray(c.p) && c.p.length === 4) {
     out.cur = { x: Math.max(0, Math.round(c.x)), w: num(c.w), l: c.l, p: c.p.map(num), at: num(c.at) };
@@ -612,6 +722,8 @@ export function mergeTrack(a, b) {
   const out = { pace: better(a.pace, b.pace), keys: mergeMap(a.keys, b.keys), bg: mergeMap(a.bg, b.bg), runs: better(a.runs, b.runs), at: Math.max(a.at, b.at) };
   const lang = last.lang || a.lang || b.lang;
   if (lang) out.lang = lang;
+  const lc = last.lc || a.lc || b.lc;
+  if (lc) out.lc = { ...lc };
   if (last.cur) out.cur = last.cur;
   return tidy(out);
 }

@@ -353,7 +353,30 @@ const map = {
   /* These two also open over any page (panel-links.js, panels.js), so
      their modules wait to be called. */
   settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),
-  stats: () => import("./pages/stats-boot.js" + _v).then((m) => m.mountStats({ root: document.getElementById("main") || document.body })),
+  /* Stats is asked for twice (a module that failed is kept as a failure
+     for the life of the page, so the second ask is under a new
+     address), and if it still does not come, the page says so, with a
+     button that loads it again, rather than showing an empty page. */
+  stats: () => import("./pages/stats-boot.js" + _v)
+    .catch(() => import("./pages/stats-boot.js" + _v + (_v ? "&" : "?") + "retry=1"))
+    .then((m) => m.mountStats({ root: document.getElementById("main") || document.body }))
+    .catch((err) => {
+      console.warn("[boot] stats", err);
+      const host = document.getElementById("main");
+      if (!host || host.querySelector("[data-stats-failed]")) return;
+      const p = document.createElement("p");
+      p.className = "stats-part-error";
+      p.setAttribute("role", "alert");
+      p.dataset.statsFailed = "";
+      p.textContent = "Stats did not load, because part of it did not arrive. Check your connection, then ";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn--small";
+      b.textContent = "Try again";
+      b.addEventListener("click", () => location.reload());
+      p.append(b);
+      host.prepend(p);
+    }),
   quotes: () => import("./pages/quotes-boot.js" + _v),
   contact: () => import("./pages/contact-boot.js" + _v),
   idioms: () => import("./pages/corpus-boot.js" + _v),

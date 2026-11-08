@@ -10,7 +10,7 @@ import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
-import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId } from "./skill.js";
+import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
@@ -112,20 +112,31 @@ function intOrNull(n) {
 }
 
 /* One run into its track, and what the results card says about it:
-   { track, layout, input, fed, skipped, pending, provisional, xp,
-   change, level, levelBefore, band, wpm, reason }. `change` is null for a first
-   reading. Mutates `p.skill`; called inside the recorder's save. */
+   { track, layout, input, script, lang, fed, skipped, pending,
+   provisional, xp, change, level, levelBefore, langChanged, band, wpm,
+   reason }. `change` is null for a first reading. Mutates `p.skill`,
+   and marks the entry with its alphabet when that is not the Latin one;
+   called inside the recorder's save.
+
+   Every run feeds a track, whatever list or text it was typed from
+   (notes/xp-all-lists.md): the layout's own for Latin letters, code,
+   digits and signs, and one beside it for a run in Cyrillic or Greek.
+   The reference it is read against is the language typed most on the
+   track; `result.skillList` names the word list a run drew from, and a
+   run that drew from none (a book, a quote, a lesson) leaves it be. */
 function skillStep(p, entry, result, now) {
-  const tid = trackId(entry.layout, result.touch ? "touch" : "keyboard");
+  const script = textScript(result.skillPresses);
+  const tid = trackId(entry.layout, result.touch ? "touch" : "keyboard", script);
   const { layout, input } = parseTrackId(tid);
+  if (Object.hasOwn(SCRIPTS, script)) entry.scr = script;
   p.skill = p.skill && typeof p.skill === "object" ? cleanSkill(p.skill) : emptySkill();
   const before = p.skill.tracks[tid] || null;
   const run = {
     keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
-    cons: Number(result.consistency), lang: result.lang, suspect: !!result.suspect, failed: result.failed,
-    rule: result.rule, mods: result.mods, ime: !!result.ime,
+    cons: Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
+    suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
   };
-  const base = { track: tid, layout, input, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
+  const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
   /* A run recorded without its keys (a shared run typed again, from a
      page that does not collect them) is said as what it is when it
      would not have counted anyway, and otherwise as nothing at all. */
@@ -133,20 +144,33 @@ function skillStep(p, entry, result, now) {
   const fed = feedRun(before || newTrack(), run);
   if (!fed.used) return { ...base, skipped: fed.reason };
   let t = fed.track;
-  const ref = referenceFor(t.lang || "en");
+  const lang = trackLang(tid, t);
+  const ref = referenceFor(lang);
   /* No reference yet (the practice page loads it before a run is
      recorded; offline on a first visit it may not have it): the table
      is fed, and the reading waits for the next run. */
-  const out = { ...base, fed: true, pending: !ref };
+  const out = { ...base, fed: true, pending: !ref, lang };
   if (ref) {
     const cellFor = (c) => keyCellFor(c, layout);
-    const r = reading(t, ref, undefined, { prevLevel: base.levelBefore });
+    /* The change is what this run did: the table before it and after it
+       read by the same rule against the same reference, so a run never
+       shows a gain or a loss that only a change of rule or of language
+       made. When the language a track is read in changes (another list
+       is now typed most on it), the level before is read in the new one
+       too, and the card says so. */
+    const langChanged = !!(before && before.cur && trackLang(tid, before) !== lang);
+    let xpBefore = base.xp, levelBefore = base.levelBefore;
+    if (before && before.cur) {
+      const rb = reading(before, ref, undefined, { prevLevel: langChanged ? 0 : base.levelBefore });
+      if (!rb.provisional) { xpBefore = rb.xp; if (langChanged) levelBefore = rb.level; }
+    }
+    const r = reading(t, ref, undefined, { prevLevel: levelBefore });
     if (!r.provisional) {
       t = { ...t, cur: curOf(r, t.at) };
       const report = before ? runReport(before, run.keys, cellFor) : null;
-      const change = base.xp == null ? null : t.cur.x - base.xp;
+      const change = xpBefore == null ? null : t.cur.x - xpBefore;
       Object.assign(out, {
-        provisional: false, xp: t.cur.x, change, level: t.cur.l, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
+        provisional: false, xp: t.cur.x, change, level: t.cur.l, levelBefore, langChanged, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
         reason: change ? reasonLine(report, change > 0) : "",
       });
       p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
@@ -647,7 +671,7 @@ function collectMissedWordsFromCursors(target, erroredCursors) {
     if (start < 0) start = 0;
     if (start >= end) continue;
     const raw = targetStr.slice(start, end).trim();
-    const cleaned = raw.replace(/^[^\w'-]+|[^\w'-]+$/g, "");
+    const cleaned = raw.replace(/^[^\p{L}\p{N}_'-]+|[^\p{L}\p{N}_'-]+$/gu, "");
     if (cleaned.length >= 2) words.add(cleaned.toLowerCase());
   }
   return Array.from(words);
@@ -673,7 +697,7 @@ function collectMissedWords(target, typed, endCursor) {
       if (i > wordStart) {
         const word = targetStr.slice(wordStart, i).trim();
         // Strip trailing punctuation so "the." and "the" map together.
-        const cleaned = word.replace(/^[^\w'-]+|[^\w'-]+$/g, "");
+        const cleaned = word.replace(/^[^\p{L}\p{N}_'-]+|[^\p{L}\p{N}_'-]+$/gu, "");
         if (cleaned.length >= 2 && wordHasError) out.push(cleaned.toLowerCase());
       }
       wordStart = i + 1;

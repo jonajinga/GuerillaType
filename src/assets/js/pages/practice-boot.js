@@ -91,7 +91,7 @@ function loadLate() {
       skillMod = sk;
       skillRef = skr;
       // Not awaited: the run is long enough, as a rule, for it to land.
-      skillRef.loadReference(skillLang());
+      for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
       ({ xpResultHtml } = xp);
@@ -107,15 +107,19 @@ function loadLate() {
   }
   return lateLoading;
 }
-/* The language of the reference text this run's XP is read against
-   (engine/skill.js): the run's word list's language, or the one its
-   track was last read in, or English. */
-function skillLang() {
-  const lang = skillMod.listLanguage(state.language);
-  if (lang) return lang;
+/* The languages of the reference texts this run's XP may be read
+   against (engine/skill.js): the language its track is read in now (the
+   one typed most on it; for a new track in another alphabet, that
+   alphabet's), and the run's word list's, which may become it. */
+function skillLangs() {
+  const out = new Set();
+  const listLang = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? skillMod.listLanguage(state.language) : null;
+  if (listLang) out.add(listLang);
+  const script = skillMod.textScript(runPresses);
   const p = getActive();
-  const t = p && p.skill && p.skill.tracks && p.skill.tracks[skillMod.trackId(state.layout, isMobileLike() ? "touch" : "keyboard")];
-  return (t && t.lang) || "en";
+  const t = p && p.skill && p.skill.tracks && p.skill.tracks[skillMod.trackId(state.layout, isMobileLike() ? "touch" : "keyboard", script)];
+  out.add((t && t.lang) || (Object.hasOwn(skillMod.SCRIPTS, script) ? skillMod.SCRIPTS[script].lang : "en"));
+  return [...out];
 }
 
 /* The custom-text store: your texts' segments and chapters, the word
@@ -2322,9 +2326,9 @@ function handleFinish(result) {
   /* The reference XP is read against, once (a first run that ended
      before it arrived waits for it; offline, the run is recorded
      without a reading, and the next one has it). */
-  if (!result._refTried && !skillRef.referenceFor(skillLang())) {
+  if (!result._refTried && skillLangs().some((l) => !skillRef.referenceFor(l))) {
     result._refTried = true;
-    skillRef.loadReference(skillLang()).then(() => handleFinish(result), () => handleFinish(result));
+    Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => handleFinish(result), () => handleFinish(result));
     return;
   }
   /* Where this run stopped in the whole text, for Read (below): the
@@ -2641,6 +2645,10 @@ function handleFinish(result) {
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */
   result.skillPresses = runPresses;
+  /* The word list the run drew its words from, which says the language
+     its XP may be read in; none for a text that is not from a list (a
+     book, a quote, a lesson), whatever list the bar shows. */
+  result.skillList = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? state.language : null;
   result.touch = isMobileLike();
   result.ime = !!result.ime && !result.touch;
   result.rule = state._runRule || "standard";

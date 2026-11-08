@@ -31,7 +31,7 @@
 
 import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
 import { loadReference } from "../engine/skill-ref.js";
-import { listLanguage } from "../engine/skill.js";
+import { listLanguage, trackId } from "../engine/skill.js";
 import { localeForList } from "../engine/case-fold.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { recordSession } from "../engine/session-recorder.js";
@@ -309,6 +309,14 @@ export class GhostTest {
        when the run is saved. */
     this.presses = [];
     loadReference(listLanguage(lang) || "en");
+    /* And the one the viewer's track is read in now, which a run on
+       another list does not change (engine/skill.js, the language typed
+       most on a track). */
+    {
+      const p = getActive();
+      const tr = p && p.skill && p.skill.tracks && p.skill.tracks[trackId(this.layout, isMobileLike() && !physicalKeyboardOn() ? "touch" : "keyboard")];
+      if (tr && tr.lang) loadReference(tr.lang);
+    }
     this.engine = new TypingEngine({
       host: this.stage,
       inputEl: this.input,

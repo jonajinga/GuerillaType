@@ -39,20 +39,31 @@ import { contentsOf } from "./contents.js";
 import { scrollerOf, addressHash } from "./util/scroller.js";
 
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
+/* A module that failed to arrive is kept as a failure by the browser
+   for the life of the page, so asking again means asking under a new
+   address: "&retry=1", "&retry=2". Each kind counts its own tries. */
+const tries = {};
+const fresh = (path, kind) => path + V + (tries[kind] ? `${V ? "&" : "?"}retry=${tries[kind]}` : "");
 const PANELS = {
   settings: {
     path: "/settings/",
     title: "Settings",
-    load: () => import("./pages/settings-boot.js" + V),
+    load: () => import(fresh("./pages/settings-boot.js", "settings")),
     mount: (m, root, signal) => m.mountSettings({ signal }),
   },
   stats: {
     path: "/stats/",
     title: "Stats",
-    load: () => import("./pages/stats-boot.js" + V),
+    load: () => import(fresh("./pages/stats-boot.js", "stats")),
     mount: (m, root, signal) => m.mountStats({ root, signal }),
   },
 };
+/* The page's module, asked for twice before the dialog gives up. */
+function loadKind(kind) {
+  const P = PANELS[kind];
+  return P.load().catch(() => { tries[kind] = (tries[kind] || 0) + 1; return P.load(); })
+    .catch((e) => { tries[kind] = (tries[kind] || 0) + 1; throw e; });
+}
 const kindOf = (pathname) => Object.keys(PANELS).find((k) => PANELS[k].path === pathname) || null;
 
 /* ---------------- what each kind needs, fetched once ---------------- */
@@ -191,12 +202,21 @@ function show() {
   window.dispatchEvent(new CustomEvent("gt:panel-open", { detail: { kind: current.kind } }));
 }
 
-function status(text, link) {
+function status(text, link, retry) {
   main.replaceChildren();
   const p = document.createElement("p");
   p.className = "gt-panel__status";
   p.setAttribute("role", "status");
   p.textContent = text;
+  if (retry) {
+    p.append(" ");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn--small";
+    b.textContent = "Try again";
+    b.addEventListener("click", retry);
+    p.append(b);
+  }
   if (link) {
     p.append(" ");
     const a = document.createElement("a");
@@ -217,14 +237,17 @@ async function fill(kind, hash, my) {
   try {
     [page, mod] = await Promise.all([
       fetchPage(kind).then(async (d) => { await Promise.all(d.css.map(loadCss)); return d; }),
-      P.load(),
+      loadKind(kind),
     ]);
   } catch (e) {
     if (stale()) return;
     if (e && e.build) { location.href = P.path + hash; return; }
-    status(`${P.title} could not be loaded. Check your connection, then try again, or`, { href: P.path + hash, text: `open ${P.title} as a page.` });
+    console.warn("[panels]", kind, e);
+    status(`${P.title} did not load, because part of it did not arrive. Check your connection, then`, { href: P.path + hash, text: `open ${P.title} as a page.` }, () => { if (!stale()) fill(kind, hash, my); });
+    dialog.dataset.failed = "true";
     return;
   }
+  delete dialog.dataset.failed;
   if (stale()) return;
   /* A class the last page put on its root (Stats with no runs yet) goes. */
   main.className = "gt-panel__main site-main";

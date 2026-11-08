@@ -592,6 +592,7 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
       level: q("level").textContent, line: q("line").textContent, sub: q("sub").textContent,
       items: [...document.querySelectorAll("#level [data-xp=detail] li")].map((li) => li.textContent),
       head: (document.querySelector("#level .stats-level__head") || {}).textContent || "",
+      heads: [...document.querySelectorAll("#level .stats-level__head")].map((h) => h.textContent),
       how: document.querySelector("#level .stats-level__how").textContent,
       menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "),
       contents: [...document.querySelectorAll('a[href="#level"]')].length,
@@ -604,9 +605,11 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(v.line === `${t.cur.w.toFixed(1)} wpm effective speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
   chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
   chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
-  chk(v.items.includes(`Mastery of English 1k at ${target} wpm: ${Math.round(lm.share * 100)}% (${fmt(lm.mastered)} of ${fmt(lm.of)} words, at 95% accuracy or better).`), "word list mastery at the next level's floor, as skill.js counts it", v.items[0]);
+  chk(v.heads.includes(`At ${target} wpm, the floor of level ${t.cur.l + 1}:`), "mastery is said at the next level's floor", v.heads.join(" | "));
+  chk(v.items.includes(`Words mastered in English 1k: ${Math.round(lm.share * 100)}% (${fmt(lm.mastered)} of ${fmt(lm.of)}).`), "word list mastery at the next level's floor, as skill.js counts it", v.items.join(" | "));
   const k = km.kinds;
-  chk(v.items.some((x) => x.startsWith(`Solid keys at ${target} wpm: ${k.letters.solid} of ${k.letters.of} letters, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind, as skill.js counts them", v.items[1]);
+  const named = k.letters.keys.length ? ` (${k.letters.keys.length === 1 ? k.letters.keys[0] : k.letters.keys.slice(0, -1).join(", ") + " and " + k.letters.keys.at(-1)})` : "";
+  chk(v.items.some((x) => x.startsWith(`Solid keys: ${k.letters.solid} of ${k.letters.of} letters${named}, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind and by name, as skill.js counts them", v.items.join(" | "));
   chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);

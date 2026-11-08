@@ -123,7 +123,7 @@ function paint(data) {
   const set = (k, v) => { const el = card.querySelector(`[data-u="${k}"]`); if (el) el.textContent = v; };
   const sk = s.skill && typeof s.skill === "object" ? s.skill : null;
   const level = sk ? num(sk.level, 1, 1000) : null;
-  const label = level != null && typeof sk.layout === "string" ? trackLabel(trackId(sk.layout, sk.input)) : "";
+  const label = level != null && typeof sk.layout === "string" ? trackLabel(trackId(sk.layout, sk.input, sk.script)) : "";
   if (level != null && label) {
     set("level", fmt(level));
     set("into", `on ${label}`);

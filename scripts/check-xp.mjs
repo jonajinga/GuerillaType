@@ -12,9 +12,9 @@
         no level until a few runs; then the card is told the XP, its
         change (up or down), the level and a reason; the day's reading
         and the peak level are kept. The old XP is written nowhere.
-     B. What counts toward nothing: a flagged, assisted, modified,
-        input-method or very short run, and a failed one; a run the
-        browser had no room to save.
+     B. What counts toward nothing: a flagged, assisted, modified or
+        very short run, and a failed one; a run the browser had no room
+        to save. A run typed through an input method counts.
      C. Tracks: a touch screen's runs are their own track, a second
         layout its own; the track shown is the one used most lately.
      D. The card's line: always the change, with the reason; a new level
@@ -125,21 +125,23 @@ console.log("\n## B. What counts toward nothing");
     ["a flagged run", { suspect: true }, "flagged"],
     ["an assisted run", { rule: "assisted" }, "assisted"],
     ["a run with modifiers", { mods: "mirror" }, "modified"],
-    ["a run typed through an input method", { ime: true }, "ime"],
     ["a run of 8 seconds", { seconds: 8, ms: 8000 }, "short"],
   ]) {
     const r = recordSession(result(50, over), null);
     chk(r.saved && r.meta.xp.skipped === why && r.meta.xp.change === null && JSON.stringify(profiles.getActive().skill.tracks) === before, `${label} is saved and changes no XP and no level`, JSON.stringify(r.meta.xp));
   }
+  const ime = recordSession(result(50, { ime: true }), null);
+  chk(ime.saved && ime.meta.xp.fed && !ime.meta.xp.skipped && JSON.stringify(profiles.getActive().skill.tracks) !== before, "a run typed through an input method (a dead key for an accent) counts like any other", JSON.stringify(ime.meta.xp));
+  const after = JSON.stringify(profiles.getActive().skill.tracks);
   const failed = recordSession(result(50, { failed: { reason: "minAcc" } }), null);
-  chk(!failed.meta.xp && JSON.stringify(profiles.getActive().skill.tracks) === before, "a failed run is not recorded at all");
+  chk(!failed.meta.xp && JSON.stringify(profiles.getActive().skill.tracks) === after, "a failed run is not recorded at all");
   const noKeys = recordSession({ ...result(50), skillPresses: undefined }, null);
   chk(noKeys.meta.xp.skipped === "none" && xpResultHtml(noKeys.meta.xp) === "", "a run recorded without its keys (a shared run typed again) says nothing about XP");
   const realSet = store.setItem.bind(store);
   store.setItem = (k, v) => { if (k === "tt:profiles") { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; } return realSet(k, v); };
   const full = recordSession(result(50), null);
   store.setItem = realSet;
-  chk(full.saved === false && full.meta.xp === null && JSON.stringify(profiles.getActive().skill.tracks) === before, "a run the browser had no room for changes nothing, and the card is told no XP");
+  chk(full.saved === false && full.meta.xp === null && JSON.stringify(profiles.getActive().skill.tracks) === after, "a run the browser had no room for changes nothing, and the card is told no XP");
 }
 
 /* ------------------------------------------------------------------ */
