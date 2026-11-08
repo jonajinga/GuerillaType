@@ -30,6 +30,13 @@ async function itemFor(kind, id) {
   }
 }
 
+/* Is the cursor where the text begins, nothing typed? The reader then
+   marks no place: a mark before the first word looked like a typing
+   cursor in the text being read. */
+function atStart(at, c) {
+  return !(Number(at) > 0) && c.para === 0 && !(c.part > 0) && !(c.char > 0);
+}
+
 /* ctx:
      host        the element to draw into (#tt-read)
      kind, id    the text: an item's id, or a book's slug
@@ -59,6 +66,7 @@ export async function openRead(ctx) {
       const i = paras.findIndex((p, k) => `p${k}` === b.paraId || (texts[k] && texts[k].id === b.paraId));
       if (i >= 0) cursor = { ch: b.ch, para: i, part: 0, char: Math.min(ctx.at || 0, paras[i].parts[0].text.length) };
     }
+    if (cursor) cursor.atStart = atStart(ctx.at, cursor);
     const reader = mountReader(host, {
       kind: "book",
       id,
@@ -89,6 +97,7 @@ export async function openRead(ctx) {
   /* The title is already above, in the page's own title row. */
   doc.title = "";
   const hit = locate(doc.paras, ctx.at);
+  hit.atStart = atStart(ctx.at, hit);
   const reader = mountReader(host, {
     kind,
     id,

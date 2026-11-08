@@ -103,9 +103,11 @@
 /* The cursor's place, on the practice page: the word it is on,
    underlined in the accent, with a thin bar before it like the typing
    cursor. Said to a screen reader as "Your place". */
+/* The place: the word the cursor was on, underlined. Only a line under
+   it, never one beside it, which reads as a typing cursor in a text that
+   is there to be read (the owner's report of 8 November 2026). */
 .reader__here{
   text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;
-  box-shadow:-2px 0 0 0 var(--accent);
 }
 
 /* A paragraph can be chosen (a click, a tap, Enter) to be read alone:
@@ -135,24 +137,26 @@
 
 /* ── Zen reading: only the text ──
    The site's chrome goes, and the reader's tools; the theme, the size
-   and the background picture stay. The way out sits in the corner,
-   shown on a hover, a focus or a tap (data-zen-awake). */
+   and the background picture stay. The way out sits in the corner. */
 html[data-zen] :is(.site-header,.tab-bar,.phone-menu,.site-footer,.breadcrumbs,.reader-page__back,.back-to-top,.skip-link,.reader__tools),
 html[data-zen] .practice-page[data-reading] :is(.test-bar,.tt-head){display:none !important}
 html[data-zen] .site-main{padding-top:var(--space-6)}
 html[data-zen] body{padding-bottom:0}
 .reader__zen-exit{display:none}
+/* The way out: an X in the corner, 44 px, shown as Zen begins and on a
+   scroll up (data-zen-awake, reader.js) and when it has focus; gone,
+   and not in the way of a tap, while the reader scrolls down. Only its
+   opacity changes, so nothing moves. */
 html[data-zen] .reader__zen-exit{
   position:fixed;top:max(var(--space-3), env(safe-area-inset-top));right:max(var(--space-3), env(safe-area-inset-right));z-index:60;
-  display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);
-  border:1px solid var(--rule);border-radius:var(--radius-pill);background:var(--bg-0);color:var(--fg-0);
-  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer;
-  opacity:0;
+  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  border:1px solid var(--rule);border-radius:50%;background:var(--bg-0);color:var(--fg-0);
+  cursor:pointer;opacity:0;pointer-events:none;
 }
-html[data-zen] .reader__zen-exit .icon{width:16px;height:16px}
+html[data-zen] .reader__zen-exit .icon{width:20px;height:20px}
 html[data-zen][data-zen-awake] .reader__zen-exit,
-html[data-zen] .reader__zen-exit:hover,
-html[data-zen] .reader__zen-exit:focus{opacity:1}
+html[data-zen] .reader__zen-exit:focus{opacity:1;pointer-events:auto}
+html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
 html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
 
@@ -198,8 +202,8 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
    always shown, as a hover is not to be counted on. */
 @media (forced-colors:active){
   .reader__single-all{color:LinkText}
-  html[data-zen] .reader__zen-exit{opacity:1}
-  .reader__here{text-decoration-color:Highlight;box-shadow:none;outline:1px solid Highlight}
+  html[data-zen] .reader__zen-exit{opacity:1;pointer-events:auto}
+  .reader__here{text-decoration-color:Highlight;outline:1px solid Highlight}
 }
 
 /* ── On paper: only the text ── */

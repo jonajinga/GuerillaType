@@ -7,7 +7,7 @@ import { loadD3 } from "../stats/d3-loader.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
-import { setRunning } from "../util/run-state.js";
+import { setRunning, setPaused } from "../util/run-state.js";
 
 const FALLBACK_WORDS = [
   "thunder","castle","kingdom","dragon","wizard","sword","shield","forge","tower","valley",
@@ -270,6 +270,7 @@ startBtn.addEventListener("click", async () => {
 pauseBtn.addEventListener("click", () => {
   paused = !paused;
   pauseBtn.textContent = paused ? "Resume" : "Pause";
+  setPaused(paused);
 });
 resetBtn.addEventListener("click", () => {
   endRound();

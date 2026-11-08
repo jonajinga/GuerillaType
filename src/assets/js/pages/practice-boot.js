@@ -9,6 +9,8 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
+import { setPaused } from "../util/run-state.js";
+import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
@@ -1058,7 +1060,9 @@ function saveSpotOfRun() {
     const st = stage && stage.dataset.state;
     if (st !== "running" && st !== "ready") return;
     const cur = Number(engine.cursor) || 0;
-    if (cur <= 0 || cur === state._spotSaved) return;
+    /* Past the opening slashes skipped for it (startEngine), or it has
+       not moved. */
+    if (cur <= (state._leadSkip || 0) || cur === state._spotSaved) return;
     state._spotSaved = cur;
     saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
   } catch {}
@@ -1807,6 +1811,8 @@ let runKeyStats = {};
 let runPresses = [];
 const KEY_PAUSE_MS = 2000;
 
+/* The texts told, this visit, that their opening "/" is skipped. */
+const toldLeadSlash = new Set();
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -2101,6 +2107,24 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target);
+  /* A text typed as itself that begins with "/" (one of your texts, or
+     a book from a spot in it) starts at its first other character: "/"
+     opens search until a run begins (engine/first-key.js). */
+  state._leadSkip = 0;
+  if (!ranked && longTextRun()) {
+    const lead = leadingSlashes(engine.targetArr);
+    if (lead) {
+      engine.skip(lead, "part");
+      state._leadSkip = engine.cursor;
+      const key = state._spotKey || state.customId || state.bookSlug || "text";
+      if (!toldLeadSlash.has(key)) {
+        toldLeadSlash.add(key);
+        setTimeout(() => toast("This text begins with /, which opens search before a test, so the test starts after it."), 0);
+      }
+    } else if (engine.targetArr.every((ch) => ch === "/" || /\s/.test(ch)) && engine.targetArr.length) {
+      setTimeout(() => toast("This text has nothing in it but /, which opens search before a test, so it cannot be typed. Add some words to it in your texts."), 0);
+    }
+  }
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
@@ -3257,7 +3281,10 @@ function renderHead() {
     el = document.createElement("header");
     el.id = want.id;
     el.className = "tt-head";
-    stage.parentNode.insertBefore(el, stage);
+    /* Above the row of the text's actions on a phone (typing-shell.njk,
+       #tt-mode-row), where the early script puts it too. */
+    const before = document.getElementById("tt-mode-row") || stage;
+    before.parentNode.insertBefore(el, before);
   }
   el.toggleAttribute("data-reader", !!want.reader);
   const h = el.querySelector("h2") || el.appendChild(document.createElement("h2"));
@@ -5320,8 +5347,13 @@ async function boot() {
     /* A ranked run waits for its Start button and a ticket; until
        then the previous run must not keep typing on a hidden surface. */
     if (ranked && engine) engine.destroy();
-    const target = ranked ? await ranked.nextText() : await buildText();
+    let target = ranked ? await ranked.nextText() : await buildText();
     if (target == null) { hintEl.textContent = ""; return; }
+    /* Words in a random order never begin with "/", which opens search
+       until a run begins (engine/first-key.js). A text typed as itself
+       is seen to in startEngine; a lesson's own text never begins with
+       one (scripts/check-first-key.mjs). */
+    if (!ranked && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
     /* The early script's text (a quote, a book page, a lesson's set
        text, a poem) is this run's when it is the very same text: the
        keys pressed while it waited for this module are typed into it.
@@ -5420,6 +5452,8 @@ window.ttPause = () => {
    already running. */
 function paintPauseButton(eng) {
   if (!eng) return;
+  /* For "/" (shortcuts.js): a paused run lets it open search. */
+  setPaused(!!eng._userPaused);
   /* The phone header's copy (shown only while a run is going): its
      icon and its name say the same. */
   const bar = document.getElementById("tt-bar-pause");
@@ -5799,17 +5833,18 @@ document.addEventListener("keydown", (e) => {
 /* ── A long text: restart the paragraph, skip a sentence or a paragraph
    (the owner's request of 7 November 2026, after EnterTrained) ──────
    The keys are the typing input's (engine/input-capture.js: Tab,
-   Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are in More,
-   for a phone or a mouse. The engine does the work and the log keeps
+   Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are buttons
+   beside Restart, or over the text on a phone. The engine does the work and the log keeps
    it (TypingEngine.restartParagraph and skip); this page says what
    happened, marks no skipped paragraph typed, and says on the card how
    much was skipped. */
 const longTextItems = [...document.querySelectorAll("[data-long-text-action]")];
+/* The three are buttons with the text's other actions (typing-shell.njk,
+   #tt-mode-acts), shown by html[data-long-text], which the head sets
+   from the address first (early-data.njk). The ? list (shortcuts.js)
+   reads it too, and names these keys only then. */
 function syncLongTextItems() {
-  const on = longTextRun();
-  for (const el of longTextItems) el.hidden = !on;
-  /* For the ? list (shortcuts.js), which names these keys only here. */
-  document.documentElement.toggleAttribute("data-long-text", on);
+  document.documentElement.toggleAttribute("data-long-text", longTextRun());
 }
 for (const el of longTextItems) {
   el.addEventListener("click", () => {
@@ -5901,7 +5936,6 @@ function syncQuoteSteps() {
   const on = quoteTest();
   document.documentElement.toggleAttribute("data-quote-test", on);
   for (const el of quoteStepEls) {
-    if (el.classList.contains("more-menu__item")) el.hidden = !on;
     if (el.dataset.quoteStep === "prev") {
       if (quoteTrail.pos > 0) el.removeAttribute("aria-disabled");
       else el.setAttribute("aria-disabled", "true");

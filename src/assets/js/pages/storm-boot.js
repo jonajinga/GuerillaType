@@ -28,7 +28,7 @@ import {
   FRAGMENTS, STORM, pickFragment, scoreFor,
   spawnIntervalMs, fallSpeedPxPerSec,
 } from "../engine/punct-fragments.js";
-import { setRunning } from "../util/run-state.js";
+import { setRunning, setPaused } from "../util/run-state.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STAGE_W = 800, STAGE_H = 460;
@@ -358,6 +358,7 @@ pauseBtn.addEventListener("click", () => {
   if (!running) return;
   paused = !paused;
   pauseBtn.textContent = paused ? "Resume" : "Pause";
+  setPaused(paused);
   if (!paused) input.focus({ preventScroll: true });
 });
 resetBtn.addEventListener("click", reset);

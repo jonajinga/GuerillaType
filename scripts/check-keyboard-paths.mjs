@@ -32,7 +32,10 @@
       (plans/app.md, decision 13), with no heading that moves: nothing
       on it speaks or changes by itself outside the test.
    I. Shortcuts: ? can be turned off (WCAG 2.1.4); on a Mac, Option+
-      letter in the typing surface types instead of navigating.
+      letter in the typing surface types instead of navigating. "/" in
+      the typing test opens search before the first key (no text begins
+      with it) and, with the one-key shortcuts off, starts the run as any
+      key does.
    J. The features page no longer claims what the site does not do.
    K. The header's sections are disclosures (navigation.md, section 5):
       nine Tab stops before the page (skip link, logo, Practice, Learn,
@@ -273,6 +276,27 @@ console.log("\nI. shortcuts");
   await p.keyboard.press("Shift+Slash");
   await p.waitForTimeout(200);
   chk(await p.evaluate(() => !(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open)), "with the setting on, ? does nothing");
+  /* "/" on the typing test (the owner's request of 8 November 2026):
+     with the one-key shortcuts off it types, as any key; on, it opens
+     search before the first key and types once a run is going. */
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
+  await p.focus("#tt-input");
+  await p.keyboard.press("Slash");
+  await p.waitForTimeout(200);
+  let sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running") }));
+  chk(!sl.open && sl.running, "with the setting on, \"/\" in the typing test opens no search and starts the run", JSON.stringify(sl));
+  await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = false; return q; }); });
+  for (const path of ["/", "/practice/?mode=time&duration=30"]) {
+    await p.goto(B + path, { waitUntil: "load" });
+    await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
+    await p.focus("#tt-input");
+    await p.keyboard.press("Slash");
+    await p.waitForTimeout(200);
+    sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
+    chk(sl.open && !sl.running && /site-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
+    await p.keyboard.press("Escape");
+  }
   await ctx.close();
 
   const mac = await fresh();

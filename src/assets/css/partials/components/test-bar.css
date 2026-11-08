@@ -264,13 +264,27 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .test-bar__btn:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
 .test-bar__btn[aria-pressed="true"],
 .test-bar__btn[aria-expanded="true"]{color:var(--accent);background:var(--bg-2)}
-/* Previous and Next quote: a quote test only, and not in a phone's
-   header, which has no room for them (they are in More there). */
-.test-bar__quote{display:none}
+/* The actions of this kind of text (typing-shell.njk, #tt-mode-acts):
+   Previous and Next quote in a quote test, Restart paragraph, Skip
+   sentence and Skip paragraph in a long text. Beside Restart from
+   768 px; on a phone, in a row of their own over the text, since the
+   header has no room. */
+.test-bar__mode-acts{display:none;align-items:center;gap:2px}
+html[data-quote-test] .test-bar__mode-acts,
+html[data-long-text] .test-bar__mode-acts{display:inline-flex}
+.test-bar__quote,.test-bar__long{display:none}
 html[data-quote-test] .test-bar__quote{display:inline-flex}
-.site-header__slot .test-bar__quote{display:none !important}
+html[data-long-text] .test-bar__long{display:inline-flex}
 .test-bar__quote[aria-disabled="true"]{opacity:.45;cursor:default}
 .test-bar__quote[aria-disabled="true"]:hover{color:var(--fg-2);background:transparent}
+.tt-mode-row{display:none}
+html[data-bar-in-header][data-quote-test] .tt-mode-row,
+html[data-bar-in-header][data-long-text] .tt-mode-row{display:flex;justify-content:flex-end;min-height:44px;margin:0 calc((18px - 44px) / 2) 0 0}
+/* Under the text's title (a chapter, a poem's name), the row rises to
+   sit beside it, and the title keeps clear of its buttons. */
+html[data-bar-in-header] .tt-head + .tt-mode-row{margin-top:-47px}
+html[data-bar-in-header][data-long-text] .tt-head:has(+ .tt-mode-row){padding-right:calc(3 * 44px + var(--space-2))}
+html[data-bar-in-header][data-quote-test]:not([data-long-text]) .tt-head:has(+ .tt-mode-row){padding-right:calc(2 * 44px + var(--space-2))}
 /* Read (practice-boot.js, the Read section): only for a text from the
    library (html[data-read-text], set in the head). Its word beside its
    icon where there is room, in a box of a fixed width, so the word's
@@ -299,6 +313,8 @@ html[data-read-text] .test-bar__read{display:inline-flex}
   font-family:var(--font-sans);font-size:var(--fs-300);
 }
 .more-menu[hidden]{display:none}
+/* An item a test has no use for (Tape in a ranked run) is hidden. */
+.more-menu__item[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){
   .more-menu:not([hidden]){animation:more-menu-in var(--t-fast) var(--ease)}
 }

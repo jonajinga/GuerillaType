@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## "/" opens search everywhere, a text's own actions beside it, and quieter reading (2026-11-08)
+
+- "/" opens search on every page whenever no test or game is going: before the first key of a test, while it is paused, and on the results card, as well as everywhere else. During a run it types, since code and some books hold it.
+- No text begins with "/" any more. Words in a random order (the Lua word list, the drills of paths and comments) never start with one, and four lessons whose code began with a comment or a pattern now begin with a line of code. One of your texts that begins with "/" starts at its first other character, and says why.
+- Restart paragraph, Skip sentence and Skip paragraph are buttons beside Restart in a book, a poem, a parable, an idiom or one of your texts, and Previous quote and Next quote in a quote test. On a phone they sit in a row over the text. They are no longer in More, where they showed in every test.
+- More no longer shows items a test has no use for.
+- Read no longer marks a place at the very start of a text, where the mark looked like a typing cursor. Further in, the place is underlined, with no line beside it.
+- In Zen, the way out is an X in the corner. It shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way of the text. Tab reaches it, and Escape still leaves Zen.
+
 ## Adding your texts, without the jank (2026-11-08)
 
 - One box takes a text three ways: paste it, choose a file, or drop a file on it. Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, with its words, chapters and segments counted.
