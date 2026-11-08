@@ -242,7 +242,10 @@ export function pgChapters(text, skip = 0, capsSections = false) {
     if (/^\[(Illustration|Footnote)/i.test(one)) continue;
     if (/^[-*._=\s]+$/.test(one)) continue;
     if (!ch) { ch = { title: "", paragraphs: [] }; chapters.push(ch); }
-    let t = seTypeable(one.replace(/_/g, "")).replace(/\s+/g, " ").trim();
+    /* A Project Gutenberg text writes its dashes with hyphens; they are
+       set by typesetProse (util/typeset.js) after the paragraph is cut
+       by length, so the cut falls where it always has. */
+    let t = seTypeable(one.replace(/_/g, ""), { hyphenDashes: false }).replace(/\s+/g, " ").trim();
     if (!t) continue;
     if (opening) { t = openingCase(t); opening = false; }
     ch.paragraphs.push(...cutParagraph(t));

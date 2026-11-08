@@ -174,7 +174,7 @@ export function flatten(s) {
    after it. */
 const KEEP = "\u2014\u2013\u2015\u2012\u2E3A\u2E3B\u201C\u201D\u2018\u2019";
 const PUA = 0xE000;
-export function typeable(s) {
+export function typeable(s, opts = {}) {
   let t = String(s).normalize("NFC")
     .replace(/[\u201E\u201F]/g, "\u201C").replace(/\u201A/g, "\u2018").replace(/[\u201B\u02BC]/g, "\u2019")
     .replace(/\u2033/g, "\u201D").replace(/\u2032/g, "\u2019")
@@ -198,8 +198,11 @@ export function typeable(s) {
   return smartQuotes(flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || ""))
     .replace(/(?<!\. )\. \. \.(?! \.)/g, "...")
     // A dash the source spelled with two hyphens ("C-stlew--d" in Esmond)
-    // is set as the em dash it is.
-    .replace(/(?<=\S)--(?=\S)/g, "\u2014");
+    // is set as the em dash it is. Only two: a run of four or six is a
+    // name left out ("Mr. ----"), which a Project Gutenberg story's text
+    // brings here (import-short-stories.mjs) and util/typeset.js sets as
+    // the two- or three-em dash.
+    .replace(/(?<=[^\s-])--(?=[^\s-])/g, (d) => (opts.hyphenDashes === false ? d : "\u2014"));
 }
 
 /* ── Turning markup into paragraphs ──────────────────────────────────── */
