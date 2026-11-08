@@ -180,6 +180,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // The background sound's recordings (/assets/audio/, part C of
+  // notes/reading-features-plan.md): pass through, never cache. Music
+  // streams in parts, and the answer to a part is a 206, which
+  // cache.put() refuses; a whole 200 handed back for a part is trouble
+  // for Safari's media player; and this worker's cache is emptied at
+  // every deploy, so a kept track would be fetched again after each
+  // push. Each file's name carries a version and src/_headers gives
+  // them a year, immutable, so the browser's own cache keeps a played
+  // recording across deploys. The sounds made in the browser need no
+  // file and work offline.
+  if (url.pathname.startsWith("/assets/audio/")) {
+    return;
+  }
+
   // Data the scripts fetch (/data/*.json): network-first, the cached
   // copy for offline only. The fetches carry no ?v=, so cache-first
   // handed a new build's code the old build's data after a deploy.

@@ -4,3 +4,8 @@
 <script>{% minscript %}
 (function(){try{if(localStorage.getItem("tt:reader-zen")==="1")document.documentElement.setAttribute("data-zen","");}catch(e){}})();
 {% endminscript %}</script>
+{# The background sound's button in the reader's bar (bg-sound-ui.js),
+   when a sound is chosen in this browser. #}
+<script>{% minscript %}
+(function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
+{% endminscript %}</script>

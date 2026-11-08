@@ -228,6 +228,7 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
+import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
@@ -4903,6 +4904,9 @@ const moreMenu = document.getElementById("tt-more-menu");
    an open Quick settings list, which moves within itself. */
 const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && !el.closest(".qs-panel") && el.getClientRects().length > 0) : [];
 const quick = moreMenu ? mountQuickSettings({ menu: moreMenu, change: (key) => quickChanged(key) }) : null;
+/* The background sound's button beside More, and "Start with my first
+   key" (bg-sound-ui.js; notes/reading-features-plan.md, part C). */
+try { mountPracticeBg(); } catch (e) { console.warn("[background sound]", e); }
 /* While the menu is open the page does not scroll (the owner's request
    of 1 November 2026: a thumb resting on the screen, or a wheel, moved
    the page under the menu). A wheel or a touch drag is let through only
@@ -5086,7 +5090,7 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart"]);
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */
   start: (change) => applyChoice(change),

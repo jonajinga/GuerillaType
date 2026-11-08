@@ -272,6 +272,10 @@ export default function (eleventyConfig) {
   /* Recorded key sounds (engine/sounds.js), fetched only when a
      profile has that set chosen. Credits: THIRD-PARTY-NOTICES.md. */
   eleventyConfig.addPassthroughCopy("src/assets/sounds");
+  /* The background sound's recordings (engine/bg-sound.js), fetched only
+     when played. Written by scripts/make-bg-audio.mjs; credits:
+     THIRD-PARTY-NOTICES.md, "Background sound". */
+  eleventyConfig.addPassthroughCopy("src/assets/audio");
   /* Vendored third-party code the browser needs but npm cannot deliver:
      the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
      on a page visit touches any of it -- share/local-card.js imports it

@@ -24,6 +24,7 @@ import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 
@@ -758,6 +759,9 @@ export async function mountSettings({ signal } = {}) {
       }).catch(() => {});
     }
   })();
+  /* Sound > Background sound (bg-sound-ui.js): saved quietly, as no
+     analytics event names what a person listens to. */
+  const bgSettings = mountSettingsBg({ save: (k, v) => writePreference(k, v, { quiet: true }), signal });
   /* Background picture: a grid of small pictures (background-picker.js)
      that writes the choice to the hidden #pref-background select, which
      bindPreference saved by the time this runs, since it was bound first.
@@ -1033,6 +1037,7 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    bgSettings.sync();
     syncAutoAdvance();
     syncModControls();
     const prefs = getActive().preferences || {};

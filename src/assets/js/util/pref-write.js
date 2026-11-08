@@ -27,7 +27,9 @@ export function writePreference(key, value, { quiet = false } = {}) {
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
   if (key === "speedUnit" && saved) rememberUnit(value);
-  if (quiet) return !!saved;
+  /* The background sound is never counted (the owner's answer of
+     7 November 2026): nothing about what a person listens to is sent. */
+  if (quiet || BG_KEYS.has(key)) return !!saved;
   if (key === "typingFont") Analytics.fontChanged({ font: value });
   else Analytics.prefToggled({ key, value });
   return !!saved;
@@ -86,10 +88,13 @@ export function writeLiveSpeed(on) {
 
 /* Put a saved change on the page at once, where the change is the
    page's to show: the typing font and its size (look.js), the
-   background picture (look.js and backdrop.js) and the key sound
-   (engine/sounds.js). Everything else is read by the typing test
+   background picture (look.js and backdrop.js), the key sound
+   (engine/sounds.js) and the background sound (bg-sound-ui.js). Everything else is read by the typing test
    itself, when it starts. */
 const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics"]);
+/* The background sound (bg-sound-ui.js), which plays on the typing
+   pages and in the reader. */
+const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey"]);
 export function applyPreference(key, prefs) {
   const p = prefs || ((getActive() || {}).preferences) || {};
   if ((key === "typingFont" || key === "typingFontLocal") && window.applyTypingFont) {
@@ -100,6 +105,8 @@ export function applyPreference(key, prefs) {
     return window.applyBackground(p);
   } else if (SOUND_KEYS.has(key)) {
     return import("../engine/sounds.js").then((S) => S.setSoundPrefs(S.soundPrefsOf(p))).catch(() => {});
+  } else if (BG_KEYS.has(key)) {
+    return import("../bg-sound-ui.js").then((m) => m.applyBgPrefs(key)).catch(() => {});
   }
   return Promise.resolve();
 }

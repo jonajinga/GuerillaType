@@ -160,6 +160,33 @@ html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
 html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
 
+/* ── The background sound (bg-sound-ui.js) ──
+   A button in the reader's bar, and the same in a corner while Zen
+   reading hides the bar (on this page and in Read on the practice page),
+   shown like the way out, on a hover, a focus or a tap. Only while a
+   sound is chosen (html[data-bg-sound], set in the head). The icon says
+   whether it plays. */
+.bg-btn__icon{display:inline-flex}
+[aria-pressed="false"] > .bg-btn__icon--on,[aria-pressed="true"] > .bg-btn__icon--off{display:none}
+.reader__bg,.bg-corner{display:none}
+html[data-bg-sound] .reader__bg{display:inline-flex}
+.reader__bg[aria-pressed="true"],.reader__bg[data-bg-offer]{color:var(--accent)}
+html[data-zen][data-bg-sound] .bg-corner{
+  position:fixed;top:max(var(--space-3), env(safe-area-inset-top));left:max(var(--space-3), env(safe-area-inset-left));z-index:60;
+  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  border:1px solid var(--rule);border-radius:var(--radius-pill);background:var(--bg-0);color:var(--fg-0);cursor:pointer;
+  opacity:0;
+}
+html[data-zen] .bg-corner .icon{width:18px;height:18px}
+html[data-zen] .bg-corner[aria-pressed="true"]{color:var(--accent)}
+html[data-zen][data-zen-awake] .bg-corner,
+html[data-zen] .bg-corner:hover,
+html[data-zen] .bg-corner:focus{opacity:1}
+html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){html[data-zen] .bg-corner{transition:opacity var(--t-fast, .15s) ease}}
+@media (forced-colors:active){html[data-zen] .bg-corner{opacity:1}}
+@media print{.reader__bg,.bg-corner{display:none !important}}
+
 /* ── The end ── */
 .reader__end{margin:2em 0 0;font-family:var(--font-sans);font-size:var(--fs-300)}
 .reader__done{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin:0 0 var(--space-5);color:var(--fg-1)}

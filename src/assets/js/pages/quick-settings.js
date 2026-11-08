@@ -2,8 +2,8 @@
    item 5; the owner's decision of 1 November 2026).
 
    Eight items, each a submenu that opens a short list in its own place,
-   so the menu stays short: Theme, Background picture, Key sound, Typing
-   font and size, Live readouts, On-screen keyboard, How the text looks
+   so the menu stays short: Theme, Background picture, Sound (the key
+   sound and the background sound, one list each), Typing font and size, Live readouts, On-screen keyboard, How the text looks
    and Pace cursor. The markup of the eight is in
    partials/practice/typing-shell.njk; each list is drawn here, from the
    profile, when it opens, and drawn again after each choice, so it
@@ -39,6 +39,8 @@ import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { favoriteThemes } from "../theme-auto.js";
 import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, OWN_BACKGROUND, OWN_BACKGROUND_NAME, backgroundById, randomBackgroundSet, randomBackgroundName } from "../engine/backgrounds.js";
 import { SOUND_THEMES, playKey } from "../engine/sounds.js";
+import { BG_SOUNDS, bgById, bgName, bgPrefsOf } from "../engine/bg-catalog.js";
+import { playBg, pauseBg, bgStatus, applyBgPrefs } from "../bg-sound-ui.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
 import { toast, htmlEscape } from "../util/dom.js";
@@ -77,6 +79,11 @@ function picturesToShow(now) {
    recorded sets, one of them from the sets added on 2 November 2026.
    The sound in use joins it when it is another; Settings has them all. */
 const SOUNDS_SHOWN = ["off", "click", "typewriter", "thock", "rec-mechanical", "rec-switches"];
+/* The background sounds the short list offers (the owner's answer of
+   7 November 2026): Off, Brown noise, the recorded rain and all the
+   music, shuffled; the one in use joins it. Settings has them all. */
+const BG_SHOWN = ["off", "brown", "rec-rain", "music"];
+const BG_VOLUMES = [0.1, 0.3, 0.5, 0.75];
 const FONTS_SHOWN = ["jetbrains-mono", "fira-code", "roboto-mono", "source-code-pro", "atkinson-hyperlegible-mono"];
 const VOLUMES = [0.25, 0.5, 0.75, 1];
 /* The typing font size in rem, as the Settings slider writes it; null is
@@ -158,12 +165,23 @@ const LISTS = {
     const rows = ids.map((id) => SOUND_THEMES.find((t) => t.id === id)).filter(Boolean);
     const vol = typeof p.soundVolume === "number" ? p.soundVolume : 0.5;
     const vols = VOLUMES.includes(vol) ? VOLUMES : [...VOLUMES, vol].sort((a, b) => a - b);
+    /* The background sound: its own list and its own volume. */
+    const bg = bgPrefsOf(p);
+    const bgIds = (BG_SHOWN.includes(bg.sound) ? BG_SHOWN : [...BG_SHOWN, bg.sound]).filter((id) => bgById(id));
+    const bgVols = BG_VOLUMES.includes(bg.volume) ? BG_VOLUMES : [...BG_VOLUMES, bg.volume].sort((a, b) => a - b);
+    const playing = bgStatus().playing;
+    const bgGroups = [
+      { label: "Background sound", items: bgIds.map((id) => ({ kind: "radio", id: "bgs:" + id, label: bgName(bgById(id)), checked: bg.sound === id, pick: () => saveBg(id) })) },
+      { label: "Background volume", row: true, items: bgVols.map((v) => ({ kind: "radio", id: "bgvol:" + v, label: `${Math.round(v * 100)}%`, checked: bg.volume === v, pick: () => { save("bgVolume", v); } })) },
+    ];
     return [
-      { label: "Sound", hideLabel: true, items: rows.map((t) => ({ kind: "radio", id: "sound:" + t.id, label: soundName(t), checked: now === t.id, pick: () => save("soundTheme", t.id).then(() => playKey()) })) },
+      { label: "Key sound", items: rows.map((t) => ({ kind: "radio", id: "sound:" + t.id, label: soundName(t), checked: now === t.id, pick: () => save("soundTheme", t.id).then(() => playKey()) })) },
       { label: "Volume", row: true, items: vols.map((v) => ({ kind: "radio", id: "vol:" + v, label: `${Math.round(v * 100)}%`, checked: vol === v, pick: () => save("soundVolume", v).then(() => playKey()) })) },
+      ...bgGroups,
       { items: [
         { kind: "action", id: "sound:sample", label: "Play a sample", icon: "play", disabled: now === "off", pick: () => playKey() },
-        { kind: "link", id: "sound:more", label: "More sounds", href: "/settings/#sounds" },
+        { kind: "action", id: "bgs:toggle", label: playing ? "Pause the background" : "Play the background", icon: playing ? "pause" : "play", disabled: bg.sound === "off", pick: () => (playing ? pauseBg() : playBg()).then(() => redraw()) },
+        { kind: "link", id: "sound:more", label: "More sounds", href: "/settings/#sound" },
       ] },
     ];
   },
@@ -287,6 +305,15 @@ function save(key, value) {
     return Promise.resolve();
   }
   return changed(key);
+}
+/* A background sound picked from the list plays at once: the pick is a
+   press, so the browser lets it start. Off stops it. */
+function saveBg(id) {
+  if (!writePreference("bgSound", id)) { toast("Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.", "bad"); redraw(); return Promise.resolve(); }
+  const started = applyBgPrefs("bgSound", { play: id !== "off" });
+  try { onChange("bgSound"); } catch {}
+  redraw();
+  return started.then(() => redraw());
 }
 function changed(key) {
   const applied = applyPreference(key);
