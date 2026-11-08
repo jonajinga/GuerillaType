@@ -20,7 +20,7 @@ ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to ty
 {% import "partials/list-controls.njk" as lc %}
 {%- set KINDS = [["nursery", "Nursery rhymes"], ["limerick", "Limericks"], ["nonsense", "Nonsense verse"], ["counting", "Counting-out rhymes"], ["skipping", "Skipping rhymes"], ["riddle", "Riddles"]] %}
 {%- set kindOpts = [] %}{% for k in KINDS %}{% if rhymeSources.kinds[k[0]] %}{% set kindOpts = (kindOpts.push(k), kindOpts) %}{% endif %}{% endfor %}
-{%- set colOpts = [] %}{% for src in rhymeSources.rhymes %}{% set colOpts = (colOpts.push([(rhymes | selectattr("ebook", "equalto", src.ebook) | first).collection, src.book]), colOpts) %}{% endfor %}
+{%- set colOpts = [] %}{% for src in rhymeSources.rhymes %}{% set colOpts = (colOpts.push([src.key, src.book]), colOpts) %}{% endfor %}
 {%- set writers = [] %}{% for s in rhymes | sort(false, false, "writer") %}{% if s.writer not in writers %}{% set writers = (writers.push(s.writer), writers) %}{% endif %}{% endfor %}
 {%- set writerOpts = [] %}{% for w in writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
 {% set cfg = { key: "rhymes", one: "rhyme", many: "rhymes", search: "Search the rhymes", placeholder: "Search titles, writers and words", searchId: "rhymes-search", countId: "rhymes-count", total: rhymes.length,

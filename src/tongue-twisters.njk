@@ -36,7 +36,7 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-sound="{% for k in s.sounds %}{{ k | replace('-', 'end-') }} {% endfor %}" data-f-length="{{ 'short' if w < 15 else ('medium' if w < 40 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-more="{{ s.source }}">
     <div class="lib-item__main">
       <a class="lib-item__title" id="t-{{ s.id }}" href="/read/?twister={{ s.id }}">{{ s.title }}</a>
-      <p class="lib-item__line">{{ s.writer }} · {{ when }} · {{ w | num }} words{% if s.sounds.length %} · {% for k in s.sounds %}{{ k | soundLabel }}{{ ", " if not loop.last }}{% endfor %}{% endif %}</p>
+      <p class="lib-item__line">{% if s.sounds.length %}{% for k in s.sounds %}{{ k | soundLabel }}{{ ", " if not loop.last }}{% endfor %} · {% endif %}{{ w | num }} words · {{ s.writer }}, {{ when }}</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="twister:{{ s.id }}" data-total="{{ s.paras }}"></span>

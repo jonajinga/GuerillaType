@@ -473,6 +473,9 @@ async function openRhyme(kind, id) {
     },
     onPlace: follow,
   });
+  /* The answer straight under the riddle, before the way on. */
+  const end = foot && host.querySelector(".reader__end");
+  if (end) end.before(foot);
   soundButton();
 }
 
