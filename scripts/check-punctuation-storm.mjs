@@ -156,9 +156,17 @@ console.log("\n## 5. A phone's smart punctuation");
 console.log("\n## 6. Leaks, and the end of a round");
 {
   const { ctx, p } = await game("code", { rate: 4 });
-  /* Clear one to open a combo, then stop typing. */
-  const s0 = await until(p, (s) => s.fragments.length >= 1, 8000);
-  await p.keyboard.type(s0.fragments[0].text, { delay: 5 });
+  /* Clear fragments to open a combo, then stop typing: at least ten
+     keys of them, the fewest a round needs to be kept (games/shell.js,
+     MIN_KEYS), since a code fragment can be shorter than that. */
+  let typedKeys = 0;
+  for (let n = 0; n < 6 && typedKeys < 10; n++) {
+    const s0 = await until(p, (s) => s.fragments.length >= 1, 8000);
+    if (!s0) break;
+    await p.keyboard.type(s0.fragments[0].text, { delay: 5 });
+    typedKeys += s0.fragments[0].text.length;
+    await p.waitForTimeout(100);
+  }
   const before = await snap(p);
   const leak = await until(p, (s) => s.shields < 3, 20000);
   chk(!!leak && leak.shields === 2 && leak.combo === 0 && leak.score === before.score && leak.cleared === before.cleared && leak.leaks === 1, "one leak costs one shield and the combo, and no points", leak && JSON.stringify({ shields: leak.shields, combo: `${before.combo} -> ${leak.combo}`, score: `${before.score} -> ${leak.score}` }));
