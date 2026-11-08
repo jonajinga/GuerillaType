@@ -491,9 +491,13 @@ export default function (eleventyConfig) {
   if (process.env.NODE_ENV !== "development") {
     /* HTML_MIN_CACHE=<dir> (set by scripts/release-check.mjs) looks a page
        up instead of minifying it again when its text is unchanged; the
-       output is the same bytes (scripts/lib/html-min-cache.mjs). */
+       output is the same bytes (scripts/lib/html-min-cache.mjs). A bare
+       "1" (HTML_MIN_CACHE=1, as a switch) means release-check's own
+       folder: taken as a path, it filled a folder named "1" at the top
+       of the checkout, which a commit then carried into the repository. */
     if (process.env.HTML_MIN_CACHE) {
-      eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, process.env.HTML_MIN_CACHE, () => BUILD_VERSION));
+      const dir = /^(1|true|yes)$/i.test(process.env.HTML_MIN_CACHE) ? ".cache/html-min" : process.env.HTML_MIN_CACHE;
+      eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
     } else {
       eleventyConfig.addPlugin(pluginTinyHtml);
     }
