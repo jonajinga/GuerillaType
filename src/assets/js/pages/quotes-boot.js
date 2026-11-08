@@ -60,6 +60,8 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const list = mountListControls({
   root: document.querySelector('[data-lc="quotes"]'),
   results: document.getElementById("quotes-list"),
+  /* The reader's Previous and Next follow this list (reader/siblings.js). */
+  keepOrder: true,
   progress() {
     const p = getActive();
     favSet = new Set(favoriteIds(p));

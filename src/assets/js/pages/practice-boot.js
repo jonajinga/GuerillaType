@@ -6258,6 +6258,9 @@ async function openRead() {
       if (isSong()) ctx.readAs = { kind: "song", id: state.bookSlug.slice(5) };
     }
     practicePage.setAttribute("data-reading", "");
+    /* The test bar's typing controls step aside (reader.css): on a phone
+       the bar is in the header, outside the page. */
+    document.documentElement.setAttribute("data-read-mode", "");
     stage.dataset.reading = "true";
     readHost.hidden = false;
     readBtn.setAttribute("aria-pressed", "true");
@@ -6278,6 +6281,7 @@ function closeRead({ focus } = {}) {
   if (!readCtl && !(practicePage && practicePage.hasAttribute("data-reading"))) return;
   if (readCtl) { readCtl.destroy(); readCtl = null; }
   if (practicePage) practicePage.removeAttribute("data-reading");
+  document.documentElement.removeAttribute("data-read-mode");
   delete stage.dataset.reading;
   if (readHost) readHost.hidden = true;
   if (readBtn) readBtn.setAttribute("aria-pressed", "false");

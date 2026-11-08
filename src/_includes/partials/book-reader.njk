@@ -128,6 +128,7 @@
   /* The book set for reading (plans/copy.md, Typography): the ellipsis
      glyph here, "..." on the practice page, where it is three keys. */
   import { readingForm } from "/assets/js/util/typeset.js?v={{ cssVersion }}";
+  import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
 
   /* Render a public-domain book for typing: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -492,6 +493,16 @@
   }
   readHash();
   paint();
+
+  /* On a touch screen a swipe turns the page, left for the next and
+     right for the one before, as the arrow keys do (util/page-swipe.js). */
+  const swiper = swipePages(document.querySelector(".book-reader"), {
+    can: (d) => !dialogUp() && !(d > 0 ? nextBtn.disabled : prevBtn.disabled),
+    go: (d) => (d > 0 ? nextPage() : prevPage()),
+    movers: () => [content],
+    zone: document.getElementById("main"),
+  });
+  swiper.hint();
 
   /* The read mark: the book read to the end of its last chapter in the
      reader, apart from typed. Its eraser takes it off, and the place in

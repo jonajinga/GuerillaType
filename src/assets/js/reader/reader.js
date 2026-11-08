@@ -47,6 +47,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { readPlace, readRecord, saveReadPlace, markRead, isRead } from "../engine/reading.js";
 import { bookPlace, readSpot, spotKey, targetLength, SPOT_KINDS } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter, locate } from "./doc.js";
+import { swipePages } from "../util/page-swipe.js";
 
 export const READER_SIZES = 5;
 export const READER_SIZE_DEFAULT = 3;
@@ -112,7 +113,13 @@ function singleKeyOff() {
                        a Wikipedia article, whose pages are its sections,
                        or "part" for a long song
      book.single       a text in one chapter (a song): no chapter list,
-                       heading or pager */
+                       heading or pager
+     siblings          the texts either side in their list (read-boot.js,
+                       reader/siblings.js): { prev, next }, each
+                       { href, title } or null, or a promise of them.
+                       Drawn as Previous and Next <noun> after the text,
+                       and where a swipe goes past the text's own
+                       chapters. */
 export function mountReader(host, opts) {
   const o = opts || {};
   const isBook = !!o.book;
@@ -325,6 +332,33 @@ export function mountReader(host, opts) {
     pager.innerHTML = `<button type="button" class="btn reader__prev">${icon("chevron-left")}<span>Previous ${chap}</span></button><span class="reader__count"></span><button type="button" class="btn reader__next"><span>Next ${chap}</span>${icon("chevron-right")}</button>`;
     end.appendChild(pager);
   }
+  /* The texts either side, in their list's order (the owner's request
+     of 8 November 2026): its room is kept from the start, so nothing
+     moves when a list that comes late fills it. */
+  let others = null;
+  let sibs = { prev: null, next: null };
+  if (o.siblings) {
+    others = document.createElement("nav");
+    others.className = "reader__others";
+    others.setAttribute("aria-label", `Other ${NOUN[kind] || "text"}s`);
+    others.innerHTML = `<span class="reader__other reader__other--prev"></span><span class="reader__other reader__other--next"></span>`;
+    end.appendChild(others);
+  }
+  function paintOthers(got) {
+    sibs = { prev: (got && got.prev) || null, next: (got && got.next) || null };
+    if (!others) return;
+    const n = NOUN[kind] || "text";
+    const link = (x, rel) => {
+      if (!x || !x.href) return "";
+      const tip = x.title ? ` data-tip="${esc(x.title)}"` : "";
+      return rel === "prev"
+        ? `<a class="btn reader__other-link" href="${esc(x.href)}" rel="prev"${tip}>${icon("chevron-left")}<span>Previous ${n}</span></a>`
+        : `<a class="btn reader__other-link" href="${esc(x.href)}" rel="next"${tip}><span>Next ${n}</span>${icon("chevron-right")}</a>`;
+    };
+    others.querySelector(".reader__other--prev").innerHTML = link(sibs.prev, "prev");
+    others.querySelector(".reader__other--next").innerHTML = link(sibs.next, "next");
+  }
+  const sibsReady = o.siblings ? Promise.resolve(o.siblings).then(paintOthers, () => paintOthers(null)) : Promise.resolve();
   article.appendChild(end);
   if (o.foot) { o.foot.classList.add("reader__foot"); article.appendChild(o.foot); }
   root.appendChild(article);
@@ -814,6 +848,42 @@ export function mountReader(host, opts) {
     pager.querySelector(".reader__next").addEventListener("click", () => changeChapter(ch + 1));
   }
 
+  /* ── Swipe to turn the page (util/page-swipe.js) ──
+     A swipe does what the view's own Next and Previous do: one
+     paragraph alone, the next or previous paragraph, on into the
+     chapters either side (the arrow keys' step); the whole chapter, the
+     next or previous chapter (the pager); past a text's own chapters,
+     or for a text of one, the next or previous text in its list. */
+  function swipeTo(d) {
+    if (destroyed || !paras.length || openingOne) return null;
+    if (view === "paragraph") {
+      const more = d > 0 ? cur < paras.length - 1 || (isBook && ch < lastCh) : cur > 0 || (isBook && ch > 0);
+      return more ? "paragraph" : null;
+    }
+    if (several && (d > 0 ? ch < lastCh : ch > 0)) return "chapter";
+    return (d > 0 ? sibs.next : sibs.prev) ? "text" : null;
+  }
+  const swiper = swipePages(article, {
+    can: (d) => !!swipeTo(d),
+    go: (d) => {
+      const to = swipeTo(d);
+      if (to === "paragraph") return step(d);
+      if (to === "chapter") return changeChapter(ch + d);
+      if (to === "text") { flush(); location.assign((d > 0 ? sibs.next : sibs.prev).href); return "leave"; }
+      return null;
+    },
+    movers: (d) => {
+      const to = swipeTo(d);
+      if (view === "paragraph") return [body];
+      if (to === "text") return [article];
+      return [chapterHead, body];
+    },
+    blocked: () => !!(hlApi && hlApi.busy()),
+    /* Anywhere in the page's main part, so a short paragraph alone
+       leaves no dead space under it. */
+    zone: document.getElementById("main"),
+  });
+
   /* ── Open ── */
   /* Where typing stopped in an item, as a paragraph and a character. */
   const itemHit = itemSpot && o.doc ? locate(o.doc.paras || [], itemSpot.offset) : null;
@@ -872,6 +942,8 @@ export function mountReader(host, opts) {
     showChapter: async (c) => { if (!isBook || c === ch) return true; const wasOne = view === "paragraph"; view = "chapter"; const ok = await showChapter(c, null); if (ok) { paintSingle(); if (wasOne) showOne(0, { announce: false }); placeChanged(); } return ok; },
     flush,
   };
+  /* The note that a swipe turns the page, once on a touch screen. */
+  Promise.all([opened, sibsReady]).then(() => { if (!destroyed) swiper.hint(); }).catch(() => {});
   if (o.highlights !== false) {
     opened.then(() => import("../highlights/reader-hl.js")).then((m) => {
       if (destroyed) return;
@@ -891,6 +963,7 @@ export function mountReader(host, opts) {
       flush();
       destroyed = true;
       stopEnd();
+      swiper.destroy();
       /* Zen reading belongs to the reader: it goes with it, and stays
          remembered for the next time. */
       leaveZen({ remember: false, focus: false });
