@@ -37,7 +37,7 @@ const PACE_STEP = { wpm: 5, cpm: 25, wps: 0.1, cps: 0.5, wph: 300 };
 import { chooseTheme } from "../util/theme-choose.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { favoriteThemes } from "../theme-auto.js";
-import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, OWN_BACKGROUND, OWN_BACKGROUND_NAME, backgroundById, randomBackgroundSet, randomBackgroundName } from "../engine/backgrounds.js";
+import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, OWN_BACKGROUND, OWN_BACKGROUND_NAME, backgroundById, randomBackgroundSet, randomBackgroundName, isCoverBackground } from "../engine/backgrounds.js";
 import { SOUND_THEMES, playKey } from "../engine/sounds.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
@@ -129,11 +129,15 @@ const LISTS = {
   background() {
     const p = prefs();
     const own = p.background === OWN_BACKGROUND;
-    const now = backgroundById(p.background) || own ? p.background : "";
+    /* A cover chosen in Settings shows here as one choice, by what it
+       is: its title is in a list this menu does not fetch. */
+    const cover = isCoverBackground(p.background);
+    const now = backgroundById(p.background) || own || cover ? p.background : "";
     const shown = picturesToShow(now);
-    if (now && !own) shown.unshift(backgroundById(now));
+    if (now && !own && !cover) shown.unshift(backgroundById(now));
     const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
     const first = own || ownKept ? [pick(OWN_BACKGROUND, OWN_BACKGROUND_NAME)] : [];
+    if (cover) first.push(pick(now, "The cover you chose"));
     const groups = [{ label: "Picture", hideLabel: true, items: [...first, pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
     /* The dimming matters only with a picture, as in Settings. Its
        choices come from the same list. */

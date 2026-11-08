@@ -690,7 +690,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -698,9 +698,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
               <button type="button" class="tag-chip" data-bg-filter="light" aria-pressed="false">Light pictures</button>
               <button type="button" class="tag-chip" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
             </div>
-            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture or artist" aria-label="Find a picture by its title or artist" autocomplete="off">
+            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
           </div>
-          <p class="field__hint" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it.</p>
+          <p class="field__hint" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
           <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
           {#- Filled by background-picker.js. The box has a fixed height, so
               filling it moves nothing else on the page. -#}
@@ -732,7 +732,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Your dimming and blur stay as they are, and only the new picture is downloaded.</span>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>

@@ -1,0 +1,10 @@
+---
+permalink: /data/cover-backgrounds.json
+eleventyExcludeFromCollections: true
+---
+{#- Every cover on the site as a background choice, for the picker under
+    Settings, Look, Background (background-picker.js), fetched only when
+    the picker is drawn. src/_data/coverSheets.js has the shape: `groups`,
+    `sheets` (the picker's thumbnail sheets as [address, columns, rows,
+    cell width, cell height], null for a list's sheet) and `items`. -#}
+{{ coverSheets.picker | dump | safe }}

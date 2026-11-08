@@ -68,7 +68,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
       data-genre="{{ book.genre }}"
       data-year="{{ book.pubYear or "" }}"
       data-chars="{{ book.charCount }}">
-    {{ covers.thumb(book | cover) }}
+    {{ covers.thumb(coverSheets.at("library", book.slug)) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
       <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters</p>
@@ -173,11 +173,24 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   /* A found book is drawn like the page's own rows, with their class. */
   const ROW_CLASS = (list.querySelector("li") || {}).className || "";
   /* Its cover's thumbnail, as partials/cover.njk draws it on the page's
-     own rows (/data/library-covers.json, fetched with the list). */
-  let covers = {};
+     own rows: a cell of a library page's sheet (/data/library-covers.json,
+     fetched with the list). A found book may be on any page, so a row's
+     sheet is asked for only as the row comes near the screen: a search
+     that finds a book on each of ten pages does not fetch ten sheets
+     before they are seen. */
+  let covers = {}, sheets = [], cellSize = [32, 48];
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { draw(e.target); io.unobserve(e.target); }
+  }, { rootMargin: "300px 0px" }) : null;
+  function draw(el) {
+    const s = sheets[Number(el.dataset.sheet)];
+    if (!s) return;
+    const [w, h] = cellSize;
+    el.style.cssText = `background-image:url(${s[0]});background-size:${s[1] * w}px ${s[2] * h}px;background-position:${-Number(el.dataset.col) * w}px ${-Number(el.dataset.row) * h}px`;
+  }
   function thumb(slug) {
     const c = covers[slug];
-    return c ? `<img class="lib-item__cover" src="${esc(c[0])}" alt="" width="${Number(c[1]) || 32}" height="${Number(c[2]) || 48}" loading="lazy" decoding="async">` : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
+    return c ? `<span class="lib-item__cover" data-sheet="${Number(c[0])}" data-col="${Number(c[1])}" data-row="${Number(c[2])}" aria-hidden="true"></span>` : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
   }
   function row(b) {
     const y = b.pubYear ? ` · ${b.pubYear > 0 ? b.pubYear : `${-b.pubYear} BC`}` : "";
@@ -187,6 +200,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     const next = matches.slice(shown, shown + 100);
     found.insertAdjacentHTML("beforeend", next.map(row).join(""));
     found.querySelectorAll(".library-row__progress:not([data-drawn])").forEach((el) => { el.dataset.drawn = "1"; progress(el); });
+    found.querySelectorAll(".lib-item__cover[data-sheet]:not([style])").forEach((el) => { if (io) io.observe(el); else draw(el); });
     shown += next.length;
     moreWrap.hidden = shown >= matches.length;
   }
@@ -194,9 +208,17 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     if (all) return Promise.resolve(all);
     if (!loading) {
       /* The thumbnails are a nicety: a list without them still shows. */
-      const pics = fetch("/data/library-covers.json", { cache: "default" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      const pics = fetch("/data/library-covers.json", { cache: "default" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       loading = fetch("/data/library.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(async (x) => { covers = Object.fromEntries((Array.isArray(await pics) ? await pics : []).map((c) => [c[0], c.slice(1)])); return (all = x); }).catch((e) => { loading = null; throw e; });
+        .then(async (x) => {
+          const p = await pics;
+          if (p && Array.isArray(p.rows) && Array.isArray(p.sheets)) {
+            covers = Object.fromEntries(p.rows.map((c) => [c[0], c.slice(1)]));
+            sheets = p.sheets;
+            if (Array.isArray(p.shown)) cellSize = p.shown;
+          }
+          return (all = x);
+        }).catch((e) => { loading = null; throw e; });
     }
     return loading;
   }

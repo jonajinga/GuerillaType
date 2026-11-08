@@ -2,26 +2,27 @@
    `cover` filter; scripts/fetch-covers.mjs made the files). Imported:
      {% import "partials/cover.njk" as covers %}
      {{ covers.page(book | cover, "on the cover of ...") }}
-     {{ covers.thumb(story | cover) }}
-   Every image has its width and height, so its box is drawn before it
-   arrives and nothing moves, and loads lazily. On a page, AVIF with a
-   JPEG for a browser without it, the alt text naming the picture, and
-   a line under it with the artist and year. In a list, the thumbnail
-   is decorative (the title beside it names the item), so its alt is
-   empty; an item without a picture keeps the space empty. #}
+     {{ covers.thumb(coverSheets.at("stories", story.slug)) }}
+   On a page, the one AVIF of the picture (the same file a background
+   shows), with its width and height, so its box is drawn before it
+   arrives and nothing moves, lazily, the alt text naming the picture,
+   and a line under it with the artist and year. A browser that cannot
+   show AVIF drops the figure rather than show a broken picture.
+   In a list, the thumbnail is a cell of a sheet (lib/cover-sheets.js):
+   one picture for the whole page, drawn as a background at half its
+   pixels, so it is sharp at 2x. It is decorative (the title beside it
+   names the item), so it is hidden from screen readers; an item
+   without a picture keeps the space empty, so the titles stay in line. #}
 {% macro page(cv, of) %}
 {%- if cv %}
 <figure class="item-cover item-cover--{{ "art" if cv.art else "book" }}">
-  <picture>
-    <source type="image/avif" srcset="{{ cv.avif }}">
-    <img src="{{ cv.jpg }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async">
-  </picture>
+  <img src="{{ cv.avif }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
   <figcaption class="item-cover__credit">{{ cv.picture.artist or "Artist unknown" }}{% if cv.picture.year %}, {{ cv.picture.year }}{% endif %}{% if of %}, {{ of }}{% endif %}</figcaption>
 </figure>
 {%- endif %}
 {% endmacro %}
 
-{% macro thumb(cv, art) %}
-{%- if cv %}<img class="lib-item__cover{% if cv.art %} lib-item__cover--art{% endif %}" src="{{ cv.thumb }}" alt="" width="{{ cv.thumbSize[0] }}" height="{{ cv.thumbSize[1] }}" loading="lazy" decoding="async">
+{% macro thumb(at, art) %}
+{%- if at %}<span class="lib-item__cover{% if art %} lib-item__cover--art{% endif %}" style="background-image:url({{ at.url }});background-size:{{ at.size[0] }}px {{ at.size[1] }}px;background-position:{{ at.pos[0] }}px {{ at.pos[1] }}px" aria-hidden="true"></span>
 {%- else %}<span class="lib-item__cover lib-item__cover--none{% if art %} lib-item__cover--art{% endif %}" aria-hidden="true"></span>{% endif %}
 {%- endmacro %}

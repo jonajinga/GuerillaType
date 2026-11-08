@@ -31,18 +31,29 @@
       large enough, else Winter's, matched by title (MATCH below names
       the ones whose titles differ between the books).
 
-   Each picture is written as one size and one thumbnail:
+   Each picture is written as one file and one cell (the owner's
+   decision of 8 November 2026: "Go with combined thumbnail sheets for
+   the cover problem and get the rest of the covers on the site live",
+   and "Any book cover on the site should be available as a background
+   as well"):
 
-     src/assets/img/covers/<key>-<v>.avif         the picture on its page
-     src/assets/img/covers/<key>-<v>.jpg          for a browser without AVIF
-     src/assets/img/covers/thumbs/<key>-<v>.webp  the thumbnail in a list
+     src/assets/img/covers/<key>-<v>.avif   the picture: on its page, and
+                                            behind the page as a background
+     scripts/lib/cover-cells/<key>-<v>.webp the thumbnail's source, kept in
+                                            the repository, never deployed
 
-   A book or story cover is 2 by 3, shown 120 by 180 on its page and 32
-   by 48 in a list: 240 by 360 (the JPEG 180 by 270) and a thumbnail of
-   64 by 96. An Aesop picture keeps its own shape, shown at most 200
-   wide or high: inside 400 by 400 (the JPEG 300), and its thumbnail is
-   a square of 80 for a list's 40. Stories
-   from one collection share its cover, so a picture is stored once.
+   A book or story cover is 2 by 3: 1000 by 1500, enough to fill a phone
+   at 2x and, dimmed, a 1920-pixel-wide screen, about 55 KB in AVIF. An
+   Aesop picture keeps its own shape and size, at most 1500 on its
+   longer side (the scans are smaller, and are never made larger). The
+   cell is 96 by 144 (an Aesop picture's a square of 144). The build
+   packs the cells into a few thumbnail sheets, one per hundred covers
+   (lib/cover-sheets.js), so a page of a list asks for one picture
+   however many rows it has. Stories from one collection share its
+   cover, so a picture is stored once.
+
+   `tone` is the picture's lightness, light or dark, measured on the
+   cell, so the background picker can show the light ones or the dark.
 
    The record of every picture, with its source, artist, date and the
    basis of its license, is scripts/lib/covers.json. The build reads it
@@ -55,6 +66,8 @@
      node scripts/fetch-covers.mjs --work DIR --only a_b,c_d  just these repositories
      node scripts/fetch-covers.mjs --aesop RACKHAM_DIR WINTER_DIR
      node scripts/fetch-covers.mjs --work DIR --recut          cut again from DIR/originals
+     node scripts/fetch-covers.mjs --work DIR --originals      fetch the recorded ones again for their originals
+     node scripts/fetch-covers.mjs --work DIR --no-cut         fetch and record, cut later with --recut
      node scripts/fetch-covers.mjs --notices                  print the notices list
    Each repository's cover.jpg is kept in DIR/originals/ so a picture
    can be cut again without a second fetch.
@@ -68,15 +81,20 @@ import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "src/assets/img/covers");
-const RECORDS = path.join(ROOT, "scripts/lib/covers.json");
-const UA = "GuerillaType-covers/1.0";
+const RECORDS = process.env.COVERS_RECORD ? path.resolve(process.env.COVERS_RECORD) : path.join(ROOT, "scripts/lib/covers.json");
+const UA = "GuerillaType-covers/1.0 (+https://guerillatype.com/contact/)";
+const CELLS = path.join(ROOT, "scripts/lib/cover-cells");
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 const FORCE = process.argv.includes("--force");
+const NO_CUT = process.argv.includes("--no-cut");
 const PAUSE = Number(arg("--pause") || 2000);
 sharp.cache(false);
 
-export const BOOK = { w: 240, h: 360, jpg: [180, 270], thumb: [64, 96] };
-export const ART = { box: 400, jpg: 300, thumb: [80, 80] };
+export const BOOK = { w: 1000, h: 1500, cell: [96, 144] };
+export const ART = { box: 1500, cell: [144, 144] };
+/* The quality steps down until the file is under its budget (the gate,
+   check-covers.mjs, holds every file to it). */
+export const BUDGET = { book: 100 * 1024, art: 120 * 1024 };
 
 const load = () => (fs.existsSync(RECORDS) ? JSON.parse(fs.readFileSync(RECORDS, "utf8")) : { images: {}, parables: {} });
 function save(rec) {
@@ -85,42 +103,54 @@ function save(rec) {
 }
 const files = (key, v) => ({
   avif: `/assets/img/covers/${key}-${v}.avif`,
-  jpg: `/assets/img/covers/${key}-${v}.jpg`,
-  thumb: `/assets/img/covers/thumbs/${key}-${v}.webp`,
+  cell: `scripts/lib/cover-cells/${key}-${v}.webp`,
 });
-const abs = (url) => path.join(ROOT, "src", url);
+const abs = (url) => (url.startsWith("/") ? path.join(ROOT, "src", url) : path.join(ROOT, url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const text = (html) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/⁠/g, "").trim();
 
-/* Write the three files of one picture from a sharp-readable input. */
-async function cut(input, key, v, shape) {
+/* Write the picture and its cell from a sharp-readable input. */
+export async function cut(input, key, v, shape) {
   const f = files(key, v);
-  fs.mkdirSync(path.join(OUT, "thumbs"), { recursive: true });
-  const base = await sharp(input, { limitInputPixels: false }).rotate().toColorspace("srgb").toBuffer();
-  let w, h;
+  fs.mkdirSync(path.join(OUT), { recursive: true });
+  fs.mkdirSync(CELLS, { recursive: true });
+  const base = await sharp(input, { limitInputPixels: false }).rotate().toColorspace("srgb").flatten({ background: "#ffffff" }).toBuffer();
+  const m = await sharp(base).metadata();
+  let w, h, sized, cell;
   if (shape === "book") {
     [w, h] = [BOOK.w, BOOK.h];
-    await sharp(base).resize(w, h, { fit: "cover", position: "centre", kernel: "lanczos3" }).avif({ quality: 50, effort: 6, chromaSubsampling: "4:2:0" }).toFile(abs(f.avif));
-    await sharp(base).resize(BOOK.jpg[0], BOOK.jpg[1], { fit: "cover", position: "centre" }).jpeg({ quality: 68, mozjpeg: true, progressive: true }).toFile(abs(f.jpg));
-    await sharp(base).resize(BOOK.thumb[0], BOOK.thumb[1], { fit: "cover", position: "centre" }).webp({ quality: 62, effort: 6 }).toFile(abs(f.thumb));
+    sized = await sharp(base).resize(w, h, { fit: "cover", position: "centre", kernel: "lanczos3" }).toBuffer();
+    cell = sharp(base).resize(BOOK.cell[0], BOOK.cell[1], { fit: "cover", position: "centre", kernel: "lanczos3" });
   } else {
-    const m = await sharp(base).metadata();
     const scale = Math.min(1, ART.box / Math.max(m.width, m.height));
     [w, h] = [Math.round(m.width * scale), Math.round(m.height * scale)];
-    const js = Math.min(1, ART.jpg / Math.max(m.width, m.height));
-    /* A dense color plate is brought under the budget (36 KB, under the
-       gate's 40) by a lower quality, a step at a time. */
-    const sized = await sharp(base).resize(w, h, { kernel: "lanczos3" }).toBuffer();
-    for (let q = 50; ; q -= 4) {
-      const buf = await sharp(sized).avif({ quality: q, effort: 6, chromaSubsampling: "4:2:0" }).toBuffer();
-      if (buf.length <= 36 * 1024 || q <= 30) { fs.writeFileSync(abs(f.avif), buf); break; }
-    }
-    await sharp(base).resize(Math.round(m.width * js), Math.round(m.height * js)).flatten({ background: "#ffffff" }).jpeg({ quality: 68, mozjpeg: true, progressive: true }).toFile(abs(f.jpg));
-    await sharp(base).resize(ART.thumb[0], ART.thumb[1], { fit: "cover", position: sharp.strategy.attention }).webp({ quality: 62, effort: 6 }).toFile(abs(f.thumb));
+    sized = await sharp(base).resize(w, h, { kernel: "lanczos3" }).toBuffer();
+    cell = sharp(base).resize(ART.cell[0], ART.cell[1], { fit: "cover", position: sharp.strategy.attention, kernel: "lanczos3" });
   }
+  /* Effort 3 makes files as small as effort 6 does at these sizes (to a
+     kilobyte, measured on The Red House Mystery's cover), four times
+     faster. Quality 32 against 40: Winnie-the-Pooh's cover at 57 KB
+     instead of 89, the twigs of its trees a little softer, which no one
+     sees under the page's dimming or at 120 by 180 on the book's page. */
+  const budget = shape === "book" ? BUDGET.book : BUDGET.art;
+  for (let q = 32; ; q -= 4) {
+    const buf = await sharp(sized).avif({ quality: q, effort: 3, chromaSubsampling: "4:2:0" }).toBuffer();
+    if (buf.length <= budget || q <= 12) { fs.writeFileSync(abs(f.avif), buf); break; }
+  }
+  const cellBuf = await cell.webp({ quality: 90, effort: 6 }).toBuffer();
+  fs.writeFileSync(abs(f.cell), cellBuf);
+  /* Light or dark, by the cell's mean luminance, as fetch-backgrounds.mjs
+     measures a background's tone. */
+  const st = await sharp(cellBuf).stats();
+  const [r, g, bl] = st.channels.map((c) => c.mean);
+  const tone = 0.2126 * r + 0.7152 * g + 0.0722 * bl > 140 ? "light" : "dark";
   const bytes = Object.fromEntries(Object.entries(f).map(([k, u]) => [k, fs.statSync(abs(u)).size]));
-  return { ...f, width: w, height: h, bytes };
+  return { ...f, width: w, height: h, tone, bytes };
 }
+
+/* The record's own fields, without the files of an older cut. */
+const meta = (r) => { const { avif, jpg, thumb, cell, width, height, bytes, tone, ...rest } = r; return rest; };
+const removeFiles = (r) => { for (const k of ["avif", "jpg", "thumb", "cell"]) if (r[k]) fs.rmSync(abs(r[k]), { force: true }); };
 
 /* ---------- Standard Ebooks ---------- */
 
@@ -150,10 +180,17 @@ function wantedRepos() {
    from <i>Title</i>, a painting completed in <time>1911</time> by
    <a>Artist</a>." The wording varies a little from book to book. */
 export function parseColophon(xhtml) {
-  const m = /The cover page is adapted from([\s\S]*?)(?:The cover and title pages|<\/p>)/.exec(xhtml);
+  const m = /The cover page is adapted from([\s\S]*?)(?:[Tt]he cover and title pages|<\/p>)/.exec(xhtml);
   if (!m) return null;
   const raw = m[1];
-  const sentence = ("The cover page is adapted from " + text(raw)).replace(/\s+\./g, ".").replace(/\s+,/g, ",").trim();
+  /* The sentence that names the picture, without any that follow it (a
+     note on the sitter, as in Polynesian Mythology). An artist's name
+     ends at a full stop after a word of three letters or more when a
+     long sentence follows ("Watts. the cover and title pages ..."), not
+     at an initial or a short abbreviation ("N. C. Wyeth", "Floris
+     Claesz. van Dijck"). */
+  const sentence = ("The cover page is adapted from " + text(raw)).replace(/\s+\./g, ".").replace(/\s+,/g, ",").trim()
+    .replace(/(\bby\b[\s\S]*?(?<=[a-z\u00e0-\u024f)]{2})\.)\s+\S[\s\S]*$/u, "$1");
   const titleM = /^\s*(?:<br\/>\s*)?<i[^>]*>([\s\S]*?)<\/i>/.exec(raw);
   const title = titleM ? text(titleM[1]) : "";
   const after = titleM ? raw.slice(titleM.index + titleM[0].length) : raw;
@@ -163,13 +200,12 @@ export function parseColophon(xhtml) {
   const whenM = /\b(?:completed|painted|drawn|taken|published|made|created|engraved|printed|designed|dated)\s+(.*?)\s+by\b/.exec(text(after));
   const year = whenM ? whenM[1].replace(/^(in|on|around)\s+/, "").replace(/^circa\s+/, "about ").replace(/^c\.\s*/, "about ") : "";
   const byM = /\bby\s*(?:<br\/>)?\s*([\s\S]*?)\.?\s*(?:<br\/>\s*)?$/.exec(after.split(/<br\/>\s*The cover/)[0]);
-  let artist = byM ? text(byM[1]).replace(/\.$/, "").replace(/^(An?) Unknown Artist/, "$1 unknown artist") : "";
+  let artist = byM ? text(byM[1]).replace(/\.$/, "").replace(/(?<=[a-z\u00e0-\u024f]{3})\.\s+.{30,}$/u, "").replace(/^(An?) Unknown Artist/, "$1 unknown artist") : "";
   if (!byM || /^(an?|the)\s/i.test(artist) && !/\bby\b/.test(text(after))) artist = "";
   return { title, form, year, artist, sentence };
 }
 
-async function fetchRepo(repo, work, rec) {
-  if (process.argv.includes("--recut")) return recut(repo, work, rec);
+async function fetchRepo(repo, work, rec, { cut: doCut = !NO_CUT } = {}) {
   const dir = fs.mkdtempSync(path.join(work, "se-"));
   const clone = path.join(dir, "repo");
   const git = (...a) => execFileSync("git", ["-c", `http.userAgent=${UA}`, ...a], { stdio: ["ignore", "pipe", "pipe"] }).toString();
@@ -193,11 +229,19 @@ async function fetchRepo(repo, work, rec) {
     const workTitle = text((/<dc:title id="title">([\s\S]*?)<\/dc:title>/.exec(opf) || /<dc:title[^>]*>([\s\S]*?)<\/dc:title>/.exec(opf) || [])[1] || repo);
     const seUrl = `https://standardebooks.org/ebooks/${repo.replace(/_/g, "/")}`;
     const old = rec.images[repo];
-    const v = old ? (FORCE ? old.v + 1 : old.v) : 1;
     fs.mkdirSync(path.join(work, "originals"), { recursive: true });
     fs.copyFileSync(jpg, path.join(work, "originals", `${repo}.jpg`));
-    const meta = await sharp(jpg).metadata();
-    const out = await cut(jpg, repo, v, "book");
+    const size = await sharp(jpg).metadata();
+    /* --no-cut records the picture and keeps the original; --recut cuts
+       it later, so the fetch keeps its pace. */
+    let out = {};
+    const v = !doCut ? (old ? old.v : 1) : (old ? old.v + 1 : 1);
+    if (doCut) {
+      if (old) removeFiles(old);
+      out = await cut(jpg, repo, v, "book");
+    } else if (old) {
+      out = Object.fromEntries(Object.entries(old).filter(([k]) => ["v", "avif", "jpg", "thumb", "cell", "width", "height", "bytes", "tone"].includes(k)));
+    }
     rec.images[repo] = {
       v,
       source: "Standard Ebooks",
@@ -206,12 +250,13 @@ async function fetchRepo(repo, work, rec) {
       repository: `https://github.com/standardebooks/${repo}`,
       commit,
       file: `https://github.com/standardebooks/${repo}/blob/${commit}/images/cover.jpg`,
-      original: `${meta.width}x${meta.height}`,
+      original: `${size.width}x${size.height}`,
       picture: { title: pic.title, form: pic.form, year: pic.year, artist: pic.artist },
       credit: pic.sentence,
       license: "Standard Ebooks dedicates its cover art to the public domain under CC0 1.0, and the work it is adapted from is believed to be in the US public domain (the repository's LICENSE.md and Uncopyright page).",
       alt: altFor(pic),
       ...out,
+      v,
     };
     return rec.images[repo];
   } finally {
@@ -219,13 +264,18 @@ async function fetchRepo(repo, work, rec) {
   }
 }
 
-/* Cut a recorded cover again from the kept original, under the next v. */
+/* Cut a recorded cover from the kept original: under the next v when
+   it had files (a file at an address never changes), else under its
+   own. Only a picture not yet cut in this layout, unless --force. */
 async function recut(repo, work, rec) {
   const old = rec.images[repo];
   const jpg = path.join(work, "originals", `${repo}.jpg`);
   if (!old || !fs.existsSync(jpg)) throw new Error("no record or no kept original to cut again");
-  for (const k of ["avif", "jpg", "thumb"]) fs.rmSync(abs(old[k]), { force: true });
-  rec.images[repo] = { ...old, ...(await cut(jpg, repo, old.v, "book")) };
+  if (old.cell && !FORCE && fs.existsSync(abs(old.cell)) && fs.existsSync(abs(old.avif))) return old;
+  const had = !!old.avif;
+  removeFiles(old);
+  const v = had ? old.v + 1 : old.v;
+  rec.images[repo] = { ...meta(old), ...(await cut(jpg, repo, v, "book")), v };
   return rec.images[repo];
 }
 
@@ -236,7 +286,10 @@ export function altFor(p) {
   /* "An Unknown Artist", as some colophons write it, reads as words. */
   const artist = String(p.artist || "").replace(/^(An?) Unknown Artist/, (m, a) => `${a.toLowerCase()} unknown artist`);
   const by = artist ? ` by ${artist}` : "";
-  if (p.title) return `${p.title}, ${an(p.form)} ${p.form}${by}`;
+  /* A long title is named by its first part ("Design for “The Magic
+     Flute”" of a title that goes on for a line more). */
+  const title = p.title && p.title.length > 80 ? p.title.split(/[:,;] /)[0] : p.title;
+  if (title) return `${title}, ${an(p.form)} ${p.form}${by}`;
   return `${an(p.form).replace(/^a/, "A")} ${p.form}${by}`;
 }
 
@@ -344,8 +397,11 @@ async function aesop(rDir, wDir, rec) {
     const e = EDITIONS[pick.ed];
     const key = `aesop-${pick.ed === "R" ? "rackham" : "winter"}-${path.basename(pick.rel, path.extname(pick.rel)).replace(/_th$/, "").replace(/[^a-z0-9-]/gi, "")}`;
     rec.parables[p.id] = key;
-    if (rec.images[key] && !FORCE) continue;
+    /* Cut again with --force, or when the record still has the files of
+       the old layout (a JPEG and a thumbnail beside a small AVIF). */
     const old = rec.images[key];
+    if (old && old.cell && !FORCE) continue;
+    if (old) removeFiles(old);
     const v = old ? old.v + 1 : 1;
     const out = await cut(pick.file, key, v, "art");
     const caption = titleCase(pick.alt);
@@ -369,7 +425,7 @@ async function aesop(rDir, wDir, rec) {
   let dropped = 0;
   for (const [k, r] of Object.entries(rec.images)) {
     if (r.source === "Standard Ebooks" || used.has(k)) continue;
-    for (const f of ["avif", "jpg", "thumb"]) fs.rmSync(abs(r[f]), { force: true });
+    removeFiles(r);
     delete rec.images[k];
     dropped++;
   }
@@ -418,20 +474,56 @@ async function main() {
   const only = arg("--only") ? new Set(arg("--only").split(",")) : null;
   const wanted = wantedRepos();
   const RECUT = process.argv.includes("--recut");
-  const todo = [...wanted.keys()].sort().filter((r) => (only ? only.has(r) : FORCE || RECUT ? !!(rec.images[r] || FORCE) : !rec.images[r]));
-  console.log(`${wanted.size} repositories in use; ${todo.length} to fetch.`);
+  const KEEP = process.argv.includes("--keep-originals");
+  const original = (r) => path.join(work, "originals", `${r}.jpg`);
+  /* What is to do: every repository whose cover is not cut in this
+     layout (no cell yet), fetched unless its original is kept from an
+     earlier run; --force, every one; --recut, every recorded one, from
+     its kept original. */
+  const todo = [...wanted.keys()].sort().filter((r) => (only ? only.has(r)
+    : RECUT ? !!rec.images[r]
+    : FORCE || !rec.images[r] || !rec.images[r].cell));
+  console.log(`${wanted.size} repositories in use; ${todo.length} to do.`);
   const failed = [];
-  for (const [i, repo] of todo.entries()) {
+  /* The cut of one cover runs while the pause before the next fetch
+     goes by, so the pace stays two seconds between requests. The
+     original is deleted once cut, unless --keep-originals: a thousand
+     of them are a gigabyte. */
+  const cutOne = async (repo, i) => {
     try {
-      const r = await fetchRepo(repo, work, rec);
-      console.log(`${String(i + 1).padStart(3)} ${repo}: ${r.alt} (${r.picture.year}) ${(r.bytes.avif / 1024).toFixed(0)}+${(r.bytes.jpg / 1024).toFixed(0)}+${(r.bytes.thumb / 1024).toFixed(1)} KB`);
-      save(rec);
+      const r = await recut(repo, work, rec);
+      if (!KEEP) fs.rmSync(original(repo), { force: true });
+      console.log(`${String(i + 1).padStart(4)} ${repo}: ${r.alt} (${r.picture.year}) ${(r.bytes.avif / 1024).toFixed(0)} KB + ${(r.bytes.cell / 1024).toFixed(1)} KB cell, ${r.tone}`);
     } catch (e) {
       failed.push(repo);
-      console.log(`${String(i + 1).padStart(3)} ${repo}: FAILED ${e.message.split("\n")[0]}`);
+      console.log(`${String(i + 1).padStart(4)} ${repo}: CUT FAILED ${e.message.split("\n")[0]}`);
+      if (/ENOSPC/.test(e.message)) { save(rec); throw e; }
     }
-    if (!RECUT) await sleep(PAUSE);
+  };
+  let pending = Promise.resolve();
+  for (const [i, repo] of todo.entries()) {
+    const have = fs.existsSync(original(repo)) && rec.images[repo] && !FORCE;
+    if (!have && !RECUT) {
+      try {
+        await fetchRepo(repo, work, rec, { cut: false });
+      } catch (e) {
+        failed.push(repo);
+        console.log(`${String(i + 1).padStart(4)} ${repo}: FAILED ${e.message.split("\n")[0]}`);
+        await pending;
+        await sleep(PAUSE);
+        continue;
+      }
+      await pending;
+      pending = NO_CUT ? Promise.resolve() : cutOne(repo, i);
+      await sleep(PAUSE);
+    } else {
+      await pending;
+      pending = NO_CUT ? Promise.resolve() : cutOne(repo, i);
+    }
+    if (i % 10 === 9) { await pending; save(rec); }
   }
+  await pending;
+  save(rec);
   if (failed.length) console.log(`failed: ${failed.join(" ")}`);
 }
 

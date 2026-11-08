@@ -30,9 +30,21 @@
  * With { own: true }, the first card is Your picture (own-picture.js),
  * then None. Its thumbnail is the picture kept in this browser, set by
  * whoever owns the picker (setOwnThumb, below); with none kept, the card
- * shows an icon, and choosing it asks for a file (`onOwn`). */
+ * shows an icon, and choosing it asks for a file (`onOwn`).
+ *
+ * With { covers: true }, every cover on the site follows the museum's
+ * pictures, in three groups (Book covers, Story covers, Fable pictures;
+ * engine/backgrounds.js COVER_GROUPS): well over a thousand cards, so
+ * their list is fetched only when the grid is drawn
+ * (engine/cover-backgrounds.js) and they are added when it arrives. A
+ * cover's card shows its title and author beside its thumbnail at all
+ * times, and its thumbnail is a cell of one of a few sheets
+ * (lib/cover-sheets.js), set only as the card comes into view, so a
+ * sheet is asked for once and only when one of its covers is seen. The
+ * search reads a cover's title, author, painting, painter and the other
+ * books or stories that show it. */
 
-import { BACKGROUNDS, BACKGROUND_GROUPS, backgroundFiles, OWN_BACKGROUND, OWN_BACKGROUND_NAME } from "./engine/backgrounds.js";
+import { BACKGROUNDS, BACKGROUND_GROUPS, COVER_GROUPS, backgroundFiles, OWN_BACKGROUND, OWN_BACKGROUND_NAME, isCoverBackground } from "./engine/backgrounds.js";
 import { icon } from "./util/icons.js";
 
 const el = (tag, cls, attrs = {}) => {
@@ -96,6 +108,74 @@ export function setOwnThumb(root, url) {
   frame.replaceChildren(img);
 }
 
+/* A cover's card: its thumbnail from a sheet (set as it comes into
+   view), and its title and author always shown beside it. */
+function coverCard(c, sheets) {
+  const art = c.group === "fable-pictures";
+  const li = el("li", "bg-card bg-card--cover" + (art ? " bg-card--art" : ""), { "data-background-id": c.id, "data-tone": c.tone || "dark" });
+  const pick = el("button", "bg-card__pick", { type: "button", "aria-pressed": "false", tabindex: "-1" });
+  const frame = el("span", "bg-card__frame bg-card__frame--cover", { "aria-hidden": "true" });
+  const s = sheets[c.sheet];
+  if (s) {
+    const [url, cols, rows, w, h] = s;
+    frame.dataset.sheet = `background-image:url(${url});background-size:${cols * w}px ${rows * h}px;background-position:${-c.col * w}px ${-c.row * h}px`;
+  }
+  const name = el("span", "bg-card__name");
+  const title = el("span", "bg-card__title");
+  title.textContent = c.title;
+  const by = el("span", "bg-card__by");
+  by.textContent = c.by;
+  name.append(title, by);
+  /* What a search reads besides the name: the painting and its painter,
+     and the other books or stories that show this cover. */
+  li.dataset.more = [c.picTitle, c.artist, c.more].filter(Boolean).join(" ");
+  pick.append(frame, name);
+  li.append(pick);
+  return li;
+}
+
+/* The hidden select holds an option for every choice the grid makes; a
+   cover's is added when its card is drawn, or at once for the cover a
+   profile has chosen, so the select can hold that value before the
+   list arrives. */
+export function ensureBackgroundOption(select, id, label) {
+  if (!select || !isCoverBackground(id)) return;
+  let o = [...select.options].find((x) => x.value === id);
+  if (!o) { o = document.createElement("option"); o.value = id; select.append(o); }
+  if (label) o.textContent = label;
+  else if (!o.textContent) o.textContent = "Cover picture";
+}
+
+/* The cover cards, under their headings, at the end of the grid. */
+export function renderCoverGroups(host, data, { idPrefix = "bg", select = null } = {}) {
+  if (!host || !data) return;
+  host.querySelectorAll("[data-cover-group]").forEach((n) => n.remove());
+  const frag = document.createDocumentFragment();
+  /* The select's options, added in one go (a cover already chosen has
+     its option, named here). */
+  const have = select ? new Map([...select.options].map((o) => [o.value, o])) : null;
+  const opts = document.createDocumentFragment();
+  for (const g of COVER_GROUPS) {
+    const list = data.choices.filter((c) => c.group === g.id);
+    if (!list.length) continue;
+    const hid = `${idPrefix}-group-${g.id}`;
+    const h = el("h4", "bg-grid__heading", { id: hid, "data-bg-group": g.id, "data-cover-group": "" });
+    h.textContent = g.name;
+    const ul = el("ul", "bg-grid__list bg-grid__list--covers", { "aria-labelledby": hid, "data-bg-group": g.id, "data-cover-group": "" });
+    for (const c of list) {
+      ul.append(coverCard(c, data.sheets));
+      if (have) {
+        const o = have.get(c.id) || opts.appendChild(document.createElement("option"));
+        o.value = c.id;
+        o.textContent = `${c.title}, ${c.by}`;
+      }
+    }
+    frag.append(h, ul);
+  }
+  if (select) select.append(opts);
+  host.append(frag);
+}
+
 /* The cards, None first (Your picture before it, with `own`) and then
    each kind under its heading, into `host` (the scroll box). `idPrefix`
    keeps heading ids unique when two grids share a page. */
@@ -124,8 +204,8 @@ export function renderBackgroundGrid(host, { idPrefix = "bg", compact = false, o
 export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
   if (!root || !select) return null;
   const scroll = root.querySelector(".bg-grid__scroll") || root;
-  const cards = [...root.querySelectorAll(".bg-card")];
-  const byId = new Map(cards.map((c) => [c.dataset.backgroundId, c]));
+  let cards = [...root.querySelectorAll(".bg-card")];
+  let byId = new Map(cards.map((c) => [c.dataset.backgroundId, c]));
   const pick = (c) => c.querySelector(".bg-card__pick");
   const status = root.querySelector(".bg-grid__status");
   const search = root.querySelector(".bg-grid__search");
@@ -133,7 +213,11 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
   let names = null;
 
   /* ---- thumbnails, as they come into view ---- */
-  const load = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
+  /* A museum picture's own thumbnail file, or a cover's cell of a sheet. */
+  const load = (img) => {
+    if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+    if (img.dataset.sheet) { img.style.cssText = img.dataset.sheet; delete img.dataset.sheet; }
+  };
   let io = null;
   if ("IntersectionObserver" in window) {
     io = new IntersectionObserver((entries) => {
@@ -143,10 +227,11 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
        part of the box that shows, so nothing loads while the picker is
        further down the page. */
     }, { rootMargin: "150px 0px" });
-    for (const img of root.querySelectorAll("img[data-src]")) io.observe(img);
-  } else {
-    for (const img of root.querySelectorAll("img[data-src]")) load(img);
   }
+  const watch = () => {
+    for (const img of root.querySelectorAll("img[data-src], [data-sheet]")) { if (io) io.observe(img); else load(img); }
+  };
+  watch();
 
   /* ---- the chosen card ---- */
   let chosen = null;
@@ -183,7 +268,7 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
   /* ---- filter and search ---- */
   function applyFilter() {
     const q = (search && search.value || "").trim().toLowerCase();
-    if (q && !names) names = new Map(cards.map((c) => [c, c.querySelector(".bg-card__name").textContent.toLowerCase()]));
+    if (q && !names) names = new Map(cards.map((c) => [c, (c.querySelector(".bg-card__name").textContent + " " + (c.dataset.more || "")).toLowerCase()]));
     let shown = 0;
     for (const c of cards) {
       /* None and Your picture are not of a tone: they show with every
@@ -200,7 +285,7 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
       if (h) h.hidden = !any;
     }
     if (status) {
-      if (!shown) status.textContent = q ? "No picture has that name or painter." : "No picture of that kind.";
+      if (!shown) status.textContent = q ? "No picture or cover has that name, author or painter." : "No picture of that kind.";
       else status.textContent = filter === "all" && !q ? "" : `${shown} ${shown === 1 ? "picture" : "pictures"} shown.`;
     }
     if (!rover || rover.hidden) setRover(chosen && !chosen.hidden ? chosen : cards.find((c) => !c.hidden) || null);
@@ -279,5 +364,20 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
     const top = chosen.offsetTop - scroll.offsetTop - 40;
     if (top > 0) scroll.scrollTop = top;
   }
-  return { refresh: () => { markChosen(); applyFilter(); } };
+  /* New cards (the covers, once their list arrives): read again, their
+     thumbnails watched, the mark and the filter put on them. */
+  function rescan() {
+    cards = [...root.querySelectorAll(".bg-card")];
+    byId = new Map(cards.map((c) => [c.dataset.backgroundId, c]));
+    names = null;
+    watch();
+    markChosen();
+    applyFilter();
+    if (chosen && !chosen.hidden && isCoverBackground(chosen.dataset.backgroundId)) {
+      setRover(chosen);
+      const top = chosen.offsetTop - scroll.offsetTop - 40;
+      if (top > 0 && document.activeElement !== pick(chosen)) scroll.scrollTop = top;
+    }
+  }
+  return { refresh: () => { markChosen(); applyFilter(); }, rescan };
 }

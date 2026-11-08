@@ -17,7 +17,8 @@ import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
-import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb } from "../background-picker.js";
+import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
+import { isCoverBackground, coverCredit as coverCreditParts } from "../engine/backgrounds.js";
 import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
@@ -380,6 +381,9 @@ export async function mountSettings({ signal } = {}) {
     });
     PREF_SELECTS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
+      /* A cover chosen as the background: its option first (the list of
+         covers comes later, background-picker.js). */
+      if (k === "background" && el && prefs[k]) ensureBackgroundOption(el, prefs[k]);
       if (el && prefs[k]) el.value = prefs[k];
     });
     PREF_NUMBERS.forEach((k) => {
@@ -787,11 +791,31 @@ export async function mountSettings({ signal } = {}) {
     let ownKept = false;
     const ownModule = () => import("../own-picture.js");
     const askFile = () => { if (fileInput) fileInput.click(); };
+    /* The covers (engine/cover-backgrounds.js): their list is fetched
+       when the grid is drawn, or at once when a cover is the choice, for
+       its credit. Their cards join the grid when it arrives. */
+    let coverData = null, coverAsk = null;
+    const gridStatus = gridRoot && gridRoot.querySelector(".bg-grid__status");
+    const loadCovers = () => {
+      if (!coverAsk) {
+        coverAsk = import("../engine/cover-backgrounds.js").then((m) => m.loadCoverChoices()).then((data) => {
+          coverData = data;
+          if (picker) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), data, { idPrefix: "bg", select: pick }); picker.rescan(); }
+          sync();
+        }).catch(() => {
+          coverAsk = null;
+          if (gridStatus && picker) gridStatus.textContent = "The covers did not load. Check your connection, then open this page again.";
+        });
+      }
+      return coverAsk;
+    };
     const draw = () => {
       if (picker || !gridRoot) return picker;
       renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg", own: true });
       picker = mountBackgroundPicker(gridRoot, { select: pick, onOwn: askFile });
       setOwnThumb(gridRoot, ownUrl);
+      if (coverData) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), coverData, { idPrefix: "bg", select: pick }); picker.rescan(); }
+      else loadCovers();
       return picker;
     };
     function showOwnState(rec) {
@@ -874,7 +898,30 @@ export async function mountSettings({ signal } = {}) {
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
       document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
+      coverCredit();
     };
+    /* A cover's credit, in the same place and form as a museum
+       picture's: one line, drawn from the list of covers. */
+    function coverCredit() {
+      const old = document.querySelector("[data-cover-credit]");
+      if (!isCoverBackground(pick.value)) { if (old) old.remove(); return; }
+      if (!coverData) { loadCovers(); return; }
+      const c = coverData.choices.find((x) => x.id === pick.value);
+      if (old && old.dataset.coverCredit === pick.value) return;
+      if (old) old.remove();
+      if (!c) return;
+      const [before, label, href, after] = coverCreditParts(c);
+      const p = document.createElement("p");
+      p.className = "field__hint background-credit";
+      p.dataset.coverCredit = pick.value;
+      const a = document.createElement("a");
+      a.href = href;
+      a.rel = "noopener";
+      a.textContent = label;
+      p.append(before, a, after);
+      const own = document.getElementById("own-picture");
+      if (own) own.after(p);
+    }
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("change", () => {
@@ -884,7 +931,9 @@ export async function mountSettings({ signal } = {}) {
     });
     sync();
     syncBackground = () => {
-      pick.value = (getActive().preferences || {}).background || "";
+      const now = (getActive().preferences || {}).background || "";
+      ensureBackgroundOption(pick, now);
+      pick.value = now;
       sync();
       if (picker) picker.refresh();
     };

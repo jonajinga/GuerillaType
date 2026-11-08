@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A cover for every book, and every cover as a background (2026-11-08)
+
+- Every book from Standard Ebooks now shows its edition's cover: on its page, and as a small picture beside its title in the library, the short stories and a search. The 8 books typed from Project Gutenberg and the stories that come from it still have none, and their space in a list stays empty, so the titles line up.
+- A page of the library asks for one picture for all its covers, a sheet of a hundred, instead of a picture for each. Its thumbnails weigh a little less than a picture each would, and arrive at once. A search that finds books on other pages fetches a page's sheet only as its rows come near.
+- Any cover on the site can be the picture behind the page: Settings, then Look, then Background has the book covers, the covers of the collections the short stories come from, and the fables' pictures, after the paintings. Each shows its book's title and author beside it; the search finds a cover by its title, its author, or the painting and painter it is adapted from, and Light pictures and Dark pictures sort the covers too. Only the cover you choose is downloaded, and the dimming, blur, brightness, saturation and opacity work on it as on any picture. Its credit shows under the picker, with a link to its edition.
+- Random picture after each run can pick a cover: choose A cover, or Any picture or cover. Any picture still means the paintings, prints and papers, which were cut to fit a screen; a cover was made to stand upright on a book, and on a wide screen shows a band across its middle.
+- A cover on a book's page is now one sharper file, the same one a background shows. A browser that cannot show AVIF pictures, such as Safari before version 16, shows no cover rather than a broken one.
+- A long book's chapter now comes in a larger piece: about 137 KB compressed where it was 91 KB, so the first page of a chapter can take a moment longer on a slow connection, and the next chapters are there sooner. It keeps the site within the number of files its host allows.
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.
