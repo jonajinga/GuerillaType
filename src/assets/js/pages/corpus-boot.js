@@ -14,6 +14,7 @@ import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { icon } from "../util/icons.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
+import { dropStaleMarks } from "../engine/stale-marks.js";
 
 const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"] };
 
@@ -30,6 +31,7 @@ if (root) {
   const rows = [...root.querySelectorAll(".lib-item")].map((el) => ({
     el,
     id: el.dataset.id,
+    changed: el.dataset.changed || "",
     marks: el.querySelector(".lib-item__marks"),
     type: el.querySelector(".lib-item__type"),
     hay: foldText(`${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ")),
@@ -41,8 +43,13 @@ if (root) {
   const READ = `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this to the end">${icon("book-open-check")}</span>`;
   let read = new Set();
 
+  /* A typed mark made on a text that has changed since goes, quietly
+     (engine/stale-marks.js). */
+  const changedOf = new Map(rows.filter((r) => r.changed).map((r) => [r.id, r.changed]));
+
   /* The marks go in the space each row keeps for them, so nothing moves. */
   function mark() {
+    if (changedOf.size) dropStaleMarks(kind, (id) => changedOf.get(id));
     const done = progress();
     read = readIds(getActive(), kind);
     for (const r of rows) {

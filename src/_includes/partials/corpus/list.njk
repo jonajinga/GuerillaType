@@ -39,7 +39,7 @@
       {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}
       {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}
       {%- endif %}
-      <li class="lib-item" data-id="{{ it.id }}"{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}>
+      <li class="lib-item" data-id="{{ it.id }}"{% if it.changed %} data-changed="{{ it.changed }}"{% endif %}{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}>
         {%- if lib.kind == "parable" %}{{ covers.thumb(it | cover, true) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>

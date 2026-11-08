@@ -13,9 +13,11 @@
        word for word (OTHER_EDITIONS).
 
    A fable whose edition sets no moral takes one from BORROWED_MORALS
-   (another edition's, with `moralSource` and `moralRef`) or from
-   WRITTEN_MORALS (written for the site, `moralSource: SITE_MORAL`), so
-   every fable has one. The fable's own moral always wins.
+   (another edition's, with `moralSource` and `moralRef`), or has none
+   (the owner, 8 November 2026: a moral only when an edition prints
+   one). The fable's own moral always wins. A fable in CHANGED_ON
+   carries `changed`, the date its typed text last changed, so a typed
+   mark made on the old text is let go.
 
    Every parable keeps its id, title, tags and place in the list, so no
    link, mark or resume spot moves. A fable of the 1912 book that is not
@@ -31,7 +33,7 @@
 import fs from "node:fs";
 import {
   parseVernonJones, aesopId, VERNON_JONES, EDITIONS, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
-  BORROWED_MORALS, WRITTEN_MORALS, SITE_MORAL,
+  BORROWED_MORALS, TEXT_CHANGED, CHANGED_ON,
 } from "./lib/aesop-editions.mjs";
 import { typesetProse } from "./lib/typeset.mjs";
 
@@ -56,8 +58,8 @@ function pickTags(title) {
 const key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
 
 /* One parable in the order its fields have always been written, with
-   its moral: the edition's own, else another edition's, else the one
-   written for the site. */
+   its moral: the edition's own, else another edition's, else none. */
+const changedOn = new Set(CHANGED_ON);
 function entry(base, { source, sourceRef, text, moral }) {
   const ed = EDITIONS[source];
   if (!ed) throw new Error(`${base.id}: "${source}" is not an edition in scripts/lib/aesop-editions.mjs`);
@@ -65,22 +67,16 @@ function entry(base, { source, sourceRef, text, moral }) {
      real dashes; scripts/lib/typeset.mjs). The plain key types them. */
   const out = { id: base.id, title: base.title, source, credit: ed.credit, year: ed.year, rights: ed.rights, sourceRef, tags: base.tags, text: typesetProse(text) };
   const lent = BORROWED_MORALS[base.id];
-  const written = WRITTEN_MORALS[base.id];
   if (moral) {
-    if (lent || written) throw new Error(`${base.id}: its edition sets a moral, so it needs no other`);
+    if (lent) throw new Error(`${base.id}: its edition sets a moral, so it needs no other`);
     out.moral = typesetProse(moral);
   } else if (lent) {
-    if (written) throw new Error(`${base.id}: both a borrowed and a written moral`);
     if (!EDITIONS[lent.moralSource]) throw new Error(`${base.id}: "${lent.moralSource}" is not an edition in scripts/lib/aesop-editions.mjs`);
     out.moral = typesetProse(lent.moral);
     out.moralSource = lent.moralSource;
     out.moralRef = lent.moralRef;
-  } else if (written) {
-    out.moral = typesetProse(written);
-    out.moralSource = SITE_MORAL;
-  } else {
-    throw new Error(`${base.id}: no moral, from its edition or any other`);
   }
+  if (changedOn.has(base.id)) out.changed = TEXT_CHANGED;
   return out;
 }
 
@@ -127,7 +123,8 @@ for (const p of out) {
 const changed = out.filter((p) => {
   const b = before.find((x) => x.id === p.id);
   return !b || b.text !== p.text || (b.moral || null) !== (p.moral || null) || b.source !== p.source || b.sourceRef !== p.sourceRef
-    || (b.moralSource || null) !== (p.moralSource || null) || (b.moralRef || null) !== (p.moralRef || null);
+    || (b.moralSource || null) !== (p.moralSource || null) || (b.moralRef || null) !== (p.moralRef || null)
+    || (b.changed || null) !== (p.changed || null);
 }).length;
 fs.writeFileSync(FILE, JSON.stringify(out, null, 2));
 console.log(`parables: ${out.length} (${added} added, ${changed} written anew)`);

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A fable's moral is always one an edition printed (2026-11-08)
+
+- The 77 morals written for the site are gone. A fable now shows a moral only when a published edition prints one for it, and says which edition when it is not the fable's own.
+- 28 of those fables have a printed moral again, found in three more old editions: Sir Roger L'Estrange's fables of 1692, kept in his own spelling and capitals; Henry Thomas Riley's prose Phaedrus; and Croxall's fables with George Fyler Townsend's morals. The other 49 show their story alone, on their page, on the practice page, in the reader, on the results card and on a shared run and its preview.
+- For those 77 fables the text you type changed, so a typed mark made on the old text goes quietly. Your place in a fable is kept only when its text is the same.
+
 ## Quotes still under copyright are off the site (2026-11-08)
 
 - 242 quotes are gone from the site, because their words are likely still under copyright in the United States: lines from books, speeches and translations published after 1930, and popular rewordings that no early print backs up. 199 quotes remain.

@@ -18,7 +18,6 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
-import { moralCredit, SITE_MORAL } from "../engine/moral-credit.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -26,6 +25,7 @@ import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest,
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -1445,6 +1445,8 @@ async function buildText() {
           moral: item.moral || null,
           // Whose moral it is, when not the text's own edition's.
           moralSource: item.moralSource || null,
+          // When its typed text last changed (engine/stale-marks.js).
+          changed: item.changed || null,
         };
         state._customTitle = item.title;
         // Two paragraphs when there is a moral -- the renderer turns
@@ -2632,7 +2634,9 @@ function handleFinish(result) {
     updateActive((p) => {
       p.corpusProgress = p.corpusProgress || {};
       const bucket = p.corpusProgress[cm.kind] = p.corpusProgress[cm.kind] || {};
-      bucket[cm.sourceId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      /* A piece whose typed text changed marks which text was typed
+         (engine/stale-marks.js). */
+      bucket[cm.sourceId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString(), ...(cm.changed ? { v: cm.changed } : {}) };
       return p;
     });
   }
@@ -2982,7 +2986,7 @@ async function applyAdvance(action) {
     let next = null;
     for (let k = 1; k < items.length; k++) {
       const it = items[(start + k) % items.length];
-      if (it && it.id !== curId && !done[it.id]) { next = it; break; }
+      if (it && it.id !== curId && !(done[it.id] && markIsCurrent(done[it.id], it.changed))) { next = it; break; }
     }
     if (!next) next = items[(start + 1) % items.length];
     if (!next || next.id === curId) return false;
@@ -3671,8 +3675,7 @@ function sourceCreditLines() {
      typing screen), as the parable's page and the reader say it beside
      the text (engine/moral-credit.js). */
   if (meta && meta.kind === "parable" && state.mode === "parable" && meta.moral && meta.moralSource) {
-    out.push(line(meta.moralSource === SITE_MORAL ? `${htmlEscape(moralCredit(meta))}.`
-      : `Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
+    out.push(line(`Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
   }
   return out;
 }

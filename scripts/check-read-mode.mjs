@@ -200,13 +200,17 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
   /* The reader is a reading view: a moral that is not the text's own
      edition's says whose it is in the byline, as on the parable's page
      (the typing screen leaves it to the results card; check-layouts). */
-  const lentMoral = parables.find((p) => p.moralSource && p.moralSource !== "GuerillaType");
-  const writtenMoral = parables.find((p) => p.moralSource === "GuerillaType");
+  const lentMoral = parables.find((p) => p.moralSource);
+  /* A fable no edition gives a moral has none (the owner, 8 November
+     2026): one paragraph, and a byline that says nothing of a moral. */
+  const noMoral = parables.find((p) => !p.moral);
   const ownMoral = parables.find((p) => p.moral && !p.moralSource);
   const bl = (p) => (p ? itemDoc("parable", p).byline : "");
-  chk(!!lentMoral && bl(lentMoral).endsWith(` · Moral from ${lentMoral.moralSource}`) && !!writtenMoral && bl(writtenMoral).endsWith(" · Moral written for this site")
-    && !!ownMoral && !/Moral/.test(bl(ownMoral)),
-    "the reader's byline credits a borrowed or written moral, and says nothing of the text's own", JSON.stringify([bl(lentMoral), bl(writtenMoral), bl(ownMoral)]));
+  chk(!!lentMoral && bl(lentMoral).endsWith(` · Moral from ${lentMoral.moralSource}`)
+    && !!ownMoral && !/Moral/.test(bl(ownMoral)) && !!noMoral && !/Moral/.test(bl(noMoral)),
+    "the reader's byline credits a borrowed moral, and says nothing of the text's own or of none", JSON.stringify([bl(lentMoral), bl(ownMoral), bl(noMoral)]));
+  const nd = noMoral ? itemDoc("parable", noMoral) : { paras: [] };
+  chk(nd.paras.length >= 1 && nd.paras.every((x) => x.cls !== "moral"), "a parable with no moral is its story alone, with no paragraph marked as a moral", `${nd.paras.length} paragraphs`);
   const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
   // A book in one part carries it in its outline (scripts/lib/book-parts.mjs).
   const part = index.chapters[0].part === 0 && index.text ? index.text : JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
