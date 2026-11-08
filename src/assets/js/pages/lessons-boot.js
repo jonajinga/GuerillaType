@@ -1,20 +1,41 @@
-/* Lessons page boot — marks completed lessons based on session history. */
+/* The lessons page (src/lessons.njk): the list controls
+   (util/list-controls.js), and each lesson's record from the active
+   profile. Passed: lessonBests, the best passing run (engine/course.js
+   has the rule). Last played: the newest run of the lesson in history. */
 import { getActive } from "../profiles.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
+import { icon } from "../util/icons.js";
+import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 
-const profile = getActive();
-const sessions = profile.sessions || [];
-const completed = new Set();
-for (const s of sessions) {
-  // Tag if the URL had ?lesson=N — but we don't store the lesson id on session.
-  // Instead, treat any session over 80% accuracy with > 30 chars as "passed practice".
-  if (s.acc >= 80 && s.chars >= 30) completed.add(s.id);
+const root = document.querySelector('[data-lc="lessons"]');
+if (root) {
+  mountListControls({
+    root,
+    results: document.querySelector("[data-lc-results]"),
+    progress() {
+      const p = getActive() || {};
+      const unit = speedUnit(p);
+      const bests = p.lessonBests || {};
+      const runs = fromHistory(p.sessions, (s) => (s.link && s.link.lessonId != null ? String(s.link.lessonId) : null));
+      const out = new Map();
+      for (const id of new Set([...Object.keys(bests), ...runs.keys()])) {
+        if (id.startsWith("custom:")) continue;
+        const b = bests[id], h = runs.get(id);
+        const recent = Math.max(h ? h.recent || 0 : 0, b ? Date.parse(b.at) || 0 : 0) || null;
+        const when = recent ? `, last played ${whenText(recent)}` : "";
+        out.set(id, b
+          ? { status: ["done"], best: b.wpm, recent, html: `<span class="lc-done" data-tip="Passed. Your best: ${speedText(b.wpm, unit)} at ${Math.round(b.acc)}%${when}">${icon("check")}<span><span class="visually-hidden">Passed, best </span>${speedText(b.wpm, unit)}</span></span>` }
+          : { status: ["todo"], best: null, recent, html: `<span class="lc-tried" data-tip="Not passed yet${when}">Tried</span>` });
+      }
+      /* The mark the stats and older gates read, beside the new one. */
+      for (const card of root.ownerDocument.querySelectorAll("[data-lc-results] .lesson-card")) {
+        if (bests[card.dataset.lesson]) card.dataset.mastered = "true"; else delete card.dataset.mastered;
+      }
+      return out;
+    },
+    tally(matched) {
+      const n = matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
+      return n ? ` · ${n} passed` : "";
+    },
+  });
 }
-
-// A lesson is mastered when the active profile holds a best for it.
-const cards = document.querySelectorAll(".lesson-card");
-cards.forEach((card) => {
-  const id = card.dataset.lesson;
-  if ((profile.lessonBests || {})[id]) {
-    card.dataset.mastered = "true";
-  }
-});

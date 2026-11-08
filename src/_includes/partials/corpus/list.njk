@@ -1,45 +1,47 @@
 {# The list on /poetry/, /idioms/ and /parables/ (the owner's request of
-   1 November 2026: a calm list, not a table): a search, a random pick,
-   and one row per piece, in the HTML. A row is the piece's title, linked
-   to its own page, one quiet line under it (an idiom's meaning, a
-   parable's source, a poem's poet and year), a space kept for its typed
-   mark, and Type. Saving and sharing are on the piece's page.
+   1 November 2026: a calm list, not a table): one row per piece, in the
+   HTML. A row is the piece's title, linked to its own page, one quiet
+   line under it (an idiom's meaning, a parable's source, a poem's poet
+   and year), a space kept for its marks, and Type. Saving and sharing
+   are on the piece's page.
 
-   The rows are drawn here rather than from the JSON by a script, so the
-   list shows with the page (it was the page's largest paint, two
-   seconds late on a phone) and costs no second request. corpus-boot.js
-   adds the marks and runs the search.
+   Above it, the list controls every list page shares
+   (partials/list-controls.njk; 8 November 2026): a search, the filters
+   that suit the kind (a poem's poet, a length), your marks, a sort and a
+   random pick. corpus-boot.js adds the marks and runs them.
 
    Expects `lib`: { kind, search, label, random, suggest, suggestLink }. #}
-{% if lib.kind == "poem" %}{% set items = poems %}{% set dir = "poetry" %}{% set noun = "poems" %}
-{% elif lib.kind == "idiom" %}{% set items = idioms %}{% set dir = "idioms" %}{% set noun = "idioms" %}
-{% else %}{% set items = parables %}{% set dir = "parables" %}{% set noun = "parables" %}{% endif %}
-<div class="lib-tools">
-  <div class="lib-tools__row">
-    <label class="lib-search">
-      {% inlineSvg "search" %}
-      <span class="visually-hidden">{{ lib.label }}</span>
-      <input type="search" id="corpus-search" placeholder="{{ lib.search }}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-    <button type="button" class="btn" id="corpus-random" data-tip="Type one picked at random from the ones shown">{% inlineSvg "shuffle" %}<span>{{ lib.random }}</span></button>
-  </div>
-</div>
+{% import "partials/list-controls.njk" as lc %}
+{% if lib.kind == "poem" %}{% set items = poems %}{% set dir = "poetry" %}{% set noun = "poems" %}{% set one = "poem" %}
+{% elif lib.kind == "idiom" %}{% set items = idioms %}{% set dir = "idioms" %}{% set noun = "idioms" %}{% set one = "idiom" %}
+{% else %}{% set items = parables %}{% set dir = "parables" %}{% set noun = "parables" %}{% set one = "parable" %}{% endif %}
+{%- set filters = [] %}
+{%- if lib.kind == "poem" %}
+  {%- set poets = [] %}
+  {%- for p in items | sort(false, false, "author") %}{% if p.author and p.author not in poets %}{% set poets = (poets.push(p.author), poets) %}{% endif %}{% endfor %}
+  {%- set poetOpts = [] %}{% for a in poets %}{% set poetOpts = (poetOpts.push([a | slugify, a]), poetOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "by", label: "Poet", all: "Every poet", options: poetOpts }), filters) %}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Up to 14 lines"], ["medium", "15 to 40 lines"], ["long", "Over 40 lines"]] }), filters) %}
+{%- elif lib.kind == "parable" %}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Under 600 characters"], ["medium", "600 to 1,499 characters"], ["long", "1,500 characters or more"]] }), filters) %}
+{%- endif %}
+{%- set filters = (filters.push({ key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }), filters) %}
+{%- set cfg = { key: lib.kind, one: one, many: noun, search: lib.label, placeholder: lib.label, searchId: "corpus-search", countId: "corpus-count", total: items.length,
+  filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "corpus-random", label: lib.random, tip: "Type one picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
 
-<div class="lib-summary">
-  <p class="lib-summary__count" id="corpus-count" aria-live="polite">{{ items.length }} {{ noun }}</p>
-  <button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>
-</div>
-
-<div class="lib-list-host" data-corpus-kind="{{ lib.kind }}" id="corpus-root">
+<div class="lib-list-host lc-results" data-corpus-kind="{{ lib.kind }}" id="corpus-root" data-lc-results>
+  {{ lc.wait(cfg) }}
   <div id="corpus-list">
     {% import "partials/cover.njk" as covers %}
     <ul class="lib-list{% if lib.kind == "parable" %} lib-list--covers lib-list--art{% endif %}">
       {%- for it in items %}
-      {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}
-      {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}
-      {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}
+      {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if len < 600 else ("medium" if len < 1500 else "long") %}
+      {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text.split("\n").length %}{% set lenKey = "short" if len <= 14 else ("medium" if len <= 40 else "long") %}
       {%- endif %}
-      <li class="lib-item" data-id="{{ it.id }}"{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}>
+      <li class="lib-item lc-row" data-id="{{ it.id }}"{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %} data-s-length="{{ len }}">
         {%- if lib.kind == "parable" %}{{ covers.thumb(it | cover, true) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>
@@ -51,6 +53,7 @@
       {%- endfor %}
     </ul>
   </div>
+  {{ lc.tail(cfg) }}
 </div>
 
 <p class="lib-suggest">{{ lib.suggest }} <a href="/contact/?about=type&amp;kind={{ lib.kind }}">{{ lib.suggestLink }}</a>.</p>

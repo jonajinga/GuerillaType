@@ -18,6 +18,7 @@ All of it:
 - Profiles, settings, runs, daily activity, your texts.
 - Per-key and per-bigram timing data used by the adaptive engine.
 - Theme preference, keyboard layout selection.
+- The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables and stories.
 - The keys that can delete the short links this browser made, if it made any.
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.

@@ -7,14 +7,43 @@ description: "Every word list on GuerillaType: English by frequency, other langu
   <h1>Word lists</h1>
 </header>
 
-{# One group after another (English, Other languages, Code, Drills and
-   collections), each a calm list like the library's (quotes.css): the
-   list's name, linked to its page, what it is, its size, and Practice.
-   A list's flavor and what it is best for are on its page. The group
-   order and each list's group come from src/_data/wordlists.js. #}
-{% for g in wordlistGroups %}
-<section class="wordlist-group" aria-labelledby="group-{{ g | slugify }}">
-<h2 class="wordlist-group__title" id="group-{{ g | slugify }}">{{ g }}</h2>
+{# The word lists, one group after another (English, other languages,
+   code, drills and collections; src/_data/wordlists.js), one row each:
+   the list's name, linked to its page, what it is, its size, your best,
+   and Practice. The list controls (partials/list-controls.njk; the
+   owner's request of 8 November 2026) search, filter and sort them; any
+   sort but the page's own order lists them without their groups. The
+   sources of the language lists are credited under the list, where they
+   stay whatever is chosen. #}
+{% import "partials/list-controls.njk" as lc %}
+{% set L = modeLists.wordlists %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="lc-groups" data-lc-groups>
+{%- for g in L.groups %}
+<section class="wordlist-group lc-group" data-lc-group aria-labelledby="group-{{ g.label | slugify }}">
+<h2 class="wordlist-group__title lc-group__title" id="group-{{ g.label | slugify }}">{{ g.label }}</h2>
+<ul class="lib-list lc-list wordlist-grid">
+  {%- for r in g.rows %}
+  <li class="lib-item lc-row wordlist-card" data-id="{{ r.id }}" data-list-id="{{ r.id }}" data-f-lang="{{ r.lang }}" data-f-kind="{{ r.kind }}" data-f-size="{{ r.size }}" data-s-size="{{ r.count }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title wordlist-card__title" id="wl-{{ r.id }}" href="{{ r.href }}">{{ r.name }}</a>
+      <p class="lib-item__line wordlist-card__summary">{{ r.line }}</p>
+      <p class="lc-meta"><span class="wordlist-card__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span><span class="lc-row__stage">{{ g.label }}</span></p>
+    </div>
+    <span class="lc-row__progress" data-lc-progress></span>
+    <a class="btn btn--small lib-item__type" href="{{ r.practice }}" aria-describedby="wl-{{ r.id }}">Practice</a>
+  </li>
+  {%- endfor %}
+</ul>
+</section>
+{%- endfor %}
+</div>
+{{ lc.tail(cfg, true) }}
+</div>
+
 {# The language lists are derived from Tatoeba under CC BY 2.0 FR, which
    wants the credit where the lists are offered, not only in the repo.
    The deed link is rel="noopener", NOT rel="license": that keyword
@@ -23,22 +52,11 @@ description: "Every word list on GuerillaType: English by frequency, other langu
    summaries, every other row), and would tell any crawler the page is
    CC BY. It is a credit for a third-party source, not this page's
    licence. #}
-{% if g == "English" %}<p class="wordlist-group__note">English 1k to 10k are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. English 20k and 50k are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and shared under the same license. Each list page names its source.</p>{% endif %}
-{% if g == "Other languages" %}<p class="wordlist-group__note">Most lists are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. Where Tatoeba has too few sentences, the words are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> or by <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, both licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and those lists are shared under the same license. Each list page names its source.</p>{% endif %}
-<ul class="lib-list wordlist-grid">
-  {% for list in wordlists %}{% if list.group == g %}
-  <li class="lib-item wordlist-card" data-list-id="{{ list.id }}">
-    <div class="lib-item__main">
-      <a class="lib-item__title wordlist-card__title" id="wl-{{ list.id }}" href="{{ list.permalink }}">{{ list.name }}</a>
-      <p class="lib-item__line wordlist-card__summary">{{ list.summary }}</p>
-    </div>
-    <span class="wordlist-card__count" data-count-for="{{ list.id }}">{{ list.count | num }} words</span>
-    <a class="btn btn--small lib-item__type" href="{{ list.practiceUrl }}" aria-describedby="wl-{{ list.id }}">Practice</a>
-  </li>
-  {% endif %}{% endfor %}
-</ul>
-</section>
-{% endfor %}
+<div class="wordlist-sources">
+<h2 class="wordlist-sources__title">Sources</h2>
+<p class="wordlist-group__note">English 1k to 10k are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. English 20k and 50k are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and shared under the same license. Each list page names its source.</p>
+<p class="wordlist-group__note">Of the lists in other languages, most are counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. Where Tatoeba has too few sentences, the words are ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> or by <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, both licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, and those lists are shared under the same license. Each list page names its source.</p>
+</div>
 
 <script type="module">
   /* "My missed words" says how many words this profile has missed, in

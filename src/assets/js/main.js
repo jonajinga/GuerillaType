@@ -349,6 +349,7 @@ const map = {
   lessons: () => import("./pages/lessons-boot.js" + _v),
   challenges: () => import("./pages/challenges-boot.js" + _v),
   drills: () => import("./pages/drills-boot.js" + _v),
+  wordlists: () => import("./pages/wordlists-boot.js" + _v),
   custom: () => import("./pages/custom-boot.js" + _v),
   /* These two also open over any page (panel-links.js, panels.js), so
      their modules wait to be called. */

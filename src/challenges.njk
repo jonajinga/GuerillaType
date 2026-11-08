@@ -7,18 +7,35 @@ description: "Goals for speed, accuracy, and stamina: a 60-second sprint, a 5-mi
   <h1>Challenges</h1>
 </header>
 
-<div class="challenges-grid">
-  {% for c in challenges %}
-  <a class="challenge-card" href="/practice/?mode={{ c.mode }}{% if c.durationSec %}&duration={{ c.durationSec }}{% endif %}{% if c.words %}&words={{ c.words }}{% endif %}&challenge={{ c.id }}">
-    <span class="challenge-card__title">{{ c.name }}</span>
-    <p class="challenge-card__blurb">{{ c.blurb | speeds | safe }}</p>
-    <div class="challenge-card__goal">
-      {% if c.goal.wpm %}<span data-speed-wpm="{{ c.goal.wpm }}">{{ c.goal.wpm }} wpm</span>{% endif %}
-      {% if c.goal.acc %}<span>{{ c.goal.acc }}% acc</span>{% endif %}
-      {% if c.durationSec %}<span>{{ c.durationSec | formatDuration }}</span>{% endif %}
-      {% if c.words %}<span>{{ c.words }} words</span>{% endif %}
+{# One row per challenge (the owner's request of 8 November 2026): its
+   name, what it asks, its kind, difficulty and goal, your best, and
+   Start. The list controls (partials/list-controls.njk) search, filter
+   and sort them; the kind and difficulty are worked out from each
+   challenge's goal (lib/mode-lists.js). #}
+{% import "partials/list-controls.njk" as lc %}
+{% set L = modeLists.challenges %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lc-list">
+  {%- for r in L.rows %}
+  <li class="lib-item lc-row lc-row--start challenge-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-level="{{ r.level }}" data-s-difficulty="{{ r.score }}" data-s-newest="{{ r.added }}">
+    <div class="lib-item__main">
+      <span class="lib-item__title" id="c-{{ r.id }}">{{ r.name }}</span>
+      <p class="lib-item__line challenge-card__blurb">{{ r.line | speeds | safe }}</p>
+      <p class="lc-meta">
+        <span>{{ r.kindLabel }}</span>
+        <span class="lc-level" data-level="{{ r.level or 0 }}">{{ r.levelLabel }}</span>
+        {%- if r.goal %}<span class="challenge-card__goal">{% if r.goal.wpm %}<span data-speed-wpm="{{ r.goal.wpm }}">{{ r.goal.wpm }} wpm</span>{% endif %}{% if r.goal.wpm and r.goal.acc %} at {% endif %}{% if r.goal.acc %}{{ r.goal.acc }}%{% endif %}</span>{% endif %}
+        {%- if r.durationSec %}<span>{{ r.durationSec | formatDuration }}</span>{% endif %}
+        {%- if r.words %}<span>{{ r.words | num }} words</span>{% endif %}
+      </p>
     </div>
-    <span class="challenge-card__best" data-best="{{ c.id }}">Best: none yet</span>
-  </a>
-  {% endfor %}
+    <span class="lc-row__progress" data-lc-progress></span>
+    <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="c-{{ r.id }}">Start</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
 </div>

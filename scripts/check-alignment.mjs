@@ -207,8 +207,10 @@ const PAGES = [
       { side: "right", items: [COL, ["the on-screen keyboard", "#tt-live-keyboard", "box"]] }] },
   { name: "practice-hide-ui", url: "/practice/", practice: true, prefs: { hideUI: true }, checks: practice([], { bar: false }) },
 
-  /* The library's lists: a narrow column, its head as wide. */
-  ...["library", "stories", "poetry", "parables", "quotes", "idioms"].map((n) => ({
+  /* The library's lists, and since 8 November 2026 the lists of
+     challenges, drills, lessons and word lists (one set of list
+     controls): a narrow column, its head as wide. */
+  ...["library", "stories", "poetry", "parables", "quotes", "idioms", "challenges", "drills", "lessons", "wordlists"].map((n) => ({
     name: n, url: `/${n}/`,
     checks: () => [
       { side: "left", items: [["the head", ".page__head", "box"], ["the tools", ".lib-tools", "box"], ["the count", ".lib-summary__count", "text"]] },
@@ -227,8 +229,7 @@ const PAGES = [
     { side: "right", items: [["the head", ".inbox .page__head", "box"], ["the first item", ".inbox__item", "box"]] },
     { side: "center", items: [COL, ["the head", ".inbox .page__head", "box"]] }] },
   /* Full-column pages: the head's hairline and the content on the column. */
-  ...[["lessons", ".lessons-stage h2", "text"], ["drills", ".drills-grid", "box"], ["challenges", ".challenges-grid", "box"],
-    ["wordlists", ".wordlist-group__title", "text"], ["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
+  ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,
     checks: () => [{ side: "left", items: [COL, ["the head", ".page__head", "box"], ["the content", sel, kind]] },
       { side: "right", items: [COL, ["the head", ".page__head", "box"]] }] })),
