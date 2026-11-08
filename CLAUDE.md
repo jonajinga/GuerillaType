@@ -23,7 +23,7 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 
 These are the owner's standing decisions.
 
-- Donations only. No paid tier, and no perks for donors.
+- Free, with no payments of any kind. No paid tier, no donations.
 - Accounts are optional and lock nothing. Handles are generated, never typed.
 - Nothing is public by default.
 - Never copy code from MonkeyType or from any GPL or AGPL source. keybr is AGPL: learn from its ideas, write every line fresh.

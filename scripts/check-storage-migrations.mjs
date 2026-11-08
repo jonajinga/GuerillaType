@@ -45,6 +45,13 @@
       nothing else is touched. A full disk leaves schema 7 for the next
       load, and a backup from before brings no old XP back.
 
+   J. The inbox's read mark goes quietly (the owner's decision of
+      8 November 2026, which removed the inbox): on any load, whatever
+      the schema, inboxReadAt leaves every profile and sync's stored
+      base, with no schema bump and nothing else touched; a browser
+      without one is not written to at all; a backup that has one is
+      read without it.
+
    Usage: node scripts/check-storage-migrations.mjs
           npm run storage-migrations */
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -643,6 +650,40 @@ console.log("\n## I. Schema 8 removes the old XP, and nothing else");
 
   const up = profiles.upgradeProfile(v7("p_cccccc", "Old backup"));
   chk(!("xp" in up.lifetime) && Object.values(up.daily).every((d) => !("xp" in d)) && up.version === 8 && same(up.skill, { tracks: {}, days: {}, peak: 0 }), "a backup from schema 7 is read without its old XP");
+}
+
+console.log("\n## J. The inbox's read mark is removed quietly, and nothing else");
+{
+  const v8 = (id, name, over = {}) => ({ ...v4Profile(id, name), version: 8, testBests: {}, skill: { tracks: {}, days: {}, peak: 0 }, ...over });
+  const marked = (id, name) => v8(id, name, { inboxReadAt: "2026-11-01T00:00:00.000Z", sync: { mode: "account", base: { inboxReadAt: "2026-10-30T00:00:00.000Z", lifetime: { sessions: 1 } } } });
+  reset({ "tt:profiles": [marked("p_aaaaaa", "Default"), v8("p_bbbbbb", "Work")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  const before = get("tt:profiles");
+  migrate();
+  const ps = get("tt:profiles");
+  chk(get("tt:meta").version === 8, "no schema bump: the marker stays at 8", get("tt:meta").version);
+  chk(ps.every((p) => !("inboxReadAt" in p) && !(p.sync && "inboxReadAt" in p.sync.base)), "the read mark is gone from every profile and from sync's stored base");
+  const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.inboxReadAt; if (q.sync) delete q.sync.base.inboxReadAt; return q; };
+  chk(ps.every((p, i) => same(p, strip(before[i]))), "nothing else is touched");
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0, "a second load writes nothing");
+
+  reset({ "tt:profiles": [v8("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0, "a browser with no read mark is not written to");
+
+  reset({ "tt:profiles": [marked("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 8 } });
+  store.refuse = (k) => k === "tt:profiles";
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(!threw, "a refused write does not stop the load");
+  store.refuse = null;
+  migrate();
+  chk(!("inboxReadAt" in get("tt:profiles")[0]), "and the next load removes it");
+
+  const up = profiles.upgradeProfile(marked("p_cccccc", "Old backup"));
+  chk(!("inboxReadAt" in up), "a backup with a read mark is read without it");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

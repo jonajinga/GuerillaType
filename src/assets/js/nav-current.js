@@ -16,7 +16,7 @@
 
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
 const LIBRARY = /^\/(library|stories|quotes|poetry|idioms|parables|wikipedia|wordlists)\//;
-const YOU = /^\/(stats|settings|inbox|leaderboards)\//;
+const YOU = /^\/(stats|settings|leaderboards)\//;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");

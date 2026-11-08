@@ -103,4 +103,4 @@ Target: 95–100 PageSpeed across all four categories on `/`, `/practice/`, and 
 
 ## License
 
-Proprietary. The site is free to use; the code is not open source. See [License](/license/) for the copyright notice and third-party credits.
+The site's own code and words are dedicated to the public domain under CC0 1.0 (from 8 November 2026). See [License](/license/) for the dedication and third-party credits.

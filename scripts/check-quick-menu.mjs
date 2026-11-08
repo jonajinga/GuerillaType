@@ -82,7 +82,7 @@ async function fresh(opts = DESK, prefs = null) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   if (prefs) {
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async (prefs) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), ...prefs }; return q; });
@@ -242,7 +242,7 @@ console.log("\nC. The help window is gone; More links to the guide");
 console.log("\nD. ? opens a short list of keyboard shortcuts");
 {
   const { ctx, p } = await fresh(DESK);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(300);
   const link = p.locator("main a").first();
   await link.focus();

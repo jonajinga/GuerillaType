@@ -141,11 +141,11 @@ async function newPage(opts = {}) {
 }
 const page = await newPage();
 async function fresh(p = page) {
-  await p.goto(BASE + "/about/");
+  await p.goto(BASE + "/privacy/");
   await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
 }
 async function setPrefs(prefs = {}, settings = {}, p = page) {
-  if (!p.url().startsWith(BASE)) await p.goto(BASE + "/about/");
+  if (!p.url().startsWith(BASE)) await p.goto(BASE + "/privacy/");
   await p.evaluate(async ([pr, s]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => { Object.assign(prof.preferences, pr); Object.assign(prof.settings, s); return prof; });

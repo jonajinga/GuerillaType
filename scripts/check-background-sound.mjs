@@ -325,7 +325,7 @@ async function fresh(opts = DESK, prefs = null) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e.message || e).slice(0, 200)));
   if (prefs) {
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async (pr) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { Object.assign(q.preferences, pr); return q; }); }, prefs);
   }
   return { ctx, p };
@@ -427,7 +427,7 @@ console.log("\nI. Quick settings");
   await p.click("#tt-bg-btn");
   s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing" && s.id === "brown", "one press plays it", s.status);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
   await p.waitForTimeout(600);
   s = await STATE(p);

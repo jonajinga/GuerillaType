@@ -715,7 +715,7 @@ const nodeModel = nodeValidate(FIXTURE.stats);
 nodeModel.content = { kind: "custom", text: FIXTURE.text };
 const ctxF = await freshContext();
 const pageF = await ctxF.newPage();
-await pageF.goto(B + "/about/", { waitUntil: "domcontentloaded" });
+await pageF.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
 const browserSide = await inPage(() => pageF.evaluate(async (fx) => {
   const m = await import("/assets/js/share/local-card.js");
   return { model: m.resultModel(fx), svg: await m.renderCardSvg(fx) };

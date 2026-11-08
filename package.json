@@ -6,7 +6,7 @@
   "homepage": "https://guerillatype.com",
   "author": "Jon Ajinga",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "CC0-1.0",
   "scripts": {
     "start": "eleventy --serve",
     "dev": "eleventy --serve",

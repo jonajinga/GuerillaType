@@ -160,7 +160,7 @@ console.log("\nA. one source");
 console.log("\nB. queries");
 {
   const { p, ctx } = await fresh();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await openSearch(p);
   await commandsIn(p);
   const CASES = [
@@ -206,7 +206,7 @@ console.log("\nB. queries");
 console.log("\nC. Enter applies it, as Settings saves it; D. undo");
 {
   const { p, ctx } = await fresh();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await openSearch(p);
   await commandsIn(p);
   /* A theme. */
@@ -307,7 +307,7 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
 console.log("\nE. actions");
 {
   const { p, ctx } = await fresh();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await openSearch(p);
   await commandsIn(p);
   await query(p, "60");
@@ -377,7 +377,7 @@ console.log("\nE. actions");
 console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
   const slash = await p.evaluate(() => !!document.getElementById("site-search")?.open);
@@ -447,7 +447,7 @@ console.log("\nG. a run");
 console.log("\nH. keyboard and screen reader");
 {
   const { p, ctx } = await fresh();
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.focus("#header-search");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(200);
@@ -490,7 +490,7 @@ console.log("\nH. keyboard and screen reader");
 console.log("\nI. a phone, and nothing moves");
 {
   const { p, ctx } = await fresh(PHONE);
-  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(400);
   await p.evaluate(() => { window.__shifts = []; });
   await openSearch(p, "js");

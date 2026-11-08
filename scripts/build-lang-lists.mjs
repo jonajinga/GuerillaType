@@ -8,7 +8,7 @@
                                                   reason) next to the cache
 
    WHY TATOEBA
-   The lists ship inside a proprietary product, so the source has to be
+   The lists ship with the site under their own licence, so the source has to be
    public domain, CC0, CC BY or permissively licensed, and the licence has
    to be one we could read for ourselves. Tatoeba states it on its download
    page: "These files are released under CC BY 2.0 FR."

@@ -108,7 +108,7 @@ check("practice: stage state 'running' after backspace", stageState === "running
 
 
 // 5. About page renders (it took over the features page)
-await page.goto(BASE + "/about/");
+await page.goto(BASE + "/privacy/");
 await page.waitForTimeout(400);
 const aboutHeads = await page.$$eval(".article-body h2", (els) => els.length);
 check("about: sections present", aboutHeads >= 6, `got ${aboutHeads}`);
@@ -165,8 +165,8 @@ check("practice: typing past 3 lines keeps marking chars", correctClass2 >= 140,
 check("practice: stage still 'running' after long input", stageState2 === "running", `state=${stageState2}`);
 
 // 9. Section panels — as tall as their links, inside the window.
-// Opened from the /about/ page, where no typing engine grabs focus.
-await page.goto(BASE + "/about/");
+// Opened from the /privacy/ page, where no typing engine grabs focus.
+await page.goto(BASE + "/privacy/");
 await page.waitForTimeout(800);
 for (const slug of ["practice", "learn", "library", "you"]) {
   await page.click(`#section-button-${slug}`);
@@ -212,7 +212,7 @@ check("practice: words mode renders typeable text", wordsChars > 0, `${wordsChar
 // 14. Shortcuts overlay opens with '?' (must use a non-typing page —
 // the engine claims the input on practice and now lets ? pass through
 // as a typed char per WCAG / a11y).
-await page.goto(BASE + "/about/");
+await page.goto(BASE + "/privacy/");
 await page.waitForTimeout(400);
 /* Shift+Slash types "?" on the US layout Playwright uses; "Shift+/"
    sends a "/" with Shift held, which is search on this page. */

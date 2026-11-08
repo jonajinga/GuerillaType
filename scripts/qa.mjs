@@ -53,8 +53,7 @@ const PAGES = [
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
   "/stats/", "/settings/", "/custom/",
-  "/about/",
-  "/license/", "/privacy/", "/terms/", "/contact/", "/faq/", "/guide/",
+  "/license/", "/privacy/", "/terms/", "/contact/", "/guide/",
   "/sitemap/", "/search/",
 ];
 for (const p of PAGES) {

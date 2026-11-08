@@ -175,7 +175,7 @@ if (!B) {
   console.log("\nI. the menu's Next lesson follows the course");
   const nextHrefs = () => page.evaluate(() => [...document.querySelectorAll("[data-next-lesson]")].map((a) => (a.closest("[data-nav-item]").hidden ? "hidden" : a.getAttribute("href"))));
   await setProfile("p.lessonBests = {};");
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForTimeout(1500);
   const none = await nextHrefs();
   /* Three links: the Learn panel, the phone menu and, since 1 November,
@@ -183,7 +183,7 @@ if (!B) {
   chk(none.length === 3 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel, the phone menu and the Learn sheet offer Lesson 1", JSON.stringify(none));
   await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
   const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
   const nine = await nextHrefs();
   chk(nine.length === 3 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
@@ -193,7 +193,7 @@ if (!B) {
   const storedAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
   chk(storedAfter === storedBefore, "working it out stores nothing", storedAfter === storedBefore ? "" : `${storedBefore} -> ${storedAfter}`);
   await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order);
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
   const all = await nextHrefs();
   chk(all.length === 3 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));

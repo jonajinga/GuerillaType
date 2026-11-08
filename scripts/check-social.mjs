@@ -19,14 +19,12 @@
         clear the rating, un-favourite (which leaves a reset note). On a
         quote run's results card: the same controls. The quotes page
         filters to favourites; "My favourite quotes" types only them.
-     I. Inbox. A profile older than the announcements sees a dot on You
-        at the top right of the header (a computer's way to the Inbox) and on Menu (the
-        header's and the bottom bar's, a phone's way), with the count in
-        their names; the phone menu starts with a line naming the new
-        announcements that opens /inbox/; the count sits beside Inbox in
-        the You panel and the phone menu; /inbox/ marks the new
-        announcement and moves the read mark; the count is gone
-        afterwards, here and on the next page.
+     I. No inbox (the owner's decision of 8 November 2026). /inbox/ is
+        not built; no dot, count or inbox line is anywhere in the menus,
+        and You and Menu keep their plain names, even for a profile older
+        than every announcement there was; a read mark a profile kept for
+        the inbox is removed quietly on the next page load, and nothing
+        else in the profile changes.
      N. Not one request to the account service through all of that.
 
    Accounts ON only (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8798),
@@ -125,85 +123,34 @@ const apiSeen = [];
 page.on("request", (r) => { if (looksLikeApi(r.url())) apiSeen.push(r.method() + " " + r.url()); });
 
 try {
-  /* ---- I first: it needs a visitor who has never been here ---- */
-  console.log("\n## I. Inbox");
-  const menuCount = () => page.evaluate(() => {
-    const dots = [...document.querySelectorAll("[data-inbox-dot]")];
-    const counts = [...document.querySelectorAll("[data-inbox-count]")];
-    return {
-      dates: document.getElementById("site-header").getAttribute("data-inbox-dates") || "",
-      dots: dots.length,
-      dot: dots.some((d) => !d.hidden) ? dots.filter((d) => !d.hidden).length : null,
-      line: counts.some((c) => !c.hidden) ? counts.filter((c) => !c.hidden).map((c) => c.textContent.trim()) : null,
-      label: document.getElementById("section-button-you").getAttribute("aria-label"),
-      tab: document.querySelector("#tab-bar [data-inbox-menu]").getAttribute("aria-label"),
-      headerMenu: document.getElementById("header-menu").getAttribute("aria-label"),
-      youTab: document.querySelector("[data-you-tab]").getAttribute("aria-label"),
-      news: (() => { const a = document.querySelector("[data-inbox-news]"); return a && !a.hidden ? { text: a.textContent.replace(/\s+/g, " ").trim(), href: a.getAttribute("href") } : null; })(),
-    };
-  });
+  /* ---- I: the inbox is gone ---- */
+  console.log("\n## I. No inbox");
+  const inboxRes = await page.request.get(B + "/inbox/");
+  chk(inboxRes.status() === 404, "/inbox/ is not built", String(inboxRes.status()));
   await page.goto(B + "/", { waitUntil: "load" });
-  await page.waitForTimeout(300);
-  const first = await menuCount();
-  const nAnn = first.dates.split(" ").filter(Boolean).length;
-  chk(nAnn >= 1 && /^\d{4}-\d{2}-\d{2}T/.test(first.dates), "the menu carries every announcement's time, from the build", first.dates);
-  // An announcement older than the profile was never news to its owner.
-  chk(first.dot === null && first.line === null, "a first visit does not open with an unread badge", JSON.stringify(first));
-  /* A visitor with nothing stored (a visit stores nothing until the
-     first save) has nothing unread, and reading the inbox does not start
-     storing a profile: there is no read mark to move. */
-  await page.goto(B + "/inbox/", { waitUntil: "load" });
-  await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
-  const unsavedInbox = await page.evaluate(() => ({
-    fresh: [...document.querySelectorAll(".inbox__new")].filter((e) => !e.hidden).length,
-    status: document.getElementById("inbox-status").textContent,
-    keys: Object.keys(localStorage),
-  }));
-  chk(unsavedInbox.fresh === 0 && /Nothing new/.test(unsavedInbox.status), "with nothing stored, the inbox marks nothing New", JSON.stringify(unsavedInbox));
-  chk(!unsavedInbox.keys.includes("tt:profiles"), "and opening it stores no profile", unsavedInbox.keys.join(","));
-  // A profile made before the announcements: they are news to it.
   await storeDefault(page);
   await page.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
-    for (const p of ps) { p.createdAt = "2020-01-01T00:00:00.000Z"; delete p.inboxReadAt; }
+    for (const p of ps) { p.createdAt = "2020-01-01T00:00:00.000Z"; p.inboxReadAt = "2026-11-01T00:00:00.000Z"; }
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   });
+  const before = await profileOf(page);
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(300);
-  const fresh = await menuCount();
-  chk(fresh.dots === 3 && fresh.dot === 3, "an older profile sees a dot on the header's You, and on Menu in the header and the bottom bar", JSON.stringify(fresh));
-  const what = `${nAnn} unread ${nAnn === 1 ? "announcement" : "announcements"}`;
-  chk(fresh.label === `You, ${what}` && fresh.tab === `Menu, ${what}` && fresh.headerMenu === `Menu, ${what}`, "each says the count to a screen reader", `${fresh.label} / ${fresh.tab} / ${fresh.headerMenu}`);
-  chk(fresh.youTab === null, "the bottom bar's You, which opens the stats page, carries no dot and no count", String(fresh.youTab));
-  chk(fresh.news && fresh.news.href === "/inbox/" && fresh.news.text === `${nAnn} new ${nAnn === 1 ? "announcement" : "announcements"} in your inbox`, "the phone menu starts with a line that names them and opens the inbox", JSON.stringify(fresh.news));
-  chk(JSON.stringify(fresh.line) === JSON.stringify([`${nAnn} new`, `${nAnn} new`]), "and the count sits beside Inbox in the You panel and the phone menu", JSON.stringify(fresh.line));
-  await page.click("#section-button-you");
-  await page.waitForTimeout(200);
-  const youItem = await page.evaluate(() => {
-    const a = document.querySelector('#section-panel-you a[href="/inbox/"]');
-    return a ? { row: a.closest("li").textContent.replace(/\s+/g, " ").trim(), link: a.textContent.trim(), visible: a.offsetParent !== null } : null;
-  });
-  chk(youItem && youItem.visible && (youItem.row === `Inbox ${nAnn} new` || youItem.row === `Inbox${nAnn} new`) && youItem.link === "Inbox", "in the open You panel the count is beside the link, not in it", JSON.stringify(youItem));
-  await page.keyboard.press("Escape");
-  await page.goto(B + "/inbox/", { waitUntil: "load" });
-  await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
-  const inbox = await page.evaluate(() => ({
-    items: document.querySelectorAll("[data-announcement-at]").length,
-    fresh: [...document.querySelectorAll(".inbox__new")].filter((e) => !e.hidden).length,
-    status: document.getElementById("inbox-status").textContent,
-    welcome: !!document.getElementById("welcome"),
-    dot: !document.querySelector("[data-inbox-dot]").hidden,
+  const menus = await page.evaluate(() => ({
+    marks: document.querySelectorAll("[data-inbox-dot], [data-inbox-count], [data-inbox-news], [data-inbox-menu]").length,
+    dates: document.getElementById("site-header").hasAttribute("data-inbox-dates"),
+    links: document.querySelectorAll('a[href="/inbox/"]').length,
+    you: document.getElementById("section-button-you").getAttribute("aria-label"),
+    menu: document.getElementById("header-menu").getAttribute("aria-label"),
   }));
-  chk(inbox.items === nAnn && inbox.welcome, "/inbox/ lists every announcement, the welcome one included", JSON.stringify(inbox));
-  chk(inbox.fresh === nAnn && /new announcement/.test(inbox.status), "each unread one is marked New, and the page says how many", inbox.status);
-  chk(!inbox.dot, "opening it clears the count on the page it was opened on");
-  const pI = await profileOf(page);
-  chk(pI && typeof pI.inboxReadAt === "string" && pI.inboxReadAt >= first.dates.split(" ")[0], "the read mark is in the profile", pI && pI.inboxReadAt);
-  await page.goto(B + "/", { waitUntil: "load" });
-  chk(await page.evaluate(() => [...document.querySelectorAll("[data-inbox-dot], [data-inbox-count], [data-inbox-news]")].every((e) => e.hidden) && document.getElementById("section-button-you").getAttribute("aria-label") === "You" && document.getElementById("header-menu").getAttribute("aria-label") === "Menu" && !document.querySelector("#tab-bar [data-inbox-menu]").hasAttribute("aria-label")), "and on the next page the count is gone: You is plain You and Menu plain Menu again");
-  await page.goto(B + "/inbox/", { waitUntil: "load" });
-  await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
-  chk(/Nothing new/.test(await page.textContent("#inbox-status")), "a second visit says nothing is new");
+  chk(menus.marks === 0 && !menus.dates && menus.links === 0, "no dot, count, inbox line or Inbox link anywhere in the menus", JSON.stringify(menus));
+  chk(menus.you === "You" && menus.menu === "Menu", "You and Menu keep their plain names", `${menus.you} / ${menus.menu}`);
+  const after = await profileOf(page);
+  const { inboxReadAt: _gone, ...rest } = before || {};
+  chk(after && !("inboxReadAt" in after), "the read mark the profile kept for the inbox is removed on load", after && after.inboxReadAt);
+  const same = (k) => JSON.stringify(after && after[k]) === JSON.stringify(rest[k]);
+  chk(after && Object.keys(rest).every((k) => k in after) && ["id", "name", "createdAt", "settings", "preferences", "sessions", "lifetime"].every(same), "and nothing else in the profile went or changed");
 
   /* ---- T. tags ---- */
   console.log("\n## T. Result tags");

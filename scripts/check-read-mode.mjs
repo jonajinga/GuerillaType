@@ -259,7 +259,7 @@ const ready = async (pg = p) => {
 const target = (pg = p) => pg.evaluate(() => window.__tt.target);
 const firstNonSpace = (t, o) => { while (o < t.length && /\s/.test(t[o])) o++; return o; };
 const readerText = (pg = p) => pg.evaluate(() => [...document.querySelectorAll(".reader__para")].map((el) => [...el.querySelectorAll(".reader__p, .reader__line")].map((x) => x.textContent).join("\n")));
-await p.goto(B + "/about/", { waitUntil: "load" });
+await p.goto(B + "/privacy/", { waitUntil: "load" });
 await p.evaluate(() => localStorage.clear());
 
 const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8"));
@@ -714,7 +714,7 @@ console.log("\nN. zen reading");
   const q = await newPage();
   const qerrs = [];
   q.on("pageerror", (e) => qerrs.push(String(e).slice(0, 200)));
-  await q.goto(B + "/about/", { waitUntil: "load" });
+  await q.goto(B + "/privacy/", { waitUntil: "load" });
   await q.evaluate(async () => { localStorage.setItem("tt:theme", "dark"); const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.background = "twilight"; p.preferences.readerSize = 4; return p; }); });
   await q.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
   await q.waitForSelector(".reader__para", { timeout: 10000 });

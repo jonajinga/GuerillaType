@@ -168,7 +168,7 @@ const grid = () => page.$$eval("#share-sheet [data-share-target]", (els) => els.
 // A fake page: any page plus a button that follows the contract. This is
 // exactly what the per-item pages will emit.
 console.log("\nA-E. the contract: an injected data-share button");
-await page.goto(B + "/about/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForFunction(() => !!window.ttOpenShareSheet, null, { timeout: t }),
   "A. share/share.js is loaded by main.js on every page (window.ttOpenShareSheet)");
 

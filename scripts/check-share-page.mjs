@@ -489,7 +489,7 @@ const waitOr = async (fn, msg, timeout = 9000) => {
 
 // =============================================================== B
 console.log("\nB. result-link.build(): four runs, four links");
-await page.goto(B + "/about/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForFunction(() => !!window.ttOpenShareSheet, null, { timeout: t }),
   "B. share/share.js loads (the module result-link builds on)");
 
