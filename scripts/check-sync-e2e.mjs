@@ -380,6 +380,8 @@ try {
 
   /* =============================================================== D2 */
   console.log("\n## D2. Highlights: those on library texts travel, folded one by one; those on your own texts never leave");
+  /* A fresh minute of the account's sync allowance (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
   {
     /* Through the store the reader uses (highlights/store.js), so the
        records are the reader's own; check-highlights drives the reader. */
