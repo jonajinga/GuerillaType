@@ -10,7 +10,7 @@
       "name": "owner",
       "why": "The repository names no person and no business. Its own address on GitHub is allowed (see allowed).",
       "scope": "all",
-      "terms": ["*ajinga*", "pikes peak web*", "pikespeakweb*"]
+      "terms": ["*ajinga*", "pikes peak web*", "pikespeakweb*", "inspector prime*", "inspectorprime*"]
     },
     {
       "name": "owner, own files",
@@ -45,9 +45,9 @@
     }
   ],
   "allowed": [
-    { "text": "github.com/jonajinga/guerillatype", "why": "the repository's own address, where the site links to its source" },
-    { "text": "github.com:jonajinga/guerillatype", "why": "the same address, as git writes it for SSH" },
-    { "text": "jonajinga/guerillatype", "why": "the same address, as the gh tool writes it" },
+    { "text": "github.com/jonajinga/GuerillaType", "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)" },
+    { "text": "github.com:jonajinga/GuerillaType", "why": "the same address, as git writes it for SSH" },
+    { "text": "jonajinga/GuerillaType", "why": "the same address, as the gh tool writes it" },
     { "text": "Q1 Revenue: $1,234,567.89", "why": "a lesson's sample business report: about a made-up firm, not the site" },
     { "text": "federal funding through Sept. 30", "why": "a lesson's sample news story: about a made-up bill, not the site" },
     { "text": "SUM(o.total) AS revenue", "why": "a lesson's sample SQL query" },
@@ -64,7 +64,8 @@
       "src/assets/vendor/**",
       "src/assets/fonts/licenses/**",
       "**/package-lock.json",
-      "scripts/fixtures/*-lejournal.txt",
+      "scripts/fixtures/*lejournal*",
+      "scripts/fixtures/wikipedia/**",
       "scripts/lib/covers.json",
       "scripts/lib/short-stories.json",
       "scripts/quotes-verification.json",

@@ -4725,8 +4725,9 @@ export const retired = {
 };
 
 /* Books Standard Ebooks does not have, which stay Project Gutenberg
-   texts (Metamorphosis among them, which is held back: Project Gutenberg
-   marks David Wyllie's translation as copyrighted). */
+   texts. (Metamorphosis was one until 8 November 2026: Project Gutenberg
+   marks David Wyllie's translation as copyrighted, so its files were
+   deleted from the repository.) */
 export const kept = [
   "20000-leagues",
   "a-modest-proposal",
@@ -4740,7 +4741,6 @@ export const kept = [
   "john-barleycorn",
   "life-on-mississippi",
   "maggie-girl-streets",
-  "metamorphosis",
   "mysterious-stranger",
   "penrod",
   "plutarchs-lives",

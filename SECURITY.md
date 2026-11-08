@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report a security problem privately, through GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability** (https://github.com/jonajinga/guerillatype/security/advisories/new). Only the maintainers can read the report.
+Please report a security problem privately, through GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability** (https://github.com/jonajinga/GuerillaType/security/advisories/new). Only the maintainers can read the report.
 
 Do not open a public issue or pull request for it, and do not post it anywhere else until a fix is live.
 

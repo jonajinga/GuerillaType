@@ -108,8 +108,17 @@ Then, on this machine:
   git checkout main && git reset --hard $REMOTE/main    # discards local main's old history
   git branch -D $BRANCH
 
+Then, on GitHub:
+
+  # The old "Refresh community stats" workflow runs (four of them) keep
+  # their logs after the history is gone. List them and delete each one:
+  gh run list -R jonajinga/GuerillaType --limit 200 --json databaseId,displayTitle,workflowName \
+    --jq '.[] | select((.workflowName + " " + .displayTitle) | test("community stats"; "i")) | .databaseId'
+  gh run delete <id> -R jonajinga/GuerillaType      # once for each id listed
+
 What a push cannot remove: GitHub keeps every pull request's commits under
 refs/pull/*, and forks and cached views keep what they hold. Old commits stay
-reachable by their address until GitHub support removes them; ask them to,
-naming the repository, once the push is done.
+reachable by their address until GitHub Support purges them. Once the push
+and the deletions are done, ask GitHub Support to remove the cached commits
+and pull request refs of jonajinga/GuerillaType.
 EOF

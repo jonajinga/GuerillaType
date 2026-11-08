@@ -1,9 +1,20 @@
 # Third-party notices
 
-GuerillaType is proprietary (see `src/license.md`). The components below are
-used under their own licences. None of them is copyleft in a way that reaches
-the rest of this code: the MPL-2.0 files are shipped unmodified, file by file,
-with their licence text alongside, and the LGPL dependency is build-time only.
+GuerillaType's own code, and the words the site wrote itself (the guide, the
+lessons and drills it made, and the rest of its copy), are dedicated to the
+public domain under CC0 1.0 Universal (see `LICENSE` and `src/license.md`).
+
+The dedication covers only that. Everything listed in this file is not the
+project's to dedicate, and keeps its own licence: among others satori
+(MPL-2.0), PDF.js (Apache-2.0), the fonts (SIL Open Font License 1.1), the
+Tatoeba word lists (CC BY 2.0 FR), the word lists built from wordfreq,
+FrequencyWords and Wikipedia (CC BY-SA 4.0), the one CC BY 3.0 key sound set,
+the Wikipedia articles and the Wikipedia test fixtures in
+`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), the code of conduct
+(CC BY 4.0), and the books, stories, pictures and covers credited below.
+None of them is copyleft in a way that reaches the rest of this code: the
+MPL-2.0 files are shipped unmodified, file by file, with their licence text
+alongside, and the LGPL dependency is build-time only.
 
 ## Shipped to browsers
 
@@ -990,6 +1001,12 @@ Every picture, by the key its files are named with:
 - `aesop-winter-i110`: "The Fisherman and the Little Fish", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i110_th.jpg). Published in 1919 and in the US public domain since 1 January 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on 1 January 2027. The scan is Project Gutenberg's (ebook 19994), a faithful copy, which adds no copyright.
 - `aesop-winter-i111`: "The Fighting Cocks and the Eagle", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i111_th.jpg). Published in 1919 and in the US public domain since 1 January 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on 1 January 2027. The scan is Project Gutenberg's (ebook 19994), a faithful copy, which adds no copyright.
 <!-- covers:end -->
+
+## Test fixtures
+
+`scripts/fixtures/wikipedia/` holds answers Wikipedia's API gave, kept so the Wikipedia gates run without the network (`scripts/wikipedia-dev.mjs` records them). The article text in them is by Wikipedia's contributors, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The one picture, a thumbnail of `MEK_II-371.jpg` from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg), is by GodeNehler, under CC BY-SA 4.0. They are stored compressed and are not changed.
+
+`scripts/fixtures/*lejournal*.txt` are pages of Octave Mirbeau's novel Le Journal d'une femme de chambre (1900), in the public domain, as the site's PDF import read them from a scanned edition.
 
 ## Code of conduct
 

@@ -73,7 +73,7 @@ My time is given freely. If you find this site useful, the most useful thing you
 
 ### Domain renewals
 
-`.com` domains run roughly $12–15/year through standard registrars (Cloudflare Registrar, Namecheap, Porkbun). The maintainer pays it.
+`.com` domains run roughly $12–15/year through standard registrars (Cloudflare Registrar, Namecheap, Porkbun).
 
 ## What the site will never do
 
