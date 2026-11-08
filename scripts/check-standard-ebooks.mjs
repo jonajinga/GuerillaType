@@ -205,7 +205,9 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   /* One card each for self-talk and facts, /og/self-talk.png and
      /og/facts.png (notes/self-talk.md, notes/facts.md). */
   const shortCards = (fs.existsSync("src/data/self-talk") ? 1 : 0) + (fs.existsSync("src/data/facts") ? 1 : 0);
-  const expectedCards = ids("quotes.json") + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards + songCards + shortCards
+  /* And one for all the quotes, /og/quotes.png (notes/quotes.md). */
+  const quoteCards = ids("quotes.json") ? 1 : 0;
+  const expectedCards = quoteCards + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards + songCards + shortCards
     + (await mods("lessons")) + (await mods("challenges")) + (await mods("drills")) + BAND_IDS.length * 202;
   let files = 0;
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };

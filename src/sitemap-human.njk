@@ -111,7 +111,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/songs/">Songs</a>: {{ songs.length | num }} songs published in 1930 or earlier, opened in the reader.</li>
       <li><a href="/self-talk/">Self-talk</a>: {{ selfTalk.lines.length | num }} encouraging lines from writers published in 1930 or earlier, opened in the reader.</li>
       <li><a href="/facts/">Facts</a>: {{ facts.list.length | num }} short facts, each checked against a named source, opened in the reader.</li>
-      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} literary quotes, searchable, with your own collections.</li>
+      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays and speeches, opened in the reader, with your own collections.</li>
       <li><a href="/poetry/">Poetry</a>: {{ poems.length | num }} public-domain poems.</li>
       <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
       <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
@@ -146,12 +146,6 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       {% for pa in parables %}
       <li><a href="/parables/{{ pa.id }}/">{{ pa.title }}</a></li>
-      {% endfor %}
-    </ul>
-    <h3>Quotes</h3>
-    <ul>
-      {% for q in quotes %}
-      <li><a href="/quotes/{{ q.id }}/">{{ q.text | verseInline | truncate(70) | safe }}</a> ({{ q.author | safe }})</li>
       {% endfor %}
     </ul>
     <h3>Idioms</h3>
@@ -273,7 +267,7 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
     <h3>Data files (JSON, public)</h3>
     <ul>
-      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog.</li>
+      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog, and <a href="/data/quote-sources.json">/data/quote-sources.json</a>: where each was found.</li>
       <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
       <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>

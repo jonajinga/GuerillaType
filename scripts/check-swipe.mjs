@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 /* Swipe to turn the page (the owner's request of 8 November 2026;
    util/page-swipe.js). On an emulated phone (390 x 844, touch), with
    touches sent the way a finger sends them (CDP Input.dispatchTouchEvent):
@@ -48,7 +49,10 @@ const browser = await chromium.launch();
 const errs = [];
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" };
 const BOOK = "pride-and-prejudice";
-const QUOTE = "q-emerson-friend", QUOTE_PREV = "q-wilde-nothing-prepare", QUOTE_NEXT = "q-emerson-trust";
+/* A quote and the ones either side of it in the list's own order, the
+   order of /data/quotes.json (by author since 8 November 2026). */
+const QUOTE_IDS = JSON.parse(readFileSync("src/data/quotes.json", "utf8")).map((q) => q.id);
+const QUOTE = "q-emerson-friend", QUOTE_PREV = QUOTE_IDS[QUOTE_IDS.indexOf(QUOTE) - 1], QUOTE_NEXT = QUOTE_IDS[QUOTE_IDS.indexOf(QUOTE) + 1];
 const SONG = "the-unquiet-grave", SONG_PREV = "the-u-s-a-recruit", SONG_NEXT = "unto-the-temple-of-thy-beauty";
 
 async function phone(opts = {}) {

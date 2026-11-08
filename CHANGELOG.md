@@ -24,6 +24,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - As with songs, neither has a page per item: a line or a fact opens in the reader, with Previous and Next through its list, and Type types it. A fact's source is linked under it in the reader, and every source is listed with the day it was checked. After a run, the results card's Details names a line's book and printing or a fact's source, and Next goes on to the next line or fact.
 - Each is its own mode in your stats, Self-talk and Fact, and counts toward your totals, streak and XP. Highlights, notes, read marks and your place work as in any other text; share links name the line or fact and never carry its words. The site search finds both.
 
+## More quotes, on one list (2026-11-08)
+
+- [Quotes](/quotes/) has 1,661 quotes now, from 199: famous lines from Shakespeare, Milton, Pope, Byron, Wordsworth, Tennyson, Burns, Longfellow, Burke, Emerson, Lincoln and more, every one published in 1930 or earlier, or said by a United States official in office. More are coming.
+- A quote has no page of its own. Its words open it in the reader, where Add to favorites and your rating sit under it, and Type types it on the practice page, as before. An old link to a quote's page opens that quote in the reader. Your typed marks, read marks, favorites, ratings, collections, personal bests and shared links all keep working.
+- Search the list by words, author, work or year. Keep one time, one author, where it was found (a text on this site, a quotation dictionary, or the earlier picks) or a length, or your marks, and sort by author, year, length or what you typed last.
+- Each new quote was found through John Bartlett's Familiar Quotations (1905) and is typed from its own work: as the book, play, poem or speech on this site prints it, or as an early printing on Project Gutenberg has it. After a run, the results card's Details names the work and the place in it, links that place on this site or the printing, names the dictionary page, and says why the quote may be here. The license page credits the dictionary.
+- Today's quote is picked from all of them, and one day's quote is no guide to the next.
+
 ## Swipe to turn the page (2026-11-08)
 
 - On a phone or a tablet, swipe left to go on and right to go back wherever you read: in the reader, one paragraph when you read one alone and a chapter (a page of a Wikipedia article, a part of a song) when you read a whole one; on a book's, story's or speech's own page, its pages; and on the page of a quote, idiom, parable or poem, the one either side. Read on the practice page and Zen swipe the same way.
