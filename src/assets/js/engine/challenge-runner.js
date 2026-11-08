@@ -3,7 +3,7 @@
 
 import { TypingEngine } from "./typing-engine.js";
 import { testText } from "./wordpicker.js";
-import { loadQuotes, pickQuote } from "./quotes.js";
+import { randomQuote } from "./quotes.js";
 import { loadLessons } from "./lesson-text.js";
 
 /* The word list a challenge's text is drawn from, by its source: the
@@ -76,8 +76,7 @@ export async function buildSourceText(source, opts = {}) {
          letter or digit (src/_data/challenges.js gathers them). */
       return testText(source.pool || [], n);
     case "quote": {
-      const quotes = await loadQuotes();
-      const q = pickQuote(quotes, source.length);
+      const q = await randomQuote(source.length);
       return q ? q.text : "the quick brown fox jumps over the lazy dog";
     }
     case "pangrams": {

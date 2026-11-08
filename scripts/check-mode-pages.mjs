@@ -77,6 +77,12 @@ const DATA = {
    (reading src/_data/books.js here would read every book). */
 const LIBRARY = await fetch(`${B}/data/library-list.json`).then((r) => r.json()).catch(() => null);
 DATA.library = LIBRARY ? LIBRARY.books.length : 0;
+/* Each paged list's ids, in its order: the library's as the build wrote
+   them, the quotes' as src/data/quotes.json keeps them. */
+const LIST_IDS = {
+  library: LIBRARY ? LIBRARY.books.map((b) => b[0]) : [],
+  quotes: (await imp("src/_data/quotes.js")).map((q) => q.id),
+};
 for (const k of ["challenges", "drills", "lessons", "wordlists"]) {
   const L = modeLists[k];
   chk(L.rows.length === DATA[k], `A1 ${k}: one row per item in the catalog`, `${L.rows.length} of ${DATA[k]}`);
@@ -100,12 +106,12 @@ const PAGES = [
   { key: "drills-en", path: "/drills/en/", many: "drills", data: "drillsEn" },
   { key: "lessons", path: "/lessons/", many: "lessons" },
   { key: "wordlists", path: "/wordlists/", many: "word lists" },
-  { key: "quotes", path: "/quotes/", many: "quotes" },
+  { key: "quotes", path: "/quotes/", many: "quotes", paged: 200, pager: "quotes" },
   { key: "poem", path: "/poetry/", many: "poems", data: "poetry" },
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
-  { key: "library", path: "/library/", many: "books", paged: 100 },
+  { key: "library", path: "/library/", many: "books", paged: 100, pager: "library" },
   { key: "speeches", path: "/speeches/", many: "speeches" },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
@@ -177,14 +183,15 @@ for (const pg of PAGES) {
     if (pg.paged) {
       /* A hundred to a page, in the list's order, and a pager to every
          page. */
-      pg.order = new Map(LIBRARY.books.map((b, i) => [b[0], i]));
-      const want = LIBRARY.books.slice(0, pg.paged).map((b) => b[0]);
+      const ids = LIST_IDS[pg.key];
+      pg.order = new Map(ids.map((id, i) => [id, i]));
+      const want = ids.slice(0, pg.paged);
       const pages = Math.ceil(total / pg.paged);
-      const pager = await p.$$eval("#library-pager a[href], #library-pager [aria-current]", (els) => els.map((e) => e.getAttribute("href") || "here"));
+      const pager = await p.$$eval(`#${pg.pager}-pager a[href], #${pg.pager}-pager [aria-current]`, (els) => els.map((e) => e.getAttribute("href") || "here"));
       chk(got.rows === pg.paged && got.shown === pg.paged && same(got.ids, want), `B1 no JavaScript: the first ${pg.paged} rows, in the list's order, are there and shown`, `${got.shown} shown, ${got.rows} rows`);
-      chk(new Set(pager.filter((h) => /^\/library\/page\/\d+\/$/.test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
+      chk(new Set(pager.filter((h) => new RegExp(`^/${pg.pager}/page/\\d+/$`).test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
       chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
-      chk(got.starts >= pg.paged, "B4 every row links to its book", `${got.starts} links`);
+      chk(got.starts >= pg.paged, "B4 every row links to its start", `${got.starts} links`);
     } else {
       chk(got.rows === total && got.shown === total, `B1 no JavaScript: every row is there and shown`, `${got.shown} shown, ${got.rows} rows, ${total} in the data`);
       chk(got.count.trim() === `${fmt(total)} ${pg.many}` || got.count.trim().startsWith(`${fmt(total)} ${pg.many} · `), "B3 no JavaScript: the count is the data's", got.count);
@@ -462,6 +469,36 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   r = await look();
   chk(same(r.shown, want) && r.pager, "M4 cleared, the page is its own hundred again");
   chk(errors.length === 0, "M5 no script error", errors.slice(0, 2).join(" | "));
+  await ctx.close();
+}
+
+/* ── Q. the quotes' further pages ─────────────────────────────────── */
+if (!ONLY || ONLY.has("quotes")) {
+  console.log("\nQ. the quotes' further pages");
+  const ctx = await desk();
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(`${B}/quotes/page/2/`, { waitUntil: "load" });
+  await waitDrawn(p);
+  const look = () => p.evaluate(() => ({
+    shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
+    count: document.querySelector("[data-lc-count]").textContent,
+    pager: !!(document.getElementById("quotes-pager") || {}).offsetParent,
+  }));
+  const ids = LIST_IDS.quotes;
+  const want = ids.slice(200, 400);
+  let r = await look();
+  chk(same(r.shown, want) && r.pager && r.count === `${fmt(ids.length)} quotes, 201 to 400 on this page`, "Q1 /quotes/page/2/ with nothing chosen: its own two hundred, its count and its pager", `${r.shown.length} shown; ${r.count}`);
+  await p.fill("[data-lc-q]", "liberty");
+  await waitDrawn(p);
+  r = await look();
+  chk(!r.pager && r.shown.length > 0 && /^[\d,]+ of 3,|^[\d,]+ of [\d,]+ quotes/.test(r.count), "Q2 a search there looks through every quote, without the pager", `${r.shown.length} shown; ${r.count}`);
+  await p.fill("[data-lc-q]", "");
+  await waitDrawn(p);
+  r = await look();
+  chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own two hundred again");
+  chk(errors.length === 0, "Q4 no script error", errors.slice(0, 2).join(" | "));
   await ctx.close();
 }
 

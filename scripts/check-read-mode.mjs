@@ -302,7 +302,9 @@ for (const [kind, id, dir] of ITEMS) {
   /* A quote has no page of its own (notes/quotes.md): its row on the
      list opens it in the reader. */
   await p.goto(B + (kind === "quote" ? dir : dir + id + "/"), { waitUntil: "load" });
-  const link = kind === "quote" ? await p.$(`#quotes-list .lib-item[data-id="${id}"] .lib-item__title`) : await p.$("#corpus-read-link");
+  /* The list's HTML holds its first two hundred; the rest are drawn
+     once /data/quotes-list.json is in (pages/quotes-boot.js). */
+  const link = kind === "quote" ? await p.waitForSelector(`#quotes-list .lib-item[data-id="${id}"] .lib-item__title`, { state: "attached", timeout: 15000 }).catch(() => null) : await p.$("#corpus-read-link");
   if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row on the list opens it in the reader");
   else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
   /* A row past the first page of the list is not shown: go to its address. */

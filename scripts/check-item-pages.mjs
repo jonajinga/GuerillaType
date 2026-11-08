@@ -179,9 +179,19 @@ const retired = readJson(join(process.cwd(), "scripts", "lib", "quote-pages.json
 const unmoved = retired.filter((id) => !goneIds.includes(id) && (!redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`)));
 chk(unmoved.length === 0, `src/_redirects sends each of the ${retired.length} old quote pages to the quote in the reader`, unmoved.slice(0, 3).join(", "));
 {
-  const html = readFileSync(join(ROOT, "quotes", "index.html"), "utf8");
-  const rows = (html.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?q-/g) || []).length;
-  chk(rows === quotes.length, "/quotes/ has one row per quote", `${rows} rows, ${quotes.length} quotes`);
+  /* Two hundred to a page (src/quotes.njk): /quotes/, then
+     /quotes/page/2/ and on. With JavaScript, /quotes/ draws the rest
+     from /data/quotes-list.json, which holds every quote. */
+  const pages = [readFileSync(join(ROOT, "quotes", "index.html"), "utf8")];
+  for (let n = 2; existsSync(join(ROOT, "quotes", "page", String(n), "index.html")); n++) pages.push(readFileSync(join(ROOT, "quotes", "page", String(n), "index.html"), "utf8"));
+  const perPage = pages.map((h) => (h.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?q-/g) || []).length);
+  const html = pages.join("\n");
+  const rows = perPage.reduce((a, b) => a + b, 0);
+  chk(rows === quotes.length && perPage.slice(0, -1).every((n) => n === 200), "the quotes' pages have one row per quote, two hundred to a page", `${rows} rows on ${pages.length} pages, ${quotes.length} quotes`);
+  chk(Buffer.byteLength(pages[0]) < 300000, "/quotes/ is under 300 KB of HTML", `${Math.round(Buffer.byteLength(pages[0]) / 1024)} KB`);
+  let listed = null;
+  try { listed = readJson(join(ROOT, "data", "quotes-list.json")); } catch {}
+  chk(!!listed && listed.rows.length === quotes.length && listed.rows.every((r, i) => r[0] === quotes[i].id), "/data/quotes-list.json holds every quote, in the list's order", listed ? `${listed.rows.length} rows` : "missing");
   const noRead = quotes.filter((q) => !html.includes(`/read/?quote=${q.id}`)).map((q) => q.id);
   chk(noRead.length === 0, "each row's words open the quote in the reader", noRead.slice(0, 3).join(", "));
   const noType = quotes.filter((q) => !new RegExp(`qid=${q.id}(&|&amp;)from=quote`).test(html)).map((q) => q.id);

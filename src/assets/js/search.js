@@ -15,8 +15,8 @@
    What is searched: every page (the hand-written PAGES below, then the
    generated /data/search-pages.json, which also gives each place the
    menus name its section, Practice, Learn, Library, You or More, and the
-   old description words), and every quote, book, poem, idiom and fable,
-   each opening its own page, and every song, rhyme and tongue twister,
+   old description words), and every book, poem, idiom and fable, each
+   opening its own page, and every quote, song, rhyme and tongue twister,
    opening in the reader. Long texts match only where they hold the
    words as typed; titles, authors and sections also match letters in
    order, so "chrstmas" still finds A Christmas Carol.

@@ -31,6 +31,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Search the list by words, author, work or year. Keep one time, one author, where it was found (a text on this site, a quotation dictionary, or the earlier picks) or a length, or your marks, and sort by author, year, length or what you typed last.
 - Each new quote is typed from its own work: as the book, play, poem or speech on this site prints it, or as an early printing on Project Gutenberg has it. About 1,460 were found through John Bartlett's Familiar Quotations (1905), and about 2,240 by reading the site's own texts with Wikiquote's lists of known lines as a guide. After a run, the results card's Details names the work and the place in it, links that place on this site or the printing, names the dictionary page where there is one, and says why the quote may be here. The license page credits the dictionary.
 - Today's quote is picked from all of them, and one day's quote is no guide to the next.
+- The list opens fast on a phone: the page holds its first 200 quotes and draws the rest once it has loaded, 200 at a time with Show more, and the search, filters and sorts reach every quote. Without JavaScript the list is 200 to a page, with a link to each page. A quote test reads only a small file that holds its quote, not the whole list.
 
 ## Swipe to turn the page (2026-11-08)
 

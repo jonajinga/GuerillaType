@@ -27,7 +27,7 @@ import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/p
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
-import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
+import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -1373,24 +1373,27 @@ async function buildText() {
     return buildSourceText(src, { wordlist, pangrams, count: sourceCount(activeChallenge) });
   }
   if (state.mode === "quote") {
-    const all = await loadQuotes();
+    /* A test types one quote, read from its own small file
+       (engine/quotes.js); the whole list is loaded only for your
+       favorites, a collection or a tag, which choose among many. */
+    const all = params.get("collection") || state.quote === "favorites" || state.quoteTag ? await loadQuotes() : null;
     /* A quote taken off the site (engine/gone-quotes.js) leaves the
        trail of this tab, so Previous and Next never land on it. */
-    pruneQuoteTrail(all);
+    if (quoteTrail.ids.length) { const gone = await goneQuoteIds(); pruneQuoteTrail((id) => !gone.has(id)); }
     let q;
     /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
        by its id, whatever the address or the length chosen. */
     const fromTrail = state._quoteFromTrail || null;
     state._quoteFromTrail = null;
-    if (fromTrail) q = all.find((x) => x.id === fromTrail) || null;
+    if (fromTrail) q = await quoteById(fromTrail);
     /* The quote the early script drew before this module loaded (today's,
        one by its id, or one of the chosen length, picked there), when it
        answers this same choice: the test types the quote on screen. */
     const early = window.__ttFirst && window.__ttFirst.variant === "quote" ? window.__ttFirst : null;
     const sel = params.get("qid") ? "id" : state.quote;
     if (!q && early && early.sel === sel && (sel !== "id" || early.qid === params.get("qid")) && !params.get("collection") && sel !== "favorites") {
-      const hit = all.find((x) => x.id === early.qid);
-      /* Tidied the way dailyQuote and pickQuote tidy theirs; a quote by
+      const hit = await quoteById(early.qid);
+      /* Tidied the way todaysQuote and pickQuote tidy theirs; a quote by
          its id, or one picked from the whole list, stands as stored. */
       const tidied = sel === "daily" || sel === "short" || sel === "medium" || sel === "long";
       if (hit) q = tidied ? normalizeQuote(hit) : hit;
@@ -1398,7 +1401,7 @@ async function buildText() {
     if (q) {
       // Adopted, or taken from the trail: nothing to pick.
     } else if (params.get("qid")) {
-      q = all.find((x) => x.id === params.get("qid"));
+      q = await quoteById(params.get("qid"));
       /* A link to a quote taken off the site: say so plainly, and type
          another (the fallback below picks one). */
       if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
@@ -1437,15 +1440,17 @@ async function buildText() {
       // accepts an exclude-id arg; we feed it state._lastCorpusId.quote.
       const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
       q = state.quote === "daily"
-        ? dailyQuote(all)
-        : pickQuote(all, state.quote, state.quoteTag || "", lastId);
+        ? await todaysQuote()
+        : all ? pickQuote(all, state.quote, state.quoteTag || "", lastId) : await randomQuote(state.quote, lastId);
     }
     // Fallback: if no quote resolved (qid not found, daily empty,
     // pickQuote miss), grab any quote from the corpus.
-    if (!q && all.length) {
+    if (!q && all && all.length) {
       const lastId = state._lastCorpusId && state._lastCorpusId.quote;
       const pool = all.length > 1 && lastId ? all.filter((x) => x.id !== lastId) : all;
       q = pool[Math.floor(Math.random() * pool.length)];
+    } else if (!q) {
+      q = await randomQuote("random", state._lastCorpusId && state._lastCorpusId.quote);
     }
     // Remember which quote we just served so the next pick can
     // explicitly skip it.
@@ -6516,9 +6521,9 @@ function saveQuoteTrail() {
 /* Drop from the trail every id that is not a quote on the site now (one
    taken off since this tab had it), keeping the place on the quote the
    test is at, or the nearest one before it. */
-function pruneQuoteTrail(all) {
-  if (!Array.isArray(all) || !all.length || !quoteTrail.ids.length) return;
-  const live = new Set(all.map((x) => x.id));
+function pruneQuoteTrail(isLive) {
+  if (!quoteTrail.ids.length) return;
+  const live = { has: isLive };
   if (quoteTrail.ids.every((id) => live.has(id))) return;
   let pos = -1;
   const ids = [];

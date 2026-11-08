@@ -60,7 +60,20 @@
         if (info && !(info.part === 0 && b.text)) get(base + info.part + ".json");
       }).catch(function () {});
     }
-    else if (m === "quote" || (!m && !deep && saved.m === "quote")) f.push("/data/quotes.json");
+    else if (m === "quote" || (!m && !deep && saved.m === "quote")) {
+      /* One quote file (engine/quotes.js, quoteShardOf and todaysQuote,
+         hand copies): the quote's own, today's, or one at random, which
+         typing-shell.njk then picks from (window.__ttQuoteShard). A
+         favorite or a collection needs the whole list. */
+      var QS = 32, qid = q.get("qid"), qsel = (q.has("mode") ? q.get("quote") : saved.q) || "medium", qn;
+      if (q.get("collection") || (!qid && qsel === "favorites")) f.push("/data/quotes.json");
+      else {
+        if (qid) { var fh = 2166136261; for (var qi = 0; qi < qid.length; qi++) { fh ^= qid.charCodeAt(qi); fh = Math.imul(fh, 16777619); } qn = (fh >>> 0) % QS; }
+        else if (qsel === "daily") { var dh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; qn = (dh >>> 0) % QS; }
+        else qn = window.__ttQuoteShard = Math.floor(Math.random() * QS);
+        f.push("/data/quotes/" + qn + ".json");
+      }
+    }
     else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
     else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
     else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");

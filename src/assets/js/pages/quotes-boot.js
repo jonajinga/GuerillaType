@@ -1,8 +1,15 @@
 /* The quotes page: the list and your collections (src/quotes.njk).
 
-   The rows are in the page's HTML: one per quote, the quote linked to the
-   reader (no quote has a page of its own; notes/quotes.md), its author,
-   work and year, a space kept for its marks, and Type. This adds a
+   A row per quote: the quote linked to the reader (no quote has a page
+   of its own; notes/quotes.md), its author, work and year, a space kept
+   for its marks, and Type. The page's HTML holds its own two hundred,
+   which is the list without JavaScript (two hundred to a page, with a
+   pager). This draws every other quote from /data/quotes-list.json
+   (src/quotes-list-data.njk), in the same order and with the same
+   words, hidden until the controls show them, as the library does
+   (library-boot.js): /quotes/ then shows every quote 200 at a time, with
+   Show more, and a page past the first shows its own two hundred and
+   the pager until a search, a filter or a sort is chosen. This adds a
    check to the quotes this profile has typed, an open book to the ones
    it has read in the reader (engine/reading.js) and a heart to its
    favorites, runs the search and the length filters (which hide the rows
@@ -35,15 +42,23 @@ const collsBar = document.getElementById("quotes-collection-bar");
 const activeCollName = document.getElementById("active-collection-name");
 const activeCollCount = document.getElementById("active-collection-count");
 
+const lcRoot = document.querySelector('[data-lc="quotes"]');
+const results = document.getElementById("quotes-list");
+const rowsEl = document.getElementById("quotes-rows");
+const pager = document.getElementById("quotes-pager");
+const FROM = Number(rowsEl.dataset.from) || 0;
+
 /* Each row: its id, its text, its marks and its Type. */
-const rows = [...document.querySelectorAll("#quotes-list .lib-item")].map((el) => {
+const rowOf = (el) => {
   const title = el.querySelector(".lib-item__title");
   return {
     el, id: el.dataset.id, text: title.textContent.trim(),
     marks: el.querySelector(".lib-item__marks"), type: el.querySelector(".lib-item__type"),
   };
-});
-const byId = new Map(rows.map((r) => [r.id, r]));
+};
+let rows = [...rowsEl.querySelectorAll(".lib-item")].map(rowOf);
+let byId = new Map(rows.map((r) => [r.id, r]));
+const own = new Set(byId.keys());
 
 let collectingFor = null; // the collection "Add quotes" is filling
 let favSet = new Set();
@@ -58,11 +73,69 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
    each draw so a favorite added in the reader shows when you come
    back. The marks go in the space each row keeps for them, so nothing
    moves. */
-const list = mountListControls({
-  root: document.querySelector('[data-lc="quotes"]'),
-  results: document.getElementById("quotes-list"),
+let list = null;
+const countEl = lcRoot.querySelector("[data-lc-count]");
+const pageCount = countEl.textContent;
+const searchEl = lcRoot.querySelector("[data-lc-q]");
+const got = window.__quotesList || fetch("/data/quotes-list.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+got.then(mount).catch((e) => {
+  console.warn("[quotes] list", e);
+  /* The page's own two hundred and its pager stay; the controls, which
+     need every quote, go. */
+  results.removeAttribute("data-lc-wait");
+  const bar = lcRoot.querySelector(".lc-bar");
+  if (bar) bar.style.display = "none";
+  countEl.textContent = `${pageCount}. The rest of the list did not load, so search and the filters are off. Check your connection, then reload the page.`;
+  renderCollections();
+});
+
+/* A row as the page's HTML has it (src/quotes.njk), hidden until the
+   controls show it. */
+const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
+function rowHtml(q, authors) {
+  const [id, text, ai, source, part, year, era, from, y] = q;
+  const [author, by] = authors[ai] || ["", ""];
+  const n = text.length;
+  const work = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
+  const line = esc(author) + (work ? ` · ${work}` : "") + (year ? ` · ${year}` : "");
+  const sy = y == null ? "" : ` data-s-year="${y}" data-s-newest="${y}"`;
+  const e = esc(id);
+  return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : "long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
+    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}">${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
+    + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote" aria-describedby="t-${e}">Type</a></li>`;
+}
+
+function mount(data) {
+  const typed = searchEl.value;
+  /* Every quote in the list's order: the page's own rows where they
+     are, the rest drawn around them. */
+  const before = [], after = [];
+  let seenOwn = false;
+  for (const q of data.rows || []) {
+    if (own.has(q[0])) { seenOwn = true; continue; }
+    (seenOwn ? after : before).push(rowHtml(q, data.authors || []));
+  }
+  if (before.length) rowsEl.insertAdjacentHTML("afterbegin", before.join(""));
+  if (after.length) rowsEl.insertAdjacentHTML("beforeend", after.join(""));
+  rows = [...rowsEl.querySelectorAll(".lib-item")].map(rowOf);
+  byId = new Map(rows.map((r) => [r.id, r]));
+  list = mountQuotes();
+  if (collectingFor) setActions();
+  renderCollections();
+  forgetGoneMarks();
+  /* Letters typed into the search before the list arrived. */
+  if (typed && !searchEl.value) { searchEl.value = typed; searchEl.dispatchEvent(new Event("input")); }
+}
+
+function mountQuotes() { return mountListControls({
+  root: lcRoot,
+  results,
   /* The reader's Previous and Next follow this list (reader/siblings.js). */
   keepOrder: true,
+  /* A page past the first shows its own two hundred until something is
+     chosen, with its pager; /quotes/ shows them all. */
+  idle: FROM > 0 ? (r) => own.has(r.id) : null,
+  idleCount: pageCount,
   progress() {
     const p = getActive();
     favSet = new Set(favoriteIds(p));
@@ -91,10 +164,11 @@ const list = mountListControls({
     const said = state.q.trim();
     return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No quotes match these filters.";
   },
-  onRender(matched) {
+  onRender(matched, shown, { idle }) {
     favLink.hidden = !(list && list.state.f.status === "fav" && favSet.size && matched.length);
+    if (pager) pager.hidden = !(idle && FROM > 0);
   },
-});
+}); }
 function mark() { if (list) list.refresh(); }
 
 randomBtn.addEventListener("click", () => {
@@ -287,8 +361,7 @@ document.getElementById("collection-new").addEventListener("click", async () => 
 /* Back to this page from the reader or a test: the browser may show
    it from memory, so draw the marks, favorites and collections again. A
    search the browser kept in the field is applied too. */
-window.addEventListener("pageshow", (e) => { if (e.persisted) renderCollections(); });
-renderCollections();
+window.addEventListener("pageshow", (e) => { if (e.persisted && list) renderCollections(); });
 
 /* Quotes taken off the site (engine/gone-quotes.js). A link to one of
    their old pages lands here with ?gone=1, and the page says so. A mark this
@@ -296,7 +369,8 @@ renderCollections();
    collection) is let go quietly; the list is asked for only when the
    profile holds an id that is not on this page. */
 if (new URLSearchParams(location.search).has("gone")) document.getElementById("quotes-gone").hidden = false;
-if ([...heldQuoteIds(getActive())].some((id) => !byId.has(id))) {
+function forgetGoneMarks() {
+  if (![...heldQuoteIds(getActive())].some((id) => !byId.has(id))) return;
   goneQuoteIds().then((gone) => {
     if (forgetGone(gone)) { mark(); renderCollections(); }
   });

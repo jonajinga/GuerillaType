@@ -219,6 +219,20 @@ async function browserHalf(B) {
   const goneId = removed.ids[0];
   const live = a.find((q) => q.text.length < 60) || a[0];
   try {
+    /* A quote test reads one small file, not every quote
+       (engine/quotes.js): by its id, today's, and one of a length. */
+    const asked = [];
+    page.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.startsWith("/data/quotes")) asked.push(u.pathname); });
+    const far = a.filter((q) => !String(q.text).includes("\n")).pop();
+    for (const [addr, want] of [[`/practice/?mode=quote&quote=id&qid=${far.id}`, far.text], ["/practice/?mode=quote&quote=daily", null], ["/practice/?mode=quote&quote=long", null]]) {
+      asked.length = 0;
+      await page.goto(B + addr, { waitUntil: "domcontentloaded" });
+      const t = await page.waitForFunction(() => window.__tt && window.__tt.target ? String(window.__tt.target) : null, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+      await page.waitForTimeout(500);
+      const okText = want ? t.replace(/\s+/g, " ").startsWith(String(want).replace(/\s+/g, " ").slice(0, 30)) : t.length > 0;
+      chk(okText && !asked.includes("/data/quotes.json") && asked.some((u) => /^\/data\/quotes\/\d+\.json$/.test(u)), `the practice page types ${addr.split("?")[1]} from one quote file, without /data/quotes.json`, `${[...new Set(asked)].join(" ")} | ${t.slice(0, 30)}`);
+    }
+
     /* The practice page: the link names a gone quote. */
     await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${goneId}`, { waitUntil: "domcontentloaded" });
     const said = await page.waitForFunction(() => { const t = document.getElementById("toast"); return t && !t.hidden && /no longer on the site/.test(t.textContent) ? t.textContent : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
@@ -236,6 +250,9 @@ async function browserHalf(B) {
     /* The quote's old page goes to the list, which says why. */
     await page.goto(`${B}/quotes/?gone=1`, { waitUntil: "domcontentloaded" });
     const note = await page.waitForFunction(() => { const n = document.getElementById("quotes-gone"); return n && !n.hidden ? n.textContent.trim() : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+    /* The page's HTML holds its first two hundred; the rest are drawn
+       from /data/quotes-list.json (pages/quotes-boot.js). */
+    await page.waitForSelector('[data-lc="quotes"][data-lc-ready]', { timeout: 15000 }).catch(() => {});
     const rows = await page.evaluate(() => document.querySelectorAll("#quotes-list .lib-item").length);
     const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
     chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);

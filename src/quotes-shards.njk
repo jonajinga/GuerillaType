@@ -1,0 +1,11 @@
+---
+pagination:
+  data: quoteShards
+  size: 1
+  alias: shard
+permalink: "/data/quotes/{{ shard.n }}.json"
+eleventyExcludeFromCollections: true
+---
+{#- One of the files the practice page reads a quote from
+    (src/_data/quoteShards.js, engine/quotes.js). -#}
+{{ shard.items | dump | safe }}

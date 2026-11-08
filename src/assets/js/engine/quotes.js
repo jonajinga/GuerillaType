@@ -1,6 +1,71 @@
-/* Quote loader. Loads /data/quotes.json once; filters by length bucket.
-   Where each quote was found is in /data/quote-sources.json (notes/
-   quotes.md), read only for the results card's Source row. */
+/* Quote loader. A test types one quote, and reads it from one of a few
+   files, /data/quotes/<n>.json (src/quotes-shards.njk), each an object
+   of quotes by id, a quote in file quoteShardOf(id): by its id, today's,
+   or one of a length, at random. The whole list, /data/quotes.json, is
+   loaded only where every quote is needed (favorites, a collection, a
+   challenge). Where each quote was found is in
+   /data/quote-sources.json (notes/quotes.md), read only for the results
+   card's Source row. partials/practice/typing-shell.njk and
+   early-data.njk hold hand copies of quoteShardOf and of today's pick,
+   for the first paint: change them together. */
+
+export const QUOTE_SHARDS = 32;
+export function quoteShardOf(id) {
+  let h = 2166136261;
+  const s = String(id);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % QUOTE_SHARDS;
+}
+const shards = new Map();
+function loadShard(n) {
+  if (!shards.has(n)) {
+    const p = fetch(`/data/quotes/${n}.json`, { cache: "default" }).then((r) => {
+      if (!r.ok) throw new Error(`quotes ${n}: HTTP ${r.status}`);
+      return r.json();
+    });
+    p.catch(() => shards.delete(n));
+    shards.set(n, p);
+  }
+  return shards.get(n);
+}
+const own = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
+
+/* One quote by its id, or null when there is none. */
+export async function quoteById(id) {
+  if (!id) return null;
+  if (_quotes) return _quotes.find((q) => q.id === id) || null;
+  const all = await loadShard(quoteShardOf(id));
+  return own(all, id) ? all[id] : null;
+}
+
+/* Today's: the same for every visitor on the same day. The UTC day is
+   mixed first (a 32-bit hash), so one day's quote is no guide to the
+   next's: its low bits pick the file, the rest the quote in it. */
+function dayHash() {
+  const day = Math.floor(Date.now() / 86400000);
+  let h = Math.imul(day ^ 0x9e3779b9, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+export async function todaysQuote() {
+  const h = dayHash();
+  const items = Object.values(await loadShard(h % QUOTE_SHARDS));
+  return items.length ? normalize(items[Math.floor(h / QUOTE_SHARDS) % items.length]) : null;
+}
+
+/* One of a length ("short", "medium", "long", or any for "random"), at
+   random, never `excludeId` when there is another: from a file picked
+   at random, and the next one if that file has none. */
+export async function randomQuote(b, excludeId) {
+  const start = Math.floor(Math.random() * QUOTE_SHARDS);
+  for (let i = 0; i < QUOTE_SHARDS; i++) {
+    const items = Object.values(await loadShard((start + i) % QUOTE_SHARDS));
+    const q = pickQuote(items, b, "", excludeId);
+    if (q && (!b || b === "random" || bucket(q) === b)) return q;
+  }
+  return null;
+}
 
 let _quotes = null;
 
@@ -57,18 +122,6 @@ export function pickQuote(quotes, b, tag, excludeId) {
   return normalize(list[Math.floor(Math.random() * list.length)]);
 }
 
-/* Date-stable quote: every visitor sees the same quote on the same day.
-   UTC day-index avoids timezone drift. The list is in its order by
-   author, so the day is mixed first (a 32-bit hash): one day's quote is
-   no guide to the next's, and the next day is rarely the same author. */
-export function dailyQuote(quotes) {
-  if (!quotes || !quotes.length) return null;
-  const day = Math.floor(Date.now() / 86400000);
-  let h = Math.imul(day ^ 0x9e3779b9, 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  h ^= h >>> 16;
-  return normalize(quotes[(h >>> 0) % quotes.length]);
-}
 
 /* The quotation dictionaries the quotes were found in (notes/quotes.md;
    the license page names them too). */
