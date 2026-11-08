@@ -200,9 +200,11 @@ npx wrangler deploy
   `EMAIL_FROM` var in `wrangler.jsonc`. Without the key, email sign-in
   answers 503 and the two providers still work.
 
-Finally uncomment the `routes` block in `wrangler.jsonc` so the Worker
-answers at `api.guerillatype.com`, check `https://api.guerillatype.com/health`,
-and only then set `GT_ACCOUNTS=1` in the Pages build environment.
+The `routes` block in `wrangler.jsonc` makes `api.guerillatype.com` a
+Custom Domain, so `wrangler deploy` creates its DNS record and certificate.
+Check `https://api.guerillatype.com/health`, and only then set
+`GT_ACCOUNTS=1` in the Pages build environment. The whole launch, in order,
+is in `notes/accounts-launch.md`.
 
 **Port 8791 is pinned deliberately.** Wrangler silently increments past a
 busy port, and a sibling project lost time to the app quietly talking to
