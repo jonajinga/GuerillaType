@@ -1,0 +1,629 @@
+/* The game shell: one start screen, one arena, one pause menu and one
+   end screen for every game (notes/games-review.md, "The shared shell").
+
+   A game is a module with an id, its HUD, and create(api, mode), which
+   returns the round: start(), frame(dt), key(ch, buffer), and the rest
+   below. The shell owns everything a game should not have to think
+   about: the page (start, play, pause, end), the arena's size above a
+   phone's keyboard, the keys, the clock, sound, the screen reader,
+   saving the round and judging achievements.
+
+   THE ARENA. While a round is up the arena is fixed to the part of the
+   screen a person can see: the VisualViewport, less the site's typing
+   keyboard when it is up. On a computer it starts under the site's
+   header; where there is little room (a phone, a landscape phone, a
+   short window) it covers the header too. The page cannot scroll or be
+   pinched under it, so the round never moves while it is played.
+
+   THE KEYS. engine/input-capture.js, the practice page's own key
+   capture: one key is one character, counted once; a dead key or an
+   input method composes before anything counts; paste types nothing;
+   the site's typing keyboard sends its keys the same way. A curly quote
+   or dash (a phone's smart punctuation) is its plain key. The game says
+   whether a key is right; a wrong key is counted and not typed.
+
+   TIME. Game time runs only while the round is playing: not during the
+   countdown, a pause, or a hidden tab. A frame longer than 50 ms counts
+   as 50 ms, so a stall never moves anything by a jump. */
+
+import { attachInput } from "../engine/input-capture.js";
+import { plainKey } from "../engine/plain-keys.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { getActive, updateActive } from "../profiles.js";
+import { setRunning, setPaused } from "../util/run-state.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
+import { icon } from "../util/icons.js";
+import { Analytics } from "../analytics.js";
+import { loadWords } from "./words.js";
+import { baseLetter } from "../engine/plain-keys.js";
+
+/* A round with fewer right keys than this is not kept, as the practice
+   page keeps no run that short. */
+export const MIN_KEYS = 10;
+const COUNT_MS = 700;          // each step of the 3, 2, 1 countdown
+const MAX_DT = 50;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rate = () => Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* The start screen's line about the words: null when they are English
+   because the person's list is. `names` are the languages' names by
+   list prefix (src/_data/gameLangs.js); a language not among them has
+   no list the site offers, and its words are English with no line. */
+export function wordsLine({ words, lang, wanted, why }, names) {
+  if (why === "small" && names[wanted]) return `The words are in English: your word list's language, ${names[wanted]}, has too few words of the lengths this game needs.`;
+  if (why === "unread" && names[wanted]) return `The words are in English this time: the ${names[wanted]} words could not be loaded. Check your connection, then reload the page.`;
+  if (lang === "en" || !names[lang]) return null;
+  let example = null;
+  for (const w of words) {
+    for (const c of w) { const b = baseLetter(c); if (b !== c && /^[a-z]$/.test(b)) { example = [b, c]; break; } }
+    if (example) break;
+  }
+  return `The words are in ${names[lang]}, the language of your word list.` + (example ? ` A plain letter types its accented form: ${example[0]} types ${example[1]}.` : "");
+}
+
+export function runGame(game) {
+  const data = JSON.parse(($("gx-data") || {}).textContent || "{}");
+  const root = $("gx");
+  if (!root || !data.modes) return;
+  const el = {
+    start: $("gx-start"), arena: $("gx-arena"), end: $("gx-end"),
+    modes: root.querySelectorAll("[data-gx-mode]"), modeLine: $("gx-mode-line"), best: $("gx-best"),
+    startBtn: $("game-start"), pauseBtn: $("game-pause"), stats: $("gx-stats"), hudBest: $("gx-hud-best"),
+    stage: $("gx-stage"), line: $("gx-line"), typed: $("gx-typed"), input: $("game-input"),
+    pauseMenu: $("gx-pause-menu"), resumeBtn: $("gx-resume"), restartBtn: $("gx-restart"), quitBtn: $("gx-quit"),
+    count: $("gx-count"), live: $("gx-live"), hint: $("gx-hint"),
+    endTitle: $("gx-end-title"), endScore: $("gx-end-score"), endStats: $("gx-end-stats"), endBest: $("gx-end-best"),
+    endNote: $("gx-end-note"), endAch: $("gx-end-ach"), againBtn: $("gx-again"), changeBtn: $("gx-change"),
+  };
+  const profile = getActive() || {};
+  const prefs = profile.preferences || {};
+  setSoundPrefs(soundPrefsOf(prefs));
+  const UNIT = speedUnit();
+  const params = new URLSearchParams(location.search);
+
+  /* ---- modes ---- */
+  const modeIds = data.modes.map((m) => m.id);
+  const alias = (data.aliases || {})[params.get("mode")];
+  let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || data.modes[0].id;
+  const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
+  const keyOf = (id) => modeOf(id).key;
+
+  function readBest(id) {
+    const p = getActive() || {};
+    const m = ((p.gameStats || {}).byMode || {})[keyOf(id)] || {};
+    return { score: Number(m.highScore) || 0, streak: Number(m.bestStreak) || 0, wins: Number(m.wins) || 0, count: Number(m.bestCount) || 0 };
+  }
+  function bestText(id) {
+    const b = readBest(id);
+    if (!b.score) return modeOf(id).noBest || "No personal best yet.";
+    return `Your personal best: ${game.formatScore ? game.formatScore(b.score, UNIT) : b.score.toLocaleString()}`;
+  }
+  function paintModes() {
+    el.modes.forEach((b) => {
+      const on = b.dataset.gxMode === mode;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      const block = game.modeBlocked && game.modeBlocked(b.dataset.gxMode, { readBest });
+      b.toggleAttribute("data-blocked", !!block);
+    });
+    const m = modeOf(mode);
+    const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
+    el.modeLine.textContent = block || (game.modeLine && game.modeLine(mode, { readBest, UNIT })) || m.line;
+    el.best.textContent = bestText(mode);
+    el.startBtn.disabled = !!block;
+  }
+  el.modes.forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.gxMode;
+    paintModes();
+    const u = new URL(location.href);
+    if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
+    history.replaceState(history.state, "", u);
+  }));
+  paintModes();
+
+  /* ---- the words' language ----
+     A game of words (`words` in src/_data/games.js) says on its start
+     screen which language its words are in, when that is not English or
+     the person's list cannot serve it (games/words.js). */
+  if (data.words && $("gx-words")) {
+    let names = {};
+    try { names = JSON.parse(($("gx-langs") || {}).textContent || "{}") || {}; } catch {}
+    loadWords(game.id).then((src) => {
+      const line = wordsLine(src, names);
+      const p = $("gx-words");
+      if (!p || !line) return;
+      p.textContent = line;
+      p.hidden = false;
+    });
+  }
+
+  /* ---- HUD ---- */
+  function paintHud() {
+    const items = typeof game.hud === "function" ? game.hud(mode) : game.hud || [];
+    el.stats.innerHTML = items.map((h) => `<div class="gx-stat gx-stat--${h.id}" data-hud="${h.id}"><dt class="gx-stat__label">${esc(h.label)}</dt><dd class="gx-stat__value" data-hud-value>${h.hearts ? "" : "0"}</dd></div>`).join("");
+  }
+  const hudCache = {};
+  function hud(id, value, max) {
+    const key = max == null ? String(value) : value + "/" + max;
+    if (hudCache[id] === key) return;
+    hudCache[id] = key;
+    const v = el.stats.querySelector(`[data-hud="${id}"] [data-hud-value]`);
+    if (!v) return;
+    if (max != null) {
+      v.innerHTML = Array.from({ length: max }, (_, i) => `<span class="gx-heart${i < value ? " is-full" : ""}">${icon("heart")}</span>`).join("")
+        + `<span class="visually-hidden">${value} of ${max}</span>`;
+    } else v.textContent = String(value);
+  }
+
+  /* ---- state ---- */
+  let state = "start";            // start | count | play | pause | end
+  let round = null;               // the game's round
+  let buffer = "";
+  let bad = false;
+  let tally = null;
+  let gameMs = 0;
+  let lastTs = 0;
+  let raf = 0;
+  let countLeft = 0;
+  let countTimer = 0;
+  let vkbd = false;
+  let stageW = 0, stageH = 0;
+  const reduced = reducedMotion();
+  root.toggleAttribute("data-reduced", reduced);
+
+  const api = {
+    stage: el.stage,
+    line: el.line,
+    get width() { return stageW; },
+    get height() { return stageH; },
+    get reduced() { return reduced; },
+    get gameMs() { return gameMs; },
+    get buffer() { return buffer; },
+    unit: UNIT,
+    hud,
+    say,
+    setBuffer(s) { buffer = s; bad = false; paintLine(); },
+    /* The round is over. It ends after the key or frame that ended it
+       has been counted, never in the middle of it. */
+    end(outcome) {
+      if (state !== "play" && state !== "count") return;
+      state = "ending";
+      cancelAnimationFrame(raf); raf = 0;
+      queueMicrotask(() => finish(outcome || {}));
+    },
+    bump(kind) { tally.events[kind] = (tally.events[kind] || 0) + 1; },
+    streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
+    /* An accented Latin letter lights its plain letter, which types it
+       (games/words.js): the typing keyboard may have no key for it. */
+    nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
+    hint(text) { el.hint.textContent = text || ""; },
+  };
+
+  /* ---- the screen reader ---- */
+  let sayTimer = 0;
+  function say(text) {
+    clearTimeout(sayTimer);
+    el.live.textContent = "";
+    sayTimer = setTimeout(() => { el.live.textContent = text; }, 30);
+  }
+
+  /* ---- the arena's size ---- */
+  const header = document.querySelector(".site-header");
+  function layout() {
+    if (el.arena.hidden) return;
+    const vv = window.visualViewport;
+    const vh = vv ? vv.height : window.innerHeight;
+    const top0 = vv ? vv.offsetTop : 0;
+    const vk = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vkbd-h")) || 0;
+    const cover = window.innerWidth < 640 || vh - vk < 600;
+    let top = top0;
+    if (!cover && header) top = Math.max(top0, header.getBoundingClientRect().bottom);
+    const bottom = top0 + vh - vk;
+    const h = Math.max(120, Math.round(bottom - top));
+    el.arena.style.top = Math.round(top) + "px";
+    el.arena.style.height = h + "px";
+    el.arena.toggleAttribute("data-cover", cover);
+    el.arena.toggleAttribute("data-compact", h < 440);
+    el.arena.toggleAttribute("data-tiny", h < 250);
+  }
+  const ro = window.ResizeObserver ? new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const r = e.contentRect;
+      if (Math.round(r.width) === stageW && Math.round(r.height) === stageH) continue;
+      stageW = Math.round(r.width); stageH = Math.round(r.height);
+      if (round && round.resize) round.resize(stageW, stageH);
+    }
+  }) : null;
+  if (ro) ro.observe(el.stage);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", layout);
+    window.visualViewport.addEventListener("scroll", layout);
+  }
+  window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", () => setTimeout(layout, 120));
+
+  /* No scrolling and no pinching while the arena is up. */
+  const stopTouch = (e) => {
+    if (el.arena.hidden) return;
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    const t = e.target;
+    if (t && t.closest && t.closest(".vkbd")) return;
+    e.preventDefault();
+  };
+  document.addEventListener("touchmove", stopTouch, { passive: false });
+  document.addEventListener("gesturestart", (e) => { if (!el.arena.hidden) e.preventDefault(); });
+
+  /* ---- the typed line ---- */
+  function paintLine() {
+    if (game.ownsLine) { if (round && round.paintLine) round.paintLine(buffer, bad); return; }
+    el.typed.innerHTML = buffer
+      ? `<span class="gx-typed__text">${esc(buffer)}</span><span class="gx-typed__cursor" aria-hidden="true"></span>`
+      : `<span class="gx-typed__cursor" aria-hidden="true"></span><span class="gx-typed__hint">${esc(game.lineHint || "Type here")}</span>`;
+    el.line.toggleAttribute("data-bad", bad);
+  }
+
+  /* ---- keys ---- */
+  function onChar(raw) {
+    if (state !== "play" || !round) return;
+    /* A phone's smart punctuation: “ ” ‘ ’ and the dashes are their
+       plain keys. An em dash from "--" stands for two hyphens. */
+    let chars = [raw];
+    if (raw === "—") chars = ["-", "-"];
+    for (const c of chars) { if (state !== "play") break; key(plainKey(c)); }
+  }
+  function key(ch) {
+    const res = round.key(ch, buffer);
+    if (res === "ignore" || !res) return;
+    if (res === "bad") {
+      tally.wrong++;
+      bad = true;
+      playMistake();
+      paintLine();
+      return;
+    }
+    tally.right++;
+    if (!buffer) tally.burstAt = gameMs;
+    playKey();
+    bad = false;
+    if (res === "done") {
+      /* Speed while typing: a word's letters after its first, over the
+         time from its first key to its last. */
+      tally.typedChars += buffer.length;
+      tally.typingMs += Math.max(0, gameMs - tally.burstAt);
+      buffer = "";
+    } else buffer += ch;
+    paintLine();
+    if (round.afterKey) round.afterKey(buffer);
+  }
+  function onBackspace(word) {
+    if (state !== "play" || !round || !buffer) return;
+    buffer = word ? "" : buffer.slice(0, -1);
+    bad = false;
+    paintLine();
+    if (round.onBuffer) round.onBuffer(buffer);
+  }
+  function onEnter() {
+    if (state !== "play" || !round) return;
+    if (round.enter && round.enter(buffer) === "handled") return;
+    buffer = "";
+    bad = false;
+    paintLine();
+    if (round.onBuffer) round.onBuffer(buffer);
+  }
+  attachInput(el.input, el.arena, {
+    onChar,
+    onBackspace,
+    onEnter,
+    onEscape: () => { if (state === "play" || state === "count") pause(); else if (state === "pause") resume(); },
+    onRestart: () => { if (state === "play" || state === "pause") restart(); },
+    quickRestart: () => "off",
+  });
+  /* Escape on the pause menu's buttons resumes too. */
+  el.pauseMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); resume(); } });
+
+  /* ---- the loop ---- */
+  function loop(ts) {
+    raf = 0;
+    if (state !== "play") return;
+    /* window.__ttGameRate runs game time faster, for the gates only
+       (scripts/check-games.mjs), so a 60-second round ends in 15. */
+    const dt = Math.min(MAX_DT, Math.max(0, ts - lastTs)) * rate();
+    lastTs = ts;
+    gameMs += dt;
+    const t0 = performance.now();
+    round.frame(dt, gameMs);
+    /* The round's own work per frame, kept for the gates: on a busy or
+       slow machine the gap between frames says more about the machine
+       than about the game. */
+    costs[costAt++ % costs.length] = performance.now() - t0;
+    if (state === "play") raf = requestAnimationFrame(loop);
+  }
+  const costs = new Float32Array(600);
+  let costAt = 0;
+  function startLoop() {
+    cancelAnimationFrame(raf);
+    lastTs = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* ---- the round's life ---- */
+  /* What the end of a round needs, loaded while the first round starts,
+     so ending one costs no wait and no stutter. */
+  let recorder = null, catalog = null;
+  function preload() {
+    if (!recorder) recorder = import("../engine/session-recorder.js").catch(() => null);
+    if (!catalog) catalog = import("../engine/achievements.js").catch(() => null);
+  }
+
+  async function begin() {
+    if (game.modeBlocked && game.modeBlocked(mode, { readBest })) return;
+    if (state === "loading") return;
+    state = "loading";
+    root.dataset.state = "loading";
+    preload();
+    if (round && round.destroy) round.destroy();
+    el.start.hidden = true;
+    el.end.hidden = true;
+    el.arena.hidden = false;
+    root.dataset.state = "play";
+    document.documentElement.classList.add("gx-lock");
+    /* Focus inside the tap, so a phone raises its keyboard. */
+    try { el.input.focus({ preventScroll: true }); } catch {}
+    mountKeyboard();
+    layout();
+    el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
+    el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
+    buffer = ""; bad = false;
+    tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {} };
+    gameMs = 0;
+    el.stage.innerHTML = "";
+    el.hint.textContent = "";
+    Object.keys(hudCache).forEach((k) => delete hudCache[k]);
+    paintHud();
+    const r = el.stage.getBoundingClientRect();
+    stageW = Math.round(r.width); stageH = Math.round(r.height);
+    round = await game.create(api, mode);
+    if (round.resize) round.resize(stageW, stageH);
+    paintLine();
+    setRunning(true);
+    say(`${data.title}, ${modeOf(mode).label}. ${game.startSay ? game.startSay(mode) : ""}`);
+    Analytics.gameStart({ mode: keyOf(mode), speed: 1 });
+    countdown(() => { if (round.start) round.start(); });
+  }
+  function countdown(then) {
+    state = "count";
+    root.dataset.state = "count";
+    countLeft = 3;
+    el.count.hidden = false;
+    const step = () => {
+      if (state !== "count") return;
+      if (countLeft === 0) {
+        el.count.hidden = true;
+        state = "play";
+        root.dataset.state = "play";
+        pendingStart = null;
+        if (then) then();
+        then = null;
+        startLoop();
+        return;
+      }
+      el.count.textContent = String(countLeft);
+      el.count.classList.remove("is-tick");
+      void el.count.offsetWidth;
+      el.count.classList.add("is-tick");
+      countLeft--;
+      countTimer = setTimeout(step, COUNT_MS / rate());
+    };
+    clearTimeout(countTimer);
+    step();
+    pendingStart = then;
+  }
+  let pendingStart = null;
+
+  function pause() {
+    if (state !== "play" && state !== "count") return;
+    const wasCount = state === "count";
+    clearTimeout(countTimer);
+    cancelAnimationFrame(raf); raf = 0;
+    el.count.hidden = true;
+    state = "pause";
+    root.dataset.state = "pause";
+    el.pauseMenu.hidden = false;
+    pausedFromCount = wasCount;
+    /* "/" opens search while a game is paused (shortcuts.js). */
+    setPaused(true);
+    say("Paused.");
+    setTimeout(() => { if (state === "pause") el.resumeBtn.focus({ preventScroll: true }); }, 0);
+  }
+  let pausedFromCount = false;
+  function resume() {
+    if (state !== "pause") return;
+    el.pauseMenu.hidden = true;
+    setPaused(false);
+    try { el.input.focus({ preventScroll: true }); } catch {}
+    layout();
+    countdown(pausedFromCount ? pendingStart : null);
+  }
+  function restart() {
+    clearTimeout(countTimer);
+    cancelAnimationFrame(raf); raf = 0;
+    el.pauseMenu.hidden = true;
+    setPaused(false);
+    state = "start";
+    begin();
+  }
+
+  async function finish(outcome) {
+    cancelAnimationFrame(raf); raf = 0;
+    clearTimeout(countTimer);
+    state = "ending";
+    preload();
+    const sum = round.summary ? round.summary(outcome) : {};
+    if (round.destroy) round.destroy();
+    setRunning(false);
+    unmountKeyboard();
+    document.documentElement.classList.remove("gx-lock");
+    el.pauseMenu.hidden = true;
+    el.count.hidden = true;
+    playFinish();
+
+    const typingMin = tally.typingMs / 60000;
+    const wpm = sum.wpm != null ? sum.wpm : (typingMin > 0 ? Math.round((tally.typedChars / 5) / typingMin) : 0);
+    const keys = tally.right + tally.wrong;
+    const acc = keys ? Math.round((tally.right / keys) * 1000) / 10 : 0;
+    const score = Math.max(0, Math.round(sum.score || 0));
+    const before = readBest(mode);
+    const kept = tally.right >= MIN_KEYS;
+    const counts = sum.counts !== false;           // a lost race sets no best
+    const isBest = kept && counts && score > 0 && score > before.score;
+    let earned = [];
+    if (kept) {
+      try {
+        updateActive((p) => {
+          p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
+          p.gameStats.byMode = p.gameStats.byMode || {};
+          const k = keyOf(mode);
+          const m = p.gameStats.byMode[k] || { highScore: 0, bestStreak: 0, rounds: 0, totalCaught: 0 };
+          if (counts && score > (m.highScore || 0)) m.highScore = score;
+          if (tally.bestStreak > (m.bestStreak || 0)) m.bestStreak = tally.bestStreak;
+          m.bestCount = Math.max(Number(m.bestCount) || 0, sum.count || 0);
+          if (sum.won) m.wins = (m.wins || 0) + 1;
+          /* The best accuracy of a kept round, for Stats (stats/games-view.js). */
+          if (keys) m.bestAcc = Math.max(Number(m.bestAcc) || 0, acc);
+          m.rounds = (m.rounds || 0) + 1;
+          m.totalCaught = (m.totalCaught || 0) + (sum.count || 0);
+          m.lastPlayedAt = new Date().toISOString();
+          p.gameStats.byMode[k] = m;
+          p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
+          p.gameStats.totalCaught = (p.gameStats.totalCaught || 0) + (sum.count || 0);
+          return p;
+        });
+      } catch {}
+      try {
+        const rec = await recorder;
+        earned = rec.recheckAchievements({ game: game.id, mode: keyOf(mode) }) || [];
+      } catch {}
+    }
+    try {
+      Analytics.gameOver({ mode: keyOf(mode), score, caught: sum.count || 0, missed: sum.missed || 0, bestStreak: tally.bestStreak, speed: 1 });
+      if (isBest) Analytics.gameNewBest({ mode: keyOf(mode), score });
+    } catch {}
+
+    /* The end screen. */
+    el.arena.hidden = true;
+    el.end.hidden = false;
+    const title = isBest ? "New personal best" : sum.title || "Round over";
+    el.endTitle.textContent = title;
+    el.endScore.innerHTML = game.formatScore
+      ? `<span class="gx-end__big">${esc(game.formatScore(score, UNIT))}</span>`
+      : `<span class="gx-end__big">${score.toLocaleString()}</span> <span class="gx-end__unit">points</span>`;
+    const rows = [
+      ["Accuracy", keys ? acc + "%" : "None"],
+      ["Speed", speedText(wpm, UNIT)],
+      ...(sum.rows || []),
+    ];
+    el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const after = readBest(mode);
+    const fmt = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
+    el.endBest.textContent = isBest
+      ? (before.score ? `Your last best was ${fmt(before.score)}.` : "Your first personal best in this mode.")
+      : after.score ? `Your personal best: ${fmt(after.score)}.` : "";
+    el.endNote.hidden = kept;
+    el.endNote.textContent = kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
+    if (earned.length) {
+      let byId = null;
+      try { byId = (await catalog).byId; } catch {}
+      el.endAch.innerHTML = earned.map((id) => {
+        const a = byId && byId(id);
+        return `<li>${icon("trophy")}<span><strong>${esc(a ? a.name : id)}</strong>${a ? ". " + esc(a.desc) : ""}</span></li>`;
+      }).join("");
+      el.endAch.hidden = false;
+    } else { el.endAch.hidden = true; el.endAch.innerHTML = ""; }
+    say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    try { el.input.blur(); } catch {}
+    el.end.scrollIntoView({ block: "start", behavior: "auto" });
+    el.againBtn.focus({ preventScroll: true });
+    paintModes();
+    round = null;
+    state = "end";
+    root.dataset.state = "end";
+  }
+
+  function quit() {
+    if (state === "pause" || state === "play" || state === "count") { state = "ending"; finish({ quit: true }); }
+  }
+
+  /* ---- the typing keyboard (Settings, Keyboard, This device) ---- */
+  function mountKeyboard() {
+    const want = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+    if (!want) return;
+    const s = profile.settings || {};
+    mountVirtualKeyboard({
+      input: el.input,
+      layout: s.layout || "qwerty",
+      needed: game.needed || "abcdefghijklmnopqrstuvwxyz",
+      lights: "next",
+      onClose: () => { vkbd = false; layout(); },
+    });
+    vkbd = true;
+    requestAnimationFrame(layout);
+  }
+  function unmountKeyboard() {
+    if (!vkbd) return;
+    unmountVirtualKeyboard();
+    vkbd = false;
+  }
+
+  /* ---- pause on leaving ---- */
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  window.addEventListener("blur", () => pause());
+  window.addEventListener("pagehide", () => pause());
+  el.input.addEventListener("blur", () => {
+    /* Closing a phone's keyboard, or tabbing away: pause, unless focus
+       went to the arena's own Pause, which pauses anyway. */
+    setTimeout(() => {
+      if ((state === "play" || state === "count") && document.activeElement !== el.input) pause();
+    }, 0);
+  });
+
+  /* ---- buttons ---- */
+  el.startBtn.addEventListener("click", () => begin());
+  el.pauseBtn.addEventListener("click", () => { if (state === "play" || state === "count") pause(); });
+  el.resumeBtn.addEventListener("click", resume);
+  el.restartBtn.addEventListener("click", restart);
+  el.quitBtn.addEventListener("click", quit);
+  el.againBtn.addEventListener("click", () => begin());
+  el.changeBtn.addEventListener("click", () => {
+    el.end.hidden = true;
+    el.start.hidden = false;
+    root.dataset.state = "start";
+    state = "start";
+    paintModes();
+    const cur = root.querySelector(`[data-gx-mode="${mode}"]`);
+    if (cur) cur.focus({ preventScroll: true });
+    el.start.scrollIntoView({ block: "start" });
+  });
+  window.addEventListener("beforeunload", () => { if (vkbd) unmountVirtualKeyboard(); });
+
+  /* A read-only look at the round, for the gates (as window.__tt is on
+     the practice page): what the game did, not what its markup says. */
+  window.__ttGame = {
+    id: game.id,
+    get state() { return state; },
+    get mode() { return mode; },
+    snapshot() {
+      return {
+        game: game.id, mode, state, gameMs, buffer, bad,
+        right: tally ? tally.right : 0, wrong: tally ? tally.wrong : 0,
+        ...(round && round.snapshot ? round.snapshot() : {}),
+      };
+    },
+    consts: game.consts || {},
+    /* The round's own work in each of the last frames, in ms. */
+    frameCosts() { return Array.from(costs.slice(0, Math.min(costAt, costs.length))); },
+    resetCosts() { costAt = 0; },
+  };
+}

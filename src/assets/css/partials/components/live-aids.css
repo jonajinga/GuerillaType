@@ -1,0 +1,167 @@
+/* Live virtual keyboard + ticker — practice-page aids that surface only
+   when their preference toggle is on. */
+
+.live-kb{
+  margin:var(--space-5) auto 0;
+  width:100%;max-width:min(1100px, 100%);
+  padding:var(--space-4);background:transparent;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  text-align:center;
+  box-sizing:border-box;
+}
+.live-kb[hidden]{display:none}
+/* --kb-scale: Settings > Visual aids > Keyboard size, a fraction of the
+   full width (live-keyboard.js setKeyboardSize; the inline script in
+   typing-shell.njk sets it before the first paint, so the keyboard's
+   room is right from the start). */
+.live-kb__svg{display:block;width:calc(var(--kb-scale, 1) * 100%);height:auto;margin:0 auto}
+/* The numpad viewBox is nearly square, so the main board's
+   width:100% would stretch it to a full-width, ~1200px-tall slab.
+   Cap it at the pad's natural size and keep it centred. */
+.live-kb__svg--numpad{max-width:calc(var(--kb-scale, 1) * 282px)}
+.live-kb__cap{
+  fill:var(--bg-2);stroke:var(--rule);stroke-width:1;
+  transition:fill var(--t-fast), stroke var(--t-fast);
+}
+.live-kb__lbl{
+  font-family:var(--font-mono);font-size:18px;
+  fill:var(--fg-1);dominant-baseline:central;
+  pointer-events:none;font-weight:500;text-transform:none;letter-spacing:normal}
+.live-kb__lbl--big{font-size:22px;fill:var(--fg-0)}
+/* Tab, Caps Lock, Shift, Enter and Backspace (the full key count), and
+   the space bar: named in small words, quieter than the characters. */
+.live-kb__lbl--mod{font-family:var(--font-sans);font-size:14px;fill:var(--fg-2);letter-spacing:.04em}
+.live-kb__key--mod .live-kb__cap{fill:var(--bg-1)}
+.live-kb__key.is-next .live-kb__cap{
+  fill:var(--bg-3);
+  stroke:var(--fg-0);stroke-width:2;
+}
+.live-kb__key.is-next .live-kb__lbl{fill:var(--fg-0);font-weight:700}
+/* React (What the keyboard lights): the key just pressed, for a moment. */
+.live-kb__key.is-pressed .live-kb__cap{fill:var(--bg-3);stroke:var(--accent);stroke-width:2}
+.live-kb__key.is-pressed .live-kb__lbl{fill:var(--fg-0);font-weight:700}
+
+/* Pulsing ring on the next-expected key when the finger-colors view
+   is on — gives a clear "this is the next key" cue. */
+[data-finger-colors] .live-kb__key.is-next::after,
+[data-finger-colors="true"] .live-kb__key.is-next::after{display:none}
+[data-finger-colors] .live-kb__key.is-next .live-kb__cap{
+  animation:liveKbPulse 1.1s ease-out infinite;
+}
+@keyframes liveKbPulse{
+  0%   { stroke-width:2; }
+  50%  { stroke-width:3.4; }
+  100% { stroke-width:2; }
+}
+@media (prefers-reduced-motion: reduce){
+  [data-finger-colors] .live-kb__key.is-next .live-kb__cap{animation:none}
+}
+
+/* ── Finger-color zones ─────────────────────────────────────────
+   When `data-finger-colors` is set on <html>, each key gets a tint
+   matching the finger that should press it. 10 finger buckets, paired
+   warm-to-cool so left/right are distinguishable at a glance. */
+[data-finger-colors] .live-kb__key[data-finger="L_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #c1413c 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="L_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #e58060 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="L_middle"] .live-kb__cap{ fill:color-mix(in oklab, #e3b873 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="L_index"]  .live-kb__cap{ fill:color-mix(in oklab, #b58900 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="R_index"]  .live-kb__cap{ fill:color-mix(in oklab, #859900 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="R_middle"] .live-kb__cap{ fill:color-mix(in oklab, #6ba9b3 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="R_ring"]   .live-kb__cap{ fill:color-mix(in oklab, #6c71c4 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="R_pinky"]  .live-kb__cap{ fill:color-mix(in oklab, #d33682 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="R_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key[data-finger="L_thumb"]  .live-kb__cap{ fill:color-mix(in oklab, #b88930 22%, var(--bg-2)); }
+[data-finger-colors] .live-kb__key:not([data-finger]) .live-kb__cap,
+[data-finger-colors] .live-kb__key[data-finger=""] .live-kb__cap{ fill:var(--bg-2); }
+
+/* Mini-legend strip rendered above the keyboard when finger-colors
+   are enabled. Populated by JS in live-keyboard.js. */
+.live-kb__legend{
+  display:none;flex-wrap:wrap;gap:.4rem .8rem;
+  justify-content:center;align-items:center;
+  margin-bottom:var(--space-3);
+  font-family:var(--font-sans);font-size:.75rem;letter-spacing:.06em;
+  color:var(--fg-2);
+}
+[data-finger-colors] .live-kb__legend{display:flex}
+.live-kb__legend-item{display:inline-flex;align-items:center;gap:.3em}
+.live-kb__legend-swatch{
+  display:inline-block;width:14px;height:14px;border-radius:50%;
+  border:1px solid var(--rule);
+}
+.live-kb__finger{
+  margin:.8rem auto 0;font-family:var(--font-sans);font-size:var(--fs-200);
+  letter-spacing:.02em;color:var(--fg-2);min-height:1.2em;
+  text-align:center;width:100%;
+}
+
+/* Phones and tablets show it too (the owner's request of 2 November
+   2026: it used to be hidden below 640px and on every touch screen,
+   whatever the setting said). It is drawn to the width of the screen,
+   under the text, so it never covers the words and the phone's own
+   keyboard, when it rises, covers the drawing rather than pushing the
+   text away. A narrow screen gets less room around it and larger
+   labels, in the drawing's own units, so a key's letter stays readable
+   when the whole board is a few hundred pixels wide. */
+@media (max-width:640px){
+  .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
+  .live-kb__lbl{font-size:26px}
+  .live-kb__lbl--big{font-size:28px}
+  .live-kb__lbl--mod{font-size:19px}
+  .live-kb__legend{gap:.2rem .5rem;margin-bottom:var(--space-2);font-size:.6875rem;letter-spacing:.02em}
+  .live-kb__legend-swatch{width:10px;height:10px}
+  .live-kb__finger{margin-top:.4rem}
+}
+/* A phone held sideways is short: the drawing keeps to under half the
+   screen's height, in a box whose size does not depend on anything that
+   arrives later (svh does not change when the phone's keyboard opens),
+   so the first paint's room is the room it keeps. */
+@media (orientation:landscape) and (max-height:540px){
+  .live-kb{margin-top:var(--space-2);padding:var(--space-1) var(--space-2)}
+  .live-kb__svg{max-height:42svh}
+  .live-kb__finger{margin-top:.25rem}
+}
+/* Ticker — keystroke pulse strip below the typing surface. */
+.live-ticker{
+  margin:var(--space-3) auto 0;max-width:760px;width:100%;
+  box-sizing:border-box;
+  padding:var(--space-3);background:transparent;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  display:flex;align-items:center;gap:var(--space-3);
+  min-width:0;            /* let flex children below shrink past content */
+  overflow:hidden;        /* belt + suspenders -- no escape to the right */
+}
+.live-ticker[hidden]{display:none}
+.live-ticker__strip{
+  flex:1 1 0;min-width:0;   /* min-width:0 is the actual fix for the
+                              right-edge overflow on mobile -- without
+                              it, flex children won't shrink below
+                              their content's intrinsic width. */
+  display:flex;gap:2px;
+  height:24px;align-items:stretch;overflow:hidden;
+  background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--radius-sm);
+  padding:2px;
+}
+.live-ticker__cell{
+  flex:1 1 0;min-width:2px;
+  border-radius:0;
+  animation:tickerPulse 90ms ease-out;
+}
+@media (max-width:480px){
+  .live-ticker{padding:.5rem;gap:.5rem}
+  .live-ticker__wpm{min-width:5em;font-size:.7rem}
+}
+.live-ticker__cell.is-ok{background:var(--fg-2)}
+.live-ticker__cell.is-bad{background:var(--bad)}
+@keyframes tickerPulse{
+  from{transform:scaleY(0);opacity:0}
+  to{transform:scaleY(1);opacity:1}
+}
+.live-ticker__wpm{
+  margin:0;flex-shrink:0;min-width:6em;text-align:right;
+  font-family:var(--font-sans);font-size:var(--fs-200);
+  color:var(--fg-1);letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion: reduce){
+  .live-ticker__cell{animation:none}
+}

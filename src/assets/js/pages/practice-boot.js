@@ -1,0 +1,6511 @@
+/* Practice page bootstrap. Wires the typing-engine, mode bar, results
+   card, and adaptive engine. Reads ?mode= ?duration= ?words= ?quote=
+   from the URL on load to support deep links from the homepage. */
+
+/* isMobileLike is imported under another name on purpose. This file
+   defines its own isMobileLike() further down, which is the engine's
+   answer AND the "This device has a physical keyboard" preference:
+   every decision on this page means "cannot type without a tap",
+   never "has a touch screen". See physicalKeyboardOn(). */
+import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
+import { AdaptiveModel } from "../engine/adaptive.js";
+import { setPaused } from "../util/run-state.js";
+import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
+import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
+import { charStats } from "../engine/metrics.js";
+import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
+import { readingForm } from "../util/typeset.js";
+import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
+import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
+import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
+import { localeForList } from "../engine/case-fold.js";
+import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug } from "../engine/book-structure.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
+import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
+import { chapterParas, placeInChapter } from "../reader/doc.js";
+import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
+import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { markIsCurrent } from "../engine/stale-marks.js";
+import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
+import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
+import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
+import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
+import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
+import { Analytics } from "../analytics.js";
+import { prefsMask, prefsFromMask } from "../share/codec.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
+import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor } from "../engine/modifiers.js";
+import { isBlocked } from "../engine/wordfilter.js";
+import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
+import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton } from "./practice-mods.js";
+
+/* ── What a run needs only once it has ended ─────────────────────────
+   Loaded after the first text is drawn, not before it: a phone used to
+   load all 65 of this page's modules before it could show a lesson's
+   text (plans/app.md, section 5). Each is the same module, at the same
+   address, that any other page imports, so nothing loads twice.
+
+   - the recorder, and the achievements it judges (engine/
+     session-recorder.js, engine/achievements.js);
+   - the card's run detail (stats/run-detail.js) and its XP line
+     (stats/xp-view.js: the recorder works it out, that only draws the
+     line, so the card and the stats page cannot word it differently),
+     with the skill model and the reference text XP is read against
+     (engine/skill.js, engine/skill-ref.js), fetched here so it is in
+     hand when the run is recorded;
+   - the tag chips and a quote's favourite and rating (marks-ui.js);
+   - everything the card's Share button needs: the /r/ query, the
+     public `src` id, the accuracy band that names the pre-rendered
+     card, and the fragment that carries the text and the keystroke
+     replay (share/result-link.js), with the one rule that says whether
+     a text is the person's own (isOwnText);
+   - the fingerprint of what a run was typed against (engine/
+     replay-store.js) and the writer that files its keystrokes
+     (share/session-link.js, saveRunReplay, which decides what target is
+     worth keeping on this device; the rules live next to the adapter
+     that reads them back).
+
+   handleFinish waits for them in the rare case that a run ends first.
+   The custom-text store (engine/custom-text.js) loads with them, and at
+   once for a text of your own, which needs it to draw anything. */
+let recordSession, recheckAchievements, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
+  achievementById, wireResultShare, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
+let lateLoaded = false;
+let lateLoading = null;
+function loadLate() {
+  if (!lateLoading) {
+    lateLoading = Promise.all([
+      import("../engine/session-recorder.js"),
+      import("../stats/run-detail.js"),
+      import("../stats/xp-view.js"),
+      import("../marks-ui.js"),
+      import("../engine/achievements.js"),
+      import("../share/result-link.js"),
+      import("../engine/replay-store.js"),
+      import("../share/session-link.js"),
+      import("../engine/skill.js"),
+      import("../engine/skill-ref.js"),
+      loadCustomText(),
+    ]).then(([rec, detail, xp, marks, ach, link, replay, sess, sk, skr]) => {
+      skillMod = sk;
+      skillRef = skr;
+      // Not awaited: the run is long enough, as a rule, for it to land.
+      for (const l of skillLangs()) skillRef.loadReference(l);
+      ({ recordSession, recheckAchievements } = rec);
+      ({ mountRunDetail } = detail);
+      ({ xpResultHtml } = xp);
+      ({ mountRunTags, mountQuoteMarks } = marks);
+      achievementById = ach.byId;
+      ({ wireResultShare } = link);
+      isOwnTextOf = link.isOwnText;
+      ({ textHash } = replay);
+      ({ saveRunReplay } = sess);
+      lateLoaded = true;
+    });
+    lateLoading.catch(() => { lateLoading = null; });
+  }
+  return lateLoading;
+}
+/* The languages of the reference texts this run's XP may be read
+   against (engine/skill.js): the language its track is read in now (the
+   one typed most on it; for a new track in another alphabet, that
+   alphabet's), and the run's word list's, which may become it. */
+function skillLangs() {
+  const out = new Set();
+  const listLang = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? skillMod.listLanguage(state.language) : null;
+  if (listLang) out.add(listLang);
+  const script = skillMod.textScript(runPresses);
+  const p = getActive();
+  const t = p && p.skill && p.skill.tracks && p.skill.tracks[skillMod.trackId(state.layout, isMobileLike() ? "touch" : "keyboard", script)];
+  out.add((t && t.lang) || (Object.hasOwn(skillMod.SCRIPTS, script) ? skillMod.SCRIPTS[script].lang : "en"));
+  return [...out];
+}
+
+/* The custom-text store: your texts' segments and chapters, the word
+   tests built from them, and the bookmarks. */
+let customText = null;
+let customTextLoading = null;
+function loadCustomText() {
+  if (!customTextLoading) {
+    customTextLoading = import("../engine/custom-text.js").then((m) => (customText = m));
+    customTextLoading.catch(() => { customTextLoading = null; });
+  }
+  return customTextLoading;
+}
+
+/* A Wikipedia article typed as a book (?book=wiki:<lang>:<pageId>; the
+   owner's answers of 7 November 2026). Its modules load only for one, so
+   no other run pays for them. */
+let wikiLoading = null;
+function loadWiki() {
+  if (!wikiLoading) {
+    wikiLoading = Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js"), import("../wikipedia/clean.js")])
+      .then(([client, credit, store, clean]) => ({ client, credit, store, clean }));
+    wikiLoading.catch(() => { wikiLoading = null; });
+  }
+  return wikiLoading;
+}
+const isWiki = () => isWikiBookSlug(state.bookSlug);
+/* The article in the reader, at the chapter being typed. */
+const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}&ch=${state.bookCh || 0}`;
+/* The page of the article (or text of your own) where typing stopped
+   (engine/resume-spot.js, bookPlace: a page left part way, or the
+   paragraph after the last one typed), and the character on it; the
+   start for a text not typed yet, or typed to its end. The address then
+   names that page, so a reload, a new tab or Back comes to it again. */
+function continueBook(book) {
+  let ch = 0, page = 0, at = 0;
+  const place = bookPlace(getActive(), state.bookSlug, bookSig(book));
+  const c = place && book.chapters[place.ch];
+  if (c && Array.isArray(c.paragraphs)) {
+    const got = placeInChapter(place, chapterParas(c.paragraphs.map((p) => p.text), state.bookSlug));
+    if (got && !(got.next && !book.chapters[got.ch])) ({ ch, page, at } = got);
+  }
+  state.bookCh = ch;
+  state.bookPage = page;
+  params.set("ch", String(ch));
+  params.set("page", String(page));
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("ch", String(ch));
+    u.searchParams.set("page", String(page));
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch {}
+  if (at > 0) startAt = { key: spotKey({ book: state.bookSlug, ch, page }), at, back: true };
+}
+/* How far through the article typing is: "Page 3 of 12, part 2 of 4 ·
+   41% typed". A Wikipedia article's pages are its sections; a long
+   section is typed in parts. */
+function wikiParts() {
+  const c = state._book && state._book.chapters[state.bookCh || 0];
+  return c ? chapterPageStarts(c).length : 1;
+}
+function wikiWhere() {
+  const book = state._book;
+  if (!book) return "";
+  const parts = wikiParts();
+  return `Page ${(state.bookCh || 0) + 1} of ${book.chapters.length}${parts > 1 ? `, part ${(state.bookPage || 0) + 1} of ${parts}` : ""}`;
+}
+function wikiTypedPct() {
+  const book = state._book;
+  if (!book) return 0;
+  return typedShare(getActive(), state.bookSlug, book.chapters.map((c) => chapterSize(c)), bookSig(book)).pct;
+}
+
+/* A song typed as a book (?book=song:<id>; the owner's decisions of 8
+   November 2026, notes/songs.md): its words from the songs' files, its
+   way back to the song in the reader. */
+let songLoading = null;
+function loadSongs() {
+  if (!songLoading) {
+    songLoading = import("../songs/data.js");
+    songLoading.catch(() => { songLoading = null; });
+  }
+  return songLoading;
+}
+const isSong = () => isSongBookSlug(state.bookSlug);
+const songReadUrl = (slug) => `/read/?song=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}${state.bookCh ? `&ch=${state.bookCh}` : ""}`;
+
+/* The ids and settings session-recorder files beside the numbers.
+   Everything here is read from `state`, the same object the results
+   card's own Share button is built from, so the link a row on /stats/
+   offers is the link the card offered.
+
+   `state.lessonId` and not lessonKeyOf(): a text of your own pinned as
+   a lesson is recorded against "custom:<id>", which is a private
+   handle and not a lesson anybody can open. The card does not call it
+   a lesson either. */
+function linkRecordFor(result, challengeOutcome) {
+  const cm = state._customMeta || {};
+  return {
+    mode: state.mode,
+    language: state.language,
+    layout: state.layout,
+    words: state.mode === "words" ? state.words : null,
+    duration: state.mode === "time" ? state.duration : null,
+    bookSlug: state.bookSlug || null,
+    bookCh: state.bookSlug ? state.bookCh : null,
+    bookPage: state.bookSlug ? state.bookPage : null,
+    bookParaId: state.bookSlug ? state.bookParaId : null,
+    lessonId: state.lessonId,
+    drillId: state.drillId || null,
+    customId: state.customId || null,
+    // The recorder's privacy decision, made by the same rule sharing
+    // and analytics use. Not stored with the run.
+    own: isOwnText(),
+    kind: cm.kind || null,
+    sourceId: cm.sourceId || null,
+    challengeId: (activeChallenge && activeChallenge.id) || null,
+    challengeOk: challengeOutcome ? !!challengeOutcome.passed : null,
+    prefs: prefsMask(runPrefs),
+    textHash: textHash(result.target),
+  };
+}
+
+/* Inlined bucket helpers. These also live in analytics.js as named
+   exports, but importing them from there would tie practice-boot
+   to a specific version of analytics.js -- and browsers heavily
+   cache /assets/js/analytics.js (1-year immutable, set on a prior
+   deploy). The stale cached analytics.js doesn't export these,
+   which kills the whole import chain and leaves the page stuck on
+   "Loading...". Defining them locally severs that dependency. */
+function _wpmBucket(wpm) {
+  const v = Math.max(0, Math.round(wpm || 0));
+  if (v < 10) return "0-10";
+  if (v < 20) return "10-20";
+  if (v < 30) return "20-30";
+  if (v < 40) return "30-40";
+  if (v < 50) return "40-50";
+  if (v < 60) return "50-60";
+  if (v < 70) return "60-70";
+  if (v < 80) return "70-80";
+  if (v < 90) return "80-90";
+  if (v < 100) return "90-100";
+  if (v < 120) return "100-120";
+  if (v < 140) return "120-140";
+  if (v < 150) return "140-150";
+  return "150+";
+}
+function _accBucket(acc) {
+  const v = Math.max(0, Math.round(acc || 0));
+  if (v < 80) return "<80";
+  if (v < 85) return "80-85";
+  if (v < 90) return "85-90";
+  if (v < 92) return "90-92";
+  if (v < 94) return "92-94";
+  if (v < 95) return "94-95";
+  if (v < 96) return "95-96";
+  if (v < 97) return "96-97";
+  if (v < 98) return "97-98";
+  if (v < 99) return "98-99";
+  return "99-100";
+}
+function _practiceVolumeBucket(sessions) {
+  const v = Math.max(0, Math.round(sessions || 0));
+  if (v < 6) return "1-5";
+  if (v < 11) return "5-10";
+  if (v < 26) return "10-25";
+  if (v < 51) return "25-50";
+  if (v < 101) return "50-100";
+  if (v < 201) return "100-200";
+  if (v < 501) return "200-500";
+  if (v < 1001) return "500-1000";
+  return "1000+";
+}
+import { $, htmlEscape, toast } from "../util/dom.js";
+import { icon } from "../util/icons.js";
+import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
+import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { wordEffectOf } from "../engine/word-effects.js";
+import { mountQuickSettings } from "./quick-settings.js";
+import { mountPracticeBg } from "../bg-sound-ui.js";
+import { writePreference } from "../util/pref-write.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
+import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+
+/* A speed or a share as the card shows it: the record keeps one decimal
+   (session-recorder.js), so the card rounds that, not the raw measure.
+   Otherwise 189.47 shows as 189 here and 190 on the stats page. */
+const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
+/* The person's speed unit (util/speed-unit.js), read again as each run
+   starts, so a change in Settings or Quick settings applies to the next
+   run. Speeds are kept in wpm; `sp` and `spv` show one in the unit,
+   with the same rounding as shownWhole for wpm. */
+let unitNow = speedUnit();
+const sp = (wpm) => speedText(wpm, unitNow);
+const spv = (wpm) => speedValue(wpm, unitNow);
+/* The card's four numbers (speed, raw, accuracy and consistency), whole
+   by the same rule, or with the one decimal the record keeps when
+   Settings > After a run > Show decimals is on (util/number-look.js).
+   A speed is in the person's unit: with decimals on, one place more
+   than the unit's own (preciseValue), which for wpm is the record's
+   tenth. */
+const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
+const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
+
+let _challengesCache = null;
+async function loadChallenges() {
+  if (_challengesCache) return _challengesCache;
+  const res = await fetch("/data/challenges.json", { cache: "default" });
+  if (!res.ok) throw new Error(`Could not load the challenge list (HTTP ${res.status}).`);
+  /* The challenges, without the old ids' entries ({ id, alias }), which
+     resolveChallengeId answers from engine/catalog.js. */
+  _challengesCache = (await res.json()).filter((c) => c && !c.alias);
+  return _challengesCache;
+}
+
+/* A library book, a part at a time (scripts/lib/book-parts.mjs): its
+   outline (title, author, and each chapter's title, paragraph count and
+   part) and the part that holds the open chapter, a few tens of
+   kilobytes where the whole book is up to 3.8 MB. The same shape as the
+   whole file, {title, author, chapters: [{title, paragraphs}]}, except
+   that a chapter not fetched yet has `n` and `part` and no paragraphs;
+   loadBookPart fills one in. The site no longer ships a book as one
+   whole file (notes/standard-ebooks.md, phase 2), so there is nothing
+   to fall back to: a book whose outline will not load is not found. */
+async function fetchJson(url) {
+  const res = await fetch(url, { cache: "default" });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.json();
+}
+async function loadLibraryBook(slug, ch) {
+  const base = `/data/books/${encodeURIComponent(slug)}/`;
+  try {
+    const index = await fetchJson(base + "index.json");
+    const book = {
+      slug, title: index.title, alone: index.alone || null, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
+      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
+      /* A book in one part carries it in its outline (book-parts.mjs). */
+      _text: index.text && Array.isArray(index.text.chapters) ? index.text : null,
+    };
+    const at = ch != null && book.chapters[ch] ? ch : 0;
+    if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
+    return book;
+  } catch {
+    return null;
+  }
+}
+async function loadBookPart(book, ch) {
+  const c = book && book.chapters[ch];
+  if (!c) return false;
+  if (Array.isArray(c.paragraphs)) return true;
+  if (!book._base || c.part == null) return false;
+  try {
+    const part = c.part === 0 && book._text ? book._text : await fetchJson(`${book._base}${c.part}.json`);
+    part.chapters.forEach((paras, i) => {
+      const into = book.chapters[part.first + i];
+      if (into && !Array.isArray(into.paragraphs)) {
+        into.paragraphs = paras.map((p, k) => (typeof p === "string" ? { id: `p${k}`, text: p } : p));
+      }
+    });
+    return Array.isArray(c.paragraphs);
+  } catch { return false; }
+}
+/* How many paragraphs a chapter has, fetched or not. */
+const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.length : (c.n || 0)) : 0);
+/* Where a chapter's pages start. A library book's pages are cut by length
+   (engine/book-structure.js pageStarts): the outline carries them, or they
+   are worked out from the text. A text of your own read by chapter keeps
+   six paragraphs to a page. */
+function chapterPageStarts(c) {
+  if (!c) return [0];
+  if (isCustomBook(state.bookSlug)) {
+    const s = [];
+    for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
+    return s;
+  }
+  /* "Type the introduction" (&intro=1): an article's first chapter in one
+     run, the quick choice beside typing the whole article. */
+  if (isWiki() && state._wikiIntro && state._book && c === state._book.chapters[0]) return [0];
+  if (Array.isArray(c.pages) && c.pages.length) return c.pages;
+  if (Array.isArray(c.paragraphs)) return pageStarts(c.paragraphs.map((p) => p.text));
+  return [0];
+}
+/* The book's structure fingerprint (engine/book-structure.js), from
+   titles and paragraph counts, which the outline has for every chapter. */
+const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
+/* The page a library text lives on: /library/<slug>/ for a book, and
+   the page its outline names for a short story (/stories/<slug>/). */
+const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : isSongBookSlug(slug) ? songReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
+/* A short story is typed as a book (src/_data/stories.js); what the
+   page calls it is the one difference. */
+const isStory = () => !!(state._book && state._book.kind === "story");
+/* A speech likewise (src/_data/speeches.js), and its runs are their own
+   mode in history and on the stats page, as Wikipedia's are. */
+const isSpeech = () => !!(state._book && state._book.kind === "speech");
+/* What a text typed as a book is called on this page. */
+const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isSong() ? "song" : "book");
+
+const stage = $("#tt-stage");
+const inputEl = $("#tt-input");
+const textEl = $("#tt-text");
+const liveEl = $("#tt-live");
+const hintEl = $("#tt-hint");
+const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
+const resultsEl = $("#tt-results");
+
+// Guard: if any required element is missing, the practice surface
+// isn't on this page. Bail out cleanly instead of crashing.
+if (!stage || !inputEl || !textEl || !hintEl || !resultsEl) {
+  console.warn("[practice-boot] required elements missing; bailing.");
+  // Stop module evaluation. Re-export nothing so callers get a no-op.
+  // eslint-disable-next-line no-throw-literal
+  throw new Error("__practice_boot_no_surface__");
+}
+
+const params = new URLSearchParams(location.search);
+const profile = getActive();
+const settings = profile.settings;
+
+const prefs = profile.preferences || {};
+// Apply body classes for prefs that hide chrome -- CSS does the work.
+// Hide UI implies hiding the toolbar (it's the broader option).
+document.body.classList.toggle("is-hide-toolbar", !!(prefs.hideToolbar || prefs.hideUI));
+document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
+/* M7a look preferences that CSS applies by attribute. Set once at
+   boot, before the first paint of the surface, so turning a readout
+   on or off never moves anything mid-run. The live-stats markup
+   (partials/practice/live-stats.njk) carries one metric per readout
+   and live-stats.css hides by these attributes. Run again when Quick
+   settings, in More, changes one of them before a run (quickChanged,
+   below), which is the person's own doing and never mid-run. */
+let colorfulWatch = null;   // paintColorful's one observer of the theme
+function applyLookPrefs() {
+  const body = document.body;
+  /* While typing, only the timer or the words left (plans/app.md,
+     decision 15); speed and accuracy too when turned on in Settings. */
+  const live = document.getElementById("tt-live");
+  if (live) {
+    live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
+    live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
+    live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
+    /* Readout style (plans/parity.md, section 1): text, bar or corner. */
+    live.setAttribute("data-style", liveStyleOf(prefs));
+  }
+  body.setAttribute("data-timer-style", prefs.timerStyle || "both");
+  /* The timer and live numbers' color and strength (util/number-look.js),
+     as the inline script in live-stats.njk put them before the first
+     paint. */
+  applyLiveLook(body, liveLook(prefs));
+  /* Caret glide: settings.smoothCaret is the switch the Settings page
+     has shown for a long time without anything reading it; the speed
+     is a separate preference so the switch keeps meaning on/off. */
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
+  if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
+  else document.documentElement.setAttribute("data-caret-smooth", smooth);
+  /* How the text looks (plans/parity.md, section 1, group 3): tokens
+     on the stage that typing-surface.css reads. The inline script in
+     typing-shell.njk has put the same ones there before the first
+     paint (writeFirstTest keeps it told), so this changes nothing on
+     screen unless Settings changed since. */
+  const look = lookTokens(prefs);
+  if (look) stage.setAttribute("data-look", look);
+  else stage.removeAttribute("data-look");
+  if (prefs.colorfulWords === true) paintColorful();
+  /* The cursor's look (util/cursor-look.js): the same tokens and colors
+     the inline script put on the stage before the first paint, worked
+     out again whenever the theme or a picture changes the colors. */
+  const cursor = cursorLook(prefs, settings);
+  applyCursorLook(stage, cursor);
+  if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
+  /* Finished words (engine/word-effects.js): its name on the stage, for
+     CSS. The test's own renderer is told by quickChanged. */
+  const fx = wordEffectOf(prefs.wordEffect);
+  if (fx === "keep") stage.removeAttribute("data-word-fx");
+  else stage.setAttribute("data-word-fx", fx);
+}
+let cursorWatch = null;
+applyLookPrefs();
+/* Colorful words: the accent, or as near to it as reads at 4.5:1 on
+   the page and on the current word's band (util/text-look.js), worked
+   out from the theme in use, and again whenever the theme changes (the
+   header's light and dark button, or a theme built in Settings). */
+function paintColorful() {
+  const read = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (k) => cs.getPropertyValue(k).trim();
+    const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-2")]);
+    if (c) stage.style.setProperty("--tt-colorful", c);
+    else stage.style.removeProperty("--tt-colorful");
+  };
+  read();
+  if (colorfulWatch) return;
+  colorfulWatch = new MutationObserver(read);
+  colorfulWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+}
+/* Settings > How the text looks > Show all lines in word tests. */
+const allLinesOn = () => ((getActive() || profile).preferences || {}).showAllLines === true;
+function liveStyleOf(p) {
+  const v = p && p.liveStyle;
+  return v === "bar" || v === "corner" ? v : "text";
+}
+/* Caps Lock warning (Settings > Practice, on unless turned off; plans/
+   parity.md, section 1). Every key pressed on the page says whether
+   Caps Lock is on (KeyboardEvent.getModifierState), so the line above
+   the text follows it from the first key, before a run or during one;
+   the results card hides it (test-bar.css). Capture phase, so no other
+   handler can swallow the key first. The switch is read at boot and
+   again at the start of each run, never per key: reading the profile
+   parses all of it. */
+let capsWarn = prefs.capsLockWarning !== false;
+const capsEl = document.getElementById("tt-caps");
+let capsShown = false;
+function showCaps(on) {
+  on = !!(on && capsWarn);
+  if (!capsEl || on === capsShown) return;
+  capsShown = on;
+  capsEl.innerHTML = on ? `${icon("arrow-big-up-dash")}<span>Caps Lock is on</span>` : "";
+}
+if (capsEl) {
+  const fromKey = (e) => { if (e && typeof e.getModifierState === "function") showCaps(e.getModifierState("CapsLock")); };
+  document.addEventListener("keydown", fromKey, true);
+  document.addEventListener("keyup", fromKey, true);
+}
+/* The recent average beside the timer (Settings > Practice > Recent
+   average): the last ten runs in this mode, recorded before this one,
+   as one readout, "54 wpm · 86%", labeled "last 10". Its room is kept
+   whenever the setting is on (data-avg), even in a mode with no run
+   yet, where it stays empty: that way the line above the text is as
+   tall in every mode and at the first paint (typing-shell.njk). */
+/* The speed unit on the readouts above the text: their labels, their
+   room, the tip, and the ticker. As each run starts, and when Quick
+   settings changes it. The first paint already showed it (the inline
+   script in base.njk). */
+const LIVE_SPEED_TIP = "<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.";
+function applySpeedUnit() {
+  unitNow = speedUnit();
+  setTickerUnit(unitNow);
+  /* The test rules' two speed minimums, labeled in the unit. */
+  const rd = document.getElementById("tt-rules-dialog");
+  if (rd) fillUnitLabels(rd, unitNow);
+  if (!liveEl) return;
+  fillUnitLabels(liveEl, unitNow);
+  const m = liveEl.querySelector(".live-stats__metric--wpm");
+  if (m) m.setAttribute("data-tip", unitNow === "wpm" ? LIVE_SPEED_TIP : `<strong>Speed</strong><br>${unitTip(unitNow).replace(/^Your speed: c/, "C")} In ${UNIT_NAMES[unitNow]}, the unit chosen in Settings.`);
+}
+function paintRecentAverage(p) {
+  const live = liveEl;
+  if (!live) return;
+  const want = (p.preferences || {}).showAverage;
+  const kind = want === "speed" || want === "acc" || want === "both" ? want : "";
+  const avg = kind ? recentAverage(p, state.mode, 10) : null;
+  const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
+  const w = avg ? `${spv(avg.wpm)}${unit(" " + unitNow)}` : "";
+  const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
+  const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
+  const v = live.querySelector("[data-live='avg']");
+  const l = live.querySelector("[data-live-label='avg']");
+  /* Empty, it keeps an unseen stand-in, so it is as tall as when full. */
+  if (v) v.innerHTML = value || "0";
+  if (l) l.textContent = !value ? "last 10" : avg.count === 1 ? "last run" : `last ${avg.count}`;
+  live.setAttribute("data-show-avg", kind ? "true" : "false");
+  if (kind) live.setAttribute("data-avg", kind); else live.removeAttribute("data-avg");
+  live.setAttribute("data-avg-empty", value ? "false" : "true");
+}
+/* Bar readouts (Readout style: bar). Each bar's fill is a number from
+   0 to 1 in --fill, written only when it moves by a percent. The
+   speed bar fills toward the best speed recorded in this mode, or
+   100 wpm before there is one; set at the start of each run. */
+let barScaleWpm = 100;
+const barLast = { time: -1, wpm: -1, acc: -1 };
+function setBar(key, frac) {
+  const f = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) / 100;
+  if (barLast[key] === f || !liveEl) return;
+  barLast[key] = f;
+  const m = liveEl.querySelector(`.live-stats__metric--${key}`);
+  if (m) m.style.setProperty("--fill", String(f));
+}
+/* Script coverage for the active word list (look.js): a font without
+   the Cyrillic, Greek or Vietnamese glyphs, or without some letters of
+   the list's language, is swapped for one that has them, and the swap
+   is announced under the surface. */
+function reconcileFont() {
+  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
+  const el = document.getElementById("tt-font-notice");
+  if (el) { el.textContent = note || ""; el.hidden = !note; }
+}
+let paceCaret = null;
+/* Live burst: the speed of the last two seconds. Samples of
+   (ms, correct chars) arrive from onTick at frame rate; the queue is
+   trimmed to the window, so the cost per tick is constant. */
+const burstQ = [];
+let warned = false;
+function onEngineTick({ wpm, accuracy, ms }) {
+  updateTickerWpm(wpm);
+  if (!engine) return;
+  /* Frame rate, so: no lookup unless the readout is on, and no DOM
+     write unless the number changed (an identical textContent write
+     still replaces the text node and invalidates style). */
+  const burstEl = prefs.showLiveBurst && liveEl ? liveEl.querySelector("[data-live='burst']") : null;
+  if (burstEl) {
+    burstQ.push({ ms, chars: engine.correctChars });
+    while (burstQ.length > 1 && ms - burstQ[0].ms > 2000) burstQ.shift();
+    const first = burstQ[0];
+    const dt = ms - first.ms;
+    if (dt >= 400) {
+      const v = spv(((engine.correctChars - first.chars) / 5) / (dt / 60000));
+      if (burstEl.textContent !== v) burstEl.textContent = v;
+    }
+  }
+  if (liveEl && liveEl.dataset.style === "bar") {
+    const e = engine;
+    const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
+    setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
+    /* The numbers as the readouts show them, which refresh by word, line
+       or page (Settings), so a bar never runs ahead of its number. */
+    const shown = e.shown || { wpm, acc: accuracy };
+    setBar("wpm", shown.wpm / barScaleWpm);
+    setBar("acc", (Number(shown.acc) || 0) / 100);
+  }
+  const warnAt = Number(prefs.timeWarning) || 0;
+  if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
+    if (engine.duration - ms <= warnAt * 1000) { warned = true; playTimeWarning(); }
+  }
+}
+const bookSlug = params.get("book") || null;
+const bookCh = params.get("ch") != null ? parseInt(params.get("ch"), 10) : null;
+const bookParaId = params.get("p") || null;
+const bookPage = params.get("page") != null ? parseInt(params.get("page"), 10) : null;
+
+/* A custom text read by chapter IS a book, as far as this page is
+   concerned: ?book=custom:<id>. The slug prefix is the only thing that
+   tells the two apart, and it decides four things -- where the chapters
+   come from (IndexedDB, not /data/books/), what the header calls it,
+   where "back" goes, and whether the run counts toward the library's
+   achievements (it must not; see achievements.js). Everything between
+   those is the library reader, unchanged.
+
+   isCustomBook / customBookId come from engine/book-structure.js so
+   that this file, custom-text.js and achievements.js cannot disagree
+   about what a custom slug looks like. */
+/* Where "back to the chapter list" goes for an imported text. There is
+   no /library/<slug>/ page for one, so it is the card for this text on
+   /custom/, opened straight onto its chapter picker. */
+const customChapterListUrl = () =>
+  `/custom/#chapters-${encodeURIComponent(customBookId(state.bookSlug))}`;
+/* Anything that arrived in the query string is a string a visitor
+   chose, and session_start puts four of them on the wire: mode, lang,
+   quote and drill. A real one is a slug -- "time", "en-1k", "medium",
+   "home-row", "alice-in-wonderland". Anything else is free text: a
+   pasted title, a search phrase, a sentence. ?quote=SECRET%20ZEBRA
+   reached Umami verbatim, and it did not have to be a word anyone would
+   want there.
+
+   A shape test rather than an allowlist, so a new wordlist or drill does
+   not have to be added here to be counted -- and it is applied where the
+   value ENTERS the page rather than at the analytics call, because
+   state.mode alone is echoed by a dozen later events and patching one
+   call site would have left the other eleven. Every id the site itself
+   ships passes it: every wordlist, every drill (a language's letter
+   pair is in its own letters, "bg-ru-ст"), every mode, every book slug.
+   An unknown value behaves exactly as it did before -- "other" resolves
+   to no wordlist and no drill, same as the garbage did. */
+const PUBLIC_PARAM = /^[\p{Ll}\p{Lo}\p{M}0-9-]{1,80}$/u;
+const publicParam = (v, fallback = "other") => {
+  if (v == null || v === "") return null;
+  const s = String(v);
+  return PUBLIC_PARAM.test(s) ? s : fallback;
+};
+/* The test the page starts with (plans/app.md, decision 14): the one
+   in the address; or, with none there, the one last chosen in the mode
+   bar on this browser; or the first test of all, 30 seconds, timed.
+   The choice is kept in localStorage under tt:first-test, beside what
+   the inline script in typing-shell.njk needs to draw the same test's
+   words before this module loads (see writeFirstTest below); the two
+   read it by the same rules. */
+const FIRST_TEST_KEY = "tt:first-test";
+const PLAIN_MODES = new Set(["time", "words", "quote", "zen", "adaptive"]);
+let remembered = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "null");
+    if (v && typeof v === "object" && PLAIN_MODES.has(v.m)) return v;
+  } catch {}
+  return null;
+})();
+const fromUrl = params.has("mode");
+const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) || "time");
+/* Punctuation and numbers named in the address (?punctuation=1), for
+   this visit only, as the word list in ?lang= always was: an address
+   opens that test and stores nothing until the person makes a choice
+   (notes/test-mode-proposal.md, 4.6). null where the address says
+   nothing, and the profile's own choice stands. A toggle in the bar
+   stores its choice and drops the address's for it (ttToggleDecor). */
+const flagParam = (k) => { const v = params.get(k); return v === "1" ? true : v === "0" ? false : null; };
+const urlExtras = { punctuation: flagParam("punctuation"), numbers: flagParam("numbers") };
+/* Test modifiers named in the address (?mods=backward.mirror), for this
+   visit only, as the extras are: an address opens that test and stores
+   nothing until the person changes a modifier, and then the address's
+   set becomes theirs (pages/practice-mods.js, adopt). An address that
+   names none that this page knows (?mods=none) opens with none. Without
+   ?mods, the visitor's own (engine/modifiers.js; util/mods-pref.js). */
+let urlMods = params.has("mods") ? (decodeMods(params.get("mods"), knownIds(), profileMods()) || makeSet([])) : null;
+function modsNow() { return urlMods || profileMods(); }
+const state = {
+  mode: publicParam(startMode) || "time",
+  duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
+  words: parseInt((fromUrl ? params.get("words") : remembered && remembered.w) || "25", 10) || 25,
+  quote: publicParam(fromUrl ? params.get("quote") : remembered && remembered.q) || "medium",
+  quoteTag: params.get("tag") || "",
+  language: publicParam(params.get("lang")) || settings.language || "en-1k",
+  layout: settings.layout || "qwerty",
+  // stopOnError preference overrides freedom: when on, freedom is false
+  // (cursor refuses to advance until you hit the right key).
+  // (stopOnError is "off" | "word" | "letter" now; testConfig reads an
+  // old profile's boolean as "letter" / "off". Only "letter" stops the
+  // caret. startEngine() re-derives this per run, because a challenge
+  // can impose its own rule.)
+  freedom: testConfig(profile).stopOnError === "letter" ? false : settings.freedom !== false,
+  spaceSkipsWords: !!prefs.spaceSkipsWords,
+  forgiveErrors: !!prefs.forgiveErrors,
+  ignoreCapitalization: !!prefs.ignoreCapitalization,
+  skipPunctuation: !!prefs.skipPunctuation,
+  customId: params.get("custom") || null,
+  customSeg: parseInt(params.get("seg") || "0", 10),
+  bookSlug, bookCh, bookParaId, bookPage,
+  lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
+  drillId: publicParam(params.get("drill")),
+};
+/* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
+   a test of its own: one line of words that slides past a still cursor.
+   Since 1 November 2026 (the owner's request) it is for every test but
+   a ranked run, which always uses the default settings: a quote, a
+   lesson, a drill, a challenge, a book page, a poem, idiom or parable,
+   a text of your own, as well as a timed test, a word test, zen and
+   adaptive practice. Paragraphs run on along the one line. It is chosen
+   in More, or in the phone sheet, and remembered in the profile
+   (preferences.tapeDisplay), with a copy in tt:first-test so the first
+   paint draws it (writeFirstTest). An old ?mode=tape address is a timed
+   test on tape, and ?mode=tape-zen is zen on tape, for as long as the
+   page is open; the runs are recorded as what they are, time and zen. */
+/* A word list held back until it has a source that passes the bar
+   (notes/wordlist-sources.md, lib/wordlist-registry.js): its file is not
+   published, so a saved setting or an address that still names it gets
+   English 1k instead. The profile's choice moves to English 1k, and a
+   note says so once per list; history and personal bests set on the old
+   list are kept. The names come from typing-shell.njk. */
+const HELD_BACK = (() => {
+  try { return JSON.parse(document.getElementById("tt-held-back-lists").textContent || "{}"); } catch { return {}; }
+})();
+const HELD_BACK_NOTED = "tt:held-back-noted";
+if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
+  const was = state.language;
+  state.language = "en-1k";
+  if (settings.language === was) updateActive((p) => { p.settings = p.settings || {}; p.settings.language = "en-1k"; return p; });
+  let noted = [];
+  try { noted = JSON.parse(localStorage.getItem(HELD_BACK_NOTED) || "[]"); } catch {}
+  if (!Array.isArray(noted)) noted = [];
+  if (!noted.includes(was)) {
+    setTimeout(() => toast(`${HELD_BACK[was]} is held back until it has a better source, so this test uses English 1k. Your history and personal bests are kept.`), 0);
+    try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
+  }
+}
+const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
+let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
+if (state.mode === "tape") state.mode = "time";
+if (state.mode === "tape-zen") state.mode = "zen";
+function tapePref() {
+  const p = getActive() || profile;
+  return !!(p && p.preferences && p.preferences.tapeDisplay === true);
+}
+/* May this test be shown on tape? Any test but a ranked run. */
+function tapeAllowed() {
+  return TAPE_MODES.has(state.mode) && !(ranked || rankedParam);
+}
+function tapeOn() {
+  return tapeAllowed() && (tapeFromUrl || tapePref());
+}
+/* Does the lesson set its own text (a poem, a speech, a page of code)
+   rather than drawing keys or words? The same rule as buildText's
+   lesson branch, and the early script's. */
+function lessonSetsText(lesson) {
+  return !!(lesson && lesson.source === "literal" && lesson.text && !(lesson.adaptive && !lesson.keys));
+}
+// If a lesson was requested, override mode to "lesson" so the runner knows.
+if (state.lessonId) state.mode = "lesson";
+if (state.drillId) state.mode = "drill";
+if (state.bookSlug) state.mode = "book";
+/* A Wikipedia article's introduction alone, the reader's quick choice. */
+state._wikiIntro = isWikiBookSlug(state.bookSlug) && params.get("intro") === "1";
+/* A Wikipedia article, or a text of your own by chapter, named without a
+   page (Type on the Wikipedia page, Continue typing in the reader):
+   typed from where typing stopped in it, to
+   the character, found once its text is here (continueBook). */
+state._continue = (isWikiBookSlug(state.bookSlug) || isSongBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
+if (state._continue) { state.bookCh = 0; state.bookPage = 0; }
+
+// "Corpus" modes have an attribution card above the typing surface
+// (idiom title + meaning, quote source, book chapter, etc.). They
+// shouldn't get the big top-padding push that plain word modes use
+// when chrome is hidden -- the card already takes up that space.
+const CORPUS_MODES = new Set(["idiom", "quote", "parable", "poem", "book", "custom", "lesson", "drill", "fable"]);
+document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
+
+let challengeId = params.get("challenge");
+/* Zen left the challenges (it is a mode, and any run "cleared" it): an
+   old link to it opens Zen, which its address already asks for. */
+if (challengeId === "zen") challengeId = null;
+let activeChallenge = null;
+
+/* Ranked mode (M5 leaderboards): /practice/?ranked=<board>.
+
+   Everything about it lives in pages/ranked-run.js, which is imported
+   only when the address asks for it, so an ordinary practice page loads
+   none of it. `ranked` is that module's controller once boot() has
+   loaded it, and null on every other page. The hooks in this file are
+   few and each is one line: boot() asks the controller for the text
+   instead of buildText(), runConfig() takes the controller's fixed
+   settings, Pause and auto-advance are off, and the results card gets
+   the Submit block in place of the word-practice buttons. */
+const rankedParam = params.get("ranked");
+let ranked = null;
+let rankedTried = false;
+async function loadRanked() {
+  if (rankedTried) return ranked;
+  rankedTried = true;
+  try {
+    const m = await import("./ranked-run.js");
+    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl });
+    if (ranked) ranked.applyState(state);
+  } catch (err) {
+    console.warn("[ranked]", err);
+    ranked = null;
+  }
+  return ranked;
+}
+
+/* The drills (/data/drills.json), once a visit. */
+let _drillsCache = null;
+async function loadDrills() {
+  if (_drillsCache) return _drillsCache;
+  const res = await fetch("/data/drills.json", { cache: "default" }).catch(() => null);
+  _drillsCache = res && res.ok ? await res.json() : [];
+  return _drillsCache;
+}
+/* The words a drill of places draws from: the 5,000-word list of the
+   language of the word list chosen in the bar (English when it is not a
+   language's list), else its 1,000-word list. */
+async function drillWords() {
+  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  const lang = m ? m[1] : "en";
+  for (const id of [`${lang}-5k`, `${lang}-1k`, "en-5k"]) {
+    try { return await loadWordlist(id); } catch {}
+  }
+  return [];
+}
+
+const wordlistCache = {};
+async function loadWordlist(id) {
+  // Special case: the "missed" list is sourced from the user's own
+  // profile.missedWords map -- words they've typed wrong recently,
+  // weighted by miss count and recency so the words they're worst at
+  // appear most often. Cold-start (no missed words yet) falls back to
+  // the static missed.json which has a sane mix of common words.
+  if (id === "missed") {
+    const fresh = readMissedWordsFromProfile();
+    if (fresh && fresh.length >= 12) return fresh;
+    // Fall through to fetch the bootstrap fallback.
+  }
+  if (wordlistCache[id]) return wordlistCache[id];
+  const res = await fetch(`/data/words/${id}.json`, { cache: "default" });
+  if (!res.ok) throw new Error(`Failed to load wordlist ${id}`);
+  // A list under ShareAlike carries its licence beside the words:
+  // { licence, ..., words } (lib/word-sources.js).
+  const json = await res.json();
+  const list = Array.isArray(json) ? json : (json && Array.isArray(json.words) ? json.words : []);
+  wordlistCache[id] = list;
+  return list;
+}
+
+/* British spelling (Settings > Typing test; plans/parity.md, sections 6
+   and 12): the words of an English list, as a word test draws them, in
+   British spelling (colour, organise, centre, travelled). The map is
+   /data/spelling/en-gb.json, built from VarCon by
+   scripts/build-british-spelling.mjs; a word whose spelling depends on
+   its meaning is not in it and stays as it is. Lessons, drills,
+   challenges and every text (books, quotes, poems) keep their own
+   spelling. A test in British spelling is a setup of its own (its
+   extras end in "b", engine/test-rules.js). */
+const isEnglishList = (id) => /^en-/.test(id || "");
+function britishNow() {
+  const pr = ((getActive() || profile).preferences) || {};
+  return pr.britishSpelling === true && isEnglishList(state.language);
+}
+let britishMap = null;
+const britishLists = {};
+async function testWords(id) {
+  const list = await loadWordlist(id);
+  const pr = ((getActive() || profile).preferences) || {};
+  if (pr.britishSpelling !== true || !isEnglishList(id)) return list;
+  if (britishLists[id]) return britishLists[id];
+  if (!britishMap) {
+    /* A map that does not arrive leaves this draw as the list has it,
+       and the next draw asks again. */
+    try {
+      const res = await fetch("/data/spelling/en-gb.json", { cache: "default" });
+      const json = res.ok ? await res.json() : null;
+      if (json && json.words && typeof json.words === "object") britishMap = json.words;
+    } catch { /* below */ }
+    if (!britishMap) return list;
+  }
+  const map = britishMap;
+  britishLists[id] = list.map((w) => (Object.prototype.hasOwnProperty.call(map, w) ? map[w] : w));
+  return britishLists[id];
+}
+
+/* Read the active profile's missedWords map and return a flat array
+   of words sorted by recency-weighted miss score. The result is
+   skewed toward the worst offenders -- each word appears in the list
+   N times proportional to its score, so uniform sampling from this
+   list naturally biases practice toward your weak spots. */
+function readMissedWordsFromProfile() {
+  try {
+    const p = profile;
+    const map = p && p.missedWords;
+    if (!map) return null;
+    const now = Date.now();
+    const halfLifeMs = 14 * 24 * 60 * 60 * 1000;
+    const scored = Object.entries(map).map(([word, entry]) => {
+      const ageMs = Math.max(0, now - (entry.last || 0));
+      const decay = Math.pow(0.5, ageMs / halfLifeMs);
+      return [word, (entry.n || 0) * decay];
+    }).filter(([w, s]) => w && s > 0.05);
+    if (!scored.length) return null;
+    // Build a weighted bag: each word repeats `round(score * 4)` times
+    // (capped 1-12 per word). Uniform sampling from the bag then
+    // approximates proportional sampling.
+    const bag = [];
+    for (const [w, s] of scored) {
+      const reps = Math.max(1, Math.min(12, Math.round(s * 4)));
+      for (let i = 0; i < reps; i++) bag.push(w);
+    }
+    return bag;
+  } catch {
+    return null;
+  }
+}
+
+const model = new AdaptiveModel(profile, { layout: state.layout });
+
+/* What counts as "a lesson" for RECORDING purposes: a curriculum lesson,
+   or a custom text the user pinned as one.
+
+   Deliberately not state.lessonId itself. That value also drives the
+   "Next lesson" link (lessonId + 1, which is nonsense for "custom:c_ab"),
+   the back-link destination, and the lessonPassed/lessonFailed analytics
+   events — none of which should change for a custom text, and the last
+   of which would put the text's id into an analytics payload. Only the
+   three recording sites use this. */
+const lessonKeyOf = () =>
+  (state.lessonId != null ? state.lessonId : (state._customLessonId || null));
+
+/* Is the text on the surface one the reader imported themselves?
+
+   Two URL shapes reach the same private import: ?mode=custom&custom=<id>
+   reads it a segment at a time, ?book=custom:<id>&ch=N&page=M reads it
+   by chapter -- and the second sets state.mode = "book", so neither
+   test alone covers both. Analytics must answer this question before
+   sending anything that came OUT of the text: its slug, its id, its
+   title, or a character or word lifted from its body.
+
+   Corpus items (quote / idiom / poem / parable) run through the same
+   "custom" pipeline and are public, so this predicate is occasionally
+   more careful than it strictly needs to be. That is deliberate: the
+   share payload draws the line in exactly this place already
+   (see the results-card ownText), and one predicate that is sometimes
+   too cautious beats two that can disagree about what is private.
+
+   And so there IS only one: the body of it lives in
+   share/result-link.js, which needs the same answer to decide whether
+   a run may name a public `src`. This wrapper exists because every
+   call site in this file already reads the module-level `state`. Two
+   copies of a privacy predicate is how they end up disagreeing. */
+function isOwnText() {
+  return isOwnTextOf(state);
+}
+
+let engine = null;
+/* True while the run about to start types against the words the inline
+   script drew before this module loaded (see buildText), so the keys
+   typed in that time belong to it (see startEngine). */
+let adoptedFirst = false;
+/* What a screen reader hears during the run (a11y/test-reader.js);
+   attached to each engine as it starts, detached from the last. */
+let srReader = null;
+
+/* The settings the CURRENT run is actually typed under, in the shape
+   share/codec.js turns into the link's bitmask. Not the profile's
+   preferences: a challenge can impose its own rules over them (see
+   runConfig), and a link has to describe the run that happened.
+   startEngine() replaces this for every run. */
+let runPrefs = prefs;
+
+/* Which kind of run this is, for the fail rules (engine/test-rules.js,
+   "Where the fail rules apply"): "test" for a timed, word or quote test
+   from the mode bar (a Repeat of one too), the group of a kind of
+   practice, or null for a challenge or a ranked run, which bring rules
+   of their own. Read the way autoAdvanceKey() reads the page: a text of
+   yours opened by chapter, or pinned as a lesson, is one of your texts. */
+const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
+function ruleScope() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return null;
+  if (state._wordPractice) return "mistakes";
+  if (state.lessonId != null) return "lessons";
+  if (state.drillId) return "drills";
+  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
+  const m = barMode();
+  if (m === "zen" || m === "adaptive") return "zen";
+  return TEST_MODES.has(m) ? "test" : null;
+}
+
+/* Is this run a long text, one with paragraphs and sentences to go
+   back over or skip (the owner's request of 7 November 2026, after
+   a book-typing site)? A book, a poem, a parable, an idiom or one of your
+   texts, read as itself: not a word test drawn from your text, a
+   lesson, a drill, a challenge or a ranked run. Read per keypress by
+   the engine, through a function. */
+function longTextRun() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  if (state._wordPractice || state.lessonId != null || state.drillId) return false;
+  if (state.mode === "custom" && params.get("cm") === "1") return false;
+  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode));
+}
+
+/* Everything the engine needs to know about test behaviour for the
+   run about to start: the profile's settings, read fresh so a change
+   made in Settings applies to the next run without a reload, with the
+   difficulty and minimums laid aside where they do not apply (a lesson,
+   say, that the person has not added to them), and the active
+   challenge's declared rules laid over the rest. */
+function runConfig() {
+  const tc = testConfig(getActive() || profile);
+  const cfg = scopeRules(tc, ruleScope(), tc.failRulesAlso);
+  const rules = activeChallenge ? challengeRules(activeChallenge) : {};
+  /* A challenge turns the assists off for its run (the owner's
+     decision of 8 November 2026): Space skips words, Forgive errors,
+     Ignore capitalization and Skip punctuation would each clear a goal
+     the card does not mean. Its own rules are laid over that. */
+  const assists = activeChallenge
+    ? { spaceSkipsWords: false, forgiveErrors: false, ignoreCapitalization: false, skipPunctuation: false }
+    : { spaceSkipsWords: state.spaceSkipsWords, forgiveErrors: state.forgiveErrors, ignoreCapitalization: state.ignoreCapitalization, skipPunctuation: state.skipPunctuation };
+  const out = Object.assign({}, cfg, assists, { splitAt: 0 }, rules);
+  if (ranked) return Object.assign(out, ranked.engineConfig());
+  /* testConfig reads an old "Allow forward typing past errors" turned
+     off as "letter", fresh from the profile (this page's own copy of
+     the settings is read once, at load). */
+  out.freedom = out.stopOnError !== "letter";
+  /* The rule level counts every assist that is switched on
+     (engine/test-rules.js), as it counts Space skips words under strict
+     space. */
+  out.rule = ruleWord(out);
+  /* Stop on error, Letter: the cursor waits for the right key. Neither
+     assist that would carry it past a wrong letter acts, Forgive
+     errors' dropped letter nor Space skips words' jump, as Word refuses
+     both at the space (typing-engine.js, _spaceBlocked). Turned off
+     here, not in the engine, so the run's share mask says what the
+     engine did and a replay of it agrees. */
+  if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
+  /* Delete on error does the same, for the same reason: each assist
+     would leave a mistake behind a key that is there to be typed again
+     (the input extras, plans/parity.md section 6). */
+  if (out.deleteOnError !== "off") { out.forgiveErrors = false; out.spaceSkipsWords = false; }
+  /* A run that can fail is the only kind that needs undoing. */
+  out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
+  return out;
+}
+
+/* The adaptive model as it stood when a run that can fail began, so a
+   failed run can be taken back out of it (see handleFailed). Null for
+   every ordinary run: nobody pays for a snapshot they cannot need. */
+let modelBeforeRun = null;
+
+/* Two targets (a string, or an array of paragraphs) that type the same. */
+/* Coming back to the spot where a long text was left (the owner's
+   request of 1 November 2026; engine/resume-spot.js). `full` is the
+   whole text; what is returned is the rest of it from the saved spot,
+   or all of it. Only when the page has just opened this text, or moved
+   to it: Restart and Repeat on the same text start it from the top. */
+let lastSpotKey = null;
+/* The lines of one verse paragraph are drawn close together
+   (engine/book-structure.js lineJoins; renderer.js reads target.joins). A
+   page opened part way through starts some blocks in, so the marks are
+   cut to match: the blocks dropped from the front are counted from the
+   end, since resuming only ever drops blocks from the front. */
+function withLineJoins(target, joins) {
+  if (!Array.isArray(target) || !joins.some(Boolean)) return target;
+  const cut = joins.slice(joins.length - target.length);
+  Object.defineProperty(target, "joins", { value: cut, enumerable: false });
+  return target;
+}
+/* Type this book (the reader, src/read.njk, and Read on this page; the
+   owner's request of 2 November 2026): a spot a person chose, used once
+   by the text whose key it names, ahead of any saved spot, and saved as
+   that text's spot. From the address (&at=) for the text the address
+   opens, or set by Read (typeFromSpot, below) for the text it is
+   switching back to. The early script in typing-shell.njk cuts the
+   address's text at the same spot, so the first paint is this text. */
+let startAt = (() => {
+  const at = parseInt(params.get("at"), 10);
+  if (!(at > 0)) return null;
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") });
+  return key ? { key, at } : null;
+})();
+function dropAtParam() {
+  if (!params.has("at")) return;
+  params.delete("at");
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("at");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch {}
+}
+/* A page typed from part way in: the paragraphs that end before the cut
+   were typed before, and the rest are measured from the cut. Counted by
+   offset, not by the blocks the cut dropped: a paragraph of verse is a
+   block a line (paragraphBlocks), so a stanza cut in its fifth line had
+   dropped five paragraphs' ids, and a page of verse finished after a
+   reload marked nothing typed. */
+function dropParasBefore(offset) {
+  if (!(Array.isArray(state._pageParaIds) && Array.isArray(state._pageParaEnds) && state._pageParaIds.length === state._pageParaEnds.length)) return;
+  const before = state._pageParaEnds.filter((e) => e <= offset).length;
+  state._pageParaIds = state._pageParaIds.slice(before);
+  state._pageParaEnds = state._pageParaEnds.slice(before).map((e) => e - offset);
+}
+function resumeAt(key, full) {
+  state._spotKey = key;
+  state._spotFull = full;
+  state._spotFullLen = targetLength(full);
+  state._resumeFrom = 0;
+  if (!key) return full;
+  const fresh = key !== lastSpotKey;
+  lastSpotKey = key;
+  const chosen = startAt && startAt.key === key ? startAt : null;
+  startAt = null;
+  if (!chosen && !fresh) return full;
+  const spot = chosen ? { offset: chosen.at } : readSpot(key, state._spotFullLen);
+  const cut = spot ? sliceTarget(full, spot.offset) : null;
+  if (chosen) dropAtParam();
+  if (!cut) return full;
+  state._resumeFrom = cut.offset;
+  dropParasBefore(cut.offset);
+  const pct = Math.round((cut.offset / state._spotFullLen) * 100);
+  /* Where typing stopped, found for an address that named no page
+     (a Wikipedia article's Type and Continue typing): the person's own
+     place, said as one. */
+  if (chosen && chosen.back) {
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else if (chosen) {
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else {
+    setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  }
+  return cut.target;
+}
+
+/* Save where the current run is, if it is a text with a place to come
+   back to and the cursor has moved: called when the page is left and
+   when another text replaces this one before it ends. */
+function saveSpotOfRun() {
+  try {
+    const key = state._spotKey;
+    if (!key || !engine || !state._spotFullLen) return;
+    const st = stage && stage.dataset.state;
+    if (st !== "running" && st !== "ready") return;
+    const cur = Number(engine.cursor) || 0;
+    if (cur <= 0 || cur === state._spotSaved) return;
+    state._spotSaved = cur;
+    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
+  } catch {}
+}
+addEventListener("pagehide", saveSpotOfRun);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
+
+function sameTarget(a, b) {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((s, i) => s === b[i]);
+  }
+  return typeof a === "string" && a === b;
+}
+
+/* Punctuation and numbers for the two plain word tests: the ones in
+   force for this visit. */
+function extrasNow() {
+  const cfg = testConfig(getActive() || profile);
+  return {
+    punctuation: urlExtras.punctuation != null ? urlExtras.punctuation : !!cfg.punctuation,
+    numbers: urlExtras.numbers != null ? urlExtras.numbers : !!cfg.numbers,
+  };
+}
+function decorated(text) {
+  const x = extrasNow();
+  if (!x.punctuation && !x.numbers) return text;
+  return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers }).join(" ");
+}
+
+async function buildText() {
+  /* Which text this run types, for coming back to the spot where it
+     stops (engine/resume-spot.js). Set below for a book page or
+     paragraph and a poem or parable by its id; null for the rest. */
+  state._spotKey = null;
+  state._spotFull = null;
+  state._spotFullLen = 0;
+  state._resumeFrom = 0;
+  state._spotSaved = 0;
+  /* "Repeat test": the identical text again, with everything that
+     describes it (title, page, segment) left exactly as it is, which
+     is why this sits above the resets below. One use only. */
+  if (state._repeatTarget != null) {
+    const again = state._repeatTarget;
+    state._repeatTarget = null;
+    /* The same words keep the modifiers that made them; a change of view
+       or layout made since (the Modifiers dialog, before the run began)
+       applies to them. */
+    {
+      const madeBy = (state._mods || []).filter((id) => (modifierById(id) || {}).kind === "words");
+      state._modSet = modsNow();
+      const now = plainTest() ? activeIds(state._modSet, state.mode).filter((id) => (modifierById(id) || {}).kind !== "words") : [];
+      state._mods = cleanOn([...madeBy, ...now]);
+    }
+    /* Repeat (ttRepeat) makes this run the same words again, which sets
+       no best (engine/test-rules.js). A change of display (tape) keeps
+       the words of a run not yet begun, and whatever that run was. */
+    if (state._repeatAsked) state._isRepeat = true;
+    state._repeatAsked = false;
+    return again;
+  }
+  /* A fresh text: not a repeat, and not word practice until the branch
+     below says so. */
+  state._isRepeat = false;
+  /* The test modifiers this run is typed under (engine/modifiers.js):
+     those in force that change a test of this mode, and only for a
+     test from the mode bar. A Repeat, above, keeps the run's. */
+  state._modSet = modsNow();
+  state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
+  state._repeatAsked = false;
+  state._wordPractice = false;
+  /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
+     with the run; set below for the two tests that use them. */
+  state._extras = "";
+  // Clear stale per-source metadata before resolving a fresh target.
+  // _customMeta + _customTitle are only repopulated inside the
+  // corpus-mode branches (quote/custom/idiom/parable/poem/book);
+  // without this reset, switching from a corpus mode to a plain
+  // mode (time/words/zen/adaptive) would carry the previous
+  // attribution title forward and renderAttributionHeader would
+  // keep showing it. Same for the book-specific page metadata.
+  state._customMeta = null;
+  state._customTitle = null;
+  state._customLessonId = null;
+  // The segment shape of a custom text. Reset for the same reason as
+  // the line above: the mode bar can switch modes without a page load,
+  // and a stale _customSegCount would leave the custom reader header
+  // (and the results "Segment N of M") describing the previous text.
+  // Only the segmented branch of the custom target re-sets it, which
+  // is what makes its presence a reliable "this is a real import".
+  state._customSegCount = null;
+  state._customLastSeg = null;
+  state._pageParaIds = null;
+  state._pageParaEnds = null;
+  state._totalPages = null;
+  state._bookTitle = null;
+  state._bookAlone = null;
+  state._bookAuthor = null;
+
+  /* "Practice missed words" / "Practice slow words": a short run built
+     from the last result, handed over by startWordPractice(). Below the
+     resets, so it carries no title or source from the text it came
+     out of. One use only. */
+  if (state._oneShotText) {
+    const text = state._oneShotText;
+    state._oneShotText = null;
+    state._mods = [];
+    /* Practice, though it runs as a word test: its words are the ones
+       this person just missed, so it sets no test best. */
+    state._wordPractice = true;
+    return text;
+  }
+
+  // Resolve the challenge first — it overrides mode + source.
+  if (challengeId && !activeChallenge) {
+    const all = await loadChallenges();
+    /* An old id opens the recipe it became (engine/catalog.js). */
+    activeChallenge = all.find((c) => c.id === resolveChallengeId(challengeId)) || null;
+    if (activeChallenge) {
+      state.mode = activeChallenge.mode || state.mode;
+      if (activeChallenge.durationSec) state.duration = activeChallenge.durationSec;
+      if (activeChallenge.words) state.words = activeChallenge.words;
+    }
+  }
+  if (activeChallenge) {
+    const src = activeChallenge.source || {};
+    /* Words in the language chosen in the test bar, for a challenge whose
+       words are not a list of its own. */
+    const lm = /^([a-z]{2})-/.exec(state.language || "");
+    let wordlist = null, pangrams;
+    for (const id of sourceLists(src, lm ? lm[1] : "en")) {
+      try { wordlist = await loadWordlist(id); break; } catch (e) { console.warn("[challenge] list", id, e); }
+    }
+    /* Your keys: the words the adaptive picker chooses for the keys this
+       profile types slowest or misses most (engine/wordpicker.js). */
+    if (src.type === "yours" && wordlist) {
+      state._challengePool = null;
+      return buildPicker(wordlist, model).next(sourceCount(activeChallenge));
+    }
+    try {
+      if (src.type === "pangrams") pangrams = await (await fetch("/data/pangrams.json")).json();
+    } catch {}
+    /* A timed challenge streams more words as the cursor nears the end,
+       as a timed test does, so "60 seconds" is always 60 seconds. */
+    state._challengePool = streamPool(activeChallenge, wordlist);
+    return buildSourceText(src, { wordlist, pangrams, count: sourceCount(activeChallenge) });
+  }
+  if (state.mode === "quote") {
+    const all = await loadQuotes();
+    /* A quote taken off the site (engine/gone-quotes.js) leaves the
+       trail of this tab, so Previous and Next never land on it. */
+    pruneQuoteTrail(all);
+    let q;
+    /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
+       by its id, whatever the address or the length chosen. */
+    const fromTrail = state._quoteFromTrail || null;
+    state._quoteFromTrail = null;
+    if (fromTrail) q = all.find((x) => x.id === fromTrail) || null;
+    /* The quote the early script drew before this module loaded (today's,
+       one by its id, or one of the chosen length, picked there), when it
+       answers this same choice: the test types the quote on screen. */
+    const early = window.__ttFirst && window.__ttFirst.variant === "quote" ? window.__ttFirst : null;
+    const sel = params.get("qid") ? "id" : state.quote;
+    if (!q && early && early.sel === sel && (sel !== "id" || early.qid === params.get("qid")) && !params.get("collection") && sel !== "favorites") {
+      const hit = all.find((x) => x.id === early.qid);
+      /* Tidied the way dailyQuote and pickQuote tidy theirs; a quote by
+         its id, or one picked from the whole list, stands as stored. */
+      const tidied = sel === "daily" || sel === "short" || sel === "medium" || sel === "long";
+      if (hit) q = tidied ? normalizeQuote(hit) : hit;
+    }
+    if (q) {
+      // Adopted, or taken from the trail: nothing to pick.
+    } else if (params.get("qid")) {
+      q = all.find((x) => x.id === params.get("qid"));
+      /* A link to a quote taken off the site: say so plainly, and type
+         another (the fallback below picks one). */
+      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
+    } else if (params.get("collection")) {
+      const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
+      const collId = params.get("collection");
+      // Activate the collection if it's not already active.
+      const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
+      if (cur !== collId) setActiveCollection(collId);
+      const c = getCollection(collId);
+      /* Only the quotes still on the site: one taken off since it was
+         added is passed over (the quotes page lets it go). */
+      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      if (live.length) {
+        const idx = getActiveIndex();
+        const qid = live[idx % live.length];
+        q = all.find((x) => x.id === qid);
+        // Pre-advance for next session.
+        advanceActiveIndex();
+      }
+    } else if (state.quote === "favorites") {
+      /* "My favourite quotes" (M9): a random one of the quotes this
+         profile has favourited, never the one just typed when there is
+         another. With none favourited yet, any quote, and the person is
+         told why, rather than an empty surface. */
+      const { favoriteIds } = await import("../engine/social.js");
+      const ids = new Set(favoriteIds(getActive()));
+      const pool = all.filter((x) => ids.has(x.id));
+      const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
+      q = pool.length ? pickQuote(pool, "random", "", lastId) : null;
+      if (!pool.length) toast("You have no favorite quotes yet, so this one is picked at random. Add favorites from a quote's page or its results card.");
+    } else {
+      // Non-daily quote mode (length bucket / tag): re-pick on every
+      // restart and ALSO skip the previously-served quote so Next
+      // test reliably produces a different one. pickQuote already
+      // accepts an exclude-id arg; we feed it state._lastCorpusId.quote.
+      const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
+      q = state.quote === "daily"
+        ? dailyQuote(all)
+        : pickQuote(all, state.quote, state.quoteTag || "", lastId);
+    }
+    // Fallback: if no quote resolved (qid not found, daily empty,
+    // pickQuote miss), grab any quote from the corpus.
+    if (!q && all.length) {
+      const lastId = state._lastCorpusId && state._lastCorpusId.quote;
+      const pool = all.length > 1 && lastId ? all.filter((x) => x.id !== lastId) : all;
+      q = pool[Math.floor(Math.random() * pool.length)];
+    }
+    // Remember which quote we just served so the next pick can
+    // explicitly skip it.
+    if (q && q.id) {
+      state._lastCorpusId = state._lastCorpusId || {};
+      state._lastCorpusId.quote = q.id;
+      /* A quote drawn fresh joins the trail of this visit; one reached
+         by Previous or Next is already in it. */
+      if (!fromTrail) noteQuote(q.id);
+    }
+    if (q) {
+      // Stash meta so the attribution header can render — author,
+      // year, source/work as available from the quote record. The
+      // sourceId is required to record corpus-item completion when
+      // the session finishes cleanly.
+      state._customMeta = {
+        kind: "quote",
+        sourceId: q.id || null,
+        author: q.author || null,
+        year: q.year || null,
+        source: q.source || null,
+        sourceKind: q.sourceKind || null,
+      };
+    }
+    /* A quote from verse keeps its lines (plans/copy.md, Typography):
+       typed as a poem is, one block per line, a space between lines. */
+    const qt = q ? (/\n/.test(q.text) ? quoteToTarget(q.text) : q.text) : "the quick brown fox jumps over the lazy dog";
+    /* A quote by its id keeps the spot where it was left, as a poem
+       does; one picked at random has no place to come back to. */
+    return q && q.id && params.get("qid") === q.id ? resumeAt(spotKey({ kind: "quote", id: q.id }), qt) : qt;
+  }
+  // Random idiom / poem modes -- pick from the public-domain
+  // corpus and surface as a typing session with attribution.
+  // pickFresh excludes the previously-shown item (state._lastCorpusId)
+  // when the pool has more than one entry, so "Next test" actually
+  // shows a different one instead of a repeat by Math.random() coincidence.
+  /* poemToLines lives in engine/piece-target.js now, because the /r/
+     page has to rebuild the same string from the same poem to read a
+     shared run back against it. */
+
+
+  /* Split an imported text into paragraph blocks.
+
+     User-uploaded text used to be handed to the renderer as one string
+     with its newlines still in it. The renderer's string path makes a
+     typeable character out of every character it is given, so each
+     newline became a glyph no key could satisfy: space scored a miss,
+     Enter did nothing, and the break sat inline instead of breaking the
+     line. On the Alice sample that cost an error at the chapter title
+     and one at every paragraph after it.
+
+     Books, poems and parables already avoid this by handing over an
+     ARRAY -- the renderer then builds real paragraph blocks joined by a
+     hidden separator that is typed as a single space. This routes
+     imported text through that same path.
+
+     A single newline inside a paragraph is a wrap in the source file,
+     not an intended break, so it collapses to a space; blank lines
+     separate paragraphs. */
+  function textToParagraphs(text) {
+    if (!text) return text;
+    // Run the same normalization the importer does. sanitize() already
+    // did this for anything saved since it landed, but a book imported
+    // BEFORE it is still sitting in IndexedDB full of non-breaking
+    // spaces and hyphen-broken words. Doing it here too repairs those
+    // in place, so nobody has to re-import a 600-page PDF to get a
+    // typeable target.
+    const paras = customText.normalizeTypeable(text)
+      .replace(/\r\n?/g, "\n")
+      .split(/\n[ \t]*\n+/)
+      .map((b) => b.replace(/\n/g, " ").replace(/[ \t]{2,}/g, " ").trim())
+      .filter(Boolean);
+    if (paras.length > 1) return paras;
+    // One block: hand back a plain string, and make sure no stray
+    // newline survives to become an untypeable glyph.
+    return paras[0] || customText.normalizeTypeable(text).replace(/\s+/g, " ").trim();
+  }
+
+  function pickFresh(all, kind) {
+    if (!all || !all.length) return null;
+    const lastId = state._lastCorpusId && state._lastCorpusId[kind];
+    const pool = (all.length > 1 && lastId)
+      ? all.filter((x) => x.id !== lastId)
+      : all;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    if (item && item.id) {
+      state._lastCorpusId = state._lastCorpusId || {};
+      state._lastCorpusId[kind] = item.id;
+    }
+    return item;
+  }
+  /* A deep link pins one item by its public id: /idioms/<id>/ and
+     /poetry/<id>/ and /parables/<id>/ all send the reader here with
+     ?iid= / ?pid=. An id that no longer exists in the corpus (a piece
+     was pulled, or somebody typed it by hand) falls back to a fresh
+     pick rather than to an empty typing surface. Pinning also records
+     the item as "last seen" so the next fresh pick excludes it. */
+  function pinOrFresh(all, kind, pinnedId) {
+    if (pinnedId && Array.isArray(all)) {
+      const hit = all.find((x) => x && x.id === pinnedId);
+      if (hit) {
+        state._lastCorpusId = state._lastCorpusId || {};
+        state._lastCorpusId[kind] = hit.id;
+        return hit;
+      }
+    }
+    return pickFresh(all, kind);
+  }
+  if (state.mode === "idiom") {
+    try {
+      const res = await fetch("/data/idioms.json", { cache: "default" });
+      const all = await res.json();
+      const item = pinOrFresh(all, "idiom", params.get("iid"));
+      if (item) {
+        state._customMeta = {
+          kind: "idiom",
+          sourceId: item.id || null,
+          // No "source" field for idioms -- the renderer would
+          // print "from <source>" which doesn't make sense for an
+          // idiom. The meaning shows below via the meaning slot.
+          meaning: item.meaning || null,
+        };
+        state._customTitle = item.text;
+        return params.get("iid") === item.id ? resumeAt(spotKey({ kind: "idiom", id: item.id }), item.text) : item.text;
+      }
+    } catch {}
+    return "the early bird catches the worm";
+  }
+  if (state.mode === "poem") {
+    try {
+      const res = await fetch("/data/poetry.json", { cache: "default" });
+      const all = await res.json();
+      const item = pinOrFresh(all, "poem", params.get("pid"));
+      if (item) {
+        state._customMeta = {
+          kind: "poem",
+          sourceId: item.id || null,
+          author: item.author || null,
+          year: item.year || null,
+          source: item.source || null,
+        };
+        state._customTitle = item.title;
+        // Preserve intended line / stanza formatting. Source poems
+        // carry newlines that mark line breaks and double-newlines
+        // that mark stanza breaks. Splitting the text into an array
+        // of lines lets the renderer render each line as its own
+        // paragraph block -- visual line breaks land in the right
+        // places and the user types a space between lines (same
+        // mechanic as inter-paragraph spaces in book mode).
+        const lines = poemToLines(item.text);
+        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
+      }
+    } catch {}
+    return "Hope is the thing with feathers";
+  }
+  /* Parables became a real engine mode here. Until now a parable was
+     typed only by saving a throwaway copy of it into the user's own
+     custom texts -- which put a piece of public-domain text into their
+     storage every time they clicked Type, and made the URL a local id
+     that means nothing on another device. ?mode=parable&pid=<id> is
+     resolvable from repo data alone, so /parables/<id>/ can link
+     straight to it. */
+  if (state.mode === "parable") {
+    try {
+      const res = await fetch("/data/parables.json", { cache: "default" });
+      const all = await res.json();
+      const item = pinOrFresh(all, "parable", params.get("pid"));
+      if (item) {
+        state._customMeta = {
+          kind: "parable",
+          sourceId: item.id || null,
+          title: item.title || null,
+          source: item.source || null,
+          credit: item.credit || null,
+          sourceYear: item.year || null,
+          // The moral is rendered as its own centered paragraph by
+          // .tt-text[data-kind="parable"] .tt-paragraph:last-child.
+          moral: item.moral || null,
+          // Whose moral it is, when not the text's own edition's.
+          moralSource: item.moralSource || null,
+          // When its typed text last changed (engine/stale-marks.js).
+          changed: item.changed || null,
+        };
+        state._customTitle = item.title;
+        // Two paragraphs when there is a moral -- the renderer turns
+        // an array into paragraph blocks and the engine joins them
+        // with one typed space, exactly as the custom-text route did.
+        // A parable with no moral stays one block.
+        const parts = parableParts(item.text, item.moral);
+        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "parable", id: item.id }), parts) : parts;
+      }
+    } catch {}
+    return "Slow but steady wins the race.";
+  }
+  if (state.mode === "custom") {
+    // The bodies live in IndexedDB now (custom-store.js) -- reading
+    // localStorage directly here would see the index record only and
+    // report every imported book as empty.
+    await loadCustomText();
+    const item = customText.getSaved(state.customId) || customText.listSaved()[0];
+    if (!item) return "You have no texts of your own yet. Add one under Your texts, then come back.";
+    const segments = await customText.getSegments(item.id);
+    if (!segments.length) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+    // Stash meta + title so renderAttributionHeader can paint
+    // author/year/source above the typing surface.
+    state._customTitle = item.title;
+    state._customMeta = item.meta || null;
+    /* A word test built from this text (repeat / random / shuffle, with
+       a limit and an optional filter; see buildPlayText). Returned
+       before anything below so it is not a segment read: it moves no
+       bookmark, is not counted toward a pinned lesson, and leaves
+       _customSegCount empty, so the results card offers "Next test" (a
+       fresh draw) instead of "Next segment". state.mode stays "custom",
+       which is what keeps every word of it out of analytics. */
+    state._timeLimitSec = 0;
+    if (params.get("cm") === "1" && item.play) {
+      const built = customText.buildPlayText(segments, item.play);
+      if (built.error) return "This text's word filter is not valid. Fix it under Your texts.";
+      if (!built.text) return "No words in this text match its filter. Change the filter under Your texts.";
+      state._timeLimitSec = built.timeSec;
+      return built.text;
+    }
+    /* A text pinned as a lesson is tracked like one: its sessions are
+       recorded against a lesson id, so it gets a WPM history, a mastery
+       state and its own panel on the stats page. Pinning and resuming
+       already worked; being counted as a lesson did not.
+
+       Namespaced so it can never collide with the curriculum.
+       achievements.js counts lessonBests[<n>] for numeric n only and
+       must not start counting someone's imported novel toward "finish
+       every lesson". nav.js reads the same numeric keys for the menus'
+       Next lesson. */
+    state._customLessonId = item.forLesson ? "custom:" + item.id : null;
+    // Corpus content (quote / idiom / parable / poem) was stored
+    // through the same chunk() pipeline as user-uploaded text, but
+    // these are short pieces meant to be typed in full. Concatenate
+    // every segment back into one continuous target so the user
+    // sees the WHOLE parable / quote / poem on the typing surface.
+    const corpusKinds = ["quote","idiom","parable","poem"];
+    if (item.meta && corpusKinds.indexOf(item.meta.kind) !== -1) {
+      const body = segments.join(" ").trim();
+      // Poems: preserve line/stanza formatting by passing an array
+      // of lines instead of one flat string. Each line becomes its
+      // own paragraph block in the renderer.
+      if (item.meta.kind === "poem") {
+        const lines = poemToLines(body);
+        if (lines.length > 1) return lines;
+        return body;
+      }
+      // Parables: when a moral exists, render it as its own paragraph
+      // (centered, italic) at the end of the body. The renderer
+      // accepts an array of paragraph strings; the engine joins them
+      // with spaces in the typing target so the user types through
+      // both. The visual paragraph break + centering comes from CSS.
+      if (item.meta.kind === "parable" && item.meta.moral) {
+        return [body, String(item.meta.moral).trim()];
+      }
+      return body;
+    }
+    // Remember the shape of this text so the results screen can offer
+    // "Next segment" and show progress. Without these, a 481-segment
+    // import was navigable only by hand-editing ?seg= in the URL.
+    state._customSegCount = segments.length;
+    state._customLastSeg = segments.length - 1;
+    const idx = Math.min(Math.max(0, state.customSeg), segments.length - 1);
+    state.customSeg = idx;
+    /* Scanner noise is cleaned here as well as at import, so a book
+       already sitting in this browser is repaired without being
+       re-imported -- the same reasoning as the normalizeTypeable call
+       inside textToParagraphs.
+
+       cleanForDisplay() reads item.clean, so a user who unticked
+       "Clean up OCR noise" in the import preview keeps their text
+       exactly as it was. A record with no `clean` field predates the
+       feature and gets cleaned, which is the point.
+
+       Deliberately NOT inside textToParagraphs(): that helper is
+       shared with book mode, where nobody asked for this and where
+       the off-switch cannot reach. */
+    /* The spot in this segment, so a long one left part way comes
+       back to the very character, as a book's page does. */
+    return resumeAt(spotKey({ custom: item.id, seg: idx }), textToParagraphs(customText.cleanForDisplay(segments[idx], item)));
+  }
+  if (state.mode === "lesson") {
+    /* The lesson's own small file and the course order (2 KB), not the
+       whole list of 500 lessons. */
+    const [lesson, order] = await Promise.all([getLessonById(state.lessonId), loadCourseOrder()]);
+    if (!lesson) return "There is no lesson at this address. Choose one from the list of lessons.";
+    /* Kept for the lesson header, the "Lesson n passed" strip and the
+       Next lesson link, which all go by the course, not the id. */
+    state._lesson = lesson;
+    state._course = order;
+    const list = await loadWordlist("en-1k");
+    // Pure-adaptive lesson (no key restriction): bias across the whole
+    // wordlist via the engine's adaptive model.
+    if (lesson.adaptive && !lesson.keys) {
+      const picker = buildPicker(list, model);
+      return picker.next(50);
+    }
+    const sources = {};
+    if (lesson.source === "punctuation") sources.punctuation = await loadWordlist("punctuation");
+    if (lesson.source === "numbers") sources.numbers = await loadWordlist("numbers");
+    // Pass the model so lessonText() can adapt within the lesson's
+    // restricted key set (Phase 2.2 — adaptive lessons).
+    return lessonText(lesson, list, sources, model);
+  }
+  if (state.mode === "book" && state.bookSlug) {
+    // Public-domain library — fetch the book's JSON (cached on state
+    // so renderResults can compute next-page URLs without a refetch).
+    if (!state._book) {
+      if (isWiki()) {
+        /* A Wikipedia article: the revision this person reads, from this
+           device's copy or through the site's relay (wikipedia/client.js),
+           as a book: its sections are the chapters. */
+        const [, lang, id] = state.bookSlug.split(":");
+        const w = await loadWiki();
+        let got;
+        try {
+          got = await w.client.loadArticle(lang, Number(id));
+        } catch (e) {
+          state._bookMissing = true;
+          const kind = e && e.kind;
+          if (kind === "offline") return "You are offline, and this article is not on this device yet. Open it again once you are online.";
+          if (kind === "missing") return "Wikipedia has no article at this address. Search for another on the Wikipedia page.";
+          if (kind === "empty") return "This article has no paragraphs to type here. Search for another on the Wikipedia page.";
+          return "Wikipedia cannot be reached through this site right now. Try again later.";
+        }
+        const a = got.article;
+        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((c) => c.paragraphs.length) });
+        state._wiki = a;
+        state._book = { title: a.title, author: "Wikipedia", chapters: a.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
+        state._wikiCredit = w.credit.creditHtml(a).line;
+        /* A sign no key types, left as Wikipedia wrote it, is passed over
+           while typing (engine/typing-engine.js, autoSkip). */
+        state._keyless = (ch) => !w.clean.typeableChar(ch);
+      } else if (isSong()) {
+        /* A song: its verses from the songs' files, as a book of one
+           chapter, or of a few parts for a long ballad. */
+        const id = state.bookSlug.slice(5);
+        const m = await loadSongs();
+        let song;
+        try { song = await m.loadSong(id); } catch {
+          state._bookMissing = true;
+          return "This song did not load. Check your connection and reload the page.";
+        }
+        if (!song) {
+          state._bookMissing = true;
+          return "There is no song at this address. Choose one from the list of songs.";
+        }
+        state._song = song;
+        state._book = { title: song.title, author: m.songByline(song), chapters: song.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
+      } else if (isCustomBook(state.bookSlug)) {
+        /* A text the user imported, read by chapter. Same JSON shape as
+           a library book -- {title, author, chapters:[{title,
+           paragraphs:[{id,text}]}]} -- so everything below this point,
+           including paging, the reader header, per-paragraph progress
+           and auto-advance, is the library code path with no branch in
+           it. Only where the chapters come from is different. */
+        const cid = customBookId(state.bookSlug);
+        await loadCustomText();
+        const item = customText.getSaved(cid);
+        const chapters = await customText.getChapters(cid).catch(() => []);
+        if (!chapters.length) {
+          return "This text could not be read back from this browser's storage. Import it again under Your texts.";
+        }
+        state._book = {
+          title: (item && item.title) || "Your text",
+          author: (item && item.meta && item.meta.author) || null,
+          chapters,
+        };
+        // The title and any author line the segment reader would show,
+        // so the header has them without a second lookup.
+        state._customTitle = state._book.title;
+        state._customMeta = (item && item.meta) || null;
+      } else {
+        state._book = await loadLibraryBook(state.bookSlug, state.bookCh);
+        /* No such book in the library: a mistyped address, or a book
+           held back until its text is clean (src/_data/bookDrafts.js),
+           whose files are not on the site. The way back and the end of
+           the run then lead to the library, not to the book's page,
+           which does not exist. */
+        if (!state._book) {
+          state._bookMissing = true;
+          return "There is no book at this address in the library. Choose one from the library.";
+        }
+      }
+    }
+    const book = state._book;
+    if (state._continue) { state._continue = false; continueBook(book); }
+    const chIx = (state.bookCh != null && book.chapters[state.bookCh]) ? state.bookCh : 0;
+    // A library book arrives a part at a time: fetch the part that holds
+    // this chapter if it is not here yet (the next chapter, say).
+    if (book.chapters[chIx] && !Array.isArray(book.chapters[chIx].paragraphs)) {
+      if (!(await loadBookPart(book, chIx))) return "This book has no such chapter. Open the book's page and choose a chapter.";
+    }
+    const ch = book.chapters[chIx];
+    if (!ch) return "This book has no such chapter. Open the book's page and choose a chapter.";
+    // Cache chapter context so the reader header in renderBookHeader()
+    // has it without another lookup.
+    /* Set for reading (real dashes, curly quotes); the stored title
+       stays as it is for the book's fingerprint. The early script in
+       typing-shell.njk draws the outline's `display`, the same text. */
+    state._chapterTitle = readingForm(ch.title || "");
+    state._bookTitle = book.title;
+    /* The title where it stands alone: "Poetry, by John Keats" for a
+       bare title (lib/book-title.js), in the way back and the heading. */
+    state._bookAlone = book.alone || book.title;
+    state._bookAuthor = book.author;
+    const starts = chapterPageStarts(ch);
+    const pages = starts.length;
+    state._totalPages = pages;
+
+    // Page mode: type the whole page (all paragraphs joined with a
+    // Unicode paragraph separator so the engine + renderer can show
+    // visible paragraph breaks while the user types continuously
+    // across them — the engine auto-skips the separator chars.
+    if (state.bookPage != null) {
+      const start = starts[state.bookPage];
+      const slice = start == null ? [] : ch.paragraphs.slice(start, state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length);
+      if (!slice.length) return "This book has no such page. Open the book's page and choose where to start.";
+      state._pageParaIds = slice.map((p) => p.id);
+      // Cumulative end-cursor for each paragraph in the joined target
+      // (paragraphs are joined with one space). Used at finish time to
+      // mark only paragraphs the user ACTUALLY typed past, not all of
+      // them on Esc.
+      const ends = [];
+      let acc = 0;
+      slice.forEach((p, i) => {
+        if (i > 0) acc += 1;     // inter-paragraph join space
+        acc += p.text.length;
+        ends.push(acc);
+      });
+      state._pageParaEnds = ends;
+      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)));
+    }
+
+    // Single-paragraph mode (legacy click-a-paragraph).
+    const para = state.bookParaId
+      ? ch.paragraphs.find((p) => p.id === state.bookParaId)
+      : ch.paragraphs[0];
+    if (!para) return "This chapter has no such paragraph. Open the book's page and choose where to start.";
+    state._pageParaIds = [para.id];
+    /* Its end, as on a page. Without it the finish handler read a
+       missing end as 0, and marked the paragraph typed however little
+       of it was (the owner's report of 1 November 2026). */
+    state._pageParaEnds = [para.text.length];
+    const blocks = paragraphBlocks(para.text);
+    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
+  }
+  if (state.mode === "drill") {
+    // Drill content always comes from the drill itself. We explicitly do
+    // NOT draw from state.language's list as it stands -- that would
+    // cause every drill to render whatever wordlist the user last
+    // practiced (typically "numbers"), which was the bug.
+    const drills = await loadDrills();
+    /* An old id opens the drill it became (bigram-th, the English pair
+       "th"; engine/catalog.js). */
+    state.drillId = resolveDrillId(state.drillId);
+    const drill = drills.find((d) => d.id === state.drillId) || (isPositional(state.drillId) ? { id: state.drillId } : null);
+    state._drillNote = "";
+    /* A recipe made from the data (a language's pair, a band of words, a
+       symbol, a code list's part, your keys): its text is made now, from
+       its id and the list it names. */
+    const recipe = drillRecipe(state.drillId);
+    if (recipe && recipe.family !== "places") {
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      let words = [];
+      try {
+        words = recipe.list === "lang" ? await drillWords() : recipe.list ? await loadWordlist(recipe.list) : [];
+      } catch (e) { console.warn("[drill] list", recipe.list, e); }
+      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
+      if (lay !== "numpad") {
+        const missing = untypeable(text, lay, keyCellFor);
+        if (missing.length) {
+          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
+          toast(state._drillNote);
+        }
+      }
+      if (text) return text;
+    }
+    /* A drill of places (a row, a hand, a finger) follows the layout
+       chosen in Settings: its keys are that layout's keys there, and its
+       words are words of the person's language that use only them
+       (engine/catalog.js). On Dvorak, Home row drills a o e u i d h t n s. */
+    if (drill && isPositional(drill.id)) {
+      let lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      if (lay === "numpad") lay = "qwerty";
+      if (!positionalChars(drill.id, lay).length) {
+        /* A one-handed layout puts no keys under the other hand. */
+        const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+        state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
+        toast(state._drillNote);
+        return positionalText("home-row", lay, await drillWords());
+      }
+      return positionalText(drill.id, lay, await drillWords());
+    }
+    if (drill && Array.isArray(drill.words) && drill.words.length) {
+      /* A drill whose characters the chosen layout does not have says
+         so, rather than ask for keys the keyboard cannot type. */
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      if (lay !== "numpad") {
+        const missing = untypeable(drill.words.join(""), lay, keyCellFor);
+        if (missing.length) {
+          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
+          toast(state._drillNote);
+        }
+      }
+      // Ordered drills (A→Z, Z→A, a twister read in order) preserve
+      // sequence -- uniformText would shuffle and defeat the purpose.
+      if (drill.ordered) return drill.words.slice(0, 40).join(" ");
+      /* Weight repetitions toward the characters in THIS drill the user
+         is worst at. `allowed` is the drill's own character inventory,
+         which is what makes the ranking happen inside the drill --
+         without it the picker ranks against the whole keyboard, where a
+         restricted drill's keys are usually absent from the global
+         top-15 -- leaving only scoreWord's length term, so the draw is
+         biased by word length and says nothing about the drill.
+
+         `adaptive: false` on a drill opts out, matching lessons. No
+         bundled drill sets it; it exists so a drill whose sequence is
+         meaningful can decline without needing `ordered`. */
+      if (drill.adaptive !== false) {
+        const allowed = Array.from(new Set(drill.words.join(""))).join("").replace(/\s/g, "");
+        const adaptive = drillText(drill.words, model, allowed, Math.min(40, drill.words.length * 2));
+        if (adaptive) return adaptive;
+      }
+      return testText(drill.words, 40);
+    }
+    // Drill missing or malformed — defensive fallback to en-1k, never
+    // to the active language.
+    return uniformText((await loadWordlist("en-1k")), 25);
+  }
+  /* The first test's words, drawn before this module loaded (the inline
+     script in typing-shell.njk), when they are this test's: the same
+     mode, list and count, and no punctuation or numbers to add. Typed
+     against as they stand, so nothing on screen is redrawn. Once only.
+     The list itself still loads, for the words a run streams in. */
+  const first = window.__ttFirst;
+  adoptedFirst = false;
+  if (first) {
+    window.__ttFirst = null;
+    const x = extrasNow();
+    const fits = first.mode === state.mode && first.lang === state.language
+      && (state.mode !== "words" || first.n === state.words)
+      && (state.mode === "zen" || (!x.punctuation && !x.numbers))
+      && !!first.gb === britishNow()
+      && !changesWords(state._mods);
+    if (fits && typeof first.text === "string" && first.text) {
+      testWords(state.language).catch(() => {});
+      adoptedFirst = true;
+      if (state.mode === "time" || state.mode === "words") state._extras = extrasCode({ british: britishNow() });
+      return first.text;
+    }
+  }
+  /* Modifiers that change the words: the same draw, through them
+     (modText, below). */
+  if (changesWords(state._mods)) {
+    await loadModPools(state._modSet, state._mods);
+    if (state.mode === "time" || state.mode === "words") state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
+    if (state.mode === "adaptive") return modText(60, modPicker());
+    return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
+  }
+  const list = await testWords(state.language);
+  if (state.mode === "adaptive") {
+    const picker = buildPicker(list, model);
+    return picker.next(60);
+  }
+  if (state.mode === "zen") return testText(list, 50);
+  state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
+  /* Every word the test asks for, the list shuffled again once it runs
+     out (engine/wordpicker.js, testText). */
+  if (state.mode === "words") return decorated(testText(list, state.words));
+  // Time mode (on tape too, which is only a way of showing it): a long
+  // stream that the engine extends as the cursor nears its end.
+  return decorated(testText(list, 80));
+}
+
+/* ── Test modifiers: the words (engine/modifiers.js) ───────────────
+   The lists a run's words come from, loaded once for its setup: the
+   word list in the bar, or each list of a mix; with a letter held back,
+   without the words that use it (unless that leaves too few to make a
+   test of, when the list stays whole). When a modifier makes words a
+   list never had (backward, made-up words), the word filter reads each
+   one in its list's language, and the other languages' filter lists
+   (engine/wordfilter-langs.js) are fetched for that, and only then. */
+let modPools = null;
+const filterSets = {};
+const NO_WORDS = new Set();
+const langCode = (id) => { const m = /^([a-z]{2})-/.exec(id || ""); return m && m[1] !== "en" ? m[1] : null; };
+async function loadModPools(set, ids) {
+  const listIds = ids.includes("mixed") ? set.lists : [state.language];
+  const key = JSON.stringify([listIds, ids.includes("noLetter") ? set.letter : ""]);
+  if (modPools && modPools.key === key) return modPools.pools;
+  const pools = [];
+  for (const id of listIds) {
+    try {
+      let words = await testWords(id);
+      if (ids.includes("noLetter")) {
+        const left = withoutLetter(words, set.letter);
+        if (left.length >= 5) words = left;
+      }
+      pools.push({ id, words });
+    } catch (err) { console.warn("[modifiers] list", id, err); }
+  }
+  if (!pools.length) pools.push({ id: state.language, words: await testWords(state.language) });
+  const codes = [...new Set(pools.map((p) => langCode(p.id)).filter((c) => c && !filterSets[c]))];
+  if (codes.length && makesNewWords(ids)) {
+    try {
+      const m = await import("../engine/wordfilter-langs.js");
+      for (const c of codes) filterSets[c] = m.BLOCKED_BY_LANG[c] || NO_WORDS;
+    } catch (err) { console.warn("[modifiers] filter", err); }
+  }
+  modPools = { key, pools };
+  return pools;
+}
+/* The word filter, in the language of the list a word came from. */
+function modBlocked(word, listId) {
+  const c = langCode(listId);
+  return c ? isBlocked(word, filterSets[c] || NO_WORDS) : isBlocked(word);
+}
+/* `n` words through the run's modifiers, with the extras of a timed or
+   word test between the two halves (modWords). `base` draws the plain
+   words for adaptive practice. */
+function modText(n, base = null) {
+  const pools = (modPools && modPools.pools) || [];
+  const extras = state.mode === "time" || state.mode === "words" ? extrasNow() : {};
+  return modWords(n, state._mods || [], { pools, base, extras, blocked: modBlocked, locale: runLocale() }).words.join(" ");
+}
+/* Adaptive practice's own draw, from the run's first list. */
+function modPicker() {
+  const pools = (modPools && modPools.pools) || [];
+  const words = pools.length ? pools[0].words : [];
+  return (n) => buildPicker(words, model).next(n).split(" ");
+}
+
+/* This run's own keys: for each expected character, how often it came
+   up, how often it was missed, and the time it took (the gap since the
+   key before it; a gap over two seconds is a pause, not the key, and is
+   left out of the time). Reset as each test starts; read by the results
+   card's "Keys that slowed you down", which shows these numbers. */
+let runKeyStats = {};
+/* Every key of the run, as the adaptive model saw it, for the skill
+   model (engine/skill.js) the recorder feeds. Kept in memory only. */
+let runPresses = [];
+const KEY_PAUSE_MS = 2000;
+
+/* The texts told, this visit, that their opening "/" is left out. */
+const toldLeadSlash = new Set();
+/* A text typed as itself that begins with "/" (one of your texts, or a
+   book from a spot in it) starts at its first other character: "/"
+   opens search until a run begins (engine/first-key.js). The slashes
+   and the spaces after them are left out of the run's text, as a spot
+   to come back to leaves out what comes before it: the run starts
+   further in (state._resumeFrom), so a place saved, Read and the
+   paragraph marks still point at the whole text. They are not a skip:
+   the person skipped nothing, so no card line, no record of a skip, no
+   skip in the replay, and a paragraph typed to its end is marked. */
+function dropLeadSlashes(target) {
+  if (ranked || !longTextRun()) return target;
+  const chars = Array.from(Array.isArray(target) ? target.map(String).join(" ") : typeof target === "string" ? target : "");
+  const lead = leadingSlashes(chars);
+  if (!lead) {
+    if (chars.length && chars.every((ch) => ch === "/" || /\s/.test(ch))) {
+      setTimeout(() => toast("This text has nothing in it but /, which opens search before a test, so it cannot be typed. Add some words to it in your texts."), 0);
+    }
+    return target;
+  }
+  const cut = sliceTarget(target, lead);
+  if (!cut) return target;
+  state._resumeFrom = (state._resumeFrom || 0) + cut.offset;
+  dropParasBefore(cut.offset);
+  const key = state._spotKey || state.customId || state.bookSlug || "text";
+  if (!toldLeadSlash.has(key)) {
+    toldLeadSlash.add(key);
+    setTimeout(() => toast("This text begins with /, which opens search before a test, so the test starts after it."), 0);
+  }
+  return cut.target;
+}
+function startEngine(target) {
+  /* Retire the previous engine completely, not just its clock. It
+     shares #tt-input, the stage and the text element with the one
+     about to be built, and until destroy() existed it kept its
+     keyboard listeners: after any restart two engines typed, and the
+     stale one saved a junk session when its old text or timer ran
+     out. scripts/check-engine-restart.mjs holds this. */
+  if (engine) engine.destroy();
+  /* From here the surface is this module's: the early script in
+     typing-shell.njk draws nothing more, however late its data. */
+  window.__ttBooted = true;
+  /* The keys typed before this module was ready (typing-shell.njk keeps
+     them), taken now, before the new engine starts listening. */
+  const early = typeof window.__ttEarlyStop === "function" ? window.__ttEarlyStop() : null;
+  window.__ttEarlyStop = null;
+  dropResultsReplay();
+  resultsEl.hidden = true;
+  resultsEl.innerHTML = "";
+  resetTicker();
+
+  // Apply layout-affecting classes BEFORE the engine renders, so the
+  // first call to renderer.moveCaretTo(0) sees the correct padding /
+  // sizing. Otherwise the caret lands at (0,0) of the unstyled box.
+  /* A long text shows whole, with no three-line window. A lesson is one
+     when it sets its own text (a poem, a speech, a page of code); its
+     drills of keys and words keep the window, like any word test. That
+     was decided by the length of the drawn words before (over 200
+     characters), so the box could change height when the words arrived;
+     the lesson itself decides it now, and the early script in
+     partials/practice/typing-shell.njk lays out the same box. */
+  const isLongFormPre = state.mode === "custom" || state.mode === "book"
+    || state.mode === "quote" || state.mode === "idiom" || state.mode === "poem"
+    || state.mode === "parable"
+    || (state.mode === "lesson" && lessonSetsText(state._lesson))
+    /* A word test shows whole too when Settings says so (How the text
+       looks > Show all lines in word tests); the first paint lays out
+       the same box (typing-shell.njk, tt:first-test "a"). */
+    || (state.mode === "words" && allLinesOn());
+  textEl.classList.toggle("tt-text--full", !!isLongFormPre);
+  // Apply the "reader" book-page styling to every literary target:
+  // books, quotes, and corpus content (idioms / parables / poems) that
+  // the corpus pages route through custom mode with kind metadata.
+  textEl.classList.toggle("tt-text--reader", isLiteraryText());
+  /* Tape (decision 16): one line that slides left past a still cursor,
+     a way of showing a timed test, a word test or zen. CSS lays it out
+     (.tt-text--tape); the renderer slides it. */
+  textEl.classList.toggle("tt-text--tape", tapeOn());
+  /* The view of the run's test modifiers (pages/practice-mods.js), and
+     its layout when layout cycling is on: both before the engine draws
+     and measures the words. */
+  const modIds = state._mods || [];
+  paintView(textEl, modIds, state._modSet || makeSet([]));
+  startCycle(modIds);
+  // Tag the typing surface with the literary kind so kind-specific
+  // styling (e.g. a centered, italic moral on parables) can target
+  // just the last .tt-paragraph block via CSS.
+  if (state.mode === "custom" && state._customMeta && state._customMeta.kind) {
+    textEl.dataset.kind = state._customMeta.kind;
+  } else if (state.mode === "quote" || state.mode === "idiom"
+          || state.mode === "poem" || state.mode === "parable") {
+    // Native corpus modes name themselves. Parable is the one that
+    // needs it: without data-kind="parable" the moral renders as an
+    // ordinary last paragraph instead of a centered italic line, so
+    // the native route would look wrong next to the custom route.
+    textEl.dataset.kind = state.mode;
+  } else if (state.mode === "book") {
+    textEl.dataset.kind = "book";
+  } else {
+    delete textEl.dataset.kind;
+  }
+
+  // Wrap the per-keystroke callback so it also drives the live aids:
+  // the model still gets every sample, the ticker pushes a green/red
+  // cell, and the live keyboard re-highlights the next expected char.
+  runKeyStats = {};
+  runPresses = [];
+  const onCharShared = (prev, ch, ok, ms, prev2) => {
+    model.record(prev, ch, ok, ms, prev2);
+    if (typeof ch === "string" && ch.length === 1 && runPresses.length < 20000) runPresses.push({ prev: typeof prev === "string" && prev.length === 1 ? prev : null, ch, ok: !!ok, ms });
+    if (typeof ch === "string" && ch.length === 1) {
+      const e = runKeyStats[ch] || (runKeyStats[ch] = { n: 0, missed: 0, timed: 0, sumMs: 0 });
+      e.n++;
+      if (!ok) e.missed++;
+      if (ms > 0 && ms <= KEY_PAUSE_MS) { e.timed++; e.sumMs += ms; }
+    }
+    recordKeystroke(ok, ms);
+    // The last-run strip belongs to the gap between runs; the first
+    // keystroke of the new one clears it.
+    hideLastRun();
+    // Per-keystroke audio feedback. setSoundPrefs is called once
+    // at boot from the user's settings so playKey/playMistake know
+    // which theme + volume to use.
+    if (ok) playKey(); else playMistake();
+    // After advancement (engine.cursor moved), the next expected char
+    // is at engine.targetArr[engine.cursor]. Defer to next tick so the
+    // engine has finished updating the cursor.
+    requestAnimationFrame(() => {
+      if (!engine || !engine.targetArr) return;
+      if (cycle) cycleStep();
+      /* The key that types it: a hyphen for a dash, ' for a curly
+         apostrophe, e for an é in a library text (engine/plain-keys.js). */
+      const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
+      highlightChar(nextCh);
+      vkbdNext(nextCh);
+    });
+  };
+
+  const adaptiveStream = state.mode === "adaptive" || state.mode === "zen" ? {
+    onChar: onCharShared,
+    nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n, modPicker());
+      const list = wordlistCache[state.language];
+      if (!list) return null;
+      const picker = buildPicker(list, model);
+      return picker.next(n);
+    },
+  } : state.mode === "time" && activeChallenge && state._challengePool ? {
+    /* A timed challenge streams its own list's words (or symbols), as a
+       timed test streams the bar's list. */
+    onChar: onCharShared,
+    nextWords: (n) => testText(state._challengePool, n),
+  } : state.mode === "time" && !activeChallenge && !ranked ? {
+    /* A timed test streams more words as the cursor nears the end, so a
+       120-second test (or a custom hour) never runs out of text. The
+       same draw as its first words: the list, shuffled, with
+       punctuation and numbers if they are on. */
+    onChar: onCharShared,
+    nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n);
+      const list = wordlistCache[state.language];
+      if (list) return decorated(testText(list, n));
+      // The list still on its way (a fast start on a slow connection):
+      // the run's own words, shuffled, for now.
+      return engine && engine.target ? testText(engine.target.split(" "), n) : null;
+    },
+  } : {
+    onChar: onCharShared,
+  };
+
+  const rc = runConfig();
+  state.freedom = rc.freedom;
+  state.lazyMode = rc.lazyMode;
+  state.strictSpace = rc.strictSpace;
+  runPrefs = {
+    stopOnError: rc.freedom ? "off" : "letter",
+    spaceSkipsWords: rc.spaceSkipsWords,
+    forgiveErrors: rc.forgiveErrors,
+    ignoreCapitalization: rc.ignoreCapitalization,
+    skipPunctuation: rc.skipPunctuation,
+    lazyMode: rc.lazyMode,
+    strictSpace: rc.strictSpace,
+  };
+  modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
+  /* The rule level this run is typed under (engine/test-rules.js):
+     part of its setup, and of the key its best is kept under. */
+  state._runRule = rc.rule || ruleWord(rc);
+  /* What kind of run it is, for the card of one that fails, and the
+     rule word in the bar, now that the run is known (a challenge, or
+     Practice my mistakes, is only known once its text is). */
+  state._runScope = ruleScope();
+  syncRulesButton();
+  /* What "Repeat test" types again. */
+  state._lastTarget = target;
+
+  if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
+  burstQ.length = 0;
+  warned = false;
+  applySpeedUnit();
+  engine = new TypingEngine({
+    /* A Wikipedia article's signs no key types: passed over. */
+    autoSkip: isWiki() && state._keyless ? state._keyless : null,
+    host: stage,
+    inputEl,
+    textEl,
+    liveEl,
+    hintEl,
+    timerEl: timerFill,
+    mode: state.mode,
+    durationSec: state.duration,
+    words: state.words,
+    freedom: rc.freedom,
+    stopOnError: rc.stopOnError,
+    difficulty: rc.difficulty,
+    minWpm: rc.minWpm,
+    minAcc: rc.minAcc,
+    minBurst: rc.minBurst,
+    confidenceMode: rc.confidenceMode,
+    lazyMode: rc.lazyMode,
+    strictSpace: rc.strictSpace,
+    blindMode: rc.blindMode,
+    indicateTypos: rc.indicateTypos,
+    /* Display only (How the text looks): the word the cursor is in is
+       marked for CSS. Read at boot, like the rest of that group. */
+    markWord: highlightOf((profile.preferences || {}).highlightWord) !== "off" || needsWordMarks(modIds),
+    /* Settings > Live numbers > Update speed and accuracy every: word,
+       line or page. Read fresh, as each run starts. */
+    reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
+    /* Settings > While you type > Speed unit: display only. */
+    speedUnit: unitNow,
+    splitAt: rc.splitAt,
+    /* A custom word test limited by time: still mode "custom", ended
+       by the clock. 0 everywhere else. */
+    timeLimitSec: state.mode === "custom" ? (state._timeLimitSec || 0) : 0,
+    /* A function: read at the keypress, so the choice follows Settings. */
+    quickRestart: () => testConfig(getActive() || profile).quickRestart,
+    /* A long text's keys: Tab restarts the paragraph (Settings ->
+       Restart paragraph), Shift+Enter skips a sentence, Ctrl+Enter a
+       paragraph. Read at the keypress, like Quick restart. */
+    longText: () => longTextRun(),
+    paragraphRestart: () => testConfig(getActive() || profile).paragraphRestart,
+    onLongText: (name, out) => toldLongText(name, out),
+    caret: settings.caret || "line",
+    /* Settings > Text and cursor > Cursor: the next letter's color, a mistake shown
+       in the cursor, the trail and the tape stop. Read fresh at each
+       boot, like the shape above, so a change in Settings applies to
+       the next test. */
+    cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
+    /* Settings > How the text looks > Finished words. */
+    wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
+    spaceSkipsWords: rc.spaceSkipsWords,
+    forgiveErrors: rc.forgiveErrors,
+    /* The input extras (plans/parity.md, section 6): a capital typed
+       with the wrong Shift is a wrong key, judged by the hand the
+       layout's finger map gives its letter (the layout being typed in,
+       the emulated one included, and the cycled one under the layouts
+       modifier); and a wrong key that erases itself. */
+    oppositeShift: rc.oppositeShift,
+    handOf: shiftHand,
+    deleteOnError: rc.deleteOnError,
+    // Read fresh so the Settings switch applies on the next boot without a reload.
+    autoScroll: ((getActive() || {}).preferences || {}).autoScroll !== false,
+    /* A function, not a boolean: the engine outlives a trip to
+       Settings in another tab, and the preference decides whether it
+       may take focus on every start(). */
+    physicalKeyboard: () => physicalKeyboardOn(),
+    /* As the run is configured (runConfig): a challenge turns both off. */
+    ignoreCapitalization: rc.ignoreCapitalization,
+    skipPunctuation: rc.skipPunctuation,
+    ...layoutInputOptions(),
+    adaptive: adaptiveStream,
+    onTick: onEngineTick,
+    onFinish: handleFinish,
+    onRunning: markRunning,
+    onResume: () => paintPauseButton(engine),
+    onRestart: () => boot(),
+    onEscape: () => {
+      // Esc commits a session and pops the results modal, even if
+      // the user never typed a single keystroke. The previous logic
+      // only fired when `engine.running` (set on first keystroke),
+      // leaving the user stranded on a fresh practice surface with
+      // no way to back out. Mirrors window.ttFinish so the Stop
+      // button and Esc share the same permissive semantics.
+      if (!engine) return;
+      const st = stage.dataset.state;
+      if (st !== "running" && st !== "ready") return;
+      if (engine.startTs === 0) engine.startTs = performance.now();
+      if (engine._pauseAt) engine.resumeTimer();
+      engine._stopped = true;
+      engine.finish();
+    },
+  });
+  /* M7a pace caret: a ghost at the target speed, drawn from the
+     renderer cache and never recorded. Off unless the preference says
+     otherwise; blind mode keeps it, since it reveals nothing about
+     correctness.
+     The profile is read fresh here, and under its own names, for two
+     reasons. Fresh, because "average" and "best" are computed from the
+     sessions recorded so far, which include the run that has just
+     finished when Repeat or Next calls this again. Its own names,
+     because this function declares `const prefs` further down (the
+     live aids read it), and a bare `prefs` here would resolve to that
+     binding while it is still uninitialised: a ReferenceError that left
+     every practice page on "Could not load". */
+  {
+    const paceProfile = getActive() || profile;
+    const pacePrefs = paceProfile.preferences || {};
+    let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode, paceBestKeys(target));
+    /* Repeat with "Race your last try on Repeat" on (plans/parity.md,
+       section 1): this one run races the try just finished, in place of
+       the usual target. One use: the next run, of any kind, is back to
+       the usual one. */
+    const repeatWpm = state._repeatPaceWpm || 0;
+    state._repeatPaceWpm = 0;
+    if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
+    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
+    window.__ttPaceCaret = paceCaret;
+  }
+  /* What else depends on the runs recorded so far, read fresh for the
+     same reason: the recent average, the speed bar's scale, and the
+     Caps Lock switch (plans/parity.md, section 1). Before engine.start,
+     while the line above the text is still hidden. */
+  {
+    const fresh = getActive() || profile;
+    capsWarn = (fresh.preferences || {}).capsLockWarning !== false;
+    if (!capsWarn) showCaps(false);
+    paintRecentAverage(fresh);
+    const best = runsInMode(fresh, state.mode).reduce((m, s) => Math.max(m, s.wpm), 0);
+    barScaleWpm = best > 0 ? best : 100;
+    barLast.time = barLast.wpm = barLast.acc = -1;
+    for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
+  }
+  engine.start(target);
+  /* Typed into the test they were typed against, each at the moment it
+     was pressed: the engine's clock is lent the key's own time. */
+  if (early && early.length && adoptedFirst) {
+    const realNow = engine.now;
+    let escaped = false;
+    try {
+      for (const key of early) {
+        /* Escape ends the run (or restarts it, by the setting) the way a
+           real Escape does, through the input's own handler, once this
+           function has finished setting the run up. */
+        if (key.k === "Escape") { escaped = true; break; }
+        engine.now = () => key.t;
+        if (key.k === "Backspace") engine.onBackspace(false);
+        else engine.onChar(key.k, key.t);
+      }
+    } finally { engine.now = realNow; }
+    if (escaped) setTimeout(() => inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })), 0);
+  }
+  adoptedFirst = false;
+  hintEl.textContent = "";
+  hintEl.dataset.state = "ready";
+  /* Memory: the words show for a few seconds, then hide. */
+  state._memorySecs = modIds.includes("memory") ? startMemory(textEl, wordCount(target)) : 0;
+
+  // Each startEngine() reassigns this so the global Stop listener
+  // (bound once below at module load) always finds the current
+  // engine. Direct closure references would go stale on restart.
+  window.__tt = engine;
+  /* A new run is not paused: Pause, in More and in a phone's header,
+     says so again after a run that ended paused. */
+  paintPauseButton(engine);
+
+  // The title above the text, the way back, and the caption under it.
+  // Layout classes were already applied before engine.start() so the
+  // caret is positioned correctly within the padded reader card.
+  renderHead();
+  renderBackLink();
+  renderCaption();
+  /* The page's heading and title name the test, the words of a
+     non-English list carry their language, and a screen reader is
+     told the word to type, the next one, and how the run went
+     (accessibility plan, phase 2). After the title and caption, so the
+     input can be described by them: a lesson's keys and their fingers,
+     what a challenge takes, the page of a book. */
+  {
+    const name = testLabel();
+    const h = document.getElementById("tt-heading");
+    if (h) h.textContent = name;
+    /* The home page keeps its own title; the practice page's names the test. */
+    /* A Wikipedia article is not named in the tab's title: the analytics
+       script reads the title with every page view and event. */
+    if (document.body.dataset.page !== "home") document.title = `${isWiki() ? "A Wikipedia article" : name} | GuerillaType`;
+    const lang = listLang();
+    if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
+    if (srReader) srReader.detach();
+    srReader = attachTestReader(engine, {
+      host: stage, input: inputEl, label: name, lang,
+      level: readAloudLevel((getActive() || profile).preferences),
+      extraDescribedBy: ["tt-lesson-header", "tt-caption"],
+    });
+  }
+  // The toggle's key depends on what buildText() just resolved (a
+  // corpus piece vs. a plain custom text), so sync it here, not at
+  // module load.
+  syncAutoAdvanceButton();
+  syncDecorButtons();
+  syncLongTextItems();
+  syncQuoteSteps();
+  hideLastRun();
+  syncHighlights();
+
+  // Live aids — driven by per-profile preferences. Re-read profile
+  // fresh each start so toggles made in Settings (potentially in a
+  // different tab) apply on next session boot. URL param ?vkbd=1
+  // turns the typing keyboard on even if the preference is off,
+  // useful for quick testing without going through Settings.
+  const freshProfile = getActive();
+  const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
+  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  // target may be a string or paragraph array — derive first char.
+  const firstCh = keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode));
+  /* The typing keyboard takes the drawing's place: it marks the next
+     key itself, and two keyboards would only push the text up. */
+  if (prefs.showVirtualKeyboard && !typingKb) {
+    /* Its shape, labels and key count (Settings > Keyboard). */
+    const look = keyboardLook(prefs);
+    mountLiveKeyboard(runLayout(), look);
+    /* What it lights and how wide it is (Settings > Visual aids). */
+    setKeyboardMode(prefs.keyboardMode);
+    setKeyboardSize(prefs.keyboardSize);
+    showLiveKeyboard(true);
+    rememberKeyboardBox(boxKey(runLayout(), look));
+    highlightChar(firstCh || null);
+  } else {
+    showLiveKeyboard(false);
+  }
+  if (prefs.showTicker) {
+    mountLiveTicker();
+    showLiveTicker(true);
+  } else {
+    showLiveTicker(false);
+  }
+
+  /* The typing keyboard (Settings > Keyboard > This device): the site's
+     own keyboard, in the chosen layout, typed by touch in place of the
+     device's. Off by default everywhere, a computer included. Its keys
+     cover every character the text can ask for: this text's, and for a
+     word list the whole list's, since a timed test draws more words. */
+  if (typingKb) {
+    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+    /* Mixed languages (engine/modifiers.js) draw from every list in the
+       mix, so the keys cover each of them. */
+    const lists = modIds.includes("mixed") && state._modSet && state._modSet.lists.length ? state._modSet.lists : [state.language];
+    typingKbOpts = {
+      needed: text + lists.map(listChars).join(""),
+      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      onClose: () => {
+        typingKbOpts = null;
+        writePreference("mobileKeyboard", false);
+        Object.assign(prefs, { mobileKeyboard: false });
+        writeFirstTest();
+        toast("Typing with your own keyboard. Settings, or On-screen keyboard in More, brings this one back.");
+      },
+    };
+    /* In the run's layout, which layout cycling moves on (cycleStep). */
+    mountVirtualKeyboard({ ...typingKbOpts, layout: runLayout() });
+    if (firstCh) vkbdNext(firstCh);
+  } else {
+    typingKbOpts = null;
+    unmountVirtualKeyboard();
+  }
+}
+
+/* What the typing keyboard was last mounted with, while it is up, so
+   layout cycling can draw it again in the next layout. */
+let typingKbOpts = null;
+
+/* Every character of a word list already loaded, for the typing
+   keyboard. Kept per list. */
+const listCharCache = {};
+function listChars(id) {
+  if (!id || !Array.isArray(wordlistCache[id])) return "";
+  if (listCharCache[id] == null) listCharCache[id] = Array.from(new Set(Array.from(wordlistCache[id].join("")))).join("");
+  return listCharCache[id];
+}
+
+/* For a run too short to count: which of the two it fell short of. */
+function shortfallText(r) {
+  const keys = Number(r.failed && r.failed.value) || 0;
+  if (keys < MIN_COUNTED_KEYS) return keys === 0 ? "This one had none." : `This one had ${keys} keystroke${keys === 1 ? "" : "s"}.`;
+  return `This one lasted ${(Math.max(0, Number(r.ms) || 0) / 1000).toFixed(1)} seconds.`;
+}
+
+/* Why a run failed, as a sentence fragment for the results card. */
+function failReasonText(f) {
+  const r = f || {};
+  if (r.reason === "master") return "a wrong key, on master difficulty";
+  if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
+  if (r.reason === "minWpm") return `speed fell to ${sp(r.value)}, under your ${sp(r.min)} minimum`;
+  if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
+  if (r.reason === "minBurst") return `a word typed at ${sp(r.value)}, under your ${sp(r.min)} burst minimum`;
+  return "the run did not meet its rules";
+}
+
+/* For a run of practice that failed (a lesson, a drill, a book page):
+   why the test's rules applied to it, since by default they do not. */
+function failedScopeText() {
+  const scope = state._runScope;
+  if (!scope || scope === "test" || !failRulesApply(scope, testConfig(getActive() || profile).failRulesAlso)) return "";
+  return ` You chose to have your difficulty and minimums apply to ${ruleGroupNoun(scope)}. Test rules can change that.`;
+}
+
+/* A failed run: shown, then forgotten.
+
+   It gets the results card, with the reason, because the numbers are
+   still worth a look. It gets nothing else. recordSession is not
+   called, so there is no session row, no personal best, no streak
+   day, no achievement and no missed-word entry; the challenge, lesson,
+   book and corpus blocks of handleFinish are never reached, so it
+   clears nothing; no replay is stored and the card has no Share button
+   (a link says "this is a run I did", and this one does not count);
+   it never auto-advances; and the keystrokes it fed the in-memory
+   adaptive model are taken back out, so the next run that IS recorded
+   does not carry them into the profile. No analytics event either:
+   the finish events describe completed sessions. */
+function handleFailed(result) {
+  roundRun(result);
+  if (srReader) srReader.finish(result);
+  result.lang = state.language;
+  result.layout = state.layout;
+  result._meta = {};
+  result._earnedAchievements = [];
+  if (modelBeforeRun) {
+    try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
+  }
+  renderResults(result);
+}
+
+/* A finished run's speed, raw speed, accuracy and consistency, to the
+   one decimal the record keeps (session-recorder.js), before anything
+   reads them: the card, the share picture and link, the video, the
+   pace and the bests then all see the same figure, so a run of 158.46
+   wpm cannot show 158 in one place and 159 in another. */
+function roundRun(result) {
+  for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
+    if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
+  }
+}
+
+function handleFinish(result) {
+  roundRun(result);
+  /* The recorder and the card's parts load once the first text is
+     drawn (loadLate); a run that ends before they arrive, an Escape
+     pressed in the first second, waits for them. */
+  if (!lateLoaded) {
+    loadLate().then(() => handleFinish(result), (err) => {
+      console.error(err);
+      toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
+    });
+    return;
+  }
+  /* The reference XP is read against, once (a first run that ended
+     before it arrived waits for it; offline, the run is recorded
+     without a reading, and the next one has it). */
+  if (!result._refTried && skillLangs().some((l) => !skillRef.referenceFor(l))) {
+    result._refTried = true;
+    Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => handleFinish(result), () => handleFinish(result));
+    return;
+  }
+  /* Where this run stopped in the whole text, for Read (below): the
+     start of the text when it was typed to the end. */
+  {
+    const reached = Number(result.endCursor) || 0;
+    state._afterRunAt = reached >= (Number(result.targetLen) || 0) ? 0 : (state._resumeFrom || 0) + reached;
+  }
+  /* Where this run stopped, for coming back to it; a run typed to the
+     end clears the spot. Before anything that may end here: a run too short to
+     count, or failed, still moved the cursor. */
+  if (state._spotKey && state._spotFullLen) {
+    const reached = Number(result.endCursor) || 0;
+    const done = reached >= (Number(result.targetLen) || 0);
+    if (done) saveSpot(state._spotKey, 0, state._spotFullLen);
+    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
+    state._spotSaved = reached;
+  }
+  /* The speed a Repeat races, when that is turned on: this try's,
+     failed or not, since Repeat is offered either way. */
+  state._lastRunWpm = Number(result.wpm) || 0;
+  /* The run's test modifiers, as their code (engine/modifiers.js): kept
+     with the run, named on its card and in history, and the reason it
+     sets no best (engine/test-rules.js, "modified"). With layout
+     cycling the run is filed under the layout it began in, and with
+     mixed languages under the first list of the mix. */
+  const modIds = state._mods || [];
+  result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
+  if (result.failed) { handleFailed(result); return; }
+  if (srReader) srReader.finish(result);
+  result.lang = state.language;
+  result.layout = state.layout;
+  if (cycle) result.layout = cycle.first;
+  if (modIds.includes("mixed") && state._modSet && state._modSet.lists.length) result.lang = state._modSet.lists[0];
+  const wpm = Math.round(result.wpm || 0);
+  const acc = Math.round(result.accuracy || 0);
+  const stopped = !!(engine && engine._stopped);
+  // Two-note completion chime (respects sound-theme=off and the
+  // volume preference; both checked inside playFinish).
+  if (!stopped) playFinish();
+  Analytics.sessionFinish({
+    mode: state.mode,
+    lang: state.language,
+    layout: state.layout,
+    wpm, acc,
+    duration: state.duration || null,
+    words: state.words || null,
+    chars: result.chars || 0,
+    stopped,
+  });
+  if (stopped) Analytics.sessionStopped({ mode: state.mode, wpm, acc });
+  // Bucketed distribution events feeding /community-stats/. Wrapped
+  // in try/catch + Analytics.custom fallback so a stale cached
+  // analytics.js (without these named helpers) can't crash the
+  // post-session flow. Even when Analytics.wpmBucket is undefined,
+  // Analytics.custom always exists.
+  try {
+    const EMIT_FALLBACK_NAMES = {
+      wpmBucket: "wpm_bucket",
+      accBucket: "acc_bucket",
+      modeCompleted: "mode_completed",
+      langUsed: "lang_used",
+      practiceVolume: "practice_volume_bucket",
+      bookCompletion: "book_completion",
+      sessionDist: "session_dist",
+      worstChar: "worst_char",
+      worstFinger: "worst_finger",
+      fingerAcc: "finger_acc",
+      worstWord: "worst_word",
+    };
+    const emit = (name, props) => {
+      const fn = Analytics && Analytics[name];
+      if (typeof fn === "function") fn(props);
+      else if (Analytics && typeof Analytics.custom === "function") {
+        Analytics.custom(EMIT_FALLBACK_NAMES[name] || name, props);
+      }
+    };
+    emit("wpmBucket", { bucket: _wpmBucket(wpm), mode: state.mode });
+    emit("accBucket", { bucket: _accBucket(acc), mode: state.mode });
+    emit("modeCompleted", { mode: state.mode });
+    if (state.language) emit("langUsed", { lang: state.language });
+    const prof = profile || {};
+    const sessions = ((prof.lifetime && prof.lifetime.sessions) || 0) + 1;
+    const volumeBucket = _practiceVolumeBucket(sessions);
+    emit("practiceVolume", { bucket: volumeBucket });
+    // Compound event for cross-tab derivations -- avg accuracy per
+    // wpm bracket, wpm distribution per practice tier, etc. Single
+    // event with all four buckets so Umami's event-data view can
+    // group on any combination.
+    emit("sessionDist", {
+      wpm: _wpmBucket(wpm),
+      acc: _accBucket(acc),
+      mode: state.mode,
+      volume: volumeBucket,
+    });
+  // Bookmark where the reader got to in a long custom text, so returning
+  // to a 481-segment import resumes rather than restarting. Best-effort:
+  // losing a bookmark must never cost someone the session that earned it.
+  if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
+    try { customText.setSegProgress(state.customId, (state.customSeg || 0) + 1); } catch {}
+  }
+
+  if (state.bookSlug) {
+      const completed = (result.endCursor || 0) >= (result.targetLen || 0) && acc >= 80 && !(result.skipped && result.skipped.chars > 0);
+      /* A library slug is a public book id and says something useful in
+         aggregate. A custom slug is "custom:c_9f3a1b" -- an id for a
+         file on one person's device, which tells the analytics nothing
+         and is not ours to send. Report the kind instead. */
+      emit("bookCompletion", {
+        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : publicParam(state.bookSlug),
+        event: completed ? "finished" : "started",
+      });
+    }
+
+    // ── Most-missed character / finger / word ──────────────────
+    // Per-session "weakest spots". Each fires once at session-
+    // finish; Umami's categorical aggregation turns the firehose
+    // into a community-wide ranking on /community-stats/.
+    const target = String(result.target || "");
+    const errorCursors = Array.isArray(result.erroredCursors) ? result.erroredCursors : [];
+    if (target && errorCursors.length) {
+      // Worst character.
+      const charMiss = {};
+      for (const c of errorCursors) {
+        const ch = target[c];
+        if (!ch || ch === " ") continue;
+        charMiss[ch] = (charMiss[ch] || 0) + 1;
+      }
+      let worstCh = null, worstChCount = 0;
+      for (const k of Object.keys(charMiss)) {
+        if (charMiss[k] > worstChCount) { worstCh = k; worstChCount = charMiss[k]; }
+      }
+      /* char and word below are literally cut out of the target. For a
+         library book or a wordlist that is public text; for someone's
+         own import it is a piece of their document, so it does not go.
+         finger_acc / worst_finger stay either way -- a finger name comes
+         from the keyboard layout, not from the text. */
+      /* The "my missed words" drill is made of words from this list,
+         and some of them are words of the person's own texts. It is
+         treated as own text here for that reason. */
+      /* A Wikipedia article is kept out the same way: a word cut from it
+         would say what the person reads, which analytics never do. */
+      const ownText = isOwnText() || state.language === "missed" || isWiki();
+      if (worstCh && !ownText) emit("worstChar", { char: worstCh, missCount: worstChCount });
+
+      // Per-finger totals + misses.
+      const layout = state.layout || "qwerty";
+      const fingerTotal = {}, fingerMiss = {};
+      for (let i = 0; i < target.length; i++) {
+        const f = fingerForKey(target[i], layout);
+        if (!f) continue;
+        fingerTotal[f] = (fingerTotal[f] || 0) + 1;
+      }
+      for (const c of errorCursors) {
+        const f = fingerForKey(target[c], layout);
+        if (!f) continue;
+        fingerMiss[f] = (fingerMiss[f] || 0) + 1;
+      }
+      let worstFinger = null, worstFingerAcc = 101;
+      for (const f of Object.keys(fingerTotal)) {
+        const tot = fingerTotal[f];
+        const errs = fingerMiss[f] || 0;
+        const a = tot > 0 ? Math.round(((tot - errs) / tot) * 100) : 100;
+        emit("fingerAcc", { finger: f, bucket: _accBucket(a) });
+        if (a < worstFingerAcc) { worstFinger = f; worstFingerAcc = a; }
+      }
+      if (worstFinger) {
+        emit("worstFinger", { finger: worstFinger, accBucket: _accBucket(worstFingerAcc) });
+      }
+
+      // Worst word.
+      const wordRanges = [];
+      let inW = false, wStart = 0;
+      for (let i = 0; i <= target.length; i++) {
+        const ch = i < target.length ? target[i] : " ";
+        const isW = ch !== " " && i < target.length;
+        if (isW && !inW) { wStart = i; inW = true; }
+        else if (!isW && inW) { wordRanges.push([wStart, i]); inW = false; }
+      }
+      const wordMiss = {};
+      for (const c of errorCursors) {
+        for (let i = 0; i < wordRanges.length; i++) {
+          const a = wordRanges[i][0], b = wordRanges[i][1];
+          if (c >= a && c < b) {
+            const w = target.slice(a, b).toLowerCase();
+            if (w.length >= 2) wordMiss[w] = (wordMiss[w] || 0) + 1;
+            break;
+          }
+        }
+      }
+      let worstWord = null, worstWordCount = 0;
+      for (const k of Object.keys(wordMiss)) {
+        if (wordMiss[k] > worstWordCount) { worstWord = k; worstWordCount = wordMiss[k]; }
+      }
+      if (worstWord && !ownText) emit("worstWord", { word: worstWord, missCount: worstWordCount });
+    }
+  } catch {}
+  // 100 % accuracy + non-trivial length is a celebration event.
+  if (acc === 100 && (result.chars || 0) >= 80) {
+    Analytics.perfectSession({ mode: state.mode, wpm, chars: result.chars });
+  }
+  // Speed milestones (50 / 75 / 100 / 125 / 150 wpm).
+  if (wpm >= 50) {
+    const tier = wpm >= 150 ? 150 : wpm >= 125 ? 125 : wpm >= 100 ? 100 : wpm >= 75 ? 75 : 50;
+    Analytics.speedMilestone({ mode: state.mode, tier, wpm });
+  }
+  // Lesson + challenge outcome (passed/failed semantics derived from
+  // the engine's pass criteria when state.lessonId or activeChallenge
+  // is set).
+  if (state.lessonId != null) {
+    const passed = lessonPassed(wpm, acc);
+    if (passed) Analytics.lessonPassed({ lesson: state.lessonId, wpm, acc });
+    else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
+  }
+  if (activeChallenge && activeChallenge.id) {
+    /* One verdict, the same one the card and the bests use below, so a
+       challenge that scores only part of the run reports that part. */
+    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules).passed;
+    if (passed) Analytics.challengeCompleted({ challenge: activeChallenge.id, wpm, acc });
+    else Analytics.challengeFailed({ challenge: activeChallenge.id, wpm, acc });
+  }
+  {
+    // session-recorder appends a lessonResults entry and indexes
+    // sessionsByLesson off this field, generically — a pinned custom
+    // text needs nothing more than to be named here.
+    const lk = lessonKeyOf();
+    if (lk != null) result.lessonId = lk;
+  }
+  if (state.drillId != null) result.drillId = state.drillId;
+  if (state.bookSlug) {
+    // Record per-paragraph progress, but ONLY for paragraphs the user
+    // actually typed past. result.endCursor is how far the cursor
+    // advanced into the joined target. We compare against each
+    // paragraph's cumulative end offset (state._pageParaEnds) and
+    // only mark paragraphs whose end is at-or-before endCursor.
+    const ids = Array.isArray(state._pageParaIds) ? state._pageParaIds : [];
+    const ends = Array.isArray(state._pageParaEnds) ? state._pageParaEnds : [];
+    const reached = result.endCursor || 0;
+    let completedIds = [];
+    if (state.bookParaId && !ids.length) {
+      // Single-paragraph mode — completed if cursor reached end.
+      if (reached >= (result.targetLen || 0) && !skippedWithin(result, 0, result.targetLen || 0)) completedIds = [state.bookParaId];
+    } else {
+      // Page mode — walk paragraphs and check each end offset. A
+      // paragraph with any part skipped (Skip sentence, Skip paragraph)
+      // was not typed, and is not marked.
+      ids.forEach((pid, i) => {
+        const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
+        if ((ends[i] || 0) <= reached && !skippedWithin(result, start, ends[i] || 0)) completedIds.push(pid);
+      });
+    }
+    updateActive((p) => {
+      p.bookProgress = p.bookProgress || {};
+      let bp = p.bookProgress[state.bookSlug] = p.bookProgress[state.bookSlug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
+      // Same rule as the reader: marks saved against a different chapter
+      // structure no longer point at the text they were made for.
+      const sig = state._book ? bookSig(state._book) : null;
+      if (sig && bp.sig !== sig) {
+        bp = p.bookProgress[state.bookSlug] = { typed: {}, lastChapter: 0, lastParagraphId: null, sig };
+      }
+      for (const pid of completedIds) {
+        bp.typed[`${state.bookCh}:${pid}`] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      }
+      bp.lastChapter = state.bookCh;
+      /* Which PAGE the reader was on, not only which paragraph. The
+         library page recomputes a page from lastParagraphId when it
+         opens, but /custom/ paints its "Resume" link before it has the
+         chapters in hand, and a resume that always landed on page 1 of
+         the right chapter is not a resume. Written in page mode only;
+         paragraph mode has no page to record. */
+      if (state.bookPage != null) bp.lastPage = state.bookPage;
+      if (completedIds.length) bp.lastParagraphId = completedIds[completedIds.length - 1];
+      return p;
+    });
+  }
+  // Auto-advance is an opt-in, per-mode preference (the Auto button
+  // in the toolbar, or /settings/). Never on a run the user ended
+  // with Esc/Stop -- they asked to see the card -- and never on a
+  // result the engine flagged as suspect. Phones and tablets have it
+  // too (the owner's decision of 1 November 2026; it used to be
+  // refused there): when the text still has the phone's keyboard, the
+  // engine keeps it and the next key types (TypingEngine.start), and
+  // otherwise one tap on the text starts the next run. The old 10 s
+  // countdown is gone: when it fires, the next run loads in place and
+  // waits for a keystroke.
+  result._autoAdvance = !ranked && !stopped && !result.suspect && autoAdvanceOn();
+  // Corpus item completion (quotes / idioms / parables / poetry).
+  // Recorded only when the user typed all the way through AND
+  // accuracy was at least 80% — same threshold as book auto-advance.
+  // Driven by state._customMeta which carries kind + sourceId from
+  // the corpus page click-through (or from quote mode's qid resolver).
+  const cm = state._customMeta;
+  if (cm && cm.kind && cm.sourceId
+      && (result.endCursor || 0) >= (result.targetLen || 0)
+      && !(result.skipped && result.skipped.chars > 0)
+      && result.accuracy >= 80) {
+    updateActive((p) => {
+      p.corpusProgress = p.corpusProgress || {};
+      const bucket = p.corpusProgress[cm.kind] = p.corpusProgress[cm.kind] || {};
+      /* A piece whose typed text changed marks which text was typed
+         (engine/stale-marks.js). */
+      bucket[cm.sourceId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString(), ...(cm.changed ? { v: cm.changed } : {}) };
+      return p;
+    });
+  }
+  /* Evaluated here rather than in the challenge block below because
+     the record is written first and a link says whether the challenge
+     was cleared. evaluateGoal is pure -- goal plus numbers in, a
+     verdict out -- so reading it early changes nothing. */
+  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
+  /* The four character counts the history table shows, read off the
+     keystroke log the same way the card below reads it, so the row
+     and the card cannot disagree. Four small integers, which is all
+     a stored session has room for. */
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
+  result.context = runContext();
+  /* For the skill model (engine/skill.js): the keys, whether a touch
+     screen typed them, and whether an input method did, which a phone
+     reports on every tap and so only counts on a keyboard. */
+  result.skillPresses = runPresses;
+  /* The word list the run drew its words from, which says the language
+     its XP may be read in; none for a text that is not from a list (a
+     book, a quote, a lesson), whatever list the bar shows. */
+  result.skillList = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? state.language : null;
+  result.touch = isMobileLike();
+  result.ime = !!result.ime && !result.touch;
+  result.rule = state._runRule || "standard";
+  result.extras = state._extras || "";
+  /* Which of the site's quotes a quote test typed, for that quote's own
+     best (engine/test-rules.js, quoteBestKey), and its author to name
+     it by. */
+  {
+    const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+    result.quoteId = qm && typeof qm.sourceId === "string" ? qm.sourceId : null;
+    result.quoteBy = qm && typeof qm.author === "string" ? qm.author : null;
+  }
+  /* A Wikipedia run is its own mode in history and on the stats page
+     (the owner's answers of 7 November 2026): it counts toward the
+     totals, the streak and XP, and, like a book page, sets no personal
+     best and earns no library badge. */
+  if (isWiki()) result.mode = "wikipedia";
+  if (isSpeech()) result.mode = "speech";
+  /* A song's run is its own mode too ("song"; notes/songs.md), counted
+     like a Wikipedia article's. */
+  if (isSong()) result.mode = "song";
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
+  const { meta, id: sessionId } = rec;
+  result._meta = meta || {};
+  /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
+     filed against the session the recorder just wrote. */
+  result._sessionId = rec.saved === false ? null : (sessionId || null);
+  /* The browser had no room for the run even after the recorder trimmed
+     old history to make some (engine/session-recorder.js makeRoom).
+     The card says so at the top, in place of "saved to this profile",
+     and claims no best and no achievement (the recorder hands back
+     none). It is never skipped by auto-advance, because this is the
+     one place the person can learn that the run is gone. */
+  result._notSaved = rec.saved === false;
+  if (result._notSaved) result._autoAdvance = false;
+  /* File the keystroke log against this session, on this device only.
+     Started here so it overlaps the bookkeeping below, and AWAITED
+     before the card is drawn (see presentResults). Every failure
+     inside is swallowed: a browser with no IndexedDB, or a full one,
+     must cost somebody a replay and never the session that earned
+     it. A run that was not saved has no session to file it under. */
+  const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+  // Challenge: evaluate goal and update bests.
+  let challengesForDate = null;
+  if (activeChallenge) {
+    /* The list is in hand: the challenge was found in it. */
+    try { const all = _challengesCache || []; challengesForDate = { day: dailyChallenge(all), week: weeklyChallenge(all) }; } catch {}
+    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
+    result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
+    if (!result._notSaved) updateActive((p) => {
+      p.challengeBests = p.challengeBests || {};
+      const cur = p.challengeBests[activeChallenge.id];
+      if (evalRes.passed && (!cur || result.wpm > cur.wpm)) {
+        p.challengeBests[activeChallenge.id] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      }
+      /* A challenge tried and not cleared is kept too, so its list can
+         say "Tried" after the run has left history. */
+      /* Today's challenge and this week's, picked by the date alone
+         (engine/catalog.js): cleared, the day or the week is kept. */
+      if (evalRes.passed && challengesForDate) {
+        const now = new Date();
+        const dc = p.dailyChallenges && typeof p.dailyChallenges === "object" ? p.dailyChallenges : {};
+        const d = { ...(dc.d || {}) }, w = { ...(dc.w || {}) };
+        if (challengesForDate.day && challengesForDate.day.id === activeChallenge.id) d[dayKey(now)] = activeChallenge.id;
+        if (challengesForDate.week && challengesForDate.week.id === activeChallenge.id) w[weekKey(now)] = activeChallenge.id;
+        p.dailyChallenges = { d, w };
+      }
+      if (!evalRes.passed) {
+        p.challengeTries = p.challengeTries && typeof p.challengeTries === "object" ? p.challengeTries : {};
+        const t = p.challengeTries[activeChallenge.id] || {};
+        p.challengeTries[activeChallenge.id] = { n: (Number(t.n) || 0) + 1, at: new Date().toISOString() };
+      }
+      return p;
+    });
+  }
+  /* A drill is done at 95% accuracy over at least 20 keys, by a fair
+     run (engine/challenge-runner.js, drillOutcome); its best is the
+     fastest such run. */
+  if (state.drillId) {
+    const d = drillOutcome(result);
+    result._drill = d;
+    if (d.done && !result._notSaved) updateActive((p) => {
+      p.drillBests = p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {};
+      const cur = p.drillBests[state.drillId];
+      if (!cur || result.wpm > cur.wpm) p.drillBests[state.drillId] = { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() };
+      return p;
+    });
+  }
+  const lessonKey = lessonKeyOf();
+  if (lessonKey) {
+    // In the profile since schema 6 (profiles.js), so a lesson cleared
+    // here is cleared in an export and on the person's other devices.
+    const best = getLessonBest(lessonKey);
+    const passed = lessonPassed(result.wpm, result.accuracy);
+    if (passed && (!best || result.wpm > best.wpm)) {
+      setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
+    }
+    result.lessonPassed = passed;
+  }
+  /* The challenge, drill and lesson bests above are written after recordSession
+     judged this run's achievements, so the ones that read them arrived a
+     run late, or never if this was the last run. Judge again now that
+     they are in, with this run as the context. */
+  let earnedIds = (meta && meta.achievementsEarned) || [];
+  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey || state.drillId)) {
+    try {
+      const thisRun = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
+      const more = recheckAchievements(thisRun);
+      earnedIds = [...new Set([...earnedIds, ...more])];
+    } catch (e) { console.warn("[achievements] recheck", e); }
+  }
+  // Pass freshly-earned achievements through to the results card so
+  // they render INSIDE the modal instead of as drifting toasts.
+  result._earnedAchievements = earnedIds
+    .map((id) => achievementById(id))
+    .filter(Boolean);
+  presentResults(result, replayWrite);
+}
+
+/* How long the card will wait for the replay store, at the very most.
+
+   Nothing on the far side of this await is a navigation: the results
+   card is painted in place over a page that is already loaded, so a
+   frame or two spent waiting for an IndexedDB write costs a user
+   nothing and buys the thing that was wrong before it: a /stats/ page
+   opened in the same breath as a finish read the store before the
+   record landed, and that row shared numbers only until the next
+   load. Now it reads a store that already has the run in it.
+
+   But "at the very most" is the operative phrase. openDb() can sit
+   unresolved in a browser that exposes indexedDB and then never
+   answers (private windows, locked down enterprise profiles), and a
+   results card that never appears because a database would not answer
+   is exactly the trade this file refuses everywhere else. So the wait
+   has a ceiling and the card goes up regardless; /stats/ has its own
+   short retry for the case where the ceiling is hit. */
+const REPLAY_WRITE_WAIT_MS = 1500;
+
+/* The results card, once the keystroke log is safely filed.
+
+   Split out of handleFinish so that everything above stays
+   synchronous -- the profile write, the achievements, the challenge
+   bests all still happen in the same turn the run ends in, and only
+   the drawing waits. */
+async function presentResults(result, replayWrite) {
+  try {
+    await Promise.race([
+      replayWrite,
+      new Promise((done) => setTimeout(done, REPLAY_WRITE_WAIT_MS)),
+    ]);
+  } catch {}
+  // Everything above has already been persisted; skipping the card
+  // loses nothing. autoAdvance() returns false when there is nothing
+  // to advance to (end of a text, the last lesson or challenge), and
+  // the card shows exactly as it would with the switch off.
+  if (result._autoAdvance) {
+    autoAdvance(result)
+      .then((done) => { if (!done) renderResults(result); })
+      .catch((err) => { console.warn("[auto-advance]", err); renderResults(result); });
+    return;
+  }
+  renderResults(result);
+}
+
+/* ── Auto-advance ──────────────────────────────────────────────────
+   Which preference key governs the current session. Corpus pieces
+   (idiom / poem / parable) run through custom mode, so the kind on
+   the custom meta decides, not state.mode. Null means the mode has
+   no "next" (zen) and the toggle is hidden. */
+function autoAdvanceKey() {
+  if (activeChallenge) return "challenge";
+  /* One switch per text, whichever way it is being read. A custom text
+     opened by chapter is book mode internally, but "Auto-advance for
+     this book" is the library's switch and turning it on for an
+     imported PDF would turn it on for Moby-Dick too. */
+  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : "book";
+  if (state.lessonId != null) return "lesson";
+  if (state.drillId) return "drill";
+  if (state.mode === "custom") {
+    const kind = state._customMeta && state._customMeta.kind;
+    if (kind === "idiom" || kind === "poem" || kind === "parable") return kind;
+    if (kind === "quote") return "quote";
+    return "custom";
+  }
+  if (state.mode === "zen" || state.mode === "tape-zen") return null;
+  if (state.mode === "tape") return "time";
+  return state.mode;
+}
+/* physicalKeyboardOn() is imported from profiles.js (see the import
+   block at the top): the home page's tape sprint needs the same answer
+   and a second copy is how one of them ends up stale.
+
+   The browser has no way to tell an iPad with a Magic Keyboard from an
+   iPad without one: both report (hover: none) and (pointer: coarse)
+   and a tablet user agent, so isTouchFirstDevice() says soft keyboard
+   for both and the site waits for a tap before every run, shows the
+   results card, and greys the Auto button out. The preference is the
+   user saying otherwise, per device. Off by default.
+
+   Shadows the engine's export deliberately (imported above as
+   isTouchFirstDevice). Every caller in this file is asking the same
+   question -- "can the next run be typed without a tap first?" -- and
+   the answer has two halves: what the hardware reports, and what the
+   user told us about it. Keeping both behind one name is what stops a
+   later call site from being wired to only one of them. */
+function isMobileLike() {
+  return isTouchFirstDevice() && !physicalKeyboardOn();
+}
+function readAutoAdvanceMap() {
+  const p = getActive();
+  const map = p && p.preferences && p.preferences.autoAdvance;
+  return (map && typeof map === "object") ? map : {};
+}
+function autoAdvanceOn() {
+  const key = autoAdvanceKey();
+  return !!key && readAutoAdvanceMap()[key] === true;
+}
+function setAutoAdvance(on) {
+  const key = autoAdvanceKey();
+  if (!key) return;
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const cur = p.preferences.autoAdvance;
+    p.preferences.autoAdvance = (cur && typeof cur === "object") ? cur : {};
+    p.preferences.autoAdvance[key] = !!on;
+    return p;
+  });
+}
+const AUTO_ADVANCE_LABELS = {
+  time: "time tests", words: "word tests", quote: "quotes", adaptive: "adaptive runs",
+  custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
+  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs",
+};
+function syncAutoAdvanceButton() {
+  const btn = document.getElementById("tt-autoadvance");
+  if (!btn) return;
+  const key = autoAdvanceKey();
+  btn.hidden = !key;
+  if (!key) return;
+  // A live switch on every device, phones and tablets included.
+  btn.removeAttribute("aria-disabled");
+  const on = autoAdvanceOn();
+  btn.setAttribute("aria-checked", on ? "true" : "false");
+}
+window.ttToggleAutoAdvance = () => {
+  const key = autoAdvanceKey();
+  if (!key) return;
+  const next = !autoAdvanceOn();
+  setAutoAdvance(next);
+  syncAutoAdvanceButton();
+  Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
+  const what = key === "book" && (isStory() || isSpeech()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
+  toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
+  // Keep the keyboard on the typing surface; the click just took it.
+  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+};
+
+/* Resolve what "next" means for the run that just ended. Returns a
+   plain action object, or null when the card should show instead:
+   the end of a text or book, a lone custom text, zen. (A missed
+   challenge or a lesson that was not passed still advances; the strip
+   says so.) Lookups
+   that need data (drills, challenges, corpus lists, lesson 501)
+   happen in applyAdvance, which can also come back empty. */
+function getAutoAdvanceAction(result) {
+  // Challenges and lessons advance whether or not the goal was met; the
+  // last-run strip says "missed" or "not passed" so nothing is hidden.
+  // (Bests and lesson mastery are still recorded only on a clear/pass.)
+  if (activeChallenge) return { kind: "challenge" };
+  if (state.bookSlug) {
+    const next = nextBookPos();
+    return next ? { kind: "book", ch: next.ch, page: next.page, para: next.para } : null;
+  }
+  if (state.lessonId != null) {
+    /* The next lesson in the course (engine/course.js), not the next id:
+       after lesson 9 comes lesson 81, the first single-key drill, not
+       lesson 10, which is the numbers row and number 175 in the course.
+       At the end of the course there is nothing to advance to. */
+    const next = state._course ? nextInCourse(state.lessonId, state._course) : null;
+    return next != null ? { kind: "lesson", id: next } : null;
+  }
+  if (state.drillId) return { kind: "drill" };
+  /* Native corpus modes. These used to fall through to "restart",
+     which re-runs buildText -- and buildText honours ?iid= / ?pid=,
+     so a session opened from /idioms/<id>/ would have served the SAME
+     idiom forever. Routing them through the corpus action instead
+     also keeps the behaviour the custom route had: advance to the
+     next piece you have not completed, not to a random one. */
+  if (state.mode === "idiom" || state.mode === "poem" || state.mode === "parable") {
+    return { kind: "corpus", corpus: state.mode };
+  }
+  if (state.mode === "custom") {
+    const kind = state._customMeta && state._customMeta.kind;
+    if (kind === "idiom" || kind === "poem" || kind === "parable" || kind === "quote") return { kind: "corpus", corpus: kind };
+    if (!isSegmentedCustom()) return null;
+    const next = (state.customSeg || 0) + 1;
+    if (next >= (state._customSegCount || 0)) return null;
+    return { kind: "segment", seg: next };
+  }
+  if (state.mode === "zen" || state.mode === "tape-zen") return null;
+  // time / words / quote / adaptive / tape: buildText() draws fresh
+  // text for the same settings on every boot.
+  return { kind: "restart" };
+}
+
+/* Mutate state so the next boot() lands on the next item, and
+   rewrite the URL to match so refresh and back-button agree.
+   Returns false when there is no next item. Shared by the automatic
+   path and the "Next drill" / "Next challenge" card buttons. */
+async function applyAdvance(action) {
+  const from = params.get("from");
+  const fromQ = from ? `&from=${encodeURIComponent(from)}` : "";
+  let url = null;
+  if (action.kind === "segment") {
+    state.customSeg = action.seg;
+    url = `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${action.seg}${fromQ}`;
+  } else if (action.kind === "book") {
+    state.bookCh = action.ch;
+    if (action.para != null) {
+      state.bookParaId = action.para;
+      state.bookPage = null;
+      url = `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${action.ch}&p=${encodeURIComponent(action.para)}`;
+    } else {
+      state.bookPage = action.page;
+      state.bookParaId = null;
+      url = `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${action.ch}&page=${action.page}`;
+    }
+  } else if (action.kind === "lesson") {
+    const lesson = await getLessonById(action.id);
+    if (!lesson) return false;
+    state.lessonId = action.id;
+    state.mode = "lesson";
+    url = `/practice/?lesson=${action.id}`;
+  } else if (action.kind === "drill") {
+    const res = await fetch("/data/drills.json", { cache: "default" }).catch(() => null);
+    const drills = res && res.ok ? await res.json() : [];
+    const i = drills.findIndex((d) => d.id === state.drillId);
+    const next = i >= 0 ? drills[i + 1] : null;
+    if (!next) return false;
+    state.drillId = next.id;
+    state.mode = "drill";
+    url = `/practice/?mode=words&words=20&drill=${encodeURIComponent(next.id)}`;
+  } else if (action.kind === "challenge") {
+    const all = await loadChallenges();
+    const i = all.findIndex((c) => c.id === (activeChallenge && activeChallenge.id));
+    const next = i >= 0 ? all[i + 1] : null;
+    if (!next) return false;
+    activeChallenge = next;
+    state.mode = next.mode || state.mode;
+    if (next.durationSec) state.duration = next.durationSec;
+    if (next.words) state.words = next.words;
+    const q = new URLSearchParams();
+    q.set("mode", state.mode);
+    if (next.durationSec) q.set("duration", String(next.durationSec));
+    if (next.words) q.set("words", String(next.words));
+    q.set("challenge", next.id);
+    url = `/practice/?${q.toString()}`;
+  } else if (action.kind === "corpus") {
+    const kind = action.corpus;
+    const file = kind === "poem" ? "poetry" : `${kind}s`;   // idioms, parables, quotes
+    const res = await fetch(`/data/${file}.json`, { cache: "default" }).catch(() => null);
+    const items = res && res.ok ? await res.json() : [];
+    if (!Array.isArray(items) || items.length < 2) return false;
+    const curId = state._customMeta && state._customMeta.sourceId;
+    const prof = getActive();
+    const done = (prof && prof.corpusProgress && prof.corpusProgress[kind]) || {};
+    const start = Math.max(0, items.findIndex((it) => it.id === curId));
+    // Walk forward from the current item, wrapping, and take the first
+    // piece not yet completed. Falls back to the next item in order
+    // when everything is done, so the loop never stalls.
+    let next = null;
+    for (let k = 1; k < items.length; k++) {
+      const it = items[(start + k) % items.length];
+      if (it && it.id !== curId && !(done[it.id] && markIsCurrent(done[it.id], it.changed))) { next = it; break; }
+    }
+    if (!next) next = items[(start + 1) % items.length];
+    if (!next || next.id === curId) return false;
+    /* Native modes (?mode=idiom&iid= / ?mode=poem&pid= /
+       ?mode=parable&pid=) advance by rewriting the public id in the
+       URL and letting buildText resolve it from /data/. Nothing is
+       written to the user's storage, and the resulting link is the
+       same one the item page publishes. The custom route below stays
+       for sessions that really did come from a saved text. */
+    if (kind === state.mode) {
+      const key = kind === "idiom" ? "iid" : "pid";
+      // buildText() reads the pinned id straight off `params`, so
+      // updating it here is what makes the next boot() serve the next
+      // piece. The URL rewrite at the end of this function keeps the
+      // address bar, a refresh and the back button agreeing with it.
+      params.set(key, next.id);
+      state._lastCorpusId = state._lastCorpusId || {};
+      state._lastCorpusId[kind] = next.id;
+      url = `/practice/?mode=${kind}&${key}=${encodeURIComponent(next.id)}${fromQ}`;
+    } else {
+      const title = next.title || (kind === "idiom" ? next.text : kind === "quote" && next.author ? next.author : (next.text || "").slice(0, 60));
+      await loadCustomText();
+      const item = await customText.saveText({
+        title,
+        raw: next.text,
+        meta: {
+          kind, sourceId: next.id || null, title: next.title || null, author: next.author || null,
+          year: next.year || null, source: next.source || null, meaning: next.meaning || null, moral: next.moral || null,
+          moralSource: next.moralSource || null,
+        },
+      });
+      if (!item || !item.id) return false;
+      state.customId = item.id;
+      state.customSeg = 0;
+      state.mode = "custom";
+      url = `/practice/?mode=custom&custom=${encodeURIComponent(item.id)}&seg=0&from=${encodeURIComponent(kind)}`;
+    }
+  } else if (action.kind === "restart") {
+    // A single quote deep-linked by id would come back identical;
+    // drop the pin so the bucket picker draws a fresh one. Daily
+    // quote likewise: the day's quote is the same on every boot.
+    if (state.mode === "quote") {
+      params.delete("qid");
+      if (state.quote === "daily") state.quote = "random";
+    }
+  } else {
+    return false;
+  }
+  if (url) { try { history.replaceState(null, "", url); } catch {} }
+  return true;
+}
+
+/* Run the advance: swap the text in place, paint the last-run strip,
+   surface anything the card would have celebrated as a toast. */
+async function autoAdvance(result) {
+  const action = getAutoAdvanceAction(result);
+  if (!action) return false;
+  const summary = lastRunSummary(result, action);
+  if (!(await applyAdvance(action))) return false;
+  Analytics.autoAdvance({ mode: state.mode, kind: action.kind });
+  const meta = result._meta || {};
+  const earned = result._earnedAchievements || [];
+  const notes = [];
+  if (meta.newBest) notes.push(`New personal best: ${sp(result.wpm)}`);
+  /* With no card to say it, the first sentence of why a test set no
+     best ("Paused, so this run sets no best."). */
+  const why = noBestText(meta.noBest, result);
+  if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
+  if (earned.length) notes.push(`★ ${earned.map((a) => inUnit(a.name, unitNow)).join(", ")}`);
+  if (notes.length) toast(notes.join(" · "));
+  resultsEl.hidden = true;
+  await boot();
+  if (engine) engine._ignoreUntil = performance.now() + 400;
+  showLastRun(summary);
+  scrollStageIntoView();
+  return true;
+}
+
+function lastRunSummary(result, action) {
+  const wpm = spv(result.wpm || 0);
+  const acc = Math.round(result.accuracy || 0);
+  let label = "Last run";
+  if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
+  else if (action.kind === "book") {
+    const pos = bookParaPos();
+    label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : isWiki() ? `${wikiWhere()} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
+  }
+  else if (action.kind === "lesson") {
+    const num = lessonNumber();
+    label = result.lessonPassed
+      ? `Lesson ${num} passed`
+      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${sp(PASS_WPM)})`;
+  }
+  else if (action.kind === "drill") label = result._drill && !result._drill.done ? `Drill not done yet · ${(result._drill.reasons || []).join("; ")}` : "Drill done";
+  else if (action.kind === "challenge") {
+    const name = (activeChallenge && activeChallenge.name) || "Challenge";
+    const c = result._challenge;
+    label = c && !c.passed
+      ? `${name} missed · ${inUnit((c.reasons || []).join("; "), unitNow) || "goal not met"}`
+      : `${name} cleared`;
+  }
+  else if (action.kind === "corpus") label = `${action.corpus[0].toUpperCase()}${action.corpus.slice(1)} done`;
+  return { label, wpm, acc };
+}
+let _lastRunTimer = 0;
+function showLastRun({ label, wpm, acc }) {
+  const el = document.getElementById("tt-last-run");
+  if (!el) return;
+  el.innerHTML = `${htmlEscape(label)} <span class="tt-last-run__stat">· <b>${wpm}</b> ${unitNow} · <b>${acc}%</b> accuracy</span>`;
+  el.hidden = false;
+  clearTimeout(_lastRunTimer);
+  _lastRunTimer = setTimeout(hideLastRun, 8000);
+}
+function hideLastRun() {
+  const el = document.getElementById("tt-last-run");
+  if (el && !el.hidden) el.hidden = true;
+  clearTimeout(_lastRunTimer);
+}
+
+/* Manual "next" from the results card for the two modes that had no
+   next button at all (drills, challenges). Same in-place path as
+   auto-advance, minus the gating. */
+window.ttAdvance = async (kind) => {
+  const ok = await applyAdvance({ kind }).catch(() => false);
+  if (!ok) { toast("That was the last one."); return; }
+  resultsEl.hidden = true;
+  await boot();
+  scrollStageIntoView();
+};
+
+function scrollStageIntoView() {
+  // The page is about to move under the engine; drop any follow target
+  // so the first keystroke measures from where the page actually is.
+  if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
+  requestAnimationFrame(() => {
+    const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
+    // The bar sits right above the text: bring both into view. On a
+    // phone the bar is in the header (typing-shell.njk), always in view,
+    // so the text is what is brought up.
+    const bar = document.getElementById("tt-bar");
+    const anchor = bar && bar.offsetParent && !bar.closest(".site-header") ? bar : stage;
+    const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
+  });
+}
+
+/* The way back to where the test came from, first in the test bar: the
+   book, the quotes, idioms, parables or poetry, the lessons, the
+   drills, the challenges, or your texts. Hidden for a test chosen in
+   the mode bar, which came from nowhere in particular (a quote chosen
+   there used to say "Back to quotes" all the same). The early script
+   in partials/practice/typing-shell.njk lays out the same link before
+   the first paint: change both. */
+function renderBackLink() {
+  const el = document.getElementById("tt-back-link");
+  if (!el) return;
+  let place = "";
+  let href = "";
+  // ?from= tells us the corpus page the user came from when they
+  // clicked "Type this" — overrides the generic /custom/ fallback.
+  const from = params.get("from");
+  if (from === "idiom") { place = "idioms"; href = "/idioms/"; }
+  else if (from === "parable") { place = "parables"; href = "/parables/"; }
+  else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
+  else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
+  else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
+  else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
+  else if (state.bookSlug) {
+    if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
+    else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
+    else if (isSong()) { place = "the song"; href = songReadUrl(); }
+    /* The book by name once it is known, so the page says which book
+       this is without a line of its own. */
+    else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
+  } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
+  else if (state.drillId) { place = "drills"; href = "/drills/"; }
+  else if (state.customId) { place = "your texts"; href = "/custom/"; }
+  else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
+  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
+  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
+  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  const label = el.querySelector(".tt-back-link__label") || el;
+  if (!href) {
+    el.hidden = true;
+    el.removeAttribute("href");
+    label.textContent = "";
+    return;
+  }
+  el.hidden = false;
+  el.href = href;
+  label.textContent = `Back to ${place}`;
+}
+
+/* Is the active session a user-imported custom text — one that was
+   split into segments and is read a segment at a time?
+
+   Corpus content (quote / idiom / parable / poem) is stored through the
+   exact same custom pipeline, so `state.mode === "custom"` alone does
+   not tell the two apart. The difference is that the corpus branch of
+   targetFor() returns the whole piece and never sets _customSegCount,
+   while the segmented branch always does. So the presence of a segment
+   count IS the distinction, and buildText() clears it up front so a
+   leftover value from a previous session cannot fake one.
+
+   This predicate decides which title owns the line above the typing
+   surface: true → the text's own title (#tt-custom-header), false →
+   the piece's title (#tt-attribution). Exactly one of them ever paints. */
+function isSegmentedCustom() {
+  return state.mode === "custom"
+    && typeof state._customSegCount === "number"
+    && state._customSegCount > 0;
+}
+
+/* Is the text on the surface one for reading (a book, a quote, a poem,
+   a parable, an idiom, or one of those kept in your texts)? It gets the
+   reader's box, and its title and caption line up with that box. */
+function isLiteraryText() {
+  return state.mode === "book"
+    || state.mode === "quote"
+    || state.mode === "idiom"
+    || state.mode === "poem"
+    || state.mode === "parable"
+    || (state.mode === "custom" && !!state._customMeta && ["quote", "idiom", "parable", "poem"].indexOf(state._customMeta.kind) !== -1);
+}
+
+/* 1-based position of the open paragraph within its chapter, or null
+   when not in the reader's single-paragraph mode. */
+function bookParaPos() {
+  if (state.mode !== "book" || state.bookPage != null || !state._book) return null;
+  const ch = state._book.chapters[state.bookCh != null ? state.bookCh : 0];
+  const paras = (ch && ch.paragraphs) || [];
+  if (!paras.length) return null;
+  const i = state.bookParaId ? paras.findIndex((p) => p.id === state.bookParaId) : 0;
+  return { n: (i < 0 ? 0 : i) + 1, total: paras.length };
+}
+
+/* ── The title and the caption (the owner's request of 1 November
+   2026: fewer parts on the practice modes, and no shifting) ──────────
+   A test that is more than a test (a lesson, a challenge, a book, a
+   poem, a text of your own) gets ONE line above the text, its title,
+   and ONE quiet line under it, the caption: what passing takes, where
+   the text is from, or how far through it you are. Before this a
+   lesson had four lines above the text (its number in the course, its
+   title, its keys, the pass rule), a book four, a text of your own up
+   to five, and a challenge repeated its goal in its blurb.
+
+   The title is one line, cut short rather than wrapped, so filling it
+   moves nothing; the caption is under the text, so nothing it does
+   moves the text. A quote, a drill and an idiom have no title: the
+   text says what it is. The early script in
+   partials/practice/typing-shell.njk draws the same title and caption
+   before this module has loaded, from the same data; change both. */
+const HEAD_IDS = ["tt-lesson-header", "tt-challenge-header", "tt-book-header", "tt-custom-header", "tt-attribution"];
+
+/* Does a challenge's blurb say something its goal does not? Only when
+   the challenge has rules of its own (no backspace, the cursor stops,
+   only the second half counts) or no goal at all. */
+function challengeBlurbCounts(c) {
+  return !!(c && ((c.rules && Object.keys(c.rules).length) || c.stopOnError === true || !c.goal || !(c.goal.wpm || c.goal.acc)));
+}
+
+function headFor() {
+  if (activeChallenge) return { id: "tt-challenge-header", cls: "tt-attribution__title", title: activeChallenge.name || "" };
+  const lesson = state.lessonId != null ? state._lesson : null;
+  if (lesson && lesson.id === Number(state.lessonId)) return { id: "tt-lesson-header", cls: "tt-custom-title", title: `Lesson ${lessonNumber()}: ${lesson.title || ""}` };
+  if (state.mode === "book") return { id: "tt-book-header", cls: "tt-book-chapter", reader: true, title: state._chapterTitle || "" };
+  if (isSegmentedCustom()) return { id: "tt-custom-header", cls: "tt-custom-title", title: state._customTitle || "Untitled" };
+  const meta = state._customMeta;
+  const title = state._customTitle || (meta && meta.title) || "";
+  if (meta && title && meta.kind !== "idiom") return { id: "tt-attribution", cls: "tt-attribution__title", reader: isLiteraryText(), title };
+  return null;
+}
+
+function renderHead() {
+  const want = headFor();
+  for (const id of HEAD_IDS) {
+    if (want && want.id === id) continue;
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  }
+  if (!want) return;
+  let el = document.getElementById(want.id);
+  if (!el) {
+    el = document.createElement("header");
+    el.id = want.id;
+    el.className = "tt-head";
+    /* Above the row of the text's actions on a phone (typing-shell.njk,
+       #tt-mode-row), where the early script puts it too. */
+    const before = document.getElementById("tt-mode-row") || stage;
+    before.parentNode.insertBefore(el, before);
+  }
+  el.toggleAttribute("data-reader", !!want.reader);
+  const h = el.querySelector("h2") || el.appendChild(document.createElement("h2"));
+  const cls = `tt-head__title ${want.cls}`;
+  if (h.className !== cls) h.className = cls;
+  const text = want.title || " ";
+  if (h.textContent !== text) h.textContent = text;
+}
+
+/* Where a text is from, for the caption: "from" and the work's title,
+   in italics when the work stands alone and in quotation marks when it
+   is part of something larger (the Standard Ebooks manual, 8.2.11),
+   then who made the English and when. The early script in
+   partials/practice/typing-shell.njk draws the same line (srcLine). */
+/* The caption under the text names the work only (the owner's request
+   of November 7, 2026: no credit while someone types or reads); the
+   results card's Source row gives the whole line, with the translator
+   and year (sourceCreditLines, `withCredit`). */
+function sourceLine(meta, withCredit = false) {
+  if (!meta || !meta.source) return "";
+  const t = htmlEscape(workName(meta.source) || meta.source);
+  const title = meta.sourceKind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  if (!withCredit) return `from ${title}`;
+  const credit = meta.credit ? `, ${htmlEscape(meta.credit)}` : "";
+  const year = meta.credit && meta.sourceYear ? ` (${htmlEscape(String(meta.sourceYear))})` : "";
+  return `from ${title}${credit}${year}`;
+}
+
+/* The caption's parts, each [class, html], in order. Empty parts are
+   left out. */
+function captionParts() {
+  const esc = htmlEscape;
+  if (activeChallenge) {
+    const g = activeChallenge.goal || {};
+    const goal = [];
+    if (g.wpm) goal.push(sp(g.wpm));
+    if (g.acc) goal.push(`${g.acc}% accuracy`);
+    return [
+      ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
+      ["tt-attribution__source", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
+    ];
+  }
+  const lesson = state.lessonId != null ? state._lesson : null;
+  if (lesson && lesson.id === Number(state.lessonId)) {
+    const keys = lesson.keys ? [...lesson.keys] : [];
+    return [
+      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
+      ["tt-lesson-rule", `Pass with ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster.`],
+    ];
+  }
+  if (state.mode === "book") {
+    /* Paragraph mode counts paragraphs within the chapter; page mode
+       counts pages. */
+    const pos = bookParaPos();
+    const counter = pos ? `Paragraph ${pos.n} of ${pos.total}` : `Page ${(state.bookPage != null ? state.bookPage : 0) + 1} of ${state._totalPages || 1}`;
+    if (isWiki()) {
+      /* A Wikipedia article: its title, and Wikipedia's attribution
+         (wikipedia/credit.js), which goes wherever an article is shown.
+         Its pages are its sections, a long one typed in parts, so the
+         counter names both, and how much of the article is typed. */
+      const where = pos ? `Page ${(state.bookCh || 0) + 1}, paragraph ${pos.n} of ${pos.total}` : wikiWhere();
+      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author tt-wiki-credit", state._wikiCredit || ""], ["tt-book-page", `${where} · ${wikiTypedPct()}% typed`]];
+    }
+    if (isCustomBook(state.bookSlug)) {
+      /* A text of your own read by chapter: its title, and the author
+         when it has one, in the same part the segment reader uses. */
+      const meta = state._customMeta || {};
+      const cite = [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ");
+      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-custom-author", esc(cite)], ["tt-book-page", counter]];
+    }
+    /* A library book's title, in italics as the title of a work
+       (plans/copy.md, Typography). */
+    return [["tt-book-title", `<cite class="work">${esc(state._bookTitle || "")}</cite>`], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
+  }
+  if (isSegmentedCustom()) {
+    /* The counter only when there is more than one segment: "Segment 1
+       of 1" labels navigation that does not exist. */
+    const meta = state._customMeta || {};
+    const total = state._customSegCount;
+    const segNum = Math.min(Math.max(0, state.customSeg || 0), total - 1) + 1;
+    return [
+      ["tt-custom-author", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
+      ["tt-custom-seg", total > 1 ? `Segment ${segNum} of ${total}` : ""],
+    ];
+  }
+  const meta = state._customMeta;
+  if (meta) {
+    return [
+      ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
+      ["tt-attribution__source", sourceLine(meta)],
+      ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
+    ];
+  }
+  return [];
+}
+
+/* The run's test modifiers, under the text: what they are, the layout
+   in use when layout cycling is on, and when Memory hides the words.
+   The text's input is described by the caption, so a screen reader
+   hears this before the run starts. */
+function modsCaption() {
+  const ids = state._mods || [];
+  if (!ids.length) return "";
+  const note = modsNote(state._modSet, ids);
+  const parts = [`${note.charAt(0).toUpperCase()}${note.slice(1)}.`];
+  if (cycle) parts.push(`Layout: ${layoutName(cycle.layout)}.`);
+  if (state._memorySecs) parts.push(`The words hide ${state._memorySecs} seconds after they appear.`);
+  return parts.join(" ");
+}
+function renderCaption() {
+  const cap = document.getElementById("tt-caption");
+  if (!cap) return;
+  const parts = captionParts();
+  const mods = modsCaption();
+  if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
+  const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
+  cap.innerHTML = html;
+  cap.hidden = !html;
+}
+
+/* The test on the page, in words: the page's heading and title, and
+   what a screen reader says when it starts; with its test modifiers
+   when it has any ("Timed test, 30 seconds, with backward, mirrored"). */
+function testLabel() {
+  const name = testLabelPlain();
+  const note = (state._mods || []).length ? modsNote(state._modSet, state._mods) : "";
+  return note ? `${name}, ${note}` : name;
+}
+function testLabelPlain() {
+  const span = (sec) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60} ${sec === 60 ? "minute" : "minutes"}` : `${sec} seconds`);
+  if (state.lessonId != null && state._lesson) return `Lesson ${lessonNumber()}: ${state._lesson.title}`;
+  if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
+  if (state.drillId) return "Drill";
+  if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
+  if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
+  /* Tape is a way of showing a test (decision 16), and the name says so. */
+  const tape = tapeOn() ? "on tape" : "";
+  if (state.mode === "time") return [`Timed test, ${span(state.duration || 30)}`, tape].filter(Boolean).join(", ");
+  if (state.mode === "words") return [`Word count test, ${state.words || 25} words`, tape].filter(Boolean).join(", ");
+  if (state.mode === "zen") return [tape ? "Zen on tape" : "Zen", "with no clock"].join(", ");
+  if (state.mode === "adaptive") return "Adaptive practice";
+  if (state.mode === "quote") return "A quote";
+  if (state.mode === "idiom") return "An idiom";
+  if (state.mode === "poem") return "A poem";
+  if (state.mode === "parable") return "A parable";
+  return "Practice";
+}
+
+/* The language of the run's words when they come from a non-English
+   list ("es" for es-1k), so they can be marked for a screen reader;
+   "" otherwise. */
+function listLang() {
+  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive"].includes(state.mode)) return "";
+  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  return m && m[1] !== "en" ? m[1] : "";
+}
+
+/* The open lesson's number in the course, or its id while the course
+   has not loaded. */
+function lessonNumber() {
+  return (state._course && courseNumber(state.lessonId, state._course)) || state.lessonId;
+}
+
+/* Compute the URL of the next page in the active book, wrapping
+   chapter to chapter and bottoming out on the book index when the
+   whole book is done. Returns "" when not in book mode. */
+/* Next segment of a custom text, or null at the end. Mirrors
+   nextBookUrl -- long imports need the same "keep going" affordance a
+   book does, and previously had none at all. */
+function nextCustomUrl() {
+  if (state.mode !== "custom" || !state.customId) return null;
+  const count = state._customSegCount || 0;
+  const next = (state.customSeg || 0) + 1;
+  if (count <= 1 || next >= count) return null;
+  return `/practice/?mode=custom&custom=${encodeURIComponent(state.customId)}&seg=${next}`;
+}
+
+/* Next page position in the active book: within the chapter, then the
+   next chapter's first page, or null at the end of the book (or when
+   the book JSON is not cached / page mode is not active). */
+function nextBookPos() {
+  if (!state.bookSlug || !state._book) return null;
+  const book = state._book;
+  const ch = state.bookCh != null ? state.bookCh : 0;
+  const chapter = book.chapters[ch];
+  if (!chapter) return null;
+  // Paragraph mode (the reader's click-one-paragraph link): walk
+  // paragraph by paragraph, then into the next chapter's first one.
+  if (state.bookPage == null) {
+    const paras = chapter.paragraphs || [];
+    const i = state.bookParaId ? paras.findIndex((p) => p.id === state.bookParaId) : 0;
+    if (i >= 0 && i + 1 < paras.length) return { ch, para: paras[i + 1].id };
+    const nextCh = book.chapters[ch + 1];
+    // A chapter not fetched yet opens on its first paragraph, p0.
+    if (chapterSize(nextCh) > 0) return { ch: ch + 1, para: Array.isArray(nextCh.paragraphs) ? nextCh.paragraphs[0].id : "p0" };
+    return null;
+  }
+  const page = state.bookPage;
+  const pagesInChapter = chapterPageStarts(chapter).length;
+  if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
+  if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
+  return null;
+}
+
+function nextBookUrl() {
+  if (!state.bookSlug) return "";
+  const book = state._book;
+  const ch = state.bookCh != null ? state.bookCh : 0;
+  const page = state.bookPage != null ? state.bookPage : 0;
+  // No cached book yet — best-effort: increment within current chapter.
+  if (!book) {
+    return `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${ch}&page=${page + 1}`;
+  }
+  const next = nextBookPos();
+  if (next && next.para != null) return `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${next.ch}&p=${encodeURIComponent(next.para)}`;
+  if (next) return `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${next.ch}&page=${next.page}`;
+  // End of book — back to the index it came from.
+  return isCustomBook(state.bookSlug)
+    ? customChapterListUrl()
+    : bookHome(state.bookSlug);
+  /* (bookHome is the article in the reader for a Wikipedia article.) */
+}
+
+/* The quote this run typed, when it typed one of the site's quotes (from
+   quote mode, or a quote saved to My texts, which keeps its id), so its
+   card can offer the favourite switch and the rating. */
+function resultQuoteId() {
+  const cm = state._customMeta;
+  return cm && cm.kind === "quote" && typeof cm.sourceId === "string" ? cm.sourceId : null;
+}
+
+/* The replay player inside the card's Details, when one has been
+   mounted. Torn down with the card, so a replay left playing does not
+   keep running against a card that is gone. */
+let resultsReplay = null;
+function dropResultsReplay() {
+  if (resultsReplay) { try { resultsReplay.destroy(); } catch {} }
+  resultsReplay = null;
+}
+
+/* Whether the card's Details section was left open. In the profile's
+   preferences, beside the other remembered choices of this page (the
+   auto-advance switches); missing means closed. */
+function resultDetailsOpen() {
+  const p = getActive() || profile;
+  return !!(p && p.preferences && p.preferences.resultDetailsOpen === true);
+}
+function rememberResultDetails(open) {
+  if (resultDetailsOpen() === !!open) return;
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences.resultDetailsOpen = !!open;
+    return p;
+  });
+}
+
+/* Keys typed past the end of a run. A timed test ends on the clock,
+   often mid-word, and the next key or two land on the card: a space
+   there scrolled the page and took the card off the screen. For a
+   moment after the card appears, a key that types something does
+   nothing at all. Enter is not one of them: it is the card's own. */
+let resultsShownAt = 0;
+/* The card's guard (the owner's request of 2 November 2026: "sometimes
+   I am typing still when it pops up and I accidentally push a button
+   on the card"). For a moment after the card appears, and for as long
+   as keys or taps keep arriving, nothing on it can be pressed: a key
+   that types something, Enter, Space, and a click or tap on any of its
+   controls all do nothing. It lasts at least GUARD_MIN_MS, then ends
+   once GUARD_QUIET_MS pass with no key or tap, and never longer than
+   GUARD_MAX_MS. While it holds, the card's buttons are dimmed
+   (data-guard on the card, results-card.css), so the moment they wake
+   can be seen. */
+const GUARD_MIN_MS = 900;
+const GUARD_QUIET_MS = 450;
+const GUARD_MAX_MS = 2500;
+let lastInputAt = 0;
+/* Whether a key or tap is still part of the typing: it is when the card
+   has only just appeared, or when it came within GUARD_QUIET_MS of the
+   input before it. Judged against the input BEFORE this one, so a
+   deliberate press after a pause is never held back by itself. */
+/* Once the guard lets go it stays let go until the next card: a quick
+   second click (open Details, then a button in it) is never held back. */
+let cardArmed = false;
+function guardedSince(prevInputAt) {
+  if (cardArmed || resultsEl.hidden || stage.dataset.state !== "done") return false;
+  const now = performance.now();
+  const since = now - resultsShownAt;
+  const held = since < GUARD_MAX_MS && (since < GUARD_MIN_MS || now - prevInputAt < GUARD_QUIET_MS);
+  if (!held) cardArmed = true;
+  return held;
+}
+const cardGuarded = () => guardedSince(lastInputAt);
+function armCardWhenQuiet() {
+  if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
+  delete resultsEl.dataset.guard;
+}
+/* The key guard decides by the previous input's time, then notes this
+   key's, even when it holds the key back. */
+document.addEventListener("keydown", (e) => {
+  const guarded = cardGuarded();
+  lastInputAt = performance.now();
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const typed = typeof e.key === "string" && (e.key.length === 1 || e.key === "Enter");
+  if (!typed || !guarded) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+/* A tap's pointerdown comes before its click: the click is judged by
+   the input before that pointerdown. */
+let tapPrevInputAt = 0;
+document.addEventListener("pointerdown", () => { tapPrevInputAt = lastInputAt; lastInputAt = performance.now(); }, true);
+/* A click or tap on the card's controls while the guard holds. Taken
+   in the capture phase at the document, so it never reaches the
+   button's own handler or follows a link. */
+document.addEventListener("click", (e) => {
+  if (!guardedSince(tapPrevInputAt)) return;
+  const t = e.target;
+  if (!t || !t.closest || !resultsEl.contains(t)) return;
+  if (!t.closest("a[href], button, summary, input, select, label, [role='button'], [role='tab']")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
+/* Enter on the results card presses its first action: Next test, or
+   whatever comes next in that kind of test (nextAction). Only when focus is on nothing that
+   takes Enter itself: the card's heading (where focus lands when the
+   card appears), the card, or the page. A focused button, link, field
+   or disclosure keeps its own Enter. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (resultsEl.hidden || stage.dataset.state !== "done") return;
+  const a = document.activeElement;
+  const free = !a || a === document.body || a === resultsEl
+    || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
+  if (!free) return;
+  const primary = resultsEl.querySelector(".results__actions .btn--primary");
+  if (!primary) return;
+  e.preventDefault();
+  primary.click();
+});
+
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below.
+
+   The first screen holds the speed, large, with accuracy and time
+   beside it; the speed chart under them; and at most four actions:
+   the next thing (Next test, or the next page, segment or quote, on
+   Enter), Repeat, Practice my mistakes, and Share. New achievements
+   are one line that opens to the ones this run earned. Everything
+   else (the characters, raw speed and consistency, XP, the speed of
+   each word, the keys that slowed you down, tags, the replay, and the
+   rest of the actions) is in a Details section, closed until the
+   person opens it, and open on later runs if they left it open. A new
+   personal best is said once, beside the speed. */
+/* Where this run's text came from, for the Source row in the card's
+   Details. Until 7 November 2026 a word list's credit was a line under
+   the typing surface; the owner asked for it out of sight, because it
+   pulled the eye from the words, and Creative Commons lets the credit
+   sit wherever is reasonable for the medium (notes/credit-placement.md).
+   So no credit shows while someone types or reads, and the card says it
+   after the run, with a link to the page that carries the full
+   statement.
+
+   A word list: one line for each list the words were drawn from (two to
+   four with Mixed languages) whose picker option carries data-credit,
+   which typing-shell.njk sets from the registry for the lists derived
+   from Tatoeba, wordfreq, FrequencyWords and Wikipedia. The words are
+   those of #tt-list-credits there, chosen by data-credit-kind. Keyed on
+   the mode and the list, not on the picker: a challenge hides the
+   picker but still draws its words from state.language. Zen draws no
+   words.
+
+   A poem or a parable whose source carries a credit after the work's
+   name (a translator, "public domain"): the full source, which the
+   caption under the text shortens to the work (workName). And a
+   parable's moral taken from another edition or written for the site:
+   whose it is, which the typing screen does not say. */
+function sourceCreditLines() {
+  const out = [];
+  const line = (html) => `<p class="results__credit">${html}</p>`;
+  if (WORD_STREAM_MODES.has(state.mode) && state.mode !== "zen") {
+    const sel = document.getElementById("tt-wordlist");
+    const tpl = document.getElementById("tt-list-credits");
+    const mixed = (state._mods || []).includes("mixed") && state._modSet && Array.isArray(state._modSet.lists) && state._modSet.lists.length > 1;
+    const ids = [...new Set(mixed ? state._modSet.lists : [state.language])];
+    for (const id of sel && tpl ? ids : []) {
+      let opt = null;
+      try { opt = sel.querySelector(`option[value="${CSS.escape(id || "")}"]`); } catch {}
+      if (!opt || !opt.dataset.credit) continue;
+      const words = tpl.content.querySelector(`[data-credit-kind="${opt.dataset.creditKind || "tatoeba"}"]`);
+      if (!words) continue;
+      const name = ids.length > 1 ? `${htmlEscape(opt.textContent.trim())}: ` : "";
+      out.push(line(`${name}${words.innerHTML} <a href="${htmlEscape(opt.dataset.credit)}" data-credit-more>About this list</a>`));
+    }
+  }
+  const meta = state._customMeta;
+  const pages = { poem: ["poetry", "poem"], parable: ["parables", "parable"] };
+  if (meta && pages[meta.kind] && state.mode === meta.kind && meta.source && (meta.credit || workName(meta.source) !== meta.source)) {
+    const [dir, noun] = pages[meta.kind];
+    const more = meta.sourceId ? ` <a href="/${dir}/${encodeURIComponent(meta.sourceId)}/" data-credit-more>About this ${noun}</a>` : "";
+    /* The edition with its credit (sourceLine), or, for an old source
+       written as one string, that string. */
+    const full = meta.credit ? sourceLine(meta, true).replace(/^from /, "From ") : htmlEscape(meta.source);
+    out.push(line(`${full.replace(/\.?$/, ".")}${more}`));
+  }
+  /* A song's source and why it may be here (notes/songs.md), out of the
+     way of the words, as a poem's edition is. */
+  if (isSong() && state._song) {
+    const sg = state._song;
+    out.push(line(`From <cite class="work">${htmlEscape(sg.source)}</cite> (${htmlEscape(sg.printed || "")}), <a href="${htmlEscape(sg.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(sg.rights || "")}`));
+  }
+  /* A parable's moral that is not its own edition's says whose it is
+     here, out of the way of the words (the owner: credits off the
+     typing screen), as the parable's page and the reader say it beside
+     the text (engine/moral-credit.js). */
+  if (meta && meta.kind === "parable" && state.mode === "parable" && meta.moral && meta.moralSource) {
+    out.push(line(`Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
+  }
+  return out;
+}
+
+/* The keys that slowed this run down, from its own numbers (runKeyStats):
+   a key typed at least twice, ranked by how often it was missed and how
+   much slower than the run's average key it was (the same weighting as
+   the adaptive model, 0.6 and 0.4), keeping those missed at least once
+   or at least 15% slower than average; eight at most. Spaces and line
+   ends are left out: a pause before a word is reading, not the key. */
+function slowKeysOfRun() {
+  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 2);
+  const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
+  if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
+  const meanMs = timed.reduce((a, b) => a + b, 0) / timed.length;
+  const sd = Math.sqrt(timed.reduce((a, b) => a + (b - meanMs) ** 2, 0) / timed.length) || 1;
+  const keys = rows.map(([ch, e]) => {
+    const avg = e.timed ? e.sumMs / e.timed : 0;
+    const z = avg ? Math.max(0, Math.min(3, (avg - meanMs) / sd)) / 3 : 0;
+    return { ch, ms: Math.round(avg), n: e.n, missed: e.missed, score: 0.6 * (e.missed / e.n) + 0.4 * z };
+  }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
+    .sort((a, b) => b.score - a.score || b.ms - a.ms)
+    .slice(0, 8);
+  return { keys, meanMs: Math.round(meanMs) };
+}
+
+function renderResults(r) {
+  dropResultsReplay();
+  // "Keys that slowed you down" comes from this run's own keys
+  // (slowKeysOfRun), each shown with its time and misses. Practice weak
+  // keys, in Details, is the place for lifetime weak-key practice.
+  const targetStr = Array.isArray(r.target) ? r.target.join(" ") : (r.target || "");
+  const slowKeys = slowKeysOfRun();
+  const weak = slowKeys.keys;
+  const meta = r._meta || {};
+  const earned = Array.isArray(r._earnedAchievements) ? r._earnedAchievements : [];
+  // Human-readable key labels used in weak-key tooltips. Falls back to
+  // the literal character.
+  const keyLabel = (c) => {
+    if (c === " ") return "space";
+    if (c === "\t") return "tab";
+    if (c === "\n") return "newline";
+    return c;
+  };
+  /* Icons: Lucide (lucide-static 1.57.0, ISC), drawn inline the way
+     the rest of this page draws them. Decorative: every one sits beside
+     its label. */
+  const icon = (inner) => `<svg class="results__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+  const ICONS = {
+    next: icon(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
+    check: icon(`<path d="M20 6 9 17l-5-5"/>`),
+    x: icon(`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`),
+    repeat: icon(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
+    target: icon(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`),
+    timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
+    share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
+    skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
+    ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
+    medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
+    chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
+    /* Edit, on the card: sliders-horizontal. */
+    sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
+  };
+  /* One badge (the owner's decision of 1 November 2026): a new best for
+     this setup, the length, word list, extras, rules and keyboard layout
+     together (engine/test-rules.js). */
+  const prBadge = meta.newBest
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet with this setup: this length, word list, extras, rules and keyboard layout.">${ICONS.ribbon}New personal best</span>`
+    : "";
+  /* A test that set no best says why, and what would set one, in the
+     place of "Saved to this profile" (engine/test-rules.js). Practice
+     keeps its own words. */
+  const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
+  /* A quote's own best, one quiet line: a new one, or the one to beat. */
+  const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
+    : meta.newQuoteBest ? `A new best on this quote: ${sp(r.wpm)}.`
+      : meta.quoteBest ? `Your best on this quote: ${sp(meta.quoteBest)}.` : "";
+  /* Opposite-hand Shift: how many capitals used the wrong Shift, of
+     those judged (typing-engine.js). Nothing when the rule was off or
+     the run had no capital to judge. */
+  const shiftLine = shiftLineFor(r);
+  /* How long the run took: tenths under ten seconds, whole seconds to
+     a minute, then minutes and seconds, as the chart's own ticks. */
+  const secs = Math.max(0, Number(r.ms) || 0) / 1000;
+  const whole = Math.round(secs);
+  const timeText = secs < 9.95 ? `${Math.round(secs * 10) / 10}s`
+    : whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  /* The run's setup in words: "60 seconds · English 1k · punctuation",
+     with the rules when they are not standard. */
+  const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
+  const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
+
+  /* ── The actions. ─────────────────────────────────────────────────
+     `row` is the first screen: the next thing (Enter), Repeat, a third
+     that depends on the test, and Share. `more` is the Details list:
+     every other action the card has ever offered, so that none is lost.
+     The word practice buttons are for plain tests (time, words, quote
+     and the like). A lesson, drill, challenge, book page or text of
+     your own keeps its identity in `state` for the whole page, and a
+     word drill started from there would be recorded against it. A
+     failed run always gets Repeat: trying the same text again is the
+     point of failing it. */
+  const wrap = (ico, label, attrs, tip, primary) => `
+    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} data-tip="${tip}" aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
+      ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
+    </${attrs.tag || "button"}>`;
+  const moreBtn = (label, attrs, tip) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""} data-tip="${tip}">${label}</${attrs.tag || "a"}>`;
+  const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
+    && !state.customId && state.mode !== "custom" && !state._customLessonId;
+  const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
+  /* The first action names what comes next in the words of the test
+     (the owner's request of 1 November 2026): another quote, idiom,
+     poem or parable; the same drill, lesson or challenge again; or a
+     new test. A piece opened from its own page is pinned by its id in
+     the address, and Restart would bring the same one back, so there
+     it is a link to a fresh one of the same kind. Where Restart can
+     only bring back the same text (a lesson that sets its text, a text
+     of your own in one part), the first action is Repeat itself. */
+  const repeatAttrs = `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"`;
+  function nextAction() {
+    const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
+    const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
+    const again = (tip) => ({ icon: ICONS.repeat, label: "Repeat", tip, attrs: repeatAttrs, repeat: true });
+    if (ranked) return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+    // A challenge, lesson or drill is what the run is, whatever text it uses.
+    if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
+    if (state.lessonId) {
+      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
+    }
+    if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
+    if (state.mode === "quote") {
+      /* Next quote goes on through the quotes of this visit after a
+         Previous quote, as the one in More does (ttQuoteStep), and past
+         the newest draws a fresh one. */
+      const ahead = quoteTrail.pos < quoteTrail.ids.length - 1;
+      const step = (tip) => ({ icon: ICONS.next, label: "Next quote", tip, attrs: `type="button" onclick="window.ttQuoteStep && window.ttQuoteStep(1)"` });
+      if (ahead) return step("Type the quote you had after this one.");
+      if (state.quote === "daily" || params.get("qid")) return link("Next quote", "/practice/?mode=quote&quote=random", "Type another quote, chosen at random.");
+      if (params.get("collection")) return step("Type the next quote in this collection.");
+      if (state.quote === "favorites") return step("Type another of your favorite quotes.");
+      if (/^(short|medium|long)$/.test(state.quote || "")) return step(`Type another ${state.quote} quote.`);
+      return step("Type another quote, chosen at random.");
+    }
+    for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
+      if (state.mode !== mode) continue;
+      const tip = `Type another ${noun}, chosen at random.`;
+      return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
+    }
+    if (state.mode === "custom") {
+      return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
+    }
+    return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+  }
+  const row = [];
+  const more = [];
+  /* Share. The button is emitted bare; every data-share-* attribute on
+     it is written by wireResultShare() in share/result-link.js after
+     this card is in the DOM. That is one call, below, and it is
+     deliberately the only thing this file knows about share links: the
+     query schema, the public `src` ids, the accuracy band and the
+     fragment that carries the text and the replay all live in that
+     module, next to the validator that has to accept them. A failed
+     run is not shareable: a link says "this is a run I did", and this
+     one does not count. */
+  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.");
+  const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
+  if (state.bookSlug && !state._bookMissing) {
+    // A book: the next page or paragraph, the same passage again, and
+    // the chapter list in Details.
+    const paraMode = state.bookPage == null;
+    const whole = bookNoun();
+    if (isWiki() && !paraMode) {
+      /* A Wikipedia article's pages are its sections, and a long one is
+         typed in parts: the next is a part of this page, or the next page. */
+      const nx = nextBookPos();
+      const inPage = !!(nx && nx.ch === (state.bookCh || 0));
+      const parts = wikiParts() > 1;
+      row.push(wrap(ICONS.next, inPage ? "Next part" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, inPage ? "Move on to the next part of this page." : "Move on to the next page of this article.", true));
+      row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
+    } else {
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next ${isSong() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isSong() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
+    }
+    if (isStory() || isSpeech()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
+    else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
+    else if (isSong()) more.push(moreBtn("Back to the song", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the song in the reader."));
+    else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
+  } else if (segmented) {
+    // A text of your own in segments: "Next test" alone restarted the
+    // SAME segment, which is why a 481-segment PDF looked like it only
+    // had a first page. Sequential "next" is no way to reach segment
+    // 3,900 of an imported book, so Details deep-links the picker.
+    const nextUrl = nextCustomUrl();
+    row.push(nextUrl
+      ? wrap(ICONS.next, "Next segment", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, "Continue with the next part of this text.", true)
+      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
+    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
+    more.push(moreBtn("All saved texts", { attrs: `href="/custom/"` }, "Back to your saved texts."));
+  } else {
+    const nx = nextAction();
+    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
+    if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
+    const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
+    if (state.lessonId) {
+      if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
+    } else if (state.drillId) {
+      row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
+      more.push(moreBtn("All drills", { attrs: `href="/drills/"` }, "See every drill available."));
+    } else if (activeChallenge) {
+      row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
+      more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
+    } else if (!ranked) {
+      /* Previous quote, in Details: back through the quotes of this
+         visit, as in More and the bar. */
+      if (quoteTest() && quoteTrail.pos > 0) more.push(moreBtn("Previous quote", { tag: "button", attrs: `id="tt-prev-quote-card" type="button" onclick="window.ttQuoteStep && window.ttQuoteStep(-1)"` }, "Type the quote you had before this one."));
+      /* Practice my mistakes: a short run of the words this run had a
+         wrong key in. A clean run has none, and the third place goes to
+         the slowest words instead. */
+      if (missed.length) {
+        row.push(wrap(ICONS.target, "Practice my mistakes", { attrs: `id="tt-practice-missed" type="button"` }, "A short run made of the words you hit a wrong key in."));
+        if (slow.length) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      } else if (slow.length) {
+        row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      }
+    }
+    if (plain || ranked) {
+      more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
+    }
+  }
+  /* A failed run in a lesson, a book or a text of its own still gets
+     the same text again, the reason it can be failed at all. */
+  if (r.failed && !row.some((b) => b.includes(`id="tt-repeat"`))) {
+    row.splice(1, 0, wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
+  }
+  row.push(shareBtn);
+  more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
+  // The feedback path, in every mode: a note to me, or a review.
+  more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
+  more.push(moreBtn("Leave a review", { attrs: `href="/contact/?about=review"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page."));
+
+  /* Details rows. Each is a title and its content; a row with nothing
+     to show is left out. */
+  const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
+  const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
+  const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
+  const detailsOpen = resultDetailsOpen();
+  const credits = sourceCreditLines();
+  resultsEl.innerHTML = `
+    <header class="results__intro">
+      ${r.failed && r.failed.reason === "short" ? `
+      <p class="results__eyebrow">Not saved</p>
+      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
+      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
+      <p class="results__eyebrow">Failed</p>
+      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._notSaved ? `
+      <p class="results__eyebrow">Finished</p>
+      <h2 class="results__heading">Here's how you did</h2>
+      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
+      <p class="results__eyebrow">Finished</p>
+      <h2 class="results__heading">Here's how you did</h2>
+      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
+      <a class="btn btn--small results__edit" id="tt-card-edit" href="/settings/#results-card" aria-label="Edit the results card" data-tip="Choose what this card shows, and in what order.">${ICONS.sliders}<span>Edit</span></a>
+    </header>
+    <div class="results__head"></div>
+    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
+    ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
+    ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
+    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
+    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
+    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
+    <div class="results__parts">
+    <div class="results__chart" id="results-speed" data-part="chart"></div>
+    <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
+    <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
+    <div class="results__actions" data-part="actions">${row.join("")}</div>
+    ${earned.length ? `
+    <details class="results__achievements" id="tt-achievements">
+      <summary class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
+      <ul class="results__achievements-list">
+        ${earned.map((a) => `
+        <li class="results__achievement">
+          <span class="results__achievement-name">${htmlEscape(inUnit(a.name, unitNow))}</span>
+          <span class="results__achievement-desc">${htmlEscape(inUnit(a.desc || "", unitNow))}</span>
+        </li>`).join("")}
+      </ul>
+    </details>` : ""}
+    <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
+      <summary class="results__details-summary"><span>Details</span>${ICONS.chevron}</summary>
+      <div class="results__details-body" id="results-detail">
+        ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
+        ${detailRow("Speed", `
+          <div class="results__metrics">
+            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
+          </div>`)}
+        ${xpHtml ? detailRow("XP", xpHtml) : ""}
+        ${detailRow("Each word", `
+          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+          <div id="results-words"></div>`, `id="results-words-row"`)}
+        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed, in this run, each with its average time. Adaptive practice gives you more of them.">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
+          const name = htmlEscape(keyLabel(k.ch));
+          const miss = k.missed ? `Missed ${k.missed} of ${k.n} times.` : `Typed ${k.n} times, never missed.`;
+          const time = k.ms ? `${k.ms} ms on average, against ${slowKeys.meanMs} ms for all your keys.` : "";
+          return `<span class="results__weakkey" data-tip="'${name}': ${time} ${miss}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+        }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
+        ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
+        ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
+        ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
+        ${credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : ""}
+        ${detailRow("More", `<div class="results__more">${more.join("")}</div>`)}
+      </div>
+    </details>
+    </div>
+  `;
+  /* The numbers the card can show, each in the person's unit and with
+     their decimals, for its top row and its row of smaller numbers
+     (util/results-layout.js lays the card out from these). */
+  const xp = meta.xp;
+  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
+  const errs = Math.max(0, Number(r.errors) || 0);
+  resultsEl._card = {
+    measures: {
+      speed: { value: cardSpeed(r.wpm), label: unitNow, tip: unitTip(unitNow) },
+      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm", tip: unitTip("cpm") },
+      accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy", tip: "The share of keys you typed right the first time." },
+      raw: { value: cardSpeed(r.raw), label: "raw", tip: "Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you." },
+      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency", tip: "How steady your speed was. Higher means an even pace; lower means bursts and pauses." },
+      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors", tip: "How many wrong keys you pressed in this run, fixed or not." },
+      time: { value: timeText, label: "time", tip: "How long you typed, from your first key to the end, leaving out any pause." },
+      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "Your XP after this run." : `Your XP after this run, ${xp.change > 0 ? "up" : "down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}.` } : null,
+    },
+    pbHtml: prBadge,
+    xpHtml: xpHtml.replace(' id="tt-xp"', ""),
+    metaHtml: `<p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>${segLine}`,
+  };
+  layoutCard();
+  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
+  const practice = (id, list) => {
+    const b = document.getElementById(id);
+    if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
+  };
+  practice("tt-practice-missed", missed);
+  practice("tt-practice-slow", slow);
+  /* Tags and the quote's marks. Mounted after the card is in the DOM;
+     each draws from the profile and writes back through personal.js. */
+  mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
+  mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
+  /* The results-card Share button gets its three URLs from one call.
+     Fire and forget: the short link is written synchronously inside,
+     the fragment-bearing one a promise later. A failed run has no
+     button, and wireResultShare(null) only clears the previous run's
+     local card. */
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
+  resultsEl.dataset.guard = "";
+  cardArmed = false;
+  resultsEl.hidden = false;
+  resultsShownAt = performance.now();
+  setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
+  /* Hand the keyboard to the card. Until this line focus stayed on the
+     hidden typing input, which is why none of these buttons could be
+     reached without a mouse: the input's own keydown handler swallowed
+     Tab for the restart chord (now released once the run is done, in
+     engine/input-capture.js). The heading takes focus (a11y phase 2)
+     rather than the first button, so an accidental Enter is the card's
+     own shortcut for its first action and nothing else, and so a
+     screen reader starts at "Here's how you did" and the numbers under
+     it; Tab from it walks the card's buttons in order. preventScroll
+     because the scroll below owns the scrolling; without it the
+     browser jumps first and then animates. */
+  const resultsHeading = resultsEl.querySelector(".results__heading");
+  if (resultsHeading) resultsHeading.setAttribute("tabindex", "-1");
+  try { (resultsHeading || resultsEl).focus({ preventScroll: true }); } catch {}
+  /* The chart on the first screen, the characters and the word strip
+     in Details, all from the keystroke log. A failed run gets them too:
+     the card is the one place its numbers are ever seen. Without a log
+     the per-word chart takes the first screen instead. */
+  let detail = null;
+  const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode };
+  const chartNow = () => chartInput(cardLayout((getActive() || profile).preferences));
+  try {
+    detail = mountRunDetail(null, {
+      ...runInput, ...chartNow(),
+      slots: {
+        chart: document.getElementById("results-speed"),
+        chars: document.getElementById("results-chars"),
+        words: document.getElementById("results-words"),
+      },
+    });
+  } catch (e) { console.warn("[results] run detail failed", e); }
+  /* The chart again, alone, when the layout asks for other smoothing
+     or another height (layoutCard). */
+  resultsEl._card.chart = JSON.stringify(chartNow());
+  resultsEl._card.run = runInput;
+  resultsEl._card.redrawChart = (opts) => {
+    const slot = document.getElementById("results-speed");
+    if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
+    try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
+  };
+  /* Missed words: each word this run had a wrong key in, once, in the
+     order typed (engine/metrics.js, analyseRun). */
+  const missedBox = document.getElementById("tt-missed-words");
+  if (missedBox && detail && Array.isArray(detail.words)) {
+    const seen = new Set();
+    const list = detail.words.filter((w) => w.errors > 0 && w.word && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
+    const SHOWN = 30;
+    missedBox.innerHTML = `<p class="results__missed-title">Missed words</p>`
+      + (list.length ? `<p class="results__missed-words">${list.slice(0, SHOWN).map((w) => `<span class="results__missed-word">${htmlEscape(w)}</span>`).join(" ")}${list.length > SHOWN ? ` <span class="results__missed-more">and ${(list.length - SHOWN).toLocaleString("en-US")} more</span>` : ""}</p>`
+        : `<p class="results__missed-none">No word had a wrong key.</p>`);
+    missedBox.hidden = false;
+    resultsEl._card.missed = list;
+  }
+  const speedSlot = document.getElementById("results-speed");
+  const perWordChart = document.querySelector("#tt-results .results__words-chart");
+  /* A run of a second or so has no shape to draw: the chart goes. */
+  if (detail && detail.series && detail.series.seconds < 2 && speedSlot) speedSlot.textContent = "";
+  if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
+  if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
+  if (hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
+  /* Laid out again now the chart and the missed words are drawn: an
+     empty chart takes no room, so the personal best can sit by the
+     speed. */
+  layoutCard();
+  const charsRow = document.getElementById("results-chars-row");
+  if (charsRow) charsRow.hidden = !detail;
+  const wordsRow = document.getElementById("results-words-row");
+  if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".results__words-chart, .run-words");
+  /* The replay of the run just typed, through the same player /r/
+     uses, from the keystroke log in hand. Built when Details first
+     opens, not before: most cards are never opened, and the player
+     runs a whole engine. */
+  const replayRow = document.getElementById("results-replay-row");
+  const canReplay = Array.isArray(r.keylog) && r.keylog.length > 0 && !!targetStr && !!replayRow;
+  if (replayRow) replayRow.hidden = !canReplay;
+  const details = document.getElementById("tt-results-details");
+  let replayAsked = false;
+  const mountReplayHere = async () => {
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected) return;
+    replayAsked = true;
+    try {
+      const { mountReplay } = await import("../share/replay.js");
+      if (!details.isConnected) return;
+      dropResultsReplay();
+      resultsReplay = mountReplay({
+        root: document.getElementById("tt-results-replay"),
+        entries: r.keylog,
+        text: targetStr,
+        prefs: prefsFromMask(prefsMask(runPrefs)),
+        model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
+        own: true,
+      });
+    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; }
+  };
+  if (details) {
+    details.addEventListener("toggle", () => {
+      if (!details.isConnected) return;
+      rememberResultDetails(details.open);
+      mountReplayHere();
+    });
+    mountReplayHere();
+  }
+  // Scroll the results card to the top of the viewport, accounting for
+  // the sticky site header + practice toolbar so the card's heading isn't
+  // hidden underneath them. No smooth scroll for someone who has asked
+  // for less motion.
+  requestAnimationFrame(() => {
+    const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
+    /* The card takes the text's place, under the test bar. The bar stays
+       in view with it when the card's first screen still fits below it;
+       otherwise the card comes first. */
+    let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const bar = document.getElementById("tt-bar");
+    const actions = resultsEl.querySelector(".results__actions:not([data-off])") || resultsEl.querySelector(".results__head");
+    if (bar && bar.offsetParent && !bar.closest(".site-header") && actions) {
+      const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
+      const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
+      if (need <= window.innerHeight - headerH - 24) top = barTop;
+    }
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
+  });
+}
+
+/* Lay the card out as the profile asks (util/results-layout.js): when
+   it is drawn, and again whenever the layout changes while it is on
+   screen, from the editor in Settings opened over it ("gt:results-card"
+   as each change is made) or from the command line in Search. The
+   chart is drawn again only for other smoothing or another height. */
+function layoutCard() {
+  const data = resultsEl._card;
+  if (!data || !resultsEl.querySelector(".results__parts")) return;
+  const layout = cardLayout((getActive() || profile).preferences);
+  const had = resultsEl.getAttribute("data-chart-height") || "medium";
+  arrangeCard(resultsEl, layout, data);
+  const want = chartInput(layout);
+  const key = JSON.stringify(want);
+  if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
+    data.chart = key;
+    data.redrawChart(want);
+  }
+}
+window.addEventListener("gt:results-card", layoutCard);
+/* The card on screen, for the editor's preview when it opens over it
+   (pages/settings-card.js): its numbers and its run, to draw the
+   preview from this run rather than a sample. */
+window.ttCardPreview = () => {
+  if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
+  const c = resultsEl._card;
+  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, metaHtml: c.metaHtml.replace(/ id="[^"]*"/g, ""), run: c.run || null };
+};
+
+/* What a run was, in words, for the line under the speed on its card
+   (engine/test-rules.js, setupWords): a test by its setup ("60 seconds
+   · English 1k · punctuation · assisted"), anything else by what it
+   is, with the rules when they are not standard. A list is named as
+   the word list picker names it. */
+/* Opposite-hand Shift on the card: "2 of 9 capitals used the wrong
+   Shift." Counted by the engine; nothing to say when it judged none. */
+function shiftLineFor(r) {
+  const n = Number(r && r.shiftJudged) || 0;
+  if (!n) return "";
+  const w = Math.min(n, Number(r.wrongShift) || 0);
+  if (n === 1) return w ? "The one capital used the wrong Shift." : "The one capital used the Shift on the other hand.";
+  if (!w) return `All ${n.toLocaleString("en-US")} capitals used the Shift on the other hand.`;
+  return `${w.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} capitals used the wrong Shift.`;
+}
+function setupLineFor(r) {
+  const line = setupLinePlain(r);
+  /* "with backward, mirrored": the run's test modifiers. */
+  const note = typeof r.mods === "string" && r.mods ? noteForCode(r.mods) : "";
+  return note ? `${line} · ${note}` : line;
+}
+function setupLinePlain(r) {
+  const rule = r.rule && r.rule !== "standard" ? r.rule : "";
+  const listName = (id) => {
+    let opt = null;
+    try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
+    return opt ? opt.textContent.trim() : id;
+  };
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
+  const plainRun = !activeChallenge && !state._wordPractice && (ranked || plainTest());
+  if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
+    return setupWords({
+      mode: r.mode,
+      length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : quoteBucket({ text: target }),
+      list: state.language,
+      extras: state._extras || "",
+      rule: r.rule,
+    }, { listName });
+  }
+  let what;
+  if (activeChallenge) what = "Challenge";
+  else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
+  else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
+  else if (state.drillId) what = "Drill";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isSong() ? "Song" : "Book";
+  else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
+  else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
+  else if (state.mode === "custom") {
+    const kind = state._customMeta && state._customMeta.kind;
+    what = kind === "quote" || kind === "idiom" || kind === "poem" || kind === "parable" ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Your text";
+  } else if (state.mode === "idiom" || state.mode === "poem" || state.mode === "parable") what = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+  else what = "Practice";
+  return [what, rule].filter(Boolean).join(" · ");
+}
+
+/* The words of a finished run that are worth another go.
+     missed  every word with at least one position in erroredCursors
+             (a wrong key there at some point, corrected or not);
+     slow    the slowest quarter of the words that have a per-word wpm,
+             and only those under the run's own average.
+   perWordWpm has one entry per word completed with a correct space, so
+   its index lines up with the word order in all but the rare run where
+   an entry was dropped as implausible; close enough to pick a drill. */
+function wordsWorthPractising(r) {
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
+  const words = [];
+  let start = 0;
+  for (let i = 0; i <= target.length; i++) {
+    if (i === target.length || target[i] === " ") {
+      if (i > start) words.push({ w: target.slice(start, i), a: start, b: i });
+      start = i + 1;
+    }
+  }
+  const uniq = (list) => [...new Set(list.filter((w) => w.length >= 2))];
+  const errs = r.erroredCursors || [];
+  const missed = uniq(words.filter((x) => errs.some((c) => c >= x.a && c < x.b)).map((x) => x.w));
+  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: words[i] && words[i].w })).filter((x) => x.w);
+  let slow = [];
+  if (per.length >= 4) {
+    const avg = per.reduce((s, x) => s + x.wpm, 0) / per.length;
+    const ranked = per.filter((x) => x.wpm < avg).sort((a, b) => a.wpm - b.wpm);
+    slow = uniq(ranked.slice(0, Math.max(1, Math.ceil(per.length / 4))).map((x) => x.w));
+  }
+  return { missed, slow };
+}
+
+/* Lay a handful of words out as a short run: each word three times
+   (at least 12 words, at most 40), shuffled, no word twice in a row
+   when there is more than one. Same idea as the "missed" word source
+   near the top of this file, which weights by repetition too. */
+function practiceTextFrom(list) {
+  const reps = Math.max(3, Math.ceil(12 / list.length));
+  let bag = [];
+  for (let k = 0; k < reps; k++) bag = bag.concat(list);
+  bag = bag.slice(0, 40);
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  for (let i = 1; i < bag.length; i++) {
+    if (bag[i] !== bag[i - 1]) continue;
+    const j = bag.findIndex((w, k) => k > i && w !== bag[i]);
+    if (j !== -1) [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag.join(" ");
+}
+
+function startWordPractice(list) {
+  if (!list || !list.length) return;
+  const text = practiceTextFrom(list);
+  activeChallenge = null;
+  state.mode = "words";
+  state.words = text.split(" ").length;
+  state._oneShotText = text;
+  window.ttRestart();
+}
+
+window.ttRepeat = () => {
+  if (state._lastTarget == null) return;
+  state._repeatTarget = state._lastTarget;
+  state._repeatAsked = true;
+  state._repeatPaceWpm = state._lastRunWpm || 0;
+  window.ttRestart();
+};
+/* Every Repeat on the results card, a book page's and a segment's too
+   (they restart the same text their own way), carries the try's speed
+   to the next run for the pace cursor. Capture phase, so it is set
+   before the button's own handler starts that run. */
+document.addEventListener("click", (e) => {
+  if (e.target && e.target.closest && e.target.closest("#tt-repeat")) state._repeatPaceWpm = state._lastRunWpm || 0;
+}, true);
+
+/* The personal bests the pace cursor's "best" may race, most particular
+   first: for a test, the quote's own best (a quote), then its setup's
+   (engine/test-rules.js). None for practice. */
+function paceBestKeys(target) {
+  if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote")) return null;
+  if (ranked || activeChallenge || state._wordPractice || !plainTest()) return null;
+  const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const rule = state._runRule || "standard";
+  const keys = [];
+  const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+  if (qm && qm.sourceId) keys.push(quoteBestKey({ id: qm.sourceId, rule, layout: state.layout }));
+  keys.push(testKey({
+    mode: state.mode,
+    length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : quoteBucket({ text }),
+    list: state.language, extras: state._extras || "", rule, layout: state.layout,
+  }));
+  return keys.filter(Boolean);
+}
+
+/* What the run on the page is, for the rules that decide whether it may
+   set a personal best (engine/test-rules.js): a ranked run, practice (a
+   challenge, Practice my mistakes or slow words, or anything that is not
+   a test from the mode bar), the same words again, or a test (null). */
+function runContext() {
+  if (ranked || rankedParam) return "ranked";
+  if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
+  if (state._isRepeat) return "repeat";
+  return null;
+}
+
+/* The two word-test toggles in the practice bar. They show only where
+   they do something: a plain time or words test (a challenge builds
+   its own text). Stored in profile.settings.punctuation / .numbers,
+   which existed long before anything read them. */
+function decorApplies() {
+  return !ranked && !activeChallenge && (state.mode === "time" || state.mode === "words");
+}
+function syncDecorButtons() {
+  const x = extrasNow();
+  for (const [id, on] of [["tt-punct", x.punctuation], ["tt-nums", x.numbers]]) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.hidden = !decorApplies();
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.classList.toggle("is-active", !!on);
+  }
+}
+/* `viaKeyboard`: pressed with Enter or Space, so focus stays on the
+   switch (as in the rest of the mode bar); a click hands the keyboard
+   to the new text. */
+window.ttToggleDecor = async (key, viaKeyboard = false) => {
+  if (key !== "punctuation" && key !== "numbers") return;
+  if (!decorApplies()) return;
+  const keep = viaKeyboard ? document.activeElement : null;
+  /* From what the test shows, which may be the address's choice. The
+     person's choice is stored, and the address's gives way to it. */
+  const next = !extrasNow()[key];
+  urlExtras[key] = null;
+  updateActive((p) => {
+    p.settings = p.settings || {};
+    p.settings[key] = next;
+    return p;
+  });
+  Analytics.prefToggled({ key, value: next });
+  syncDecorButtons();
+  /* The address carries the extras, so it follows the switch. */
+  rewriteAddress();
+  // New text for the new setting.
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected) keep.focus({ preventScroll: true });
+};
+
+function drawSessionChart(svg, wpms) {
+  if (!svg || !wpms || wpms.length < 2) return;
+  /* Drawn in the person's unit, with a margin of 5 wpm above. */
+  const samples = wpms.map((w) => toUnit(w, unitNow));
+  const pad = toUnit(5, unitNow);
+  const W = 700, H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  /* From zero, or fitted to the words' speeds (Settings > After a run >
+     Charts start at zero; util/number-look.js). */
+  const min = axisFloor(samples, graphsFromZero(prefs));
+  svg.setAttribute("data-axis-min", String(min));
+  const max = Math.max(...samples) + pad;
+  const span = max - min || 1;
+  const x = (i) => PAD_L + (i / Math.max(1, samples.length - 1)) * (W - PAD_L - PAD_R);
+  const y = (v) => PAD_T + (1 - (v - min) / span) * (H - PAD_T - PAD_B);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]); return e; };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = "";
+  // Axes
+  svg.appendChild(el("line", { x1: PAD_L, y1: H - PAD_B, x2: W - PAD_R, y2: H - PAD_B, class: "chart__axis" }));
+  svg.appendChild(el("line", { x1: PAD_L, y1: PAD_T, x2: PAD_L, y2: H - PAD_B, class: "chart__axis" }));
+  for (const t of [min, (min + max) / 2, max]) {
+    const yt = y(t);
+    svg.appendChild(el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" }));
+    const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
+    tx.textContent = unitValueText(t, unitNow);
+    svg.appendChild(tx);
+  }
+  let path = "";
+  samples.forEach((s, i) => { path += (i === 0 ? "M" : "L") + x(i) + "," + y(s); });
+  const area = path + `L${x(samples.length - 1)},${H - PAD_B} L${PAD_L},${H - PAD_B} Z`;
+  svg.appendChild(el("path", { d: area, class: "chart__area" }));
+  svg.appendChild(el("path", { d: path, class: "chart__line" }));
+  // Label
+  const lab = el("text", { x: W - PAD_R, y: PAD_T + 4, "text-anchor": "end", class: "chart__tick" });
+  lab.textContent = `${unitNow} per word`;
+  svg.appendChild(lab);
+}
+
+/* ── M7b: layout emulation, mismatch hint, list locale ─────────────
+   Engine options that depend on the layout setting, built fresh for
+   every engine so a change in Settings applies on the next run.
+
+   emulateKey is only handed over when the preference is on, and
+   observeKey only when it is off: with emulation on the OS layout is
+   ignored, so there is nothing to disagree with. Both are decided HERE
+   rather than per key press because reading the profile parses
+   localStorage, and nothing on the keystroke path may do that. */
+const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "tape"]);
+/* The locale "ignore capitalization" folds case with, for this run.
+   One function, because three things must agree on it: the engine
+   that scores the keys, the character counts stored with the session
+   (charStats in handleFinish) and the run detail on the card. They
+   used to differ outside the word-stream modes: a quote typed with a
+   Turkish list still selected was scored by the engine with ordinary
+   folding and read back by the other two with Turkish folding, so an
+   "i" typed for "I" was right on the card and wrong in its counts. */
+function runLocale() {
+  return WORD_STREAM_MODES.has(state.mode) ? localeForList(state.language) : undefined;
+}
+function layoutInputOptions() {
+  const fresh = (getActive() || {}).preferences || {};
+  const layoutId = state.layout || "qwerty";
+  const out = {
+    // Case rules follow the word list's language, and only while the
+    // text on screen actually comes from that list.
+    locale: runLocale(),
+  };
+  /* Layout cycling types through each layout's key map whatever the
+     computer's own layout is, so it always emulates, and asks which
+     layout at each key (cycle, below). */
+  if (cycle) {
+    out.emulateKey = createEmulator({ getLayoutId: () => runLayout(), isEnabled: () => true }).translate;
+    return out;
+  }
+  if (fresh.layoutEmulate) {
+    out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
+    return out;
+  }
+  let hinted = false;
+  try { hinted = sessionStorage.getItem("tt:layoutHint") === "1"; } catch {}
+  if (!hinted && layoutId !== "numpad") {
+    out.observeKey = createMismatchDetector({
+      getLayoutId: () => layoutId,
+      onMismatch: () => {
+        try { sessionStorage.setItem("tt:layoutHint", "1"); } catch {}
+        toast("These keys do not match the keyboard layout chosen in Settings, so the heatmap and finger stats will land on the wrong keys. Change the layout in Settings.");
+      },
+    });
+  }
+  return out;
+}
+
+/* ── Layout cycling (engine/modifiers.js) ──────────────────────────
+   The layout a run starts in, and, when it moves on every few words,
+   the layout of the word the cursor has reached. The emulator, the
+   on-screen keyboard and the caption under the text read runLayout().
+   Once a run, each new run takes the next layout in the list. */
+let cycle = null;
+let cycleRuns = 0;
+const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+function runLayout() { return (cycle && cycle.layout) || state.layout || "qwerty"; }
+/* Opposite-hand Shift (typing-engine.js): the hand a letter is typed
+   with, "L" or "R", from the finger map of the layout being typed now
+   (engine/layouts.js, the map the on-screen keyboard and emulation
+   read), or null for a letter the layout does not have. */
+function shiftHand(ch) {
+  const f = fingerForKey(ch, runLayout());
+  return f ? f.charAt(0) : null;
+}
+function startCycle(ids) {
+  if (!ids.includes("layouts")) { cycle = null; return; }
+  const set = state._modSet || makeSet([]);
+  const run = cycleRuns++;
+  const layout = layoutFor(set, 0, run) || state.layout || "qwerty";
+  cycle = { set, run, words: 0, at: 0, layout, first: layout };
+}
+/* After a key: count the words the cursor has moved past (only ever
+   forward), and move on to the next layout when it is time. */
+function cycleStep() {
+  if (!cycle || !cycle.set.every || !engine) return;
+  const cur = Number(engine.cursor) || 0;
+  if (cur <= cycle.at) return;
+  const arr = engine.targetArr || [];
+  for (let i = cycle.at; i < cur && i < arr.length; i++) if (arr[i] === " ") cycle.words++;
+  cycle.at = cur;
+  const next = layoutFor(cycle.set, cycle.words, cycle.run);
+  if (!next || next === cycle.layout) return;
+  cycle.layout = next;
+  const pr = ((getActive() || profile).preferences) || {};
+  /* The typing keyboard, when it is up, takes the drawing's place
+     (startEngine); either one is drawn again in the next layout, the
+     drawing in its own shape, labels and keys. */
+  if (typingKbOpts) {
+    mountVirtualKeyboard({ ...typingKbOpts, layout: next });
+    const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
+    if (ch) vkbdNext(ch);
+  } else if (pr.showVirtualKeyboard) {
+    mountLiveKeyboard(next, keyboardLook(pr));
+    setKeyboardMode(pr.keyboardMode);
+    setKeyboardSize(pr.keyboardSize);
+    showLiveKeyboard(true);
+  }
+  renderCaption();
+  if (srReader) srReader.describe(`Layout now ${layoutName(next)}.`);
+}
+
+/* The word-list picker in the practice bar (typing-shell.njk). One
+   native select with a group per kind, so sixty-odd language lists cost
+   one control. It only shows while the text comes from a word list. */
+function syncWordlistPicker() {
+  const wrap = document.getElementById("tt-wordlist-pick");
+  const sel = document.getElementById("tt-wordlist");
+  if (!wrap || !sel) return;
+  const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
+  wrap.hidden = !show;
+  if (show && sel.value !== state.language) sel.value = state.language;
+}
+/* ── The mode bar (plans/app.md, 4b; decisions 15 to 19) ─────────────
+   One quiet line above the text: the mode (time, words, quote, zen,
+   adaptive), the lengths for that mode with a custom value, punctuation
+   and numbers, the word list. Markup and the first paint's state are in
+   partials/practice/typing-shell.njk; looks in test-bar.css.
+
+   - Each group is a radio group: one Tab stop (the checked option), and
+     the arrow keys, Home and End move inside it and choose, as the ARIA
+     radio group pattern has it. The two extras are toggle buttons in a
+     group, and the arrows move between them too.
+   - A choice starts a new test at once, puts the test in the address
+     (/?mode=time&duration=60, so it can be bookmarked and shared) and is
+     remembered on this browser for the next visit (decision 14).
+   - A choice made by mouse hands the keyboard to the text; one made
+     from the keyboard leaves focus where it was, so the arrows can go
+     on moving.
+   - Tape is a display, not a mode (decision 16): an old ?mode=tape
+     address still types as tape, and the bar shows it as a time test.
+   - A lesson, drill, book, text of your own, challenge or ranked run has
+     no mode to choose, and the bar shows only restart, the keyboard and
+     More. */
+const modeBar = document.getElementById("tt-mode-bar");
+const testBar = document.getElementById("tt-bar");
+const PRESET_DURATIONS = new Set([15, 30, 60, 120]);
+const PRESET_WORDS = new Set([10, 25, 50, 100]);
+const CUSTOM_LIMITS = { duration: [5, 3600], words: [1, 1000] };
+const QUOTE_LENGTHS = new Set(["short", "medium", "long", "any"]);
+
+/* The mode as the bar shows it: tape is a time test on one line. */
+function barMode() {
+  if (state.mode === "tape") return "time";
+  if (state.mode === "tape-zen") return "zen";
+  return state.mode;
+}
+/* Is this a test the bar can describe? Not a lesson, drill, book, text
+   of your own, challenge or ranked run, nor an idiom, poem or parable. */
+function plainTest() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  if (state.lessonId != null || state.drillId || state.bookSlug || state.customId) return false;
+  return PLAIN_MODES.has(barMode());
+}
+/* "Time · 30 s": the phone button's words for the current test. */
+function summaryLabel() {
+  const m = barMode();
+  if (m === "time") return `Time · ${state.duration} s`;
+  if (m === "words") return `Words · ${state.words}`;
+  if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote : "chosen")}`;
+  if (m === "zen") return "Zen";
+  if (m === "adaptive") return "Adaptive";
+  return "Test settings";
+}
+
+/* What the inline script needs on the next visit: the remembered
+   test, and the list, the two extras and the cursor's shape from the
+   profile, so its words and its cursor are the ones this module would
+   draw. Brought up to date at every boot, so a change made in Settings
+   reaches the next first paint; but a visit stores nothing until there
+   is something to keep (profiles.js holds the same rule), so with
+   nothing chosen and every setting at its default it writes nothing. */
+function writeFirstTest() {
+  const p = getActive() || profile;
+  const set = p.settings || {};
+  const pr = p.preferences || {};
+  const r = remembered || { m: "time", d: 30 };
+  /* t: tape, so the first paint draws the words on one line; k: the
+     on-screen keyboard, so its room is kept from the first paint. */
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  /* tk: the typing keyboard is on, so the first paint keeps the
+     device's own keyboard closed from the first tap. */
+  if (pr.mobileKeyboard === true) out.tk = 1;
+  /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
+     and the bar look (util/text-look.js), only when chosen, so the record of
+     someone who chose none is the one it always was. */
+  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
+     (util/cursor-look.js). */
+  Object.assign(out, firstPaintCursor(pr, set));
+  /* u: the rule level of a test when it is not standard, so the first
+     paint names it in the bar (typing-shell.njk) rather than "standard"
+     for a moment; uz: the same for zen and adaptive, where difficulty
+     and the minimums count only when the person has added them. Both
+     are written whatever this page is, so a visit to a lesson leaves
+     the next test's first paint right. */
+  const rule = ruleNow("test");
+  if (rule !== "standard") out.u = rule;
+  const ruleZen = ruleNow("zen");
+  if (ruleZen !== "standard") out.uz = ruleZen;
+  /* mo: test modifiers are on, so the first paint leaves the words to
+     this module, which draws them through the modifiers. (Not x, which
+     is the cursor's look.) */
+  if (profileMods(p).on.length) out.mo = 1;
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    /* kv, kl: the on-screen keyboard's drawing box, kept from when it
+       was last drawn for this layout (rememberKeyboardBox). */
+    const prev = had ? JSON.parse(had) : null;
+    if (out.k && prev && prev.kv && prev.kl === boxKey(set.layout || "qwerty", keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
+  } catch {}
+  const json = JSON.stringify(out);
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    if (had === json) return;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g;
+    if (plain && had == null) return;
+    localStorage.setItem(FIRST_TEST_KEY, json);
+  } catch {}
+}
+
+/* The keyboard's drawing box depends on the layout (an ISO board, the
+   numpad) and on its shape and key count, and the markup can only guess
+   it, so the box the keyboard was last drawn in is kept for the first
+   paint (tt:first-test kv), with what it was drawn for (kl, boxKey() in
+   viz/keyboard-geometry.js), which draws the keyboard's room at its
+   true height. */
+function rememberKeyboardBox(layout) {
+  const svgEl = document.getElementById("tt-live-keyboard-svg");
+  const vb = svgEl && svgEl.getAttribute("viewBox");
+  if (!vb) return;
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    const rec = had ? JSON.parse(had) : null;
+    if (!rec || typeof rec !== "object" || (rec.kv === vb && rec.kl === layout)) return;
+    rec.kv = vb;
+    rec.kl = layout;
+    localStorage.setItem(FIRST_TEST_KEY, JSON.stringify(rec));
+  } catch {}
+}
+
+/* The address for the current test, and only what describes it: any
+   other part of the address (a quote's id, a challenge) belonged to the
+   test that came before. It names the whole test the text is drawn
+   for (the owner's decision of 1 November 2026): the mode and length,
+   the word list where the words come from one, and punctuation and
+   numbers for a timed or word test, on or off, so a bookmark or a link
+   opens the same test. Never the rules: a link must not switch on
+   somebody's assists. An address from before, without these, still
+   opens with the visitor's own list and extras. */
+function addressFor() {
+  const q = new URLSearchParams();
+  const m = barMode();
+  q.set("mode", m);
+  if (m === "time") q.set("duration", String(state.duration));
+  if (m === "words") q.set("words", String(state.words));
+  if (m === "quote") q.set("quote", state.quote);
+  if (WORD_STREAM_MODES.has(m) && state.language) q.set("lang", state.language);
+  if (m === "time" || m === "words") {
+    const x = extrasNow();
+    q.set("punctuation", x.punctuation ? "1" : "0");
+    q.set("numbers", x.numbers ? "1" : "0");
+  }
+  /* The test modifiers in force, when there are any (engine/modifiers.js,
+     encodeMods): ?mods=backward.mirror. */
+  const mods = encodeMods(modsNow());
+  if (mods) q.set("mods", mods);
+  return `${location.pathname}?${q.toString()}${location.hash}`;
+}
+/* Put the current test in the address, and nothing left over. */
+function rewriteAddress() {
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", addressFor()); } catch {}
+  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
+}
+
+/* Draw the bar from `state`. */
+function syncModeBar() {
+  wireWordlistPicker();
+  syncWordlistPicker();
+  if (!modeBar || !testBar) return;
+  const plain = plainTest();
+  testBar.dataset.plain = plain ? "true" : "false";
+  const m = barMode();
+  modeBar.dataset.mode = plain ? m : "";
+  const check = (attr, val) => {
+    const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
+    let hit = null;
+    opts.forEach((o) => {
+      const on = plain && o.getAttribute(attr) === String(val);
+      o.setAttribute("aria-checked", on ? "true" : "false");
+      o.tabIndex = on ? 0 : -1;
+      if (on) hit = o;
+    });
+    if (!hit && opts.length) opts[0].tabIndex = 0;
+    return hit;
+  };
+  check("data-mode", m);
+  const durHit = check("data-duration", state.duration);
+  const wordsHit = check("data-words", state.words);
+  check("data-quote", state.quote);
+  const custom = (kind, hit, val) => {
+    const inp = modeBar.querySelector(`.mode-bar__custom[data-custom="${kind}"]`);
+    if (!inp || document.activeElement === inp) return;
+    const active = plain && !hit;
+    inp.value = active ? String(val) : "";
+    inp.dataset.active = active ? "true" : "false";
+  };
+  custom("duration", durHit, state.duration);
+  custom("words", wordsHit, state.words);
+  syncDecorButtons();
+  syncTapeControls();
+  syncRulesButton();
+  paintModsButton(modsNow());
+  const sum = document.getElementById("tt-mode-summary-text");
+  if (sum) sum.textContent = summaryLabel();
+}
+
+/* A choice from the bar or the sheet. `change` holds what changed:
+   mode, duration, words, quote or language. */
+async function applyChoice(change, { viaKeyboard = false } = {}) {
+  const keep = viaKeyboard ? document.activeElement : null;
+  // Whatever the page was showing, it is now a plain test.
+  activeChallenge = null;
+  challengeId = null;
+  state.lessonId = null;
+  state.drillId = null;
+  state.bookSlug = null;
+  state.customId = null;
+  state._repeatTarget = null;
+  state._oneShotText = null;
+  state.quoteTag = "";
+  if (state.mode === "tape") state.mode = "time";
+  if (state.mode === "tape-zen") state.mode = "zen";
+  if (change.mode) { state.mode = change.mode; Analytics.modeSelected({ mode: state.mode }); }
+  if (change.duration) { state.duration = change.duration; Analytics.variantSelected({ kind: "duration", value: state.duration }); }
+  if (change.words) { state.words = change.words; Analytics.variantSelected({ kind: "words", value: state.words }); }
+  if (change.quote) { state.quote = change.quote; Analytics.variantSelected({ kind: "quote", value: state.quote }); }
+  if (change.language) {
+    state.language = change.language;
+    Analytics.sourceSelected({ lang: state.language, mode: state.mode });
+    // Remembered like the rest of the choice: the profile's word list.
+    updateActive((p) => { p.settings = p.settings || {}; p.settings.language = state.language; return p; });
+  }
+  if (!QUOTE_LENGTHS.has(state.quote)) state.quote = "medium";
+  document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
+  // The address, and nothing left over from the test before it.
+  await closeModeSheet();
+  rewriteAddress();
+  remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote };
+  writeFirstTest();
+  syncModeBar();
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
+}
+
+/* Roving focus inside a group: the arrows, Home and End. */
+function moveInGroup(e) {
+  const group = e.target.closest(".mode-bar__group");
+  if (!group) return;
+  const opts = [...group.querySelectorAll(".mode-bar__opt")];
+  const i = opts.indexOf(e.target);
+  if (i < 0) return;
+  let j = null;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % opts.length;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + opts.length) % opts.length;
+  else if (e.key === "Home") j = 0;
+  else if (e.key === "End") j = opts.length - 1;
+  if (j == null) return;
+  e.preventDefault();
+  const next = opts[j];
+  if (next.getAttribute("role") === "radio") {
+    // A radio group chooses as it moves; focus goes first, so it is
+    // where focus returns once the new test has started.
+    next.focus();
+    chooseOption(next, true);
+  } else {
+    opts.forEach((o) => { o.tabIndex = o === next ? 0 : -1; });
+    next.focus();
+  }
+}
+
+function chooseOption(btn, viaKeyboard) {
+  const d = btn.dataset;
+  if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
+  if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
+  if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
+  if (d.quote) applyChoice({ quote: d.quote }, { viaKeyboard });
+}
+
+function bindModeBar() {
+  if (!modeBar || modeBar.dataset.wired) return;
+  modeBar.dataset.wired = "1";
+  modeBar.addEventListener("click", (e) => {
+    // e.detail is 0 for a click made with Enter or Space.
+    const viaKeyboard = e.detail === 0;
+    const decor = e.target.closest("#tt-punct, #tt-nums");
+    if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
+    if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
+    if (e.target.closest("#tt-mods")) { openMods(e.target.closest("#tt-mods"), viaKeyboard); return; }
+    if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
+    const btn = e.target.closest(".mode-bar__opt[role='radio']");
+    if (!btn) return;
+    chooseOption(btn, viaKeyboard);
+  });
+  modeBar.addEventListener("keydown", (e) => {
+    if (e.target.classList && e.target.classList.contains("mode-bar__opt")) moveInGroup(e);
+  });
+  /* The custom value: applied on Enter or when the field is left, kept
+     within its limits; Escape puts back the value in use. */
+  modeBar.querySelectorAll(".mode-bar__custom").forEach((inp) => {
+    const kind = inp.dataset.custom;
+    const apply = (viaKeyboard) => {
+      const raw = parseInt(String(inp.value).replace(/\D+/g, ""), 10);
+      if (!Number.isFinite(raw)) { syncModeBar(); return; }
+      const [min, max] = CUSTOM_LIMITS[kind];
+      const v = Math.min(max, Math.max(min, raw));
+      const same = kind === "duration" ? state.duration === v && barMode() === "time" : state.words === v && barMode() === "words";
+      if (same && plainTest()) { syncModeBar(); return; }
+      applyChoice(kind === "duration" ? { mode: "time", duration: v } : { mode: "words", words: v }, { viaKeyboard });
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); inp.dataset.applied = "1"; apply(false); inp.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; inp.blur(); }
+    });
+    inp.addEventListener("blur", () => {
+      if (inp.dataset.applied) { delete inp.dataset.applied; return; }
+      if (inp.value) apply(true); else syncModeBar();
+    });
+  });
+}
+
+/* The word list: one native select. */
+function wireWordlistPicker() {
+  const sel = document.getElementById("tt-wordlist");
+  if (!sel || sel.dataset.wired) return;
+  sel.dataset.wired = "1";
+  sel.addEventListener("change", () => {
+    if (!sel.value || sel.value === state.language) return;
+    applyChoice({ language: sel.value });
+  });
+}
+
+/* ── The phone sheet (decision 18) ─────────────────────────────────
+   One button ("Time · 30 s") opens the same groups as large rows: the
+   mode bar itself moves into the sheet, and back when it closes. It
+   closes on a choice, on Escape (the dialog's own), on a swipe down,
+   and on the phone's back gesture: opening it adds an entry to the
+   history, so Back closes the sheet instead of leaving the page. */
+const sheet = document.getElementById("tt-mode-sheet");
+const sheetBody = document.getElementById("tt-mode-sheet-body");
+const modeSlot = document.getElementById("tt-mode-slot");
+const summaryBtn = document.getElementById("tt-mode-summary");
+let sheetHistory = false;
+let sheetClosed = null;
+function openModeSheet() {
+  if (!sheet || !modeBar || sheet.open) return;
+  closeMoreMenu(false);
+  sheetBody.appendChild(modeBar);
+  sheet.showModal();
+  summaryBtn && summaryBtn.setAttribute("aria-expanded", "true");
+  try { history.pushState({ ttSheet: true }, "", location.href); sheetHistory = true; } catch { sheetHistory = false; }
+  const first = modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
+  if (first) first.focus();
+}
+/* Closes the sheet, and settles once the history entry it added is
+   gone, so the address a choice writes lands on the page's own entry. */
+function closeModeSheet() {
+  if (!sheet || !sheet.open) return Promise.resolve();
+  return new Promise((resolve) => { sheetClosed = resolve; sheet.close(); });
+}
+if (sheet) {
+  sheet.addEventListener("close", () => {
+    if (modeSlot && modeBar && modeBar.parentNode !== modeSlot) modeSlot.appendChild(modeBar);
+    summaryBtn && summaryBtn.setAttribute("aria-expanded", "false");
+    const settle = () => { if (sheetClosed) { const done = sheetClosed; sheetClosed = null; done(); } };
+    if (sheetHistory && history.state && history.state.ttSheet) {
+      sheetHistory = false;
+      const onPop = () => { window.removeEventListener("popstate", onPop); settle(); };
+      window.addEventListener("popstate", onPop);
+      history.back();
+      setTimeout(onPop, 500);
+    } else {
+      sheetHistory = false;
+      settle();
+    }
+    const a = document.activeElement;
+    if (summaryBtn && (!a || a === document.body || sheet.contains(a))) summaryBtn.focus({ preventScroll: true });
+  });
+  // A tap on the dimmed page around the sheet closes it.
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) closeModeSheet(); });
+  document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
+  /* A swipe down from the top of the sheet. */
+  let y0 = null;
+  sheet.addEventListener("touchstart", (e) => {
+    y0 = sheet.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", (e) => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    sheet.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
+  }, { passive: true });
+  sheet.addEventListener("touchend", (e) => {
+    if (y0 == null) return;
+    const dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
+    y0 = null;
+    sheet.style.transform = "";
+    if (dy > 80) closeModeSheet();
+  });
+  // The phone's back gesture: the sheet's history entry is gone.
+  window.addEventListener("popstate", () => {
+    if (sheet.open && sheetHistory) { sheetHistory = false; sheet.close(); }
+  });
+}
+summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
+
+/* ── More (decision 17) ────────────────────────────────────────────
+   A menu button: Enter, Space or Down opens it on the first item, Up
+   on the last; the arrows, Home and End move; Escape closes it and
+   returns to the button; Tab or a click outside closes it; choosing an
+   item closes it. Quick settings, its second group, opens lists of its
+   own in place (quick-settings.js): a choice there leaves the menu
+   open, and Escape closes the list before the menu. */
+const moreBtn = document.getElementById("tt-more");
+const moreMenu = document.getElementById("tt-more-menu");
+/* The items Up and Down move between: those shown, and not the ones in
+   an open Quick settings list, which moves within itself. */
+const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && !el.closest(".qs-panel") && el.getClientRects().length > 0) : [];
+const quick = moreMenu ? mountQuickSettings({ menu: moreMenu, change: (key) => quickChanged(key) }) : null;
+/* The background sound's button beside More, and "Start with my first
+   key" (bg-sound-ui.js; notes/reading-features-plan.md, part C). */
+try { mountPracticeBg(); } catch (e) { console.warn("[background sound]", e); }
+/* While the menu is open the page does not scroll (the owner's request
+   of 1 November 2026: a thumb resting on the screen, or a wheel, moved
+   the page under the menu). A wheel or a touch drag is let through only
+   where the menu itself can scroll that way; nothing changes size, so
+   hiding the page's scroll bar never shifts it. */
+function menuCanScroll(e) {
+  if (!moreMenu.contains(e.target)) return false;
+  if (moreMenu.scrollHeight <= moreMenu.clientHeight) return false;
+  const dy = e.type === "wheel" ? e.deltaY : 0;
+  if (dy < 0) return moreMenu.scrollTop > 0;
+  if (dy > 0) return moreMenu.scrollTop + moreMenu.clientHeight < moreMenu.scrollHeight;
+  return true;
+}
+function holdScroll(e) { if (!menuCanScroll(e)) e.preventDefault(); }
+const SCROLL_KEYS = new Set(["PageUp", "PageDown", " ", "Spacebar"]);
+function holdScrollKeys(e) {
+  if (!SCROLL_KEYS.has(e.key) || moreMenu.contains(e.target)) return;
+  e.preventDefault();
+}
+function pinPage(on) {
+  const opts = { passive: false, capture: true };
+  const fn = on ? "addEventListener" : "removeEventListener";
+  document[fn]("wheel", holdScroll, opts);
+  document[fn]("touchmove", holdScroll, opts);
+  document[fn]("keydown", holdScrollKeys, true);
+  document.documentElement.toggleAttribute("data-menu-open", on);
+}
+function openMoreMenu(focusLast) {
+  if (!moreMenu || !moreMenu.hidden) return;
+  syncMoreMenu();
+  moreMenu.style.maxHeight = "";
+  moreMenu.hidden = false;
+  moreBtn.setAttribute("aria-expanded", "true");
+  pinPage(true);
+  fitMoreMenu();
+  const items = moreItems();
+  const target = focusLast ? items[items.length - 1] : items[0];
+  if (target) target.focus({ preventScroll: true });
+}
+/* Where the menu drops down from the bar, it ends above the bottom of
+   the window and scrolls within itself, since the page is held still
+   while it is open. On a phone it rises from the bottom, and its CSS
+   keeps it under the header. */
+function fitMoreMenu() {
+  if (getComputedStyle(moreMenu).position !== "absolute") return;
+  const top = moreMenu.getBoundingClientRect().top;
+  moreMenu.style.maxHeight = Math.max(160, Math.floor(window.innerHeight - top - 12)) + "px";
+}
+function closeMoreMenu(returnFocus) {
+  if (!moreMenu || moreMenu.hidden) return;
+  if (quick) quick.close(false);
+  moreMenu.hidden = true;
+  moreBtn.setAttribute("aria-expanded", "false");
+  pinPage(false);
+  if (returnFocus) moreBtn.focus({ preventScroll: true });
+  if (quickReboot) { quickReboot = false; rebootForQuick(); }
+}
+/* The labels that depend on the moment: Pause or Resume, and tape.
+   (Full screen was here until 1 November 2026; the owner removed it:
+   the browser's own, F11, works on every page.) */
+function syncMoreMenu() {
+  if (engine) paintPauseButton(engine);
+  syncLongTextItems();
+  syncQuoteSteps();
+  syncTapeControls();
+  if (quick) quick.sync();
+}
+if (moreBtn && moreMenu) {
+  moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
+  moreBtn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openMoreMenu(e.key === "ArrowUp"); }
+  });
+  moreMenu.addEventListener("keydown", (e) => {
+    const items = moreItems();
+    const i = items.indexOf(document.activeElement);
+    let j = null;
+    if (e.key === "ArrowDown") j = (i + 1) % items.length;
+    else if (e.key === "ArrowUp") j = (i - 1 + items.length) % items.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = items.length - 1;
+    else if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation();
+      /* A Quick settings list goes first, then the menu. */
+      if (quick && quick.isOpen()) quick.close(true); else closeMoreMenu(true);
+      return;
+    }
+    else if (e.key === "Tab") { closeMoreMenu(false); return; }
+    if (j == null) return;
+    e.preventDefault();
+    items[j].focus({ preventScroll: true });
+    // The menu scrolls within itself on a short screen.
+    try { items[j].scrollIntoView({ block: "nearest" }); } catch {}
+  });
+  // A choice closes the menu. Auto-advance and Pause say what they did
+  // in the menu's own labels, so the menu closes after them too. Quick
+  // settings stays open, to show what was chosen and to try another.
+  moreMenu.addEventListener("click", (e) => {
+    if (e.target.closest(".more-menu__item") && !e.target.closest("#tt-qs")) setTimeout(() => closeMoreMenu(false), 0);
+  });
+  document.addEventListener("click", (e) => {
+    if (moreMenu.hidden) return;
+    if (e.target.closest("#tt-more-menu, #tt-more")) return;
+    closeMoreMenu(false);
+  });
+}
+
+/* ── Quick settings (plans/parity.md, section 11, item 5) ─────────
+   quick-settings.js has saved the choice, as Settings saves it, and put
+   on the page what the page shows at once (the theme, the picture, the
+   sound, the font). What the test reads for itself is brought up to
+   date here: this page's copy of the preferences, the readouts and the
+   look of the text now, and the next first paint. A new font, size,
+   keyboard or pace cursor needs the test drawn again: that waits until
+   the menu closes, so focus stays in the menu, and keeps the words of a
+   run not yet begun. A finished run's card stays; the next test has the
+   change. The group is not shown during a run, so none of this happens
+   under the person typing. */
+let quickReboot = false;
+/* The current word is marked by the engine's renderer, which reads the
+   switch as the test is drawn, so Highlight the current word needs the
+   test drawn again too. */
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
+function quickChanged(key) {
+  const fresh = getActive() || profile;
+  /* The module's own copy, read at load, is what the rest of this file
+     reads (the readouts, the sounds at each boot, the font check). */
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  if (key === "typingFont") reconcileFont();
+  if (QUICK_LOOK.has(key)) {
+    applyLookPrefs();
+    if (key === "speedUnit") applySpeedUnit();
+    paintRecentAverage(fresh);
+  }
+  /* Finished words applies to the test on screen at once. */
+  if (key === "wordEffect" && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect));
+  if (QUICK_REDRAW.has(key)) quickReboot = true;
+  writeFirstTest();
+}
+async function rebootForQuick() {
+  if (!engine || engine.running || stage.dataset.state === "done") return;
+  const keep = document.activeElement;
+  if (state._lastTarget != null) state._repeatTarget = state._lastTarget;
+  await boot();
+  if (keep && keep !== document.body && keep !== inputEl && keep.isConnected) keep.focus({ preventScroll: true });
+}
+
+/* ── The command line in Search (command-line.js; plans/parity.md,
+   section 8) ───────────────────────────────────────────────────────
+   It saves a setting the way Settings saves it (util/pref-write.js)
+   and then says so with "gt:settings-changed". The test follows here
+   as it follows Quick settings, and is drawn again at once, with the
+   words of a run not yet begun. Never during a run: the command line
+   holds a change until the run has ended, and a finished run's card
+   stays (the next test has the change). The tests it starts and the
+   rest of what it does go through this page's own code, below. */
+window.addEventListener("gt:settings-changed", (e) => {
+  const key = (e.detail && e.detail.key) || "";
+  /* The results card's layout: the card on screen follows; the test
+     is not touched. */
+  if (key === "resultsCard") { layoutCard(); return; }
+  const fresh = getActive() || profile;
+  if (key === "language" && fresh.settings && fresh.settings.language && fresh.settings.language !== state.language) {
+    applyChoice({ language: fresh.settings.language });
+    return;
+  }
+  quickChanged(key);
+  state.layout = (fresh.settings && fresh.settings.layout) || "qwerty";
+  document.body.classList.toggle("is-hide-toolbar", !!(prefs.hideToolbar || prefs.hideUI));
+  document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
+  if (key === "modifiers") { paintModsButton(modsNow()); rewriteAddress(); }
+  syncRulesButton();
+  syncDecorButtons();
+  syncTapeControls();
+  quickReboot = false;
+  /* The extras and tape have drawn the test already when they could
+     (their own switches); the theme, the sounds, the picture and what
+     happens after a run do not touch the test on screen. */
+  if (COMMAND_KEEPS_TEST.has(key)) return;
+  rebootForQuick();
+});
+const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
+  "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey"]);
+window.ttCommandHooks = {
+  /* A test from the mode bar: { mode, duration, words, quote }. */
+  start: (change) => applyChoice(change),
+  canRepeat: () => state._lastTarget != null,
+  extras: () => ({ ...extrasNow(), applies: decorApplies() }),
+  toggleExtra: (key) => window.ttToggleDecor(key, false),
+  tape: () => ({ on: tapeOn(), allowed: tapeAllowed() }),
+  toggleTape: () => toggleTape(false),
+  /* The address's modifiers become the person's own before a change,
+     as at their first change in the Modifiers dialog. */
+  adoptMods: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
+  canRules: () => !!rulesDialog && !(ranked || rankedParam),
+  openRules: () => openRules(rulesBtn && rulesBtn.offsetParent ? rulesBtn : moreBtn, true),
+  canMods: () => !!document.getElementById("tt-mods-dialog") && !(ranked || rankedParam),
+  openMods: () => { const w = document.getElementById("tt-mods"); return openMods(w && w.offsetParent ? w : moreBtn, true); },
+};
+
+/* The on-screen keyboard is off by default everywhere (decision 39) and
+   turned on in Settings or in More's Quick settings, never by a button
+   in the bar (the owner's request of 1 November 2026); each test reads
+   the preference as it starts (the live aids, in startSession). */
+
+/* ── Tape (decision 16) ─────────────────────────────────────────────
+   A way of showing any test but a ranked run: one line of words that
+   slides past a still cursor. In More, and in the phone sheet beside
+   punctuation and numbers for the tests the sheet sets up; remembered
+   in the profile (tapeOn, near the top of this file). Turning it on or off keeps the
+   words when the run has not begun, and draws them the other way. */
+function syncTapeControls() {
+  const on = tapeOn();
+  const item = document.getElementById("tt-tape");
+  if (item) {
+    item.hidden = !tapeAllowed();
+    item.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  const opt = document.getElementById("tt-tape-opt");
+  if (opt) opt.setAttribute("aria-pressed", on ? "true" : "false");
+}
+async function toggleTape(viaKeyboard = false) {
+  if (!tapeAllowed()) return;
+  const keep = viaKeyboard ? document.activeElement : null;
+  const next = !tapeOn();
+  tapeFromUrl = false;
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.tapeDisplay = next; return p; });
+  Analytics.prefToggled({ key: "tapeDisplay", value: next });
+  writeFirstTest();
+  syncTapeControls();
+  if (engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected) keep.focus({ preventScroll: true });
+}
+window.ttToggleTape = toggleTape;
+document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
+
+/* ── Test rules (the owner's decision of 1 November 2026) ──────────────
+   The switches that decide how a test judges your keys, one press from
+   the test: a quiet button after the word list that names the rule
+   level (engine/test-rules.js: standard, assisted, expert or master),
+   the same button in the phone sheet, and "Test rules" in More. Each
+   opens one dialog (typing-shell.njk), whose controls write the very
+   profile fields Settings writes, the way Settings writes them. A
+   change takes effect when the dialog closes: the test starts again,
+   with the same words if it had not begun. */
+const rulesBtn = document.getElementById("tt-rules");
+const rulesItem = document.getElementById("tt-rules-item");
+const rulesDialog = document.getElementById("tt-rules-dialog");
+const rulesForm = document.getElementById("tt-rules-form");
+const RULE_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
+const SPEED_RULES = new Set(["minWpm", "minBurst"]);
+let rulesOpener = null;
+let rulesByKeyboard = false;
+let rulesChanged = false;
+
+/* The four assists the page keeps in `state` (runConfig reads them
+   there), read fresh from the profile, so a change made here or in
+   Settings applies to the next test without a reload. */
+function refreshAssists() {
+  const pr = ((getActive() || profile).preferences) || {};
+  state.spaceSkipsWords = !!pr.spaceSkipsWords;
+  state.forgiveErrors = !!pr.forgiveErrors;
+  state.ignoreCapitalization = !!pr.ignoreCapitalization;
+  state.skipPunctuation = !!pr.skipPunctuation;
+}
+/* The rule level a new run of this kind would be typed under: of the
+   run on the page, or of `scope` when given ("test", "zen"). Expert and
+   master count only where the fail rules apply (scopeRules). */
+function ruleNow(scope) {
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  const run = scopeRules(cfg, scope === undefined ? ruleScope() : scope, cfg.failRulesAlso);
+  return ruleWord({ ...run, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+}
+function syncRulesButton() {
+  const word = ruleNow();
+  if (rulesBtn) {
+    const w = document.getElementById("tt-rules-word");
+    if (w && w.textContent !== word) w.textContent = word;
+    rulesBtn.setAttribute("aria-label", `Test rules: ${word}`);
+    rulesBtn.dataset.rule = word;
+  }
+  /* A ranked run uses the default settings whatever these say. */
+  if (rulesItem) rulesItem.hidden = !!(ranked || rankedParam);
+  const now = rulesDialog && rulesDialog.querySelector("[data-rules-now]");
+  if (now && now.textContent !== word) now.textContent = word;
+}
+function fillRules() {
+  if (!rulesForm) return;
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  const box = (name, on) => { const el = rulesForm.elements.namedItem(name); if (el) el.checked = !!on; };
+  for (const k of ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation"]) box(k, pr[k]);
+  box("lazyMode", cfg.lazyMode);
+  box("strictSpace", cfg.strictSpace);
+  box("oppositeShift", cfg.oppositeShift);
+  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode], ["deleteOnError", cfg.deleteOnError]]) {
+    for (const r of rulesForm.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
+  }
+  for (const k of Object.keys(RULE_FLOORS)) {
+    const el = rulesForm.elements.namedItem(k);
+    if (!el) continue;
+    /* The speed minimums show in the person's unit; they are kept in wpm. */
+    if (SPEED_RULES.has(k)) {
+      setSpeedInput(el, unitNow, 1, RULE_FLOORS[k]);
+      el.min = "0";
+      el.value = cfg[k] ? inputValue(cfg[k], unitNow) : "";
+    } else el.value = cfg[k] ? String(cfg[k]) : "";
+  }
+  for (const r of rulesForm.querySelectorAll('input[name="failRulesAlso"]')) r.checked = cfg.failRulesAlso[r.value] === true;
+  syncRulesButton();
+}
+/* One control's value into the profile, as Settings writes it: the
+   switches as booleans, the three choices as their words, a minimum as
+   a whole number within its limit, 0 for off. */
+function saveRule(el) {
+  if (!el || !el.name) return;
+  const key = el.name;
+  /* A kind of practice the difficulty and minimums also apply to: one
+     switch in a map, written the way Settings writes it. */
+  if (key === "failRulesAlso") {
+    if (!setFailRulesFor(el.value, el.checked)) return;
+    Analytics.prefToggled({ key: `failRulesAlso.${el.value}`, value: !!el.checked });
+    rulesChanged = true;
+    syncRulesButton();
+    return;
+  }
+  let value;
+  if (el.type === "checkbox") value = !!el.checked;
+  else if (el.type === "radio") { if (!el.checked) return; value = el.value; }
+  else if (el.type === "number") {
+    /* A speed minimum is typed in the person's unit and kept in wpm. */
+    const n = SPEED_RULES.has(key) ? inputWpm(parseFloat(el.value), unitNow) : parseInt(el.value, 10);
+    value = Number.isFinite(n) && n > 0 ? Math.min(RULE_FLOORS[key] || 400, n) : 0;
+  } else return;
+  const pr = ((getActive() || profile).preferences) || {};
+  const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
+  if (JSON.stringify(before) === JSON.stringify(value)) return;
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences[key] = value;
+    /* As Settings saves it: an old "Allow forward typing past errors"
+       turned off would keep the cursor stopped (profiles.js testConfig). */
+    if (key === "stopOnError" && value !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
+  Analytics.prefToggled({ key, value });
+  rulesChanged = true;
+  syncRulesButton();
+}
+async function openRules(opener, viaKeyboard = false) {
+  if (!rulesDialog || rulesDialog.open || ranked || rankedParam) return;
+  closeMoreMenu(false);
+  /* From the phone sheet: the sheet closes first, and focus comes back
+     to the button that opens it. */
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  rulesOpener = opener || null;
+  rulesByKeyboard = !!viaKeyboard;
+  rulesChanged = false;
+  fillRules();
+  rulesDialog.showModal();
+  if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
+  const first = rulesForm && rulesForm.querySelector("input");
+  if (first) first.focus({ preventScroll: true });
+}
+if (rulesDialog && rulesForm) {
+  rulesForm.addEventListener("change", (e) => saveRule(e.target));
+  rulesForm.addEventListener("submit", (e) => e.preventDefault());
+  document.getElementById("tt-rules-close")?.addEventListener("click", () => rulesDialog.close());
+  // A click on the dimmed page around the dialog closes it.
+  rulesDialog.addEventListener("click", (e) => { if (e.target === rulesDialog) rulesDialog.close(); });
+  rulesDialog.addEventListener("close", async () => {
+    if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "false");
+    /* A minimum typed and not yet left still counts. */
+    for (const k of Object.keys(RULE_FLOORS)) saveRule(rulesForm.elements.namedItem(k));
+    const changed = rulesChanged;
+    rulesChanged = false;
+    syncRulesButton();
+    const back = rulesOpener && rulesOpener.isConnected && rulesOpener.offsetParent ? rulesOpener : null;
+    if (changed) {
+      refreshAssists();
+      /* The words of a run not yet begun stay; a run under way, or a
+         finished one, makes way for a new test. */
+      if (engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (rulesByKeyboard && back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  });
+}
+rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
+
+/* ── Modifiers (pages/practice-mods.js) ─────────────────────────────
+   The dialog, opened from the wand after the rules (and the phone
+   sheet) and from More. Its switches save at once (util/mods-pref.js);
+   when it closes after a change, the address follows and the test
+   starts again: with the same words when only the view or the layout
+   changed and the run had not begun, with new words otherwise. */
+const modsItem = document.getElementById("tt-mods-item");
+const modsUi = mountModsDialog({
+  dialog: document.getElementById("tt-mods-dialog"),
+  form: document.getElementById("tt-mods-form"),
+  mode: () => barMode(),
+  current: () => modsNow(),
+  /* The address's modifiers, in force for this visit, become the
+     person's own at their first change, as an extra's toggle does. */
+  adopt: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
+  onClose: async ({ words, any }, { back }) => {
+    paintModsButton(modsNow());
+    if (any) {
+      rewriteAddress();
+      writeFirstTest();
+      if (!words && engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  },
+});
+async function openMods(opener, viaKeyboard = false) {
+  if (ranked || rankedParam) return;
+  closeMoreMenu(false);
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  modsUi.open(opener, viaKeyboard);
+}
+modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
+
+async function boot() {
+  /* A new run puts the text back where Read had it (below). */
+  closeRead({ focus: false });
+  saveSpotOfRun();
+  refreshAssists();
+  if (rankedParam) await loadRanked();
+  syncModeBar();
+  writeFirstTest();
+  reconcileFont();
+  /* The sounds, from this page's copy of the preferences (Quick
+     settings keeps it up to date). */
+  setSoundPrefs(soundPrefsOf(prefs));
+  /* No "Loading": the text of a plain test is already on screen (the
+     inline script in typing-shell.njk), and anything else arrives in
+     a box of the same height. */
+  hintEl.textContent = "";
+  try {
+    /* A ranked run waits for its Start button and a ticket; until
+       then the previous run must not keep typing on a hidden surface. */
+    if (ranked && engine) engine.destroy();
+    let target = ranked ? await ranked.nextText() : await buildText();
+    if (target == null) { hintEl.textContent = ""; return; }
+    /* Words in a random order never begin with "/", which opens search
+       until a run begins (engine/first-key.js). A lesson's own text
+       never begins with one (scripts/check-first-key.mjs). A text typed
+       as itself starts after its opening slashes (dropLeadSlashes). */
+    if (!ranked && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
+    else target = dropLeadSlashes(target);
+    /* The early script's text (a quote, a book page, a lesson's set
+       text, a poem) is this run's when it is the very same text: the
+       keys pressed while it waited for this module are typed into it.
+       Once only. */
+    const ev = window.__ttFirst && window.__ttFirst.variant ? window.__ttFirst : null;
+    if (ev) {
+      window.__ttFirst = null;
+      if (!ranked && sameTarget(target, ev.target)) adoptedFirst = true;
+    }
+    startEngine(target);
+    /* What only the end of a run needs, once the text has been painted. */
+    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLate().catch(() => {}); }, 0));
+    if (ranked) ranked.started(engine);
+    Analytics.sessionStart({
+      mode: state.mode,
+      lang: state.language,
+      layout: state.layout,
+      duration: state.duration || null,
+      words: state.words || null,
+      quote: state.quote || null,
+      lessonId: state.lessonId || null,
+      drillId: state.drillId || null,
+      challenge: (activeChallenge && activeChallenge.id) || null,
+      /* A library slug is a public book id: "moby-dick" means something
+         in aggregate and is ours to send. A custom slug is
+         "custom:c_9f3a1b" -- the id of a file on one person's device.
+         It means nothing in aggregate, and the server is only ever
+         supposed to see allowlisted public ids. Report the kind, the
+         same substitution book_completion makes at the end of this very
+         run (see handleFinish). */
+      /* A Wikipedia article is reported as "wikipedia" and never by its
+         id or name: analytics never say what a person reads. */
+      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : publicParam(state.bookSlug)) : null,
+    });
+    syncReadButton();
+  } catch (err) {
+    console.error(err);
+    hintEl.textContent = "This test did not load. Reload the page to try again.";
+  }
+}
+
+/* End the current session and commit a partial result. Same path as
+   pressing Esc on desktop -- but exposed as window.ttFinish so a UI
+   button (used on mobile, where there's no physical Esc key) can
+   trigger it. Permissive: fires from "ready" or "running" states.
+   In "ready" we stamp startTs to now so finish() doesn't compute a
+   nonsense ms duration. In "idle" / "done" we no-op. */
+/* Toggle pause state. Freezes the engine clock + live stats.
+   Sets engine._userPaused so the auto-resume on input-focus
+   (which fires constantly during virtual-keyboard refocus
+   cycles) can't immediately unpause the session. The user
+   stays paused until they explicitly hit Resume. */
+window.ttPause = () => {
+  const eng = window.__tt || engine;
+  if (!eng) return;
+  // A ranked run cannot pause: the server refuses a paused run.
+  if (ranked) return;
+  // Pre-session guard: if the engine hasn't received a first
+  // keystroke yet (running === false), Pause is meaningless --
+  // there's nothing to pause. Reject so a soft-keyboard tap that
+  // bleeds onto the Pause button can't put the session in a
+  // pre-typing-paused state the user can't escape from.
+  if (!eng.running) return;
+  // Definitive tap-to-type guard: if the user typed within the last
+  // 450 ms, this Pause "click" is almost certainly a soft-keyboard
+  // tap that bled onto the button. Refuse to pause -- AND if we're
+  // currently in a paused state we resume, because the user clearly
+  // never meant to pause in the first place.
+  const lastTyped = eng._lastTypedAt || 0;
+  const now = performance.now();
+  if (lastTyped && now - lastTyped < 450) {
+    if (eng._pauseAt) {
+      eng._userPaused = false;
+      eng.resumeTimer();
+    }
+    return;
+  }
+  if (eng._pauseAt && eng._userPaused) {
+    // Currently user-paused -- resume.
+    eng._userPaused = false;
+    eng.resumeTimer();
+    Analytics.sessionResumed({ mode: state.mode });
+  } else {
+    // Pause + mark as user-driven so onFocus can't auto-resume.
+    // The "user-pause" reason token is the ONLY way pauseTimer
+    // honors the call -- every other entry point is rejected at
+    // the engine. See typing-engine.js pauseTimer().
+    eng._userPaused = true;
+    eng.pauseTimer("user-pause");
+    Analytics.sessionPaused({ mode: state.mode });
+  }
+  paintPauseButton(eng);
+};
+/* The Pause button says what pressing it will do. Painted from the
+   engine's own flag, by ttPause above and by the engine's onResume
+   when a key typed during a pause ends it (typing-engine.js
+   _resumeOnKey), so the button never offers "Resume" on a run that is
+   already running. */
+function paintPauseButton(eng) {
+  if (!eng) return;
+  /* For "/" (shortcuts.js): a paused run lets it open search. */
+  setPaused(!!eng._userPaused);
+  /* The phone header's copy (shown only while a run is going): its
+     icon and its name say the same. */
+  const bar = document.getElementById("tt-bar-pause");
+  if (bar) {
+    bar.dataset.paused = eng._userPaused ? "true" : "false";
+    bar.setAttribute("aria-label", eng._userPaused ? "Resume the test" : "Pause the test");
+    bar.hidden = !!ranked;
+  }
+  const btn = document.getElementById("tt-pause");
+  if (!btn) return;
+  btn.dataset.paused = eng._userPaused ? "true" : "false";
+  const label = btn.querySelector(".more-menu__label");
+  if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
+  /* Pause means something only once a run is going; a ranked run never
+     pauses. */
+  const can = !ranked && stage.dataset.state === "running";
+  if (can) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
+}
+
+window.ttFinish = () => {
+  const e = window.__tt || engine;
+  if (!e) return false;
+  const st = stage.dataset.state;
+  if (st !== "running" && st !== "ready") return false;
+  if (e.startTs === 0) e.startTs = performance.now();
+  if (e._pauseAt) e.resumeTimer();
+  // The user asked to stop: this run must end at the card, never
+  // auto-advance. The pointer listeners in wireStopButton set the
+  // same flag, but a bare click() (assistive tech, scripts) reaches
+  // only this handler.
+  e._stopped = true;
+  e.finish();
+  return true;
+};
+
+window.ttRestart = () => {
+  resultsEl.hidden = true;
+  boot();
+  // Scroll the typing stage to the top of the viewport (accounting
+  // for the sticky site header + practice toolbar) so the user sees
+  // the fresh target instead of staying parked at the previous
+  // results card.
+  scrollStageIntoView();
+};
+
+bindModeBar();
+
+/* Stop chip wiring — bound ONCE at module load. Each startEngine()
+   updates window.__tt with the live engine reference, so the
+   handlers below always finish the current session even after
+   restarts. Three event types in case one of them gets eaten on a
+   given platform: click (desktop + most mobile), touchend (iOS
+   sometimes prefers it), pointerup (Android Chrome edge cases). */
+(function wireStopButtons() {
+  document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+  /* The bar's Pause, on a computer: a press keeps the typing input's
+     focus, as End test does, so the next key typed resumes the run. */
+  const pause = document.getElementById("tt-bar-pause");
+  if (pause) pause.addEventListener("mousedown", (e) => e.preventDefault());
+})();
+function wireStopButton(stopBtn) {
+  if (!stopBtn) return;
+  // Desktop: prevent input blur on mousedown so the engine doesn't
+  // pause when clicking the chip. Don't preventDefault on
+  // touch/pointer down -- that suppresses the click on mobile.
+  stopBtn.addEventListener("mousedown", (e) => { e.preventDefault(); });
+  let lastFire = 0;
+  const doFinish = (e) => {
+    // Debounce double-fires (touchend + click on the same tap).
+    const now = Date.now();
+    if (now - lastFire < 300) { if (e) e.preventDefault(); return; }
+    lastFire = now;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const eng = window.__tt;
+    if (!eng) return;
+    const st = stage.dataset.state;
+    if (st !== "running" && st !== "ready") return;
+    if (eng.startTs === 0) eng.startTs = performance.now();
+    if (eng._pauseAt) eng.resumeTimer();
+    eng._stopped = true;
+    eng.finish();
+  };
+  stopBtn.addEventListener("click", doFinish);
+  stopBtn.addEventListener("touchend", doFinish, { passive: false });
+  stopBtn.addEventListener("pointerup", doFinish);
+}
+
+/* Random Mode button -- presents the user with a random mode +
+   variant combo to keep practice fresh. Hooked to the toolbar. */
+window.ttRandomMode = () => {
+  const modes = [
+    { mode: "time", duration: 30 },
+    { mode: "time", duration: 60 },
+    { mode: "time", duration: 120 },
+    { mode: "words", words: 25 },
+    { mode: "words", words: 50 },
+    { mode: "words", words: 100 },
+    { mode: "quote", quote: "short" },
+    { mode: "quote", quote: "medium" },
+    { mode: "quote", quote: "long" },
+    { mode: "idiom" },
+    { mode: "poem" },
+    { mode: "zen" },
+    { mode: "adaptive" },
+  ];
+  const pick = modes[Math.floor(Math.random() * modes.length)];
+  const params = new URLSearchParams();
+  params.set("mode", pick.mode);
+  if (pick.duration) params.set("duration", String(pick.duration));
+  if (pick.words) params.set("words", String(pick.words));
+  if (pick.quote) params.set("quote", pick.quote);
+  window.location.href = "/practice/?" + params.toString();
+};
+
+/* Settings and Stats open over this page, in a dialog (panels.js), and
+   the page stays as it was underneath. A run going on is paused, as
+   Pause pauses it: every key typed so far is kept, the clock stops, and
+   the first key typed after the dialog closes carries on, as after
+   Pause. It is never ended. A ranked run cannot pause (the server
+   refuses a paused run), so it is left as it is. More's menu closes
+   first: it holds the page still, which would hold the dialog still. */
+let panelProfile = "";
+const profileNow = () => { try { const p = getActive() || profile; return JSON.stringify([p.settings, p.preferences]); } catch { return ""; } };
+window.addEventListener("gt:panel-open", () => {
+  if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
+  panelProfile = profileNow();
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng._userPaused = true;
+  eng.pauseTimer("panel");
+  paintPauseButton(eng);
+});
+/* A change made in Settings: the theme, the picture, the fonts and the
+   sounds are on the page already (Settings puts them there). What the
+   test reads for itself is brought up to date when the dialog closes,
+   as after Quick settings: the readouts and the look of the text at
+   once, and a test not yet begun is drawn again, with the same words,
+   so the cursor, the keyboard and the rules are the new ones. A run
+   that is paused keeps the rules it began with; the next test has the
+   change. */
+window.addEventListener("gt:panel-close", (e) => {
+  if (!e.detail || e.detail.kind !== "settings" || profileNow() === panelProfile) return;
+  layoutCard();
+  const fresh = getActive() || profile;
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  reconcileFont();
+  applyLookPrefs();
+  /* A speed unit chosen in the Settings dialog: the readouts, the
+     recent average and the next run's card use it at once, as they do
+     after Quick settings (quickChanged). */
+  applySpeedUnit();
+  paintRecentAverage(fresh);
+  writeFirstTest();
+  rebootForQuick();
+});
+/* ── Read (the owner's request of 2 November 2026) ─────────────────
+   A library text (a quote, idiom, poem, parable or book page) can be
+   read in place of being typed: Read in the test bar, a toggle button
+   (aria-pressed), shows the text from where the cursor is, and pressing
+   it again types from there. Type this book (or poem, parable and so on)
+   in it types from the paragraph being read. reader/practice-read.js draws the reader; it loads on
+   the first press, so a run never waits for it.
+
+   Read is off while a run is going, paused or not: a run measures the
+   time between keys, and reading in the middle of one would either
+   count the reading as typing or need a pause, and a paused test sets
+   no best. So the button says it is unavailable (aria-disabled) from
+   the first key until the run ends; ending it (Esc, End test) keeps the
+   place, and Read then opens there. After a run, pressing Read first
+   sets up the next run from where the last one stopped (the start of
+   the text when it was finished), then shows the text: switching back
+   is then only showing the text again.
+
+   The button is in the HTML, shown only for a text from the library
+   (html[data-read-text]): the head sets that from the address before
+   anything is drawn (partials/practice/early-data.njk), and
+   syncReadButton keeps it right after each new text, so it never
+   appears late and moves nothing. */
+const readBtn = document.getElementById("tt-read-btn");
+const readHost = document.getElementById("tt-read");
+const practicePage = stage.closest(".practice-page");
+let readModule = null;
+let readCtl = null;
+let readOpening = false;
+/* Counts the presses that close Read, so a reader still on its way when
+   Read is pressed again is not drawn after all. */
+let readToken = 0;
+const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+function readKind() {
+  if (ranked || activeChallenge) return null;
+  if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
+  if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
+  return null;
+}
+function paintReadBusy() {
+  if (!readBtn) return;
+  const busy = document.body.hasAttribute("data-running");
+  if (busy) readBtn.setAttribute("aria-disabled", "true");
+  else readBtn.removeAttribute("aria-disabled");
+}
+function syncReadButton() {
+  if (!readBtn) return;
+  document.documentElement.toggleAttribute("data-read-text", !!readKind());
+  paintReadBusy();
+}
+if (readBtn) new MutationObserver(paintReadBusy).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+
+/* Where the cursor is in the whole text: before a run, where the text
+   starts (a saved spot, or the top) plus what has been typed; after
+   one, where it stopped. */
+function cursorSpot() {
+  const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+  const at = stage.dataset.state === "done"
+    ? Number(state._afterRunAt) || 0
+    : (state._resumeFrom || 0) + (Number(engine && engine.cursor) || 0);
+  return { full, at };
+}
+
+/* Set up the next run from a spot: { at } in the text on the page, or
+   for a book { ch, page, at } (a page of a chapter) or { at } in the
+   page or paragraph on the page. Resolves once the text is drawn. */
+async function typeFromSpot(spec) {
+  const kind = readKind();
+  if (!kind) return;
+  const at = Math.max(0, Number(spec.at) || 0);
+  if (kind === "book") {
+    const ch = spec.ch != null ? spec.ch : state.bookCh || 0;
+    if (spec.page != null && (spec.page !== state.bookPage || ch !== state.bookCh)) {
+      await applyAdvance({ kind: "book", ch, page: spec.page });
+    }
+    const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
+    startAt = at > 0 ? { key, at } : null;
+    /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (kind === "poem" || kind === "parable" || ((kind === "quote" || kind === "idiom") && at > 0 && state._customMeta && state._customMeta.sourceId)) {
+    /* A piece picked at random is pinned by its id first, as Next does
+       (applyAdvance), so the next run types the same one and the spot
+       has a text to belong to. A quote or an idiom too, typed from a
+       spot inside it. */
+    const sid = state._customMeta.sourceId;
+    const idParam = kind === "quote" ? "qid" : kind === "idiom" ? "iid" : "pid";
+    if (params.get(idParam) !== sid) {
+      params.set(idParam, sid);
+      const from = params.get("from");
+      const q = kind === "quote" ? `mode=quote&quote=id&qid=${encodeURIComponent(sid)}` : `mode=${kind}&${idParam}=${encodeURIComponent(sid)}`;
+      try { history.replaceState(null, "", `/practice/?${q}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
+    if (!(at > 0)) lastSpotKey = key;
+  } else {
+    /* A quote or an idiom from its start: the same text again, from the
+       top, with everything that describes it. */
+    const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+    if (full != null) state._repeatTarget = full;
+  }
+  resultsEl.hidden = true;
+  await boot();
+}
+
+/* ── Highlights and notes on the text (highlights/practice-hl.js) ──
+   A library piece, a book's page or one of your texts takes highlights
+   before and after a run; the module loads with the first such text. */
+let hlModule = null;
+function highlightText() {
+  if (ranked || activeChallenge || state.lessonId != null || state.drillId) return null;
+  const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+  if (state.mode === "book" && state.bookSlug && state._book) {
+    const book = state._book;
+    const c = state.bookCh != null && book.chapters[state.bookCh] ? state.bookCh : 0;
+    const ch = book.chapters[c];
+    if (!ch || !Array.isArray(ch.paragraphs)) return null;
+    const ids = ch.paragraphs.map((p) => p.id);
+    /* The page as drawn: from its first paragraph (before a saved spot
+       cut it), as many as the page holds. */
+    let start = -1, count = 0;
+    if (state.bookPage != null) {
+      const starts = chapterPageStarts(ch);
+      start = starts[state.bookPage] != null ? starts[state.bookPage] : -1;
+      count = start >= 0 ? (state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length) - start : 0;
+    } else {
+      start = ids.indexOf(state.bookParaId || ids[0]);
+      count = start >= 0 ? 1 : 0;
+    }
+    if (start < 0 || !count) return null;
+    const custom = isCustomBook(state.bookSlug);
+    return {
+      text: custom ? `own:${customBookId(state.bookSlug)}` : `book:${state.bookSlug}`,
+      ch: c, title: book.title || "", by: book.author || "", where: readingForm(ch.title || ""),
+      chapter: ch.paragraphs.map((p) => p.text), first: start, count, canonical: true,
+    };
+  }
+  if (full == null) return null;
+  const blocks = Array.isArray(full) ? full.map(String) : [String(full)];
+  const meta = state._customMeta || {};
+  if (READ_MODES.has(state.mode) && meta.sourceId) return { text: `${state.mode}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
+  if (state.mode === "custom" && meta.kind && meta.sourceId && READ_MODES.has(meta.kind)) return { text: `${meta.kind}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
+  if (state.mode === "custom" && state.customId) return { text: `own-seg:${state.customId}`, ch: state.customSeg || 0, title: state._customTitle || "", by: meta.author || "", blocks, canonical: true };
+  return null;
+}
+function syncHighlights() {
+  const next = highlightText();
+  if (!next && !hlModule) return;
+  const host = {
+    textEl,
+    getChars: () => (engine && engine.renderer ? engine.renderer.chars : null),
+    resumeFrom: () => state._resumeFrom || 0,
+    focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
+  };
+  (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))
+    .then((m) => m.setText(next, host))
+    .catch((err) => console.error(err));
+}
+
+/* Show the reader in the text's place. */
+async function openRead() {
+  const kind = readKind();
+  if (!kind || readCtl || readOpening || !readHost) return;
+  if (document.body.hasAttribute("data-running")) return;
+  readOpening = true;
+  const token = readToken;
+  try {
+    let spot = cursorSpot();
+    if (stage.dataset.state === "done") {
+      await typeFromSpot({ at: spot.at });
+      spot = cursorSpot();
+    }
+    if (!readKind() || token !== readToken) return;
+    if (!readModule) readModule = await import("../reader/practice-read.js");
+    if (token !== readToken) return;
+    const book = state._book;
+    const ctx = {
+      host: readHost,
+      kind,
+      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      full: spot.full,
+      at: spot.at,
+      meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,
+      onTypeFrom: (spec) => { closeRead({ focus: false }); typeFromSpot(spec).then(focusText); },
+    };
+    if (kind === "book") {
+      ctx.book = {
+        title: book.title, author: book.author,
+        chapters: book.chapters.map((c) => ({ title: c.title, n: chapterSize(c) })),
+        sig: bookSig(book),
+        ch: state.bookCh || 0, page: state.bookPage, paraId: state.bookParaId,
+        load: async (c) => ((await loadBookPart(book, c)) ? book.chapters[c].paragraphs.map((x) => x.text) : null),
+      };
+      /* A Wikipedia article's place is the article's ("wiki:<lang>:<id>",
+         engine/reading.js), as in the reader page. */
+      if (isWiki()) ctx.readAs = { kind: "wiki", id: state.bookSlug.slice(5) };
+      /* A song's place is the song's ("song:<id>"), as in the reader. */
+      if (isSong()) ctx.readAs = { kind: "song", id: state.bookSlug.slice(5) };
+    }
+    practicePage.setAttribute("data-reading", "");
+    stage.dataset.reading = "true";
+    readHost.hidden = false;
+    readBtn.setAttribute("aria-pressed", "true");
+    if (document.activeElement === inputEl) inputEl.blur();
+    readCtl = await readModule.openRead(ctx);
+    if (!readCtl || token !== readToken) closeRead({ focus: token === readToken });
+  } catch (err) {
+    console.error(err);
+    closeRead({ focus: true });
+    toast("The text could not be shown to read. Check your connection, then press Read again.", "bad");
+  } finally {
+    readOpening = false;
+  }
+}
+/* Put the text back. The run waiting behind the reader is the one from
+   the spot, so this is all switching back takes. */
+function closeRead({ focus } = {}) {
+  if (!readCtl && !(practicePage && practicePage.hasAttribute("data-reading"))) return;
+  if (readCtl) { readCtl.destroy(); readCtl = null; }
+  if (practicePage) practicePage.removeAttribute("data-reading");
+  delete stage.dataset.reading;
+  if (readHost) readHost.hidden = true;
+  if (readBtn) readBtn.setAttribute("aria-pressed", "false");
+  if (focus) focusText();
+}
+function focusText() {
+  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
+}
+if (readBtn) {
+  readBtn.addEventListener("click", () => {
+    if (readBtn.getAttribute("aria-disabled") === "true") {
+      toast("Read waits until the test ends. End it, and Read opens where you stopped.");
+      return;
+    }
+    if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
+    else openRead();
+  });
+}
+/* Escape while reading switches back to the text. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !readCtl) return;
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  readToken++;
+  closeRead({ focus: true });
+}, true);
+
+/* Document-level Escape fallback. The engine's input-capture
+   listens for Escape on the inputEl only, so once focus moves away
+   (e.g. user clicked Stop, then clicked outside, then tried Esc),
+   the engine's handler stops firing. Catch Esc on document so the
+   keystroke always gets a chance to end the session. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!engine) return;
+  /* Reading (above): no run to end. */
+  if (stage.dataset.reading === "true") return;
+  /* An Escape inside a dialog or a menu (the phone sheet, More) closes
+     that, and nothing else. */
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
+  const st = stage.dataset.state;
+  /* Quick restart on Esc. Esc then RESTARTS and must not also end the
+     run: ending is what saves a session. The typing input handles its
+     own Esc and stops it from reaching here (input-capture.js); this
+     is the same answer for an Esc pressed while focus is elsewhere.
+     On the results card it restarts too, but only from the card or
+     the bare page, so an Esc that closes a dialog stays just that. */
+  if (testConfig(getActive() || profile).quickRestart === "esc") {
+    const onCard = st === "done" && (resultsEl.contains(document.activeElement) || document.activeElement === document.body);
+    if (st === "running" || st === "ready" || onCard) {
+      e.preventDefault();
+      window.ttRestart();
+    }
+    return;
+  }
+  if (st !== "running" && st !== "ready") return;
+  e.preventDefault();
+  if (engine.startTs === 0) engine.startTs = performance.now();
+  engine._stopped = true;
+  engine.finish();
+});
+
+
+/* ── A long text: restart the paragraph, skip a sentence or a paragraph
+   (the owner's request of 7 November 2026, after a book-typing site) ─
+   The keys are the typing input's (engine/input-capture.js: Tab,
+   Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are buttons
+   beside Restart, or over the text on a phone. The engine does the work and the log keeps
+   it (TypingEngine.restartParagraph and skip); this page says what
+   happened, marks no skipped paragraph typed, and says on the card how
+   much was skipped. */
+const longTextItems = [...document.querySelectorAll("[data-long-text-action]")];
+/* The three are buttons with the text's other actions (typing-shell.njk,
+   #tt-mode-acts), shown by html[data-long-text], which the head sets
+   from the address first (early-data.njk). The ? list (shortcuts.js)
+   reads it too, and names these keys only then. */
+function syncLongTextItems() {
+  document.documentElement.toggleAttribute("data-long-text", longTextRun());
+}
+for (const el of longTextItems) {
+  el.addEventListener("click", () => {
+    const eng = window.__tt || engine;
+    if (!eng || stage.dataset.state === "done") return;
+    eng.longTextAction(el.dataset.longTextAction);
+    /* Back to the text, once the menu has closed, so the next key types. */
+    setTimeout(focusText, 0);
+  });
+}
+/* A short line over the text, read by a screen reader too, gone after a
+   moment or at the next restart prompt. */
+let flashTimer = 0;
+function flashPrompt(line) {
+  const p = stage.querySelector(".tt-restart-prompt");
+  if (!p || stage.dataset.restartArmed || stage.dataset.state === "done") return;
+  p.textContent = line;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { if (p.textContent === line && !stage.dataset.restartArmed) p.textContent = ""; }, 1800);
+}
+function toldLongText(name, out) {
+  if (name === "restart-paragraph") {
+    if (out === "refused") toast("Confidence mode is on, so there is no going back to the start of the paragraph. Turn it off in Settings to use Restart paragraph.");
+    else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
+    else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
+    return;
+  }
+  if (!(out > 0)) {
+    flashPrompt("There is nothing left to skip.");
+    return;
+  }
+  flashPrompt(name === "skip-sentence" ? "Sentence skipped. It counts toward nothing." : "Paragraph skipped. It counts toward nothing.");
+}
+/* "2 sentences and 1 paragraph", for the card. */
+function skippedText(sk) {
+  if (!sk || !(sk.chars > 0)) return "";
+  const n = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
+  const parts = [];
+  if (sk.sentences) parts.push(n(sk.sentences, "sentence"));
+  if (sk.paragraphs) parts.push(n(sk.paragraphs, "paragraph"));
+  if (sk.parts) parts.push(n(sk.parts, "part"));
+  const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "part of the text";
+  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing: not your speed, your accuracy or your keys, and a paragraph with a skipped part is not marked typed.`;
+}
+/* Does a run's skipped part fall in [a, b)? */
+function skippedWithin(result, a, b) {
+  const spans = Array.isArray(result && result.skippedSpans) ? result.skippedSpans : [];
+  return spans.some(([from, to]) => from < b && to > a);
+}
+
+/* ── Previous quote and Next quote ────────────────────────────────────
+   The quotes of this visit, in the order they came, and where in them
+   the test is: Previous goes back one, Next goes forward again, and
+   past the newest one Next draws a fresh quote of the chosen length,
+   as Restart and the card's Next quote always have. Kept for the tab
+   (sessionStorage), so a Next quote that loads a page, from today's
+   quote or one opened by its id, keeps the way back. The length chosen
+   stays as it is either way. */
+const QUOTE_TRAIL_KEY = "tt:quote-trail";
+const QUOTE_TRAIL_MAX = 50;
+const quoteTrail = (() => {
+  try {
+    const t = JSON.parse(sessionStorage.getItem(QUOTE_TRAIL_KEY) || "null");
+    if (t && Array.isArray(t.ids)) {
+      const ids = t.ids.filter((x) => typeof x === "string" && x.length < 80).slice(-QUOTE_TRAIL_MAX);
+      const pos = Number.isInteger(t.pos) ? Math.min(Math.max(-1, t.pos), ids.length - 1) : ids.length - 1;
+      return { ids, pos };
+    }
+  } catch {}
+  return { ids: [], pos: -1 };
+})();
+function saveQuoteTrail() {
+  try { sessionStorage.setItem(QUOTE_TRAIL_KEY, JSON.stringify(quoteTrail)); } catch {}
+}
+/* Drop from the trail every id that is not a quote on the site now (one
+   taken off since this tab had it), keeping the place on the quote the
+   test is at, or the nearest one before it. */
+function pruneQuoteTrail(all) {
+  if (!Array.isArray(all) || !all.length || !quoteTrail.ids.length) return;
+  const live = new Set(all.map((x) => x.id));
+  if (quoteTrail.ids.every((id) => live.has(id))) return;
+  let pos = -1;
+  const ids = [];
+  quoteTrail.ids.forEach((id, i) => {
+    if (!live.has(id)) return;
+    ids.push(id);
+    if (i <= quoteTrail.pos) pos = ids.length - 1;
+  });
+  quoteTrail.ids = ids;
+  quoteTrail.pos = ids.length ? Math.max(pos, 0) : -1;
+  saveQuoteTrail();
+  syncQuoteSteps();
+}
+/* A quote drawn fresh (not by Previous or Next): it becomes the newest,
+   and any quotes after the place the test was at are let go, as a
+   browser's Forward is after a new page. */
+function noteQuote(id) {
+  if (!id || quoteTrail.ids[quoteTrail.pos] === id) return;
+  quoteTrail.ids = quoteTrail.ids.slice(0, quoteTrail.pos + 1);
+  quoteTrail.ids.push(id);
+  if (quoteTrail.ids.length > QUOTE_TRAIL_MAX) quoteTrail.ids.splice(0, quoteTrail.ids.length - QUOTE_TRAIL_MAX);
+  quoteTrail.pos = quoteTrail.ids.length - 1;
+  saveQuoteTrail();
+}
+const quoteTest = () => state.mode === "quote" && !ranked && !rankedParam && !activeChallenge && !challengeId;
+const quoteStepEls = [...document.querySelectorAll("[data-quote-step]")];
+function syncQuoteSteps() {
+  const on = quoteTest();
+  document.documentElement.toggleAttribute("data-quote-test", on);
+  for (const el of quoteStepEls) {
+    if (el.dataset.quoteStep === "prev") {
+      if (quoteTrail.pos > 0) el.removeAttribute("aria-disabled");
+      else el.setAttribute("aria-disabled", "true");
+    }
+  }
+}
+window.ttQuoteStep = (dir) => {
+  if (!quoteTest()) return;
+  if (dir < 0) {
+    if (quoteTrail.pos <= 0) {
+      toast("This is the first quote you have had in this tab, so there is no quote before it.");
+      return;
+    }
+    quoteTrail.pos--;
+    state._quoteFromTrail = quoteTrail.ids[quoteTrail.pos];
+  } else if (quoteTrail.pos < quoteTrail.ids.length - 1) {
+    quoteTrail.pos++;
+    state._quoteFromTrail = quoteTrail.ids[quoteTrail.pos];
+  } else if (state.quote === "daily" || params.get("qid")) {
+    /* Today's quote, or one by its id: Restart would bring the same one
+       back, so the next is a random one, as the card's Next quote has
+       always been. */
+    location.href = "/practice/?mode=quote&quote=random";
+    return;
+  }
+  saveQuoteTrail();
+  window.ttRestart();
+  setTimeout(focusText, 0);
+};
+for (const el of quoteStepEls) {
+  el.addEventListener("click", () => {
+    if (el.getAttribute("aria-disabled") === "true") {
+      toast("This is the first quote you have had in this tab, so there is no quote before it.");
+      return;
+    }
+    window.ttQuoteStep(el.dataset.quoteStep === "prev" ? -1 : 1);
+  });
+}
+
+boot();

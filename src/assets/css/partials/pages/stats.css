@@ -1,0 +1,459 @@
+.stats-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
+@media (min-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+/* Stat tiles: bordered, no fill; a tracked sans label over a serif numeral. */
+.stats-tile{padding:var(--space-4) var(--space-5);background:transparent;border:1px solid var(--rule);display:flex;flex-direction:column;gap:.35rem}
+.stats-tile__label{display:block;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-body);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.stats-tile__sub{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+
+/* Print button slot in the page header. Hides during print so the
+   button doesn't render on the saved PDF. */
+.page__head-actions{margin-top:var(--space-3)}
+
+/* Print-only elements -- normally hidden, revealed by print.css. */
+.print-only{display:none}
+
+/* Stats print cover page. Renders centered + full-page in print
+   only; page-break-after forces stats sections onto page 2. */
+.stats-print-cover{
+  text-align:center;
+  padding:1in 0.5in;
+  break-after:page;
+  page-break-after:always;
+}
+.stats-print-cover__mark{
+  display:block;margin:0 auto var(--space-5);
+  width:120px;height:120px;
+}
+.stats-print-cover__brand{
+  font-family:var(--font-display);font-size:48pt;font-weight:600;
+  margin:0 0 var(--space-2);line-height:1.05;
+}
+.stats-print-cover__tagline{
+  font-family:var(--font-display);font-style:italic;
+  font-size:14pt;color:#444;
+  max-width:38em;margin:0 auto var(--space-6);line-height:1.45;
+}
+.stats-print-cover__rule{
+  width:6em;border:0;border-top:2px solid #000;
+  margin:var(--space-6) auto;
+}
+.stats-print-cover__report-eyebrow{
+  font-family:var(--font-sans);font-size:10pt;color:#666;margin:0 0 .6em;
+}
+.stats-print-cover__report-title{
+  font-family:var(--font-display);font-size:32pt;font-weight:500;
+  margin:0 0 var(--space-5);line-height:1.1;
+}
+.stats-print-cover__date{
+  font-family:var(--font-display);font-size:14pt;color:#000;
+  margin:var(--space-4) 0 .35em;
+}
+.stats-print-cover__profile{
+  font-family:var(--font-sans);font-size:11pt;color:#444;
+  margin:0 0 var(--space-7);
+}
+.stats-print-cover__url{
+  font-family:var(--font-sans);font-size:10pt;color:#888;
+  letter-spacing:.06em;margin:var(--space-7) 0 0;
+}
+
+.stats-section{margin-top:var(--space-6)}
+.stats-section__title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.6rem;margin-bottom:var(--space-3)}
+/* The categories (stats.njk): an h2 and a line under it, the reports in
+   each with an h3, so the page reads as six parts rather than fifteen
+   of one weight. */
+.stats-category{margin-top:var(--space-10)}
+.stats-category__head{padding-bottom:var(--space-3);border-bottom:1px solid var(--rule-soft)}
+.stats-category__head h2{margin:0 0 var(--space-1)}
+.stats-category__sub{margin:0;max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.stats-category > .stats-section:first-of-type{margin-top:var(--space-5)}
+.stats-section__title h3{margin:0}
+/* Mode-toggle bars inside stats sections (kb-toggle, contrib-toggle,
+   tabs__btn rows) -- on mobile they should slide horizontally rather
+   than wrap to a second line, matching the practice toolbar. */
+.kb-toggle, .contrib-toggle, .tabs{
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  max-width:100%;
+}
+.kb-toggle::-webkit-scrollbar,
+.contrib-toggle::-webkit-scrollbar,
+.tabs::-webkit-scrollbar{display:none}
+.kb-toggle > *, .contrib-toggle > *, .tabs > *{flex-shrink:0;white-space:nowrap}
+.stats-section__actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+/* Buttons inside section action rows share a min-width AND a fixed
+   flex basis so a long primary label and a short secondary one render
+   at exactly the same metric instead of looking lopsided. The 9.5rem
+   floor leaves room for "Practice these" without truncation; flex:0 0
+   auto blocks the row from squashing one button when the row wraps. */
+.stats-section__actions .btn{
+  min-width:9.5rem;
+  flex:0 0 auto;
+  justify-content:center;
+  text-align:center;
+}
+
+/* Missed-words list -- horizontal bar viz with miss-count weight.
+   Scrollable so the user can see every tracked word (the list can
+   reach hundreds of entries after a few months of practice).
+   Subtle inner border + slightly recessed background so the
+   scrollable region reads as its own surface. */
+.missed-words{
+  list-style:none;margin:0;padding:.6rem .8rem;
+  display:flex;flex-direction:column;gap:.4rem;
+  max-height:60vh;overflow-y:auto;
+  background:var(--bg-1);
+  border:1px solid var(--rule);
+  border-radius:var(--radius);
+  scrollbar-width:thin;
+  scrollbar-color:var(--fg-3) var(--bg-1);
+}
+.missed-words::-webkit-scrollbar{width:8px}
+.missed-words::-webkit-scrollbar-track{background:var(--bg-1)}
+.missed-words::-webkit-scrollbar-thumb{background:var(--fg-3);border-radius:0}
+
+/* D3 missed-words viz + sessions viz + char-table viz share a
+   common sort-toolbar / scrollable container pattern. */
+.missed-d3__toolbar, .sessions-d3__toolbar, .chart-table__toolbar{
+  display:flex;flex-wrap:wrap;gap:.4rem;
+  padding:.4rem 0;margin-bottom:.4rem;
+}
+.missed-d3__sort, .sessions-d3__sort, .chart-table__sort{
+  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.04em;
+  padding:.3rem .7rem;border:1px solid var(--rule);
+  border-radius:var(--radius);background:transparent;
+  color:var(--fg-1);cursor:pointer;
+  transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
+}
+.missed-d3__sort:hover, .sessions-d3__sort:hover, .chart-table__sort:hover{
+  color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-3);
+}
+.missed-d3__sort.is-active, .sessions-d3__sort.is-active, .chart-table__sort.is-active{
+  color:var(--accent);border-color:var(--accent);
+  background:color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.missed-d3__scroll, .sessions-d3__scroll, .chart-table__scroll{
+  max-height:60vh;overflow-y:auto;
+  background:var(--bg-1);border:1px solid var(--rule);
+  border-radius:var(--radius);padding:.6rem;
+  scrollbar-width:thin;scrollbar-color:var(--fg-3) var(--bg-1);
+}
+.missed-d3__svg{display:block;width:100%}
+
+/* Session row layout. Each row: date + mode and length + wpm + acc + Share. */
+.session-row{
+  border-bottom:1px solid var(--rule);
+  padding:.5rem 0;
+}
+.session-row:last-child{border-bottom:0}
+.session-row__head{
+  display:grid;
+  grid-template-columns:auto 1fr auto auto auto;
+  align-items:center;gap:.8rem;
+}
+.session-row__when{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-width:60px}
+.session-row__date{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-0)}
+.session-row__time{font-family:var(--font-sans);font-size:.62rem;color:var(--fg-3)}
+.session-row__mode{font-family:var(--font-sans);font-size:.72rem;color:var(--fg-2);min-width:60px}
+.session-row__metric{display:flex;align-items:baseline;gap:.25rem;font-family:var(--font-sans)}
+.session-row__wpm{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.session-row__wpm-label{font-size:.55rem;color:var(--fg-3);text-transform:none;letter-spacing:normal}
+.session-row__acc{font-family:var(--font-sans);font-size:.95rem;font-weight:500;min-width:46px;text-align:right}
+
+/* Share a past run. A quiet filled button (the plain .btn's fill,
+   buttons.css) rather than a hover-only one: sixty rows of loud buttons would be a toolbar, but an action
+   that appears only on hover is an action a keyboard and a touch
+   screen cannot find. */
+.session-row__share{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.2rem .5rem;font-size:.7rem;
+}
+.session-row__share-icon{flex:none}
+
+/* A run's short link, made in this browser, and Delete link: a quiet
+   line under the row, there only while the link is. */
+.session-row__link{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;
+  margin-top:.35rem;font-family:var(--font-sans);font-size:.7rem;color:var(--fg-2);
+}
+.session-row__link-label{color:var(--fg-3);letter-spacing:.04em}
+.session-row__link-url{font-family:var(--font-mono);color:var(--fg-1);overflow-wrap:anywhere;user-select:all}
+.session-row__unlink{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.2rem .5rem;font-size:.7rem;min-height:32px;
+}
+td .session-row__link{justify-content:flex-end}
+
+@media (max-width:640px){
+  .session-row__head{grid-template-columns:auto 1fr auto auto;gap:.5rem}
+  .session-row__mode{display:none}
+  .session-row__share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* Character report -- D3-driven table with inline bar viz. */
+.chart-table{
+  width:100%;border-collapse:collapse;font-family:var(--font-sans);
+}
+.chart-table th{
+  text-align:left;padding:.4rem .5rem;
+  font-size:.62rem;
+  color:var(--fg-3);font-weight:500;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+.chart-table td{padding:.35rem .5rem;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}
+.chart-table tr:last-child td{border-bottom:0}
+.chart-table__char{font-size:1rem;color:var(--fg-0);min-width:2em}
+.chart-table__num{font-size:.78rem;color:var(--fg-1);font-variant-numeric:tabular-nums;text-align:right;min-width:3em}
+.chart-table__bar-col{min-width:160px;width:1%}
+/* The <td> stays display:table-cell so the table layout keeps
+   the two bar columns separated. A flex row INSIDE the cell lays
+   the bar + numeric value out horizontally. */
+.chart-table__bar-cell{padding:.4rem .6rem;min-width:160px;vertical-align:middle}
+.chart-table__bar-row{
+  display:flex;align-items:center;gap:.6rem;min-width:140px;
+}
+.chart-table__bar{
+  display:inline-block;flex:1;height:6px;
+  background:var(--bg-2);border-radius:0;overflow:hidden;
+}
+.chart-table__bar-fill{
+  display:block;height:100%;
+  transition:width var(--t-med) var(--ease, ease-out);
+}
+.chart-table__bar-val{
+  font-size:.72rem;color:var(--fg-2);min-width:3em;text-align:right;
+}
+
+/* Day-detail panel that opens when the user clicks a calendar
+   cell in the contribution heatmap. Title + summary + a clean
+   per-session list. Sticky-scroll friendly. */
+.day-panel{
+  background:var(--bg-1);
+  border:1px solid var(--rule);
+  border-radius:var(--radius);
+  padding:var(--space-4);
+  max-width:880px;margin:var(--space-3) auto 0;
+}
+.day-panel__head{
+  display:flex;flex-direction:column;gap:.2rem;
+  margin-bottom:var(--space-3);
+  padding-bottom:var(--space-3);
+  border-bottom:1px solid var(--rule);
+}
+.day-panel__title{
+  font-family:var(--font-display);font-weight:500;
+  color:var(--fg-0);font-size:var(--fs-500);line-height:1.15;
+  margin:0;
+}
+.day-panel__sub{
+  margin:0;color:var(--fg-2);font-family:var(--font-sans);
+  font-size:.78rem;letter-spacing:.02em;
+}
+.day-panel__list{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:.2rem;
+}
+.day-panel__row{
+  display:grid;
+  grid-template-columns:80px 90px 1fr auto auto;
+  align-items:baseline;gap:.6rem;
+  padding:.45rem .6rem;
+  background:var(--bg-2);
+  border:1px solid color-mix(in oklab, var(--rule) 50%, transparent);
+  border-radius:var(--radius);
+  font-family:var(--font-sans);
+  transition:background var(--t-fast);
+}
+.day-panel__row:hover{background:color-mix(in oklab, var(--bg-2) 70%, var(--accent))}
+.day-panel__time{color:var(--fg-2);font-size:.78rem;font-variant-numeric:tabular-nums}
+.day-panel__mode{color:var(--fg-1);font-size:.78rem}
+.day-panel__wpm{font-size:1.05rem;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.day-panel__unit{font-size:.55rem;color:var(--fg-3);margin-left:.3rem;font-weight:400;text-transform:none;letter-spacing:normal}
+.day-panel__acc{font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:3em}
+.day-panel__acc--good{color:var(--good, #8fbf90)}
+.day-panel__acc--ok{color:var(--warn, #e3b873)}
+.day-panel__acc--bad{color:var(--bad, #d76050)}
+.day-panel__dur{color:var(--fg-3);font-size:.72rem;font-variant-numeric:tabular-nums;text-align:right;min-width:3em}
+.day-panel__chars{color:var(--fg-3);font-size:.72rem;font-variant-numeric:tabular-nums;text-align:right;min-width:5em}
+
+@media (max-width:640px){
+  .day-panel__row{
+    grid-template-columns:auto 1fr auto;
+    grid-template-rows:auto auto;
+    gap:.2rem .6rem;
+  }
+  .day-panel__time{grid-column:1;grid-row:1}
+  .day-panel__mode{grid-column:2;grid-row:1}
+  .day-panel__wpm{grid-column:3;grid-row:1}
+  .day-panel__acc{grid-column:1 / span 2;grid-row:2;text-align:left}
+  .day-panel__dur{grid-column:3;grid-row:2}
+}
+.missed-word{
+  display:grid;
+  grid-template-columns:minmax(8rem, 14rem) 1fr auto auto;
+  gap:.6rem;align-items:center;
+  padding:.45rem .65rem;
+  background:var(--bg-1);border:1px solid var(--rule);
+  border-radius:var(--radius);
+}
+.missed-word__text{
+  font-family:var(--font-sans);font-size:var(--fs-300);
+  color:var(--fg-0);font-weight:500;
+}
+.missed-word__bar{
+  position:relative;height:8px;
+  background:var(--bg-2);border-radius:var(--radius-pill);
+  overflow:hidden;min-width:60px;
+}
+.missed-word__bar-fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(90deg, var(--warn), var(--bad));
+  border-radius:var(--radius-pill);
+}
+.missed-word__count{
+  font-family:var(--font-sans);font-size:.78rem;color:var(--fg-2);
+  letter-spacing:.04em;white-space:nowrap;
+}
+.missed-word__count strong{color:var(--accent);font-weight:600}
+.missed-word__age{
+  font-family:var(--font-sans);font-size:.72rem;color:var(--fg-3);
+  letter-spacing:.04em;white-space:nowrap;
+}
+@media (max-width:640px){
+  .missed-word{grid-template-columns:1fr auto;gap:.3rem .55rem}
+  .missed-word__bar{grid-column:1 / -1;order:99}
+  .missed-word__age{font-size:.68rem}
+}
+
+/* Games (stats/games-view.js): a table for each game played. */
+.game-stats__game + .game-stats__game{margin-top:var(--space-5)}
+.game-stats__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
+.game-stats__scroll{overflow-x:auto;background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);padding:.4rem}
+.game-stats__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.game-stats__table td,.game-stats__table th{white-space:nowrap}
+.game-stats__table th.chart-table__num{text-align:right}
+.game-stats__table .game-stats__mode{font-size:var(--fs-200);font-weight:500;color:var(--fg-0);text-align:left;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}
+.game-stats__table tr:last-child .game-stats__mode{border-bottom:0}
+.stats-empty{padding:var(--space-6);text-align:center;color:var(--fg-2);background:var(--bg-1);border:1px dashed var(--rule);border-radius:var(--radius)}
+
+/* Empty-state CTA inline in the lede */
+.stats-cta{
+  display:inline-block;margin-left:.5rem;
+  color:var(--accent);font-weight:600;text-decoration:none;
+  border-bottom:1px solid var(--accent);padding-bottom:.05em;
+}
+.stats-cta:hover{color:var(--accent-deep);border-color:var(--accent-deep)}
+
+/* Dim heavy viz when there's no data yet — keeps the page feeling alive
+   without giving the false impression that empty heatmaps are real. */
+.stats-empty-mode .stats-category .chart,
+.stats-empty-mode .stats-category .kb__svg,
+.stats-empty-mode .stats-category .contrib__svg{opacity:.45}
+
+/* Achievements grid */
+.achievements-grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:var(--space-3);margin-top:var(--space-3);
+}
+.ach{
+  display:flex;gap:.75rem;align-items:flex-start;
+  padding:var(--space-3);
+  background:var(--bg-1);border:1px solid var(--rule);
+  border-radius:var(--radius);
+  transition:border-color var(--t-fast), background var(--t-fast);
+}
+.ach--earned{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 7%, var(--bg-1))}
+/* Locked: the icon fades and the border is dashed. The text keeps its
+   contrast; dimming the whole card (opacity .55) put the description at
+   2.4:1, below the 4.5:1 the tokens promise (Lighthouse, 31 October). */
+.ach--locked{border-style:dashed}
+.ach--locked .ach__icon{opacity:.45}
+.ach--locked .ach__name{color:var(--fg-2)}
+.ach__icon{
+  font-size:1.4rem;line-height:1;flex-shrink:0;
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg-2);border-radius:var(--radius);color:var(--fg-3);
+}
+.ach--earned .ach__icon{background:var(--accent);color:#fff}
+.ach__body{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.ach__name{font-weight:600;color:var(--fg-0);line-height:1.2}
+.ach__desc{color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
+.ach__group{font-family:var(--font-sans);font-size:.7rem;color:var(--fg-3);margin-top:.2rem;text-transform:none;letter-spacing:normal}
+
+/* Personal bests: a group for each kind of test (timed, words,
+   quotes), each a grid of cards ordered by length. Cards size to fit
+   the wpm + accuracy + date stack; 220px min keeps the big numerals
+   from overflowing on narrow viewports. min-width:0 on the card itself
+   + flex-wrap on the values row means accuracy can drop to a second
+   line at small widths instead of clipping. A setup's name wraps
+   rather than being cut, since its last words (the rules, the layout)
+   are the ones that tell two bests apart. */
+.mode-bests{margin-top:var(--space-3)}
+.mode-bests__group + .mode-bests__group{margin-top:var(--space-4)}
+.mode-bests__kind{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
+/* The bests of single quotes, under the quote lengths' own. */
+.mode-bests__sub{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:500;color:var(--fg-2);margin:var(--space-3) 0 var(--space-2);text-transform:none;letter-spacing:normal}
+.mode-bests__kind + .mode-bests__sub{margin-top:0}
+.mode-bests__list{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:var(--space-3);
+}
+.mode-best{
+  display:flex;flex-direction:column;gap:.4rem;min-width:0;
+  padding:var(--space-3);background:var(--bg-1);border:1px solid var(--rule);
+  border-radius:var(--radius);overflow:hidden;
+}
+.mode-best__label{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere;text-transform:none;letter-spacing:normal}
+.mode-best__values{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;color:var(--fg-0);font-family:var(--font-display);font-feature-settings:"tnum"}
+.mode-best__wpm{font-size:var(--fs-700);color:var(--accent);font-weight:500;line-height:1}
+.mode-best__wpm small{font-family:var(--font-sans);font-size:.36em;color:var(--fg-2);margin-left:.2em;text-transform:none;letter-spacing:normal}
+.mode-best__acc{font-size:var(--fs-500);color:var(--fg-1);font-weight:500;line-height:1}
+.mode-best__acc small{font-family:var(--font-sans);font-size:.42em;color:var(--fg-2);margin-left:.15em}
+.mode-best__more{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.mode-best__date{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-3)}
+
+/* Sessions table */
+.sessions-table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-200)}
+.sessions-table thead th{padding:.5em .7em;color:var(--fg-2);text-align:left;font-weight:500;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+.sessions-table tbody td{padding:.55em .7em;border-bottom:1px solid var(--rule);vertical-align:top}
+.sessions-table tbody tr:last-child td{border-bottom:0}
+.sessions-table .r{text-align:right}
+
+/* History table (stats/history.js). The filter row and the preset row
+   are flex rows of small labelled fields that wrap at phone width;
+   the table scrolls sideways inside its wrap rather than squeezing
+   eleven columns into 390px. Everything is in the theme tokens. */
+.history{margin-top:var(--space-2)}
+.history__filters,.history__presets{display:flex;flex-wrap:wrap;gap:.6rem .9rem;align-items:flex-end;margin-bottom:var(--space-3)}
+.history__presets{padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.history__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.history__field>span{font-size:.68rem;font-weight:600;text-transform:none;letter-spacing:normal}
+.history__field select,.history__field input[type="date"],.history__field input[type="text"]{font:inherit;font-size:var(--fs-200);color:var(--fg-0);background:var(--bg-0);border:1px solid var(--rule);padding:.3em .5em;min-width:7.5em;border-radius:0}
+.history__field--check{flex-direction:row;align-items:center;gap:.45rem;padding-bottom:.35em}
+.history__field--check>span{text-transform:none;letter-spacing:0;font-size:var(--fs-200);font-weight:400;color:var(--fg-1)}
+.history__summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.history__histogram{margin:0 0 var(--space-3);border:1px solid var(--rule);padding:var(--space-3)}
+.history__histogram .chart__svg{height:160px}
+.history__table-wrap{overflow-x:auto;border:1px solid var(--rule)}
+.history__table{min-width:760px}
+.history__table thead th{white-space:nowrap;padding:0}
+.history__sort{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;background:none;border:0;padding:.5em .7em;width:100%;text-align:inherit;cursor:pointer}
+.history__sort:hover,.history__sort:focus-visible{color:var(--fg-0);outline:none;text-decoration:underline}
+.history__table th[aria-sort="ascending"] .history__sort::after{content:" \25B2";font-size:.7em}
+.history__table th[aria-sort="descending"] .history__sort::after{content:" \25BC";font-size:.7em}
+.history__table tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.history__wpm{color:var(--accent);font-weight:600}
+.history__cs{font-family:var(--font-mono);color:var(--fg-2)}
+.history__pb{display:inline-block;font-family:var(--font-sans);font-size:.68rem;padding:.1em .45em;border:1px solid var(--good, var(--accent));color:var(--good, var(--accent));text-transform:none;letter-spacing:normal}
+.history__table tr[data-pb] td:first-child{box-shadow:inset 3px 0 0 var(--good, var(--accent))}
+.history__pager{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.stats-tile,.stats-section .chart,.stats-empty,.mode-bests{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.contrib-toggle,.kb-toggle{background:var(--bg-2);border-color:transparent;border-radius:var(--radius)}
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+.stats-print-cover__report-eyebrow{text-transform:none;letter-spacing:normal}

@@ -1,0 +1,43 @@
+/* The typing test (home page and practice page): one column, the bar
+   above the text, the key hints at the foot. test-bar.css styles the
+   parts. */
+.practice-page{display:flex;flex-direction:column;gap:var(--space-3);padding-block:var(--space-2) var(--space-5);min-height:60vh}
+/* The text's column (plans/design-system.md, "Alignment"). The bar, the
+   title, the line above the text, the caption and the credit take the
+   text's width (--tt-col) and step in by --tt-inset, so their first
+   letter, the first letter of the text and the end of the bar's last
+   icon share two edges. A word test's text spans the column, or the
+   line width set in Settings; a book page, a poem or a quote sits in a
+   box, whose inset the lines take. On tape the text is one line across
+   the column again. */
+.practice-page{--tt-col:var(--typing-max-width, 100%);--tt-inset:0px}
+/* A text from the library is known from the address before the first
+   paint (html[data-read-text], partials/practice/early-data.njk), and
+   its text arrives later: both say "the box", so nothing moves when the
+   text comes. */
+.practice-page:has(> .tt-stage > .tt-text--reader),
+:root[data-read-text] .practice-page{--tt-col:var(--read-box);--tt-inset:var(--read-inset)}
+.practice-page:has(> .tt-stage > .tt-text--tape){--tt-col:var(--typing-max-width, 100%);--tt-inset:0px}
+/* With the mode bar (a quote picked in it, or opened from the quotes),
+   the bar spans the column and never moves when the mode changes, so
+   the box spans it too: the bar's choices and the box share the
+   column's edges, and the lines step in to the boxed text. */
+.practice-page:has(> #tt-bar[data-plain="true"]):is(:has(> .tt-stage > .tt-text--reader), :root[data-read-text] *):not(:has(> .tt-stage > .tt-text--tape)){--tt-col:100%}
+.practice-page > #tt-bar[data-plain="true"]{padding-inline:0}
+.practice-page > .tt-stage > .tt-text--reader{max-width:var(--tt-col)}
+.practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
+@media (max-width:767px),(hover:none) and (pointer:coarse){
+  .practice-page > .practice-page__bottom{display:none}
+}
+/* The key hints are for a word test's three lines. Beside a long text
+   (a book page, a quote, a lesson's set text, a text of your own) and
+   under the on-screen keyboard they would only be pushed down the page
+   as the text or the keyboard arrived, so they step aside instead. */
+.practice-page:has(.tt-text--full) > .practice-page__bottom,
+.practice-page:has(> .live-kb:not([hidden])) > .practice-page__bottom{display:none}
+
+/* The results card takes the text's place, and its width: a card lines
+   up by its box, so its edges are the column's (the reading box's, beside
+   a book page). It was 880 px, centered, inside a wider column. */
+.practice-page > #tt-results{max-width:var(--tt-col)}
+@media (max-width:640px){.practice-page > #tt-results{max-width:none}}

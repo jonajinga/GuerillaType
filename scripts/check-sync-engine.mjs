@@ -1,0 +1,544 @@
+#!/usr/bin/env node
+/* The sync engine, in node, across several browsers and accounts.
+   Run: npm run sync-engine. No browser, no network, no Worker.
+
+   check-sync-e2e drives two real browsers against the real Worker, which
+   is the truth but slow, and covers the ordinary day. This file covers
+   the awkward days a review found, each of which once lost or misfiled
+   somebody's practice. It runs the real engine.js, reconcile.js,
+   merge.js, profiles.js and session-recorder.js; several "browsers"
+   share one process, each with its own localStorage swapped in before
+   it acts; and fetch goes to an in-memory imitation of the Worker's sync
+   routes (workers/api/src/sync/routes.ts), which answers per cookie.
+
+     A. A backup restored on two devices, "add it to my account" pressed
+        on both: the runs are counted once.
+     B. Two accounts on one family computer: neither account ever
+        receives the other's runs, and the profile stays with its owner.
+     C. A tab that missed a sign-out, and then another person signing
+        in: it sends nothing, and moves nothing between accounts.
+     D. A Default holding only game scores is not thrown away at
+        sign-in.
+     E. Deleting one account leaves another account's pending uploads.
+     F. Signing in on a browser with no room for the account's profiles.
+     G. The account's revision: an unchanged manifest is answered
+        "unchanged" and planned from the copy held here, while waiting
+        runs still upload, queued deletions are still delivered, and a
+        failed download is still retried.
+     H. Two tabs: one is still uploading when the other is hidden.
+     I. A closing tab (1 November 2026): its send is made in the event
+        itself, before anything is awaited, because a closing page runs
+        no later task. A change a second old goes as the gzip bytes made
+        ready after it; a change too recent for that goes as plain JSON.
+        Either way the newest run reaches the account.
+
+   (The harness grew out of the reviewers' scripts.) */
+
+/* ---------------- browser globals ---------------- */
+class MemStorage {
+  constructor() { this.m = new Map(); }
+  get length() { return this.m.size; }
+  key(i) { return [...this.m.keys()][i] ?? null; }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.m.set(k, String(v)); }
+  removeItem(k) { this.m.delete(k); }
+  clear() { this.m.clear(); }
+}
+const win = new EventTarget();
+win.matchMedia = () => ({ matches: false });
+globalThis.window = win;
+globalThis.document = {
+  visibilityState: "visible",
+  addEventListener() {}, removeEventListener() {},
+  querySelector: (sel) => (String(sel).includes("gt-api") ? { getAttribute: () => "http://api.test" } : null),
+  documentElement: { setAttribute() {}, removeAttribute() {} },
+};
+globalThis.localStorage = new MemStorage();
+// The engine's timers (upload delay, boot delay) are recorded, never run:
+// every cycle here is started on purpose.
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = () => 0;
+globalThis.clearTimeout = () => {};
+
+/* ---------------- the Worker's sync routes, in memory ---------------- */
+/* Each account carries a revision that changes with every write, as the
+   Worker's does (migration 0009): GET /sync?rev=<current> answers
+   { unchanged: true, rev }. `serverHasNoRev` imitates a Worker from
+   before the revision existed; `failBlobs` makes blob downloads fail. */
+const accounts = new Map();
+const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map(), rev: "" }); return accounts.get(id); };
+const bump = (A) => { A.rev = Math.random().toString(16).slice(2, 10) + Date.now().toString(16); };
+const requests = [];
+let cookie = null;    // whose session cookie the current browser carries
+let serverHasNoRev = false;
+let failBlobs = false;
+let holdNextPut = null;   // { promise, release } while a test holds an upload in flight
+const deferred = () => { let release; const promise = new Promise((r) => { release = r; }); return { promise, release }; };
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+globalThis.fetch = async (url, init = {}) => {
+  const method = (init.method || "GET").toUpperCase();
+  const u = new URL(url);
+  const parts = u.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  const req = { who: cookie, method, path: u.pathname, rev: u.searchParams.get("rev"), keepalive: !!init.keepalive };
+  requests.push(req);
+  if (!cookie) return json({ error: "unauthenticated" }, 401);
+  const A = acct(cookie);
+  if (method === "GET" && parts.length === 1) {
+    if (!serverHasNoRev && req.rev && A.rev && req.rev === A.rev) { req.unchanged = true; return json({ unchanged: true, rev: A.rev }); }
+    const profiles = new Map();
+    for (const r of A.blobs.values()) {
+      if (!profiles.has(r.profileId)) profiles.set(r.profileId, { id: r.profileId, name: r.name, devices: [] });
+      profiles.get(r.profileId).devices.push({ deviceId: r.deviceId, updatedAt: r.updatedAt, bytes: r.bytes.length, checksum: "c" + r.updatedAt });
+    }
+    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt })), ...(serverHasNoRev ? {} : { rev: A.rev }) });
+  }
+  if (method === "GET" && parts.length === 3) {
+    // An unreadable blob fails that one profile for this cycle, not the cycle.
+    if (failBlobs) return new Response("{not a blob");
+    const r = A.blobs.get(parts[1] + "/" + parts[2]);
+    return r ? new Response(r.bytes.slice()) : json({ error: "not_found" }, 404);
+  }
+  if (method === "PUT" && parts.length === 2) {
+    // A slow upload: the test decides when it reaches the server.
+    if (holdNextPut) { const h = holdNextPut; holdNextPut = null; req.held = true; await h.promise; }
+    const tomb = A.tombs.get(parts[1]);
+    if (tomb && u.searchParams.get("resurrect") !== "1") return json({ error: "profile_deleted", deletedAt: tomb }, 409);
+    let body = init.body;
+    const bytes = body instanceof Uint8Array ? body.slice() : new TextEncoder().encode(String(body));
+    A.blobs.set(parts[1] + "/" + u.searchParams.get("device"), { profileId: parts[1], deviceId: u.searchParams.get("device"), name: u.searchParams.get("name") || "", updatedAt: new Date(Date.now() + requests.length).toISOString(), bytes });
+    A.tombs.delete(parts[1]);
+    bump(A);
+    return json({ ok: true });
+  }
+  if (method === "DELETE" && parts.length === 2) {
+    for (const k of [...A.blobs.keys()]) if (k.startsWith(parts[1] + "/")) A.blobs.delete(k);
+    A.tombs.set(parts[1], new Date().toISOString());
+    bump(A);
+    return json({ ok: true });
+  }
+  return json({ error: "not_found" }, 404);
+};
+async function blobOf(accountId, profileId, deviceId) {
+  const r = acct(accountId).blobs.get(profileId + "/" + deviceId);
+  if (!r) return null;
+  const b = r.bytes;
+  if (b[0] === 0x1f && b[1] === 0x8b) return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  return JSON.parse(new TextDecoder().decode(b));
+}
+/* Every run any device has uploaded for this profile, by session id. */
+async function runsIn(accountId, profileId) {
+  const ids = new Set(); let own = 0;
+  for (const r of acct(accountId).blobs.values()) {
+    if (r.profileId !== profileId) continue;
+    const b = await blobOf(accountId, profileId, r.deviceId);
+    for (const s of b.sessions || []) ids.add(s.id);
+    own += (b.own && b.own.lifetime && b.own.lifetime.sessions) || 0;
+  }
+  return { ids: [...ids], own };
+}
+
+/* ---------------- the modules ---------------- */
+const profiles = await import("../src/assets/js/profiles.js");
+const engine = await import("../src/assets/js/sync/engine.js");
+const recorder = await import("../src/assets/js/engine/session-recorder.js");
+const session = await import("../src/assets/js/auth/session.js");
+
+/* ---------------- browsers ---------------- */
+let current = null;
+const browser = (name) => ({ name, ls: new MemStorage(), user: null });
+function use(b) {
+  if (current !== b) engine.stopSync();
+  current = b;
+  globalThis.localStorage = b.ls;
+  cookie = b.user;
+}
+async function signIn(b, userId) {
+  use(b);
+  engine.stopSync();
+  b.user = userId; cookie = userId;
+  session.writeSession({ id: userId, handle: "H" + userId }, new Date(Date.now() + 86400000).toISOString());
+  engine.startSync({ id: userId, handle: "H" + userId });
+  await engine.syncNow();
+  return engine.getSyncState();
+}
+function signOut(b) { use(b); engine.stopSync(); session.clearSession(); b.user = null; cookie = null; }
+async function sync(b) {
+  use(b);
+  engine.stopSync();
+  engine.startSync({ id: b.user, handle: "H" + b.user });
+  await engine.syncNow();
+  return engine.getSyncState();
+}
+const all = (b) => { use(b); return profiles.getProfiles(); };
+const getDevice = (b) => b.ls.getItem("tt:device-id");
+let seq = 0;
+function typeRun(b, wpm = 50, opts = {}) {
+  use(b);
+  if (b.user && !opts.keepEngine) engine.startSync({ id: b.user, handle: "H" + b.user });
+  recorder.recordSession({
+    mode: "words", duration: null, wordCount: 10, wpm, raw: wpm + 2, accuracy: 97, consistency: 80,
+    chars: 100, correctChars: 97, errors: 3, ms: 24000 + (seq++), lang: "en-1k", layout: "qwerty",
+  }, { perKey: { a: { n: 10, errors: 1, sumMs: 1500 } }, perBigram: {}, perTrigram: {}, additive: { perFinger: { L4: { n: 100, errors: 3, sumMs: 9000 } }, perCharDetail: {} } });
+}
+function playSnake(b, score) {
+  use(b);
+  profiles.updateActive((p) => {
+    p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
+    p.gameStats.byMode = p.gameStats.byMode || {};
+    const m = p.gameStats.byMode.snake || { highScore: 0, bestStreak: 0, rounds: 0, totalCaught: 0 };
+    if (score > m.highScore) m.highScore = score;
+    m.rounds += 1; m.totalCaught += 3; m.lastPlayedAt = new Date().toISOString();
+    p.gameStats.byMode.snake = m;
+    return p;
+  });
+}
+
+let pass = 0, fail = 0;
+const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`); };
+
+try {
+  /* ============================================================ A */
+  console.log("\nA. A backup restored on two devices, and yes pressed on both");
+  {
+    const phone = browser("phone"), laptop = browser("laptop");
+    for (let i = 0; i < 4; i++) typeRun(phone);
+    const X = all(phone)[0].id;
+    use(phone);
+    const backup = JSON.parse(JSON.stringify({ version: 6, profiles: profiles.getProfiles().map(({ sync, ...rest }) => rest) }));
+    all(laptop);
+    use(laptop);
+    await profiles.importJson({ text: async () => JSON.stringify(backup) });
+    await signIn(phone, "A");
+    await signIn(laptop, "A");
+    use(phone); engine.startSync({ id: "A" }); await engine.decide(X, "account");
+    use(laptop); engine.startSync({ id: "A" }); await engine.decide(X, "account");
+    await sync(laptop); await sync(phone); await sync(laptop);
+    const l = all(laptop).find((p) => p.id === X), p = all(phone).find((q) => q.id === X);
+    chk(l && l.lifetime.sessions === 4, "the laptop shows the four runs once", l && l.lifetime.sessions);
+    chk(p && p.lifetime.sessions === 4, "so does the phone", p && p.lifetime.sessions);
+    const inA = await runsIn("A", X);
+    chk(inA.ids.length === 4 && inA.own === 4, "and the account holds four runs, counted once", JSON.stringify(inA));
+    chk(!l.sync.joining && !p.sync.joining, "neither copy is left marked as joining");
+  }
+
+  /* ============================================================ B */
+  console.log("\nB. Two accounts on one family computer");
+  {
+    const pc = browser("family-pc");
+    all(pc);                                  // first visit: an untouched Default
+    await signIn(pc, "mum");                  // it becomes mum's first profile
+    const X = all(pc)[0].id;
+    chk(all(pc)[0].sync && all(pc)[0].sync.account === "mum", "the empty Default became mum's first profile");
+    signOut(pc);
+    let st = await signIn(pc, "kid");
+    chk(!(await runsIn("kid", X)).ids.length && !acct("kid").blobs.size, "the kid's account receives nothing of mum's", JSON.stringify([...acct("kid").blobs.keys()]));
+    chk(all(pc).find((p) => p.id === X).sync.account === "mum", "mum's profile stays bound to mum");
+    chk(!st.pending.some((q) => q.id === X), "and the kid is not asked to add it");
+    signOut(pc);
+    await signIn(pc, "mum");
+    typeRun(pc); typeRun(pc); typeRun(pc);
+    await sync(pc);
+    const mumRuns = (await runsIn("mum", X)).ids.length;
+    signOut(pc);
+    await signIn(pc, "kid");
+    chk(mumRuns === 3, "mum's three runs are in mum's account", mumRuns);
+    chk((await runsIn("kid", X)).ids.length === 0, "and none of them in the kid's");
+    chk(all(pc).find((p) => p.id === X).sync.account === "mum", "the profile is still mum's after the kid signs in again");
+  }
+
+  /* ============================================================ C */
+  console.log("\nC. A tab that missed a sign-out, then somebody else signing in");
+  {
+    const pc = browser("shared");
+    typeRun(pc);
+    await signIn(pc, "dad");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "dad" }); await engine.decide(X, "account");
+    // Another tab signs dad out and mia in. This tab's engine still thinks
+    // it is dad's; only localStorage and the cookie have changed.
+    use(pc);
+    engine.startSync({ id: "dad", handle: "Hdad" });
+    session.clearSession();
+    session.writeSession({ id: "mia", handle: "Hmia" }, new Date(Date.now() + 86400000).toISOString());
+    cookie = "mia"; pc.user = "mia";
+    typeRun(pc, 50, { keepEngine: true });     // dad finishes a run in the stale tab
+    const before = requests.length;
+    globalThis.document.visibilityState = "hidden";
+    globalThis.document.dispatchEvent && globalThis.document.dispatchEvent(new Event("visibilitychange"));
+    await engine.syncNow();
+    globalThis.document.visibilityState = "visible";
+    const sent = requests.slice(before);
+    chk(sent.length === 0, "the stale tab sends nothing at all, not even a look", JSON.stringify(sent.map((r) => r.who + " " + r.method + " " + r.path)));
+    chk(!acct("mia").blobs.size, "and mia's account holds none of dad's profiles");
+  }
+
+  /* ============================================================ D */
+  console.log("\nD. A Default with only game scores, signing in where the account has a profile");
+  {
+    const phone = browser("phone-d"), laptop = browser("laptop-d");
+    typeRun(phone);
+    await signIn(phone, "gamer");
+    use(phone); engine.startSync({ id: "gamer" }); await engine.decide(all(phone)[0].id, "account");
+    playSnake(laptop, 120);
+    const st = await signIn(laptop, "gamer");
+    const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
+    chk(kept, "the Snake high score is still on the laptop");
+    chk(st.pending.length === 1, "and the laptop asks about it instead of throwing it away", JSON.stringify(st.pending));
+    chk(!/up to date/i.test(st.message) && /waiting for your answer/.test(st.message), "and the card's sentence does not call that 'up to date'", st.message);
+  }
+
+  /* ============================================================ E */
+  console.log("\nE. Deleting one account leaves another account's pending work");
+  {
+    const pc = browser("shared-e");
+    typeRun(pc);
+    await signIn(pc, "ann");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "ann" }); await engine.decide(X, "account");
+    typeRun(pc); typeRun(pc);                 // waiting to upload when ann signs out
+    signOut(pc);
+    await signIn(pc, "bob");
+    use(pc); engine.forgetAccount("bob");
+    const dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    chk(X in dirty, "ann's pending upload is still queued after bob's account goes", JSON.stringify(dirty));
+    await signIn(pc, "ann");
+    chk((await runsIn("ann", X)).ids.length === 3, "and reaches ann's account at her next sign-in", (await runsIn("ann", X)).ids.length);
+  }
+
+  /* ============================================================ F */
+  console.log("\nF. Signing in on a browser with no room for the account's profiles");
+  {
+    const laptop = browser("laptop-f"), tablet = browser("tablet-f");
+    for (let i = 0; i < 3; i++) typeRun(laptop);
+    await signIn(laptop, "zoe");
+    use(laptop); engine.startSync({ id: "zoe" }); await engine.decide(all(laptop)[0].id, "account");
+    await sync(laptop);
+    const X = all(laptop)[0].id;
+    // The tablet: an untouched Default, and a quota just big enough for it.
+    // A visit stores nothing until the first save, so store it as a
+    // browser from before that change has it.
+    use(tablet); profiles.saveProfiles(profiles.getProfiles());
+    const defId = all(tablet)[0].id;
+    const room = tablet.ls.getItem("tt:profiles").length + 50;
+    const realSet = tablet.ls.setItem.bind(tablet.ls);
+    tablet.ls.setItem = (k, v) => {
+      if (k === "tt:profiles" && String(v).length > room) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+      return realSet(k, v);
+    };
+    const st = await signIn(tablet, "zoe");
+    chk(st.status === "error" && /no room/i.test(st.message), "the sync says the browser has no room, rather than 'brought to this device'", `${st.status}: ${st.message}`);
+    chk(all(tablet).length === 1 && all(tablet)[0].id === defId, "the stored profiles are untouched");
+    use(tablet);
+    chk(JSON.parse(tablet.ls.getItem("tt:active-profile")) === defId, "and the open profile is still the one that is stored, not the account's", tablet.ls.getItem("tt:active-profile"));
+    tablet.ls.setItem = realSet;
+    typeRun(tablet);
+    chk(all(tablet)[0].lifetime && all(tablet)[0].lifetime.sessions >= 1, "so a run typed afterwards is recorded, not dropped");
+    chk(X !== defId, "(the account's profile was a different one)");
+  }
+
+  /* ============================================================ G */
+  console.log("\nG. The account's revision: an unchanged manifest is not read again, and nothing is skipped because of it");
+  {
+    const laptop = browser("laptop-g"), phone = browser("phone-g");
+    const looks = (from) => requests.slice(from).filter((r) => r.method === "GET" && r.path === "/sync");
+    const pulls = (from) => requests.slice(from).filter((r) => r.method === "GET" && r.path.split("/").length === 4);
+    for (let i = 0; i < 2; i++) typeRun(laptop);
+    await signIn(laptop, "gil");
+    const X = all(laptop)[0].id;
+    use(laptop); engine.startSync({ id: "gil" }); await engine.decide(X, "account");
+    await sync(laptop);                       // after its own upload: one full look
+    let at = requests.length;
+    await sync(laptop);
+    let l = looks(at);
+    chk(l.length === 1 && l[0].rev && l[0].unchanged, "a look with nothing new sends the revision and is answered 'unchanged'", JSON.stringify(l));
+    chk(engine.getSyncState().status === "ok", "and the cycle still finishes as a sync", engine.getSyncState().status);
+
+    // Work typed since: the manifest is unchanged, the run still goes up.
+    typeRun(laptop);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    const puts = requests.slice(at).filter((r) => r.method === "PUT");
+    chk(l.length === 1 && l[0].unchanged, "with a run waiting, the look is still 'unchanged'", JSON.stringify(l));
+    chk(puts.length === 1 && (await runsIn("gil", X)).ids.length === 3, "and the waiting run is uploaded all the same", JSON.stringify(puts.map((r) => r.path)));
+
+    // Another device's work: the revision moves, and the laptop sees it.
+    await signIn(phone, "gil");
+    chk(all(phone).some((p) => p.id === X), "the phone adopts the profile");
+    use(phone); profiles.setActiveId(X);
+    typeRun(phone); await sync(phone);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    chk(l.length === 1 && !l[0].unchanged, "after the phone uploads, the laptop's look is a full one", JSON.stringify(l));
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 4, "and the phone's run is folded in", all(laptop).find((p) => p.id === X).lifetime.sessions);
+
+    // A download that failed is tried again, though the manifest has not changed.
+    use(phone); typeRun(phone); await sync(phone);
+    failBlobs = true;
+    await sync(laptop);
+    failBlobs = false;
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 4, "an unreadable download leaves the profile as it was", all(laptop).find((p) => p.id === X).lifetime.sessions);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    chk(l.length === 1 && l[0].unchanged && pulls(at).length === 1, "the next look is 'unchanged', and the download is tried again", JSON.stringify({ l, pulls: pulls(at).length }));
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 5, "and this time it is folded in", all(laptop).find((p) => p.id === X).lifetime.sessions);
+
+    // A deletion made here is delivered while the held revision is current.
+    use(laptop); const Y = profiles.addProfile("Drills").id;
+    await sync(laptop); await sync(laptop);
+    chk(acct("gil").blobs.has(Y + "/" + getDevice(laptop)), "a new profile reaches the account");
+    use(laptop); profiles.deleteProfile(Y);
+    at = requests.length;
+    await sync(laptop);
+    const dels = requests.slice(at).filter((r) => r.method === "DELETE");
+    chk(dels.length === 1 && acct("gil").tombs.has(Y), "a queued deletion is delivered", JSON.stringify(dels));
+    chk(looks(at).length === 1 && !looks(at)[0].unchanged, "and the look after it is a full one, because the deletion moved the revision", JSON.stringify(looks(at)));
+
+    // Another account on the same browser never uses gil's copy.
+    signOut(laptop);
+    at = requests.length;
+    await signIn(laptop, "ivy");
+    l = looks(at);
+    chk(l.length === 1 && !l[0].rev, "another account's first look sends no revision", JSON.stringify(l));
+    signOut(laptop);
+    await signIn(laptop, "gil");
+    const heldBefore = JSON.parse(laptop.ls.getItem("tt:sync-manifest") || "null");
+    use(laptop); engine.forgetAccount("gil");
+    chk(heldBefore && heldBefore.account === "gil" && laptop.ls.getItem("tt:sync-manifest") === null, "deleting the account forgets its held manifest", JSON.stringify(heldBefore && heldBefore.account));
+
+    // A Worker from before the revision existed: nothing held, nothing sent.
+    const old = browser("old-server-g");
+    serverHasNoRev = true;
+    typeRun(old);
+    await signIn(old, "oli");
+    use(old); engine.startSync({ id: "oli" }); await engine.decide(all(old)[0].id, "account");
+    at = requests.length;
+    await sync(old); await sync(old);
+    l = looks(at);
+    serverHasNoRev = false;
+    chk(l.length === 2 && l.every((r) => !r.rev), "against a server without revisions every look is a plain one", JSON.stringify(l));
+    chk(old.ls.getItem("tt:sync-manifest") === null, "and no manifest is held");
+  }
+
+  /* ============================================================ H */
+  console.log("\nH. Two tabs: one is still uploading when the other is hidden with a newer run");
+  {
+    const pc = browser("two-tabs-h");
+    typeRun(pc);
+    await signIn(pc, "hal");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "hal" }); await engine.decide(X, "account");
+    await sync(pc);
+    // The other tab: its own copy of the engine, sharing this browser's
+    // storage and its Web Locks (node has navigator.locks).
+    const docHandlers = [];
+    const realAdd = globalThis.document.addEventListener;
+    globalThis.document.addEventListener = (t, fn) => docHandlers.push([t, fn]);
+    const tabA = await import("../src/assets/js/sync/engine.js?tab=a");
+    tabA.startSync({ id: "hal", handle: "Hhal" });
+    globalThis.document.addEventListener = realAdd;
+    // This tab uploads a run, and the upload is slow to land.
+    typeRun(pc, 50, { keepEngine: true });
+    const hold = holdNextPut = deferred();
+    const at = requests.length;
+    const cycleB = engine.syncNow();
+    for (let i = 0; i < 500 && !requests.slice(at).some((r) => r.held); i++) await new Promise((r) => realSetTimeout(r, 2));
+    // Meanwhile a run finishes in the other tab, and that tab is hidden.
+    chk(JSON.parse(pc.ls.getItem("tt:sync-sending") || "{}")[X] > 0, "the uploading tab has noted that it is sending the profile");
+    typeRun(pc, 50, { keepEngine: true });
+    const sentAt = requests.length;
+    globalThis.document.visibilityState = "hidden";
+    for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn();
+    await new Promise((r) => realSetTimeout(r, 30));
+    // A closing tab runs nothing that waits for a later task, so its send
+    // must leave from the event itself, not after the other tab's lock.
+    chk(requests.slice(sentAt).some((r) => r.method === "PUT" && r.keepalive), "the hidden tab sent its newer copy at once, without waiting for the other tab", JSON.stringify(requests.slice(sentAt)));
+    chk(X in JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}"), "and kept it queued, because the other tab's older copy could still land after it");
+    // The first tab's older copy lands last.
+    const delays = [];
+    globalThis.setTimeout = (fn, ms) => { delays.push(ms); return 0; };
+    hold.release();
+    await cycleB;
+    globalThis.setTimeout = () => 0;
+    await new Promise((r) => realSetTimeout(r, 50));
+    globalThis.document.visibilityState = "visible";
+    tabA.stopSync();
+    let dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    let inAccount = (await runsIn("hal", X)).ids.length;
+    const local = all(pc).find((p) => p.id === X).lifetime.sessions;
+    chk(inAccount === local || X in dirty, "the newest run is in the account or still queued to go, never neither", JSON.stringify({ inAccount, local, queued: X in dirty }));
+    chk(pc.ls.getItem("tt:sync-sending") === null, "the note is gone once the upload has landed");
+    chk(delays.length > 0, "the first tab saw the newer save when its upload landed, and set another cycle going", JSON.stringify(delays));
+    // That cycle, which the timer would start:
+    await sync(pc);
+    dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    inAccount = (await runsIn("hal", X)).ids.length;
+    chk(inAccount === 3 && local === 3 && !(X in dirty), "and it put the newest run in the account and emptied the queue", JSON.stringify({ inAccount, local, queued: X in dirty }));
+  }
+
+  /* ============================================================ I */
+  console.log("\nI. A closing tab: the send is made in the event itself");
+  {
+    const lap = browser("closing-i");
+    typeRun(lap);
+    await signIn(lap, "ivy");
+    const X = all(lap)[0].id;
+    use(lap); engine.startSync({ id: "ivy" }); await engine.decide(X, "account");
+    await sync(lap);
+    engine.stopSync();
+    // The tab that will close: its own engine, with its page-hide handler caught.
+    const docHandlers = [];
+    const realAdd = globalThis.document.addEventListener;
+    globalThis.document.addEventListener = (t, fn) => docHandlers.push([t, fn]);
+    const tabI = await import("../src/assets/js/sync/engine.js?tab=i");
+    tabI.startSync({ id: "ivy", handle: "Hivy" });
+    globalThis.document.addEventListener = realAdd;
+    const hide = () => { globalThis.document.visibilityState = "hidden"; for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn(); };
+    const settle = () => new Promise((r) => realSetTimeout(r, 60));
+
+    // 1. A run, and a second later its bytes are made ready.
+    const timers = [];
+    globalThis.setTimeout = (fn, ms) => { timers.push([fn, ms]); return timers.length; };
+    typeRun(lap, 60, { keepEngine: true });
+    globalThis.setTimeout = () => 0;
+    const prep = timers.find(([, ms]) => ms === 1000);
+    chk(!!prep, "a change sets its bytes to be made ready a second later", JSON.stringify(timers.map(([, ms]) => ms)));
+    if (prep) prep[0]();
+    /* Packing is gzip through CompressionStream, which nothing outside the
+       engine can watch; 60 ms was not always enough on a loaded machine
+       (the release check of 7 November 2026), so give it half a second. */
+    await new Promise((r) => realSetTimeout(r, 500));
+    let at = requests.length;
+    hide();
+    const inEvent = requests.slice(at);   // read before anything is awaited
+    chk(inEvent.some((r) => r.method === "PUT" && r.keepalive), "the send is made inside the event, before anything is awaited", JSON.stringify(inEvent));
+    await settle();
+    globalThis.document.visibilityState = "visible";
+    let blob = acct("ivy").blobs.get(X + "/" + getDevice(lap));
+    let local = all(lap).find((p) => p.id === X).lifetime.sessions;
+    chk(blob && blob.bytes[0] === 0x1f && blob.bytes[1] === 0x8b, "it sent the gzip bytes made ready earlier");
+    chk((await runsIn("ivy", X)).ids.length === local, "and the newest run is in the account", JSON.stringify({ inAccount: (await runsIn("ivy", X)).ids.length, local }));
+
+    // 2. A run too recent to have been packed: plain JSON, still in the event.
+    typeRun(lap, 70, { keepEngine: true });   // its timer is recorded, never run
+    at = requests.length;
+    hide();
+    const inEvent2 = requests.slice(at);
+    chk(inEvent2.some((r) => r.method === "PUT" && r.keepalive), "a change too recent to pack is still sent inside the event", JSON.stringify(inEvent2));
+    await settle();
+    globalThis.document.visibilityState = "visible";
+    blob = acct("ivy").blobs.get(X + "/" + getDevice(lap));
+    local = all(lap).find((p) => p.id === X).lifetime.sessions;
+    chk(blob && blob.bytes[0] === 0x7b, "as plain JSON, which every reader accepts");
+    chk((await runsIn("ivy", X)).ids.length === local, "and that newest run is in the account too", JSON.stringify({ inAccount: (await runsIn("ivy", X)).ids.length, local }));
+    chk(!(X in JSON.parse(lap.ls.getItem("tt:sync-dirty") || "{}")), "and the queue is empty once it lands");
+    tabI.stopSync();
+  }
+} catch (e) {
+  chk(false, "the run completed", (e && e.stack) || String(e));
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+realSetTimeout(() => process.exit(fail ? 1 : 0), 0);

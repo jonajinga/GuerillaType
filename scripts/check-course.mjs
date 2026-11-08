@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+/* The course: one order, one number, one pass rule (plans/lessons.md,
+   phase 1).
+
+   Lesson ids are permanent keys, and they are not the teaching order.
+   The lessons page numbered its cards in teaching order while "Next
+   lesson", auto-advance, the menus and the "Lesson n passed" strip went
+   by id, so a learner who passed lesson 9 landed on the numbers row,
+   which the lessons page calls Lesson 175. The pass rule existed three
+   times (90% at 18 wpm when recording, 90% at 25 wpm in analytics, 95%
+   promised for long-form prose and never applied). engine/course.js now
+   holds the order and the rule, and everything reads it.
+
+     A. Every lesson is in the course exactly once, inside a stage.
+     B. A lesson's number (lesson.n) is its place in the course, and the
+        lessons page's card number is the same.
+     C. The course goes from lesson 9 to lesson 81, not to lesson 10.
+     D. One pass rule: no other comparison against it in the scripts,
+        and every sentence that states it states it.
+     E. The menu's Next lesson starts at the first lesson of the course.
+   In a browser (BASE_URL and a built _site; skipped, and said so,
+   without them):
+     F. The practice page names the open lesson, its keys and the rule.
+     G. Passing lesson 9 offers Next lesson to lesson 81.
+     H. With auto-advance on, passing lesson 9 opens lesson 81, and the
+        strip says "Lesson 9 passed".
+     I. The menu's Next lesson follows the course: the first lesson not
+        yet passed, in teaching order, worked out in the browser and
+        stored nowhere (decision 43 of 31 October); gone once every
+        lesson is passed. In the Learn panel, the phone menu and the
+        Learn tab's sheet alike.
+     J. The lessons page opens on its title and one line for beginners,
+        linking the guide; the guide states the rule.
+     K. Lesson trends label lesson id 10 as Lesson 175.
+
+   Usage: node scripts/check-course.mjs     (npm run course)
+          BASE_URL=http://127.0.0.1:PORT node scripts/check-course.mjs */
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve, join } from "node:path";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`);
+}
+
+const course = await mod("src/assets/js/engine/course.js");
+const lessons = (await mod("src/_data/lessons.js")).default;
+const stages = (await mod("src/_data/lessonStages.js")).default;
+const nav = (await mod("src/_data/navigation.js")).default;
+const order = course.courseOrder(lessons.map((l) => l.id));
+const byId = new Map(lessons.map((l) => [l.id, l]));
+
+console.log("\nA. every lesson is in the course once, inside a stage");
+chk(order.length === lessons.length && new Set(order).size === order.length, "the course holds every lesson exactly once", `${order.length} of ${lessons.length}`);
+const unstaged = lessons.filter((l) => !course.stageOf(l.id)).map((l) => l.id);
+chk(unstaged.length === 0, "no lesson is outside every stage", unstaged.join(","));
+chk(!stages.some((s) => s.label === "Other"), "the lessons page has no \"Other\" stage");
+
+console.log("\nB. a lesson's number is its place in the course");
+const badN = order.filter((id, i) => byId.get(id).n !== i + 1);
+chk(badN.length === 0, "lesson.n is the place in the course for every lesson", badN.slice(0, 5).join(","));
+const cards = stages.flatMap((s) => s.lessons);
+const badCard = cards.filter((l) => l.displayNum !== l.n);
+chk(cards.length === lessons.length && badCard.length === 0, "the lessons page numbers each card by lesson.n", `${cards.length} cards, ${badCard.length} differ`);
+chk(cards.every((l, i) => l.displayNum === i + 1), "and the cards read 1 to 500 in page order");
+chk(byId.get(10).n === 175, "lesson id 10 (the numbers row) is Lesson 175", byId.get(10).n);
+
+console.log("\nC. the course goes from lesson 9 to lesson 81");
+chk(course.nextInCourse(9, order) === 81, "after lesson 9 comes lesson 81", course.nextInCourse(9, order));
+chk(course.nextInCourse(order[order.length - 1], order) === null, "and the last lesson has no next");
+chk(course.courseNumber(81, order) === 10, "lesson 81 is Lesson 10");
+
+console.log("\nD. one pass rule, stated as it is applied");
+chk(course.PASS_ACC === 90 && course.PASS_WPM === 18, "the rule is 90% at 18 wpm", `${course.PASS_ACC}% at ${course.PASS_WPM} wpm`);
+chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.lessonPassed(80, 89.9), "lessonPassed() holds at the edges");
+{
+  const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (e.name !== "vendor") walk(p, out); } else if (e.name.endsWith(".js")) out.push(p); } return out; };
+  const stray = [];
+  for (const f of walk(resolve(ROOT, "src/assets/js"))) {
+    if (f.endsWith(join("engine", "course.js"))) continue;
+    /* A comparison of accuracy and speed against fixed numbers, on a
+       line that or whose three lines above mention a lesson. (The
+       achievements have thresholds of their own; they are not lessons.) */
+    const lines = readFileSync(f, "utf8").split("\n");
+    lines.forEach((line, i) => {
+      const m = line.match(/acc(?:uracy)?\s*>=\s*\d+\s*&&[^;]*wpm\s*>=\s*\d+|wpm\s*>=\s*\d+\s*&&[^;]*acc(?:uracy)?\s*>=\s*\d+/);
+      if (m && /lesson/i.test(lines.slice(Math.max(0, i - 3), i + 1).join("\n"))) stray.push(`${f.slice(ROOT.length + 1)}:${i + 1}: ${m[0]}`);
+    });
+  }
+  chk(stray.length === 0, "no script compares a lesson result against a rule of its own", stray.join(" | "));
+  /* The guide states the rule twice: in Lessons, and in Where to start,
+     which took over from the blog post of that name (31 October 2026). */
+  const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
+  {
+    const f = "src/guide.md";
+    const said = readFileSync(resolve(ROOT, f), "utf8").match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
+  }
+  const prose = course.STAGES.find((s) => /prose/i.test(s.label));
+  chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
+  const navJs = readFileSync(resolve(ROOT, "src/assets/js/nav.js"), "utf8");
+  chk(!/unlock/i.test(navJs.slice(navJs.indexOf("Next lesson"), navJs.indexOf("The line beside Stats"))), "the menu's Next lesson says nothing about unlocking");
+}
+
+console.log("\nE. the menu's Next lesson starts at the first lesson of the course");
+{
+  const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+  const next = items.find((i) => i.id === "next-lesson");
+  chk(!!next && next.href === `/practice/?lesson=${order[0]}` && byId.get(order[0]).n === 1, "Next lesson opens Lesson 1 until the browser knows better", next ? next.href : "missing");
+  chk(JSON.stringify(nav.courseOrder) === JSON.stringify(order), "the order the browser fetches is the course's order", `${nav.courseOrder.length} ids`);
+}
+
+const B = process.env.BASE_URL;
+if (!B) {
+  console.log("\n(F to K skipped: no BASE_URL. Serve _site and set BASE_URL to run them.)");
+} else {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const setProfile = (fn, arg) => page.evaluate(async ([src, a]) => {
+    const m = await import("/assets/js/profiles.js");
+    const f = new Function("p", "a", src);
+    m.updateActive((p) => { f(p, a); return p; });
+  }, [fn, arg]);
+  const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const passLesson = async () => {
+    await page.click(".tt-stage").catch(() => {});
+    await page.keyboard.type(await surfaceText(), { delay: 70 });
+    await page.waitForTimeout(1500);
+  };
+
+  console.log("\nF. the practice page names the open lesson");
+  await page.goto(B + "/", { waitUntil: "load" });
+  await setProfile("p.preferences = p.preferences || {}; p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
+  await page.goto(B + "/practice/?lesson=9", { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  /* One title line above the text, and the keys and the pass rule in the
+     caption under it (the owner's request of 1 November 2026). */
+  const head = await page.evaluate(() => { const h = document.getElementById("tt-lesson-header"); return h ? h.textContent.replace(/\s+/g, " ").trim() : ""; });
+  const cap = await page.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.replace(/\s+/g, " ").trim() : ""; });
+  chk(/^Lesson 9: /.test(head), "the title gives the lesson's number in the course", head);
+  chk(/^Lesson 9: Top-row right$/.test(head), "and its title", head);
+  chk(/Keys: y u i o p j k l h n m/.test(cap), "the caption gives its keys", cap);
+  chk(/Pass with 90% accuracy at 18 wpm or faster/.test(cap), "and the pass rule", cap);
+
+  console.log("\nG. passing lesson 9 offers lesson 81 next");
+  await passLesson();
+  const card = await page.evaluate(() => ({
+    next: [...document.querySelectorAll("#tt-results a")].filter((a) => /Next lesson/.test(a.textContent)).map((a) => a.getAttribute("href")),
+    note: [...document.querySelectorAll("#tt-results p")].map((p) => p.textContent.trim()).find((t) => /Lesson passed|to pass this lesson/.test(t)) || "",
+  }));
+  chk(card.next.length === 1 && card.next[0] === "/practice/?lesson=81", "Next lesson goes to lesson 81", JSON.stringify(card.next));
+  chk(/^Lesson passed\. You are ready for the next one\.$/.test(card.note), "and the card says it was passed", card.note);
+
+  console.log("\nH. auto-advance follows the course");
+  await setProfile("p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: true });");
+  await page.goto(B + "/practice/?lesson=9", { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await passLesson();
+  await page.waitForTimeout(800);
+  chk(/[?&]lesson=81\b/.test(page.url()), "passing lesson 9 opens lesson 81 in place", page.url());
+  const strip = ((await page.textContent("#tt-last-run").catch(() => "")) || "").replace(/\s+/g, " ");
+  chk(/Lesson 9 passed/.test(strip), "the strip says Lesson 9 passed", strip.slice(0, 80));
+  const head2 = await page.evaluate(() => ((document.getElementById("tt-lesson-header") || {}).textContent || "").replace(/\s+/g, " ").trim());
+  chk(/^Lesson 10: /.test(head2), "and the title now reads Lesson 10", head2.slice(0, 60));
+  await setProfile("p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
+
+  console.log("\nI. the menu's Next lesson follows the course");
+  const nextHrefs = () => page.evaluate(() => [...document.querySelectorAll("[data-next-lesson]")].map((a) => (a.closest("[data-nav-item]").hidden ? "hidden" : a.getAttribute("href"))));
+  await setProfile("p.lessonBests = {};");
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  const none = await nextHrefs();
+  /* Three links: the Learn panel, the phone menu and, since 1 November,
+     the Learn tab's sheet (plans/navigation.md, section 13). */
+  chk(none.length === 3 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel, the phone menu and the Learn sheet offer Lesson 1", JSON.stringify(none));
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
+  const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
+  const nine = await nextHrefs();
+  chk(nine.length === 3 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
+  await page.click("#section-button-learn");
+  const label = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
+  chk(label === "Next lesson" && !/unlock/i.test(label), "the link says Next lesson, with no unlocking", label);
+  const storedAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  chk(storedAfter === storedBefore, "working it out stores nothing", storedAfter === storedBefore ? "" : `${storedBefore} -> ${storedAfter}`);
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order);
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
+  const all = await nextHrefs();
+  chk(all.length === 3 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
+  await setProfile("p.lessonBests = {};");
+
+  console.log("\nJ. the lessons page");
+  await page.goto(B + "/lessons/", { waitUntil: "load" });
+  const lp = await page.evaluate(() => ({
+    hint: [...document.querySelectorAll(".page__hint")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
+    card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
+    reading: [...document.querySelectorAll(".page__head a")].map((a) => a.getAttribute("href")),
+  }));
+  /* Since 31 October 2026 the page opens on its title and one line for
+     beginners; the rule and "nothing is locked" are told in the guide. */
+  const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
+  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the guide\.$/.test(lp.hint[0]), "the page has one line under its title, for beginners", JSON.stringify(lp.hint));
+  chk(lp.card10 === "Lesson 175", "lesson id 10's card reads Lesson 175", lp.card10);
+  /* The reading was three blog posts until the blog was removed
+     (31 October 2026); it is now three sections of the guide. Each
+     anchor must be in the guide's HTML as built, not added by its
+     table-of-contents script, so the link lands with scripts off too. */
+  const READING = ["new-to-touch-typing", "where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
+  chk(lp.reading.length === 1 && lp.reading[0] === "/guide/#new-to-touch-typing", "it links the guide's section for beginners", lp.reading.join(" "));
+  const guideHtml = await (await page.request.get(B + "/guide/")).text();
+  const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
+  chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));
+  chk(!lp.reading.some((h) => /^\/blog\//.test(h)), "and nothing on it links the blog", lp.reading.filter((h) => /^\/blog\//.test(h)).join(" "));
+
+  console.log("\nK. lesson trends use the course numbers");
+  await setProfile("p.lessonResults = [{ lessonId: 10, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's10' }];");
+  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg text").length > 0, null, { timeout: 10000 }).catch(() => {});
+  const titles = await page.$$eval("#lesson-trends-svg text", (ts) => ts.map((t) => t.textContent.trim()));
+  chk(titles.includes("Lesson 175") && !titles.includes("Lesson 10"), "lesson id 10's panel is titled Lesson 175", titles.filter((t) => /^Lesson/.test(t)).join(","));
+
+  chk(errors.length === 0, "no page errors", errors.join(" | "));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

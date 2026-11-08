@@ -1,0 +1,88 @@
+{#- The game shell (notes/games-review.md): one start screen, one arena,
+    one pause menu and one end screen for every game, run by
+    assets/js/games/shell.js. The page sets `g`, the game's entry in
+    src/_data/games.js. `gameNotice`, when a page sets it, is a notice
+    shown on the start screen. -#}
+<div class="gx" id="gx" data-game="{{ g.id }}" data-state="start">
+  <section class="gx-start" id="gx-start" aria-labelledby="gx-title">
+    <p class="gx-start__eyebrow"><a href="/games/">{% inlineSvg "chevron-left" %}<span>All games</span></a></p>
+    <div class="gx-start__head">
+      <span class="gx-start__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
+      <div>
+        <h1 id="gx-title">{{ g.title }}</h1>
+        <p class="gx-start__goal">{{ g.goal }}</p>
+      </div>
+    </div>
+    {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
+    <div class="gx-start__panel">
+      <div class="tabs gx-modes" role="group" aria-label="Mode">
+        {%- for m in g.modes %}
+        <button type="button" class="tabs__btn" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-describedby="gx-mode-line">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</button>
+        {%- endfor %}
+      </div>
+      <p class="gx-start__line" id="gx-mode-line">{% if g.modes[0].ghost %}The ghost types at <span data-speed-wpm="{{ g.modes[0].ghost }}">{{ g.modes[0].ghost }} wpm</span>.{% else %}{{ g.modes[0].line }}{% endif %}</p>
+      <p class="gx-start__best" id="gx-best" aria-live="polite">No personal best yet.</p>
+      {%- if g.words %}
+      {#- Which language the words are in, when it is not English or the
+          person's list could not serve this game (games/words.js). #}
+      <p class="gx-start__words" id="gx-words" hidden></p>
+      {%- endif %}
+      <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
+    </div>
+    <details class="gx-howto">
+      <summary>How to play</summary>
+      <ul>
+        {%- for h in g.howto %}
+        <li>{{ h | safe }}</li>
+        {%- endfor %}
+        <li>Press <kbd>Escape</kbd> or Pause to stop. Leaving the page, switching tabs or closing your phone's keyboard pauses the round too.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="gx-arena" id="gx-arena" aria-label="{{ g.title }}" hidden>
+    <div class="gx-hud">
+      <button type="button" class="btn btn--icon gx-hud__pause" id="game-pause" aria-label="Pause">{% inlineSvg "pause" %}</button>
+      <span class="gx-hud__mode" aria-hidden="true"></span>
+      <dl class="gx-stats" id="gx-stats"></dl>
+      <dl class="gx-hud__best"><dt>Best</dt><dd id="gx-hud-best">None yet</dd></dl>
+    </div>
+    <div class="gx-stage" id="gx-stage" aria-hidden="true"></div>
+    <div class="gx-line" id="gx-line">
+      <div class="gx-typed" id="gx-typed" aria-hidden="true"></div>
+      <input id="game-input" class="gx-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="Type here" aria-describedby="gx-hint">
+      <p class="gx-hint" id="gx-hint"></p>
+    </div>
+    <div class="gx-count" id="gx-count" aria-hidden="true" hidden></div>
+    <div class="gx-pause" id="gx-pause-menu" role="dialog" aria-modal="true" aria-labelledby="gx-paused" hidden>
+      <div class="gx-pause__card">
+        <h2 id="gx-paused">Paused</h2>
+        <p>The round waits for you. Resume counts down from three.</p>
+        <div class="gx-pause__actions">
+          <button type="button" class="btn btn--primary" id="gx-resume">{% inlineSvg "play" %}Resume</button>
+          <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
+          <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
+        </div>
+      </div>
+    </div>
+    <p class="visually-hidden" id="gx-live" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <section class="gx-end" id="gx-end" aria-labelledby="gx-end-title" hidden>
+    <h2 class="gx-end__title" id="gx-end-title">Round over</h2>
+    <p class="gx-end__score" id="gx-end-score"></p>
+    <dl class="gx-end__stats" id="gx-end-stats"></dl>
+    <p class="gx-end__best" id="gx-end-best"></p>
+    <p class="gx-end__note" id="gx-end-note" hidden></p>
+    <ul class="gx-end__ach" id="gx-end-ach" aria-label="Achievements earned" hidden></ul>
+    <div class="gx-end__actions">
+      <button type="button" class="btn btn--primary btn--big" id="gx-again">{% inlineSvg "rotate-ccw" %}Play again</button>
+      <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
+      <a class="btn btn--big btn--ghost" href="/games/">All games</a>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="gx-data">{{ g | dump | safe }}</script>
+{%- if g.words %}
+<script type="application/json" id="gx-langs">{{ gameLangs | dump | safe }}</script>
+{%- endif %}

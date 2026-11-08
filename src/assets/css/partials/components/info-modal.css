@@ -1,0 +1,109 @@
+/* The site's small dialogs: confirmations and prompts (util/modal.js),
+   the feedback form and the leaderboards' report. (The "How it works"
+   window that gave it its name was removed on 1 November 2026: More
+   links to the guide, and ? lists the keyboard shortcuts.) */
+
+.hero__info-link{
+  display:inline-flex;align-items:center;
+  background:transparent;border:0;padding:.4rem 0;
+  color:var(--fg-1);font-family:var(--font-sans);
+  font-size:var(--fs-200);cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--rule);
+  text-underline-offset:3px;text-decoration-thickness:1px;
+  transition:color var(--t-fast), text-decoration-color var(--t-fast);
+  margin-top:var(--space-3);
+}
+.hero__info-link:hover{color:var(--accent);text-decoration-color:var(--accent)}
+/* Clean SVG diagonal arrow rendered via mask-image. The unicode ↗
+   glyph (U+2197) used here previously fell back to a poorly-hinted
+   system font on mobile and rendered as a thin lopsided chevron
+   misaligned with the underline. An SVG is consistent everywhere. */
+.hero__info-link::after{
+  content:"";
+  display:inline-block;
+  width:.85em;height:.85em;
+  margin-left:.35em;
+  background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><line x1='7' y1='17' x2='17' y2='7'/><polyline points='8 7 17 7 17 16'/></svg>") no-repeat center / contain;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><line x1='7' y1='17' x2='17' y2='7'/><polyline points='8 7 17 7 17 16'/></svg>") no-repeat center / contain;
+  vertical-align:-.05em;
+}
+
+.info-modal{
+  width:min(540px, 92vw);
+  background:var(--bg-0);color:var(--fg-0);
+  border:1px solid var(--rule);border-top:3px solid var(--fg-0);
+  border-radius:0;
+  padding:0;box-shadow:var(--shadow-2);
+}
+.info-modal::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+.info-modal__head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--rule);
+}
+.info-modal__title{margin:0;font-size:var(--fs-500)}
+.info-modal__close{width:36px;height:36px;font-size:1.3rem;line-height:1;border-radius:0;color:var(--fg-0);background:transparent;border:1px solid transparent}
+.info-modal__close:hover{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
+.info-modal__body{padding:var(--space-4);color:var(--fg-1)}
+/* Confirm + prompt modals (built by util/modal.js) ─────────────── */
+.info-modal__message{
+  margin:0 0 var(--space-4);color:var(--fg-1);
+  font-size:var(--fs-300);line-height:1.55;
+}
+.info-modal__actions{
+  display:flex;justify-content:flex-end;gap:.6rem;
+  padding-top:var(--space-3);border-top:1px solid var(--rule);
+}
+.info-modal__label{
+  display:block;margin-bottom:.4rem;
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.info-modal__input{
+  width:100%;padding:.55rem .7rem;
+  background:var(--bg-2);border:1px solid var(--rule);
+  border-radius:0;color:var(--fg-0);
+  font-size:var(--fs-300);font-family:var(--font-sans);
+}
+.info-modal__input:focus{border-color:var(--fg-0)}
+.info-modal__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.info-modal--confirm .info-modal__body,
+.info-modal--prompt  .info-modal__body{padding-top:var(--space-4)}
+
+/* Practice-page feedback modal. Inherits .info-modal chrome; the
+   form inside posts to Web3Forms via fetch() so the user never
+   leaves their session. */
+.info-modal--feedback{width:min(540px, 92vw)}
+.info-modal--feedback select.info-modal__input{appearance:auto}
+.info-modal--feedback textarea.info-modal__input{
+  font-family:var(--font-sans);line-height:1.5;resize:vertical;min-height:5em;
+}
+.info-modal--feedback .field{margin-bottom:var(--space-3)}
+.info-modal--feedback .field__row{
+  display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.3rem;
+}
+.info-modal__optional{
+  margin-left:.3rem;color:var(--fg-2);font-weight:400;
+  font-family:var(--font-sans);font-size:.85em;
+}
+.feedback-modal__status{
+  margin:.4rem 0 0;font-family:var(--font-sans);
+  font-size:var(--fs-200);min-height:1.4em;
+}
+.feedback-modal__status[data-tone="good"]{color:var(--good)}
+.feedback-modal__status[data-tone="bad"]{color:var(--bad)}
+
+/* Byline at the top of the feedback modal -- photo + a short note
+   so users see who their message is going to. */
+.feedback-modal__byline{
+  display:flex;align-items:flex-start;gap:var(--space-3);
+  margin-bottom:var(--space-3);padding-bottom:var(--space-3);
+  border-bottom:1px solid var(--rule);
+}
+.feedback-modal__photo{
+  width:56px;height:56px;border-radius:50%;
+  object-fit:cover;flex-shrink:0;
+  border:1px solid var(--rule);
+}
+.feedback-modal__byline-text{
+  margin:0;color:var(--fg-1);font-size:var(--fs-300);line-height:1.45;
+}
+

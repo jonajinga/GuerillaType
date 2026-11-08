@@ -1,0 +1,1295 @@
+{# The typing test: the home page and the practice page (plans/app.md,
+   4a and 4b; decisions 13 to 19 of 31 October 2026). One partial, so
+   "/" and "/practice/" are the same test.
+
+   From the top:
+   - the page's heading, for a screen reader (practice-boot.js renames
+     it for each test);
+   - the test bar: the way back (a lesson, drill, book and the like),
+     the mode bar (mode, the lengths for that mode or a custom value,
+     punctuation and numbers, the word list), and three buttons
+     (restart, the on-screen keyboard, and More). On a phone the mode
+     bar folds into one button that opens the same groups in a bottom
+     sheet, and the bar sits in the header's row. Quiet until hovered
+     or focused; on a computer gone while a run is going, on a phone
+     always there, with the header (test-bar.css);
+   - for a lesson, challenge, book, poem or text of your own, its title
+     on one line;
+   - the text, with the timer or the words left above it while a run is
+     going, and one quiet line under it for what passing takes or where
+     the text is from (the caption);
+   - the results card, which takes the text's place when a run ends.
+
+   Nothing above the text changes height once the page is drawn: the
+   title is one line, the caption sits under the text, and the prompts
+   float (owner's request of 1 November 2026: no shifting).
+
+   The words of a plain test are drawn by the inline script under the
+   stage before any module loads, so the text and the cursor are in the
+   first paint; practice-boot.js then types against those very words.
+   A quote, a book page and a lesson's set text are drawn the same way,
+   as soon as their data arrives. #}
+<div class="practice-page">
+  {# The page's heading, for a screen reader: it names the test, and
+     practice-boot.js rewrites it for each one (and, on the practice
+     page, the page title with it). #}
+  <h1 id="tt-heading" class="sr-only">{{ testHeading or "Practice" }}</h1>
+
+  {# Synchronous flip to data-touch="true" on touch devices, before the
+     first paint.
+
+     This is a hand copy of practice-boot.js's isMobileLike(), which is
+     typing-engine.js's isMobileLike() AND the "This device has a
+     physical keyboard" preference. It has to be a copy because it runs
+     before any module loads. Both halves, in order:
+
+       1. the hardware guess: touch-first media query, phone or tablet
+          user agent, iPadOS in desktop-UA mode. Not the window width
+          and not the touch-point count -- a zoomed desktop browser and
+          a desktop with a touch monitor have keyboards;
+       2. the preference, read straight out of localStorage because
+          profiles.js is a module and modules are too late. On when the
+          active profile says so, and then this is not a touch-first
+          device at all: the engine will focus the surface itself.
+
+     Change all three together (here, typing-engine.js,
+     practice-boot.js); check-auto-advance.mjs sections L, O and P fail
+     when they disagree. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var w = window;
+        var touch = false;
+        var ua = (navigator.userAgent || "").toLowerCase();
+        if (w.matchMedia && w.matchMedia("(hover: none) and (pointer: coarse)").matches) touch = true;
+        if (!touch && /iphone|ipad|ipod|android|mobile/.test(ua)) touch = true;
+        if (!touch && /macintosh/.test(ua) && navigator.maxTouchPoints > 1) touch = true;
+        if (touch) {
+          /* The owner's override. The substring test first: the
+             preference is off by default, so in almost every load this
+             answers no without parsing a profile that can carry
+             hundreds of runs, and we are on the critical path before
+             first paint. When it is present the parse decides, because
+             what matters is the ACTIVE profile, not any profile in the
+             browser. Same fallback as getActive(). */
+          try {
+            var raw = localStorage.getItem("tt:profiles") || "";
+            if (raw.indexOf('"physicalKeyboard":true') !== -1) {
+              var ps = JSON.parse(raw) || [];
+              var id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+              var active = null;
+              for (var i = 0; i < ps.length; i++) { if (ps[i] && ps[i].id === id) active = ps[i]; }
+              if (!active) active = ps[0];
+              if (active && active.preferences && active.preferences.physicalKeyboard === true) touch = false;
+            }
+          } catch (e2) {}
+        }
+        if (touch) document.documentElement.setAttribute("data-touch", "true");
+      }catch(e){}
+      /* Hide UI and Hide the mode bar (tt:first-test h, b, kept by
+         practice-boot.js), here, before the bar below is drawn at all:
+         set any later, a first paint could show the bar and then take
+         it away, and the text moved up by its height. */
+      try{
+        var ft = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
+        if (ft.h) document.body.classList.add("is-hide-ui", "is-hide-toolbar");
+        else if (ft.b) document.body.classList.add("is-hide-toolbar");
+      }catch(e3){}
+    })();
+  {% endminscript %}</script>
+
+  {# ── The test bar ─────────────────────────────────────────────────
+     Above the text, in this order: the mode, the lengths for that mode
+     and a custom value, punctuation and numbers, the word list; then
+     restart, the keyboard, and More. Every group is a radio group (or,
+     for the two extras, a group of toggle buttons) whose arrow keys
+     move inside it, so a keyboard reaches each group with one Tab, all
+     before the text. practice-boot.js (the mode bar section) checks the
+     current choice, hides the groups a mode has no use for, and moves
+     the whole mode bar into the sheet on a phone. The markup states the
+     first test (decision 14: 30 seconds, timed); the inline script
+     under the stage corrects it to the remembered one before the first
+     paint. #}
+  <div class="test-bar" id="tt-bar" data-practice-bar>
+    {# The way back to where the test came from: the lessons, the
+       drills, a book, your texts. Filled before the first paint by the
+       script under the bar, and by practice-boot.js (renderBackLink)
+       after each test; hidden when the test came from nowhere in
+       particular. #}
+    <a id="tt-back-link" class="tt-back-link" hidden>{% inlineSvg "chevron-left" %}<span class="tt-back-link__label"></span></a>
+    <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
+      <span class="test-bar__summary-text" id="tt-mode-summary-text">Time · 30 s</span>
+      {% inlineSvg "chevron-down" %}
+    </button>
+    <div class="test-bar__modes" id="tt-mode-slot">
+      <div class="mode-bar" id="tt-mode-bar" data-mode="time">
+        <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
+          <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">time</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">words</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">quote</button>
+          {#- The three tests, then the two kinds of practice the bar also
+              starts (the owner's decision of 1 November 2026): zen and
+              adaptive set no test best, and their tooltips say so. -#}
+          <span class="mode-bar__divider" aria-hidden="true"></span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-tip="<strong>Zen</strong><br>Practice: type with no clock, and press <kbd>Esc</kbd> to end. Zen sets no test best.">zen</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive" data-tip="<strong>Adaptive</strong><br>Practice: words chosen for the keys that slow you down. Adaptive sets no test best.">adaptive</button>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="time">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-duration" data-group="duration">
+            <span class="mode-bar__label" id="tt-mb-duration">Seconds</span>
+            {% for n in [15, 30, 60, 120] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom length, in seconds, from 5 to 3,600" data-min="5" data-max="3600">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="words">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-words" data-group="words">
+            <span class="mode-bar__label" id="tt-mb-words">Words</span>
+            {% for n in [10, 25, 50, 100] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom number of words, from 1 to 1,000" data-min="1" data-max="1000">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="quote">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
+            <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
+            {% for q in ["short", "medium", "long", "any"] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}">{{ q }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Punctuation and numbers: two switches, for time and words
+           tests only (a challenge builds its own text). Stored in
+           profile.settings, as they always were. #}
+        <div class="mode-bar__group mode-bar__group--extras" role="group" aria-labelledby="tt-mb-extras" data-group="extras" data-for="time words">
+          <span class="mode-bar__label" id="tt-mb-extras">Extras</span>
+          <button type="button" class="mode-bar__opt" id="tt-punct" aria-pressed="false" tabindex="0">punctuation</button>
+          <button type="button" class="mode-bar__opt" id="tt-nums" aria-pressed="false" tabindex="-1">numbers</button>
+        </div>
+
+        {# The word list. One native select with a group per kind,
+           because the registry carries some sixty language lists and a row
+           of buttons cannot; a native select also brings type-ahead and
+           the phone's own picker. Shown while the words come from a
+           list (time, words, zen, adaptive). #}
+        {# Tape (decision 16): one line of words that slides past a
+           still cursor, for any test but a ranked run. A way of
+           showing the test, not a test of its own, so in the bar it
+           lives in More; this group is the phone sheet's copy of it,
+           and the bar hides it (test-bar.css). #}
+        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen quote adaptive">
+          <span class="mode-bar__label" id="tt-mb-display">Display</span>
+          <button type="button" class="mode-bar__opt" id="tt-tape-opt" aria-pressed="false" tabindex="0">tape</button>
+        </div>
+
+        <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-list">Word list</span>
+          <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
+            {% for g in wordlistGroups %}
+            <optgroup label="{{ g }}">
+              {% for w in wordlists %}{% if w.group == g %}
+              <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}" data-credit-kind="{{ w.source.type }}"{% endif %}>{{ w.name }}</option>
+              {% endif %}{% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+        </label>
+
+        {# The rules the test is judged by, in one word (engine/
+           test-rules.js: standard, assisted, expert or master), as a
+           quiet button after the word list; pressed, it opens the Test
+           rules dialog below (practice-boot.js, the rules section). #}
+        <div class="mode-bar__group mode-bar__group--rules" data-group="rules" data-for="time words quote zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-rules">Rules</span>
+          <button type="button" class="mode-bar__opt mode-bar__rules" id="tt-rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard" data-tip="<strong>Test rules</strong><br>How this test judges your keys. Each rule level keeps its own personal bests.">{% inlineSvg "scale" %}<span class="mode-bar__rules-word" id="tt-rules-word">standard</span></button>
+        </div>
+
+        {# Test modifiers (plans/parity.md, section 2; engine/
+           modifiers.js): the Lucide wand after the rules, with the
+           number of modifiers on beside it when there are any; pressed,
+           it opens the Modifiers dialog below (pages/practice-mods.js).
+           In the phone sheet it is a row that names them. #}
+        <div class="mode-bar__group mode-bar__group--mods" data-group="mods" data-for="time words quote zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-mods">Modifiers</span>
+          <button type="button" class="mode-bar__opt mode-bar__mods" id="tt-mods" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none" data-tip="<strong>Modifiers</strong><br>Change the words, the view or the layout. A run with a modifier sets no personal best.">{% inlineSvg "wand-sparkles" %}<span class="mode-bar__mods-count" id="tt-mods-count"></span><span class="mode-bar__mods-word" id="tt-mods-word">none</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-bar__actions" role="group" aria-label="Test actions">
+      {#- Pause and End test, while a run is going: in a phone's header
+          (plans/parity.md, section 11, item 3), where the mode button
+          gives way to them, beside Restart, and on a computer, where the
+          mode controls give way to them (the owner's request of 8
+          November 2026). They go again when the run ends (test-bar.css
+          shows them; nothing else in the row moves). They call what
+          Pause and End test in More call: window.ttPause, and the stop
+          wiring every [data-tt-stop] gets (practice-boot.js). Their tips
+          say what they do and which keys do the same. -#}
+      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best."><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">{% inlineSvg "square" %}</button></span>
+      {#- Read (the owner's request of 2 November 2026): for a text from
+          the library, the text to read in its place, from where the
+          cursor is; pressed again, typing goes on from there. A toggle
+          button, unavailable while a run is going (practice-boot.js,
+          the Read section). Shown only for a text from the library, by
+          html[data-read-text], which the head sets from the address
+          (early-data.njk) before anything is drawn, so it never arrives
+          late. -#}
+      {#- The actions of this kind of text (the owner's request of 8
+          November 2026: with the mode, not in More). Previous and Next
+          quote in a quote test (html[data-quote-test]); Restart
+          paragraph, Skip sentence and Skip paragraph in a long text, a
+          book, a poem, a parable, an idiom or one of your texts
+          (html[data-long-text]). The head sets both from the address
+          before anything is drawn (early-data.njk) and practice-boot.js
+          keeps them right. Here, beside Restart, from 768 px; on a phone,
+          whose header has no room, the script under the bar moves the
+          group to a row of its own over the text (#tt-mode-row). -#}
+      <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">{% inlineSvg "skip-back" %}</button>
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">{% inlineSvg "undo-2" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">{% inlineSvg "step-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">{% inlineSvg "fast-forward" %}</button>
+      </span>
+      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
+      <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
+      {#- The background sound (bg-sound-ui.js; notes/reading-features-plan.md,
+          part C): plays and pauses the sound chosen in Sound. Shown only
+          while one is chosen, by html[data-bg-sound], which the head sets
+          from tt:bg before anything is drawn, so it never arrives late. -#}
+      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" aria-label="Background sound" aria-pressed="false" data-tip="<strong>Background sound</strong><br>Press to play."><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+      <div class="test-bar__more">
+        <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
+        {# The rest of what a test can do (decision 17), as a menu:
+           Up and Down move, Escape closes, a choice closes it. Two
+           columns from 640 px: what a test can do, then Quick settings
+           (plans/parity.md, section 11, item 5); one on a phone. #}
+        <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
+          <div class="more-menu__col more-menu__col--main" role="none">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best.">
+            <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
+            <span class="more-menu__label">Pause</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
+            <span class="more-menu__icon">{% inlineSvg "square" %}</span>
+            <span class="more-menu__label">End test</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
+            <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
+            <span class="more-menu__label">Auto-advance</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-tape" tabindex="-1" hidden data-tip="<strong>Tape</strong><br>One line of words that slides past a still cursor, for any test but a ranked one.">
+            <span class="more-menu__icon">{% inlineSvg "move-horizontal" %}</span>
+            <span class="more-menu__label">Tape</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          {#- Search lives here and in the Menu, not in a phone's header
+              (the owner's request of 1 November 2026). Ctrl K and / open
+              it too. -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-search" tabindex="-1" onclick="window.openSearch && window.openSearch()">
+            <span class="more-menu__icon">{% inlineSvg "search" %}</span>
+            <span class="more-menu__label">Search</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-rules-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-rules-dialog">
+            <span class="more-menu__icon">{% inlineSvg "scale" %}</span>
+            <span class="more-menu__label">Test rules</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-mods-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-mods-dialog">
+            <span class="more-menu__icon">{% inlineSvg "wand-sparkles" %}</span>
+            <span class="more-menu__label">Modifiers</span>
+          </button>
+          <a class="more-menu__item" role="menuitem" href="/settings/#typing-test" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
+            <span class="more-menu__label">Typing settings</span>
+          </a>
+          {#- The guide, where the help window was (plans/parity.md, section
+              11, item 4). The ? key lists the keyboard shortcuts. -#}
+          <a class="more-menu__item" role="menuitem" id="tt-guide" href="/guide/" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "book-open" %}</span>
+            <span class="more-menu__label">Guide</span>
+          </a>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-feedback" tabindex="-1" onclick="window.openFeedbackModal && window.openFeedbackModal()">
+            <span class="more-menu__icon">{% inlineSvg "message-square" %}</span>
+            <span class="more-menu__label">Send feedback</span>
+          </button>
+          </div>
+          {#- Quick settings (plans/parity.md, section 11, item 5). Each item
+              opens a short list in its place, a submenu: Right, Enter or
+              Space opens it, Left or Escape closes it, and Escape again
+              closes the menu. The lists are drawn from the profile when
+              they open (quick-settings.js), and every choice writes the
+              setting Settings writes, through the same code. Not shown
+              while a run is going: a change of font, keyboard or readouts
+              would move the text under the person typing. -#}
+          {%- set quickSettings = [
+            { id: "theme", label: "Theme", icon: "palette" },
+            { id: "background", label: "Background picture", icon: "image" },
+            { id: "sound", label: "Sound", icon: "volume-2" },
+            { id: "font", label: "Typing font and size", icon: "a-large-small" },
+            { id: "readouts", label: "Live readouts", icon: "gauge" },
+            { id: "keyboard", label: "On-screen keyboard", icon: "keyboard" },
+            { id: "look", label: "How the text looks", icon: "highlighter" },
+            { id: "pace", label: "Pace cursor", icon: "text-cursor" }
+          ] %}
+          <div class="more-menu__col more-menu__col--quick" id="tt-qs" role="group" aria-labelledby="tt-qs-title">
+            <span class="more-menu__heading" id="tt-qs-title" aria-hidden="true">Quick settings</span>
+            {%- for q in quickSettings %}
+            <div class="qs-item" role="none" data-qs-item="{{ q.id }}">
+              <button type="button" class="more-menu__item qs-item__open" role="menuitem" id="tt-qs-{{ q.id }}" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-qs-{{ q.id }}-list">
+                <span class="more-menu__icon qs-item__icon">{% inlineSvg q.icon %}</span>
+                <span class="more-menu__icon qs-item__back">{% inlineSvg "chevron-left" %}</span>
+                <span class="more-menu__label">{{ q.label }}</span>
+                <span class="qs-item__chev">{% inlineSvg "chevron-right" %}</span>
+              </button>
+              <div class="qs-panel" id="tt-qs-{{ q.id }}-list" role="menu" aria-labelledby="tt-qs-{{ q.id }}" hidden></div>
+            </div>
+            {%- endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# On a phone, the actions of this kind of text (#tt-mode-acts, in the
+     bar above), in a row of their own over the text, after the text's
+     title (which the script further down puts after the bar's place). Empty, and not
+     shown, from 768 px, and for any other test. #}
+  <div class="tt-mode-row" id="tt-mode-row"></div>
+
+  {# On a phone the bar sits in the header's own row (header.njk, the
+     slot): the room a bar of its own took goes to the text (the owner's
+     request of 1 November 2026). Moved here, before the first paint, and
+     back into the page above 768 px. A comment marks its place in the
+     page. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, bar = d.getElementById("tt-bar"), slot = d.getElementById("header-slot");
+        if (!bar || !slot || !window.matchMedia) return;
+        var mq = window.matchMedia("(max-width: 767px)"), mark = d.createComment("tt-bar");
+        bar.parentNode.insertBefore(mark, bar);
+        bar._ttHome = mark;
+        /* The text's own actions go to their row over the text, with
+           a mark where they stand in the bar. */
+        var acts = d.getElementById("tt-mode-acts"), row = d.getElementById("tt-mode-row"), actsMark = d.createComment("tt-mode-acts");
+        if (acts && row) acts.parentNode.insertBefore(actsMark, acts);
+        var place = function(){
+          if (mq.matches) { if (bar.parentNode !== slot) slot.appendChild(bar); }
+          else if (bar.parentNode === slot) mark.parentNode.insertBefore(bar, mark);
+          if (acts && row) {
+            if (mq.matches) { if (acts.parentNode !== row) row.appendChild(acts); }
+            else if (acts.parentNode === row) actsMark.parentNode.insertBefore(acts, actsMark);
+          }
+          d.documentElement.toggleAttribute("data-bar-in-header", mq.matches);
+        };
+        place();
+        if (mq.addEventListener) mq.addEventListener("change", place); else mq.addListener(place);
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
+
+  {# The test the page will start, before the first paint, so the bar
+     never shows one test and then another: the one in the address, or
+     the one chosen last (practice-boot.js keeps it in tt:first-test),
+     or the first test of all, 30 seconds, timed (decision 14). A
+     lesson, drill, book, text of your own, challenge or ranked run has
+     no mode to choose, and the mode bar steps aside for it. The same
+     rules as practice-boot.js's initial state; change both. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search);
+        var bar = d.getElementById("tt-bar"), mb = d.getElementById("tt-mode-bar");
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+        var fromUrl = q.has("mode");
+        var mode = fromUrl ? q.get("mode") : (saved.m || "time");
+        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked"];
+        for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
+        var shown = { time: "time", words: "words", quote: "quote", zen: "zen", adaptive: "adaptive", tape: "time", "tape-zen": "zen" }[mode];
+        var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
+        var wds = parseInt(fromUrl ? q.get("words") : saved.w, 10) || 25;
+        var qlen = (fromUrl ? q.get("quote") : saved.q) || "medium";
+        window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
+        if (!shown) { bar.setAttribute("data-plain", "false"); return; }
+        /* A plain test, as practice-boot.js (syncModeBar) will say: on a
+           phone the way back is then its arrow alone, from the first
+           paint, so the mode button beside it does not move when the
+           script arrives (with Read beside Restart, the row has no room
+           to spare for the way back's name). */
+        bar.setAttribute("data-plain", "true");
+        mb.setAttribute("data-mode", shown);
+        var pick = function (attr, val) {
+          var os = mb.querySelectorAll("[role=radio][" + attr + "]"), hit = null;
+          for (var k = 0; k < os.length; k++) {
+            var on = os[k].getAttribute(attr) === String(val);
+            os[k].setAttribute("aria-checked", on ? "true" : "false");
+            os[k].tabIndex = on ? 0 : -1;
+            if (on) hit = os[k];
+          }
+          if (!hit && os.length) os[0].tabIndex = 0;
+          return hit;
+        };
+        pick("data-mode", shown);
+        if (!pick("data-duration", dur)) mb.querySelector('[data-custom="duration"]').value = dur;
+        if (!pick("data-words", wds)) mb.querySelector('[data-custom="words"]').value = wds;
+        pick("data-quote", qlen);
+        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive" }[shown];
+        d.getElementById("tt-mode-summary-text").textContent = label;
+        /* The rule level, when it is not standard (practice-boot.js keeps
+           it in tt:first-test: u for a test, uz for zen and adaptive,
+           where difficulty and the minimums count only when added). */
+        var rule = shown === "zen" || shown === "adaptive" ? saved.uz : saved.u;
+        if (/^(assisted|expert|master|strict)$/.test(rule || "")) {
+          var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
+          if (rw && rb) { rw.textContent = rule; rb.setAttribute("aria-label", "Test rules: " + rule); }
+        }
+      }catch(e){
+        /* The bar stays hidden until data-plain is set (test-bar.css). */
+        try { var b = document.getElementById("tt-bar"); if (b && !b.hasAttribute("data-plain")) b.setAttribute("data-plain", "true"); } catch (e2) {}
+      }
+    })();
+  {% endminscript %}</script>
+
+  {# The way back and the title of a lesson, challenge, book, poem,
+     parable or text of your own, before the first paint, so nothing
+     arrives later and pushes the text down. The page's script fills
+     the title seconds later on a phone, in the same elements; the
+     early script under the stage fills it sooner, from the data the
+     page has already asked for. The title is one line whatever it
+     says (test-bar.css), so filling it moves nothing.
+
+     The labels, addresses and the rules for which title shows mirror
+     renderBackLink() and renderHead() in practice-boot.js: change
+     both. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search), bar = d.getElementById("tt-bar");
+        var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
+        var L = "", H = "";
+        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
+        else if (from === "parable") { L = "parables"; H = "/parables/"; }
+        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
+        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
+        else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
+        else if (book) { if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
+        else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
+        else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
+        else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
+        else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
+        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; }
+        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; }
+        else if (mode === "parable") { L = "parables"; H = "/parables/"; }
+        var back = d.getElementById("tt-back-link");
+        if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
+        /* One header, one line: <header id class="tt-head"><h2>. A reader
+           header (a book, a poem) lines up with the reader's box. */
+        var put = function (id, titleClass, reader, title) {
+          if (d.getElementById(id)) return;
+          var h = d.createElement("header"); h.id = id; h.className = "tt-head";
+          if (reader) h.setAttribute("data-reader", "");
+          var t = d.createElement("h2"); t.className = "tt-head__title " + titleClass;
+          if (title) t.textContent = title; else t.innerHTML = "&nbsp;";
+          h.appendChild(t);
+          /* After the bar's place in the page: on a phone the bar itself
+             is in the header, and its place is marked (the script above). */
+          var at = bar._ttHome && bar.parentNode !== bar._ttHome.parentNode ? bar._ttHome : bar;
+          at.parentNode.insertBefore(h, at.nextSibling);
+        };
+        if (q.has("ranked")) return;
+        if (q.has("challenge")) put("tt-challenge-header", "tt-attribution__title", false, "");
+        else if (q.has("lesson")) put("tt-lesson-header", "tt-custom-title", false, "");
+        else if (q.has("drill")) return;
+        else if (book) put("tt-book-header", "tt-book-chapter", true, "");
+        else if (mode === "custom") {
+          /* A text of your own: its title is in this browser already. */
+          var list = []; try { list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []; } catch (e2) {}
+          var id = q.get("custom"), item = null;
+          for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) item = list[i];
+          if (!item) item = list[0];
+          if (!item) return;
+          var kind = item.meta && item.meta.kind;
+          if (/^(quote|idiom|parable|poem)$/.test(kind || "")) { if (kind !== "idiom" && item.title) put("tt-attribution", "tt-attribution__title", true, item.title); }
+          else if (q.get("cm") === "1") { if (item.meta && item.title) put("tt-attribution", "tt-attribution__title", false, item.title); }
+          else put("tt-custom-header", "tt-custom-title", false, item.title || "Untitled");
+        }
+        else if (mode === "poem" || mode === "parable") put("tt-attribution", "tt-attribution__title", true, "");
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
+
+  {# The phone sheet (decision 18): the same groups as large rows. The
+     mode bar above moves in here while it is open and back when it
+     closes, so there is one set of controls. A choice closes it, and so
+     do Escape, a swipe down and the phone's back gesture. #}
+  <dialog class="mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
+    <div class="mode-sheet__grip" aria-hidden="true"></div>
+    <div class="mode-sheet__top">
+      <h2 class="mode-sheet__title" id="tt-mode-sheet-title">Test settings</h2>
+      <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
+  </dialog>
+
+  {# Test rules (the owner's decision of 1 November 2026; notes/
+     test-mode-proposal.md, 4.2): the switches that decide how a test
+     judges your keys, one press from the test. They write the very
+     profile fields the Settings page writes, so the two cannot
+     disagree. Opened from the rules button in the bar (and the phone
+     sheet) and from More; a change starts the test again, with the same
+     words when it had not begun. Every control is a native one, so the
+     arrow keys move inside each group and Escape closes. #}
+  <dialog class="rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      <button type="button" class="rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body" id="tt-rules-form" method="dialog" novalidate>
+      <p class="rules-dialog__now" id="tt-rules-now" aria-live="polite">These rules are <strong data-rules-now>standard</strong>.</p>
+      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert, and master. Settings has the same switches.</p>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
+        <legend>Assists</legend>
+        <p class="rules-dialog__hint" id="tt-rules-assists-hint">Any assist makes a test assisted.</p>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Forgive errors</span><span class="rules-row__hint">Miss a letter and type the next one, and the test counts the miss and carries on.</span></span><span class="toggle"><input type="checkbox" name="forgiveErrors"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Space skips words</span><span class="rules-row__hint">A space in the middle of a word jumps to the next one.</span></span><span class="toggle"><input type="checkbox" name="spaceSkipsWords"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Ignore capitalization</span><span class="rules-row__hint">A and a count as the same key.</span></span><span class="toggle"><input type="checkbox" name="ignoreCapitalization"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Skip punctuation</span><span class="rules-row__hint">Punctuation in the text is typed for you.</span></span><span class="toggle"><input type="checkbox" name="skipPunctuation"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Lazy mode</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-diff-hint">
+        <legend>Difficulty</legend>
+        <p class="rules-dialog__hint" id="tt-rules-diff-hint">For tests, and for the practice you add below.</p>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>Normal</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>Expert: fail on a word left with an error</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>Master: fail on the first wrong key</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Mistakes</legend>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="off"><span>Type past them</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="word"><span>Fix each word before you leave it</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="letter"><span>Fix each letter: the cursor waits for the right key</span></label>
+      </fieldset>
+
+      {# The input extras (plans/parity.md, sections 6 and 12;
+         typing-engine.js): a wrong key that erases itself, and capitals
+         judged by their Shift. The same fields Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-erase-hint">
+        <legend>Delete on error</legend>
+        <p class="rules-dialog__hint" id="tt-rules-erase-hint">A wrong key still counts as a mistake, and then erases itself, so you type it again.</p>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="off"><span>Off</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="word"><span>Erase the word typed so far</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Capitals</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Opposite-hand Shift</span><span class="rules-row__hint">A capital counts only when you hold the Shift on the other hand from its letter. A test with it is strict, unless it is assisted, expert or master.</span></span><span class="toggle"><input type="checkbox" name="oppositeShift"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Backspace</legend>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="off"><span>Allowed</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="on"><span>Only within the word you are typing</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="max"><span>None</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-min-hint">
+        <legend>Minimums</legend>
+        <p class="rules-dialog__hint" id="tt-rules-min-hint">A test, or practice you add below, fails when it falls under one, and is not saved. Empty is off.</p>
+        <div class="rules-nums">
+          <label class="rules-num"><span>Speed (<span data-speed-unit>wpm</span>)</span><input type="number" name="minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Accuracy (%)</span><input type="number" name="minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Burst (<span data-speed-unit>wpm</span>)</span><input type="number" name="minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+        </div>
+      </fieldset>
+
+      {# Where difficulty and the minimums apply besides tests (the
+         owner's decision of 2 November 2026; engine/test-rules.js,
+         RULE_GROUPS, through _data/ruleGroups.js). One switch per kind
+         of practice, the same field Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-also-hint">
+        <legend>Difficulty and minimums in practice</legend>
+        <p class="rules-dialog__hint" id="tt-rules-also-hint">They always apply to tests. Check any practice they should apply to as well.</p>
+        {%- for g in ruleGroups %}
+        <label class="rules-choice"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
+        {%- endfor %}
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Spaces</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Strict space</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>
+    </form>
+  </dialog>
+
+  {# Modifiers (plans/parity.md, section 2): the switches that change a
+     test's words, its view or its layout, one press from the test, as
+     Test rules is. They write the profile fields the Modifiers group in
+     Settings writes (pages/practice-mods.js), so the two cannot
+     disagree. A choice a modifier takes shows under it while it is on.
+     Turning one on that cannot go with another turns that one off and
+     says so in the line at the top. A change starts the test again,
+     with new words when the words change. The word list and layout
+     choices are filled in by the script when the dialog first opens,
+     from the word list picker above and the layout registry, so the
+     page does not carry four more copies of each list. #}
+  <dialog class="rules-dialog mods-dialog" id="tt-mods-dialog" aria-labelledby="tt-mods-title" aria-describedby="tt-mods-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-mods-title">Modifiers</h2>
+      <button type="button" class="rules-dialog__close" id="tt-mods-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
+      <p class="rules-dialog__now" id="tt-mods-now" aria-live="polite">No modifiers are on.</p>
+      <p class="rules-dialog__lede">A modifier changes the words, the view or the keyboard layout. A run with any modifier on is labeled with it and sets no personal best. Settings has the same switches.</p>
+      {%- for g in modifiers.groups %}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-mods-{{ g.kind }}-hint">
+        <legend>{{ g.title }}</legend>
+        <p class="rules-dialog__hint" id="tt-mods-{{ g.kind }}-hint">{{ g.sub }}</p>
+        {%- for m in g.items %}
+        <label class="rules-row" data-mod="{{ m.id }}"><span class="rules-row__text"><span class="rules-row__name">{{ m.name }}</span><span class="rules-row__hint">{{ m.hint }}</span><span class="mods-row__idle" hidden></span></span><span class="toggle"><input type="checkbox" name="{{ m.id }}"><span class="toggle__track"></span></span></label>
+        {%- if m.id == "hideAhead" %}
+        <div class="mods-opts" data-opts-for="hideAhead" hidden><label class="rules-num"><span>Words shown after the one you are on</span><select name="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "readAhead" %}
+        <div class="mods-opts" data-opts-for="readAhead" hidden><label class="rules-num"><span>Words hidden</span><select name="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "noLetter" %}
+        <div class="mods-opts" data-opts-for="noLetter" hidden><label class="rules-num"><span>Letter held back</span><select name="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}">{{ l }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "mixed" %}
+        <div class="mods-opts mods-opts--slots" data-opts-for="mixed" hidden>
+          {%- for n in modifiers.slots %}
+          <label class="rules-num"><span>Word list {{ n }}</span><select name="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select></label>
+          {%- endfor %}
+        </div>
+        {%- elif m.id == "layouts" %}
+        <div class="mods-opts mods-opts--slots" data-opts-for="layouts" hidden>
+          {%- for n in modifiers.slots %}
+          <label class="rules-num"><span>Layout {{ n }}</span><select name="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select></label>
+          {%- endfor %}
+          <label class="rules-num mods-opts__wide"><span>When it changes</span><select name="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+        </div>
+        {%- endif %}
+        {%- endfor %}
+      </fieldset>
+      {%- endfor %}
+      <p class="rules-dialog__foot"><a href="/settings/#modifiers">Modifiers in Settings</a></p>
+    </form>
+  </dialog>
+
+  <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
+    {# Aggressive autofill suppression. iOS Safari ignores plain
+       autocomplete="off" on text inputs; pile on every known signal
+       so password managers (1Password, LastPass, Bitwarden, Dashlane)
+       and the Safari QuickType bar all stay out of the way. The input
+       has no `name` attribute on purpose -- without a name, browsers
+       have nothing to autofill against. enterkeyhint="done" replaces
+       the "go" button on the soft keyboard with a softer cap. #}
+    <input id="tt-input" class="tt-input" type="text"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+           inputmode="text" enterkeyhint="done"
+           aria-label="Typing input" aria-autocomplete="none"
+           data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+    {# The line above the text. While a run is going it holds the timer
+       or the words left (decision 15), and nothing else unless speed
+       and accuracy are turned on in Settings. Before a run, on a
+       computer, it says how to start when the text does not have the
+       keyboard. Its height is kept either way, so nothing moves. #}
+    <div class="tt-live-row">
+      {% include "partials/practice/live-stats.njk" %}
+      <p class="tt-focus-prompt">Click or press a key to start</p>
+      {# Caps Lock (Settings > Practice > Caps Lock warning, on by
+         default; plans/parity.md, section 1): filled by practice-boot.js
+         while Caps Lock is on, before a run or during one, and emptied
+         when it goes off. A status line, so a screen reader says it
+         once, politely; it floats in this line, so the text never
+         moves. #}
+      <p id="tt-caps" class="tt-caps" role="status"></p>
+      {# A phone has no Esc key, and while a run is going the bar has
+         scrolled away with the header. #}
+      <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>
+    </div>
+    {# Said and shown after Tab arms a restart; filled and emptied by the
+       engine (typing-engine.js), so it is text a screen reader reads,
+       not CSS content it cannot. It floats over the line above the text
+       (test-bar.css), so the text does not move while it shows. #}
+    <p class="tt-restart-prompt" role="status"></p>
+    {# One-line summary of the run that just ended, painted by
+       auto-advance in place of the results card. Hidden until the
+       first advance; cleared on the first keystroke of the new run.
+       It floats in the line above the text too. #}
+    <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
+    <div id="tt-text" class="tt-text" aria-live="off"></div>
+    {# The caption: what passing takes (a lesson, a challenge), where the
+       text is from (a book, a quote, a poem), or how far through it you
+       are (a page, a segment). Under the text, so filling it or growing
+       it never moves the text. practice-boot.js (renderCaption) fills it
+       after each test, and the early script below fills it first. #}
+    <p id="tt-caption" class="tt-caption" hidden></p>
+    <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
+    <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
+  </div>
+  {# Read (practice-boot.js, the Read section): the text to read, in the
+     text's place, drawn by reader/practice-read.js. #}
+  <section id="tt-read" class="tt-read" aria-label="The text to read" hidden></section>
+  {# Script-coverage notice (look.js): shown when the chosen typing font
+     lacks the letters of the active word list. Under the text, so it
+     moves nothing when it appears. #}
+  <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
+  {% include "partials/practice/live-keyboard.njk" %}
+
+  {# The text, before any module loads (plans/app.md, 4a: "ready at
+     once"), so it is in the first paint, or as soon as its data
+     arrives.
+
+     A plain time, words or zen test from English 1k, the default list:
+     the words drawn the way the practice page's picker does (a
+     shuffle, then the first N). The test is the one in the address, or
+     the one chosen last (practice-boot.js keeps it in tt:first-test),
+     or the first test of all: 30 seconds, timed (decision 14). Tape
+     (decision 16) draws them on one line.
+
+     A test whose text is fixed by its address is drawn from the data
+     the page asked for in its head (src/practice.njk): today's quote,
+     a quote by its id (and a quote of a chosen length, picked here), a
+     book page, a lesson's set text, a poem, parable or idiom by its id.
+     With it come the title above and the caption under the text, which
+     are what a phone painted last (the largest paint at four to five
+     seconds, 1 November 2026). A lesson or challenge whose words are
+     drawn at random gets its title and caption here, and its words
+     from the page's script, in a box that does not change height.
+
+     Each is drawn in the renderer's markup (engine/renderer.js,
+     setText) with the cursor on the first letter, and left in
+     window.__ttFirst; practice-boot.js types against those very
+     words, and keys pressed before it is ready are kept and typed into
+     the test. The titles, captions and choices mirror buildText(),
+     renderHead() and renderCaption() in practice-boot.js: change both.
+     Anything else (another list, punctuation, a text of your own)
+     waits for the page's script, in a box of the same height. On a
+     computer the text takes the keyboard; on a phone a tap on it opens
+     the keyboard. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input"), cap = d.getElementById("tt-caption");
+        var touch = d.documentElement.getAttribute("data-touch") === "true";
+        if (touch) {
+          var tap = function (e) {
+            var t = e.target;
+            if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+            if (d.activeElement !== inp) inp.focus({ preventScroll: true });
+          };
+          st.addEventListener("touchend", tap, { passive: true });
+          st.addEventListener("click", tap);
+        }
+        /* The typing keyboard (tt:first-test tk): the device's own
+           keyboard stays closed from the first tap, and the bar at the
+           bottom of a phone gives way to it at once
+           (engine/virtual-keyboard.js does the same once it loads). */
+        try {
+          if ((JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}).tk) {
+            inp.setAttribute("inputmode", "none");
+            inp.setAttribute("readonly", "");
+            d.body.classList.add("has-vkbd");
+          }
+        } catch (e0) {}
+        var set = window.__ttSetup;
+        if (!set) return;
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+        /* The on-screen keyboard, when it was left on. It sits under the
+           text. Under a box of fixed height
+           (a timed test, a word test in three lines, zen, tape) its room
+           is shown now; under a text shown whole (a quote, a book page,
+           a lesson's text, every line of a word test), which has no
+           height until its words arrive, it is shown with the words
+           (draw, below), or by practice-boot.js, so it never shows and
+           is then pushed down. */
+        var kb = saved.k ? d.getElementById("tt-live-keyboard") : null;
+        var fixedBox = /^(time|zen|tape|tape-zen|adaptive)$/.test(set.mode) || (set.mode === "words" && !saved.a);
+        var showKb = function () { if (kb) kb.hidden = false; };
+        if (kb) {
+          if (fixedBox) showKb();
+          /* Its size (Settings > Visual aids > Keyboard size), so its
+             room is the room it keeps. */
+          if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
+          /* Finger colors (f) bring a legend strip above the keys. */
+          if (saved.f) d.documentElement.setAttribute("data-finger-colors", "true");
+          /* The box it was last drawn in, for its layout (kv, kl). */
+          var ksvg = d.getElementById("tt-live-keyboard-svg");
+          if (ksvg && typeof saved.kv === "string" && /^[0-9. ]{7,40}$/.test(saved.kv)) {
+            ksvg.setAttribute("viewBox", saved.kv);
+            if (saved.kl === "numpad") ksvg.classList.add("live-kb__svg--numpad");
+          }
+        }
+        /* Zen counts the seconds up, and its readout holds the room of
+           "seconds elapsed" (test-bar.css), so it says so now. */
+        if (set.mode === "zen" || set.mode === "tape-zen") st.setAttribute("data-mode", "zen");
+        /* How the text looks (util/text-look.js lookTokens): the same
+           tokens practice-boot.js puts on the stage, now, so nothing
+           changes color when it arrives. */
+        if (typeof saved.v === "string" && /^[a-z -]{1,80}$/.test(saved.v)) st.setAttribute("data-look", saved.v);
+        var shape = /^[a-z]+$/.test(saved.c || "") ? saved.c : "line";
+        /* The cursor's look (util/cursor-look.js, firstPaintCursor): its
+           tokens, and the two colors that are worked out rather than
+           named, your own color at 3:1 on the page and the next letter
+           at 4.5:1. inkToward is a hand copy of the one in
+           util/cursor-look.js: change both (check-cursor-options.mjs
+           compares this paint with the loaded page). */
+        var curLook = typeof saved.x === "string" && /^[a-z0-9 -]{1,80}$/.test(saved.x) ? saved.x : "";
+        /* The tape's words start where its cursor stays (tm). */
+        if (saved.tm >= 10 && saved.tm <= 90) st.style.setProperty("--tt-tape-at", Math.round(saved.tm) + "%");
+        var curLetter = /(^| )letter( |$)/.test(curLook);
+        if (curLook) {
+          st.setAttribute("data-cursor-look", curLook);
+          var curKind = (/(^| )color-(text|error|custom)( |$)/.exec(curLook) || [])[2] || "accent";
+          var own = /^#[0-9a-f]{6}$/i.test(saved.xc || "") ? saved.xc : "";
+          if ((curKind === "custom" && own) || (curLetter && curKind !== "text")) {
+            var hx = function (v) { var x = String(v || "").trim(), m = /^#([0-9a-f]{3})$/i.exec(x), h = m ? m[1].replace(/./g, "$&$&") : ((m = /^#([0-9a-f]{6})$/i.exec(x)) ? m[1] : ""); if (!h) return null; var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+            var lum = function (c) { var s = 0, w = [0.2126, 0.7152, 0.0722]; for (var j = 0; j < 3; j++) { var v = c[j] / 255; s += w[j] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); } return s; };
+            var rat = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+            var toH = function (c) { return "#" + c.map(function (v) { return ("0" + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(""); };
+            var inkToward = function (color, text, papers, min) {
+              var c = hx(color), t = hx(text), bgs = [];
+              for (var j = 0; j < papers.length; j++) { var b = hx(papers[j]); if (b) bgs.push(b); }
+              if (!c || !t || !bgs.length) return null;
+              for (var i = 20; i >= 0; i--) {
+                var k = i / 20, m = [0, 1, 2].map(function (j) { return Math.round(c[j] * k + t[j] * (1 - k)); }), ok = true;
+                for (var q = 0; q < bgs.length; q++) if (rat(m, bgs[q]) < min) ok = false;
+                if (ok) return toH(m);
+              }
+              return toH(t);
+            };
+            var rcs = getComputedStyle(d.documentElement), tok = function (k) { return rcs.getPropertyValue("--" + k).trim(); };
+            var fg0 = tok("fg-0"), paper = [tok("bg-0")];
+            var custom = own || "#e8590c";
+            if (curKind === "custom") { var ink = inkToward(custom, fg0, paper, 3); if (ink) st.style.setProperty("--tt-cursor-ink", ink); }
+            if (curLetter && curKind !== "text") {
+              var from = curKind === "custom" ? custom : curKind === "error" ? tok("bad") : tok("accent");
+              var lp = tok("bg-2") ? paper.concat([tok("bg-2")]) : paper;
+              var li = inkToward(from, fg0, lp, 4.5);
+              if (li) st.style.setProperty("--tt-cursor-letter", li);
+            }
+          }
+        }
+        var draw = function (target, cls, kind, mode) {
+          var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
+          inner.className = "tt-text__inner";
+          for (var b = 0; b < list.length; b++) {
+            var host = inner;
+            if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph" + (target.joins && target.joins[b] ? " tt-paragraph--joined" : ""); }
+            var ws = String(list[b]).split(" ");
+            for (var w = 0; w < ws.length; w++) {
+              var we = d.createElement("span"), cs = Array.from(ws[w]);
+              we.className = "tt-word";
+              for (var c = 0; c < cs.length; c++) { var ce = d.createElement("span"); ce.className = "tt-char"; ce.textContent = cs[c]; we.appendChild(ce); }
+              if (w < ws.length - 1) { var sp = d.createElement("span"); sp.className = "tt-char tt-char--space"; sp.innerHTML = "&nbsp;"; we.appendChild(sp); }
+              host.appendChild(we);
+            }
+            if (blocks) {
+              inner.appendChild(host);
+              if (b < list.length - 1) { var sep = d.createElement("span"); sep.className = "tt-char tt-char--space tt-char--paraspace"; sep.innerHTML = "&nbsp;"; inner.appendChild(sep); }
+            }
+          }
+          var caret = d.createElement("span");
+          caret.className = "tt-caret tt-caret--" + shape;
+          if (tape) cls = "tt-text--tape";
+          tx.className = "tt-text" + (cls ? " " + cls : "");
+          if (kind) tx.setAttribute("data-kind", kind); else tx.removeAttribute("data-kind");
+          tx.textContent = "";
+          tx.appendChild(inner);
+          tx.appendChild(caret);
+          /* Highlight (data-look "word"): the first word is the current
+             one, and the stylesheet bands the words after it. */
+          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word"); if (fw) fw.classList.add("tt-word--current"); }
+          showKb();
+          st.setAttribute("data-mode", mode);
+          st.setAttribute("data-state", "ready");
+          var first = tx.querySelector(".tt-char");
+          if (first) {
+            if (curLetter) first.classList.add("tt-char--cursor");
+            var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
+            caret.style.left = (fr.left - cr.left) + "px";
+            caret.style.top = (fr.top - cr.top) + "px";
+          }
+        };
+        /* Keys typed before the page's script is ready are kept, with
+           their times, and practice-boot.js types them into the test the
+           moment it starts (window.__ttEarlyStop), so a quick start
+           loses nothing. */
+        var listen = function () {
+          if (window.__ttEarlyStop) return;
+          if (!touch) {
+            var a = d.activeElement;
+            if (!a || a === d.body || a === inp) {
+              inp.focus({ preventScroll: true });
+              if (d.activeElement === inp) st.setAttribute("data-focused", "true");
+            }
+            st.addEventListener("mousedown", function (e) {
+              if (e.button === 0 && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); inp.focus({ preventScroll: true }); }
+            });
+          }
+          var early = [];
+          var keep = function (e) {
+            var a = d.activeElement;
+            if (a !== inp && a !== d.body) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape"))) return;
+            /* A "/" before the first key opens search (layouts/base.njk,
+               then shortcuts.js): not the test's. */
+            if (window.__gtSlashSearch && window.__gtSlashSearch(e)) return;
+            e.preventDefault();
+            if (a !== inp) inp.focus({ preventScroll: true });
+            early.push({ k: e.key, t: e.timeStamp || performance.now() });
+            /* The test has its first key: "/" types from here
+               (layouts/base.njk). */
+            if (e.key.length === 1) window.__ttEarlyTyped = true;
+          };
+          d.addEventListener("keydown", keep, true);
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); window.__ttEarlyTyped = false; return early; };
+        };
+        var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+        var title = function (id, text) {
+          var h = d.getElementById(id), t = h && h.querySelector(".tt-head__title");
+          if (t && text) t.textContent = text;
+        };
+        /* sourceLine() in practice-boot.js, for a record from /data/:
+           the work only, as the caption names it (the credit is on the
+           results card). */
+        var srcLine = function (it) {
+          var wn = it && work(it.source);
+          if (!wn) return "";
+          var t = esc(wn);
+          var w = it.sourceKind === "part" ? '<cite class="work work--part">\u201C' + t + '\u201D</cite>' : '<cite class="work">' + t + '</cite>';
+          return "from " + w;
+        };
+        var caption = function (parts) {
+          var html = "";
+          for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i][1]) html += '<span class="' + parts[i][0] + '">' + parts[i][1] + "</span>";
+          cap.innerHTML = html;
+          cap.hidden = !html;
+        };
+        var cite = function (m) { var a = []; if (m.author) a.push(m.author); if (m.year) a.push(m.year); return esc(a.join(" · ")); };
+        /* The work a piece is from, without its credit: workName in engine/piece-target.js. */
+        var work = function (src) { var w = String(src || "").trim(); return /^public domain$/i.test(w) ? "" : w.replace(/\s*\([^()]*public domain[^()]*\)$/i, ""); };
+        /* Data, unless the page's script has drawn its test in the
+           meantime (practice-boot.js sets __ttBooted as it starts the
+           engine): then this script leaves the surface alone. */
+        var get = function (u) {
+          var pend = window.__ttPend && window.__ttPend[u];
+          return (pend || fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }))
+            .then(function (j) { if (window.__ttBooted) throw new Error("late"); return j; });
+        };
+        var byId = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i]; return null; };
+        var LONG = "tt-text--full tt-text--reader";
+        /* Each fetch below is left in window.__ttWait: the page holds the
+           module chain's preloads back until it settles, a second at most
+           (layouts/base.njk), so the small file this text needs does not
+           share a slow connection with sixty modules. */
+
+        /* ── A plain test ── */
+        /* Tape is for every test but a ranked run (practice-boot.js,
+           tapeAllowed): the first paint draws whatever it draws on tape. */
+        var mode = set.mode, tape = false;
+        if (mode === "tape") { mode = "time"; tape = true; }
+        else if (mode === "tape-zen") { mode = "zen"; tape = true; }
+        else if (saved.t && !q.has("ranked")) tape = true;
+        if (tape) tx.classList.add("tt-text--tape");
+        /* Test modifiers (mo, or ?mods= in the address): the module
+           draws the words, through them, and the view they ask for. */
+        if (saved.mo || q.has("mods")) return;
+        if (mode === "time" || mode === "words" || mode === "zen") {
+          if (set.lang !== "en-1k") return;
+          /* The extras in the address win over the remembered ones, for
+             this visit, as practice-boot.js has it (extrasNow). */
+          var on = function (k, dflt) { var v = q.get(k); return v === null ? !!dflt : v === "1"; };
+          if ((on("punctuation", saved.p) || on("numbers", saved.n)) && mode !== "zen") return;
+          var n = mode === "time" ? 80 : mode === "zen" ? 50 : set.words;
+          if (!(n > 0)) return;
+          /* The list shuffled, and shuffled again once it runs out, so a
+             test gets every word it asks for (wordpicker.js testText). */
+          var pool = "{{ practiceShell.firstWords }}".split(" "), words = [];
+          while (words.length < n) {
+            for (var k = pool.length - 1; k > 0; k--) {
+              var j = Math.floor(Math.random() * (k + 1)), tmp = pool[k];
+              pool[k] = pool[j]; pool[j] = tmp;
+            }
+            if (words.length && pool.length > 1 && pool[0] === words[words.length - 1]) { tmp = pool[0]; pool[0] = pool[1]; pool[1] = tmp; }
+            for (var m = 0; m < pool.length && words.length < n; m++) words.push(pool[m]);
+          }
+          /* British spelling (g): the words it changes, as the page's
+             script spells them (practice-boot.js, testWords). */
+          if (saved.g) {
+            var gb = {{ practiceShell.firstWordsGb | safe }};
+            for (var gi = 0; gi < words.length; gi++) if (Object.prototype.hasOwnProperty.call(gb, words[gi])) words[gi] = gb[words[gi]];
+          }
+          /* Every line of a word test, when Settings says so (a). */
+          draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
+          window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" "), gb: !!saved.g };
+          listen();
+          return;
+        }
+
+        /* ── Where this text was left (engine/resume-spot.js): the same
+           key, the same check and the same cut as practice-boot.js, so
+           the text drawn here is the very text the page types, and keys
+           pressed before it loads type into it. A hand copy, because
+           this runs before any module; window.__ttSpotSlice is the cut,
+           which check-resume-spot compares with the module's. ── */
+        var spotCut = function (t, off) {
+          var o = Math.floor(Number(off) || 0), ws = /\s/, at, i, inner, p;
+          if (!(o > 0)) return null;
+          if (Object.prototype.toString.call(t) === "[object Array]") {
+            var paras = [], starts = [], acc = 0;
+            for (i = 0; i < t.length; i++) { paras.push(String(t[i])); starts.push(acc); acc += paras[i].length + 1; }
+            i = 0;
+            while (i < paras.length && o >= starts[i] + paras[i].length + 1) i++;
+            if (i >= paras.length) return null;
+            inner = o - starts[i];
+            for (;;) {
+              p = paras[i];
+              while (inner < p.length && ws.test(p.charAt(inner))) inner++;
+              if (inner < p.length) return { target: [p.slice(inner)].concat(paras.slice(i + 1)), offset: starts[i] + inner, skip: i };
+              i++; inner = 0;
+              if (i >= paras.length) return null;
+            }
+          }
+          if (typeof t !== "string") return null;
+          at = o;
+          while (at < t.length && ws.test(t.charAt(at))) at++;
+          if (at >= t.length) return null;
+          return { target: t.slice(at), offset: at, skip: 0 };
+        };
+        window.__ttSpotSlice = spotCut;
+        var spotFrom = function (key, t) {
+          /* Type this book (the reader): the spot in the address wins,
+             as practice-boot.js has it (resumeAt, startAt). */
+          var at = parseInt(q.get("at"), 10);
+          if (at > 0) { var ca = spotCut(t, at); return ca ? ca.target : t; }
+          try {
+            var raw = localStorage.getItem("tt:profiles") || "";
+            if (raw.indexOf('"' + key + '"') === -1) return t;
+            var ps = JSON.parse(raw) || [], id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"), a = null, k, len = 0;
+            for (k = 0; k < ps.length; k++) if (ps[k] && ps[k].id === id) a = ps[k];
+            if (!a) a = ps[0];
+            if (Object.prototype.toString.call(t) === "[object Array]") { for (k = 0; k < t.length; k++) len += String(t[k]).length + (k ? 1 : 0); }
+            else len = String(t).length;
+            var r = a && a.resume && a.resume[key];
+            if (!r || !(Number(r.offset) > 0) || Number(r.offset) >= len || Number(r.len) !== len) return t;
+            var c = spotCut(t, r.offset);
+            return c ? c.target : t;
+          } catch (e) { return t; }
+        };
+
+        /* ── A quote: today's, one by its id, or one of a length ── */
+        if (mode === "quote") {
+          var qid = q.get("qid"), sel = set.quote;
+          if (q.get("collection") || q.get("tag") || q.has("challenge") || (!qid && sel === "favorites")) return;
+          window.__ttWait = get("/data/quotes.json").then(function (all) {
+            var it = null, norm = false;
+            if (qid) it = byId(all, qid);
+            else if (sel === "daily") { it = all[Math.floor(Date.now() / 86400000) % all.length]; norm = true; }
+            else {
+              var pool = all;
+              if (sel === "short" || sel === "medium" || sel === "long") {
+                pool = [];
+                for (var i = 0; i < all.length; i++) {
+                  var len = all[i].text.length, bk = len < 80 ? "short" : len < 200 ? "medium" : "long";
+                  if (bk === sel) pool.push(all[i]);
+                }
+                norm = true;
+                if (!pool.length) { pool = all; norm = false; }
+              }
+              it = pool[Math.floor(Math.random() * pool.length)];
+            }
+            if (!it || !it.text) return;
+            var text = String(it.text);
+            if (norm) text = text.replace(/^\s+/, "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
+            /* Verse keeps its lines, as buildText() types it. */
+            if (/\n/.test(text)) text = text.split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); });
+            /* A quote by its id, from where it was left. */
+            if (qid) text = spotFrom("quote:" + it.id, text);
+            draw(text, LONG, "quote", "quote");
+            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", srcLine(it)]]);
+            window.__ttFirst = { variant: "quote", sel: qid ? "id" : sel, qid: it.id, target: text };
+            listen();
+          }).catch(function () {});
+          return;
+        }
+        if (mode !== "other") return;
+        if (q.has("ranked")) return;
+
+        /* ── A challenge: its name and what clears it ── */
+        if (q.has("challenge")) {
+          window.__ttWait = get("/data/challenges.json").then(function (all) {
+            var c = byId(all, q.get("challenge"));
+            /* An old id names the challenge it became. */
+            if (c && c.alias) c = byId(all, c.alias);
+            if (!c) return;
+            title("tt-challenge-header", c.name);
+            var goal = [];
+            /* Speeds in the person's unit (__gtSpeed, base.njk). */
+            var sp = window.__gtSpeed || function (w) { return w + " wpm"; }, sps = window.__gtSpeeds || String;
+            if (c.goal && c.goal.wpm) goal.push(sp(c.goal.wpm));
+            if (c.goal && c.goal.acc) goal.push(c.goal.acc + "% accuracy");
+            var rules = (c.rules && Object.keys(c.rules).length) || c.stopOnError === true;
+            if (/^(quote|idiom|poem|parable)$/.test(c.mode || "")) return;
+            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source", (rules || !goal.length) && c.blurb ? esc(sps(c.blurb)) : ""]]);
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A lesson: its number and title, its keys and the pass rule,
+           and its text when the lesson sets one, from the lesson's own
+           file (src/lesson-item-data.njk) ── */
+        if (q.has("lesson")) {
+          var lid = parseInt(q.get("lesson"), 10);
+          window.__ttWait = get("/data/lessons/" + lid + ".json").then(function (L) {
+            if (!L || L.id !== lid) return;
+            title("tt-lesson-header", "Lesson " + (L.n || lid) + ": " + (L.title || ""));
+            var parts = [["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : ""], ["tt-lesson-rule", "Pass with {{ course.passAcc }}% accuracy at " + (window.__gtSpeed ? window.__gtSpeed({{ course.passWpm }}) : "{{ course.passWpm }} wpm") + " or faster."]];
+            if (L.source === "literal" && L.text && !(L.adaptive && !L.keys)) {
+              var text = String(L.text).trim();
+              draw(text, "tt-text--full", "", "lesson");
+              window.__ttFirst = { variant: "lesson", id: lid, target: text };
+              listen();
+            }
+            caption(parts);
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A book page (one from the library): the chapter above, the
+           book and the page under the text. The book's outline first,
+           then the part of the book that holds the chapter. ── */
+        var slug = q.get("book");
+        if (slug && !/^(custom|wiki|song):/.test(slug)) {
+          var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
+          var base = "/data/books/" + encodeURIComponent(slug) + "/";
+          window.__ttWait = get(base + "index.json").then(function (b) {
+            var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
+            if (!info) return;
+            title("tt-book-header", info.display || info.title);
+            var bl = d.querySelector("#tt-back-link .tt-back-link__label");
+            /* "Back to Poetry, by John Keats" for a bare title (lib/book-title.js). */
+            if (bl && b.title) bl.textContent = "Back to " + (b.alone || b.title);
+            /* A book in one part carries it in its outline (book-parts.mjs). */
+            return (info.part === 0 && b.text && b.text.chapters ? Promise.resolve(b.text) : get(base + info.part + ".json")).then(function (p) {
+              var raw = p.chapters[ci - p.first] || [], paras = [];
+              for (var i = 0; i < raw.length; i++) paras.push(typeof raw[i] === "string" ? { id: "p" + i, text: raw[i] } : raw[i]);
+              var target, counter;
+              if (page != null) {
+                /* Pages are cut by length; the outline says where each
+                   starts (engine/book-structure.js pageStarts). An outline
+                   from before that has none, and pages by six. */
+                var starts = info.pages && info.pages.length ? info.pages : null;
+                var from = starts ? starts[page] : page * 6, to = starts ? (page + 1 < starts.length ? starts[page + 1] : paras.length) : page * 6 + 6;
+                var slice = from == null ? [] : paras.slice(from, to);
+                if (!slice.length) return;
+                target = [];
+                var joins = [];
+                /* A verse paragraph's lines, each its own block, as
+                   paragraphBlocks in engine/book-structure.js draws it,
+                   and set close together (lineJoins). */
+                for (var s = 0; s < slice.length; s++) { var ls = String(slice[s].text).split("\n"); for (var k = 0; k < ls.length; k++) { target.push(ls[k]); joins.push(k < ls.length - 1); } }
+                target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
+                if (target && target.length && typeof target !== "string") target.joins = joins.slice(joins.length - target.length);
+                counter = "Page " + (page + 1) + " of " + (starts ? starts.length : Math.max(1, Math.ceil(info.n / 6)));
+              } else {
+                var at = 0;
+                if (pid) { at = -1; for (var x = 0; x < paras.length; x++) if (paras[x].id === pid) at = x; }
+                if (at < 0 || !paras[at]) return;
+                var one = String(paras[at].text).split("\n");
+                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, one.length > 1 ? one : paras[at].text);
+                if (one.length > 1 && typeof target !== "string") { var oj = []; for (var q = 0; q < one.length; q++) oj.push(q < one.length - 1); target.joins = oj.slice(oj.length - target.length); }
+                counter = "Paragraph " + (at + 1) + " of " + paras.length;
+              }
+              draw(target, LONG, "book", "book");
+              caption([["tt-book-title", '<cite class="work">' + esc(b.title) + '</cite>'], ["tt-book-author", esc(b.author)], ["tt-book-page", counter]]);
+              window.__ttFirst = { variant: "book", slug: slug, target: target };
+              listen();
+            });
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A poem, parable or idiom by its id ── */
+        var cm = q.get("mode"), pin = q.get(cm === "idiom" ? "iid" : "pid");
+        var files = { poem: "/data/poetry.json", parable: "/data/parables.json", idiom: "/data/idioms.json" };
+        if (files[cm] && pin) {
+          window.__ttWait = get(files[cm]).then(function (all) {
+            var it = byId(all, pin);
+            if (!it || !it.text) return;
+            var target;
+            if (cm === "poem") {
+              target = String(it.text).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); });
+            } else if (cm === "parable") {
+              var body = String(it.text || "").trim();
+              target = it.moral ? [body, String(it.moral).trim()] : body;
+            } else target = it.text;
+            target = spotFrom(cm + ":" + pin, target);
+            if (cm !== "idiom") title("tt-attribution", it.title);
+            draw(target, LONG, cm, cm);
+            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" ? srcLine(it) : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
+            window.__ttFirst = { variant: cm, id: pin, target: target };
+            listen();
+          }).catch(function () {});
+        }
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
+
+  {# tabindex="-1" so practice-boot can move focus here the moment the
+     card is drawn. It is not in the tab order (-1, not 0); it is a
+     landing place, so a keyboard user lands at the top of the card and
+     tabs forward through its actions instead of being held inside the
+     typing input, which used to swallow Tab. It sits right after the
+     text and takes its place while it shows (test-bar.css). #}
+  <div id="tt-results" class="results" tabindex="-1" hidden></div>
+
+  {# The credit for a list derived from someone else's work. Until
+     7 November 2026 it was a line under the text whenever the run's
+     words came from such a list; the owner asked for it out of sight,
+     because it pulled the eye from the words. Creative Commons lets the
+     credit go wherever is reasonable for the medium, a link to a page
+     that holds it included (notes/credit-placement.md), so nothing
+     shows while someone types: the results card's Details has it, in
+     these words, with a link to the list's own page
+     (practice-boot.js, sourceCreditLines), and the list pages,
+     /wordlists/ and /license/ carry it in full. The options that need
+     it carry data-credit (the list's own page) and data-credit-kind
+     (which line) in the picker above, so the registry stays the one
+     place that knows a list's source. The deed links are
+     rel="noopener", not rel="license": the licence covers the source,
+     not this page. #}
+  <template id="tt-list-credits">
+    <span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span>
+    <span data-credit-kind="wordfreq">Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
+    <span data-credit-kind="frequencywords">Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
+    <span data-credit-kind="wikipedia">Most of these words are from Wikipedia's <a href="https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" rel="noopener">Commonly misspelled English words</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; the list is shared under the same license.</span>
+  </template>
+  {# Lists held back (src/_data/wordlistsHidden.js), by name, for the note
+     practice-boot.js shows when a saved setting still names one. #}
+  <script type="application/json" id="tt-held-back-lists">{ {%- for w in wordlistsHidden %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }</script>
+
+  <div class="practice-page__bottom">
+    <p class="tt-keys">
+      <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
+      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best."><kbd>Esc</kbd> end the test</span>
+    </p>
+  </div>
+</div>

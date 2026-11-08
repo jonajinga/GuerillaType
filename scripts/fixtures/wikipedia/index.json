@@ -1,0 +1,187 @@
+{
+ "en.wikipedia.org/api/rest_v1/feed/featured/2026/11/08": {
+  "file": "7ac8ae0876e2.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/aggregated-feed/0.5.0\""
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AAlbert_Einstein_Head_cleaned.jpg": {
+  "file": "d5bfde37b97e.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AAlbert_Tangora_typing_1938.jpg": {
+  "file": "f253cbb4439c.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AH2O_2D_labelled.svg": {
+  "file": "1641f6aea71d.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AKiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg": {
+  "file": "042a1d695e77.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AMEK_II-371.jpg": {
+  "file": "463e7bffb307.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3AMercury_in_true_color.jpg": {
+  "file": "d9212a00a9f8.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3APythagorean.svg": {
+  "file": "e2c34b48abe6.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=800&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CCredit%7CNonFree%7CAttributionRequired%7CUsageTerms&titles=File%3APython-logo-notext.svg": {
+  "file": "d8e981ca20c2.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=19694": {
+  "file": "5305f6b9c459.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=23862": {
+  "file": "1d8d9cacbc62.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=26513034": {
+  "file": "43d9771311bf.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=33306": {
+  "file": "8477b938ba35.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=34078105": {
+  "file": "6d2ac3b83e80.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=37652": {
+  "file": "83b567f87e9c.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=44365": {
+  "file": "ceee73ab1212.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=504869": {
+  "file": "c88ba5a0fd39.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&redirects=1&prop=info%7Crevisions%7Cpageimages%7Cdescription&rvprop=ids%7Ctimestamp&piprop=name&pageids=736": {
+  "file": "8c7de59c3335.json.gz",
+  "status": 200,
+  "type": "application/json; charset=utf-8"
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383422673/html": {
+  "file": "42c6226cce18.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383471441/html": {
+  "file": "77bbc32114c2.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383556879/html": {
+  "file": "65fff92fc17a.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383677129/html": {
+  "file": "5f1707cd663f.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383678136/html": {
+  "file": "d0b80be8876a.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383747851/html": {
+  "file": "d484f4b5390e.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1383957106/html": {
+  "file": "bc696ddc03ae.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1384427566/html": {
+  "file": "d5ae6b0a36e7.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/revision/1384436628/html": {
+  "file": "2bfd1513cef0.html.gz",
+  "status": 200,
+  "type": "text/html; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/HTML/2.8.0\""
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=albert%20einstein&limit=10": {
+  "file": "65e338b55dbc.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=kyoto&limit=10": {
+  "file": "b2f2dcff0ec4.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=mercury%20(planet)&limit=10": {
+  "file": "890b756d3524.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=pythagorean%20theorem&limit=10": {
+  "file": "7cee766b81d7.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=python%20(programming%20language)&limit=10": {
+  "file": "166d1a3cd85c.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=qzxqzxqzxqzx&limit=10": {
+  "file": "2758a9e2fd70.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=touch%20typing&limit=10": {
+  "file": "4dcfb0c4b818.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=typewriter&limit=10": {
+  "file": "6fb068a5c7fd.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "en.wikipedia.org/w/rest.php/v1/search/page?q=water&limit=10": {
+  "file": "38c3c44231cf.json.gz",
+  "status": 200,
+  "type": "application/json"
+ },
+ "thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/MEK_II-371.jpg/960px-MEK_II-371.jpg": {
+  "file": "95cc5d04165c.jpeg.gz",
+  "status": 200,
+  "type": "image/jpeg"
+ }
+}

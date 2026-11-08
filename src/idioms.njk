@@ -1,0 +1,11 @@
+---
+layout: layouts/base.njk
+title: "Idioms"
+description: "Common English idioms, each with its meaning. Pick one and type it."
+---
+<header class="page__head">
+  <h1>Idioms</h1>
+</header>
+
+{% set lib = { kind: "idiom", search: "Search idioms and meanings", label: "Search idioms", random: "Random idiom", suggest: "Know an idiom that belongs here?", suggestLink: "Suggest an idiom" } %}
+{% include "partials/corpus/list.njk" %}

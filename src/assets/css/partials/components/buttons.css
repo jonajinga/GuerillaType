@@ -1,0 +1,69 @@
+/* Buttons — two styles: outline and solid. Ink on paper; hover inverts.
+   Both colours flip with the theme, so contrast holds in light and dark. */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.7em 1.4em;border:1px solid var(--fg-0);
+  background:transparent;color:var(--fg-0);
+  text-decoration:none;font-weight:var(--fw-semibold);font-size:.9375rem;line-height:1.1;letter-spacing:.02em;
+  min-height:44px;cursor:pointer;white-space:nowrap;border-radius:0;
+  transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  font-family:var(--font-sans);
+  position:relative;
+}
+.btn:hover{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:1em;height:1em;flex-shrink:0}
+/* .btn sets display:inline-flex, which beats the UA sheet's
+   [hidden]{display:none}, so every `pauseBtn.hidden = true` on the game
+   pages was doing nothing -- Pause sat next to Start before a round had
+   begun on Boss Battle, Word Snake and Punctuation Storm alike. Same
+   pattern every other component in this directory already uses
+   (.vkbd[hidden], .live-kb[hidden], .seg-picker[hidden] ...). */
+.btn[hidden]{display:none}
+
+/* Primary — solid ink. */
+.btn--primary{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.btn--primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
+a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
+
+/* Secondary and ghost — the outline look, slightly quieter border. */
+.btn--secondary{border-color:var(--fg-0);color:var(--fg-0)}
+.btn--secondary:hover{background:var(--fg-0);color:var(--bg-0)}
+.btn--ghost{border-color:var(--rule);color:var(--fg-1);background:transparent}
+.btn--ghost:hover{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
+
+/* Danger keeps its functional red: it is the one button that destroys. */
+.btn--danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn--danger:hover{background:var(--bad);border-color:var(--bad);color:#fff}
+
+.btn--big{padding:.9em 1.8em;font-size:1rem}
+.btn--small{padding:.45em .9em;min-height:0;font-size:var(--fs-200)}
+/* A small primary button is a row action (Open, Type this) repeated
+   down a list; solid ink forty times over is a wall. Outline at rest,
+   solid on hover, like every other button. */
+.btn--small.btn--primary{background:transparent;color:var(--fg-0)}
+.btn--small.btn--primary:hover{background:var(--fg-0);color:var(--bg-0)}
+.btn--block{display:flex;width:100%}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;pointer-events:none}
+
+.site-footer a.btn--primary{color:var(--bg-0)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.btn{border:1px solid transparent;background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius);letter-spacing:0;font-weight:var(--fw-medium)}
+.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+.btn--small{border-radius:var(--radius-sm)}
+.btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+
+/* An icon button, for a secondary action beside a primary one (the
+   library's pages, 1 November 2026): no fill until pointed at, a 44 px
+   target, and a name for a screen reader (aria-label) and on hover and
+   focus (data-tip). Pressed, its icon fills. */
+.btn--icon{width:44px;height:44px;min-height:44px;padding:0;gap:0;background:transparent;color:var(--fg-1)}
+.btn--icon:hover,.btn--icon:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+.btn--icon .icon{width:20px;height:20px}
+.btn--icon[aria-pressed="true"]{color:var(--fg-0)}
+.btn--icon[aria-pressed="true"] .icon{fill:currentColor}

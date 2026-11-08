@@ -1,0 +1,384 @@
+/* Site bootstrap — runs on every page. Handles the light and dark
+   switch, profile init, and the back-to-top button. The navigation's
+   behavior is nav.js. */
+
+import { migrate } from "./storage.js";
+import { getActive, updateActive } from "./profiles.js";
+import { Analytics } from "./analytics.js";
+import { wireShareButtons } from "./share/share.js";
+import "./nav.js";
+import "./shortcuts.js";
+import "./prefetch.js";
+import "./search.js";
+import "./panel-links.js";
+import "./pwa.js";
+import "./debug-overlay.js";
+import { applyLook } from "./look.js";
+import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
+import { readPair, writePair, modeNow } from "./util/theme-pair.js";
+import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
+import { initThemeAuto } from "./theme-auto.js";
+import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
+
+/* A migration that cannot finish (a full disk, mostly) throws rather
+   than advance the version marker past work it did not do, so the next
+   page load tries again. The page still has to boot. */
+try { migrate(); } catch (e) { console.warn("[storage] migration did not complete:", e); }
+const _profile = getActive(); // ensure default profile exists
+/* Keeps tt:speed-unit, the copy of the speed unit the first paint reads
+   (util/speed-unit.js), in step with the profile. When the two differed
+   (a unit that arrived by sync, on another tab), the first paint used
+   the old copy, so the page's own labels are put right here. */
+{
+  const unit = speedUnit();
+  if (unit !== (window.__gtUnit || "wpm")) fillUnitLabels(document, unit);
+}
+
+/* Optional accounts. The tag is only in builds that were given an API
+   origin, so without it nothing is imported and nothing is requested.
+   Not awaited: sign-in state must never hold up the page. With the tag
+   present, an anonymous visitor still makes no request -- see promise 1
+   at the top of account.js. */
+if (document.querySelector('meta[name="gt-api"]')) {
+  import("./account.js").then((m) => m.bootAccount()).catch(() => {});
+}
+
+/* Share buttons, every page. The listener is delegated from the
+   document, so a button rendered later (the results card is built when
+   a run finishes) is wired without anyone remembering to call this
+   again. Contract: any <button type="button" data-share ...> opens the
+   sheet. See assets/js/share/share.js. */
+wireShareButtons();
+
+/* Site-wide analytics. Umami auto-records pageviews; these add
+   GuerillaType layer events (LCP buckets, uncaught errors,
+   external-link clicks, PWA install). */
+(function siteAnalytics() {
+  const slug = document.body.dataset.page || "unknown";
+  try {
+    if ("PerformanceObserver" in window) {
+      const po = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const last = entries[entries.length - 1];
+        if (!last) return;
+        const ms = Math.round(last.renderTime || last.loadTime || last.startTime || 0);
+        if (!ms) return;
+        const bucket = ms < 1500 ? "good" : ms < 2500 ? "needs_improvement" : "poor";
+        Analytics.perfTiming({ metric: "LCP", ms, bucket, page: slug });
+        po.disconnect();
+      });
+      po.observe({ type: "largest-contentful-paint", buffered: true });
+    }
+  } catch {}
+  window.addEventListener("error", (e) => {
+    try { Analytics.jsError({ msg: String(e.message || "").slice(0, 200), page: slug }); } catch {}
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    try {
+      const r = (e.reason && (e.reason.message || String(e.reason))) || "promise";
+      Analytics.jsError({ msg: String(r).slice(0, 200), page: slug, kind: "promise" });
+    } catch {}
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    try {
+      const href = a.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("mailto:")) return;
+      const u = new URL(href, location.href);
+      if (u.origin !== location.origin) {
+        Analytics.externalLinkClicked({ host: u.hostname, page: slug });
+      }
+    } catch {}
+  });
+  window.addEventListener("appinstalled", () => Analytics.pwaInstalled({ page: slug }));
+})();
+
+// ── Apply user preferences that affect global CSS ────────────────
+// data-whitespace drives the typing-surface space marker; data-cursor
+// is reserved for future per-profile cursor styles.
+(function applyPreferences() {
+  const prefs = (_profile && _profile.preferences) || {};
+  const root = document.documentElement;
+  if (prefs.whitespaceMark) root.setAttribute("data-whitespace", prefs.whitespaceMark);
+  if (prefs.cursorStyle) root.setAttribute("data-cursor", prefs.cursorStyle);
+  /* Typing font, local font, font size and line width: look.js
+     turns them into CSS variables on <html> and fetches the one
+     webfont the person chose. It also puts the background picture
+     behind the page, when one is chosen. */
+  applyLook(prefs);
+  // Theme preset: only override the no-flash script's choice if the
+  // user explicitly picked one.
+  if (prefs.themePreset) {
+    /* The no-flash script in base.njk can only read localStorage. A
+       preset that arrived another way (sync from another device, an
+       import) is copied there, so the next page paints in it from the
+       first frame instead of flashing the old theme first. On this page
+       it goes on once its file has loaded (util/theme-css.js), unless
+       something else has changed the theme in the meantime. */
+    const want = prefs.themePreset;
+    try { if (localStorage.getItem("tt:theme") !== want) localStorage.setItem("tt:theme", want); } catch {}
+    const before = root.getAttribute("data-theme");
+    if (before !== want) {
+      if (themeCssReady(want)) root.setAttribute("data-theme", want);
+      else loadThemeCss(want).then((ok) => { if (ok && root.getAttribute("data-theme") === before) root.setAttribute("data-theme", want); });
+    }
+  }
+  /* A theme built on /settings/ is stored as preferences.theme =
+     "custom:<id>", with its tokens in preferences.customThemes[].
+     Nothing ever read that back: theme-builder.js sets the tokens as
+     inline style on the <html> of the page you are standing on, so a
+     saved custom theme applied on the settings page and then vanished
+     on the next navigation. Re-apply it here, on every page, alongside
+     the preset above.
+
+     Values are restricted to hex colours. The builder's inputs are
+     <input type="color"> and can produce nothing else, but a theme can
+     also arrive through Import from pasted JSON, and a CSS value is
+     allowed to contain url() -- which would fetch. The site already
+     loads fonts, analytics and the import parsers from known third
+     parties; what it must not do is let a pasted string add an unknown
+     one, which is a request the user never agreed to and cannot see. */
+  const customId = typeof prefs.theme === "string" && prefs.theme.indexOf("custom:") === 0
+    ? prefs.theme.slice(7)
+    : null;
+  if (customId && Array.isArray(prefs.customThemes)) {
+    const saved = prefs.customThemes.find((t) => t && t.id === customId);
+    paintCustomTheme((saved && saved.tokens) || null);
+  }
+  if (prefs.keyboardFingerColors) root.setAttribute("data-finger-colors", "true");
+})();
+
+// ── Header height var ────────────────────────────────────────────
+// Sticky toolbars and section panels sit just below the header, and
+// links to a part of a page land below it. Its height varies with the
+// width and the fonts, so measure it and expose it as --header-h.
+function syncHeaderHeight() {
+  const h = document.querySelector(".site-header");
+  if (h) document.documentElement.style.setProperty("--header-h", h.offsetHeight + "px");
+}
+syncHeaderHeight();
+window.addEventListener("load", syncHeaderHeight);
+window.addEventListener("resize", syncHeaderHeight);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeaderHeight);
+
+// ── Light and dark ───────────────────────────────────────────────
+/* The header's switch (from 768 px), the phone menu's "Dark theme" row,
+   Alt+T and the Settings row all call this. It switches between the
+   person's light theme and their dark theme, and never drops a chosen
+   one (plans/navigation.md, section 5; design system phase 2, item 1):
+   each side remembers the theme last used on it, a built theme
+   included, so a reader on Nord who switches to light and back is on
+   Nord again. The themes are chosen in Settings (decision 8). The pair
+   itself is kept by util/theme-pair.js. */
+window.toggleTheme = function () {
+  const root = document.documentElement;
+  const mode = modeNow();
+  const other = mode === "dark" ? "light" : "dark";
+  let prefs = null;
+  try { const p = getActive(); prefs = p && p.preferences; } catch {}
+  const pair = readPair();
+  pair[mode] = { theme: root.getAttribute("data-theme") || mode, custom: isCustomThemeChoice(prefs) ? prefs.theme : null };
+  const kept = pair[other];
+  const want = kept && typeof kept.theme === "string" && kept.theme ? kept : { theme: other, custom: null };
+  writePair(pair);
+  /* The kept theme's file is usually here already (preloadOtherSide,
+     below), and then this all happens at once. A theme that no longer
+     exists, whose file cannot be had, or that is not of the other kind
+     gives way to the plain Light or Dark. */
+  return window.setTheme(want.theme).then((ok) => {
+    if (!ok || modeNow() !== other) return window.setTheme(other);
+    if (want.custom) {
+      try {
+        const id = String(want.custom).slice(7);
+        const saved = ((getActive() || {}).preferences || {}).customThemes || [];
+        const t = Array.isArray(saved) ? saved.find((x) => x && x.id === id) : null;
+        if (t) {
+          updateActive((q) => { q.preferences = q.preferences || {}; q.preferences.theme = want.custom; return q; });
+          paintCustomTheme(t.tokens || null);
+        }
+      } catch {}
+    }
+    return true;
+  });
+};
+
+/* Apply a named theme and persist it. Returns a promise of whether it
+   went on. Light, Dark and any theme whose file is already on the page
+   go on at once, before this returns; any other waits for its file
+   (util/theme-css.js), and the theme on screen stays until then. When
+   two calls overlap, the later one wins. */
+let themeWanted = null;
+window.setTheme = function (theme) {
+  if (!theme) return Promise.resolve(false);
+  themeWanted = theme;
+  if (themeCssReady(theme)) { putTheme(theme); return Promise.resolve(true); }
+  return loadThemeCss(theme).then((ok) => {
+    if (!ok || themeWanted !== theme) return false;
+    putTheme(theme);
+    return true;
+  });
+};
+function putTheme(theme) {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", theme);
+  try { localStorage.setItem("tt:theme", theme); } catch {}
+  /* Choosing a theme is choosing it over a theme built on /settings/,
+     whose inline tokens would otherwise cover it (see custom-theme.js). */
+  liftCustomTheme();
+  /* A preset saved in Settings is re-applied on every page load, so a
+     theme switched from the header lasted one page. When a preset is
+     set, the new choice replaces it; a built theme is dropped from the
+     choice, or the next page paints it back. */
+  try {
+    const p = getActive();
+    const prefs = p && p.preferences;
+    const stalePreset = !!(prefs && prefs.themePreset && prefs.themePreset !== theme);
+    if (stalePreset || isCustomThemeChoice(prefs)) {
+      updateActive((q) => {
+        q.preferences = q.preferences || {};
+        if (q.preferences.themePreset) q.preferences.themePreset = theme;
+        if (isCustomThemeChoice(q.preferences)) q.preferences.theme = null;
+        return q;
+      });
+    }
+  } catch {}
+  syncBrandMarkTheme();
+}
+/* For the gates and the console: load a theme's file without putting
+   it on. */
+window.loadThemeCss = loadThemeCss;
+
+// ── Brand mark theme swap ────────────────────────────────────────
+// The header + footer brand <img> elements have data-brand-mark.
+// Each theme has either a dark or light background; the gorilla
+// figure needs the opposite to stay readable. Done by JS (rather
+// than CSS background-image) so the icon shows reliably even if
+// the cache served a stale stylesheet.
+//
+// Themes whose `--bg-0` is a light color. Every other registered
+// theme has a dark background. Keep this list in sync with the
+// presets in tokens.css.
+/* Whether the paper is light is no longer a hand-kept list: every
+   theme block generated from src/_data/themes.js declares
+   color-scheme, so the computed value answers for every one. A style
+   read, not a layout read. */
+function syncBrandMarkTheme() {
+  const isLightBg = getComputedStyle(document.documentElement).colorScheme !== "dark";
+  // The "dark" PNG is the dark gorilla figure (for light backgrounds).
+  // The "-light" PNG is the light gorilla figure (for dark backgrounds).
+  // 96 px files drawn by scripts/gen-favicons.mjs for a 40 px logo.
+  const dark = "/assets/img/brand-mark-96.png";
+  const light = "/assets/img/brand-mark-96-light.png";
+  const target = isLightBg ? dark : light;
+  document.querySelectorAll("[data-brand-mark]").forEach((img) => {
+    if (img.getAttribute("src") !== target) img.setAttribute("src", target);
+  });
+}
+syncBrandMarkTheme();
+new MutationObserver(syncBrandMarkTheme).observe(document.documentElement, {
+  attributes: true, attributeFilter: ["data-theme"],
+});
+
+/* Follow my system, and a random theme after each run (theme-auto.js).
+   Here, after toggleTheme and setTheme exist and after the saved preset
+   was applied above, and in the same task: a switch made now is made
+   before the page is painted again. */
+initThemeAuto();
+
+/* The theme on the other side of the light and dark button, loaded once
+   the page is idle, so the button and Follow my system switch to it at
+   once instead of waiting for its file. Nothing changes on screen: a
+   theme's rules apply only while <html> carries its id. */
+function preloadOtherSide() {
+  const other = modeNow() === "dark" ? "light" : "dark";
+  const kept = readPair()[other];
+  if (kept && typeof kept.theme === "string") loadThemeCss(kept.theme);
+  keepThemeOffline([document.documentElement.getAttribute("data-theme"), kept && kept.theme]);
+}
+/* The service worker keeps these theme files for offline use (sw.njk,
+   "gt:keep-theme"). The file this page opened with was fetched before
+   the worker controlled the page on a first visit, so it would not
+   otherwise be kept. Light and Dark are in global.css, which it keeps
+   anyway. */
+function keepThemeOffline(ids) {
+  const urls = ids.filter((id) => typeof id === "string" && id !== "light" && id !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)).map(themeCssUrl);
+  if (!urls.length || !("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage({ type: "gt:keep-theme", urls }); }).catch(() => {});
+}
+if ("requestIdleCallback" in window) requestIdleCallback(preloadOtherSide, { timeout: 4000 });
+else setTimeout(preloadOtherSide, 2000);
+
+// Full screen is the browser's own (F11): the site's button, and the
+// More menu item that called it, were removed on 1 November 2026.
+
+
+// ── Back to top ──────────────────────────────────────────────────
+const back = document.getElementById("back-to-top");
+if (back) {
+  const sync = () => { back.hidden = window.scrollY < 600; };
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
+// ── Page-specific boot via data-page on body ─────────────────────
+// Each dynamic import URL carries the build's cssVersion as a query
+// string so the service worker treats each new build as a fresh
+// module URL and refetches instead of serving the previous build's
+// cached copy. Without this the SW would happily keep serving last
+// week's practice-boot.js while the user wonders why their freshly
+// shipped fix never appeared.
+const page = document.body.dataset.page;
+const _v = window.__cssVersion ? "?v=" + window.__cssVersion : "";
+const map = {
+  practice: () => import("./pages/practice-boot.js" + _v),
+  "practice-game": () => import("./pages/game-boot.js" + _v),
+  "practice-race": () => import("./pages/race-boot.js" + _v),
+  "practice-boss": () => import("./pages/boss-boot.js" + _v),
+  "practice-storm": () => import("./pages/storm-boot.js" + _v),
+  /* The home page is the typing test (plans/app.md, decision 13): the
+     same partial as /practice/, booted by the same script. */
+  index: () => import("./pages/practice-boot.js" + _v),
+  home: () => import("./pages/practice-boot.js" + _v),
+  lessons: () => import("./pages/lessons-boot.js" + _v),
+  challenges: () => import("./pages/challenges-boot.js" + _v),
+  drills: () => import("./pages/drills-boot.js" + _v),
+  wordlists: () => import("./pages/wordlists-boot.js" + _v),
+  custom: () => import("./pages/custom-boot.js" + _v),
+  /* These two also open over any page (panel-links.js, panels.js), so
+     their modules wait to be called. */
+  settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),
+  /* Stats is asked for twice (a module that failed is kept as a failure
+     for the life of the page, so the second ask is under a new
+     address), and if it still does not come, the page says so, with a
+     button that loads it again, rather than showing an empty page. */
+  stats: () => import("./pages/stats-boot.js" + _v)
+    .catch(() => import("./pages/stats-boot.js" + _v + (_v ? "&" : "?") + "retry=1"))
+    .then((m) => m.mountStats({ root: document.getElementById("main") || document.body }))
+    .catch((err) => {
+      console.warn("[boot] stats", err);
+      const host = document.getElementById("main");
+      if (!host || host.querySelector("[data-stats-failed]")) return;
+      const p = document.createElement("p");
+      p.className = "stats-part-error";
+      p.setAttribute("role", "alert");
+      p.dataset.statsFailed = "";
+      p.textContent = "Stats did not load, because part of it did not arrive. Check your connection, then ";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn--small";
+      b.textContent = "Try again";
+      b.addEventListener("click", () => location.reload());
+      p.append(b);
+      host.prepend(p);
+    }),
+  quotes: () => import("./pages/quotes-boot.js" + _v),
+  contact: () => import("./pages/contact-boot.js" + _v),
+  idioms: () => import("./pages/corpus-boot.js" + _v),
+  parables: () => import("./pages/corpus-boot.js" + _v),
+  poetry: () => import("./pages/corpus-boot.js" + _v),
+  wikipedia: () => import("./pages/wikipedia-boot.js" + _v),
+  "share-result": () => import("./pages/share-boot.js" + _v),
+  "public-profile": () => import("./pages/u-boot.js" + _v),
+};
+if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

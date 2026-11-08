@@ -1,0 +1,70 @@
+{# The data the test's text is drawn from, asked for in the head, beside
+   the stylesheet the first paint waits for (layouts/base.njk,
+   headScript, which places this before the stylesheet: after it, an
+   inline script would wait for the stylesheet to arrive). A lesson's own file is half a kilobyte and the
+   stylesheet about forty, so on a phone the data is in before the page
+   can paint, and the early script under the text (typing-shell.njk)
+   draws the title, the caption and, where the address fixes it, the
+   text, in the first paint. Until 1 November 2026 this asked from the
+   body, and the title painted a frame or more after everything else.
+
+   The requests are plain fetches, left in window.__ttPend by address:
+   the early script takes them from there, and practice-boot.js asks for
+   the same addresses later and has them from the browser's cache. A
+   book page asks for the book's outline and then the part that holds
+   its chapter (scripts/lib/book-parts.mjs). The home page asks only
+   when the test it opens on is a quote. #}
+{# The background sound's button (bg-sound-ui.js), when a sound is
+   chosen in this browser: set on <html> before the bar is drawn, so the
+   button is there from the first paint and nothing beside it moves. #}
+<script>{% minscript %}
+(function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
+{% endminscript %}</script>
+<script>{% minscript %}
+(function(){
+  try{
+    var q = new URLSearchParams(location.search), m = q.get("mode"), f = [], pend = window.__ttPend = {};
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+    var deep = q.has("lesson") || q.has("drill") || q.has("book") || q.has("custom") || q.has("challenge") || q.has("ranked");
+    var get = function (u) {
+      var p = fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
+      p.catch(function () {});
+      pend[u] = p;
+      return p;
+    };
+    var book = q.get("book");
+    /* Read in the test bar (typing-shell.njk; practice-boot.js,
+       readKind, keeps it right after): a text from the library, by the
+       address or the test chosen last. Set on <html> here, before the
+       body is drawn, so the button is in every frame the page paints. */
+    var rm = m || (!deep ? saved.m : "");
+    if (!q.has("challenge") && !q.has("ranked") && (/^(quote|idiom|poem|parable)$/.test(rm || "") || (book && !/^custom:/.test(book)))) document.documentElement.setAttribute("data-read-text", "");
+    /* Previous and Next quote in the bar, for a quote test, from the
+       first paint (practice-boot.js, syncQuoteSteps, keeps it right). */
+    if (!deep && rm === "quote") document.documentElement.setAttribute("data-quote-test", "");
+    /* Restart paragraph, Skip sentence and Skip paragraph in the bar, for
+       a long text (a book, a poem, a parable, an idiom or one of your
+       texts typed as itself), from the first paint (practice-boot.js,
+       longTextRun and syncLongTextItems, keeps it right). */
+    if (!q.has("challenge") && !q.has("ranked") && !q.has("lesson") && !q.has("drill") && !((rm === "custom" || q.has("custom")) && q.get("cm") === "1")
+      && (book || q.has("custom") || /^(custom|book|idiom|poem|parable|fable)$/.test(rm || ""))) document.documentElement.setAttribute("data-long-text", "");
+    if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
+    else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
+    else if (q.has("drill")) f.push("/data/drills.json");
+    else if (book && !/^custom:/.test(book)) {
+      var base = "/data/books/" + encodeURIComponent(book) + "/", ch = parseInt(q.get("ch"), 10);
+      get(base + "index.json").then(function (b) {
+        var info = b.chapters[ch >= 0 && b.chapters[ch] ? ch : 0];
+        /* A book in one part has it in the outline (book-parts.mjs). */
+        if (info && !(info.part === 0 && b.text)) get(base + info.part + ".json");
+      }).catch(function () {});
+    }
+    else if (m === "quote" || (!m && !deep && saved.m === "quote")) f.push("/data/quotes.json");
+    else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
+    else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
+    else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");
+    for (var i = 0; i < f.length; i++) get(f[i]);
+  }catch(e){}
+})();
+{% endminscript %}</script>

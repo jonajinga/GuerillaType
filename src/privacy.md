@@ -1,0 +1,140 @@
+---
+layout: layouts/article.njk
+title: "Privacy"
+description: "What GuerillaType keeps, where it keeps it, and what it counts. No account needed, no cookies for tracking, and nothing that follows you from site to site."
+---
+
+## Privacy at a glance
+
+- {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated handle and the profiles you choose to keep in your account; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
+- {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
+- No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed.
+
+## What stays on your device
+
+All of it:
+
+- Profiles, settings, runs, daily activity, your texts.
+- Per-key and per-bigram timing data used by the adaptive engine.
+- Theme preference, keyboard layout selection.
+- The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
+- The keys that can delete the short links this browser made, if it made any.
+- Whether a background sound was playing when you left a page, kept for this tab only, in its `sessionStorage`, so the next page can offer it again.
+- The Wikipedia articles you opened, so you can read and type them offline (see [Wikipedia articles](#wikipedia-articles)).
+
+This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
+
+**Your background picture.** A picture you choose from your device in Settings → Look → Background is made smaller in your browser and kept in its IndexedDB storage, in a database named `gt-own-picture`, one per profile. Your browser shows it from there; it is never uploaded{% if site.accounts.enabled %}, never synced to your account{% endif %}, and never in a backup, a settings file, a preset or a share link. Its file name and any data the file carried, such as where a photo was taken, are not kept. Delete your picture, deleting the profile, or Delete everything in Settings deletes it.
+
+**Highlights and notes.** The passages you highlight and the notes you write are kept in this browser's IndexedDB storage, in a database named `gt-highlights`, one set per profile. {% if site.accounts.enabled %}Signed in, those on texts from the library and on Wikipedia articles also go to your own account with the rest of the profile, so your other devices have them; those on your own texts never leave this device. {% endif %}Nobody else can see them. They are never in a share link, a link preview, a public profile or the analytics. They are in the backup file Export JSON saves, and deleting the profile, or Delete everything, deletes them.
+
+{% if site.accounts.enabled %}Signed in, a copy of each profile you add to your account is kept there too, so that another device you sign in on can have it. Four things never go: keystroke replays, the texts you import, the words you mistype in a text of your own, and the highlights and notes on your own texts. They stay on the device they were made on.{% endif %}
+
+<h2 id="wikipedia-articles">Wikipedia articles</h2>
+
+When you search Wikipedia here, open today's featured article or open an article, your browser asks this site, and this site asks Wikipedia. Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what.
+
+**The copy in Cloudflare's cache.** A copy of each answer from Wikipedia is kept in Cloudflare's cache, filed under the words searched, the article's number or the version's number, and nothing about who asked, so the next person who asks gets the copy: a search for a day, which version of an article is the newest for an hour, a version's text and its picture for 30 days, and each for up to a week more when Wikipedia cannot be reached. Cloudflare's standard edge logs record the request as they record any other page on the site. Your browser keeps none of these answers in its own cache.
+
+**What stays on this device.** The articles you open are kept in your browser's IndexedDB storage, in a database named `gt-wikipedia`, so you can read and type them offline and the version you started on stays the same. Recent articles, on the [Wikipedia](/wikipedia/) page, has a Delete for each, and Delete everything in Settings deletes them all. Your profile keeps the list of articles you opened, with each one's title, the version you read and how many paragraphs each of its pages has (for the figure of how far you typed), your place in each and its read mark, as it keeps a book's; that list is in your backup file like the rest of the profile.{% if site.accounts.enabled %} Signed in, it goes to your own account with the rest of the profile, as a book's place does. The text of the articles does not, apart from the words you highlight in them.{% endif %}
+
+**Analytics.** Search words and the names of articles never reach the analytics. A run of an article is counted as a run of "wikipedia", without its name, no word of it is reported as a most-missed word, and the reader and the practice page leave the article's name out of the page title the analytics script reads.
+
+**Pictures.** An article's lead picture is shown only when its license allows it, and it comes through this site too, so Wikimedia's picture servers never see your address either.
+
+<h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
+
+{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device. Signed in, sync is the other way, and it goes only to your own account.{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
+
+**What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration, and character counts, and for a words test how many words it had. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed, or for a Wikipedia article its number, the version and the page of it. That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
+
+**What travels after the `#`.** When the text is not something this site already has (one of your own texts, or the random words of a timed or word-count test), the words ride in the fragment, the part of a link after `#`. So does the keystroke replay, when a run has one, and so do the seven practice settings the run used: stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space. Without them the same keystrokes replay into a different screen. Browsers never send that part to this site: it goes to the share page and is decoded there, in the browser of whoever opened it. The one exception is a short link, below, which Share makes by sending the run to this site itself. The fragment travels with the link, though, so it reaches whoever you send the link to, and whatever service carries it on the way. Which is the other half of the point: anyone holding the link can read everything in it. A share link is public. Treat it that way.
+
+**A short link, for a run of a public text.** When you share a run of something public, such as a word list, a quote, a lesson, a book page, a Wikipedia article, a drill or a challenge, Share may ask this site to keep the run so that its link can be short: guerillatype.com/s/ and ten letters and digits. To make one, your browser sends this site everything the long link carries, the part after the `#` included: the numbers, the words of a timed or word-count test, the keystroke replay, and the practice settings. The site keeps exactly that for a year, and then deletes it. Nothing kept with it says who made it: no account, no IP address, no name. Anyone with the short link can open the run, as with the long one; it is listed nowhere, and nobody can find it without the link. When a short link cannot be made, Share uses the long link instead.
+
+**Deleting a short link.** When this browser makes a short link, it keeps a key that can delete it, in `localStorage` and nowhere else. Delete this link, in the share sheet after you share, or beside the run on the stats page, deletes the run from this site at once; for about a minute after, a copy can still open in other parts of Cloudflare's network. Clear this browser's storage and the key goes with it: the link then lasts out its year.
+
+**Which buttons carry your words.** Not all of them do. Share on a run (on a computer it copies the link, and on a phone it opens your system's share sheet), Copy link, Telegram, and email get the whole link, fragment included, or the run's short link when Share made one, because those go to a person who has to be able to read what you typed. X, Bluesky, Mastodon, Threads, LinkedIn, Reddit, Facebook, and WhatsApp get a link with nothing after the `#`: the numbers and the public content id, and none of your words.
+
+**The preview image.** The card that X, Slack or iMessage shows is a file written when the site is built. There is one per public quote, idiom, parable, poem, book, lesson, challenge, and drill, plus a grid of result cards covering every whole number of wpm up to 200, one card for anything faster, each crossed with an accuracy band. A short link shows the same card as its long link. Nothing is drawn per visitor, so no server has to receive your run in order to paint a picture of it. Cloudflare's standard edge logs record the request for a share link the same way they record the request for any other page on the site.
+
+**Analytics and the share page.** The page a share link opens loads no analytics at all, so nothing about a shared result is counted or reported. Everywhere else on this site, the analytics script is told to record a page's address without its query and without the part after the `#`. Analytics never hear a short link or its code.
+
+**A video of a run.** Under More ways to share, the sheet can make a video of a run: the typing at the speed it was typed, sped up only for a run longer than 20 seconds so the video stays short, with the speed shown on it, then the result. Your browser draws it from the replay in the link, and nothing is sent anywhere to make it. It goes only where you send the file.
+
+**Typing a shared test.** On the share page, Type this test lets you type the same text against the sharer's run, shown as a second, fainter cursor. Your run is saved to your profile as your own, like any other run, and never as theirs. The page still loads no analytics.
+
+**A Wikipedia article.** A link to a run of an article names the article and the page of it, never its words. The share page asks this site for that version of the article, as the [Wikipedia page](#wikipedia-articles) does, and shows it with Wikipedia's credit.
+
+**Your texts.** One of your texts lives only on the device that made it, so only you can share it, and only your link carries the words, in the fragment. A run of one of your texts never gets a short link, so its words never reach this site. The pre-built preview image can never show one of your texts: the machine that drew it never had the text.
+
+## Optional aggregate analytics, currently active
+
+This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
+
+**What Umami records:**
+
+- The address of the page, without its query and without the part after `#`. The tracker is loaded with `data-exclude-search` and `data-exclude-hash`, so `/practice/?book=custom:c_9f3a1b` is recorded as `/practice/`.
+- Referrer URL (where you came from).
+- Browser and operating system (for example, "Chrome on macOS").
+- Screen size bucket.
+- Country (derived from IP, then IP discarded).
+- Event names and structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. Never a Wikipedia search or the name of an article: a run of one is counted as "wikipedia". None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
+
+**What Umami does NOT record:**
+
+- Cookies (none: Umami uses anonymous hash-based session keys).
+- IP address (discarded after country lookup).
+- Name, email, account, or any persistent identifier.
+- Cross-site tracking. Nothing follows you off this domain.
+- The background sound: which one you choose, or whether you play one at all.
+- Keystroke content. For public texts only, a finished run reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
+
+Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.
+
+Umami is the only analytics this site runs.
+
+{% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
+
+Signing in is optional, and nothing on this site is locked behind it. It exists for one reason: to keep your profiles the same on every device you use.
+
+**What is stored about you.** Your email address; which provider you signed in with (Google, GitHub, or an emailed link) and the id that provider uses for you; a handle this site generates for you, which you can change for another generated one; and, per session, when it started, when it was last used and the browser it came from. Google and GitHub also offer your name and your picture. Neither is stored.
+
+**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, your level and XP with the per-key timing they are measured from, lesson and challenge progress, book and quote bookmarks, the Wikipedia articles you opened (their titles, the version you read and your place in each), daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your favorite quotes, and the ratings you gave them, and when you last opened the inbox. And your highlights on texts from the library and on Wikipedia articles: the words highlighted, where they are in the text, their style and your notes on them. Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are a quote's id and a number, so none of those holds words you typed. Four things do: the name of the profile, the names you give to saved history filters, the names of your quote collections, and your notes. They travel so that every device you sign in on shows the same names, and they are as private as the rest: nobody but you can see them. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
+
+**What sync never stores.** The text you typed. Keystroke replays. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. The texts you import, their titles, the words you mistype in them, and your highlights and notes on them. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
+
+<h3 id="public-profile">A public profile, if you turn one on</h3>
+
+A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that. When it is on, your browser publishes a short summary of the profile that was open when you turned it on, and sends it again after a sync when it has changed. The server does not work it out from your synced profiles; it shows what your browser sent and nothing more.
+
+**What a public profile publishes.** Your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. Every one of those is a number, apart from the layout, which is a name from the site's own list. The page at /u/ followed by your handle shows them with your handle, the date your account was made, the Early adopter badge if the account holds it, and any leaderboard run the server replayed and accepted itself. It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words. The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.
+
+**Who can see it.** Anyone with the address. It is not listed anywhere on this site, there is no search for handles, and the page asks search engines not to index it. It has no analytics on it, so who looks at whose profile is not recorded.
+
+**How to withdraw it.** Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working; a copy a link preview already fetched can live for a minute in a cache. Choosing a new handle changes the address, and the old one stops working at the same moment. Deleting your account deletes the public profile with everything else.
+
+**Leaderboards.** A run reaches a leaderboard only when you press Submit on its results card; nothing is sent when a run ends. Starting a ranked run asks the server for a ticket, which records your account, the board, and the time, and is deleted when the run is submitted or within about an hour of expiring. Submitting sends the run's numbers and its keystroke log. The server replays the keystrokes against the text it picked, and if the run is your fastest on that board it keeps your handle, its own numbers (speed, raw speed, accuracy, consistency, and length), the date and time, and the keystroke log. All of that is public: anyone can see the entry and watch the replay of the keystroke log, and the replay link carries the text and the keystrokes after the #. Apart from a share link you send, a submitted run is the only way a keystroke log leaves your browser. Remove my entries on the leaderboards page deletes every entry and every keystroke log of yours at once, and deleting your account does the same.
+
+**Looking at the boards.** Signed out, the leaderboards page asks the account service for the public boards only when you press Show the boards. That request carries no cookie and nothing about you, and it is the only request a signed-out visit makes to the account service. Signed in, the page asks at once, because your board shows your own entry and leaves out the people you blocked.
+
+**Reports, blocks and friends.** Report on someone's entry sends one of three fixed reasons, never words of your own. It records who reported which entry, the reason and the time, and only the site's owner sees it. Reports about your entries stay if you remove the entries, so removing and resubmitting does not clear them; deleting either account deletes them. Block hides a person's entries from you and ends any follow between you; it records the two accounts and the time, and the person is not told. The friends filter shows you and the people you follow who follow you back; a follow records the two accounts and the time. You follow someone, and see who you follow, who follows you, and who you blocked, under Settings → Account → Friends, by typing a handle exactly: there is no search and no list of anyone's handles to browse. Only you see those lists, and nobody is told when you follow or block them.
+
+**Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
+
+**How long.** A session lasts 30 days at most. Signing out deletes its record at once, and Sign out everywhere deletes every one; an expired session's record is deleted within the hour. A sign-in link works for 15 minutes. The record of a link that was used is deleted within about an hour and a half of sending; the record of one that was never used is kept for about a day, because it is what limits how many links one address can be sent in a day. A leaderboard entry, daily or all-time, stays until you press Remove my entries or delete your account. A record that a profile was deleted (its id and the time, nothing else) is kept for up to a year, so a device that has not heard about the deletion cannot bring the profile back. A deleted highlight leaves the same kind of record in the profile's copy (its id, its text and the time, nothing else) for up to a year, for the same reason. Your account and everything stored for it stay until you delete the account, which is immediate: every profile copy, every session, every link. The account's random id alone is kept for about a day afterwards, so its storage can be checked once more for anything an upload in flight left behind. The copy of your progress in your browser is not touched by any of this.
+
+**Logs.** The account service keeps no log of ordinary requests. When a request fails with an error, Cloudflare keeps a record of that error for a few days so it can be fixed.
+
+{% endif %}## Cookies
+
+{% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
+
+## Your data, your call
+
+- **Export:** Settings → Export JSON gives you your full profile, with its highlights and notes. The [highlights page](/highlights/) also exports them alone, as Markdown or plain text.
+- **Import:** Settings → Import JSON brings it back on another device.
+- **Delete:** Settings → Delete everything deletes everything from this device.
+{% if site.accounts.enabled %}- **Remove my entries:** the leaderboards page takes every entry and keystroke log of yours off every board, immediately.
+- **Delete account:** Settings → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}

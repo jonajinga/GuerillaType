@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "Search"
+description: "Search every page, quote, book, idiom, fable, and poem on GuerillaType."
+---
+<header class="page__head">
+  <h1>Search</h1>
+</header>
+
+{#- One field and the results under it, grouped by kind
+    (assets/js/search.js; plans/navigation.md, section 12). The field
+    keeps to the top of the window while the results scroll. -#}
+<section class="search-page">
+  <div class="search-page__bar">
+    <label class="search-page__field">
+      {% inlineSvg "search" %}
+      <input
+        id="search-page-input"
+        type="search"
+        class="search-page__input"
+        placeholder="Search the site"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        aria-label="Search the site"
+      >
+    </label>
+  </div>
+
+  <p id="search-page-summary" class="search-page__summary" role="status"></p>
+
+  <div id="search-page-results" class="search-page__results"></div>
+</section>
+
+<script type="module" src="/assets/js/search.js?v={{ cssVersion }}"></script>

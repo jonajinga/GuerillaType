@@ -1,0 +1,805 @@
+---
+layout: layouts/article.njk
+title: "User guide"
+description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
+cta:
+  title: "Skip the guide"
+  body: "Prefer to learn by doing? Jump straight in."
+  actions:
+    - { label: "Take a 30-second test", url: "/practice/?mode=time&duration=30", primary: true }
+    - { label: "Open the lessons", url: "/lessons/" }
+---
+
+<div class="guide-search">
+  <span class="guide-search__icon" aria-hidden="true">⌕</span>
+  <input
+    type="search"
+    class="guide-search__input"
+    id="guide-search-input"
+    placeholder="Search this guide…"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    aria-label="Search the user guide"
+  >
+  <span class="guide-search__count" id="guide-search-count" aria-live="polite"></span>
+</div>
+<script type="module" src="/assets/js/guide-search.js?v={{ cssVersion }}"></script>
+
+## Quick start
+
+If you want to skip ahead, here are the three fastest ways to begin.
+
+- **Beginner:** open the [lessons](/lessons/), start with Lesson 1. Each lesson restricts the keyboard to a small key set so you can build muscle memory without distraction.
+- **Casual:** open the [home page](/) and start typing. The first test is 30 seconds, timed; the mode bar above the text changes it, and your last choice is kept for next time.
+- **Pro:** jump into [adaptive mode](/practice/?mode=adaptive). The engine builds a model from a handful of runs and starts targeting your weakest keys.
+
+The site never asks you to sign up. Everything you do is saved to your browser's localStorage on this device.
+
+<h2 id="about">About this site</h2>
+
+<h3 id="who-it-is-for">Who it is for</h3>
+
+Anyone who types and wants to type better: a beginner learning the home row, a typist trying to break 70 wpm, a programmer practicing code, a writer warming up, a student getting ready for a typing test, or someone curious how fast they are. The site does not ask who you are or what you are working toward. Pick a test, type, see where you stand, and type another.
+
+<h3 id="why-it-exists">Why it exists</h3>
+
+Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share or look up a Wikipedia article.
+
+<h3 id="free-and-open">Free and open</h3>
+
+- **Free, with no payments of any kind.** Every feature is there for every visitor, and there is no advertising.{% if site.accounts.enabled %} An account is optional and locks nothing.{% endif %}
+- **In the public domain.** The site's code and its own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
+- **Nothing hidden.** The [privacy page](/privacy/) says exactly what is recorded, every text names its source, and your profile exports as plain JSON whenever you like.
+- **The best support is feedback.** Tell the site what works and what does not, through the [contact page](/contact/).
+- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. The source is on [GitHub](https://github.com/jonajinga/GuerillaType), and [CONTRIBUTING.md](https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md) says how to start.
+
+<h3 id="site-accessibility">Accessibility</h3>
+
+Everyone who types should be able to use this site. It is not all the way there yet, so here is where it stands.
+
+- Text meets the contrast the accessibility guidelines ask for (WCAG 2.2, level AA) in every theme, and every build checks it. In a few themes, typed and untyped text are still too alike; those are being fixed.
+- Every page has a link that skips straight to the main content, and a visible ring shows where the keyboard is.
+- You can use the site with the keyboard alone, and you can always leave the typing area with Escape.
+- If your system asks for less motion, the site's animations stop. In the games the words still fall and the cars still move, since that is the game, but nothing else does. Some scrolling does not follow it yet.
+- Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
+- The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
+
+<h2 id="new-to-touch-typing">New to touch typing</h2>
+
+<h3 id="where-to-start">Where to start</h3>
+
+1. **Find the home row.** Put your left index finger on F and your right index finger on J; both keys have a small bump you can feel. The other fingers rest on D, S, A, and on K, L, and semicolon, and your thumbs rest on the space bar. After every reach, your fingers come back to these keys.
+2. **Take Lessons 1 to 9 in order.** [Lesson 1](/practice/?lesson=1) uses only F and J, and each lesson after it adds a few keys: the home row first, then the top and bottom rows. Pass each with 90% accuracy at 18 wpm. Both numbers are low on purpose: they ask whether your fingers know the keys, not whether you are fast. If you catch yourself looking at the keyboard, slow down.
+3. **Take a one-minute test.** When those nine lessons feel easy, run a [one-minute timed test](/practice/?mode=time&duration=60). The number at the end is your starting speed, and [stats](/stats/) keeps every run after it.
+
+Type a little every day. Twenty minutes a day for two weeks does more than four hours on a Saturday, and the streak on the stats page counts the days for you.
+
+<h3 id="posture-and-the-keyboard">Posture and the keyboard</h3>
+
+- **Sit upright with your feet flat.** If they do not reach the floor, use a footrest or a stack of books.
+- **Put the screen at eye level.** The top of the screen should be about level with your eyes when you sit up straight. On a laptop that usually means raising the screen and using a separate keyboard.
+- **Hold your hands above the keys.** Keep your forearms level or sloping slightly down and your wrists straight. Let your hands hover while you type; a wrist rest is for the pauses between runs.
+- **Rest your index fingers on F and J.** Find the bumps without looking and your hands are in place.
+
+Pain in the wrists, forearms or fingers usually means bent wrists, raised shoulders, or too long without a break. Stop, stretch, fix the chair or the screen, and come back. Pain that returns the next day, or lasts more than a few hours, is worth a visit to a doctor.
+
+Take breaks. Every twenty minutes, look at something twenty feet away for twenty seconds. Every hour, stand up and walk for a minute.
+
+<h3 id="accuracy-before-speed">Accuracy before speed</h3>
+
+Every key you press practices something. At 88% accuracy you practice the wrong motion on about one key in eight, and it becomes a habit. So slow down until the mistakes stop, and let speed come back on its own.
+
+Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of every run; while yours is below 96%, make the next run slower. To make each mistake cost you at once, set **Stop on error** to *Letter* in [Settings → Typing test](/settings/#test-behaviour): the cursor will not move past a wrong key until you type the right one.
+
+## Practice modes
+
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, strict, expert, or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide, and feedback.
+
+More also holds **Quick settings**: the theme, the background picture, the sound (the key sound and the background sound, each with its volume), the typing font and size, the live readouts, the on-screen keyboard, how the text looks, and the pace cursor. Each opens a short list in its place, with the common choices; Settings has all of them. A choice there is the same setting as in Settings, saved and shown at once. Quick settings is in the menu before and after a run, not during one, so nothing moves under your fingers. With the keyboard, the right arrow opens a list, Escape closes it, and Escape again closes the menu.
+
+The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
+
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart. Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+
+### Tests and practice
+
+A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
+
+A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
+
+Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, British spelling, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of five words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty; otherwise *strict* with Opposite-hand Shift on, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. Every best kept before November 1, 2026, was removed, because those were kept by mode and length alone and runs that were not tests could set them. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
+
+A quote also keeps a best of its own, for each set of rules and each layout. The same rules decide it, with one difference: **Repeat** may set it, since typing the same quote again is how you beat your time on it. The results card says your best on the quote, and the stats page lists each quote's best under **Quotes**, by its first words and its author.
+
+### Time
+
+Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
+
+Use this mode to measure your current speed.
+
+### Words
+
+Type a fixed count of words: 10, 25, 50 or 100, or a custom count from 1 to 1,000. Ends after you finish the last word.
+
+Use this mode when you want a defined finish line rather than a clock.
+
+### Quote
+
+Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote a day is the same for everyone: Today's quote, in the Practice menu.
+
+**Previous quote** and **Next quote** sit beside Restart, and on a phone in a row over the quote. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
+
+Use this mode when you want a more rewarding text than random words.
+
+### Zen
+
+Untimed and endless. Stops only when you press `Escape` or close the page. No score pressure, no goal.
+
+Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is practice, so it sets no personal best.
+
+### Custom
+
+Type your own text. Paste a chapter, or add a plain-text, Markdown, Word, OpenDocument, RTF, web page, EPUB or PDF file. It is split by chapter where headings can be found, and into segments of about 500 characters at the ends of sentences. Up to 12 million characters per text and 60 million in total.
+
+Use this when you want to practice on something you actually want to read.
+
+### Adaptive
+
+The engine watches every keystroke you've ever typed on this device and generates words biased toward the keys and bigrams you struggle with most. Cold start (no data yet) falls back to uniform sampling.
+
+Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
+
+The model keeps a rolling average of your speed and errors for every character and every pair of letters, and a key with few samples is smoothed toward the average so one slip does not dominate. After a few runs the heatmap on the [stats page](/stats/) shows the keys you struggle with, and adaptive words lean on those keys.
+
+### Tape
+
+A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
+
+### Idioms and poems
+
+An idiom (with its meaning) or a public-domain poem is typed from its page: press Type on any entry on the [idioms](/idioms/) or [poetry](/poetry/) page.
+
+## Games
+
+The [games page](/games/) holds the site's four typing games, and each keeps your personal best in every mode. It is in the Learn menu, with the lessons, drills, and challenges. Press **Play a random game** there if you cannot choose.
+
+- **Catch the Word:** words fall; type each before it lands. The first letter you type picks the word. Classic has three lives, Sprint lasts 60 seconds, and Defuse gives you one word at a time with a bar that runs out.
+- **Typing Race:** race a ghost that types the same text at 40, 60, 80 or 100 wpm, or at the speed of your fastest win.
+- **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
+- **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
+
+In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played.
+
+Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
+
+## Test behavior
+
+[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on. The same rules, and the assists, are one press from a test in **Test rules**: press the rules word in the mode bar, or choose Test rules in More. A change there is a change in Settings, and the test starts again with it.
+
+- **Stop on error** has two strengths. *Letter* holds the cursor until you hit the right key. *Word* lets you keep typing but will not let you leave the word until it is right.
+- **Difficulty.** *Expert* fails a run when you leave a word with a mistake in it; *master* fails it on the first wrong key.
+- **Minimum speed, accuracy, burst.** A run that drops under the number ends there. Speed and accuracy are judged from the third word on, so the first second of a run cannot fail it; burst is the speed of each single word.
+- **Difficulty and minimums in practice.** Difficulty and the three minimums apply to tests. Check a kind of practice to have them apply there too: {% for g in ruleGroups %}{% if loop.last %}or {% endif %}{{ g.noun }}{% if not loop.last %}; {% endif %}{% endfor %}. Nothing is checked at first, so a lesson, a drill, or a book page never fails for a test's minimum unless you choose it. A lesson still needs {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm to pass. The other rules here, the assists included, apply to practice as they do to tests. A challenge never uses your difficulty or minimums: it is judged by its own rules and goal. A ranked run uses the default settings.
+- **Confidence mode** takes backspace away: *on* stops it at the start of the current word, *max* removes it.
+- **Delete on error** makes a wrong key erase itself, so you type it again: *Letter* erases the wrong letter, *Word* the word typed so far. The key still counts as a mistake. With Stop on error set to *Letter*, the cursor still waits where it is; Forgive errors and Space skips words do nothing while it is on. It does not change the rules' word.
+- **Opposite-hand Shift** counts a capital only when you hold the Shift on the other hand from its letter, the way touch typists are taught: the right Shift for A, the left Shift for J. A capital typed with Caps Lock counts as wrong. The hand is the one your keyboard layout gives the letter, the emulated layout when emulation is on, and only a physical keyboard is judged. A test with it is *strict*, with bests of its own, unless it is assisted, expert or master; under expert or master a wrong Shift fails the test as any wrong key does. The results card says how many capitals used the wrong Shift. Ignore capitalization turns it off.
+- **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong coloring until the results card.
+- **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
+- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
+- **Restart paragraph.** In a book, a poem, or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it; Tab then Enter still restarts the whole text. Choose Off to have Tab work there as Quick restart says. See [Restart and skip in a long text](#restart-and-skip-in-a-long-text).
+
+A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson, and cannot be shared. A lesson, drill, or other practice that fails also says that you chose to have your difficulty and minimums apply to it.
+
+On time and words tests the practice bar has **Punctuation** and **Numbers** toggles, which add sentence punctuation and numbers to whatever word list you chose. The results card offers **Next test** (or press Enter), **Repeat** (the same text again), **Practice my mistakes** (a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place), and **Share**. Everything else is under **Details**: the characters, raw speed and consistency, XP, the speed of each word, the keys that slowed you down, tags, a replay of the run, and the other actions, such as **Practice weak keys**, your stats and feedback. Details stays closed until you open it, and stays open on later runs if you leave it open. New achievements are one line on the card; press it to see the ones the run earned. On other kinds of test the first button says what comes next: **Next quote**, **Next poem**, **Next idiom** or **Next parable** for another piece, **Drill again**, **New words** for a lesson, **Try again** for a challenge, and **Next page** or **Next paragraph** in a book. Where only the same text can come next, a lesson that sets its own text or a text of yours in one part, the first button is **Repeat**.
+
+**Share** copies a link to the run on a computer, and opens your phone's share menu on a phone. A run of a public text, such as a word list, a quote, or a lesson, may get a short link, which keeps the run on this site for a year; **Delete this link**, in the share sheet or beside the run on your stats page, deletes it sooner. A run of one of your texts keeps the long link, with its words after the #.
+
+On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
+
+## Test modifiers
+
+A modifier changes a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose **Modifiers** in More; [Settings → Typing test → Modifiers](/settings/#modifiers) has the same switches. Several can be on at once. A run with any modifier on is labeled with it on its card and in your history (**with backward, mirrored**), sets no personal best and earns no speed achievement. Its share link carries the modifiers, so **Type this test** types it under them, and the address carries them too.
+
+{% for g in modifiers.groups %}- **{{ g.title }}:** {% for m in g.items %}{% if loop.last and not loop.first %}and {% endif %}{{ m.name if loop.first else m.name | lower }}{% if not loop.last %}, {% endif %}{% endfor %}. {{ g.sub }}
+{% endfor %}
+Each switch says what it does beside it.
+
+Some cannot be on together, because one undoes the other or together they would hide every word: growing and shrinking words; one word at a time with next words hidden, read ahead or memory; next words hidden with read ahead or memory; read ahead with memory. Turning one on turns the other off, and the dialog says so. A modifier that does nothing in a test says why, such as a words modifier on a quote.
+
+Layout cycling reads your keys through each layout's key map, whatever your computer's own layout is, and the on-screen keyboard and the line under the text follow each change. Mixed languages takes two to four word lists, and a letter held back leaves out the letter with or without an accent. The word filter still reads every word a modifier makes, in its list's language.
+
+Nothing in a modifier flashes or shakes. Words that fade, and the words Memory hides, go over a short fade, and at once with reduced motion. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn.
+
+## Mobile
+
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as **Time · 30 s**. Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart, and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. While you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends; a phone has no Esc key. Where the bar sits above the text instead (on a tablet, or a phone held sideways), and with Hide UI on, an End test button sits beside the time left while you type.
+
+On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You, and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges, and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
+
+Typing uses your phone's own keyboard, unless you turn on the **typing keyboard** (Settings, Keyboard, This device, or On-screen keyboard under More): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger. Shift once gives one capital, a second tap locks capitals, and a third turns them off. 123 opens the digits and symbols, and #+= the rest; ABC goes back to the letters. Hold a key with a small dot for its accented letters, then tap one, or slide to it and let go; they are on the last symbol page too. Hold Backspace to delete more than one. Return ends a paragraph, and elsewhere is the Enter key. Every character the text needs has a key. Your phone's keyboard stays closed while it is up, and a keyboard you connect still types. **Close**, above the keys, brings your phone's keyboard back in one tap. It is kept on this device, and starts off on a computer too.
+
+Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
+
+## Lessons
+
+Five hundred lessons in twenty-eight stages take you from two-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, code, prose, poetry, and speeches.
+
+Early lessons use only the keys they have introduced. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings, weighted toward the keys you miss. Later lessons are fixed text. A lesson counts as cleared at 90% accuracy and 18 wpm. Nothing is locked: every lesson opens whenever you like.
+
+How the curriculum runs:
+
+1. **Home row:** the foundation. Lessons 1 to 7.
+2. **Top and bottom rows:** the rest of the alphabet. Lessons 8 and 9.
+3. **Reach, single-key and confusable-letter drills:** one key at a time, then the pairs fingers mix up.
+4. **Bigrams, trigrams, common words, and phrases:** the building blocks of real text, then speed builders.
+5. **Capitals, punctuation, numbers, and symbols.**
+6. **Code:** more than thirty languages and tools.
+7. **Prose, poetry, speeches, historical documents, and specialized formats**, ending in a mastery stage.
+
+Open the [lessons page](/lessons/) to see the whole curriculum at once.
+
+## Drills
+
+Drills are short, repetitive, focused practice on a single key cluster or skill. There are seventy-one, in these families:
+
+- **Rows and hands:** home, top, bottom, left hand, right hand, vowels
+- **Alphabet:** mixed, A to Z, Z to A
+- **Code micro-drills:** brackets, operators, keywords, arrows, decorators, HTML tags, Tailwind, strings, imports, comments, shell prompts
+- **Numpad:** rows, mixed, decimals, phone numbers, math, operators
+- **Single fingers, bigrams, trigrams:** one finger at a time, then the pairs and triples that make up most English
+- **Shift and real-world text:** acronyms, proper nouns, camelCase, emails, URLs, hashtags, file paths
+- **Specialty and speed:** Roman numerals, Greek letters, palindromes, tongue twisters, years, prices, speed bursts
+
+Every drill adds extra repetitions of your weakest characters while still showing every word.
+
+Each drill runs in words mode with its own word set. Use drills as warm-ups (30 seconds each) or to recover muscle memory after a slump.
+
+## Challenges
+
+Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Each challenge keeps its own best, on this device and for each profile; a challenge is practice, so it sets no personal best for a test. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
+
+- **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
+- **Marathon:** 5 minutes, 50 wpm, 96%.
+- **100 Words / 500 Words:** endurance.
+- **Quote chase:** type a literary quote at speed.
+- **Mountain climb:** words get progressively harder as you climb.
+- **Pangram run:** every letter in the alphabet, in one sentence.
+- **Numbers gauntlet:** numbers only.
+- **Punctuation gauntlet:** apostrophes, hyphens, periods.
+- **Code mode:** function, const, return.
+- **Zen:** no goal, no end.
+
+There are {{ challenges.length }} in all. The rest include five speed tiers, each 60 seconds, from Bronze (40 wpm at 92%) to Diamond (130 wpm at 98%); endurance runs as long as the Hour of power; and precision runs such as Perfect 100, Stop on error and No backspace. If you are new to them, start with Sprint. Then work the precision runs while your accuracy is under 95%, the speed tiers once it is steady, and the endurance runs when a one-minute test goes well but a five-minute one does not.
+
+Open the [challenges page](/challenges/) to see goals and your current bests.
+
+## Your texts
+
+The [your texts page](/custom/) is where you add a text to type. One box takes it in three ways:
+
+- **Paste:** copy a text from anywhere and paste it into the box. A paste from Word or Google Docs keeps its paragraphs, and so does text copied out of a PDF viewer: its lines are joined back into paragraphs and words broken at the end of a line are joined up.
+- **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
+- **Title:** taken from the file, or from the first line of a paste. Change it if you like.
+
+Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind. Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
+
+Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed. The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage. If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+
+Each saved text can be typed two ways, and its card always offers both:
+
+- **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. **Resume** goes on from the very character where you last typed, in whichever chapter that was, even one you left part way; opening a chapter without typing in it does not move it. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+
+**Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
+
+A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save. A scanned PDF with no text in it cannot be read: run it through a text-recognition (OCR) app first and add the result.
+
+The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry. The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
+
+## Library
+
+The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
+
+- **Continue typing** opens the first paragraph you have not typed yet.
+- **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
+- **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
+
+Books are long. A chapter or two at a sitting is plenty.
+
+### Restart and skip in a long text
+
+In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row over the text):
+
+- **Restart paragraph** (`Tab`) takes the cursor back to the start of the paragraph you are typing. What you typed before it stays. `Tab` then `Enter` restarts the whole text, and a second `Tab` moves on through the page. Settings → Restart paragraph can give Tab back to Quick restart.
+- **Skip sentence** (`Shift + Enter`) moves on to the next sentence without typing the rest of this one.
+- **Skip paragraph** (`Ctrl + Enter`, or `Cmd + Enter` on a Mac) moves on to the next paragraph.
+
+In a poem each line is a paragraph, and a sentence ends at the end of its line at most. A skipped part shows struck through and counts toward nothing: not your speed, your accuracy, or your keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much you skipped. Backspace, or Restart paragraph, brings a skipped part back to type. Confidence mode, which takes backspace away, takes Restart paragraph away too.
+
+## Short stories
+
+The [short stories](/stories/) are {{ stories.length }} public-domain stories, each whole, from Poe and Chekhov to O. Henry and Katherine Mansfield. Search them by title or author, or keep one author or one length. A story is typed the way a book is: a page at a time, with **Continue typing**, **Type this page** and your place kept paragraph by paragraph. A story in numbered parts keeps them, and the list above the page moves between them.
+
+Each story's page says where it first appeared and which edition its text is typed from, with a link. Stories are typed as their authors wrote them.
+
+## Speeches
+
+The [speeches](/speeches/) are {{ speeches.length | num }} speeches from every age: orations of Greece and Rome, sermons, speeches in parliaments and from the dock, and the inaugural addresses and State of the Union addresses of the presidents of the United States. Every one was published before 1930, or was given by an official of the United States government in office, whose words in office the government does not copyright. Each speech's page says which, says who gave it, when and where, and names and links the edition its text is typed from.
+
+Search them by title, speaker, year, occasion or any word in the text, or keep one age, one country, one speaker, one kind or one length. A speech is typed the way a book is: a page at a time, with **Continue typing**, **Type this page** and your place kept paragraph by paragraph. A speech over 2,500 words is split into parts of about 2,000 words each, and the list above the page moves between them.
+
+What you type is the speaker's words as the edition prints them, in its paragraphs. The edition's own headings, notes and footnotes are left out, and so are its notes of what the audience did, such as "(Applause.)". Where the edition prints only part of a speech, the speech's page says so. In your history a speech is its own mode, Speech, and it counts toward your totals, your streak and your XP like any other run.
+
+## Songs
+
+The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every one published in 1930 or earlier: ballads, folk songs, sea songs and shanties, popular songs from Robert Burns to the Elizabethan song-books, Gilbert and Sullivan, and patriotic songs. Search them by title, writer, first line or their words, or keep one kind, time, country, writer or length.
+
+- A song has no page of its own. Its title opens it in the reader, and **Type** types it on the practice page, a page at a time, verse by verse. Your place is kept to the character, as in a book, and a song you typed or read to its end is marked on the list.
+- What you type is the song's words as a dated printing gives them. Verse numbers, the word "Chorus" and directions to the singer are left out, and a chorus is typed as often as the printing gives its words. The [license page](/license/#songs) names the collections.
+- A run of a song is its own mode, Song, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+
+## Wikipedia
+
+The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedia. Search for one (press Enter or Search), open today's featured article, or press **Random article** for one of Wikipedia's vital articles, the topics its editors count most important. The articles you open are listed under **Recent articles**, newest first, with **Delete** beside each.
+
+- An article opens in the reader, its sections as its pages, with its lead picture when the picture's license allows it. Everything in Reading, below, works for it as for a book, with page where a book says chapter.
+- **Type this article** types it from the paragraph you are reading, a page at a time. A long page is typed in parts, and the practice page says which: "Page 3 of 12, part 2 of 4". **Type the introduction** types just its first page, in one run.
+- Your place is kept to the character. **Type** (or **Continue**) under Recent articles and **Continue typing** in the reader go on from the very character where you stopped. Recent articles, the reader and the practice page say how far you are, such as "page 3 of 12, 41% typed", and the reader marks the paragraphs you typed.
+- What you type is what Wikipedia wrote. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²"), and so are common signs ("20 degrees Celsius", "plus or minus"). Any other sign no key types, such as a Greek letter, stays as written, and the cursor passes over it as you type, counted neither right nor wrong. The line under each article says what was left out of it.
+- You read the version you started on, kept on this device, so an article opens offline too. When Wikipedia has a newer version, the reader says so, and **Get the newer version** moves you to it at the same place when it can find it.
+- A run of an article is its own mode, Wikipedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+- Wikipedia never sees your address: this site asks Wikipedia for you. The [privacy page](/privacy/#wikipedia-articles) says how.
+
+## Quotes, idioms, parables, and poems
+
+The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search box and a Random button. Open an entry to read it whole.
+
+- **Type** starts a test with exactly that text.
+- **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
+- An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. The eraser beside each mark on an entry's page takes that mark off, and **Clear all marks** on a list takes off every typed mark and every read mark on it.
+- **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.
+
+## Reading
+
+Every book, quote, idiom, parable, and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
+
+- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes** and **Zen**. The text size is in Settings, Reading.
+- **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
+- A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
+- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone, with nothing above it but a thin line that shows how far through the chapter you are. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one, one paragraph for each press; **Whole chapter**, the open book, or `Escape` goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
+- **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
+- The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
+- It also marks where you stopped typing, with a line under the word, and in a book the paragraphs you typed, with a check. When you typed after you last read, it opens where you stopped typing, and **Type this book** (or poem, parable, quote or idiom) types from that very character when its paragraph is the one you are reading.
+- A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
+
+### Highlights and notes
+
+Select words in the reader, or on the practice page before a run starts or after it ends, and a small bar offers four styles, **Note** and **Copy**. Each style is a soft tint of your theme's colors with a line of its own (solid, double, dotted or wavy), so they are told apart in any theme. On a phone the bar sits at the foot of the screen, clear of the selection and its handles.
+
+- A highlight can run across paragraphs, within one chapter. Selecting over part of one makes one highlight of the two.
+- Press a highlight to change its style, write or read its note, copy it with its source, or delete it. Delete has Undo for a few seconds. In the reader, a highlight with a note has a small mark at its end: point at it to see the note, or press it to open it.
+- A note can be as long as you like, in Markdown: **bold**, *italic*, lists, quotes and links. Links open in a new tab; nothing in a note can load a picture or run a script.
+- **Highlights and notes** in the reader's bar lists this text's highlights in reading order, each a button that goes to it, with one note on the whole text above them, and exports them as Markdown or plain text.
+- With the keyboard: `H` highlights the selected words, or the paragraph with focus; `N` adds a note; `S` selects by word: `←` and `→` move a word, with `Shift` they select, `Enter` opens the bar and `Escape` stops. They follow the switch for one-key shortcuts in Settings → Accessibility.
+- On the practice page, highlights are hidden during a run, so they never mix with the colors of typed and untyped text. Settings → Reading can show them as a thin underline instead.
+- When a text changes (a book is corrected, say), each highlight is found again by its words. One that cannot be found is kept, listed under **Not found in the current text** with **Find it again**, which opens the text so you can select the passage it belongs to.
+- **Highlights and notes**, under You, lists every one in the profile, grouped by text, with a search over the words and the notes, filters by kind of text and by style, and export as Markdown or plain text.
+- They are kept in this browser, with the profile, and in its backup file.{% if site.accounts.enabled %} Signed in, those on texts from the library and on Wikipedia articles go to your account with the profile; those on your own texts stay on the device they were made on.{% endif %} Nobody else can see them.
+
+### Read on the practice page
+
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
+
+## Tags, presets and favorites
+
+On a results card, open Details and press a tag to put it on that run and press it again to take it off; Settings → After a run → Result tags chooses which tags are offered (up to 16). Settings → Profile and data → Presets saves what you have set now into a slot for a test; Apply puts it back, and Apply and open starts that test. On a quote's page or under Details on its results card, ♡ adds it to your favorites and the stars rate it; press the same star again to clear it. The quotes page's Favorites filter lists them, and Type my favorites practices only those.
+
+## XP and levels
+
+XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you fall under it by more than 2 wpm or 3% of your speed, whichever is larger, so a level does not flip from run to run. Every word list counts, in every language, and so do code, books, quotes, lessons and your texts; your level is measured in the language you type most on the layout. Each keyboard layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed, which keys are solid and how many words of each list you type are mastered at the speed of your next level: as fast as that level's floor, counting the spaces between words as a run's speed does, at 95% accuracy or better. Those counts grow as you near the next level and start lower again once you reach it.
+
+{% if site.accounts.enabled %}## Accounts, leaderboards and public profiles
+
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. Settings → Account signs you in and out.
+
+**Sync.** Sign in on both devices and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.
+
+**Ranked runs.** Open [Leaderboards](/leaderboards/) and press Play ranked. A ranked run is typed against a text the server picks, with the default settings whatever yours are, and no pause; an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board; the card then shows your rank, or why it was refused. Esc or End test ends a ranked run without submitting it. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
+
+**What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
+
+**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
+
+**Friends.** Type someone's handle exactly under Settings → Account → Friends to follow them. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
+
+{% endif %}## Stats
+
+The [stats page](/stats/) summarizes everything you've typed, in seven parts: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+
+Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
+
+### Lifetime tiles
+
+Total runs completed, best speed and best accuracy (of tests that could set a personal best), current daily streak.
+
+### Daily activity grid
+
+GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (up and down) or a week (left and right) at a time, as the squares are drawn, Home and End go to the first and last day, and Enter opens the day.
+
+### Speed trend
+
+Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were, and how many runs the chart has until it has {{ site.trendRuns }}.
+
+### Keyboard heatmap
+
+Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.
+
+### Slowest keys
+
+Up to 30 keys as horizontal bars, slowest first by average press time: the keys to focus on next.
+
+### More on the page
+
+- **Keys at a glance:** point at, tap or focus a letter for its average speed, samples, and error rate.
+- **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
+- **Character report:** every character you have typed, with its samples, error rate, and average time, sortable by each.
+- **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
+- **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
+- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
+- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests, and quotes, and ordered by length, then a best for each quote you have typed.
+
+### Run detail
+
+Under the numbers, the results card draws your speed second by second. The solid line is net speed so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, touch, or focus the chart and use the arrow keys to read a second. Under Details, a chart of each word's speed, and then each word tinted by its speed; a wavy underline means a wrong key landed in it, and the line beneath says what you typed. The character line, also under Details, counts correct, incorrect, extra, and missed characters as the text stood when the run ended, so a letter you backspaced and fixed counts once, as correct; accuracy is where the wrong key shows.
+
+### History
+
+Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. The Setup column says a run's extras and its rules, such as **punctuation · assisted**, or **standard** when there is nothing more to say; a run from before these were kept says **not kept**. Failed runs are never saved, so they are not in History.
+
+### Recent runs
+
+Your last 60 runs, each with its mode, its length (the time you chose, for a timed test, and the time it took, for any other), its speed and accuracy, and Share. Sort them by date, speed, accuracy or duration.
+
+## Settings
+
+The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, Modifiers, While you type, Look, Reading, Text and cursor, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
+
+Settings opens over the page you are on, as Stats does: from the Settings button at the top right of the header, the menu on a phone, More's Quick settings or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
+
+- **Search.** Type in **Search settings**, or press `/` on the page (unless the one-key shortcuts are turned off), and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
+- **Categories.** On a wide screen they are listed on the left, each with its groups under it, and the one you are reading is marked. On a phone or tablet, **Sections** beside the search names the one you are in and opens the list, with **Show only changed** under it.
+- **Start here**, at the top, shows your theme, keyboard layout, word list, typing font, live speed, and key sound, and takes you to each.
+- **Changed settings.** A setting you have changed from its default has a bar down its left edge and a **Reset** button that puts it back. **Show only changed** lists only those, with how many there are.
+- **More settings.** In each group, the settings few people change are folded under **More settings**. A search opens the fold when something in it matches.
+- **A link to any setting.** Each setting has its own address: /settings/#set-layout opens the keyboard layout, for example, and the page scrolls to it and marks it.
+
+### Typing test
+
+What you type and how strict a test is. Stop on error, difficulty, the minimums, confidence mode, the assists, and quick restart are described under Test behavior, above.
+
+#### Word list
+
+The pool the engine pulls from in **time**, **words**, and **adaptive** modes. Each option is a different vocabulary:
+
+- **English 1k:** the most common English words, counted from everyday sentences. The default. Best for warm-ups and pure speed.
+- **English 5k and 10k:** more of the same everyday words, for variety and longer runs.
+- **English 20k, 50k and advanced vocabulary:** rarer words still. The 20k and 50k are ranked across books, news, subtitles, Wikipedia, and the web. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
+- **British spelling**, under the word list, shows an English list's words in British spelling in timed, word, zen, and adaptive tests: `colour`, `organise`, `centre`, `travelled`. A word whose spelling depends on its meaning, such as `practice` or `check`, stays as it is. A test in British spelling is a setup of its own, with its own personal bests. The spellings come from VarCon, by Kevin Atkinson and Benjamin Titze.
+{#- The count, the names and the number with a 5k come from src/_data/languagesShown.js: lists held back are not counted. -#}
+{%- set fiveK = [] -%}{%- for l in languagesShown -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
+- **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found.
+- **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
+- **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
+- **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
+- **Code: seventeen more:** TypeScript, CSS, SQL, Bash, Rust, Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML, and JSON.
+- **Punctuation:** focused drill on `. , ; : ? ! ' " ( ) [ ] { } -`. Use this if your error rate spikes on quotes and parentheses.
+- **Numbers:** focused drill on the digit row. Phone numbers, mixed integers, decimals.
+- **Collections:** pangrams, commonly misspelled words, Latin phrases, countries, capitals, and a Scrabble trainer.
+- **My missed words:** the words you mistype most, drawn from your recent runs. The more often you miss a word, the more often it comes up.
+
+Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
+
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, and games. The books, short stories, speeches, songs, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+
+**Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
+
+### Modifiers
+
+The switches that change a test's words, its view or its keyboard layout, the same as in the mode bar's wand. They are described under [Test modifiers](#test-modifiers), above.
+
+### While you type
+
+- **Speed unit:** wpm (words per minute) by default, or cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). A word is five characters. Every speed the site shows you uses it: the readout above the text, the results card and its charts, your stats, history and its CSV, your personal bests, achievements, the goals of lessons and challenges, the games, {% if site.accounts.enabled %}the leaderboards and public profiles, {% endif %}and a run someone shares with you. What you share stays in wpm for whoever reads it: the text, the picture and the video. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded. This guide gives speeds in wpm.
+- **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show. Live accuracy and burst can show beside it.
+- **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
+- **Timer and live numbers color:** the theme's accent, the text color or its faint text color, for the numbers, their bars and the timer bar. **Timer and live numbers strength** shows them at 100%, 75%, 50% or 25%, so they catch the eye less; a high contrast mode always shows them in full. Quick settings offers both under Live readouts.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text. On a narrow screen with several on, the numbers take two or three lines, each one whole.
+- **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
+- **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
+- **Pace cursor style:** Line, Thick, Block, Outline, Underline or Dot. It keeps a faint color of its own, so it is never taken for your cursor.
+- **Hide UI** hides the whole bar above the text: the mode, Restart, and More.
+- **Caps Lock warning:** a line above the text, in place of the numbers there, while Caps Lock is on. It starts on.
+- **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
+
+### Look
+
+The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. The first visit follows your system's light or dark setting; your choice is remembered.
+
+Settings → Look → Theme shows all {{ themes.length }} color themes as a grid. Each card has a small preview of the theme: its background, typed text, the cursor in its accent color, text still to type, and its accent and second color as two small squares. Press a card to use that theme; the one in use has a heavier frame, and the line above the grid names it. From the keyboard, the arrow keys move between the cards and Enter or Space chooses one. Show Light, Dark or Favorites to narrow the grid, or type part of a name to find a theme. Reset, beside the theme's name once you have chosen another, puts the site's own Light or Dark back.
+
+- **The star** on a card adds that theme to your favorites, and pressing it again takes it off. Favorites are saved with your profile.
+- **Follow my system** switches to your light theme or your dark theme when your device switches between light and dark. It starts off.
+- **Random theme after each run** changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. With Follow my system on, it picks only themes of the kind your system shows. It starts off.
+
+**Background**: **Picture behind the page** puts a painting, a print, a textile or a decorated paper behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from {% for m in backgrounds.sources %}{% if loop.last %}and {% endif %}the {{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}. They are shown as small pictures, None first and then under {{ backgrounds.groups.length }} headings by kind. After them come the covers on the site, any of which can be the picture behind the page too: {{ coverSheets.counts["book-covers"] | num }} book covers, {{ coverSheets.counts["story-covers"] | num }} covers of the collections the short stories come from, and {{ coverSheets.counts["fable-pictures"] | num }} pictures of the fables, each with its book's or fable's title beside it. Light pictures or Dark pictures narrows the grid, as does typing part of a title, an author's name or an artist's. Point at a picture or move to it to see its title and artist; press it, or Enter or Space, to choose it, and the arrow keys move between them. It starts off, and no picture is downloaded until you pick one, apart from the small pictures, which load as they come into view. **Random picture after each run** changes the picture each time a run is saved, to one picked at random from any picture, the light ones, the dark ones, one kind, the covers, or the pictures and the covers together, even when None is chosen; the dimming and blur stay as you set them. Quick settings offers it too. **Dimming** sets how much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength and gives the words a thin edge of the page color; text can be harder to read over a busy part of the picture. **Blur** softens the picture. **Brightness**, **Saturation** and **Opacity** make it darker or brighter, grayer or richer, and let the page color show through it; the text keeps its contrast whatever you choose, as it does with the dimming. The picture is left off when you print, and when your system uses a high contrast mode.
+
+**Your picture**, the first card in the grid, puts a picture of your own behind the page: a {{ backgrounds.ownTypes }} file from your device, of up to {{ backgrounds.ownMaxMb }} MB. Your browser makes it smaller, to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side, and keeps it in its own storage for this profile. It is never uploaded and never synced, and backups and the settings file leave it out, so on another device the profile has no picture until you choose one there. The dimming, blur, brightness, saturation and opacity work on it as on any picture, and the colors of the text are fitted to its own lightest and darkest parts. **Choose another picture** replaces it, and **Delete your picture** deletes it from the browser; the file on your device stays. A random picture after each run never picks it.
+
+**Your own theme** builds a theme from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
+
+### Text and cursor
+
+A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
+
+- **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
+- **Whitespace mark** shows each space as a small bar or a dot.
+- **How the text looks**, seven choices that each start off, and none of which moves the text (a system set to reduce motion gets no sliding, fading or glow): **Smooth line scrolling** slides the lines up at a new line instead of jumping; **Highlight** puts the word you are typing on a soft band, and, if you choose, the next one, two or three words with it; **Flip the colors** makes the text still to type bright and the typed text dim; **Colorful words** gives the bright text the theme's accent color, or the nearest color that is still easy to read; **Typed letters** fades each letter into its typed color or makes each right letter glow for a moment; **Show all lines in word tests** shows every line of a word test at once, as a quote does; **Finished words** does something to each word once you type the space after it: *Fade* dims it, *Hide* clears it and keeps its place, *Dots* turns each letter into a dot, *Burn* makes it glow like an ember and burn away, *Explode* bursts it into letters that fly apart, *Float away* lets it drift up and fade, and *Shrink* shrinks it to nothing. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view; Backspace brings a word back. A system set to reduce motion gets Fade, without its easing, in place of the four that move, and a high contrast mode keeps every word readable but those you chose to hide. Quick settings, in the test's More menu, has it too. The replay of a shared run shows the words as they were typed.
+- **Cursor style:** bars (Line, Hairline, Thick, I-beam, Double bar), shapes around the character (Block, Half block, Outline, Box, Brackets, Soft glow), marks under it (Underline, Dot, Wedge, Spark), or None, where the colors of the text alone show where you are.
+- **Cursor color:** the theme's accent, the text color, the error color, or a color of your own. Every theme keeps its own three easy to see. A color of your own is checked against the page: Settings says how easy it is to see, and where it would be hard to see, on the page or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.
+- **Cursor blink:** Normal, Slow, Fast, Fade or Off. The cursor holds still while you type and starts to blink again a second after your last key; a system set to reduce motion gets no blinking.
+- **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
+- Under **More settings**: **Cursor thickness**, from 1 to 6 pixels, for the bars, the I-beam, the outline, the box, the brackets, and the underline; **Cursor height**, the text's height, the full line or a capital letter's height, for the bars and the shapes around the character; **Color the next character**, which gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read, with any style, None included; **Show a mistake in the cursor**, the error color while the word you are typing holds a mistake; **Cursor trail**, a faint copy of the cursor left behind at each move, which fades away (none with reduced motion); and **Cursor place on the tape**, where the cursor stays on the tape, from 10 to 90 percent of the width; the words start there and slide past it.
+- The cursor keeps its shape in a high contrast mode, drawn in your system's highlight color, and a filled shape becomes an outline so the character in it stays readable.
+
+### Reading
+
+- **Text size in the reader**, from Smallest to Largest, kept on this device.
+- **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
+- **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
+
+### Sound
+
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
+- **Background sound** plays a steady sound under your typing, on the typing pages and in the reader: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. It has its own volume, 30% at first, apart from the key sounds'. It never starts by itself: press **Play** in Settings, choose it in More's Sound list, or press the sound button beside More, which shows while a sound is chosen. The sounds made in your browser download nothing and work offline; a recording downloads from this site the first time you play it. Leaving a page stops the sound, and the next typing page offers it again with one press. With **Start with my first key** on, the first key of a test starts it instead; that switch starts off. In Zen reading the button sits in the top left corner.
+- **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
+
+### Keyboard
+
+#### Keyboard layout
+
+Thirty-one layouts and a numpad, grouped as QWERTY, national, Cyrillic, Dvorak, Colemak, and alternative layouts. The layout decides how the heatmap, the on-screen keyboard, and the finger report are drawn, and which finger each key belongs to.
+
+**Emulate this layout** (off by default) goes further: each physical key types the chosen layout's character, whatever your operating system is set to, so you can learn Dvorak or Colemak on a QWERTY machine without installing anything. It covers the plain and Shift layers and composes the layout's dead keys. AltGr characters, phone keyboards, input methods, and the games keep using your system layout.
+
+With emulation off, typing uses whatever your system produces, so set this to the layout your system uses and the heatmap will match your fingers.
+
+#### On-screen keyboard
+
+- **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
+- **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
+- **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
+- **Keyboard shape** draws the keys in staggered rows, as on most keyboards, split in two halves, in straight columns (an ortholinear board), or split in straight columns. It changes the drawing only, not what a key types.
+- **Key labels:** lowercase, capitals, blank keys for practice without reading them, or labels that follow the Shift key, showing each key's Shift character while you hold Shift.
+- **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter, and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
+- **Color-code keyboard by finger** tints each key with the color of the finger that types it.
+
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks, and the national and Cyrillic layouts among them, shows what its keys type.
+
+### After a run
+
+**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice. **Result tags**, chosen here too, are described under Tags, presets and favorites, above.
+
+**Show decimals on the results card** shows speed, raw speed, accuracy and consistency with the one decimal each run is saved with, such as 71.5 wpm; the stats page rounds the same number to 72. **Speed charts start at zero**, on at first, starts the scale of the speed charts on the results card and on the stats page at 0 wpm; turned off, each chart starts a little under its slowest speed.
+
+### Accessibility
+
+**Read the test aloud** sets what a screen reader says during a test, and **Turn off the one-key shortcuts** stops `?` and `/` from acting when you are not typing. Under **Easier to read** are links to the typing font, size, and line width, the high-contrast themes and smooth cursor motion.
+
+### Profile and data
+
+- **Profiles:** switch between profiles (several per device), and make, rename or delete one.
+- **Presets** save your test settings into a slot; see Tags, presets and favorites, above.
+- **Export JSON** downloads every profile as a single file, and **Import JSON** loads one back (merging by id).
+- **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; Your own theme copies those.
+- **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, and saved themes.
+- **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.
+- **Delete everything:** deletes everything this site keeps in this browser.
+
+## Keyboard shortcuts
+
+### Practice page
+
+| Shortcut | Action |
+| --- | --- |
+| `Tab` then `Enter` | Restart current test. Tab arms a **press Enter to restart** prompt; Enter within 2 seconds confirms; any other key cancels, and a second Tab moves on through the page |
+| `Tab` | In a book, a poem, or one of your texts, go back to the start of the paragraph; Tab then Enter still restarts the whole text |
+| `Shift + Enter` | In a book, a poem, or one of your texts, skip the rest of the sentence |
+| `Ctrl + Enter` | In a book, a poem, or one of your texts, skip the rest of the paragraph (`Cmd + Enter` on a Mac) |
+| `Esc` | End the run and save it |
+| `Enter` | On the results card, start the next test |
+| `Backspace` | Rewind one character |
+| `Ctrl + Backspace` | Rewind whole word |
+| any printable key | Refocus the typing input |
+
+### Site (works anywhere)
+
+| Shortcut | Action |
+| --- | --- |
+| `Shift + ?` | Open a short list of the keyboard shortcuts, when you are not typing |
+| `Ctrl + /` | Open the same list, even while you type |
+| `Ctrl + K` | Open site search |
+| `/` | Open site search whenever no test or game is going, the typing test included (no text begins with `/`); in Settings, search the settings |
+| `Esc` | Close any open overlay or modal |
+| `Alt + T` | Toggle day / night theme |
+
+### Quick navigation (Alt + letter)
+
+| Shortcut | Action |
+| --- | --- |
+| `Alt + H` | Home |
+| `Alt + P` | Practice page |
+| `Alt + L` | Lessons |
+| `Alt + D` | Drills |
+| `Alt + C` | Challenges |
+| `Alt + Q` | Quotes |
+| `Alt + B` | Library |
+| `Alt + S` | Stats |
+| `Alt + U` | User guide |
+| `Alt + X` | Your texts |
+
+`Alt + R` (the legacy restart shortcut) was retired because it collides with overlay tools like NVIDIA GeForce. Use `Tab` then `Enter` instead.
+
+On a Mac, use Option for Alt. In a text box or on the practice page, Option and a letter types the letter (that is how accents are typed on a Mac) instead of going anywhere.
+
+The `/` key opens search whenever no test or game is going: before the first key, while a test is paused, and on the results. No text begins with `/`; one of your texts that does starts after it, and says so. During a run `/` types, since code and some books hold it. The `?` key works only when you are not typing: not in a text box or the typing test, and not while a test or a game is going. Neither works in another text box. If they get in your way, or you use speech input, turn them off under [Settings → Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work. On a Mac, `Command + /` and `Command + K` work as well.
+
+## Fullscreen
+
+Your browser's own full screen works on every page: `F11` on Windows and Linux, `Control` + `Command` + `F` on a Mac.
+
+## Offline and installing
+
+Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again without a connection. That includes the word lists, lessons and books you have used. Pages you have never opened need a connection, and so do sharing a result and sending a form. Back online, each page you open is fetched fresh, so an old copy never stands in for a new page. To get ready for a trip, open the pages you will want while you still have a connection.
+
+You can install the site as an app: in Chrome or Edge on a computer, with the install button in the address bar; in Safari on an iPhone or iPad, with Share and then Add to Home Screen; on Android, from the browser's menu. In browsers that allow it, the site also offers to install itself after you finish a test. Firefox on a computer cannot install it, but offline use still works there.
+
+## Contact and suggestions
+
+The site is free, and the best way to support it is feedback: what works, what does not, and what you would like to type. The [contact page](/contact/) takes all of it in one form: report a problem, suggest an idea or something to type, give feedback on a test, suggest a game, leave a review, say thanks or ask a question. Choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms, with no signup and no captcha, and an email address is asked for only if you want a reply. A question is matched against this guide as you type it, and the sections most like it are offered first.
+
+- **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
+- **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
+
+Every list in the library has a **Suggest a…** button that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is added by hand, only if its writer asked.
+
+Especially welcome:
+
+- A native speaker's eye on the word lists. Most of the non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
+- Keyboard layouts that are still missing, such as BÉPO or Neo.
+- Word lists for languages not covered yet.
+- Bug reports with the steps that make the bug happen.
+
+[Why contribute](/why-contribute/) says why the site is worth building together.
+
+## Completion tracking and reset
+
+A quote, idiom, parable or poem is marked done on your profile when you type all the way through it at 80% accuracy or better, so a run you end early leaves no mark. A book paragraph is marked when your cursor passes its end, whatever your accuracy: type part of a page and the paragraphs you finished are marked, and the rest are not.
+
+- In the library's lists, an entry you have typed is marked done, with Type again and Reset beside it.
+- A summary at the top of each list shows total completed and offers **Reset all**, with the number, when there is something to reset.
+- On book detail pages, a **Reset progress** button next to **Continue typing** deletes all paragraph progress for that book.
+- A text read to its end in the reader is marked read, which is kept apart from typed: clearing one never clears the other, except Clear all marks on a list, which says so and clears both.
+
+All confirmation prompts use the styled modal system (focus-trapped, theme-aware, cancel button auto-focused on destructive actions).
+
+## Profiles
+
+Multiple profiles per device. Each profile has its own:
+
+- Settings (theme, layout, language, freedom, cursor style)
+- Lifetime totals (runs, characters, time, best speed, streaks), and a personal best for each setup
+- Per-key and per-bigram timing model
+- Run history (last 1,000)
+- Daily activity buckets
+- Achievements
+- Saved texts
+
+Switch profiles in Settings. The practice page reads from and writes to the active profile.
+
+To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each (see [Accounts, leaderboards and public profiles](#accounts-leaderboards-and-public-profiles)).{% else %} There is no sync between devices, by design.{% endif %}
+
+### Backups
+
+Your profiles are kept in this browser's storage, so clearing your browser data deletes them. Export JSON, under Settings → Profile and data, saves every profile in one file: make one now and then, and before you change browsers or computers. The file holds your highlights and notes too. It does not hold your texts or keystroke replays, which stay in the browser they were made in. Importing never throws runs away: a profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both.{% if site.accounts.enabled %} A profile you add to your account is kept the same on every device you sign in on. That is a convenience, not a backup: delete the profile and it is deleted everywhere. Keep making the file.{% endif %}
+
+## Search
+
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
+
+Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
+
+## Sharing a run
+
+**Share**, on a results card or beside a run on the stats page, offers a link to the run, a picture of its card, and, for a run with a keystroke replay, a video of it. Whoever opens the link sees the run's card and can watch it typed again and press **Type this test** to type the same words. Nothing is shared until you press Share.
+
+**What is in a link.** Two parts, and the difference is the whole privacy story. Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consistency, duration, character counts, the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format, and which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That part is in the address, so a server sees it. The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported.
+
+After the # comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
+
+So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public.
+
+**Short links.** A run of a public text, such as a word list, a quote or a lesson, may get a short link instead: guerillatype.com/s/ and ten letters and digits. To make it, Share sends this site the whole run, the part after the `#` included, and the site keeps it for a year so that the short link can open it. It holds no account and no address. **Delete this link**, in the share sheet or beside the run on the stats page, deletes it sooner. A run of one of your texts never gets one.
+
+**Your own texts.** The words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link. The preview image that social apps show is built ahead of time from public content, so it can never contain your text; a picture you save of the card is made on your device. Anyone with the link can read the whole text, so do not share a text you would not publish.
+
+## Privacy
+
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is page-view analytics, which carries no personal data and nothing you typed.
+
+- **Where your data is.** Profiles, runs, daily activity, your texts: all in your browser's localStorage on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes{% else %} only{% endif %}. Clearing browser storage clears your data, so export to JSON first if you want a backup.
+- **Wikipedia.** An article you look up is asked of Wikipedia by this site, without saying who asked.
+- **Sharing.** A share link carries numbers and a public content id where a server can see them, and anything else after the `#`, which browsers never send to this site; a short link keeps a run of a public text on this site for a year. [Sharing a run](#sharing-a-run), above, has the whole story.
+- {% if site.accounts.enabled %}**Accounts** are optional, and signing in needs no password: Google, GitHub, or a link sent to your email. No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}**No accounts.** No signup. No email collection. No cookies for tracking, sessions, or fingerprinting.{% endif %}
+- **Page views.** The site counts page views with Umami, cookieless and without personal data, and it does not follow you from site to site.
+
+The [privacy page](/privacy/) says exactly what each of these records.
+
+## Troubleshooting
+
+### The practice text is blurry
+
+Click the text or press any key. The input has lost focus. The blur is intentional so you know to refocus.
+
+### Why is paste blocked?
+
+Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [your texts page](/custom/) instead.
+
+### My run was flagged as "suspect"
+
+Runs over 250 wpm are flagged and excluded from "best" totals. If you're genuinely that fast, [tell me](/contact/).
+
+### The heatmap shows the wrong keys
+
+Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any of thirty-one layouts, from your physical keys, and the heatmap matches by construction.
+
+### My data disappeared
+
+Browser data clears can delete localStorage. Always Export JSON if you want a backup. Switching browsers also means a fresh start (bring your JSON across).
+
+### The site won't load
+
+Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](/contact/) with the error text and your browser version.
+
+<h2 id="faq">Questions and answers</h2>
+
+### How do I type a long dash or a curly quote?
+
+With the key you already have. The books, stories, poems, and quotes keep the dashes and curly quotation marks their authors used, and their letters with accents. A hyphen types a long or a short dash, ' and " type curly quotes, and in a library text the plain letter types one with an accent (the accented key works too). One key is still one character, so your speed and accuracy count as before. If you are used to typing two hyphens for a dash, that works too: the second one is set aside. An ellipsis is typed as three periods. Texts you import keep their dashes and quotes the same way.
+
+### Why did my run set no personal best?
+
+Only a test chosen in the mode bar sets one, typed to its end, at least 15 seconds or 10 words long, and not paused, and each setup keeps its own. [Tests and practice](#tests-and-practice), above, has the whole rule, and the results card says why a run set none.
+
+### Does it work offline?
+
+Once a page has loaded, yes: the test, your stats and your saved texts work without a connection. [Offline and installing](#offline-and-installing), above, says what needs one.
+
+{% if not site.accounts.enabled %}### Why no leaderboards?
+
+Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local personal best tracking does the same job without the noise.
+
+{% endif %}### Can I message other people?
+
+No. There is no messaging and no free text from people anywhere on the site.
+
+### Why an editorial style instead of pure mono?
+
+Reading speed for long-form content, such as the lessons and this guide, is highest with serif display headers and a generous line-height. The practice page stays in monospace because typing tests need characters of equal width. The hybrid is intentional.
+
+## Where to go next
+
+- New here? Open [Lesson 1](/practice/?lesson=1).
+- Looking for a quick warm-up? [30-second test](/practice/?mode=time&duration=30).
+- Concerned about privacy? [Privacy](/privacy/).
+- Found a bug? [Contact form](/contact/).

@@ -1,0 +1,84 @@
+---
+pagination:
+  data: wordlists
+  size: 1
+  alias: list
+  addAllPagesToCollections: true
+permalink: "/wordlists/{{ list.id }}/"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ list.name }} word list"
+  description: "The {{ list.name }} word list: all {{ list.count }} words, to browse or to practice on."
+---
+<header class="page__head">
+  <h1>{{ list.name }}</h1>
+  <div class="wordlist-detail__meta">
+    <p>{{ list.count | num }} words · {{ list.flavor }}</p>
+    <p>Best for: {{ list.bestFor }}</p>
+  </div>
+  {# Attribution the licence asks for, on the page itself: the authors
+     (Tatoeba's contributors), a link to the project and to the licence
+     deed, and a plain statement that this is a changed work. The repo
+     is private, so THIRD-PARTY-NOTICES.md alone would credit nobody a
+     visitor can see.
+     The deed link is rel="noopener", NOT rel="license": that keyword
+     declares the linked licence to cover the main content of THIS page,
+     which here is GuerillaType's own work (the derived list, the
+     summaries, every other card), and would tell any crawler the page is
+     CC BY. It is a credit for a third-party source, not this page's
+     licence. #}
+  {# Since 2026-11-02 a list may also come from wordfreq or FrequencyWords
+     (CC BY-SA 4.0), or, for the misspellings, from Wikipedia (CC BY-SA
+     4.0). ShareAlike asks for the same credit, the licence named and
+     linked, and the changed list shared under the same terms, which the
+     list's own file says too (lib/word-sources.js). #}
+  {% set src = list.source %}
+  {% if src %}<p class="wordlist-detail__source">Source:
+  {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
+  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
+  {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
+  {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
+  <div class="wordlist-detail__actions">
+    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
+  </div>
+</header>
+
+{# The words, in plain columns, under a search held at the top of the
+   screen as the list scrolls. #}
+<section class="wordlist-detail" aria-label="The words">
+  <div class="wordlist-detail__bar">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Search the words</span>
+      <input type="search" id="wordlist-filter" placeholder="Search the words" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite">{{ list.count | num }} words</p>
+  </div>
+  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}>
+    {% for w in list.words %}<li class="wordlist-detail__word">{{ w }}</li>{% endfor %}
+  </ul>
+</section>
+
+<script type="module">
+  const input = document.getElementById("wordlist-filter");
+  const list = document.getElementById("wordlist-words");
+  const count = document.getElementById("wordlist-count");
+  const total = list.children.length;
+  const fmt = (n) => n.toLocaleString("en-US");
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const li of list.children) {
+        const match = !q || li.textContent.toLowerCase().includes(q);
+        li.hidden = !match;
+        if (match) visible++;
+      }
+      count.textContent = q ? `${fmt(visible)} of ${fmt(total)} match` : `${fmt(total)} words`;
+    }, 60);
+  });
+</script>

@@ -1,0 +1,82 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: books
+  size: 100
+  alias: shelf
+permalink: "{% if pagination.pageNumber == 0 %}/library/{% else %}/library/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  title: "{% if pagination.pageNumber == 0 %}Library{% else %}Library, page {{ pagination.pageNumber + 1 }}{% endif %}"
+description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
+---
+<header class="page__head">
+  <h1>Library</h1>
+</header>
+
+{# A calm list (the owner's request of 1 November 2026): one row per
+   book, the title linked to the book, a quiet line with the author,
+   year, genre and length, and how far you are. Above it, the list
+   controls every list page shares (partials/list-controls.njk; the
+   owner's request of 8 November 2026): a search, the genre, the era,
+   the author, the length and how far you are, and a sort.
+
+   The HTML holds this page's hundred books, so without JavaScript the
+   library is a hundred to a page with a pager (phase 2 of
+   notes/standard-ebooks.md: every book in one page's HTML would be
+   about 800 KB). With it, pages/library-boot.js draws every other book
+   from /data/library-list.json, and the list controls run over all of
+   them, 200 at a time. A page past the first shows its own hundred and
+   the pager until something is chosen. The genres come from
+   scripts/lib/book-facts.mjs (src/_data/bookGenres.js), and each book's
+   genre and year from src/_data/books.js, by one rule. #}
+{% import "partials/list-controls.njk" as lc %}
+{% set GENRE_ONE = bookGenres.one %}
+{% set FROM = pagination.pageNumber * 100 %}
+{% set countText = (books.length | num) + " books" %}
+{% if pagination.pages.length > 1 %}{% set countText = countText + ", " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}{% endif %}
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search the library", placeholder: "Search titles and authors", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
+  filters: [
+    { key: "genre", label: "Genre", all: "All genres", options: bookGenres.list },
+    { key: "era", label: "Era", all: "All eras", options: [["ancient", "Before 1500"], ["early", "1500 to 1799"], ["1800s", "19th century"], ["1900s", "20th century"]] },
+    { key: "by", label: "Author", all: "All authors", options: [] },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short, under 100k characters"], ["medium", "Medium, 100k to 400k"], ["long", "Long, 400k to 1M"], ["epic", "Epic, over 1M"]] },
+    { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
+{{ lc.bar(cfg) }}
+{% import "partials/cover.njk" as covers %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lib-list--covers" id="library-list" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
+  {% for book in shelf %}
+  <li class="lib-item lc-row library-row" data-id="{{ book.slug }}">
+    {{ covers.thumb(coverSheets.at("library", book.slug)) }}
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
+      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters</p>
+    </div>
+    <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
+  </li>
+  {% endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+{% if pagination.pages.length > 1 %}
+<nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
+  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
+  <ol class="lib-pager__list">
+    {% for href in pagination.hrefs %}
+    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+
+<p class="lib-suggest">Know a public-domain book that belongs here? <a href="/contact/?about=type&amp;kind=book">Suggest a book</a>.</p>
+
+{# The list of every book is asked for at once, before the page's
+   scripts arrive; pages/library-boot.js waits for it. #}
+<script>try{window.__libraryList=fetch("/data/library-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__libraryList.catch(function(){})}catch(e){}</script>
+<script type="module" src="/assets/js/pages/library-boot.js?v={{ cssVersion }}"></script>

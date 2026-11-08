@@ -1,0 +1,202 @@
+/* The menus list their pages by label alone.
+
+   The owner: the one-line descriptions under every menu item were information
+   overload. They are gone from the header's section panels and the
+   phone menu alike (plans/navigation.md, sections 5 and 6). The words
+   they held still find their pages: src/_data/navigation.js keeps them
+   as each link's keywords, and the site search reads them (the menu's
+   own filter box went with the old drawer, decision 11).
+
+   What must hold:
+     A. No description element is rendered in either menu, on any page:
+        a menu link holds its label and nothing else.
+     B. Every navigation link carries keywords richer than its label, and
+        the site search finds a page by one of its old description words
+        (copyright, License; cookies, Privacy; answered, Guide, which
+        holds the FAQ since 8 November 2026).
+     C. A panel link is one row, 44 px or taller, its label on one line,
+        with no icon in it.
+     D. The phone menu's rows are at least 48 px tall at 375 px, and
+        every one of its links can be reached by scrolling the menu on a
+        landscape phone (568x320).
+     E. Nothing else in the menus changed: the same labels and hrefs as
+        the navigation data, in the same order, in the panels and in the
+        phone menu (its two top buttons, then each section, then More).
+        A link the header shows as a button of its own (Settings, from
+        7 November 2026) is that button, named by its label, and not in
+        its section's panel.
+
+   Usage:
+     OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
+     node scripts/check-menu-subtext.mjs        # same GT_ACCOUNTS as the build
+*/
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
+import { createServer } from "node:http";
+import { readFile, stat, readdir } from "node:fs/promises";
+import { extname, join, normalize, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "./lib/gate-browser.mjs";
+
+const TASK = "menu-subtext";
+const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
+const ROOT = resolve("_site");
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
+  ok ? pass++ : fail++;
+};
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log("\nRUN ABORTED, the counts below are partial.");
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(1);
+});
+
+// ---------------------------------------------------------------- server
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
+};
+try { await stat(join(ROOT, "index.html")); } catch {
+  console.log("  FAIL  _site/index.html is missing: build first");
+  console.log("\n0 passed, 1 failed"); process.exit(1);
+}
+const server = createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (p.endsWith("/")) p += "index.html";
+  const file = normalize(join(ROOT, p));
+  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
+    res.end(body);
+  } catch { res.writeHead(404); res.end("not found"); }
+});
+await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
+const B = `http://127.0.0.1:${PORT}`;
+
+const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+
+// --------------------------------------------------- A. static, every page
+async function walk(dir, out = []) {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) await walk(p, out);
+    else if (e.name.endsWith(".html")) out.push(p);
+  }
+  return out;
+}
+const pages = await walk(ROOT);
+let withPanels = 0, withMenu = 0, extra = 0;
+const extraOn = [];
+/* A menu link whose text is followed by an element before </a>. */
+const NOT_ALONE = /<a class="(?:section-panel__link|phone-menu__link)"[^>]*>[^<]*<(?!\/a>)/;
+for (const f of pages) {
+  const h = await readFile(f, "utf8");
+  if (h.includes("section-panel__link")) withPanels++;
+  if (h.includes("phone-menu__link")) withMenu++;
+  if (NOT_ALONE.test(h) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
+}
+chk(withPanels > 100 && withMenu > 100, "A. the section panels and the phone menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, phone menu on ${withMenu}`);
+chk(extra === 0, "A. no page renders anything but the label inside a menu link", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
+
+// ------------------------------------------------------------ browser
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
+page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
+await page.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await page.goto(`${B}/privacy/`, { waitUntil: "load" });
+
+// E. labels and hrefs match the navigation data, in order
+/* Labels as the build sets them: curly quotes (eleventy.config.js
+   curly-copy; plans/copy.md, Typography). A header button (You, the
+   Settings gear) is not a link in the menus. */
+const expected = items.filter((i) => !i.headerButton).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]);
+const rendered = await page.$$eval(".section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
+chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
+const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
+const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
+chk(buttonsExpected.length === 1 && JSON.stringify(buttonsRendered) === JSON.stringify(buttonsExpected), "E. the header's own buttons are the links marked for them, named by their labels", JSON.stringify(buttonsRendered));
+const phoneExpected = [
+  ...items.filter((i) => i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...items.filter((i) => !i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+];
+const phoneRendered = await page.$$eval("#phone-menu .phone-menu__action, #phone-menu .phone-menu__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the two top buttons, each section, then More", `${phoneRendered.length} of ${phoneExpected.length}`);
+
+// B. the old description words find their pages through the site search
+const thin = items.concat(nav.footer).filter((i) => !(typeof i.keywords === "string" && i.keywords.length > i.label.length + 2));
+chk(thin.length === 0, "B. every navigation link keeps keywords richer than its label", thin.map((i) => i.label).join(", "));
+await page.evaluate(() => window.openSearch && window.openSearch());
+await page.waitForSelector("#site-search .site-search__input", { timeout: 8000 });
+await page.waitForTimeout(800);
+for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], ["answered", "Guide"]]) {
+  await page.fill("#site-search .site-search__input", word);
+  await page.waitForTimeout(250);
+  const titles = await page.$$eval("#site-search .site-search__title", (els) => els.map((e) => e.textContent.trim()));
+  chk(titles.slice(0, 5).includes(label), `B. searching an old description word (${word}) finds ${label}`, JSON.stringify(titles.slice(0, 5)));
+}
+await page.keyboard.press("Escape");
+
+// C. one row, label alone, no icon
+await page.click("#section-button-practice");
+await page.waitForTimeout(250);
+const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].map((a) => {
+  const r = a.getBoundingClientRect();
+  const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
+  const range = document.createRange(); range.selectNodeContents(a);
+  const lines = range.getClientRects().length;
+  return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length };
+}));
+chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
+chk(geom.every((g) => g.h >= 44 && g.h <= 52), "C. every panel link is one 44 px row", JSON.stringify(geom.map((g) => Math.round(g.h))));
+chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
+chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
+await page.close();
+
+// D. the phone menu at 375 px and on a landscape phone
+const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+phone.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
+await phone.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await phone.goto(`${B}/`, { waitUntil: "load" });
+await phone.click(".tab-bar__tab--menu");
+await phone.waitForTimeout(300);
+const rows = await phone.$$eval("#phone-menu .phone-menu__link, #phone-menu .phone-menu__action", (els) => els.map((a) => Math.round(a.getBoundingClientRect().height)));
+chk(rows.length > 30 && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+await phone.close();
+
+const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+await land.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await land.goto(`${B}/`, { waitUntil: "load" });
+const btn = await land.$("#header-menu");
+chk(!!btn && await btn.isVisible(), "D. on a landscape phone the header has its Menu button");
+if (btn) {
+  await btn.click();
+  await land.waitForTimeout(300);
+  const unreachable = await land.evaluate(async () => {
+    const menu = document.getElementById("phone-menu");
+    const top = menu.querySelector(".phone-menu__top").getBoundingClientRect().bottom;
+    const out = [];
+    for (const a of menu.querySelectorAll(".phone-menu__link, .phone-menu__action, [data-theme-switch]")) {
+      a.scrollIntoView({ block: "center" });
+      await new Promise((r) => requestAnimationFrame(r));
+      const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (r.top < top - 1 || r.bottom > innerHeight + 1 || !(hit && (hit === a || a.contains(hit)))) out.push(a.textContent.trim());
+    }
+    return out;
+  });
+  chk(unreachable.length === 0, "D. at 568x320 every link in the phone menu can be scrolled to and pressed", unreachable.join(", "));
+}
+
+await browser.close();
+server.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

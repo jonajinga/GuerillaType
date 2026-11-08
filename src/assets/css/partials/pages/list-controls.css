@@ -1,0 +1,129 @@
+/* The list controls every list page shares (partials/list-controls.njk,
+   util/list-controls.js; the owner's request of 8 November 2026): the
+   challenges, drills, lessons and word lists, and the library's lists
+   of quotes, poems, idioms, parables and stories. The search, the
+   filters and the sort above one calm list (quotes.css draws the rows),
+   in the page's one narrow column; on a phone the filters and the sort
+   are in a sheet. */
+
+.lc,.lc-results,.lc-note,.wordlist-sources,#user-lessons-stage{max-width:var(--col-list);margin-inline:auto}
+body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);margin-inline:auto}
+
+/* ── The bar ──────────────────────────────────────────────────────── */
+.lc-bar{gap:var(--space-2)}
+.lc-bar__open{display:none;gap:.4rem}
+.lc-bar__open .icon{width:18px;height:18px}
+.lc-bar__badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .35rem;
+  border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;line-height:1;
+}
+.lc-bar__badge[hidden]{display:none}
+/* The fields in one row that wraps, each sharing the width; the sort
+   last. Their names are in the first choice ("All kinds"), so the
+   labels are for a screen reader here, and shown in the sheet. */
+.lc-fields{display:grid;grid-template-columns:repeat(var(--lc-cols, 3), minmax(0, 1fr));gap:var(--space-2)}
+.lc-fields[hidden]{display:none}
+.lc-field{min-width:0;margin:0;display:flex;flex-direction:column}
+/* The sort at the end of the search's row. */
+.lc-bar__row > .lc-field--sort{flex:0 0 13.5rem}
+/* The search, the sort and the filters one height, on one line (a
+   label keeps a margin under it everywhere else). */
+.lc-bar .lib-search{margin:0}
+.lc-bar .lib-search input,.lc-bar .lib-select,.lc-bar__row > .btn{height:2.875rem;min-height:2.875rem}
+.lc-field .lib-select{flex:0 0 auto;width:100%}
+.lc-field__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* A line under the bar that says what a page's filters read. */
+.lc-note{margin-block:0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.lc-note a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+
+/* ── The sheet (a phone) ──────────────────────────────────────────── */
+.lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 var(--space-3) var(--space-3)}
+.lc-sheet .lc-fields[hidden]{display:none}
+.lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) var(--space-3) var(--space-3)}
+.lc-sheet .lc-field__label{position:static;width:auto;height:auto;margin:0 0 .35rem;overflow:visible;clip:auto;white-space:normal;display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1)}
+.lc-sheet__foot{
+  position:sticky;bottom:0;display:flex;gap:var(--space-2);justify-content:space-between;
+  padding:var(--space-3);margin-inline:calc(-1 * var(--space-3));background:var(--bg-1);border-top:1px solid var(--rule-soft);
+}
+.lc-sheet__foot .btn{flex:1 1 0;min-height:44px}
+
+@media (max-width:767px){
+  .lc-bar .lc-fields,.lc-bar .lc-bar__row > .lc-field--sort{display:none}
+  .lib-tools__row > .lc-bar__open{display:inline-flex;width:auto;padding:0 .85rem}
+  .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
+}
+
+/* ── The line above the list, and what follows it ─────────────────── */
+.lc-summary{margin-bottom:var(--space-1)}
+/* The list keeps at least a screen's height, so what follows it (a
+   way to suggest a piece, the footer) starts below the fold whatever a
+   filter leaves, and never moves into view as a page opens. */
+.lc-results{min-height:100vh}
+.lc-results[data-lc-wait] > :not(script){display:none}
+.lc-more{margin:var(--space-4) 0 0;text-align:center}
+.lc-more[hidden]{display:none}
+.lc-empty{display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
+.lc-empty[hidden]{display:none}
+.lc-empty p{margin:0;max-width:none}
+
+/* ── Groups (the lessons' stages, the word lists' kinds) ──────────── */
+.lc-group + .lc-group{margin-top:var(--space-7)}
+.lc-group[hidden]{display:none}
+.lc-group__title{margin:0 0 var(--space-1);font-size:var(--fs-600)}
+.lc-group__desc{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.lc-group__desc a{color:var(--fg-1)}
+#user-lessons-stage{margin-top:var(--space-8)}
+
+/* ── A row: name, one line, its facts, your progress, Start ───────── */
+.lc-row{position:relative}
+/* Every row shown is laid out. A row far down the list was once left
+   unlaid until it neared the screen, at a guessed height, and a jump to
+   the end of the list (End, or the scroll bar) then moved the rows on
+   screen as each was drawn at its real one: 0.28 of layout shift on
+   /poetry/, 0.25 on /quotes/. A list shows 200 rows at a time (Show
+   more adds 200), so laying them all out costs little
+   (scripts/check-mode-pages.mjs, N). */
+.lc-row:has(> .lc-row__progress){grid-template-columns:minmax(0, 1fr) auto auto}
+span.lib-item__title{cursor:inherit}
+span.lib-item__title:hover{text-decoration:none}
+.lc-row:has(> .lc-row__progress) .lib-item__title{-webkit-line-clamp:2}
+/* Start covers the whole row, so a tap anywhere on it starts; the
+   marks sit above it, so their tooltips still answer a pointer. */
+.lc-row--start{cursor:pointer}
+.lc-row--start .lc-start::after,.lc-row__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.lc-row__link{display:block;color:inherit;text-decoration:none}
+/* The facts run as one line of text that wraps between them, each kept
+   whole, with a dot between. */
+.lc-meta{
+  display:block;margin:.3rem 0 0;max-width:none;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
+}
+.lc-meta > *{display:inline;white-space:nowrap}
+/* The dot ends a fact, so a line that wraps ends on one rather than
+   starting with one. */
+.lc-meta > :not(:last-child)::after{content:"·";margin:0 .45rem;color:var(--fg-2)}
+.lc-keys{display:inline-block;max-width:18em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-family:var(--font-mono);letter-spacing:.04em;color:var(--fg-1)}
+
+/* A row's group, said only when the rows are not under their groups. */
+.lc-row__stage{display:none}
+.lc-flat .lc-meta > .lc-row__stage{display:inline}
+/* Your progress, in a space kept for it, so its arrival moves nothing. */
+.lc-row__progress{
+  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:flex-end;min-width:5.5rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.lc-done{display:inline-flex;align-items:center;gap:.3rem}
+.lc-done .icon{width:16px;height:16px;color:var(--good)}
+.lc-tried{color:var(--fg-2);font-weight:var(--fw-regular)}
+
+@media (max-width:600px){
+  /* Start beside the name, your progress under Start. */
+  .lc-row:has(> .lc-row__progress){grid-template-columns:minmax(0, 1fr) auto;row-gap:.15rem}
+  .lc-row:has(> .lc-row__progress) > .lib-item__main{grid-column:1;grid-row:1 / span 2}
+  .lc-row:has(> .lc-row__progress) > .lib-item__type{grid-column:2;grid-row:1;align-self:end}
+  .lc-row > .lc-row__progress{grid-column:2;grid-row:2;align-self:start;min-width:0;min-height:1.45em}
+  .lc-keys{max-width:12em}
+}
+@media (forced-colors:active){.lc-bar__badge{border:1px solid CanvasText}}

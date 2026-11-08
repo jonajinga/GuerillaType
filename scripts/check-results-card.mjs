@@ -1,0 +1,540 @@
+#!/usr/bin/env node
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below.
+
+   At 360x640 and 390x844 (a phone: touch, a mobile viewport) and
+   1440x900 (a desk), after real runs typed at a steady pace:
+
+     A. The first screen holds the speed, accuracy, time, the chart and
+        the four buttons (Next test, Repeat, Practice my mistakes,
+        Share), all inside the window and none under the sticky header
+        or the practice bar, with no scrolling of our own.
+     The line under the speed says the setup in words ("10 words ·
+     English 1k"), on the first screen, at every size.
+     B. The card is about one screen tall: with Details closed it is no
+        taller than the window.
+     C. New achievements are one line, "N new achievements", closed,
+        that opens to the ones this run earned and no others: on a
+        later run, only achievements the profile did not hold before
+        it. Never the whole catalog.
+     D. A new personal best is said once, beside the speed.
+     E. Details is closed for a new visitor; opened, it holds the
+        characters, raw speed and consistency, XP (what the run did to
+        the level, engine/skill.js), each word, the keys
+        that slowed you down, the tags, a replay and every other action
+        (View stats, Send feedback, Leave a review, Practice weak keys);
+        and it is remembered, open on the next run and closed on the one
+        after it was closed.
+     F. Enter, with the card's heading focused as the card leaves it,
+        presses Next test.
+     G. (at 1440x900) A failed run and a run too short to count keep
+        their own words: what happened, that it was not saved, no Share.
+     H. (at 1440x900) Keys that slowed you down come from this run and
+        show why (the owner's request of 1 November 2026): a key typed
+        slowly carries its time in ms, a key missed says how often, the
+        tooltip names the run's average, and so does the line under
+        them.
+     J. A run that sets no best (here a Repeat) says why in the line
+        under the heading, in place of "Saved to this profile", and the
+        line, the speed and the four buttons still fit the first screen
+        at every size (engine/test-rules.js).
+     K. A Repeat of a quote, the fullest card a test makes (its setup,
+        why it set no best for its length, and the quote's own best),
+        still fits the first screen at every size.
+     L. The layout (util/results-layout.js; the owner's request of 8
+        November 2026): Standard is the card above; Minimal and
+        Everything; a custom layout's order, hidden parts, top row and
+        chart; Enter with the actions hidden; and Edit, which opens the
+        editor over the card, with a preview of the run just typed.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
+          (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
+import { chromium } from "./lib/gate-browser.mjs";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 240) : ""}`);
+}
+
+const browser = await chromium.launch();
+
+/* A run of ten words at 75 ms a key (well under the 250 wpm at which
+   the engine flags a run), with one wrong key, fixed, in the second
+   word, so the run has a mistake to practice. */
+async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
+  if (go) await p.goto(B + url, { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const slip = t.indexOf(" ") + 2;
+  for (let i = 0; i < t.length; i++) {
+    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(t[i], { delay: 75 });
+  }
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(500);
+  return t;
+}
+const achievementsHeld = (p) => p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().achievements || []).slice());
+
+/* Where everything on the first screen sits, against the window and the
+   sticky bars above it. */
+const firstScreen = (p) => p.evaluate(() => {
+  const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; };
+  const bars = [".site-header", ".practice-bar"].map((s) => document.querySelector(s)).filter(Boolean)
+    .filter((el) => ["sticky", "fixed"].includes(getComputedStyle(el).position))
+    .map((el) => el.getBoundingClientRect().bottom);
+  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => m.querySelector(".results__label")?.textContent.trim() === word);
+  const buttons = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")];
+  const card = document.getElementById("tt-results");
+  return {
+    vh: innerHeight,
+    floor: Math.max(0, ...bars),
+    parts: {
+      speed: box(document.querySelector("#tt-results .results__title-num")),
+      accuracy: box(metric("accuracy")),
+      time: box(metric("time")),
+      chart: box(document.querySelector("#results-speed .run-detail__chart")),
+      ...Object.fromEntries(buttons.map((b, i) => [`button ${i + 1}`, box(b)])),
+    },
+    labels: buttons.map((b) => b.getAttribute("aria-label")),
+    primary: buttons[0] ? { primary: b0(buttons[0]), keys: buttons[0].getAttribute("aria-keyshortcuts") } : null,
+    speedText: (document.querySelector("#tt-results .results__title-num") || {}).textContent,
+    accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
+    timeText: (metric("time")?.querySelector(".results__value") || {}).textContent,
+    cardH: card.getBoundingClientRect().height,
+    detailsOpen: document.getElementById("tt-results-details").open,
+    detailsDrawn: document.querySelector("#tt-results-details .results__more").checkVisibility(),
+  };
+  function b0(b) { return b.classList.contains("btn--primary"); }
+});
+
+for (const size of [
+  { name: "360x640", viewport: { width: 360, height: 640 }, phone: true },
+  { name: "390x844", viewport: { width: 390, height: 844 }, phone: true },
+  { name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false },
+]) {
+  console.log(`\n${size.name}`);
+  const ctx = await browser.newContext({
+    viewport: size.viewport, isMobile: size.phone, hasTouch: size.phone, deviceScaleFactor: size.phone ? 2 : 1,
+    serviceWorkers: "block", reducedMotion: "reduce",
+  });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+
+  // ── Run 1: a new profile's first run ──────────────────────────────
+  await typeRun(p);
+  const s = await firstScreen(p);
+  for (const [name, b] of Object.entries(s.parts)) {
+    chk(!!b && b.w > 0 && b.h > 0, `A. ${size.name}: the ${name} is drawn`, JSON.stringify(b));
+    if (b) chk(b.top >= s.floor - 1 && b.bottom <= s.vh + 1, `A. ${size.name}: the ${name} is on the first screen`, `top ${Math.round(b.top)} bottom ${Math.round(b.bottom)}, window ${Math.round(s.floor)} to ${s.vh}`);
+  }
+  chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Repeat", "Practice my mistakes", "Share"]),
+    `A. ${size.name}: four buttons, in order: Next test, Repeat, Practice my mistakes, Share`, JSON.stringify(s.labels));
+  chk(!!s.primary && s.primary.primary && s.primary.keys === "Enter", `A. ${size.name}: Next test is the first action, on Enter`, JSON.stringify(s.primary));
+  const setupLine = await p.evaluate(() => {
+    const el = document.getElementById("tt-setup-line");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), top: r.top, bottom: r.bottom, h: r.height, fs: parseFloat(getComputedStyle(el).fontSize) };
+  });
+  chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line under the speed says the setup in words`, JSON.stringify(setupLine));
+  chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2, `A. ${size.name}: on one line, on the first screen`, JSON.stringify(setupLine));
+  const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
+  chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
+  chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^[\d.:]+s?$/.test(s.timeText || ""),
+    `A. ${size.name}: speed, accuracy and time read as numbers`, JSON.stringify([s.speedText, s.accText, s.timeText]));
+  chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
+  chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
+
+  const ach = await p.evaluate(async () => {
+    const d = document.getElementById("tt-achievements");
+    const { ACHIEVEMENTS } = await import("/assets/js/engine/achievements.js");
+    return {
+      present: !!d,
+      open: d ? d.open : null,
+      line: d ? d.querySelector("summary").textContent.trim() : null,
+      names: d ? [...d.querySelectorAll(".results__achievement-name")].map((e) => e.textContent.trim()) : [],
+      catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
+      /* The first entry for an id, as the card's byId() reads it: a few
+         ids are defined twice in the catalog. */
+      nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = a.name; return m; }, {}),
+    };
+  });
+  const held1 = await achievementsHeld(p);
+  chk(ach.present && ach.open === false, `C. ${size.name}: a first run's new achievements are one closed line`, JSON.stringify([ach.present, ach.open]));
+  const n = Number((ach.line || "").match(/^(\d+) new achievements?$/)?.[1]);
+  chk(n > 0 && n === ach.names.length, `C. ${size.name}: the line reads "N new achievements" and opens to N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
+  chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
+  const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
+  const held1Names = names(held1);
+  chk(ach.names.every((nm) => held1Names.has(nm)), `C. ${size.name}: each listed achievement is one this profile now holds`,
+    JSON.stringify(ach.names.filter((nm) => !held1Names.has(nm))));
+  await p.click("#tt-achievements > summary");
+  const achOpen = await p.evaluate(() => [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length);
+  chk(achOpen === n, `C. ${size.name}: pressed, the line shows the ${n} it counts`, String(achOpen));
+  await p.click("#tt-achievements > summary");
+
+  const pb = await p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    /* Every element whose own words say it, wherever on the card. */
+    const sayings = [...card.querySelectorAll("*")].filter((e) => [...e.childNodes]
+      .some((c) => c.nodeType === 3 && /new personal best|new best for this test|personal record/i.test(c.textContent))).length;
+    const pr = card.querySelectorAll(".results__pr");
+    return { prs: pr.length, inHead: pr[0] ? !!pr[0].closest(".results__head") : false, text: pr[0] ? pr[0].textContent.trim() : "", sayings };
+  });
+  chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said beside the speed`, JSON.stringify(pb));
+  chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
+
+  // ── Details, opened ──────────────────────────────────────────────
+  await p.click("#tt-results-details > summary");
+  await p.waitForSelector("#tt-results-replay [data-replay]", { timeout: 8000 }).catch(() => {});
+  const det = await p.evaluate(async () => {
+    const d = document.getElementById("tt-results-details");
+    const drawn = (sel) => { const e = d.querySelector(sel); return !!e && e.checkVisibility(); };
+    const more = [...d.querySelectorAll(".results__more .results__more-btn")].map((e) => e.textContent.trim());
+    const prof = (await import("/assets/js/profiles.js")).getActive();
+    return {
+      open: d.open,
+      chars: (d.querySelector("[data-run-chars]") || {}).textContent?.replace(/\s+/g, " ").trim() || "",
+      raw: drawn(".results__metric"),
+      xp: drawn("#tt-xp"),
+      xpText: ((d.querySelector("#tt-xp") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+      words: d.querySelectorAll(".run-words__word").length,
+      weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
+      tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
+      replay: drawn("[data-replay]") && drawn("#tt-replay-play"),
+      more,
+      remembered: !!(prof.preferences && prof.preferences.resultDetailsOpen === true),
+      share: document.querySelectorAll("#tt-share").length,
+      shareInDetails: !!d.querySelector("#tt-share"),
+    };
+  });
+  chk(det.open, `E. ${size.name}: Details opens`);
+  chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
+  chk(det.raw && det.xp, `E. ${size.name}: raw speed, consistency and XP`, JSON.stringify([det.raw, det.xp]));
+  /* XP measures skill (engine/skill.js): the line is a level still to
+     come, a run that does not count and why, or the XP with its change.
+     Never the old "+37 XP" for showing up. */
+  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
+    `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
+  chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
+  chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
+  chk(det.replay, `E. ${size.name}: and a replay of the run`);
+  for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys"]) {
+    chk(det.more.includes(a), `E. ${size.name}: ${a} is in Details`, JSON.stringify(det.more));
+  }
+  chk(det.share === 1 && !det.shareInDetails, `E. ${size.name}: Share is on the first screen, once`, JSON.stringify([det.share, det.shareInDetails]));
+  chk(det.remembered, `E. ${size.name}: opening Details is remembered in the profile`);
+
+  // ── Run 2: Details stays open; only this run's achievements ──────
+  await p.click("#tt-results .results__actions .btn--primary");
+  await typeRun(p, { go: false });
+  const r2 = await p.evaluate(() => ({
+    open: document.getElementById("tt-results-details").open,
+    names: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()),
+  }));
+  const held2 = await achievementsHeld(p);
+  chk(r2.open, `E. ${size.name}: the next run's Details is open, as it was left`);
+  const newNames = names(held2.filter((id) => !held1.includes(id)));
+  chk(r2.names.every((nm) => newNames.has(nm) && !held1Names.has(nm)),
+    `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify(r2.names));
+  chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements line without an achievement`);
+  await p.click("#tt-results-details > summary");
+  chk(await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.resultDetailsOpen === false),
+    `E. ${size.name}: closing it is remembered too`);
+
+  // ── Run 3: Details closed again; Enter presses Next test ─────────
+  await p.click("#tt-results .results__actions .btn--primary");
+  await typeRun(p, { go: false });
+  const r3 = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, focus: document.activeElement && document.activeElement.className, target: window.__tt.target }));
+  chk(r3.open === false, `E. ${size.name}: and the run after that has it closed`);
+  chk(/results__heading/.test(r3.focus || ""), `F. ${size.name}: the card's heading has focus when the card appears`, r3.focus);
+  await p.waitForTimeout(1100);
+  await p.keyboard.press("Enter");
+  await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", r3.target, { timeout: 6000 }).catch(() => {});
+  const after = await p.evaluate(() => ({ hidden: document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state }));
+  chk(after.hidden && after.state === "ready", `F. ${size.name}: Enter on the card starts the next test`, JSON.stringify(after));
+
+  // ── J. A Repeat sets no best, and the card says why ──────────────
+  await typeRun(p, { go: false });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const why = await p.evaluate(() => {
+    const line = document.getElementById("tt-no-best");
+    const r = line ? line.getBoundingClientRect() : null;
+    return { reason: line ? line.dataset.reason : null, text: line ? line.textContent.trim() : "", top: r ? r.top : null, bottom: r ? r.bottom : null, pr: document.querySelectorAll("#tt-results .results__pr").length };
+  });
+  const s4 = await firstScreen(p);
+  chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
+    `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
+  chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
+  const lowest = Math.max(...Object.values(s4.parts).filter(Boolean).map((b) => b.bottom));
+  chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+
+  // ── K. A quote's Repeat: two more lines, still one screen ────────
+  await typeRun(p, { url: "/practice/?mode=quote&qid=q-emerson-friend" });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const qlines = await p.evaluate(() => {
+    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+    const note = document.getElementById("tt-quote-best"), why = document.getElementById("tt-no-best");
+    return { note: box(note), noteText: note ? note.textContent.trim() : "", why: box(why), reason: why ? why.dataset.reason : null };
+  });
+  const s5 = await firstScreen(p);
+  chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+ wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
+  chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
+  const qlowest = Math.max(...Object.values(s5.parts).filter(Boolean).map((b) => b.bottom));
+  chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
+
+  // ── G. The failed and too-short states, once ─────────────────────
+  if (!size.phone) {
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.difficulty = "master"; return pr; });
+    });
+    await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]');
+    await p.click(".tt-stage").catch(() => {});
+    const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type(t.slice(0, 8), { delay: 90 });
+    await p.keyboard.type(t[8] === "x" ? "q" : "x");
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
+    const f = await p.evaluate(() => ({
+      eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
+      heading: document.getElementById("tt-failed")?.textContent.trim() || "",
+      sub: document.querySelector("#tt-results .results__sub")?.textContent.trim(),
+      share: !!document.getElementById("tt-share"),
+      repeat: !!document.getElementById("tt-repeat"),
+    }));
+    chk(f.eyebrow === "Failed" && /^Failed: /.test(f.heading) && /not saved/.test(f.sub || ""), "G. a failed run says why, and that it was not saved", JSON.stringify(f));
+    chk(!f.share && f.repeat, "G. it has no Share, and can be repeated", JSON.stringify(f));
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences.difficulty = "normal"; return pr; });
+    });
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]');
+    await p.click(".tt-stage").catch(() => {});
+    const t2 = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type(t2.slice(0, 3), { delay: 90 });
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
+    const sh = await p.evaluate(() => ({
+      eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
+      heading: document.getElementById("tt-failed")?.textContent.trim() || "",
+      share: !!document.getElementById("tt-share"),
+    }));
+    chk(sh.eyebrow === "Not saved" && sh.heading === "Too short to count" && !sh.share, "G. a run too short to count says so, with no Share", JSON.stringify(sh));
+  }
+
+  chk(errs.length === 0, `${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* H. The keys that slowed this run down, with their evidence. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target);
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  /* Every "o" slow, and every third "e" first mistyped then fixed. */
+  let eSeen = 0;
+  for (const ch of t) {
+    if (ch === "e" && eSeen++ % 3 === 0) { await p.keyboard.type("x"); await p.keyboard.press("Backspace"); }
+    await p.waitForTimeout(ch === "o" ? 450 : 80);
+    await p.keyboard.type(ch);
+  }
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  const row = await p.evaluate(() => {
+    const keys = [...document.querySelectorAll(".results__weakkey")].map((k) => ({
+      key: k.querySelector(".results__weakkey-key")?.textContent.trim(),
+      ms: k.querySelector(".results__weakkey-ms")?.textContent.trim(),
+      missed: k.querySelector(".results__weakkey-miss")?.textContent.trim() || "",
+      tip: k.dataset.tip || "",
+    }));
+    return { keys, avg: document.querySelector(".results__weakavg")?.textContent.trim() || "" };
+  });
+  const o = row.keys.find((k) => k.key === "o");
+  const e = row.keys.find((k) => k.key === "e");
+  const hasO = t.includes("o"), hasE = (t.match(/e/g) || []).length >= 2;
+  chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
+  chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /Missed \d+ of \d+ times/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
+  chk(row.keys.every((k) => /against \d+ ms for all your keys/.test(k.tip)), "H. each tooltip names the run's average", JSON.stringify(row.keys.map((k) => k.tip)));
+  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. and the line under them says it too", row.avg);
+  chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
+  await ctx.close();
+}
+
+/* I. The first action names what comes next in the test's own words. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const firstAction = async (url) => {
+    await typeRun(p, { url, wrong: false });
+    return p.evaluate(() => {
+      const b = document.querySelector("#tt-results .results__actions .btn--primary");
+      return b ? { label: b.getAttribute("aria-label"), href: b.getAttribute("href"), tag: b.tagName, repeats: document.querySelectorAll("#tt-results .results__actions [id=tt-repeat]").length } : null;
+    });
+  };
+  const q = await firstAction("/practice/?mode=quote&quote=short");
+  chk(q && q.label === "Next quote" && q.tag === "BUTTON", "I. a quote's first action is Next quote", JSON.stringify(q));
+  const qid = await p.evaluate(async () => ((await (await fetch("/data/quotes.json")).json()).find((x) => x.text.length < 90) || {}).id);
+  const pinned = await firstAction(`/practice/?mode=quote&qid=${encodeURIComponent(qid)}`);
+  chk(pinned && pinned.label === "Next quote" && /mode=quote&quote=random/.test(pinned.href || ""), "I. a quote opened from its page links to a fresh one, not the same again", JSON.stringify(pinned));
+  const dr = await firstAction("/practice/?mode=words&words=10&drill=home-row");
+  chk(dr && dr.label === "Drill again", "I. a drill's is Drill again", JSON.stringify(dr));
+  const le = await firstAction("/practice/?lesson=1");
+  chk(le && (le.label === "New words" || (le.label === "Repeat" && le.repeats === 1)), "I. a lesson's is New words (or Repeat, alone, for a lesson that sets its text)", JSON.stringify(le));
+  const w = await firstAction("/practice/?mode=words&words=10");
+  chk(w && w.label === "Next test", "I. a words test's is still Next test", JSON.stringify(w));
+  await ctx.close();
+}
+
+/* L. The layout (util/results-layout.js; the owner's request of 8
+   November 2026), at a desk and on a phone. Standard is the card as it
+   was; Minimal and Everything are what they say; a custom layout hides,
+   orders and puts its own numbers in the top row; a hidden Actions part
+   still answers Enter; and Edit opens the editor over the card, which
+   the card follows at once. */
+for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false }, { name: "390x844", viewport: { width: 390, height: 844 }, phone: true }]) {
+  console.log(`\nL. the layout, ${size.name}`);
+  const ctx = await browser.newContext({ viewport: size.viewport, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  const setPrefs = (o) => p.evaluate(async (o) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.preferences = pr.preferences || {}; for (const [k, v] of Object.entries(o)) { if (v === null) delete pr.preferences[k]; else pr.preferences[k] = v; } return pr; });
+  }, o);
+  const shape = () => p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    const vis = (el) => !!el && el.checkVisibility();
+    return {
+      layout: card.dataset.layout,
+      title: card.querySelector(".results__head .results__title")?.dataset.measure || null,
+      side: [...card.querySelectorAll(".results__head .results__side .results__metric")].map((m) => m.dataset.measure),
+      numbers: [...card.querySelectorAll(".results__numbers .results__metric")].map((m) => m.dataset.measure),
+      parts: [...card.querySelectorAll(".results__parts > *")].filter(vis).map((el) => el.dataset.part || el.dataset.partMade || "").filter(Boolean),
+      pbInHead: !!card.querySelector(".results__head .results__pr"),
+      primary: !!card.querySelector(".results__actions .btn--primary"),
+      edit: card.querySelector("#tt-card-edit")?.getAttribute("href") || null,
+      editName: card.querySelector("#tt-card-edit")?.getAttribute("aria-label") || null,
+      missed: [...card.querySelectorAll(".results__missed-word")].map((e) => e.textContent),
+      raw: card.querySelectorAll("#results-speed .run-chart__raw").length,
+      wpm: card.querySelectorAll("#results-speed .run-chart__wpm").length,
+      legend: [...card.querySelectorAll("#results-speed .run-detail__key")].map((e) => e.textContent.trim()),
+      tip: card.querySelector("#results-speed .run-detail__chart")?.dataset.tip || "",
+      chartH: card.querySelector("#results-speed .run-detail__chart")?.getBoundingClientRect().height || 0,
+      cardH: card.getBoundingClientRect().height,
+      vh: innerHeight,
+    };
+  });
+
+  const t1 = await typeRun(p);
+  const st = await shape();
+  chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","time"]' && st.numbers.length === 0 && st.pbInHead,
+    `L. ${size.name}: a new profile's card is Standard, the card as it was: the speed large, accuracy and time beside it, the personal best by the speed`, JSON.stringify(st));
+  chk(JSON.stringify(st.parts) === '["chart","actions","details"]', `L. ${size.name}: then the chart, the actions and Details`, JSON.stringify(st.parts));
+  chk(st.edit === "/settings/#results-card" && st.editName === "Edit the results card", `L. ${size.name}: the card has Edit, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
+
+  await setPrefs({ resultsCard: "minimal" });
+  await typeRun(p);
+  const mi = await shape();
+  chk(mi.layout === "minimal" && mi.title === "speed" && JSON.stringify(mi.side) === '["accuracy"]' && mi.numbers.length === 0 && JSON.stringify(mi.parts) === '["actions"]',
+    `L. ${size.name}: Minimal is the speed, accuracy and the actions`, JSON.stringify(mi));
+  chk(mi.cardH < st.cardH, `L. ${size.name}: and is shorter than Standard`, `${Math.round(mi.cardH)} < ${Math.round(st.cardH)}`);
+
+  await setPrefs({ resultsCard: "everything" });
+  const t3 = await typeRun(p);
+  const ev = await shape();
+  const slipped = t3.split(" ")[1];
+  chk(ev.layout === "everything" && ev.title === "speed" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]',
+    `L. ${size.name}: Everything puts errors in the top row and raw speed and consistency under it`, JSON.stringify(ev));
+  chk(["numbers", "chart", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)), `L. ${size.name}: and shows every part`, JSON.stringify(ev.parts));
+  chk(ev.missed.includes(slipped), `L. ${size.name}: missed words lists the word with the wrong key`, JSON.stringify([ev.missed, slipped]));
+
+  await setPrefs({
+    resultsCard: "custom",
+    cardParts: ["actions:off", "chart", "pb", "speed", "accuracy", "time", "raw:off", "consistency:off", "xp:off", "missed:off", "details"],
+    cardHead: ["errors", "cpm", "", ""],
+    cardChart: { speed: true, raw: false, errors: true, smooth: "strong", height: "tall" },
+  });
+  await typeRun(p);
+  const cu = await shape();
+  chk(cu.layout === "custom" && cu.title === "errors" && JSON.stringify(cu.side) === '["cpm"]' && JSON.stringify(cu.numbers) === '["speed","accuracy","time"]',
+    `L. ${size.name}: a custom top row: errors large, cpm beside it, and the speed, accuracy and time in a row of their own`, JSON.stringify(cu));
+  const order = cu.parts.filter((x) => x !== "pb");
+  chk(JSON.stringify(order) === '["chart","numbers","details"]' && cu.primary, `L. ${size.name}: in the order given, the actions hidden but still on the card`, JSON.stringify(cu.parts));
+  chk(cu.raw === 0 && cu.wpm === 1 && !cu.legend.includes("raw") && !/dashed|raw pace/.test(cu.tip), `L. ${size.name}: the chart draws only the lines chosen, and its words say so`, JSON.stringify({ raw: cu.raw, wpm: cu.wpm, legend: cu.legend, tip: cu.tip }));
+  chk(cu.chartH >= (size.phone ? 150 : 250), `L. ${size.name}: and is tall`, String(Math.round(cu.chartH)));
+  const before = await p.evaluate(() => window.__tt.target);
+  await p.waitForTimeout(1100);
+  await p.keyboard.press("Enter");
+  await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", before, { timeout: 6000 }).catch(() => {});
+  const gone = await p.evaluate(() => document.getElementById("tt-results").hidden);
+  chk(gone, `L. ${size.name}: with the actions hidden, Enter still starts the next test`);
+
+  if (!size.phone) {
+    /* Edit, over the card. */
+    await setPrefs({ resultsCard: null, cardParts: null, cardHead: null, cardChart: null });
+    await typeRun(p);
+    await p.click("#tt-card-edit");
+    await p.waitForSelector(".gt-panel[open] #results-card", { timeout: 15000 });
+    await p.waitForSelector(".gt-panel[open] #card-preview .results--preview .results__title", { timeout: 15000 });
+    const ed = await p.evaluate(() => ({
+      caption: document.getElementById("card-preview-caption").textContent,
+      preset: document.getElementById("pref-resultsCard").value,
+      preview: document.querySelector("#card-preview .results--preview").dataset.layout,
+      inert: document.getElementById("card-preview").hasAttribute("inert"),
+      speed: document.querySelector("#card-preview .results__title-num").textContent,
+      card: document.querySelector("#tt-results .results__title-num").textContent,
+    }));
+    chk(ed.caption === "Preview, with the run you just typed" && ed.preset === "standard" && ed.preview === "standard" && ed.inert && ed.speed === ed.card,
+      "L. Edit opens the editor over the card, its preview drawn from the run just typed", JSON.stringify(ed));
+    await p.selectOption("#pref-resultsCard", "minimal");
+    await p.waitForTimeout(200);
+    const live = await p.evaluate(() => ({ card: document.getElementById("tt-results").dataset.layout, preview: document.querySelector("#card-preview .results--preview").dataset.layout }));
+    chk(live.card === "minimal" && live.preview === "minimal", "L. choosing Minimal changes the preview and the card under it at once", JSON.stringify(live));
+    await p.click('label.toggle:has(#pref-cardShow-chart)');
+    await p.waitForTimeout(200);
+    const cust = await p.evaluate(() => ({ preset: document.getElementById("pref-resultsCard").value, chart: document.querySelector('#tt-results [data-part="chart"]').hasAttribute("data-off") }));
+    chk(cust.preset === "custom" && cust.chart === false, "L. a change after a preset makes the layout Custom", JSON.stringify(cust));
+    const upName = await p.evaluate(() => document.querySelector('#card-parts .card-part[data-part="details"] [data-move="-1"]').getAttribute("aria-label"));
+    const idx0 = await p.evaluate(() => [...document.querySelectorAll("#card-parts .card-part")].findIndex((r) => r.dataset.part === "details"));
+    await p.focus('#card-parts .card-part[data-part="details"] [data-move="-1"]');
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(250);
+    const moved = await p.evaluate(async () => ({
+      at: [...document.querySelectorAll("#card-parts .card-part")].findIndex((r) => r.dataset.part === "details"),
+      focus: document.activeElement && document.activeElement.getAttribute("aria-label"),
+      status: document.getElementById("card-editor-status").textContent,
+      saved: (await import("/assets/js/profiles.js")).getActive().preferences.cardParts,
+    }));
+    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 11(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
+      "L. Move Details up, from the keyboard: it moves, keeps focus, is said and is saved", JSON.stringify({ upName, idx0, ...moved }));
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => document.activeElement && document.activeElement.id === "tt-card-edit", null, { timeout: 2000 }).catch(() => {});
+    const back = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, card: !document.getElementById("tt-results").hidden }));
+    chk(back.focus === "tt-card-edit" && back.card, "L. closing the editor returns focus to Edit, on the card", JSON.stringify(back));
+  }
+  chk(errs.length === 0, `L. ${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

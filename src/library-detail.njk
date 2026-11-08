@@ -1,0 +1,21 @@
+---
+pagination:
+  data: books
+  size: 1
+  alias: book
+  addAllPagesToCollections: true
+permalink: "/library/{{ book.slug }}/"
+layout: layouts/base.njk
+eleventyComputed:
+  # `| safe` is load-bearing, not decoration. These strings are rendered
+  # by Nunjucks with autoescaping ON, so "Alice's" became "Alice&#39;s"
+  # here -- and then base.njk escaped the result a second time, shipping
+  # og:title="Alice&amp;#39;s Adventures in Wonderland" to every scraper.
+  # 11 books previewed with a visible &#39; in their title. Escaping
+  # belongs to base.njk alone; the computed value must stay raw.
+  title: "{{ book.title | safe }} by {{ book.author | safe }}"
+  description: "Type {{ book.title | safe }} by {{ book.author | safe }}, a paragraph at a time. The text is in the public domain, and your place in it is kept."
+  ogImage: "/og/book/{{ book.slug }}.png"
+  ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, to type on GuerillaType"
+---
+{% include "partials/book-reader.njk" %}

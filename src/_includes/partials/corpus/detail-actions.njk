@@ -1,0 +1,156 @@
+{# The actions, the links to the pieces either side, and the client
+   wiring shared by the four per-item pages (/quotes/<id>/,
+   /idioms/<id>/, /parables/<id>/, /poetry/<id>/).
+
+   Expects these variables, set by the including template:
+     ITEM      a dict: { kind, id, title, text, author, year, source,
+                         meaning, moral, moralSource, saveTitle }
+     typeHref  the practice deep link for this item
+     shareTitle, shareText   what the Share sheet offers
+
+   One primary action, Type this. Read opens the text in the reader
+   (/read/, src/read.njk). The rest are quiet icon buttons, each
+   named for a screen reader (aria-label) and on hover or focus (data-tip,
+   tooltips.js). Every control is in the HTML, so nothing moves when the
+   script below arrives.
+
+   The Share button carries ONLY data attributes: share.js wires every
+   button[data-share] on every page from main.js. #}
+{% set kindName = ITEM.kind %}
+<div class="corpus-page__actions">
+  <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
+  {% set readTip = "Read it in the reader, a stanza at a time if you like" if ITEM.kind == "poem" else ("Read it in the reader, a paragraph at a time if you like" if ITEM.kind == "parable" else "Read it in the reader") %}
+  <a class="btn btn--icon" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read" data-tip="{{ readTip }}">{% inlineSvg "book-open-text" %}</a>
+  <button type="button" class="btn btn--icon" id="corpus-save" aria-label="Save to my texts" data-tip="Save to my texts">{% inlineSvg "file-plus" %}</button>
+  <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {{ kindName }}"
+    data-share
+    data-share-title="{{ shareTitle }}"
+    data-share-text="{{ shareText }}"
+    data-share-url="{{ site.url }}{{ page.url }}"
+    data-share-image="{{ site.url }}/og/{{ ITEM.kind }}/{{ ITEM.id }}.png"
+    data-share-kind="{{ ITEM.kind }}">{% inlineSvg "share-2" %}</button>
+  {% if ITEM.kind == "quote" %}
+  {# Favorite and rating (M9), wired by marks-ui.js from the profile in
+     this browser. Quotes only: the favorites list is a quote source on
+     the practice page, and ratings are kept per quote. #}
+  <div class="corpus-page__marks quote-marks" id="corpus-quote-marks">
+    <button type="button" class="btn btn--icon quote-marks__fav" data-quote-fav aria-pressed="false" aria-label="Favorite" data-tip="Add to favorites">{% inlineSvg "heart" %}</button>
+    <span class="quote-marks__stars" role="radiogroup" aria-label="Your rating of this quote" data-tip="Rate this quote from 1 to 5.">
+      {%- for n in [1, 2, 3, 4, 5] %}
+      <button type="button" class="quote-marks__star" role="radio" data-rate="{{ n }}" aria-checked="false" aria-label="{{ n }} {{ 'star' if n == 1 else 'stars' }}"{% if n != 1 %} tabindex="-1"{% endif %}>{% inlineSvg "star" %}</button>
+      {%- endfor %}
+    </span>
+  </div>
+  {% endif %}
+</div>
+
+{# Previous and next, with the marks between them: typed, and read
+   (engine/reading.js), each with an eraser. They are [hidden] until the
+   script reads this browser's profile; they sit in a cell of their own,
+   so showing them moves nothing either side. #}
+<nav class="corpus-page__nav" aria-label="Other {{ kindName }}s">
+  <span class="corpus-page__prev">{% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}</span>
+  <div class="corpus-page__states">
+  <p class="corpus-page__done" id="corpus-done" hidden>{% inlineSvg "check" %}<span id="corpus-done-text">Typed</span><button type="button" class="btn btn--icon corpus-page__clear" id="corpus-clear" aria-label="Take the typed mark off" data-tip="Take the typed mark off">{% inlineSvg "eraser" %}</button></p>
+  <p class="corpus-page__done corpus-page__read" id="corpus-read" hidden>{% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon corpus-page__clear" id="corpus-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ kindName }} from the top again.">{% inlineSvg "eraser" %}</button></p>
+  </div>
+  <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
+</nav>
+
+<script type="module">
+  import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  {% if ITEM.changed %}import { dropStaleMarks } from "/assets/js/engine/stale-marks.js?v={{ cssVersion }}";{% endif %}
+  {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
+
+  /* The item as JSON rather than data- attributes: a poem's text is
+     multi-line and the HTML minifier is free to collapse whitespace
+     inside an attribute value, which would quietly change what gets
+     saved and typed. */
+  const ITEM = {{ ITEM | dump | safe }};
+  {% if ITEM.kind == "quote" %}mountQuoteMarks(document.getElementById("corpus-quote-marks"), ITEM.id);{% endif %}
+
+  /* The completion mark. corpusProgress[kind][id] is written by
+     practice-boot's handleFinish when a run reaches the end of the
+     text at >= 80% accuracy -- the same record the list pages read.
+     The eraser beside it takes the mark off, here and (after a sync)
+     on the person's other devices, as the list pages' Clear all marks
+     does for every piece at once. */
+  /* A typed mark made before this text last changed does not mark it,
+     and goes quietly (engine/stale-marks.js). */
+  {% if ITEM.changed %}dropStaleMarks(ITEM.kind, (id) => (id === ITEM.id ? ITEM.changed : ""));{% endif %}
+  const done = (((getActive() || {}).corpusProgress || {})[ITEM.kind] || {})[ITEM.id];
+  const tick = document.getElementById("corpus-done");
+  if (tick && done) {
+    tick.hidden = false;
+    /* In the person's speed unit (util/speed-unit.js). */
+    if (Math.round(done.wpm || 0)) document.getElementById("corpus-done-text").textContent = `Typed · ${speedText(done.wpm, speedUnit())}`;
+  }
+  const clear = document.getElementById("corpus-clear");
+  if (clear) {
+    clear.addEventListener("click", () => {
+      updateActive((p) => {
+        if (p.corpusProgress && p.corpusProgress[ITEM.kind]) delete p.corpusProgress[ITEM.kind][ITEM.id];
+        return markReset(p, `corpus:${ITEM.kind}:${ITEM.id}`);
+      });
+      tick.hidden = true;
+      toast("The typed mark is off.");
+      document.querySelector("[data-type-this]").focus();
+    });
+  }
+
+  /* The read mark (engine/reading.js): read in the reader to its end,
+     apart from typed. Its eraser takes it off, and the place in the
+     text with it, here and (after a sync) on the person's other
+     devices. */
+  const readMark = document.getElementById("corpus-read");
+  if (readMark && isRead(null, ITEM.kind, ITEM.id)) readMark.hidden = false;
+  const readClear = document.getElementById("corpus-read-clear");
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead(ITEM.kind, ITEM.id);
+      readMark.hidden = true;
+      toast("The read mark is off.");
+      document.getElementById("corpus-read-link").focus();
+    });
+  }
+
+  /* Save to my texts. The meta shape is exactly the one
+     corpus-boot.js typeItem() builds, so a saved item renders the
+     same attribution header and records completion against the same
+     corpus id as one opened straight from the list page. */
+  const saveBtn = document.getElementById("corpus-save");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      saveBtn.disabled = true;
+      try {
+        await saveText({
+          title: ITEM.saveTitle || ITEM.title || ITEM.id,
+          raw: ITEM.text,
+          meta: {
+            kind: ITEM.kind,
+            sourceId: ITEM.id,
+            title: ITEM.title || null,
+            author: ITEM.author || null,
+            year: ITEM.year || null,
+            source: ITEM.source || null,
+            sourceKind: ITEM.sourceKind || null,
+            credit: ITEM.credit || null,
+            sourceYear: ITEM.sourceYear || null,
+            meaning: ITEM.meaning || null,
+            moral: ITEM.moral || null,
+            moralSource: ITEM.moralSource || null,
+          },
+        });
+        toast(`Saved "${ITEM.saveTitle || ITEM.title || ITEM.id}" to your texts.`);
+      } catch (e) {
+        toast((e && e.message) || "That could not be saved to your texts. Try again.", "bad");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+  }
+</script>

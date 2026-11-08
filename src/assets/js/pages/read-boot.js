@@ -1,0 +1,399 @@
+/* The reader page, /read/ (src/read.njk; the owner's request of 2
+   November 2026). The address names the text: ?quote=, ?idiom=,
+   ?parable= or ?poem= with its id, or ?book=<slug> with &ch= for the
+   chapter; &p= opens at a paragraph, and &view=paragraph shows that
+   paragraph alone. Without &p= the reader opens where it was left
+   (engine/reading.js). The address follows the reader: the chapter, the
+   paragraph and the view, so a reload comes back to them.
+
+   An item comes from its kind's file in /data/, the one its page and the
+   practice page read. A book comes a chapter at a time: its outline,
+   then the part of the book that holds the chapter
+   (scripts/lib/book-parts.mjs), as the practice page loads it.
+
+   Type this book goes to the practice page with the spot in the address
+   (&at=, practice-boot.js resumeAt): the page types the text from the
+   paragraph being read.
+
+   The reader page marks where typing stopped in the text, and a book's
+   typed paragraphs (reader.js, `typing`); without &p= it opens there when
+   typing is newer than reading (the owner's request of 8 November 2026:
+   a person's place kept to the character).
+
+   A Wikipedia article (?wiki=<lang>:<pageId>, the owner's answers of 7
+   November 2026) is read as a book whose chapters are its sections, and
+   called its pages (the owner's request of 8 November 2026): the
+   revision this person reads, from this device's copy or through the
+   site's relay (wikipedia/client.js), with its picture when its license
+   allows, Wikipedia's attribution under it, and a note when a newer
+   version exists. */
+
+import { mountReader } from "../reader/reader.js";
+import { getActive } from "../profiles.js";
+import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
+import { bookStructureSig } from "../engine/book-structure.js";
+import { bookPlace, typedShare } from "../engine/resume-spot.js";
+
+const q = new URLSearchParams(location.search);
+const host = document.getElementById("reader-host");
+const backLabel = document.getElementById("reader-back-label");
+const SITE = document.title.replace(/^.*\|\s*/, "");
+
+function say(html) {
+  host.innerHTML = `<p class="reader__status">${html}</p>`;
+}
+async function json(url) {
+  const r = await fetch(url, { cache: "default" });
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.json();
+}
+/* The address follows the reader's place and view. */
+function follow({ ch, para, view }) {
+  const u = new URL(location.href);
+  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song")) u.searchParams.set("ch", String(ch || 0));
+  u.searchParams.set("p", String(para || 0));
+  if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
+  try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+}
+const VIEW = q.get("view") === "paragraph" ? "paragraph" : "chapter";
+/* &hl= names a highlight to show (the highlights page's Go to and Find
+   it again; highlights/reader-hl.js). */
+const HL = /^h_[a-z0-9]{6,24}$/.test(q.get("hl") || "") ? q.get("hl") : null;
+const whole = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 0 ? n : null; };
+const SLUG = /^[a-z0-9-]{1,120}$/;
+const ID = /^[A-Za-z0-9._-]{1,120}$/;
+
+async function openBook(slug) {
+  const base = `/data/books/${encodeURIComponent(slug)}/`;
+  let index;
+  try {
+    index = await json(base + "index.json");
+  } catch {
+    say(`This book did not load. Check your connection and reload the page, or choose a book in the <a href="/library/">library</a>.`);
+    return;
+  }
+  const chapters = (index.chapters || []).map((c) => ({ title: c.title || "", n: c.n || 0, part: c.part }));
+  if (!chapters.length) { say(`This book has no chapters to read. Choose another in the <a href="/library/">library</a>.`); return; }
+  const parts = new Map();
+  const load = async (ch) => {
+    const c = chapters[ch];
+    if (!c) return [];
+    /* A book in one part carries it in its outline (book-parts.mjs). */
+    if (!parts.has(c.part) && c.part === 0 && index.text && Array.isArray(index.text.chapters)) parts.set(0, Promise.resolve(index.text));
+    if (!parts.has(c.part)) parts.set(c.part, json(`${base}${c.part}.json`).catch((e) => { parts.delete(c.part); throw e; }));
+    const part = await parts.get(c.part);
+    const raw = part.chapters[ch - part.first] || [];
+    return raw.map((x) => (typeof x === "string" ? x : String((x && x.text) || "")));
+  };
+  /* A bare title ("Poetry") stands alone here and in the tab, so it
+     carries its author (`alone`, lib/book-title.js). */
+  const alone = index.alone || index.title;
+  if (backLabel && index.title) backLabel.textContent = `Back to ${alone}`;
+  /* A short story's or a speech's outline names its page
+     (src/_data/stories.js, speeches.js); the link the page drew before
+     this loaded points at /library/. */
+  const backA = document.getElementById("reader-back");
+  if (backA && typeof index.home === "string" && /^\/(stories|speeches)\/[a-z0-9-]+\/$/.test(index.home)) backA.href = index.home;
+  document.title = `${alone} (reader) | ${SITE}`;
+  const sig = bookStructureSig(chapters.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
+  const ch = whole(q.get("ch"));
+  const para = whole(q.get("p"));
+  mountReader(host, {
+    kind: "book",
+    id: slug,
+    heading: 1,
+    book: { slug, title: index.title, author: index.author, chapters, sig, load },
+    open: ch != null ? { ch: Math.min(ch, chapters.length - 1), para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (s) => practiceHref("book", slug, s.at, { ch: s.ch, page: s.page }),
+    onChapter: (c) => {
+      const u = new URL(location.href);
+      u.searchParams.set("ch", String(c));
+      try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    },
+    onPlace: follow,
+    findHighlight: HL,
+  });
+  soundButton();
+}
+
+async function openItem(kind, id) {
+  const info = KIND_INFO[kind];
+  let all;
+  try {
+    all = await json(info.file);
+  } catch {
+    say(`This ${info.one} did not load. Check your connection and reload the page.`);
+    return;
+  }
+  const item = Array.isArray(all) ? all.find((x) => x && x.id === id) : null;
+  if (!item) {
+    say(`There is no such ${info.one} in the library. Find one in <a href="/${info.list}/">${info.list === "poetry" ? "poetry" : "the " + info.list}</a>.`);
+    return;
+  }
+  const doc = itemDoc(kind, item);
+  const name = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "idiom" ? `The idiom ${item.text}` : item.title;
+  document.title = `${kind === "quote" || kind === "idiom" ? name : item.title} (reader) | ${SITE}`;
+  const para = whole(q.get("p"));
+  mountReader(host, {
+    kind,
+    id,
+    heading: 1,
+    doc,
+    srTitle: name,
+    open: para != null ? { para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (s) => practiceHref(kind, id, s.at),
+    onPlace: follow,
+    findHighlight: HL,
+  });
+  soundButton();
+}
+
+/* The background sound's button in the reader's bar, before Zen
+   (bg-sound-ui.js; notes/reading-features-plan.md, part C), only while a
+   sound is chosen, and its script loaded only then. */
+function soundButton() {
+  const chosen = ((getActive() || {}).preferences || {}).bgSound;
+  if (!chosen || chosen === "off") { document.documentElement.removeAttribute("data-bg-sound"); try { localStorage.removeItem("tt:bg"); } catch {} return; }
+  const tools = host.querySelector(".reader__tools");
+  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__zen"))).catch(() => {});
+}
+
+/* ── A Wikipedia article ── */
+const WIKI = /^([a-z]{2,3}):([1-9]\d{0,11})$/;
+async function openWiki(lang, id) {
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = "/wikipedia/";
+  if (backLabel) backLabel.textContent = "Back to Wikipedia";
+  /* The tab's title does not name the article: the analytics script reads
+     the title with every page view. */
+  document.title = `A Wikipedia article (reader) | ${SITE}`;
+  say("Loading the article.");
+  const [client, credit, store] = await Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js")]);
+  let got;
+  try {
+    got = await client.loadArticle(lang, id, { rev: Number(q.get("rev")) || null });
+  } catch (e) {
+    say(client.failureText(e && e.kind));
+    return;
+  }
+  show(got.article, got);
+
+  function show(a, { about, newer }) {
+    const key = `${lang}:${id}`;
+    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length) });
+    const sig = bookStructureSig(a.chapters);
+    const slug = store.wikiSlug(lang, id);
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const c = credit.creditHtml(a);
+
+    /* Above the text: the picture and its credit, the article's short
+       description, its length, and the introduction to type alone. */
+    const lead = document.createElement("div");
+    lead.className = "reader__wiki";
+    lead.dataset.wiki = key;
+    lead.dataset.rev = String(a.rev);
+    let html = "";
+    if (newer) {
+      html += `<p class="reader__wiki-newer" role="status">A newer version of this article is on Wikipedia. You are reading the version you started on. <button type="button" class="btn btn--small" data-wiki-newer>Get the newer version</button></p>`;
+    }
+    const pic = a.picture;
+    if (pic && pic.width && pic.height) {
+      html += `<figure class="reader__wiki-picture"><img src="${esc(client.pictureUrl(lang, id))}" alt="" width="${pic.width}" height="${pic.height}" decoding="async" loading="lazy"><figcaption>${c.picture}</figcaption></figure>`;
+    }
+    const facts = [];
+    if (a.description) facts.push(esc(a.description[0].toUpperCase() + a.description.slice(1)));
+    facts.push(`${a.chapters.length === 1 ? "One page" : `${a.chapters.length} pages`}, ${Math.round(a.words).toLocaleString("en-US")} words`);
+    const avg = averageWpm();
+    if (avg) facts.push(`about ${duration(a.words / avg)} at your average of ${Math.round(avg)} wpm`);
+    html += `<p class="reader__byline reader__wiki-facts">${facts.join(" · ")}</p>`;
+    /* How far typing has come, as Recent articles says it, and the way
+       back to that very character (the practice page finds it:
+       practice-boot.js, continueWiki). */
+    const counts = a.chapters.map((x) => x.paragraphs.length);
+    const place = bookPlace(null, slug, sig);
+    const share = typedShare(null, slug, counts, sig);
+    let acts = "";
+    if (place || share.done) {
+      let pg = place && place.ch < counts.length ? place.ch : 0;
+      if (place && place.kind === "after" && place.para + 1 >= counts[pg] && pg + 1 < counts.length) pg++;
+      html += `<p class="reader__byline reader__wiki-progress" data-wiki-progress>Typing: page ${pg + 1} of ${counts.length}, ${share.pct}% typed.</p>`;
+      if (place) acts += `<a class="btn" href="${esc(`/practice/?book=${encodeURIComponent(slug)}`)}" data-wiki-continue>Continue typing</a> `;
+    }
+    html += `<p class="reader__wiki-acts">${acts}<a class="btn" href="${esc(practiceHref("book", slug, 0, { ch: 0, page: 0 }))}&intro=1" data-wiki-intro>Type the introduction</a> <a class="btn btn--ghost" href="${esc(client.articleUrl(lang, a.key))}" rel="noopener">Read it on Wikipedia</a></p>`;
+    lead.innerHTML = html;
+
+    /* Under the text: Wikipedia's attribution, for every article. */
+    const foot = document.createElement("footer");
+    foot.className = "reader__wiki-credit";
+    foot.innerHTML = `<p>${c.line}</p>`;
+
+    if (backLabel) backLabel.textContent = "Back to Wikipedia";
+    const ch = whole(q.get("ch"));
+    const para = whole(q.get("p"));
+    const reader = mountReader(host, {
+      kind: "wiki",
+      id: key,
+      heading: 1,
+      source: `wiki:${key}:${a.rev}`,
+      lead,
+      foot,
+      book: {
+        slug,
+        title: a.title,
+        author: "",
+        /* Its sections are called its pages. */
+        unit: "page",
+        chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
+        sig,
+        load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
+        /* For a highlight (highlights/reader-hl.js): the version it was
+           made on, and the article's address for its copied quote. The
+           highlight itself is filed under the article ("wiki:<lang>:<id>",
+           the reader's kind and id), not the version, so it is found
+           again in a newer one. */
+        rev: a.rev,
+        link: client.articleUrl(lang, a.key),
+      },
+      /* A highlight's link from /highlights/ goes to it here too. */
+      findHighlight: HL,
+      open: ch != null ? { ch: Math.min(ch, a.chapters.length - 1), para } : null,
+      view: VIEW,
+      typing: true,
+      hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+      onChapter: (n) => {
+        const u = new URL(location.href);
+        u.searchParams.set("ch", String(n));
+        try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+      },
+      onPlace: follow,
+    });
+    /* A picture that does not come (the relay out of reach) goes, with
+       its credit, rather than leave an empty box. */
+    const img = lead.querySelector(".reader__wiki-picture img");
+    if (img) img.addEventListener("error", () => { const f = img.closest("figure"); if (f) f.remove(); }, { once: true });
+    const btn = lead.querySelector("[data-wiki-newer]");
+    if (btn) btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Getting the newer version";
+      let next;
+      try { next = await client.loadRevision(lang, newer, about); } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Get the newer version";
+        const p = btn.closest("p");
+        if (p) p.insertAdjacentHTML("beforeend", ` <span>${client.failureText(e && e.kind)}</span>`);
+        return;
+      }
+      const place = reader.place();
+      reader.destroy();
+      carryPlace(a, next, place);
+      show(next, { about, newer: null });
+    });
+  }
+
+  /* The place in the version left, found again in the newer one: the
+     same paragraph in the chapter of the same name, else the start of
+     that chapter, else the start. Saved against the newer one's
+     structure, so the reader opens there. */
+  function carryPlace(from, to, place) {
+    if (!place) return;
+    const old = from.chapters[place.ch];
+    const at = old ? to.chapters.findIndex((x) => x.title === old.title) : -1;
+    if (at < 0) return;
+    const text = old.paragraphs[place.para] ? old.paragraphs[place.para].text : "";
+    let p = to.chapters[at].paragraphs.findIndex((x) => x.text === text);
+    if (p < 0 && text) p = to.chapters[at].paragraphs.findIndex((x) => x.text.slice(0, 60) === text.slice(0, 60));
+    import("../engine/reading.js").then(({ saveReadPlace }) => saveReadPlace("wiki", `${lang}:${id}`, { ch: at, para: Math.max(0, p), sig: bookStructureSig(to.chapters) }));
+    const u = new URL(location.href);
+    u.searchParams.set("ch", String(at));
+    u.searchParams.set("p", String(Math.max(0, p)));
+    try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    q.set("ch", String(at));
+    q.set("p", String(Math.max(0, p)));
+  }
+}
+
+/* ── A song (notes/songs.md) ──
+   It has no page of its own: its words come from the songs' files
+   (songs/data.js), and it is read as a book of one chapter, or of a few
+   parts for a long ballad. Its source is not shown where it is read (the
+   owner's rule: no credit where people read or type); the results card's
+   Details names it after a run, and /license/ lists every collection. */
+async function openSong(id) {
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = "/songs/";
+  if (backLabel) backLabel.textContent = "Back to songs";
+  say("Loading the song.");
+  const m = await import("../songs/data.js");
+  let s;
+  try { s = await m.loadSong(id); } catch {
+    say(`This song did not load. Check your connection and reload the page, or choose another from the <a href="/songs/">songs</a>.`);
+    return;
+  }
+  if (!s) {
+    say(`There is no song at this address. Choose one from the <a href="/songs/">songs</a>.`);
+    return;
+  }
+  document.title = `${s.title} (reader) | ${SITE}`;
+  const slug = `song:${id}`;
+  const chapters = s.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs }));
+  const sig = bookStructureSig(chapters);
+  const ch = whole(q.get("ch"));
+  const para = whole(q.get("p"));
+  mountReader(host, {
+    kind: "song",
+    id,
+    heading: 1,
+    book: {
+      slug,
+      title: s.title,
+      author: m.songByline(s),
+      unit: "part",
+      single: chapters.length === 1,
+      chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
+      sig,
+      load: async (n) => (chapters[n] ? chapters[n].paragraphs.map((p) => p.text) : []),
+    },
+    findHighlight: HL,
+    open: ch != null || para != null ? { ch: Math.min(ch || 0, chapters.length - 1), para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+    onChapter: (n) => {
+      const u = new URL(location.href);
+      u.searchParams.set("ch", String(n));
+      try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    },
+    onPlace: follow,
+  });
+  soundButton();
+}
+
+/* The person's own average speed, over their last twenty runs (three
+   at least), or null: a time is left out rather than guessed. */
+function averageWpm() {
+  const p = getActive();
+  const runs = (p && Array.isArray(p.sessions) ? p.sessions : []).filter((s) => s && !s.suspect && Number(s.wpm) > 0).slice(0, 20);
+  if (runs.length < 3) return null;
+  return runs.reduce((t, s) => t + Number(s.wpm), 0) / runs.length;
+}
+function duration(min) {
+  if (!(min > 0)) return "";
+  if (min < 55) return `${Math.max(1, Math.round(min))} minutes`;
+  const h = min / 60;
+  if (h < 1.5) return "an hour";
+  return `${Math.round(h)} hours`;
+}
+
+const slug = q.get("book");
+const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
+const wiki = WIKI.exec(q.get("wiki") || "");
+const song = q.get("song");
+if (wiki) openWiki(wiki[1], Number(wiki[2]));
+else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) openSong(song);
+else if (slug && SLUG.test(slug)) openBook(slug);
+else if (want && ID.test(want[1])) openItem(want[0], want[1]);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

@@ -1,0 +1,44 @@
+{
+ "slug": "napoleon-on-the-anniversary-of-austerlitz",
+ "kind": "speech",
+ "title": "On the Anniversary of Austerlitz",
+ "author": "Napoleon Bonaparte",
+ "year": "1806",
+ "yearNum": 1806,
+ "dateText": "1806",
+ "place": "",
+ "occasion": "",
+ "speechKind": "public",
+ "country": "France",
+ "era": "1800s",
+ "rights": "pre-1930",
+ "rightsReason": "Published in 1906, before 1930, in The World's Famous Orations.",
+ "source": "The World's Famous Orations, Volume 7: Continental Europe (1906) (Wikisource)",
+ "sourceRef": "Wikisource, \"The World's Famous Orations/Volume 7/On the Anniversary of Austerlitz\", revision 14362535",
+ "sourceUrl": "https://en.wikisource.org/w/index.php?title=The_World's_Famous_Orations%2FVolume_7%2FOn_the_Anniversary_of_Austerlitz&oldid=14362535",
+ "sourceName": "Wikisource",
+ "home": "/speeches/napoleon-on-the-anniversary-of-austerlitz/",
+ "wordCount": 163,
+ "chapterCount": 1,
+ "paragraphCount": 3,
+ "charCount": 975,
+ "chapters": [
+  {
+   "title": "",
+   "paragraphs": [
+    {
+     "id": "p0",
+     "text": "Soldiers, it is this day a year ago, at this very hour, that we were upon the memorable plain of Austerlitz. The Russian battalions fled appalled. Their allies are no more. Their fortresses, their capitals, their magazines, their arsenals, twoo hundred and eighty stand of colors, seven hundred field-pieces, five grand strongholds are in our power."
+    },
+    {
+     "id": "p1",
+     "text": "The Oder, the Wasta, the Polish deserts, the inclement weather, nothing has been able to arrest your course—all have fled before you. The French eagle hovers over the Vistula. The brave and unfortunate Poles imagine they behold again the legions of Sobieski."
+    },
+    {
+     "id": "p2",
+     "text": "Soldiers, we shall not lay down our arms until a general peace has restored to our commerce its freedom and its colonies. We have conquered on the Elba and the Oder, Pondicherry, our Indian establishments, the Cape of Good Hope, and the Spanish colonies. Who should give the Russians the hope of balancing the destinies? Are not they and we the soldiers of Austerlitz?"
+    }
+   ]
+  }
+ ]
+}

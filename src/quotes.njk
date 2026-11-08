@@ -1,0 +1,67 @@
+---
+layout: layouts/base.njk
+title: "Quotes"
+description: "Browse every quote in the library. Pick the one you want to type, or build a collection of favorites."
+---
+<header class="page__head">
+  <h1>Quotes</h1>
+</header>
+
+{# A calm list (the owner's request of 1 November 2026): the list
+   controls every list page shares (partials/list-controls.njk, 8
+   November 2026: a search, the length and your marks, a sort), a
+   random pick, and one row per quote, in the HTML so
+   it shows with the page. A row is the quote, linked to its own page,
+   its author, a space kept for its marks, and Type. The rest of what a
+   quote offers (favorite, rating, Save to my texts, Share) is on its
+   page. quotes-boot.js adds the marks, runs the filters and keeps the
+   collections. #}
+{% import "partials/list-controls.njk" as lc %}
+{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length,
+  filters: [
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]] },
+    { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Default order", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}<a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
+  <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
+
+{#- A link to a quote taken off the site on 8 November 2026 lands here
+   (src/_redirects, scripts/apply-quote-removals.mjs) with ?gone=1, and
+   quotes-boot.js shows this line. #}
+<p class="lib-gone" id="quotes-gone" role="status" hidden>The quote that link opened is no longer on the site. Pick another from the list below.</p>
+
+<div id="quotes-collection-bar" class="lib-collecting" hidden>
+  <p>Adding to <strong id="active-collection-name"></strong> <span id="active-collection-count" class="muted"></span></p>
+  <button type="button" class="btn btn--small btn--primary" id="quotes-clear-collection">Done</button>
+</div>
+
+<div id="quotes-list" class="lib-list-host lc-results" data-lc-results>
+  {{ lc.wait(cfg) }}
+  <ul class="lib-list">
+    {%- for q in quotes %}
+    {#- The practice page's own lengths (engine/quotes.js, bucket). #}
+    {%- set n = q.text | length %}
+    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}" data-s-length="{{ n }}" data-s-author="{{ q.author or '' }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
+      <div class="lib-item__main">
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text | verseInline }}</a>
+        {%- if q.author %}<p class="lib-item__line">{{ q.author }}</p>{% endif %}
+      </div>
+      <span class="lib-item__marks"></span>
+      <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {{ lc.tail(cfg) }}
+</div>
+
+<p class="lib-suggest">Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>
+
+<section class="lib-collections" id="collections-section" aria-labelledby="collections-title">
+  <div class="lib-collections__head">
+    <h2 id="collections-title">Your collections</h2>
+    <button type="button" class="btn btn--small" id="collection-new">New collection</button>
+  </div>
+  <div id="collections-grid" class="collections-grid"></div>
+</section>

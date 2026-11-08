@@ -1,0 +1,289 @@
+---
+permalink: /sw.js
+eleventyExcludeFromCollections: true
+---
+/* Service worker for GuerillaType. Goals:
+   - Make the practice surface and stats page work offline once
+     visited. localStorage already holds all session data, so the
+     SW just needs to cache the shell (HTML, CSS, JS, fonts) plus
+     a few key JSON files.
+   - Network-first for HTML so users get the latest content when
+     online; falls back to the cache when offline.
+   - Cache-first for static assets (CSS/JS/fonts/images) since they
+     are versioned via ?v=<buildHash> on every link tag.
+   - Never cache form POSTs (Web3Forms submissions). */
+
+const CACHE_VERSION = "{{ cssVersion }}";
+const SHELL_CACHE = "gt-shell-" + CACHE_VERSION;
+const RUNTIME_CACHE = "gt-runtime-" + CACHE_VERSION;
+
+// Pre-cache the bare-minimum offline shell. Everything else is
+// fetched lazily and added to RUNTIME_CACHE on first hit.
+const SHELL_URLS = [
+  "/",
+  "/practice/",
+  "/stats/",
+  "/settings/",
+  "/offline/",
+  "/assets/css/global.css?v=" + CACHE_VERSION,
+  // The page bundles of the pages above (eleventy.config.js, PAGE_BUNDLES):
+  // practice for / and /practice/, and the stats and settings pages'.
+  "/assets/css/page-practice.css?v=" + CACHE_VERSION,
+  "/assets/css/page-stats.css?v=" + CACHE_VERSION,
+  "/assets/css/page-settings.css?v=" + CACHE_VERSION,
+  "/assets/css/fonts.css?v=" + CACHE_VERSION,
+  "/assets/js/main.js?v=" + CACHE_VERSION,
+  "/assets/js/tooltips.js?v=" + CACHE_VERSION,
+  "/assets/js/profiles.js?v=" + CACHE_VERSION,
+  "/assets/js/storage.js?v=" + CACHE_VERSION,
+  "/site.webmanifest",
+  "/assets/img/gt-icon-32.png",
+  "/assets/img/gt-apple-touch-180.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    // addAll fails if any single URL 404s; use Promise.allSettled
+    // so one missing file doesn't block install.
+    await Promise.allSettled(SHELL_URLS.map((u) => cache.add(u).catch(() => null)));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    /* A theme's own file (/assets/css/themes/<id>.css) is carried over
+       from the caches about to go, under its old ?v=, so that offline a
+       page of the new build still finds the theme in use: the fetch rule
+       below falls back to any build's copy. A theme's colors almost never
+       change between builds, and an old copy is better than none. */
+    try {
+      const runtime = await caches.open(RUNTIME_CACHE);
+      for (const k of keys) {
+        if (k === SHELL_CACHE || k === RUNTIME_CACHE) continue;
+        const old = await caches.open(k);
+        for (const req of await old.keys()) {
+          if (new URL(req.url).pathname.startsWith("/assets/css/themes/")) {
+            const res = await old.match(req);
+            if (res) await runtime.put(req, res);
+          }
+        }
+      }
+    } catch {}
+    await Promise.all(
+      keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  // Only handle GET. Anything else (POST to Web3Forms, etc.) goes
+  // straight to the network.
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  // Skip cross-origin (Bunny Fonts, Web3Forms, Umami).
+  if (url.origin !== self.location.origin) return;
+
+  // Wikipedia, through this site's relay (functions/wikipedia-api/): the
+  // network only, never kept. Its answers carry the words searched and
+  // the articles opened, which must not sit in a cache; an article opened
+  // is kept by the page itself, in IndexedDB (wikipedia/store.js). First,
+  // before the HTML rule below, since an article's revision is HTML.
+  if (url.pathname.startsWith("/wikipedia-api/")) {
+    return;
+  }
+
+  // The background sound's recordings (/assets/audio/, part C of
+  // notes/reading-features-plan.md): pass through, never cache. Music
+  // streams in parts, and the answer to a part is a 206, which
+  // cache.put() refuses; a whole 200 handed back for a part is trouble
+  // for Safari's media player; and this worker's cache is emptied at
+  // every deploy, so a kept track would be fetched again after each
+  // push. Each file's name carries a version and src/_headers gives
+  // them a year, immutable, so the browser's own cache keeps a played
+  // recording across deploys. The sounds made in the browser need no
+  // file and work offline.
+  if (url.pathname.startsWith("/assets/audio/")) {
+    return;
+  }
+
+  // Network-first for HTML so live content stays fresh online.
+  if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        /* Keep only a good page. Cloudflare answers a link prefetch it
+           will not serve with a 503, and a kept 503 (or a 404, or a
+           redirect) would be what an offline visitor gets for that URL. */
+        if (fresh.ok && fresh.type === "basic") {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (err) {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        // Last resort: the offline placeholder.
+        return (await caches.match("/offline/")) || new Response("Offline", { status: 503 });
+      }
+    })());
+    return;
+  }
+
+  // JS modules: network-first, the kept copy for offline only -- the
+  // same rule as /data/ below. Passing them straight through (as this
+  // worker did after an old network-first-then-stale-while-revalidate
+  // version hung the boot path on slow mobile networks) left offline
+  // use broken: the browser's own copy is good for five minutes
+  // (must-revalidate, src/_headers), and after that a page opened
+  // without a connection had no scripts at all. A plain fetch here
+  // goes through the same HTTP cache the browser would use, with no
+  // timeout and no stale answer while online. The runtime cache is
+  // named for the build, so a kept copy never outlives its deploy.
+  //
+  // A module that fails is remembered as a failure by the page for as
+  // long as it stays open (Stats would stay empty until a reload), so a
+  // failure here is worth a second look: the kept copy of this build if
+  // there is one, and otherwise the network once more, half a second
+  // later. A server error (5xx, 429) counts as a failure for this.
+  if (url.pathname.startsWith("/assets/js/") && url.pathname.endsWith(".js")) {
+    event.respondWith((async () => {
+      const bad = (r) => r.status >= 500 || r.status === 429;
+      const keep = async (fresh) => {
+        if (fresh.ok && fresh.type === "basic") {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      };
+      let first;
+      try {
+        first = await fetch(req);
+        if (!bad(first)) return keep(first);
+      } catch (err) { first = err; }
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      await new Promise((r) => setTimeout(r, 500));
+      try {
+        const again = await fetch(req);
+        if (!bad(again) || first instanceof Error) return keep(again);
+      } catch (err) {
+        if (first instanceof Error) throw err;
+      }
+      return first;
+    })());
+    return;
+  }
+
+  // Open Graph cards: pass through, never cache. There are ~3,600 of
+  // them and a visitor never sees one -- they exist for scrapers
+  // (X, Facebook, Slack) fetching og:image server-side, which does not
+  // involve a service worker at all. The only way one reaches this
+  // handler is a share sheet previewing or downloading a card, and
+  // filling the runtime cache with 40 KB images nobody will look at
+  // twice is the opposite of what that cache is for. They carry their
+  // own 24-hour Cache-Control from src/_headers.
+  if (url.pathname.startsWith("/og/")) {
+    return;
+  }
+
+  // The satori bundle and HarfBuzz's wasm, for the browser-drawn share
+  // card: pass through, let the HTTP cache own it. The cache-first
+  // branch below would be tempting -- 915 KB fetched once, instant the
+  // second time -- but hb.wasm carries no version in its name and a
+  // cached copy would outlive the bundle it belongs to. src/_headers
+  // gives these a day. (The card's own modules live under
+  // /assets/js/og/ and are already covered by the /assets/js/ rule
+  // above, which is what puts the build's ?v= on them.)
+  if (url.pathname.startsWith("/assets/vendor/")) {
+    return;
+  }
+
+  // Data the scripts fetch (/data/*.json): network-first, the cached
+  // copy for offline only. The fetches carry no ?v=, so cache-first
+  // handed a new build's code the old build's data after a deploy.
+  // A plain fetch was not enough either: it goes through the HTTP
+  // cache, which src/_headers lets keep data for five minutes without
+  // asking, so for five minutes after a deploy a returning browser ran
+  // the new scripts on the old lessons and challenges (check-upgrade,
+  // section E). "no-cache" asks the server every time; when nothing
+  // changed the answer is a 304 with no body.
+  if (url.pathname.startsWith("/data/")) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: "no-cache" });
+        if (fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(req)) || new Response("", { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // A theme's own file: cache-first like the rest of the CSS below, and
+  // offline with no copy of this build's, any build's copy of the same
+  // theme (see activate). The theme in use is cached the first time a
+  // page asks for it, and a page tells the worker which theme it is in
+  // (the message below), so even a first visit is kept.
+  if (url.pathname.startsWith("/assets/css/themes/")) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(req, { ignoreSearch: true })) || new Response("", { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // Cache-first for everything else (fonts, images, CSS that carries
+  // its own ?v=cssVersion cache-bust on the <link> href).
+  event.respondWith((async () => {
+    const cached = await caches.match(req);
+    if (cached) return cached;
+    try {
+      const fresh = await fetch(req);
+      if (fresh.ok) {
+        const cache = await caches.open(RUNTIME_CACHE);
+        cache.put(req, fresh.clone());
+      }
+      return fresh;
+    } catch {
+      return cached || new Response("", { status: 504 });
+    }
+  })());
+});
+
+/* A page names the theme files it uses (main.js, keepThemeOffline): the
+   one it opened in, fetched before this worker controlled the page on a
+   first visit, and the one on the other side of the light and dark
+   button. Each is kept for offline use. Only theme files are accepted. */
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "gt:keep-theme" || !Array.isArray(data.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(RUNTIME_CACHE);
+    for (const u of data.urls.slice(0, 4)) {
+      try {
+        const url = new URL(u, self.location.origin);
+        if (url.origin !== self.location.origin || !/^\/assets\/css\/themes\/[a-z0-9-]+\.css$/.test(url.pathname)) continue;
+        if (!(await cache.match(url.href))) await cache.add(url.href);
+      } catch {}
+    }
+  })());
+});

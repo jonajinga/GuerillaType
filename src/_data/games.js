@@ -1,0 +1,101 @@
+/* The games: the games page (src/games.njk), each game's page (through
+   src/_includes/partials/game-shell.njk), and the site map. One entry
+   per game, with its modes; `key` is the mode's place in a profile's
+   gameStats.byMode, where its personal best is kept. `aliases` sends an
+   old ?mode= of a retired mode to the mode that took its place
+   (notes/games-review.md). How to play is HTML. `words` marks a game
+   whose words come from the language of the person's word list
+   (games/words.js); `wins` one whose rounds can be won. */
+export default [
+  {
+    id: "catch",
+    title: "Catch the Word",
+    url: "/practice/game/",
+    icon: "arrow-down-to-line",
+    words: true,
+    goal: "Type the falling words before they reach the bottom.",
+    hook: "Words fall from the top. Type each one before it lands.",
+    modes: [
+      { id: "classic", key: "catch-classic", label: "Classic", line: "Three lives. A word that lands costs one. It gets faster the longer you last." },
+      { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch as many as you can; a word that lands breaks your combo." },
+      { id: "defuse", key: "catch-defuse", label: "Defuse", line: "One word at a time, with a bar that runs out. Three lives, and less time with every word." },
+    ],
+    aliases: { endless: "classic", shooter: "classic", asteroids: "classic", tower: "classic", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
+    howto: [
+      "The first letter you type picks the word that starts with it. No two words on screen start with the same letter.",
+      "A word is caught the moment you type its last letter. There is nothing to press after it.",
+      "A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
+      "In Classic and Sprint, every eighth catch brings a bonus word in a box: <code>freeze</code> stops the words for 5 seconds, <code>clear</code> catches every word on screen for half its points. Letting one fall costs nothing.",
+      "Words get longer every 20 seconds, and come faster and fall faster the longer you last. Your missed words from tests come up too.",
+    ],
+  },
+  {
+    id: "race",
+    title: "Typing Race",
+    url: "/practice/race/",
+    icon: "car",
+    words: true,
+    wins: true,
+    goal: "Type the text to the finish before the ghost does.",
+    hook: "Race a ghost that types at a speed you choose.",
+    modes: [
+      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The ghost types at 40 wpm." },
+      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The ghost types at 60 wpm." },
+      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
+      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
+      { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+    ],
+    aliases: {},
+    howto: [
+      "You and the ghost type the same 30 words. The ghost types at exactly its speed, counting five characters as a word, and never makes a mistake.",
+      "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
+      "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
+      "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
+    ],
+  },
+  {
+    id: "boss",
+    title: "Boss Battle",
+    url: "/practice/boss/",
+    icon: "swords",
+    words: true,
+    wins: true,
+    goal: "Defeat five bosses in a row before they defeat you.",
+    hook: "Five bosses, each tougher than the last. Type their words before they strike.",
+    modes: [
+      { id: "normal", key: "boss-normal", label: "Normal", line: "Three hearts. Each boss strikes when its bar fills." },
+      { id: "hard", key: "boss-hard", label: "Hard", line: "Three hearts, a shorter bar and longer words." },
+    ],
+    aliases: {},
+    howto: [
+      "Each boss shows a word and a bar that fills. Type the word before the bar is full to hit the boss: one point of damage a letter, more with a combo.",
+      "When the bar fills, the boss strikes and you lose a heart. Lose all three and the round is over.",
+      "A wrong key is counted and not typed, and it breaks your combo.",
+      "The five bosses are The Typo, The Slow Key, The Stuck Shift, The Backspace and The Deadline. Each has more health, longer words and a shorter bar than the last.",
+      "Your score is 10 points for each point of damage. A win adds 500 for each heart left and a bonus for finishing quickly.",
+    ],
+  },
+  {
+    id: "storm",
+    title: "Punctuation Storm",
+    url: "/practice/storm/",
+    icon: "cloud-lightning",
+    goal: "Type the falling punctuation exactly before it reaches the gutter.",
+    hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
+    modes: [
+      { id: "mixed", key: "storm", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
+      { id: "prose", key: "storm-prose", label: "Prose", line: "Quotes, brackets, citations and sentences." },
+      { id: "code", key: "storm-code", label: "Code", line: "Braces, operators and paths, as code writes them." },
+    ],
+    aliases: {},
+    howto: [
+      "Fragments like <code>(\"wait,\")</code> and <code>x = {a: 1};</code> fall in lanes. Type one exactly and it clears the moment it matches; spaces are part of it.",
+      "A key that starts no fragment on screen is counted and not typed. Press <kbd>Enter</kbd> to empty the line.",
+      "Each fragment scores 10 points a punctuation mark plus 1 a character, and 10% more for each fragment already in your combo.",
+      "A fragment that reaches the gutter costs a shield and your combo. Three shields, and the storm wins.",
+      "The storm builds with time alone: fragments come more often and fall faster the longer you last.",
+      "Curly quotes and dashes from a phone's keyboard type their plain keys, and two hyphens stand for a dash.",
+    ],
+  },
+];

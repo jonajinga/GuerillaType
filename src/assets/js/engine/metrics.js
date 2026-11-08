@@ -1,0 +1,457 @@
+import { stdev, mean, clamp } from "../util/stats-math.js";
+import { sameIgnoringCase } from "./case-fold.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
+import { typesAs, plainKey, baseLetter, LIBRARY_MODES } from "./plain-keys.js";
+
+const STD_WORD = 5; // chars per "word" by convention
+
+export function netWpm(correctChars, elapsedMs) {
+  if (elapsedMs <= 0) return 0;
+  const min = elapsedMs / 60000;
+  return (correctChars / STD_WORD) / min;
+}
+export function rawWpm(totalChars, elapsedMs) {
+  if (elapsedMs <= 0) return 0;
+  const min = elapsedMs / 60000;
+  return (totalChars / STD_WORD) / min;
+}
+export function accuracy(correct, total) {
+  if (total <= 0) return 0;
+  return (correct / total) * 100;
+}
+export function consistency(perWordWpm) {
+  if (perWordWpm.length < 2) return 100;
+  const m = mean(perWordWpm);
+  if (!m) return 0;
+  const cv = (stdev(perWordWpm) / m) * 100;
+  return clamp(100 - cv, 0, 100);
+}
+
+/* ── Reading a finished run back out of its keystroke log ─────────
+
+   Everything below starts from the same two things: the text that was
+   on screen and the append-only log the engine kept while it was
+   typed ([op, deltaMs] pairs, where op is the key or one of the
+   MARK_* values; see _klog in typing-engine.js). From those two the
+   whole run can be walked again without a DOM, which is what lets the
+   results card, the /r/ replay page and a node test all agree on the
+   per-second chart, the character counts and the word strip.
+
+   The walk is a deliberately plain re-telling of what the engine does
+   with a key, not the engine itself. It follows the seven settings
+   that change what a keystroke MEANS (the PREF_BITS mask in
+   share/codec.js) because without them the same log paints a
+   different screen. It does not follow the things the engine refuses
+   before logging (confidence mode, stop-on-error "word") because a
+   refused key was never written down, nor the things that only end a
+   run (difficulty, minimums), because the run has already ended.
+
+   `opts`:
+     ms        the elapsed active time the engine reported. The log
+               only knows when the last key fell; a timed run keeps
+               going after it, and the chart should run to the bell.
+     prefs     the flags object share/codec.js prefsFromMask() returns,
+               or any object with the same seven booleans. stopOnError
+               may be the string "letter" as it is in a profile.
+     locale    the list locale for case folding (engine/case-fold.js).
+     smooth    width, in seconds, of the centred moving average over
+               the raw series. 1 (the default) leaves it alone. */
+
+/* The same set as typing-engine.js SKIP_PUNCT: the marks on a keyboard
+   and the typographic forms they type (engine/plain-keys.js). */
+const PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A\u2E3B]/;
+
+function flagsFrom(prefs) {
+  const p = prefs || {};
+  return {
+    stopOnError: p.stopOnError === true || p.stopOnError === "letter",
+    spaceSkipsWords: !!p.spaceSkipsWords,
+    forgiveErrors: !!p.forgiveErrors,
+    ignoreCapitalization: !!p.ignoreCapitalization,
+    skipPunctuation: !!p.skipPunctuation,
+    lazyMode: !!p.lazyMode,
+    strictSpace: !!p.strictSpace,
+  };
+}
+
+function strip(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+function makeSame(f, locale, plainLetters) {
+  return (ch, expected) => {
+    if (expected === undefined || expected === null) return false;
+    if (ch === expected) return true;
+    /* As typing-engine.js _same: the plain key types a dash, a curly
+       quote and, in library texts, an accented letter. */
+    if (typesAs(ch, expected, plainLetters)) return true;
+    let a = ch, b = plainKey(expected);
+    if (plainLetters && a.charCodeAt(0) < 128) b = baseLetter(b);
+    if (f.lazyMode && (a.charCodeAt(0) > 127 || b.charCodeAt(0) > 127)) {
+      a = strip(a); b = strip(b);
+      if (a === b) return true;
+    }
+    return f.ignoreCapitalization ? sameIgnoringCase(a, b, locale) : false;
+  };
+}
+
+/* Walk the log once and return everything the views need. The result
+   is plain data; the exported helpers below pick parts of it. */
+export function analyseRun(keylog, target, opts = {}) {
+  const f = flagsFrom(opts.prefs);
+  /* `mode` (or `plainLetters`) says whether the run was of a library
+     text, where a plain letter typed an accented one. */
+  const plainLetters = opts.plainLetters !== undefined ? !!opts.plainLetters : LIBRARY_MODES.has(opts.mode);
+  const same = makeSame(f, opts.locale, plainLetters);
+  const freedom = !f.stopOnError;
+  const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const arr = Array.from(targetStr);
+  const log = Array.isArray(keylog) ? keylog : [];
+
+  /* One record per key that counts, with the time it fell at, so the
+     per-second buckets and the word strip can be built after the walk
+     rather than inside it. */
+  const events = [];
+  const typed = [];          // per position: { ch, ok, hole }
+  const erroredAt = new Set();
+  let cursor = 0;
+  let t = 0;
+  let correctKeys = 0;
+  let totalKeys = 0;
+  let wrongKeys = 0;
+  let wordStartT = 0;
+  let wordStartPos = 0;
+  const words = [];
+  let stoppedEarly = false;
+
+  /* `t0` is when the word was begun. It rides on the record so that a
+     backspace which reopens the word can put the clock back where the
+     word started: without it the word, closed a second time, would be
+     timed from its FIRST closing space and read as a burst of speed it
+     never had. */
+  const closeWord = (end, burst) => {
+    if (end > wordStartPos) words.push({ a: wordStartPos, b: end, burst, t0: wordStartT });
+    wordStartPos = end + 1;
+  };
+  /* When the caret last reached the end of the text, for the burst of
+     the final word, which has no space after it to close it. */
+  let doneAt = -1;
+
+  for (const entry of log) {
+    if (!Array.isArray(entry)) continue;
+    const op = entry[0];
+    t += Math.max(0, Number(entry[1]) || 0);
+    if (op === MARK_PAUSE) continue;
+    if (op === MARK_END) { stoppedEarly = true; break; }
+    /* A part of a long text skipped without typing (TypingEngine.skip):
+       the caret moves on over it, and nothing in it is a key. Its
+       places are marked so the counts below leave them out, and the
+       word the caret was in, if any, is left unfinished: the strip
+       starts again after the skip, as the engine's word clock does. */
+    if (op === MARK_SKIP) {
+      const n = Math.max(0, Math.floor(Number(entry[2]) || 0));
+      for (let s = 0; s < n && cursor < arr.length; s++) {
+        typed[cursor] = { ch: "", ok: true, skipped: true };
+        cursor++;
+      }
+      wordStartPos = cursor;
+      wordStartT = t;
+      if (cursor >= arr.length && doneAt < 0) doneAt = t;
+      continue;
+    }
+    if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
+      if (cursor === 0) continue;
+      let steps = 1;
+      if (op === MARK_WORD_BACKSPACE) {
+        steps = 0;
+        let i = cursor - 1;
+        while (i >= 0 && arr[i] === " ") { steps++; i--; }
+        while (i >= 0 && arr[i] !== " ") { steps++; i--; }
+        if (steps === 0) steps = 1;
+      }
+      for (let s = 0; s < steps && cursor > 0; s++) {
+        cursor--;
+        typed.length = cursor;
+      }
+      /* A word taken back is not finished any more: the strip must
+         not list it twice when it is typed again. "Taken back" starts
+         the moment its closing space is, not when the caret gets all
+         the way back to its first letter: fixing the last letter of
+         the word before (type "teh ", backspace twice, "he ") is the
+         commonest correction there is, and it never reaches the first
+         letter. So the test is on the word's end, the index of the
+         space that closed it. */
+      while (words.length && words[words.length - 1].b >= cursor) {
+        const w = words.pop();
+        wordStartT = w.t0;
+      }
+      if (cursor < arr.length) doneAt = -1;
+      wordStartPos = cursor;
+      while (wordStartPos > 0 && arr[wordStartPos - 1] !== " ") wordStartPos--;
+      continue;
+    }
+
+    const ch = String(op);
+    totalKeys++;
+    let expected = arr[cursor];
+    /* `c0` is the count of correct characters before this key. After
+       the walk each event learns how many characters it CREDITED (the
+       difference to the next event's c0), which is what the per-second
+       wpm line has to add up. One key is not always one character: the
+       punctuation skip clears several for one key, the space skip and
+       the forgiving setting credit a character on a key that is also
+       marked as a slip, and a key past the end of the text credits
+       nothing at all. Counting "keys that were right" instead is how
+       the chart's last point came to disagree with the card. */
+    const ev = { t, ok: true, pos: cursor, c0: correctKeys };
+    events.push(ev);
+    if (expected === undefined) continue;
+
+    let correct = same(ch, expected);
+
+    /* Skip punctuation, exactly as typing-engine.js onChar does it: the
+       punctuation under the caret is cleared for free, and from then on
+       the key is judged against the character the caret has landed on.
+       The engine used to keep judging the space tests further down
+       against the punctuation it had just cleared, so "ab, c" typed
+       "ab c" scored its space as a slip; both now move `expected` on
+       with the caret, and scripts/check-metrics.mjs drives the real
+       engine and this walk over the same keys to hold them together. */
+    if (f.skipPunctuation && PUNCT.test(expected) && ch !== expected) {
+      while (cursor < arr.length && PUNCT.test(arr[cursor])) {
+        typed[cursor] = { ch: arr[cursor], ok: true };
+        correctKeys++;
+        cursor++;
+      }
+      const nextExpected = arr[cursor];
+      if (nextExpected !== undefined) {
+        expected = nextExpected;
+        correct = same(ch, nextExpected);
+      }
+    }
+
+    if (f.spaceSkipsWords && !f.strictSpace && ch === " " && expected !== " ") {
+      while (cursor < arr.length && arr[cursor] !== " ") {
+        if (!typed[cursor]) { typed[cursor] = { ch: "", ok: false, hole: true }; wrongKeys++; ev.ok = false; }
+        cursor++;
+      }
+      if (cursor < arr.length && arr[cursor] === " ") {
+        typed[cursor] = { ch: " ", ok: true };
+        correctKeys++;
+        closeWord(cursor, burstOf(cursor - wordStartPos + 1, t - wordStartT));
+        cursor++;
+      }
+      wordStartT = t;
+      if (cursor >= arr.length && doneAt < 0) doneAt = t;
+      continue;
+    }
+
+    if (ch === " " && expected !== " ") correct = false;
+
+    let forgave = false;
+    if (!correct && f.forgiveErrors && !(f.strictSpace && ch === " ")) {
+      const next = arr[cursor + 1];
+      if (next !== undefined && same(ch, next)) {
+        typed[cursor] = { ch: "", ok: false, hole: true };
+        erroredAt.add(cursor);
+        wrongKeys++;
+        /* The character dropped was the space between two words
+           ("ab cd" typed "abcd"). The engine still treats that space as
+           the end of a word, and so must the strip: close the word
+           here, or "ab" and "cd" come out as one word typed "ab·cd",
+           and a run that ends straight after loses "cd" altogether. */
+        if (arr[cursor] === " ") {
+          closeWord(cursor, burstOf(cursor - wordStartPos + 1, t - wordStartT));
+          wordStartT = t;
+        }
+        cursor++;
+        expected = next;
+        forgave = true;
+        correct = true;
+      }
+    }
+
+    if (correct) {
+      correctKeys++;
+      typed[cursor] = { ch, ok: true };
+    } else {
+      wrongKeys++;
+      erroredAt.add(cursor);
+      typed[cursor] = { ch, ok: false };
+    }
+    if (!correct || forgave) ev.ok = false;
+
+    if (expected === " " && correct) {
+      closeWord(cursor, burstOf(cursor - wordStartPos + 1, t - wordStartT));
+      wordStartT = t;
+    }
+    if (correct || freedom) cursor++;
+    if (cursor >= arr.length && doneAt < 0) doneAt = t;
+  }
+
+  /* What each key credited (see `c0` above): the last event runs to the
+     final count. */
+  for (let i = 0; i < events.length; i++) {
+    events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : correctKeys) - events[i].c0;
+  }
+
+  const lastKeyAt = t;
+  const ms = Math.max(Number(opts.ms) > 0 ? Number(opts.ms) : 0, lastKeyAt);
+  /* The last word. When the caret reached the end of the text, the
+     word is finished: no space follows the last word of a text, but
+     the engine ended the run precisely because it was complete, so it
+     gets its burst like every other word. When the run ended inside a
+     word (a timed run almost always does, and so does Esc) the word is
+     partial and has no burst, because it was never closed. So is a
+     stretch that still has a space in it: with free typing a mistyped
+     space never closes its word, and the strip lists only up to it,
+     as it always has, rather than one "word" across the gap. */
+  if (cursor > wordStartPos && wordStartPos < arr.length) {
+    if (cursor >= arr.length && doneAt >= 0 && nextSpace(arr, wordStartPos) >= arr.length) {
+      words.push({ a: wordStartPos, b: arr.length, burst: burstOf(arr.length - wordStartPos, doneAt - wordStartT) });
+    } else {
+      words.push({ a: wordStartPos, b: Math.min(cursor, nextSpace(arr, wordStartPos)), burst: null, partial: true });
+    }
+  }
+
+  return {
+    ms,
+    lastKeyAt,
+    stoppedEarly,
+    cursor,
+    correctKeys,
+    totalKeys,
+    wrongKeys,
+    wpm: netWpm(correctKeys, ms),
+    raw: rawWpm(totalKeys, ms),
+    accuracy: accuracy(correctKeys, totalKeys),
+    chars: charClasses(arr, typed, cursor),
+    series: bucketSeries(events, ms, opts.smooth),
+    words: words.map((w) => describeWord(arr, typed, erroredAt, w)),
+  };
+}
+
+function nextSpace(arr, from) {
+  let i = from;
+  while (i < arr.length && arr[i] !== " ") i++;
+  return i;
+}
+
+function burstOf(chars, msTaken) {
+  if (!(msTaken > 0)) return null;
+  const v = (chars / STD_WORD) / (msTaken / 60000);
+  return v > 0 && v < 400 ? v : null;
+}
+
+/* The four counts describe the text as it stood when the run ended,
+   position by position, up to where the caret got. A key that was
+   backspaced and retyped leaves no trace here (that is what accuracy
+   is for):
+     correct    the right character is there;
+     incorrect  a wrong character is there;
+     extra      a letter where the text had a space, meaning the word
+                ran long into the gap after it;
+     missed     a position the caret passed without the character
+                being typed: a space struck inside a word, a letter the
+                forgiving setting let you drop, a hole left behind when
+                space jumped you to the next word. */
+function charClasses(arr, typed, cursor) {
+  const out = { correct: 0, incorrect: 0, extra: 0, missed: 0 };
+  const end = Math.min(cursor, arr.length);
+  for (let i = 0; i < end; i++) {
+    const t = typed[i];
+    /* Skipped on purpose: neither typed nor missed. */
+    if (t && t.skipped) { out.skipped = (out.skipped || 0) + 1; continue; }
+    if (!t || t.hole) { out.missed++; continue; }
+    if (t.ok) { out.correct++; continue; }
+    if (arr[i] === " ") { out.extra++; continue; }
+    if (t.ch === " ") { out.missed++; continue; }
+    out.incorrect++;
+  }
+  return out;
+}
+
+/* Seconds along the run. Bucket i covers (i, i+1] seconds; the last
+   one runs to the end of the run and is allowed to be anywhere from
+   half a second to a second and a half long, because a chart whose
+   last point is a 40 ms sliver of one keystroke would end on a spike
+   that never happened. Rates in it are per its real length.
+
+     wpm     net speed from the start of the run to the end of this
+             second, the figure the live toolbar shows ticking up,
+             so the last point is the number on the card. It adds up
+             the characters each key credited, not the keys that were
+             right, because those are what the card's wpm counts;
+     raw     keys struck in this second as a speed, smoothed when
+             asked, so a pace can be read off it;
+     burst   the same, never smoothed: the fastest second is here;
+     errors  wrong keys in this second, drawn as marks.
+
+   A run of no measurable length (one key, which starts and ends the
+   run at once) has every rate at 0, as the card does; it still gets
+   its one bucket, so the chart has something to stand on. */
+function bucketSeries(events, ms, smooth) {
+  const total = Math.max(0, Number(ms) || 0);
+  const n = Math.max(1, Math.round(total / 1000));
+  const keys = new Array(n).fill(0);
+  const errs = new Array(n).fill(0);
+  const okKeys = new Array(n).fill(0);
+  for (const e of events) {
+    const i = Math.min(n - 1, Math.floor(e.t / 1000));
+    keys[i]++;
+    okKeys[i] += e.credit || 0;
+    if (!e.ok) errs[i]++;
+  }
+  const wpm = [], burst = [], ends = [];
+  let cum = 0;
+  for (let i = 0; i < n; i++) {
+    const end = i === n - 1 ? total : (i + 1) * 1000;
+    const len = i === n - 1 ? total - i * 1000 : 1000;
+    cum += okKeys[i];
+    ends.push(end);
+    wpm.push(netWpm(cum, end));
+    burst.push(rawWpm(keys[i], len));
+  }
+  return { seconds: n, ends, wpm, raw: smoothSeries(burst, smooth), burst, errors: errs };
+}
+
+/* Centred moving average, window `w` seconds (even widths are rounded
+   up to the next odd one so the window stays centred). Edges average
+   over what is there rather than padding with zeros, so the first and
+   last seconds are not dragged towards nothing. */
+export function smoothSeries(series, w) {
+  const width = Math.max(1, Math.round(Number(w) || 1));
+  if (width <= 1 || series.length < 3) return series.slice();
+  const half = Math.floor(width / 2);
+  return series.map((_, i) => {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, i - half); j <= Math.min(series.length - 1, i + half); j++) { s += series[j]; c++; }
+    return c ? s / c : 0;
+  });
+}
+
+function describeWord(arr, typed, erroredAt, w) {
+  let got = "";
+  let errors = 0;
+  let clean = true;
+  for (let i = w.a; i < w.b; i++) {
+    const t = typed[i];
+    if (erroredAt.has(i)) errors++;
+    if (t && t.skipped) continue;
+    if (!t || t.hole) { got += "·"; clean = false; continue; }
+    got += t.ch;
+    if (!t.ok) clean = false;
+  }
+  return { word: arr.slice(w.a, w.b).join(""), typed: got, a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial };
+}
+
+/* The three questions the brief asks, each answered from one walk. */
+export function perSecondSeries(keylog, target, opts = {}) {
+  return analyseRun(keylog, target, opts).series;
+}
+export function charStats(keylog, target, opts = {}) {
+  return analyseRun(keylog, target, opts).chars;
+}
+export function wordHistory(keylog, target, opts = {}) {
+  return analyseRun(keylog, target, opts).words;
+}

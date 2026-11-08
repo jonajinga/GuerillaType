@@ -1,0 +1,135 @@
+/* What a public profile publishes, built from one profile (M4).
+
+   The server never reads sync blobs. So a public profile page cannot be
+   worked out on the server from what this browser uploads for sync; it
+   is published on purpose, by this browser, as this small object, and
+   only after the person turns "Show a public profile" on (the Account
+   card; sync/publish.js sends it).
+
+   This file decides what is in it, and it is the list the design gives
+   and nothing more:
+
+     { skill: { level, xp, layout, input, script? }, streakDays,
+       bests: { "time:60": { wpm, acc }, "words:50": ... },
+       achievements: <a count>,
+       activity: { "YYYY-MM-DD": <sessions that day> } }
+
+   No free text of any kind. Not the profile's name, not a list or text
+   name, not a word typed: every value is a number, a layout id from the
+   site's fixed list, or "keyboard" or "touch", and every key is a date
+   or a "mode:length" pair. The old XP and level (a count of practice,
+   removed in schema 8) are not sent. The Worker validates the same shape
+   again (workers/api/src/profile/routes.ts, cleanSummary), drops what it
+   does not know and clamps what it does, so this file is the first of
+   two fences, not the only one. The settings page says the same list
+   in words, and the two must move together.
+
+   Pure: a profile and a clock in, an object out. scripts/check-xp.mjs
+   and scripts/check-public-profile.mjs both read it. */
+
+import { mainTrack, parseTrackId } from "./skill-summary.js";
+import { localDayIso } from "../util/format.js";
+import { parseTestKey } from "./test-rules.js";
+
+/* How many bests the Worker keeps (MAX_BESTS there), and which come
+   first when a profile has more: the standard lengths, in the order a
+   reader looks for them, then anything else in key order. */
+export const MAX_BESTS = 16;
+const PREFERRED = ["time:15", "time:30", "time:60", "time:120", "words:10", "words:25", "words:50", "words:100"];
+const BEST_KEY = /^(time|words):\d{1,4}$/;
+
+/* The server keeps the last 365 days; this sends the last 365 local
+   days, today included. */
+export const ACTIVITY_DAYS = 365;
+
+const int = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+const two = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
+
+/* The streak as of `now`, not as of the last run. lifetime.streakDays is
+   only rewritten when a run is recorded, so somebody who stopped a week
+   ago still carries the streak they had then; published as it stands it
+   would be a number that is no longer true. A streak is alive if the
+   last active day is today or yesterday (the recorder's own rule for
+   "extends"), and 0 otherwise. */
+export function currentStreak(profile, now = new Date()) {
+  const lt = (profile && profile.lifetime) || {};
+  if (!lt.lastDay) return 0;
+  const today = localDayIso(now);
+  const yesterday = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  return lt.lastDay === today || lt.lastDay === yesterday ? int(lt.streakDays) : 0;
+}
+
+export function buildSummary(profile, now = new Date()) {
+  const p = profile && typeof profile === "object" ? profile : {};
+
+  /* Bests: only timed and word-count tests, the two whose "best" means
+     the same thing on everybody's profile. Quote bests are about a
+     text, and a text is not something this object ever names. They come
+     from profile.testBests, which keeps a best per setup (word list,
+     extras, rules, layout; engine/test-rules.js): each "mode:length"
+     here is the fastest of them, leaving out assisted runs, whose
+     assists make a test easier, so a best published here was typed
+     under standard rules or harder ones. Only counted tests set a best
+     there, and never a flagged run (session-recorder.js). The old mode
+     bests are not read: schema 7 removed them. */
+  const bests = {};
+  const mb = {};
+  const tb = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
+  for (const [key, rec] of Object.entries(tb)) {
+    const setup = parseTestKey(key);
+    if (!setup || (setup.mode !== "time" && setup.mode !== "words") || setup.rule === "assisted") continue;
+    if (!rec || typeof rec !== "object" || !Number.isFinite(Number(rec.wpm))) continue;
+    const k = `${setup.mode}:${setup.length}`;
+    const cur = mb[k];
+    if (!cur || Number(rec.wpm) > Number(cur.wpm) || (Number(rec.wpm) === Number(cur.wpm) && String(rec.at || "") < String(cur.at || ""))) mb[k] = rec;
+  }
+  const keys = Object.keys(mb).filter((k) => BEST_KEY.test(k));
+  keys.sort((a, b) => {
+    const ia = PREFERRED.indexOf(a), ib = PREFERRED.indexOf(b);
+    if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  for (const k of keys) {
+    if (Object.keys(bests).length >= MAX_BESTS) break;
+    const wpm = two(mb[k].wpm), acc = two(mb[k].acc);
+    if (wpm == null || acc == null) continue;
+    bests[k] = { wpm, acc };
+  }
+
+  /* Activity: the number of sessions on each of the last 365 local
+     days, and only days that had any. Time typed and characters stay
+     home; how often somebody practises is the thing the calendar on the
+     public page draws, and it needs nothing more. */
+  const activity = {};
+  const daily = p.daily && typeof p.daily === "object" ? p.daily : {};
+  const from = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (ACTIVITY_DAYS - 1)));
+  const today = localDayIso(now);
+  for (const day of Object.keys(daily).sort()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from || day > today) continue;
+    const n = int(daily[day] && daily[day].sessions);
+    if (n) activity[day] = n;
+  }
+
+  /* The level, its XP, and the layout and kind of input it is on, from
+     the track used most lately (engine/skill.js): "Level 13 on QWERTY".
+     Left out until a track has a level. A layout is an id from the
+     site's fixed list, never words; the Worker checks it against the
+     same list. */
+  const out = {};
+  const tid = mainTrack(p, now.getTime());
+  const cur = tid && p.skill.tracks[tid].cur;
+  if (cur && cur.l >= 1) {
+    const t = parseTrackId(tid);
+    out.skill = { level: int(cur.l), xp: int(cur.x), layout: t.layout, input: t.input };
+    /* The alphabet, only when it is not the Latin one: a level in
+       Cyrillic is "Level 4 on QWERTY (US) in Cyrillic". */
+    if (t.script !== "latn") out.skill.script = t.script;
+  }
+  return {
+    ...out,
+    streakDays: currentStreak(p, now),
+    bests,
+    achievements: Array.isArray(p.achievements) ? p.achievements.filter((a) => typeof a === "string").length : 0,
+    activity,
+  };
+}

@@ -1,0 +1,112 @@
+/* Changing a setting: one way, for the places that change one, the
+   Settings page (pages/settings-boot.js), Quick settings in the test's
+   More menu (pages/quick-settings.js) and the command line in Search
+   (command-line.js). Each saves the same field of the active profile,
+   with the same kind of value, through here, and each puts the change
+   on the page with applyPreference below, so they can never disagree
+   (plans/parity.md, section 11, item 5, and section 8).
+
+   What each preference holds is what the Settings control writes: a
+   switch true or false, a list its option's value ("speed", "bar",
+   "rec-mechanical"), the volume a fraction from 0 to 1, the typing font
+   size in rem or null for automatic. Live speed is the one setting kept
+   in profile.settings, with its stamp (profiles.js, setLiveSpeed). */
+
+import { getActive, updateActive, setLiveSpeed, testConfig } from "../profiles.js";
+import { Analytics } from "../analytics.js";
+import { rememberUnit } from "./speed-unit.js";
+
+/* Save one preference. Returns whether the browser kept it. `quiet`
+   for a slider or a number being dragged or typed, which saves at every
+   step and is not counted as a choice each time. */
+export function writePreference(key, value, { quiet = false } = {}) {
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences[key] = value;
+    return p;
+  });
+  /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
+  if (key === "speedUnit" && saved) rememberUnit(value);
+  /* The background sound is never counted (the owner's answer of
+     7 November 2026): nothing about what a person listens to is sent. */
+  if (quiet || BG_KEYS.has(key)) return !!saved;
+  if (key === "typingFont") Analytics.fontChanged({ font: value });
+  else Analytics.prefToggled({ key, value });
+  return !!saved;
+}
+
+/* One of the settings kept in profile.settings rather than in the
+   preferences: the word list ("language"), the keyboard layout
+   ("layout"), the cursor's shape ("caret"), smooth cursor motion
+   ("smoothCaret"), and the mode bar's punctuation and numbers. */
+export function writeSetting(key, value) {
+  const saved = updateActive((p) => { p.settings = p.settings || {}; p.settings[key] = value; return p; });
+  if (key === "layout") Analytics.layoutChanged({ layout: value });
+  else if (key === "caret") Analytics.caretStyleChanged({ caret: value });
+  else Analytics.prefToggled({ key, value });
+  return !!saved;
+}
+
+/* Stop on error: "off", "word" or "letter". Three controls in Settings
+   show it (the list, "Stop cursor on error" and "Allow forward typing
+   past errors"), and Test rules beside a test. */
+export function writeStopOnError(mode) {
+  if (testConfig(getActive()).stopOnError === mode) return true;
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences.stopOnError = mode;
+    /* An old "Allow forward typing past errors" turned off would keep
+       the cursor stopped whatever this says. */
+    if (mode !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
+  Analytics.prefToggled({ key: "stopOnError", value: mode });
+  return !!saved;
+}
+
+/* Auto-advance after a run, one switch per kind of run, kept as one
+   map so the practice page asks one key for the run it is on. */
+export function writeAutoAdvance(kind, on) {
+  const val = !!on;
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const cur = p.preferences.autoAdvance;
+    p.preferences.autoAdvance = (cur && typeof cur === "object") ? cur : {};
+    p.preferences.autoAdvance[kind] = val;
+    return p;
+  });
+  Analytics.prefToggled({ key: `autoAdvance.${kind}`, value: val });
+  return !!saved;
+}
+
+/* Live speed, Settings > While you type > Show live speed. */
+export function writeLiveSpeed(on) {
+  const saved = setLiveSpeed(!!on);
+  Analytics.prefToggled({ key: "showLiveWPM", value: !!on });
+  return !!saved;
+}
+
+/* Put a saved change on the page at once, where the change is the
+   page's to show: the typing font and its size (look.js), the
+   background picture (look.js and backdrop.js), the key sound
+   (engine/sounds.js) and the background sound (bg-sound-ui.js). Everything else is read by the typing test
+   itself, when it starts. */
+const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics"]);
+/* The background sound (bg-sound-ui.js), which plays on the typing
+   pages and in the reader. */
+const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey"]);
+export function applyPreference(key, prefs) {
+  const p = prefs || ((getActive() || {}).preferences) || {};
+  if ((key === "typingFont" || key === "typingFontLocal") && window.applyTypingFont) {
+    window.applyTypingFont(p.typingFont || "jetbrains-mono", p.typingFontLocal || "");
+  } else if ((key === "fontSize" || key === "maxLineWidth") && window.applyTypingSizing) {
+    window.applyTypingSizing(p);
+  } else if (/^background/.test(key) && window.applyBackground) {
+    return window.applyBackground(p);
+  } else if (SOUND_KEYS.has(key)) {
+    return import("../engine/sounds.js").then((S) => S.setSoundPrefs(S.soundPrefsOf(p))).catch(() => {});
+  } else if (BG_KEYS.has(key)) {
+    return import("../bg-sound-ui.js").then((m) => m.applyBgPrefs(key)).catch(() => {});
+  }
+  return Promise.resolve();
+}

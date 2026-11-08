@@ -1,0 +1,1233 @@
+# Changelog
+
+Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
+
+## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
+
+- Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.
+- Add a profile to your account and it is kept the same on every device you sign in on: settings, results, personal bests, achievements, lesson and book progress, the adaptive model and your missed words. A new device that has never been used takes the account's profile in place of its empty one, so you do not end up with two.
+- Practice already on a device is never uploaded without asking. The Account card asks, once per profile: add it to your account, or keep it on this device only.
+- Typing never waits on the network. A run is saved in the browser as it always was and uploaded afterwards, on a quiet moment, or when you leave the page, even if you close the tab straight after the run. Offline, it waits; nothing is lost.
+- Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.
+- Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.
+- Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.
+- Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count, and how many runs you typed on each of the last 365 days, at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser. Its one badge is Early adopter, for an account made early; no badge is given by hand.
+- Friends: follow someone by typing their handle exactly, under Settings, then Account. A friend is someone you follow who follows you back; the leaderboards' friends filter shows you both. Block and Unblock are there too.
+- Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
+- The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
+- The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
+
+## Songs (2026-11-08)
+
+- A new page, [Songs](/songs/), in the Library menu and the phone's Library sheet: 1,054 songs to read and type, every one published in 1930 or earlier. Ballads (the Child ballads), folk songs (cowboy songs, Australian bush songs, songs of Devon and Cornwall and of the English countryside), sea songs and shanties, popular songs (Robert Burns, the Elizabethan song-books), Gilbert and Sullivan, and patriotic songs and anthems.
+- Search the list by title, writer, year, first line, or any word of a song. Keep one kind, time, country, writer or length, or the songs you typed, started or read, and sort by title, writer, year, length or what you typed last. Random song opens one.
+- A song has no page of its own. Its title opens it in the reader, with highlights, notes and Zen as for a book, and Type types it on the practice page, verse by verse, a page at a time, with your place kept to the character. A long ballad is read and typed in parts.
+- A song's run is its own mode, Song, in your stats and history. It counts toward your totals, your streak and XP, and sets no personal best. A shared run names the song by its id; the link carries none of its words.
+- Each song is typed from a dated printing on Project Gutenberg, word for word. Verse numbers, the word "Chorus" and directions to the singer are left out, and a chorus is typed as often as the printing gives its words. After a run, the results card's Details names the printing and why the song may be here; the license page names every collection.
+- The Library menu sets its ten links in four groups now: Long texts (Books, Short stories, Speeches and Wikipedia), Short texts (Quotes, Idioms, and Fables and parables), Poems and songs (Poetry and Songs), and Words (Word lists).
+- A page of verse left part way and finished after a reload is marked typed. Its stanzas were not, in a book of poems too.
+
+
+## Speeches (2026-11-08)
+
+- A new Library section, Speeches, at /speeches/: 452 speeches to type, from Pericles over the Athenian dead to the State of the Union address of 2026. Orations of Greece and Rome, sermons, speeches in parliaments and from the dock, every inaugural address, the State of the Union addresses that were spoken, the fireside chats, and speeches of presidents and other officials in office.
+- Every speech was published before 1930, or was given by an official of the United States government in office. Each page says which, who gave the speech, when, where and on what occasion, and links the edition its text is typed from: a Project Gutenberg ebook or a Wikisource transcription.
+- Search the list by title, speaker, year, occasion or any word in a speech, and narrow it by age, country, speaker, kind, length and how far you are.
+- A speech is typed a page at a time, as a book is, with your place kept and the read mark from the reader. A speech over 2,500 words is in parts. Highlights and notes work on it, and the highlights page lists them under Speeches.
+- Speech is its own mode in your history and on the stats page, and counts toward your totals, streak and XP.
+- The site search finds speeches. The Library menu now sets its nine links in four groups: long texts, short texts, articles and words.
+
+## The results card is yours to arrange (2026-11-08)
+
+- Settings, After a run, Results card, sets what the card after each run shows. Show or hide each part: speed, accuracy, raw speed, consistency, time, the chart, the XP change, the personal best line, missed words, Details and the actions. Move a part by dragging its handle, or with its up and down arrows, which work from the keyboard and a screen reader.
+- The top row takes up to four numbers, the first drawn large, from every measure a run has: speed in your unit, cpm, accuracy, raw speed, consistency, errors, time and XP.
+- The chart can draw any of its three marks (the speed line, the raw line and the crosses for mistakes), with the raw line smoothed over one, three or seven seconds, at three heights.
+- Three layouts to start from: Minimal, Standard and Everything. Standard is the card as it was, and every profile keeps it until it is changed. Any change makes the layout Custom, and choosing another layout keeps yours for later.
+- A preview shows each change at once. Edit, on the card itself, opens the same editor over the card, with the run you just typed in the preview.
+- Missed words is a new part: each word you hit a wrong key in, once.
+- With the actions hidden, Enter still starts the next test. The picture a shared run makes, and the replay, are the same whatever the layout. The layout is part of the profile, goes into the settings file, and follows you between devices with accounts on. The command line in Search changes it too ("results card minimal").
+- With reduced motion turned on in your system, closing Settings or Stats over a page now puts focus back on what opened it. It was left on the page itself.
+
+## More than 2,000 drills, on your own layout and in 17 languages (2026-11-08)
+
+- New drills of places, each following your keyboard layout: every key with the other keys under its finger, building blocks that add one key at a time to the home row, the number row, rows together, each finger's reach, same-finger pairs, Shift with the other hand, and the space bar after every finger.
+- New drills of numbers (money, dates, times, phone numbers, two-digit numbers), of each symbol on the keyboard, of each code list's keywords, symbols and brackets, and of your own weakest keys, weakest pairs and missed words.
+- Each language with a 5,000-word list has a page of drills: its 60 commonest letter pairs, its 40 commonest groups, and its words by how common they are, 100 at a time and then 500. /drills/ links to each. Every drill's text is made fresh from the word list when you start it.
+- The old letter-pair drills open the English pair they were, and what you did in them counts there.
+- On a touch screen without a keyboard switched on in Settings, the drills of places are hidden, with one line saying so and a button to show them.
+- New achievements for drills done: 10, 50, 100 and 250, and a first drill of places, of pairs and of your own keys.
+
+## Over 500 challenges, in ladders, with a daily and a weekly (2026-11-08)
+
+- The challenges are made from 14 families: speed, distance, accuracy, endurance, consistency, no fixing, stop on error, second wind, each language's word list, each code list, numbers and symbols and capitals, real texts, your own slowest keys, and a few special ones. Each family has ladders of tiers, named by their goal ("Speed, 60 seconds, 70 wpm"); the page counts them from the data.
+- /challenges/ lists one row per ladder, with its tiers as small marks you can open one by one. Start opens the next tier you have not cleared, and the row says how many you have cleared.
+- A challenge's words are in the language chosen in the test bar, unless it names a list of its own.
+- A new goal, consistency: an even speed, second by second.
+- Today's challenge and this week's are picked by the date, the same for everyone, with nothing sent anywhere. The page says when you have cleared them and how many days in a row.
+- Every old challenge link opens the tier it became, and your bests count there when they meet its goal. The five speed tiers keep their names, Bronze to Diamond, on Speed, 60 seconds. Next challenge moves to the next tier.
+- New achievements: a first tier in each family, 100 and 250 challenges, the daily three, seven and 30 days in a row, and four weeklies. Challenge sweep now asks for 25 different challenges; whoever earned it keeps it.
+
+## Challenges and drills do what they say (2026-11-08)
+
+- A challenge turns off Space skips words, Forgive errors, Ignore capitalization and Skip punctuation for its run. A run with test modifiers on, or one flagged as faster than a person types, clears nothing, and the card says why.
+- A timed challenge gets more words as you type, as a timed test does, so Gold and Diamond last their full 60 seconds and Hour of power its full hour.
+- Mountain climb has its third part: the last 30 words come from words 1,001 to 5,000 of English. 100 numbers types 100 numbers; Code mode and Code marathon type the site's JavaScript list, 40 and 200 tokens; Symbols only types symbols from the site's code lists and no letters.
+- Zen is no longer a challenge. It is a mode, and any run cleared it. An old link to it opens Zen.
+- A challenge you tried and did not clear stays marked Tried on the list.
+- Home row, Top row, Bottom row, the hands and the eight finger drills follow your keyboard layout: on Dvorak, Home row drills a o e u i d h t n s. Their words come from your language, and each key the drill names is typed. The finger drills type only their own finger's keys.
+- A drill is done when you type it at 95% accuracy or better over at least 20 keys. The list shows Done with your best, or Tried; drills typed before now count by the same rule.
+- A drill that types characters your layout does not have says so when it starts.
+- Fixed in the drills: a word listed twice, a word that is not a word, the tongue twisters typed in order, and each drill's keys listing every character it types.
+
+## Lists no longer move when you jump to the end (2026-11-08)
+
+- On the poems, quotes, idioms, lessons, drills, challenges and word lists, dragging the scroll bar to the end of the list moved the rows on screen a moment later, as each was drawn at its real height. Every row shown is now drawn at once, so nothing moves.
+
+## The library has the same search, filters and sort as every list (2026-11-08)
+
+- The library uses the controls of the other lists: a search, filters for the genre, the era, the author, the length and how far you are, and a sort by title, author, year, length or when you last typed a book. What you choose is in the address, so a list can be shared and Back undoes a filter, and the page opens as you left it.
+- /library/ now shows every book, 200 at a time, with Show more, and each cover is drawn as its row comes near. On a phone the filters and the sort are in a sheet that Filters opens.
+- Without JavaScript the library is still a hundred books to a page, with the pager. A page past the first shows its own hundred and the pager until you search or choose a filter.
+- The era filter says "1500 to 1799", which is what it keeps.
+## Anyone may help improve the site (2026-11-08)
+
+- The guide's About this site and the contact page say that the code and the site's own words are in the public domain, so anyone may help improve them, with links to the source on GitHub and to its CONTRIBUTING.md.
+
+## Open and free: the public domain, no payments, and a guide that holds it all (2026-11-08)
+
+- The site's own code and words (the guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, as Standard Ebooks does for its website. Copy, change and use them for anything. The books, word lists, fonts, recordings, pictures and covers keep their own licenses, listed on the license page as before. The license and terms pages say so plainly, and the copyright line is gone from the foot of every page. The license page speaks only of this dedication, with no word of an earlier license.
+- No payments of any kind. The support page, its wall of names and every way to pay are gone, and so is the copy that asked. The contact page says the best support is feedback. /support/ and /supporters/ lead to the contact page.
+- The about page and the FAQ are sections of the user guide now: About this site (who it is for, why it exists, free and open, accessibility) near the top, and Questions and answers near the end. Answers the guide already gave were folded into its sections instead of repeated: sharing has a section of its own, Sharing a run, and data and privacy, sync, friends, public profiles, the size of your texts and the adaptive model joined theirs. /about/ and /faq/ lead to the two sections.
+- The guide now covers every part of the site, with the settings' Reading, Modifiers, and Text and cursor groups named in it, and a section for getting in touch. The site map lists every public page and section: every book, short story, poem, fable, quote, idiom and word list, every part of Stats and Settings, and the guide's sections, read from the guide itself.
+- Ask a question, on the contact page, offers the parts of the guide most like your question.
+- The inbox is gone: its page, the dot and the count on You and on Menu, the line at the top of the phone menu, and the menu entry. A read mark kept for it in a profile is removed quietly. /inbox/ leads to the home page.
+- The footer is one line of text links: Guide, Contact, Privacy, Terms, License and Site map. It wraps to two lines only on the narrowest phones.
+- The site no longer names the person who makes it, or any business of theirs, anywhere.
+
+## Steadier levels, games in Stats, and games in your language (2026-11-08)
+
+- A level now holds until your speed falls under its floor by more than 2 wpm or 3% of your speed, whichever is larger (it was 2 wpm). At 120 wpm a steady typist's reading wanders by about 4 wpm from run to run, and the level flipped back and forth; now it stays put. Under about 67 wpm nothing changes.
+- Stats has a Games section, after Runs and bests: for each game and mode you have played, your best score, the rounds you kept, your wins (in Typing Race and Boss Battle), your best accuracy and when you last played. Games still add nothing to your level or XP. Accuracy is kept from now on, so rounds played before this say Not recorded. Like every other part of Stats, it says so if it cannot be drawn, with Try again.
+- Catch the Word, Typing Race and Boss Battle use the common words of your word list's language: choose Spanish 5k and the words are Spanish. A list that is not a language's (code, numbers) means English, and so does a language with too few words of the lengths a game needs (Vietnamese, in Catch the Word and Boss Battle); the start screen says which language the words are in, and why when it is English. The word filter applies in each language. A plain letter types its accented form in these games (e types é), and the accented key works too. Punctuation Storm keeps its own fragments.
+
+## Resume in your texts goes on where you last typed (2026-11-08)
+
+- Typing one of your texts by chapter, Resume on its card goes on from the very character where you last typed, in whichever chapter that was, even a later one left part way. Before, it went to the page of the last run you finished, and a page left part way after it was reached only by choosing its chapter. Opening a chapter without typing in it does not move it. The card's "reading chapter n, page n" and the chapter list's current chapter say the same place.
+
+## Your place in every text, to the character, and a Wikipedia article's pages (2026-11-08)
+
+- Wikipedia articles keep your place as a library book does, to the character. Type on the Wikipedia page (Continue, once you have typed some of an article) and Continue typing in the reader go on from the very character where you stopped, on any device your profile is on. Before, Type always started again at the introduction.
+- Recent articles, the reader and the practice page say how far you are in an article, such as "page 3 of 12, 41% typed". The reader marks the paragraphs you typed with a check, and a page typed to its end in its list of pages.
+- In Wikipedia mode an article's sections are called its pages: the list of pages, Previous page and Next page, Whole page, the counts, the keyboard shortcuts' names and the guide. A long page is typed in parts, and the practice page says which ("Page 3 of 12, part 2 of 4"); the results card offers Next part or Next page. Books and stories keep their chapters.
+- The reader marks where you stopped typing in any text, with a line under the word, and when you typed after you last read it opens there. Type this book (or poem, parable, quote or idiom) then types from that very character.
+- A quote, an idiom and a segment of one of your texts keep the spot where you left them, as a book's page, a poem and a parable already did.
+- Wikipedia articles keep every paragraph. Common signs no key types are written out ("20 degrees Celsius", "plus or minus", "approximately", "less than or equal to", "micrometers", "1/2"); any other, such as a Greek letter, shows as written and the cursor passes over it as you type, counted neither right nor wrong. Before, a paragraph with such a sign was left out: about two dozen of Water's. An article kept on your device is cleaned again the next time you open it online, so the reader and the practice page number the same paragraphs; typed marks from its older cleaning are set aside.
+
+## Pause and End test on a computer, a quieter reader, and one press per paragraph (2026-11-08)
+
+- On a computer, while a run goes, the bar above the text shows Pause and End test beside Restart, where the mode choices were, as a phone's header already did. Move the mouse to bring the bar back. Each has a tip with the key that does the same: a key resumes a paused run, Esc ends it, Tab then Enter restarts. The mode choices come back when the run ends, and nothing moves as the run starts.
+- Reading one paragraph alone, each press of the left or right arrow (or K and J) moves one paragraph, the first press too, and none is lost while the next chapter loads. Escape goes back to the whole chapter; on the practice page a second Escape goes back to typing.
+- One paragraph alone shows only the paragraph, with a thin line above it for how far through the chapter you are, Previous and Next either side of it, and the open book for the whole chapter. The title, author, chapter name, source and counts are left out of that view; a screen reader still hears which paragraph it is.
+- The reader has no text size buttons and no Print, and on a phone no More. The text size is one setting, in Settings, Reading. The highlights page has no Print the list, and the reader no longer asks how to print.
+- In the highlight bar, the arrow keys move between its buttons again; with a paragraph read alone, they used to move to another paragraph instead.
+
+## Book pages and quotes no longer move as they load (2026-11-08)
+
+- On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
+- The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
+
+## No other typing site is named (2026-11-08)
+
+- The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
+- Search no longer answers to another site's word for test modifiers. "modifiers" and "mods" still find them.
+- The terms, the guide and why-contribute say the site takes no payments of any kind, without listing the kinds it does not take.
+
+## Wikipedia links work when an article is opened again (2026-11-08)
+
+- Opening a Wikipedia article a second time, from the copy kept on your device, made Read it on Wikipedia and the credit's links lead to a page that does not exist, named by a number. They name the article again, and the articles you opened before are put right as you open them.
+
+## The Wikipedia page loses its note on filtering (2026-11-08)
+
+- The line under the Wikipedia search box, "Wikipedia is written for adults, and nothing here filters it.", is gone, and so is the same sentence in the guide.
+
+## Lesson 141 opens with Garnett's Anna Karenina (2026-11-08)
+
+- Lesson 141, Tolstoy: Anna Karenina, began with a sentence in a translation of 2000, the same wording that took a quote off the site. It now begins as Constance Garnett's translation of 1901 does, the translation the rest of the lesson already follows: "Happy families are all alike; every unhappy family is unhappy in its own way." The lesson is one letter longer, and its personal best stands.
+
+## A fable's moral is always one an edition printed (2026-11-08)
+
+- The 77 morals written for the site are gone. A fable now shows a moral only when a published edition prints one for it, and says which edition when it is not the fable's own.
+- 28 of those fables have a printed moral again, found in three more old editions: Sir Roger L'Estrange's fables of 1692, kept in his own spelling and capitals; Henry Thomas Riley's prose Phaedrus; and Croxall's fables with George Fyler Townsend's morals. The other 49 show their story alone, on their page, on the practice page, in the reader, on the results card and on a shared run and its preview.
+- For those 77 fables the text you type changed, so a typed mark made on the old text goes quietly. Your place in a fable is kept only when its text is the same.
+
+## Quotes still under copyright are off the site (2026-11-08)
+
+- 242 quotes are gone from the site, because their words are likely still under copyright in the United States: lines from books, speeches and translations published after 1930, and popular rewordings that no early print backs up. 199 quotes remain.
+- A link to a quote that is gone still works. Its page opens the quotes list, which says the quote is no longer on the site. A practice link to it says so too and gives you another quote, and a shared run on it shows its numbers with the same plain sentence.
+- Today's quote, Previous and Next quote, your collections and your favorites only ever hold quotes that are on the site. Marks you had on a quote that is gone (typed, read, favorite) go quietly. A personal best set on one stays on your stats, marked "No longer on the site".
+
+## A cover for every book, and every cover as a background (2026-11-08)
+
+- Every book from Standard Ebooks now shows its edition's cover: on its page, and as a small picture beside its title in the library, the short stories and a search. The 8 books typed from Project Gutenberg and the stories that come from it still have none, and their space in a list stays empty, so the titles line up.
+- A page of the library asks for one picture for all its covers, a sheet of a hundred, instead of a picture for each. Its thumbnails weigh a little less than a picture each would, and arrive at once. A search that finds books on other pages fetches a page's sheet only as its rows come near.
+- Any cover on the site can be the picture behind the page: Settings, then Look, then Background has the book covers, the covers of the collections the short stories come from, and the fables' pictures, after the paintings. Each shows its book's title and author beside it; the search finds a cover by its title, its author, or the painting and painter it is adapted from, and Light pictures and Dark pictures sort the covers too. Only the cover you choose is downloaded, and the dimming, blur, brightness, saturation and opacity work on it as on any picture. Its credit shows under the picker, with a link to its edition.
+- Random picture after each run can pick a cover: choose A cover, or Any picture or cover. Any picture still means the paintings, prints and papers, which were cut to fit a screen; a cover was made to stand upright on a book, and on a wide screen shows a band across its middle.
+- A cover on a book's page is now one sharper file, the same one a background shows. A browser that cannot show AVIF pictures, such as Safari before version 16, shows no cover rather than a broken one.
+- A long book's chapter now comes in a larger piece: about 137 KB compressed where it was 91 KB, so the first page of a chapter can take a moment longer on a slow connection, and the next chapters are there sooner. It keeps the site within the number of files its host allows.
+
+## Search, filters and sort on every list (2026-11-08)
+
+- Challenges, drills, lessons, word lists, quotes, poems, idioms, parables and short stories share one set of controls: a search that finds as you type (capitals and accents do not matter), filters that suit each list, a sort, and a count of what is shown. Clear filters, beside the count and in an empty list, puts the whole list back.
+- Each list's filters: challenges by kind, difficulty and whether you cleared them; drills by kind, row, hand, finger, keyboard layout and whether you typed them; lessons by stage, kind of text, difficulty and whether you passed them; word lists by language, kind, size and whether you practiced on them; quotes by length and your marks (favorites, typed, read); poems by poet and length; parables by length; stories by author, length and how far you are.
+- Sorts: the list's own order, name, easiest first, newest first, your best first and recently played, where each makes sense.
+- What you choose is in the address, so a filtered list can be shared and Back undoes a filter, and this browser remembers it for the next visit. Without JavaScript each page is its whole list.
+- On a phone the filters and the sort are in a sheet that Filters opens, with a count of the filters chosen on the button.
+- The rows of challenges, drills, lessons and word lists are redrawn as calm lists in one column, like the library's: the name, one line, the facts (kind, difficulty, goal, keys, size), your best, and Start. A tap anywhere on a row starts it. Challenges you tried and did not clear say Tried.
+- The drills page works out each drill's row, hand and finger on the keyboard layout chosen in Settings, so "Home row" means your home row, and Suits my keyboard layout leaves out drills whose keys are not on it or not where QWERTY puts them. Drills of rows and fingers say that their keys are placed as on QWERTY.
+- Long lists show 200 rows at a time, with Show more.
+- The word lists' sources are credited under the list, where they stay whatever is chosen.
+
+## Four games, rebuilt to work on a phone (2026-11-08)
+
+- The games page has four games, each rebuilt: Catch the Word (Classic, Sprint and Defuse), Typing Race (a ghost at 40, 60, 80 or 100 wpm, or at your fastest win), Boss Battle (five bosses in a row, Normal or Hard) and Punctuation Storm (Mixed, Prose or Code).
+- Six games are gone: Hangman Speedrun, Word Snake, Word Tetris, Memory Type, Bigram Drill and Story Mode, and the Endless, Word Shooter, Asteroids, Tower Defense, Combo Sprint and Stroop modes of Catch the Word. Their pages lead to the games page; Bigram Drill's leads to the drills, which have the bigrams, and Story Mode's to the library. Their personal bests stay in your profile.
+- Every game starts, pauses and ends the same way: a start screen with the modes and your personal best, a round that fills the screen, a pause menu, and an end screen with your score, accuracy, speed and personal best.
+- On a phone the round fills the screen above the keyboard, and the page no longer scrolls, zooms or hides the words behind the keyboard. The words you type are never smaller than 16 px; on the old stage they shrank to 5 px. The site's own typing keyboard works in the games.
+- A wrong key is counted and not typed, so there is nothing to delete, and every game now measures accuracy. Curly quotes and dashes from a phone's keyboard type their plain keys.
+- A round pauses when you leave the tab, lock the phone or close its keyboard, and Resume counts down from three. Escape pauses.
+- Typing Race's ghost types at exactly its speed, by characters, over the same text you type; before, it moved by words of any length.
+- Boss Battle can be won and lost: you have three hearts. Endless and Combo Sprint, which never ended and so were never saved, are replaced by Sprint, 60 seconds long.
+- Punctuation Storm builds over 90 seconds instead of 21, uses two lanes on a phone, and can be played with only prose or only code fragments.
+- Catch the Word's personal bests start again, since its scoring changed; Typing Race and Punctuation Storm keep theirs.
+- Eight achievements for the games, in a new Games group. Games add nothing to your level.
+- A screen reader hears each new word, each miss and the end of a round. With reduced motion on, nothing moves but the words and cars that are the game.
+
+## Highlights and notes (2026-11-08)
+
+- Select words in the reader, or on the practice page before a run or after it, and a small bar offers four highlight styles, a note, and Copy with the text's source. Each style is a tint of the theme's own colors with its own line under the words (solid, double, dotted, wavy), so all four read in every theme. On a phone the bar sits at the foot of the screen, clear of the selection.
+- A highlight can run across paragraphs within a chapter; selecting over part of one joins the two. Press one to restyle it, note it, copy it or delete it, with Undo.
+- Notes are as long as you like and take Markdown: bold, italics, lists, quotes and links. Nothing in a note can load a picture from another site or run a script. One note can go on a whole text too.
+- Highlights and notes, in the reader's bar, lists a text's highlights in reading order and goes to each; it exports them as Markdown or plain text. Print asks whether to print the highlights and notes with the text.
+- A new page under You, Highlights and notes, lists every one in the profile, grouped by text, with search, filters by kind and style, and export of everything. It sits in that menu after Personal bests.
+- The keyboard: H highlights the selection or the paragraph with focus, N adds a note, S selects by word with the arrow keys. Screen readers hear when a highlight is made or deleted, and a paragraph says how many it holds.
+- When a text changes, each highlight is found again by its words, with the words around them, and then by its place, so a corrected book or the switch to curly quotes and real dashes moves none. One that cannot be found is kept and listed with Find it again.
+- During a run highlights are hidden, unless Settings asks for them as a thin underline.
+- Settings has a new Reading section, after Look: the reader's text size, Zen, highlights while typing, and the four styles as they look in your theme.
+- On a phone the reader's text size and Print are under More in its bar.
+- Kept in this browser, per profile, in the backup file, and deleted with the profile. With accounts on, highlights on library texts go to your own account with the profile; those on your own texts never leave the device. Nobody else can see them.
+
+## Wikipedia (2026-11-08)
+
+- Library has a new page, Wikipedia: search English Wikipedia, open today's featured article, or press Random article for one of Wikipedia's vital articles. The articles you open are listed under Recent articles, each with Delete.
+- An article opens in the reader, its sections as chapters, with its lead picture when the picture's license allows it, and Wikipedia's credit under it: the article linked to the very version you read, its contributors linked to its history, the license (CC BY-SA 4.0), and what was left out of it. Zen and one paragraph at a time work as for a book.
+- Type this article types it a page at a time, as a book, with your place kept; Type the introduction types just its first part in one run. A run is its own mode, Wikipedia, in your stats: it counts toward your totals, streak and XP, and sets no personal best and earns no library badge.
+- What is typed is what Wikipedia wrote, with its dashes and accented names typed with plain keys. References, tables, pictures, lists, pronunciation guides, glosses in other scripts, formulas a keyboard cannot type and the sections of sources and links are left out; a simple formula is written out ("a² + b² = c²").
+- The version you start on stays the version you read, kept on this device so it opens offline. When Wikipedia has a newer one, the reader says so and offers it.
+- Wikipedia never sees you: your browser asks this site, and this site asks Wikipedia, keeping no record of who asked. Search words and article names never reach the analytics. The privacy and license pages say how.
+- Share a run of an article: the link names the article and the page typed, never its words, and the share page shows that page with Wikipedia's credit.
+
+## Background sound (2026-11-08)
+
+- A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation played by Kimiko Ishizaka, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.
+- Nothing plays by itself. Press play in Settings or in the menu, or the new sound button beside More, which shows only while a sound is chosen. It has its own volume, 30% at first, apart from the key sounds'.
+- The sounds made in your browser download nothing and work offline. A recording downloads from this site only when you play it, and the browser keeps it for next time; music streams as it plays.
+- Leaving a page stops the sound; the next typing page or the reader offers it again with one press, and music goes on from the same track. Turn on Start with my first key and the first key of a test starts it instead. Pausing it keeps it paused in that tab.
+- The reader has the button in its bar, and in a corner in Zen reading. The phone's lock screen and media keys can play, pause and skip the music.
+- The More menu's Key sound item is now Sound, with the key sound and the background sound in one list, so the menu keeps its eight items. Nothing about the background sound is counted.
+
+## XP and levels on every list, and Stats that always loads (2026-11-08)
+
+- Every word list counts toward your level and XP, in every language, and so do code, books, quotes, lessons and your texts. A run with an accent typed through a dead key (Option and E on a Mac, for é) used to count toward nothing, as if it were typed through an input method; it counts like any other now.
+- Your level is measured in the language you type most on the layout, not the one you typed last, so one Spanish run no longer turns an English level into a Spanish one. When the language you type most changes, the results card says so.
+- Typing in Cyrillic or Greek letters has a level of its own beside the layout's Latin one, named "QWERTY (US) in Cyrillic" on the results card, in Stats and on a public profile. Russian runs no longer pull an English level down. A run in an alphabet the site has no word list in counts toward your stats, and the card says why it does not count toward a level.
+- Keys you rarely type (a brace in a code list, a capital, an accented letter) no longer make a run look slow for every other key, and a track keeps the pairs of letters a level is read from even after a lot of code or books.
+- Solid keys and mastered words count the spaces between words, as every speed on the site does. They used to leave them out, so every key and word read slower than your level and the counts hardly grew. A word you missed once in the last two weeks is no longer struck off: the miss already counts in its accuracy.
+- Stats names the solid letters, gives the average speed of your letters, says the speed and the level the counts are measured at, and shows mastered words for the lists you have typed lately, not only the 1k list. It says why the counts start lower again after you reach a new level.
+- The XP change on the results card is what the run did: the table after it less the table before it, read the same way.
+- A missed word with accents or in Cyrillic is kept whole for Practice my mistakes ("café", not "caf").
+- An effective speed of 64.96 wpm shows as 64.9, not 65.0 beside "60 to 65 wpm".
+- Stats always shows. One file that did not arrive used to leave Stats empty until the page was reloaded, over any page and as a page of its own. Each chart and report now loads on its own, is asked for again when it fails, and a part that still cannot be drawn says so in its own place, with Try again, while the rest of Stats is drawn.
+
+## "/" opens search everywhere, a text's own actions beside it, and quieter reading (2026-11-08)
+
+- "/" opens search on every page whenever no test or game is going: before the first key of a test, while it is paused, and on the results card, as well as everywhere else. During a run it types, since code and some books hold it.
+- No text begins with "/" any more. Words in a random order (the Lua word list, the drills of paths and comments) never start with one, and four lessons whose code began with a comment or a pattern now begin with a line of code. One of your texts that begins with "/" starts at its first other character, and says why.
+- Restart paragraph, Skip sentence and Skip paragraph are buttons beside Restart in a book, a poem, a parable, an idiom or one of your texts, and Previous quote and Next quote in a quote test. On a phone they sit in a row over the text. They are no longer in More, where they showed in every test.
+- More no longer shows items a test has no use for.
+- Read no longer marks a place at the very start of a text, where the mark looked like a typing cursor. Further in, the place is underlined, with no line beside it.
+- In Zen, the way out is an X in the corner. It shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way of the text. Tab reaches it, and Escape still leaves Zen.
+
+## Adding your texts, without the jank (2026-11-08)
+
+- One box takes a text three ways: paste it, choose a file, or drop a file on it. Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, with its words, chapters and segments counted.
+- New file types: Word (.docx), OpenDocument (.odt), RTF and saved web pages, besides plain text, Markdown, EPUB and PDF. A .docx dropped on the page used to be saved as the bytes of a zip file, a web page lost its tags to the scanner cleanup and kept its script, and an RTF file was saved as RTF.
+- What is not a text is turned away with what to do: a picture, an old .doc, a Kindle book, an iWork file, an empty file, a locked or broken PDF. The message stays on the page instead of in a toast that vanished after two seconds.
+- Paragraphs come back. A paste from Word or Google Docs keeps its paragraphs (it used to run them all together), text copied out of a PDF viewer has its lines joined and its broken words mended ("sum- mer" is "summer"; "twenty-five" keeps its hyphen), and a page number between its lines goes. A PDF added as a file has real paragraphs in the chapter view, where a paragraph used to be a whole page, and a paragraph that runs over a page is no longer cut in two. The segment view keeps paragraph breaks too.
+- Markdown is typed as its words: no #, *, links in brackets or image marks.
+- A text file saved by an older Windows program keeps its curly quotes and dashes; they used to come in as boxes.
+- An EPUB's contents page and cover are no longer the first thing typed, and its &#8220;quotation marks&#8221; written as codes are read as marks.
+- Characters no key types are taken out and listed in the preview with why: emoji (a skin tone, a family and a flag are each one), unreadable characters, an ellipsis glyph (typed as three dots). The list also says what else changed: special spaces, tabs, invisible characters, accents joined to their letters, lines joined, list bullets.
+- Chapters can be adjusted before saving: join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list. Chapters numbered in words ("Chapter One") are found.
+- The title comes from the file (an EPUB's, a Word document's, a web page's own) or from the first line of a paste; a paste is no longer saved as "Untitled".
+- A 5 MB book no longer freezes the page for seconds: files are read in the background, and the page says how far it has got.
+- After Save, the page offers to start typing the text by chapter or by segment, right where you are.
+- If a new text would not fit, the page asks before deleting your oldest texts to make room, and names them. It used to delete first and say so afterwards.
+- "1 segments" is "1 segment".
+
+## A name box takes the first key (2026-11-08)
+
+- The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.
+
+## Every book Standard Ebooks publishes (2026-11-07)
+
+- The library has 1,560 books on the site: every book Standard Ebooks publishes but two, and the 28 of its own they do not have. Novels, short story collections, plays, poetry, philosophy, history, travel and memoirs, from Homer to the 1920s, each in their proofread edition and credited on its page.
+- A collection we had one work of, such as Melville's stories or Plato's dialogues, is in the library whole as well.
+- Left out: Wittgenstein's Tractatus, which is written in logical notation a keyboard cannot type.
+- The ʻ in a transliterated word ("Tenkʻia", "Abu al-ʻAla") is typed with the apostrophe key, like a curly apostrophe.
+- A book Standard Ebooks names only by its kind, such as Poetry or Short Fiction, keeps that title, and adds its author wherever the title stands without one: "Back to Poetry, by John Keats" on the practice page and in the reader, the practice page's heading and the browser tab, and the title over the text on a shared run's card. So does a title two authors share, such as The Duel.
+- A short book or story now loads with one request instead of two.
+
+## Search keeps every key you type (2026-11-07)
+
+- On a slow computer or phone, Ctrl K, "/" and the Search button did nothing until the page's script had loaded, and the word typed after them was lost. On a page with a typing test, the word could even go into the test. Search now takes them from the moment the page shows, and every key typed before it opens appears in the box, in order.
+- Closing search with Escape and pressing "/" straight away could lose the next word on a busy machine: the keys went into the closed search box. Focus now leaves the box the moment it closes.
+
+## Settings and Stats in clearer parts (2026-11-07)
+
+- The list beside Settings and Stats now names every part of the page, not only the categories: each category with its groups or reports under it, so any of them is one choice away. On a phone, Sections opens the same list in its sheet.
+- Settings has two more categories. Modifiers, the largest group on the page, is now a category of its own, after Typing test, in three groups: The words, The view and The layout, each with its own choices. Look keeps the theme and the background picture, and a new category, Text and cursor, holds the preview, the typing font, how the text looks and the cursor. The longest category is now about five screens on a phone instead of eight.
+- Restart, Pace cursor and Shortcuts have headings of their own, so they can be found in the list.
+- Stats is in six parts, in the order you would ask: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, and Achievements. Achievements, the longest part, is now last, so Personal bests, History and Recent runs are about 8 to 12 screens down on a phone instead of 38 to 43.
+- Every old link still lands where it did: /settings/#modifiers, #look, #cursor, /stats/#mode-bests, #trend and the rest.
+- The list is made from the page each time the site is built, so a new setting group or a new report is listed without anyone remembering to add it.
+
+## Settings and You at the top right (2026-11-07)
+
+- On a computer or a tablet (768 px and wider), Settings and You are now two buttons at the top right of the header, after Search and the light and dark switch: a gear for Settings and a person for You. Practice, Learn and Library stay in the row beside the name.
+- Settings opens over the page in one click, as Settings links do, and is underlined while it is open and on the settings page. A middle click still opens it in a new tab.
+- You opens the same list as before (Stats, Personal bests, Achievements and Inbox, and with accounts on Leaderboards, Daily ranked run and Account), from the corner, and carries the dot for unread announcements. Settings left that list on a computer, since it has its own button; the phone menu still lists it.
+- Phones are unchanged: the bottom bar, the phone menu and the phone's header are as they were.
+- The guide says where to find Settings, You and the inbox on a computer.
+
+## Every fable has its moral (2026-11-07)
+
+- All 287 fables now end with a moral. 91 already had their own edition's; 119 now take the moral another public-domain edition prints for the same fable (Townsend, The Aesop for Children, Lovell's revised version of 1884, Jacobs, Thomas James), and 77, which no edition gives a moral, have a short lesson written for the site.
+- A moral that is not the text's own edition's says whose it is, quietly, as the source does: under the moral on the fable's page, beside the source in the reader and on a shared run, in the results card's Details after you type it, and in brackets after "Moral" on the link-preview card. The typing screen keeps credits out of the way and does not show it. A lesson written for the site says so.
+- The moral is typed after the story, as the morals already were.
+
+## Text and controls on one edge (2026-11-07)
+
+- Every page now lines up on one column. On the practice page, the way back, the title, "Click or press a key to start", the readouts, the first letter of the text, the caption and the word list's credit start on the same edge, and the bar's last icon ends on the text's other edge. Beside a book page, a poem, a parable or an idiom, that edge is where the text in the box starts, so the box's border sits just outside it.
+- "Click or press a key to start" sits on the text's left edge, where the timer will be, instead of floating in the middle of the line. So does the line about your last run when auto-advance is on.
+- A quote picked in the mode bar sits in a box as wide as the bar, so the bar's choices and the box share their edges, and the bar never moves when you change mode.
+- The results card is as wide as the text it replaces.
+- The header's mark and its last button now sit on the page's edges at every width, as the page's content does.
+- The library's lists, contact, search and announcements: the hairline under the page's title is as wide as the list or form under it. Settings, the guide and about start on the page's edge, as Stats does.
+- Line width in Settings now sets the same width for the title and the caption as for the text, whatever the typing font.
+
+## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
+
+- Books, short stories, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. A book or story from Standard Ebooks takes them from that edition, and the rest from their Project Gutenberg files wherever those had them. The "--" the books were typed with until now is gone.
+- Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
+- Your own texts keep their dashes and curly quotes too, and type them the same way.
+- Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.
+- A chapter no longer opens with a word in the printer's capitals ("MARLEY was dead" is "Marley was dead"), and the spaced ellipsis ". . ." is "...", the one form typed.
+- Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
+- Idioms list their topics as words and say whether the idiom is American or British English.
+- Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
+- Lessons: four texts from after 1930 (Sagan, Churchill, Mandela, Havel) are now Darwin, Wilson's war message, Jefferson's first inaugural and Thoreau's Civil Disobedience. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
+
+## Credits out of the way of the words (2026-11-07)
+
+- The line under the text that credited a word list's source (Tatoeba, wordfreq, FrequencyWords or Wikipedia) is gone; it pulled the eye from the words. The credit is now in the results card, under Details, Source, with a link to the list's page. A run in mixed languages credits each list that needs it. Each list's page, the word lists page and the license page still credit the source in full.
+- Under a poem or a parable, and in the reader, the line names the work and no longer adds the translation or "public domain" ("from Aesop's Fables"). The full source is on the piece's own page and in the card's Source row.
+- notes/credit-placement.md quotes each license and says why this placement meets it.
+
+## XP and levels that measure skill (2026-11-07)
+
+- XP and levels now measure how well you type, not how much. Your level is your effective speed: how fast you would type everyday text in your language, from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide (level 13 is 60 to 65 wpm), and you keep a level until you are 2 wpm under it.
+- XP is 100 for each wpm of that speed, plus 10 for each wpm of your average key and of your average word in the language's 1k list, plus 5 for each point of consistency. It goes up when you improve and down when you slip. One bad run counts for about a third of a normal one, and time away changes nothing.
+- The results card always says how much the run moved your XP, up or down, and why when the reason is clear ("Your left hand's home row was slower than usual in this run."). A new level says so.
+- Each keyboard layout has its own level, and so does typing on a touch screen. The menu and a public profile show the one you used most in the last 30 days; Stats lists the others.
+- Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds and runs typed through an input method do not count toward a level. Only runs of 30 seconds or more set its speed; shorter runs still teach it which keys are hard.
+- Stats has a Level and XP section: the level and its speed, the parts of your XP, when it was last measured, what changed in the last month by hand and row, how much of the 1k list and which keys you have mastered at the speed of your next level (at 95% accuracy), and your other layouts.
+- The old XP and levels, a count of practice, are removed from every profile, from a backup you import and from any device still on the old site when it syncs. They are gone from the results card, the menu, Stats and public profiles.
+- A public profile, if you turned it on, shows your level with its layout ("Level 13 on QWERTY (US)") and its XP. The server checks the layout against the site's list and drops the old numbers.
+- Eight new achievements, for reaching levels 3, 5, 9, 13, 17, 21, 25 and 31 on any layout. They follow the highest level you have reached, so a level that falls costs no achievement.
+- notes/xp-model.md has the study, the model and the owner's decisions.
+
+## The reader: Type this book, one paragraph at a time, and zen reading (2026-11-07)
+
+- "Type from here" is gone from beside every paragraph, in the reader and in Read on the practice page (the owner's request of 7 November). The bar at the top has one Type this book button instead (Type this poem, parable, quote or idiom for the others), beside the chapters, the text size and Print. It types from the paragraph being read: the one at the top of the window, or the one read alone, through the same &at= spot the links used.
+- Click or tap a paragraph, or press Enter on it, to read it alone. Previous paragraph and Next paragraph above it (and the arrow keys, K and J) go through the chapter and on into the next or the one before; Whole chapter goes back to the chapter at that paragraph. A screen reader hears which paragraph it is and how many there are. One paragraph is in the Tab order, the place, and the up and down arrows move between paragraphs. The address carries the paragraph and the view (&p=, &view=paragraph), so a reload comes back to them, and the place and the read mark work in both views: one paragraph at a time, the text is read when its last paragraph has been on the screen for a second.
+- Zen (its button, or Z): only the text, with the site's header, menus, bottom bar and footer gone, and the browser's full screen where it allows it (not on an iPhone, which keeps full screen for video). The theme, the size and the background picture stay. Escape or the small button in the corner, which shows on a pointer move, a tap or a Tab, leaves it, and leaving the browser's full screen leaves it too. It is kept on this device, set in the page's head so a reload draws no header first, and a screen reader is told as it comes and goes.
+- The keys are in the list ? opens, under Reading, while a reader is open. J, K and Z follow the switch for one-key shortcuts in Settings; the arrows, Enter and Escape always work.
+- Print prints the view on the screen: the chapter, or the one paragraph.
+
+## Covers on the books, stories and parables (2026-11-07)
+
+- A book or short story typed from a Standard Ebooks edition shows that edition's cover picture: small, above its title on its page, and as a thumbnail in the Library and Short stories lists. The stories of one collection share its cover, and the line under the picture names the artist and year, and the collection when it is one.
+- About two parables in five show a picture of their fable: Arthur Rackham's drawings for the 1912 translation most of them are typed from, or Milo Winter's for The Aesop for Children (1919).
+- The pictures are public domain, served from this site, and credited one by one on /license/. They load only as they come into view, take their place before they arrive so nothing moves, and an item without one shows no picture.
+
+## Restart and skip in a long text, and Previous quote (2026-11-07)
+
+- In a book, a poem, a parable, an idiom or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it. Tab then Enter still restarts the whole text, and a second Tab still leaves it. Settings, Typing test, has a Restart paragraph row: Tab, the default, or Off, which gives Tab back to Quick restart. Confidence mode, which takes Backspace away, takes this away too, and says so.
+- Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
+- The three are in More too, for a phone or a mouse, and in the ? list and the guide.
+- A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/book-typing-parity.md compares the site with another site for typing books, feature by feature.
+
+## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
+
+- Opposite-hand Shift, in Settings under Typing test, Mistakes, and in Test rules: a capital counts only when you hold the Shift on the other hand from its letter, judged by the hand your keyboard layout (or the emulated one) gives the letter. A capital typed with Caps Lock counts as wrong. A test with it is "strict", a rule level with personal bests of its own, unless it is assisted, expert or master. The results card says how many capitals used the wrong Shift. Ranked runs leave it off.
+- Delete on error: a wrong key counts as a mistake and then erases itself, the letter or the whole word typed so far, so you type it again. It works with each Stop on error choice, keeps Forgive errors and Space skips words from leaving a mistake behind, and changes no rule level. A shared run's replay shows the erasing.
+- British spelling, under the word list: an English list's words in British spelling in timed, word, zen and adaptive tests (colour, organise, centre, travelled), from VarCon by Kevin Atkinson and Benjamin Titze, credited on /license/. A word spelled by its meaning, such as practice or check, stays as it is. It is part of a test's setup, so a test in British spelling keeps its own bests.
+- Highlight the current word is now Highlight: off, the current word, or the current word and the next one, two or three, in Settings and Quick settings. The band is drawn by the stylesheet from the current word's mark, so nothing moves and typing costs no more; the first paint has it.
+
+## A command line in Search (2026-11-07)
+
+- Search (Ctrl K, or /) also finds every setting and a few actions. Type a setting's name or a value, and the result says what Enter will do: "dark" offers Theme: Dark, "dvorak" Keyboard layout: Dvorak, "blind" Turn on blind mode, "tape" Turn on tape, "60" a 60-second test and "words 50" a 50-word test. A setting's name alone lists its choices.
+- Enter saves the change in the same place Settings saves it, puts it on the page at once, and says so at the foot of the page with Undo. "undo" in Search does the same. On the Settings page the control follows at once.
+- On the typing test it also restarts, repeats, and opens Test rules and Modifiers; anywhere it shows the keyboard shortcuts and opens Settings at a setting.
+- During a run, opening Search pauses nothing, and a setting changed there waits until the run ends. Turning off the one-key shortcuts turns off "/" for Search too; Ctrl K still opens it.
+- Nothing is listed by hand: the settings are read from the Settings page as it is built, with their names, choices and search words, the themes from the theme list and the tests from the mode bar.
+
+## Your own background picture, and the look of the numbers (2026-11-07)
+
+- Your picture: the first card in Settings, Look, Background puts a picture of your own behind every page, from a JPEG, PNG, WebP, GIF or AVIF file of up to 25 MB. Your browser makes it smaller, to at most 2,560 pixels on its long side, and keeps it in its own storage for that profile. It is never uploaded or synced, backups and the settings file leave it out (the file says so), and another device's copy of the profile simply has no picture. Choose another picture replaces it; Delete your picture, deleting the profile and Delete everything delete it. A random picture after each run never picks it.
+- The text keeps its contrast over your picture: the colors are fitted to the picture's own lightest and darkest parts, where a picture from the list is assumed to hold anything from black to white.
+- Every picture now has Brightness, Saturation and Opacity beside Dimming and Blur.
+- The timer and the live numbers above the text can take the theme's accent, the text color or the faint text color, and show at 100%, 75%, 50% or 25%. Both are in Settings, While you type, and in Quick settings under Live readouts, and the page draws them from its first paint. A high contrast mode always shows them in full.
+- Show decimals on the results card shows speed, raw speed, accuracy and consistency with the one decimal a run is saved with. Consistency was rounded from the raw measure, and could show one more or less than the stats page; it now follows the same rule as the rest.
+- Speed charts start at zero, in Settings, After a run, is on at first. The chart of each word's speed on the results card and the lesson panels on the stats page used to fit their scale to the numbers; they now start at zero like the other speed charts, unless you turn it off, when every speed chart fits its numbers.
+
+## Speed units (2026-11-07)
+
+- Settings has a Speed unit, under While you type: wpm (words per minute, the default), cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). Quick settings has the same five under Live readouts.
+- Every speed you see follows it: the live readout and burst, the recent average, the pace cursor's speed and the two speed minimums (typed in your unit), the results card with its chart, raw speed and each word's speed, stats, history, its histogram and its CSV (whose headers name the unit), personal bests, achievements, lessons' pass mark, challenges' goals, the games, the leaderboards and public profiles, and the screen reader's line at the end of a run.
+- A run someone shares with you shows in your own unit; a new visitor sees wpm. The share text, the link's preview picture and the run's video stay in wpm, since they are made for whoever reads them.
+- Runs, bests and every speed setting are still kept in wpm, so a new unit changes nothing recorded. The unit syncs with the profile and is in a settings file.
+- No page shows wpm first and then changes: the unit is on the page from the first frame.
+- Each unit is rounded its own way: whole numbers for wpm, cpm and wph (with commas, "3,600 wph"), one decimal for wps and cps, and the card, history and stats always agree on a run's number.
+
+## The contact form is the way in (2026-11-07)
+
+- The contact page no longer shows an email address, and neither does the message when a form does not send. The form is the one way to write in.
+
+## The library, a hundred books to a page (2026-11-07)
+
+- The library lists its books a hundred to a page, with the pages numbered under the list. Search and the filters still look through every book, and show what they find in place of the page.
+- More genres to filter by: science fiction, fantasy, short stories, poetry, nonfiction, lives and memoirs, and travel, beside the ones there were. A Standard Ebooks book takes its genre from that edition, and its year from the edition's note on when it first appeared, so many more books show a year.
+- A book's page and the practice page now load a book a few chapters at a time and never the whole file, which makes the first page of a long book quicker to come.
+- A link-preview card for a book page shows the page you would type, now that pages are cut by length.
+
+## Short stories (2026-11-07)
+
+- A new collection in the Library: [Short stories](/stories/), 597 public-domain stories by 50 writers, each whole, from Poe, Chekhov and Maupassant to O. Henry, Saki, Kate Chopin and Katherine Mansfield. The list has a search, a filter by author and a filter by length, and marks the stories you have typed.
+- A story is typed the way a book is: a page at a time, with Continue typing, Type this page, a click on a paragraph, and your place kept. A story in numbered parts keeps them. At the end of a story the practice page offers the way back to it.
+- Every story is typed from one public-domain edition, named and linked on its page: 440 from Standard Ebooks, the rest from Project Gutenberg. The page also says where the story first appeared. All were first published before 1931.
+- The stories are typed as their authors wrote them, as the books are.
+- Short stories are in the site search, in the Library menu and the Library sheet on a phone, and each has its own link-preview card. The contact page takes suggestions for stories.
+
+## The library in the editions of Standard Ebooks (2026-11-07)
+
+- 246 books now read from the proofread editions of Standard Ebooks, a volunteer project that dedicates its work to the public domain. They are 240 of the library's books and six Greek plays: the three Oedipus plays and the three plays of the Oresteia are a book each. Each book's page says where its text comes from, with its translator, and /license/ credits them.
+- Of the 198 books that were held back, 20 still are, books Standard Ebooks does not have. The rest are back: their openings, their chapters and their titles are the books' own again, plays have one entry per scene with a line for each speech, and verse keeps its lines and stanzas, on the book page, in the reader and on the practice page.
+- A page is cut by length now, not six paragraphs, so a page of a play or of a poem is about as long as a page of prose.
+- An em dash is a real dash in every book, the older ones too, and a hyphen types it.
+- The Oresteia's old address leads to Agamemnon. Typed marks saved in a book whose chapters changed are cleared, as they always have been when a book is split again.
+- Metamorphosis stays held back: its translation is not in the public domain.
+
+## Settings and Stats open over the page you are on (2026-11-07)
+
+- Choosing Settings or Stats anywhere on the site no longer leaves the page you are on. Each opens over it, filling the screen, from the You menu, the menu and the You tab on a phone, More's Quick settings, a results card, the search and `Alt + S`. Close, Escape or Back closes it, and you are where you were, with focus back on what you pressed.
+- A test you were typing is paused, not ended: every key you typed is kept, and the next key you type carries on.
+- A change in Settings shows on the page underneath: the theme, the background picture, the typing font and the sounds at once, and on a typing test the cursor, the keyboard and the rules when you close Settings, on a test you have not begun.
+- It is the same Settings and the same Stats: the sections list, the search, Show only changed, Reset, links to a setting, profiles, the Account card in a build with accounts, and every chart.
+- The addresses /settings/ and /stats/ still open the pages themselves, typed, bookmarked or shared, and so does a reload while one is open, or a middle click or a Ctrl click, which opens it in a new tab.
+- At 320 px, the keyboard heatmap's legend on Stats no longer runs off the side.
+
+## Test modifiers (2026-11-07)
+
+- Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).
+- Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
+- A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
+- The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
+- notes/modifiers.md maps each of the 48 modifiers other typing tests offer to what this site does or leaves out, and why.
+
+## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
+
+- Books, short stories, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. A book or story from Standard Ebooks takes them from that edition, and the rest from their Project Gutenberg files wherever those had them. The "--" the books were typed with until now is gone.
+- Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
+- Your own texts keep their dashes and curly quotes too, and type them the same way.
+- Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.
+- A chapter no longer opens with a word in the printer's capitals ("MARLEY was dead" is "Marley was dead"), and the spaced ellipsis ". . ." is "...", the one form typed.
+- Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
+- Idioms list their topics as words and say whether the idiom is American or British English.
+- Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
+- Lessons: nine texts still under copyright (Sagan twice, Churchill twice, Mandela, Havel, Hemingway, Mary Oliver, and the 1971 "Chief Seattle" speech) are now Darwin, Emerson, Wilson's war message, Elizabeth I at Tilbury, Jefferson's first inaugural, Thoreau's Civil Disobedience, Crane's "The Open Boat", Whitman's "Song of the Open Road" and Red Jacket's reply to the missionary, each in the same place and for the same purpose. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- Pages that are only read (a book's page, a poem's, a quote's, a parable's, an idiom's) set an ellipsis as "…" and a chapter title with real dashes and curly quotes; the practice page shows a book's title in italics.
+- The site's own words have curly quotation marks and apostrophes (keys and code keep straight ones), the serial comma, and buttons and settings named in bold rather than in quotation marks.
+- A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
+
+
+## Word lists from proven sources, and a few held back (2026-11-07)
+
+- The English lists are new. English 1k, 5k and 10k are counted from Tatoeba's everyday sentences, like the other languages; English 20k and 50k are ranked by wordfreq. The old ones came from counts of a 2006 web crawl whose license does not allow sharing them, and they held names, abbreviations, web junk and even German words. English 1k now holds 1,000 words, where it held 824, and it has everyday words it lacked, such as "really", "help" and "today". Every English list leaves out names, words English writes with a capital, and British spellings.
+- Eleven lists in other languages had too few Tatoeba sentences behind them for their order to mean much. They are now ranked by wordfreq (Norwegian Bokmål 1k, Latvian 1k, Catalan 1k, Icelandic 1k, Malay 1k, Czech 5k, Macedonian 5k) or by FrequencyWords, counted from film and TV subtitles (Estonian 1k, Croatian 1k, Basque 1k, Galician 1k).
+- Six lists are held back until a good enough source is found: Norwegian Nynorsk 1k, Azerbaijani 1k, Swahili 1k, Belarusian 1k, Latin 5k and Tagalog 5k. They are gone from the pickers, /wordlists/, search and the sitemaps. Someone whose settings still name one gets English 1k, with a note the first time; their history and personal bests are kept.
+- Wrong words are out of other lists: German spellings from before the 1996 reform (daß, muß), Romanian "in" for "în", a Vietnamese typo, and misspellings in the Polish, Ukrainian, Dutch, Lithuanian, Portuguese, Turkish and Italian lists. Those languages were counted again from Tatoeba's export of 31 October.
+- Countries now holds every member and observer state of the United Nations, and Taiwan: Côte d'Ivoire and the Democratic Republic of the Congo were missing. Its description counts the list instead of claiming 195. Capitals follow it.
+- "fait accompli", which is French, is out of the Latin phrases. Six words no word-game dictionary has are out of the Scrabble trainer, and its description no longer promises 7-letter words.
+- The Right hand drill no longer has "joint" and "nimbly", which need the left hand.
+- Lists made from ShareAlike sources (wordfreq, FrequencyWords, and Wikipedia for the commonly misspelled words) say so on their pages, under the text on the practice page, on /license/ and in their own data files, and are shared under the same license.
+- The word filter also leaves out a few more sexual words that the new English lists turned up.
+- Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
+
+## The on-screen keyboard on phones, every layout, its look, and typing with it (2026-11-02)
+
+- The on-screen keyboard shows on phones and tablets when it is turned on. It used to be hidden on any screen under 640 pixels and on every touch screen, whatever Settings said. It is drawn to the width of the screen, under the text, so it never covers the words; held sideways, it keeps to under half the screen's height. The page does not move when it loads.
+- The keyboard is drawn from the same table that Emulate this layout types from, so the two cannot disagree: every layout in Settings, the Dvoraks (left-hand, right-hand and Programmer) and the national and Cyrillic layouts among them, shows the characters its keys type. The Brazilian ABNT2 board now shows its extra key after the slash.
+- Three new settings for the on-screen keyboard, in Settings and in On-screen keyboard under More: its shape (staggered rows, split in two halves, straight columns, or split in straight columns), its key labels (lowercase, capitals, blank keys, or labels that follow the Shift key while you hold it), and the keys it draws (letters only, letters and the number row, or the full keyboard with Tab, Caps Lock, Shift, Enter and Backspace). On the full keyboard a capital or a Shift character lights the other hand's Shift as well. The next test opens with the keyboard's room already right.
+- A typing keyboard, off until you turn it on (Settings, Keyboard, This device, or On-screen keyboard under More): the site's own keyboard in your chosen layout, across the bottom of the screen, in place of the phone's. Practice Dvorak, Colemak or a language your phone lacks. A key types the moment it is touched (one with accented letters under it, when the finger lifts). It has Shift and Caps Lock, digit and symbol pages, Backspace that repeats when held, Return for a paragraph break, and accented letters under a long press; every character the text needs has a key. The phone's keyboard stays closed while it is up, a connected keyboard still types, and Close brings the phone's keyboard back in one tap. Its taps go through the same path as a real keyboard's, so sounds, haptics, stats and replays treat them the same.
+- The old tap-to-type keyboard, QWERTY only, which Settings showed as on while the practice page treated it as off, is gone; the typing keyboard replaces it and starts off.
+
+## Read mode: a reader for the library, Read on the practice page, and read marks (2026-11-02)
+
+- Every book, quote, idiom, parable and poem can be read as well as typed. Read, the open book beside Type this on an item's page and beside Continue typing on a book's page, opens the reader at /read/: the text as plain prose in the reading face and your theme, about 65 characters to a line, with the title and author as headings and a real paragraph for each paragraph (a stanza for each stanza of a poem).
+- Type from here, beside each paragraph, opens the practice page typing from that paragraph: the address carries the spot (&at=), the practice page cuts the text there before its first paint, as it does for a resume spot, and keeps it as the text's spot. Restart begins the text from the top.
+- A book is read a chapter at a time, from the same parts of the book the practice page loads, with a chapter list at the top and Previous chapter and Next chapter at the end.
+- Five text sizes, smaller and larger with the two letter buttons, kept on this device like the typing text's size. Print prints the text alone.
+- The reader keeps your place in each text, the paragraph at the top of the window, and in a book its chapter, and opens there next time. A text read to its end is marked read: an open book with a tick, on its page, in the lists (quotes, idioms, parables, poetry and the library) and on a book's page, apart from the typed tick. Reading never counts as typing, sets no best, earns no XP and counts toward no achievement.
+- The read marks and places are in the profile (profile.reading), in the backup file, and merged between devices like the other progress: the later place, and a read mark from either device. The eraser beside a read mark takes it off, here and on your other devices. Clear all marks on a list now clears the read marks too, and says so; a book's Reset progress leaves the read mark and the place in the reader, and says so.
+- On the practice page, a library text has Read in the bar, a toggle button. Pressed before a run or after one, it shows the text to read in the text's place, from where the cursor is, with that word marked; pressed again (or Escape), typing goes on from that very spot. Type from here in it starts from another paragraph, on another page of a book if need be. Read is unavailable while a run is going, paused or not, so a run's time is only typing; ending the run keeps the place, and Read opens there. The button is drawn with the page, so nothing moves when it appears, and the bar and the title stay put when it is pressed.
+- The guide has a Reading section.
+
+## 231 background pictures, a new one after each run if you like, and fifteen more key sounds (2026-11-02)
+
+- Settings, Look, Background has 169 more pictures, 231 in all, from five museums: the National Gallery of Art in Washington, Statens Museum for Kunst in Copenhagen and the Rijksmuseum join the Cleveland Museum of Art and the Met. Every one is a public-domain work the museum releases without restriction, from Monet's Japanese Footbridge and Van Gogh's Green Wheat Fields to Turner's Approach to Venice, Hokusai's Lake Suwa and Danish skies by Købke and Eckersberg.
+- The pictures sit under thirteen kinds: land and mountains, fields and meadows, sea and shore, rivers and lakes, clouds and sky, woods, gardens and flowers, snow and winter, night and moonlight, Japanese prints, plants and birds, patterns, papers and textiles (marbled and brocade papers among them), color and light, and cities and towns. The Light and Dark filters and the search work as before, and the grid still loads only the small pictures in view.
+- Random picture after each run, beside the picture in Settings and in Quick settings: each time a run is saved, the picture behind the page changes to one picked at random from any picture, the light ones, the dark ones or one kind. The dimming and blur stay as you set them, and only the new picture is downloaded. It starts off.
+- Eight more key sounds made in your browser: Bongo, Clave, Marbles, Shaker, Steel pan, Harpsichord, Sonar and Coin, 28 in all.
+- Seven more recorded sets: Switches, Buttons, Clicks, Poker chips, Wood knock, Porcelain and Glass, from Kenney's free sound packs and OpenGameArt, all CC0, 11 in all. Each is one small file, downloaded only when you choose it, and every set is about as loud as the rest.
+- Settings, Sound has a Play a sample button that plays the sound you chose, for every sound in the list.
+- The license page and the notices credit every new picture and sound, and the guide describes the new setting and the button.
+
+## Every setting checked, and the ones that did not do what they said (2026-11-02)
+
+- Update speed and accuracy every (Settings, Live numbers) did nothing: the numbers above the text changed at every frame whatever it said. Word now refreshes them as you finish each word, Line as you reach a new line, and Page only at the end of the run. The time keeps counting either way. Word is the default, so live speed and accuracy, for those who show them, now hold still within a word. Presets save the choice with the other live numbers.
+- Stop on error, Letter, now means what it says with Forgive errors or Space skips words on: the cursor waits for the right key, and neither can carry it past a wrong letter. Word already kept them from leaving a mistake behind.
+- Allow forward typing past errors, Stop cursor on error and Stop on error are one choice now. Turning the first off sets Stop on error to Letter, and the list, the switch and Test rules beside a test all show it. Before, a profile that had turned it off had its cursor stopped while Stop on error said Off.
+- The error sound, the buzz on a mistake and a volume of 0 now reach the games. The games played the thud whatever was chosen, never buzzed in five of them, and played a muted volume at half. A volume of 0 also read back as 50 on the Settings slider.
+- The keyboard to type on by tapping (Settings, This device) showed as on for a new profile while it was off. It shows off now. Turned on, it is drawn wherever it is used, a phone held sideways and a tablet included, where the old one hid while the phone's own keyboard could not come up, so nothing could be typed.
+- Highlight the current word, chosen in Quick settings, now shows on the test in front of you, not only from the next one.
+- A theme chosen in one profile no longer shows in another profile that never chose one. Switching to a profile, adding one or deleting one puts on that profile's own theme, or the site's light or dark.
+- Type this test, on a shared result, uses your key sounds and error sound, how the text looks and the refresh of the live numbers, as the practice page does. It already used your cursor, rules and typo display.
+- The Settings preview shows a mistake as blind mode does, colored like a right key.
+- Hints that said something untrue now say what happens: Forgive errors takes a missed letter (it does not correct swapped letters), the ticker shows your speed so far (not over five seconds), the time warning needs a sound theme other than Off, the typing font is used in replays too, the word list feeds zen as well, and tape keeps its one line with Show all lines on.
+- A new gate, `npm run settings-effects`, changes every setting on the Settings page, in Quick settings and in Test rules the way a person does, and checks what it does on the pages it reaches, that it persists, that its Reset works, and that it stays out of a second profile.
+
+## Effects for finished words (2026-11-02)
+
+- Settings, Look, How the text looks has Finished words: what a word does once you type the space after it. Keep, the default, leaves it as typed. Fade dims it, Hide clears it and keeps its place, and Dots turns each letter into a dot. Burn makes it glow like an ember and burn away, Explode bursts it into letters that fly apart, Float away lets it drift up and fade, and Shrink shrinks it to nothing.
+- The text never moves: a word that goes keeps its place, so no line reflows, on the tape, with every line shown, or with smooth line scrolling.
+- A word with a mistake plays in its error color, and where the others vanish it stays faintly in view, so a slip can still be found. Backspace into a finished word brings it back.
+- Typing costs nothing more: the moving effects play on a copy of the word, from places the page has already measured, and animate only movement and fading. At most four words play at once, so typing fast never piles them up.
+- A system set to reduce motion gets Fade in place of the four that move. A high contrast mode keeps every word readable but those you chose to hide.
+- Quick settings, in the test's More menu, has it under How the text looks, and the preview in Settings plays it. A preset, a settings file, Reset settings and sync all carry it. The replay of a shared run shows words as they were typed.
+
+## More ways to draw the cursor (2026-11-02)
+
+- Cursor style has sixteen choices, in four groups: bars (Line, Hairline, Thick, and new, I-beam and Double bar), shapes around the character (Block, Outline, Box, and new, Half block, Brackets and Soft glow), marks under it (Underline, Dot, and new, Wedge and Spark, a small four-pointed star), and None. There are no pictures or emoji among them.
+- Cursor color: the theme's accent, as before, the text color, the error color, or a color of your own. A color of your own is checked against the page: Settings says how easy it is to see on the theme in use, and where it would be hard to see, on the page or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.
+- Cursor blink: Normal, Slow, Fast, Fade or Off. The cursor used to keep blinking while you typed; now it holds still while you type and starts to blink again a second after your last key. A system set to reduce motion gets no blinking at all.
+- Under More settings: Cursor thickness (1 to 6 pixels, for every shape with a stroke), Cursor height (the text, the full line, or a capital letter), Color the next character (the character under the cursor in the cursor's color, kept easy to read), Show a mistake in the cursor (the error color while the word you are typing holds a mistake), Cursor trail (a faint copy left behind at each move, which fades), and Cursor place on the tape (where the cursor stays on the tape, 10 to 90 percent across the line; it was fixed at 30).
+- Pace cursor style: Line, Thick, Block, Outline, Underline or Dot. It keeps its own faint color.
+- The practice page draws the cursor as you chose it from the first paint, before its scripts load, and a change in Settings reaches the next practice page at once. Before, a new cursor style changed on screen a moment after the page opened.
+- The preview in Settings shows every one of them, blink and trail included.
+- In a high contrast mode the cursor stayed invisible; it now keeps its shape in your system's highlight color, a filled shape turns into an outline so the character in it stays readable, and the pace cursor takes the system's gray.
+- The replay of a shared run draws your own cursor, as the page around it is in your own theme. Type this test does too. The video of a run keeps its plain bar.
+- A preset keeps the cursor's new settings along with its style, and so do a settings file, Reset settings and sync.
+
+## Fewer books in the library, each one whole and clean (2026-11-02)
+
+- The library holds 73 books now, down from 271. The other 198 are held back until their text is fixed: in some a chapter or a whole part is missing, in some the first line of each chapter became its title, some are split in the wrong places or not at all, some carry editors' notes or picture tags to type, and ten held a different book from the one named. Each comes back when it is fixed.
+- A book held back is gone from the library, search, the site map and the link previews, and its old address shows the site's page for an address with nothing at it. Your marks in it stay in your profile and show again when it returns, unless it comes back split differently.
+- An old link that opens a held-back book on the practice page says there is no book at that address and leads back to the library.
+- In the books that stayed, the stray underscores left from italics are gone (33 books), and so are the picture tags and their captions (9 books, among them Pride and Prejudice). In those 9, and in Northanger Abbey and The Sea-Wolf, which lost a modern editor's note and a printer's line from their last page, your typed marks start over, because the paragraphs changed.
+- The library files Apology under Philosophy and Up from Slavery under Autobiography, with their years, where it said Fiction.
+- The FAQ's comparison for the largest text you can import names the longest book in the library and how many books there are, from the library itself.
+
+## Settings opens faster (2026-11-02)
+
+- Settings answers a tap or a key sooner after it opens, most of all on a phone. The theme cards, more than half of the page's elements, are drawn when you scroll near them instead of while the page opens, and the page sets itself up in a few short steps instead of one long one. Nothing looks or works differently: a search still finds a theme by name, a link to a setting still lands on it, and the page does not move as the cards appear.
+
+## Difficulty and the minimums are for tests, and for the practice you choose (2026-11-02)
+
+- Difficulty (expert, master) and the minimum speed, accuracy and burst now apply to tests only: a timed, word or quote test chosen in the mode bar. A lesson, drill, book page, poem, idiom, parable, text of your own, zen, adaptive practice, Practice my mistakes and Type this test run at normal difficulty with no minimum, so a 60 wpm minimum set for tests no longer fails a beginner's lesson.
+- To have them apply to practice as well, check it under Difficulty and minimums in practice, in Test rules and in Settings beside the minimums: Lessons; Drills; Books, poems, idioms, parables and your texts; Zen and adaptive; Practice my mistakes and slow words; or Type this test. Nothing is checked at first. The two places write the same setting, it syncs one switch at a time, and the settings file and Reset settings include it.
+- A lesson or other practice that fails under rules you added says so on its card, as a failed test does, and says you chose to have them apply there.
+- The assists, stop on error, backspace, strict space, blind mode and how typos show still apply to lessons and the rest of practice as they do to tests, since they are how you like to type. A lesson keeps its own pass mark, 90% accuracy at 18 wpm. A challenge is judged by its own rules and goal, and a ranked run by the board's settings; neither uses your difficulty or minimums any more.
+- The rule word in the mode bar follows: on zen or adaptive it says master only when you have added them, from the first paint on. A run of practice is saved with the rules it was typed under.
+- The guide and the Settings hints say all of this.
+
+## Every parable whole, from a named edition (2026-11-02)
+
+- Every parable is now the whole fable, word for word as a named public-domain edition prints it. The famous eleven at the top of the list were the worst: The Tortoise and the Hare stopped before the race was run, The Lion and the Mouse before the Mouse's last words, and several had lost their quotation marks or been reworded. Eight now follow George Fyler Townsend's translation (1867), and one each Joseph Jacobs (1894), Thomas James (1848) and The Aesop for Children (1919).
+- Eighteen fables of the 1912 Vernon Jones translation had run on inside the fable before them, heading in capitals and all: The Goat and the Vine also told The Two Pots and The Old Hound. Each now has its own page, its own link-preview card and its own place in the list, after the fable it was stuck to. Three fables had shown the next fable's moral as their own; they have their own now.
+- Thirteen morals that were typed as the end of the story are set apart, as the book sets them, and two closing sentences that were shown as morals are back in the story.
+- A parable's page and its typing page name its edition and the year it came out.
+- The Blackamoor, which had run on inside The Lion, the Bear, and the Fox, is not on the site until the owner decides about it (notes/parables-sources.md).
+- A parable typed before this change and shared by link plays back against the new text, so an old replay of one of the changed fables can show errors that were not made. A resume spot saved in a parable whose length changed is ignored, as for any text that changes, and the fable starts from the top.
+
+## A calmer results card (2026-11-02)
+
+- The results card fades in and rises a little instead of appearing all at once. With reduced motion it only fades.
+- For about a second after it appears, and for as long as you are still typing, nothing on the card can be pressed: keys, Enter and taps on its buttons do nothing, so a word you were finishing cannot start the next test or open Share. The buttons stay dimmed until they are ready, and never longer than two and a half seconds.
+
+## Quick settings in the test's menu, Pause and End test on a phone, and a list of shortcuts (2026-11-01)
+
+- More, the menu beside Restart, has a Quick settings group: Theme, Background picture, Key sound, Typing font and size, Live readouts, On-screen keyboard, How the text looks, and Pace cursor. Each opens a short list in its own place, so the menu stays short: light and dark and your favorite themes, a few pictures and the dimming, a few key sounds with the volume and a sample, a few fonts and five sizes, the readouts and their style, the keyboard and what it lights, the four looks of the text, and the pace cursor with a set speed you can change five at a time. More themes, More pictures, More sounds and More fonts go to Settings, which has every choice.
+- A choice in Quick settings is the same setting as in Settings, saved the same way and shown at once; Settings shows it the next time it opens, and a choice made in Settings shows in Quick settings.
+- Quick settings is in the menu before and after a run, not during one, so a new font, keyboard or set of readouts never moves the text while you type. A change that draws the test again waits until the menu closes, and keeps the words of a test you had not started.
+- With the keyboard: the right arrow, Enter or Space opens a list and moves into it, the arrows move, Enter chooses, and the left arrow or Escape goes back; Escape again closes the menu. On a phone the menu rises from the bottom and scrolls when it is taller than the screen.
+- On a phone, while you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends. Nothing else in the header moves, and the text stays where it was. Pause turns into Resume. The End test button above the text is gone there, since the header has one; it stays where the bar sits above the text (a tablet, a phone held sideways) and with Hide UI on.
+- The How it works window is gone. More links to the guide in its place, and the ? key opens a short list of keyboard shortcuts: the keys of a test and the site's, as they really are, following your Quick restart choice. It never opens while you are typing, in the test or in a box, and not during a run. With the one-key shortcuts turned off in Settings, ? does nothing and Ctrl / still opens the list.
+- The guide describes Quick settings, the phone's Pause and End test, and the new list.
+
+## Contents that stay in view on Stats and Settings, and the games under Learn (2026-11-01)
+
+- The stats page now lists its sections the way Settings lists its categories, and both use the same list. On a wide screen it sits on the left and stays in view, with the section you are reading marked as you scroll. Choose one and the page goes there, with the keyboard's focus on its heading. In a short window the list scrolls on its own.
+- On a phone or tablet, a slim bar under the header names the section you are in. Sections, in that bar, opens the list from the bottom of the screen; choose a section, or close it with Escape, Close, a tap outside it or a swipe down. On Settings the bar keeps the search, and Show only changed is in the list.
+- A section you choose stays marked even when it is too short to reach the top of the window, as the last ones on a page are.
+- A link to part of the stats page, such as Personal bests in the You menu, lands clear of the header and stays there while the charts are drawn. On a phone, a search result on the page you are on lands clear of the bar as well.
+- The list does not move the page as it loads, nothing stays in view on a short screen or at 400% zoom, and a printed report leaves it out.
+- The games are in the Learn menu now, with the lessons, drills and challenges, in the header, the phone menu and search. The Practice menu holds the test, Today's quote, Adaptive practice and Your texts. On a game page and on the games page, Learn is the section marked.
+- On a phone, the Learn tab at the bottom of the screen opens a short list, as Library's does: Next lesson, Lessons, Drills, Challenges and Games. Next lesson is the first lesson you have not passed.
+- The site map lists the games page and every game, from the same list the games page uses.
+
+## Sixty-two background pictures in a grid, and a None choice for dimming (2026-11-01)
+
+- Settings, Look, Background has 52 more pictures, 62 in all: landscapes and mountains, seas, rivers and skies, woods, gardens and flowers, Japanese prints and screens, botanical plates, William Morris patterns and other textiles, pictures of color and light, and cities and night scenes, light ones and dark ones. They come from the Cleveland Museum of Art and the Metropolitan Museum of Art, every one a public-domain work the museum releases without restriction, from Hokusai's Great Wave and Van Gogh's Irises to Whistler's Nocturne on the Thames.
+- The pictures are chosen from a grid of small pictures, None first and then by kind, in place of the long list. Point at one or move to it to see its title and artist; the chosen one has a heavy frame and its name. The arrow keys move between them and Enter or Space chooses. Light pictures and Dark pictures narrow the grid, and so does typing part of a title or an artist's name.
+- The small pictures are a few KB each and load only as they come into view; the full picture is still downloaded only once you choose it, and only that one, from this site. The grid keeps its size while they load, so nothing on the page jumps.
+- Dimming has a fourth choice, None, which shows the picture at full strength. The words on the page get a thin edge of the page color so they stand out from it, and fields, buttons and boxes with their own fill are left as they are. Over a busy part of a picture, text can be harder to read than with dimming, and the Settings hint says so. Medium is still where dimming starts.
+
+## A test of our own: bests only from real tests, one for each setup (2026-11-01)
+
+- The results card rounds its speed, raw speed and accuracy from the same one-decimal figures the stats page keeps, so a run can no longer show 189 wpm on its card and 190 wpm in History.
+- A timed, word or quote test chosen in the mode bar is a test. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward stats, XP and streaks as before, and never sets a personal best.
+- A test sets a personal best only when it reaches its own end and is at least 15 seconds or 10 words long (a quote may be any length). A test ended early is still saved once it has 20 keystrokes and 5 seconds of typing, but it sets no best and earns no speed achievement. A 60-second test ended after six seconds used to be called a new personal best for 60 seconds.
+- Pause stays. A paused test is saved and sets no best, and neither does a timed test whose last 5 seconds had no keystroke. Repeat, which types the same words again, sets no best, and nor does Type this test, whose words came in a link.
+- When a test sets no best, the results card says why in the line under its heading, and what would set one: "Ended early, so this run sets no best. Finish a test to set one." An idle test says how long the keyboard was quiet.
+- Five-minute mile and the other long-run achievements go by the time a run took, not the length it was set to, so a five-minute test ended after 20 seconds no longer earns one.
+- The pace cursor's "best" races the personal best of the setup about to be typed (for a quote, that quote's own best first), and otherwise the fastest run that could set a best. "Best of a tag" leaves out runs that set no best too.
+- Every run now keeps its whole setup: besides its word list and keyboard layout, its punctuation and numbers, and its rules, as one of four words: standard, assisted (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode on), expert or master.
+- The results card says what the run was, in words: "60 seconds · English 1k · punctuation", with the rules when they are not standard. It used to say "time · 60s · en-1k".
+- History on the stats page has a Setup column, and its CSV adds punctuation, numbers, rules and why a run set no best. A run from before says its setup was not kept.
+- Each setup keeps its own personal best: the length, word list, punctuation and numbers, rules and keyboard layout together. A test on English 5k with punctuation no longer shares a best with one on English 1k, and an assisted test no longer shares one with a standard test.
+- Every old personal best was removed, for every profile, and bests start fresh. The old ones were kept by mode and length alone, and runs that were not tests could set them. The best speed and best accuracy on the stats page now come from tests that could set a best. Achievements already earned stay, and so do lesson and challenge bests.
+- The results card has one badge, "New personal best", for the run's setup. "New best for this test" is gone, and a shared run's page says "New personal best" too.
+- The stats page's Personal bests panel lists the bests by kind (timed tests, word tests, quotes), ordered by length, so 15 seconds comes before 120, each named in words, with raw speed and consistency. History marks a run "best" on the same setup.
+- Speed achievements ("Hit 50 wpm in a test") go by the fastest test that could set a best. The accuracy achievements still count any run.
+- Each quote keeps a best of its own, for each set of rules and each keyboard layout, beside the best for its length. A Repeat of a quote sets no best for its length but may set the quote's own, since typing the same quote again is how you beat your time on it. The results card says "A new best on this quote" or "Your best on this quote", and the stats page lists these bests under Quotes, By quote, named by the quote's first words and author. Sync keeps the faster run for each quote.
+- A word test longer than its list repeats the list in a new order: a 1,000-word test on English 1k has 1,000 words, where it had the list's 824.
+- A public profile, for those who turn it on, shows the fastest standard, expert or master best for each timed and word length; an assisted best is left out.
+- The address carries the whole test: the word list, and punctuation and numbers on or off, beside the mode and length, so a bookmark or a link opens the same test. The rules never go in it. An address opens its test and stores nothing until you make a choice; an older address without these still opens with your own list and extras.
+- The mode bar names the rules after the word list, in one word: standard, assisted, expert or master. Press it, or choose Test rules in More, for a Test rules dialog with the assists, difficulty, what a mistake does, backspace, the minimums and strict space. They are the same switches as in Settings, and a change starts the test again, with the same words if it had not begun. On a phone the sheet has the rules too.
+- Zen and adaptive sit after a thin line in the mode bar, and their tooltips say they are practice and set no test best.
+- The mode bar's choices sit a little closer, so the whole test, rules included, stays on one line from 1024 px.
+- The inbox has an announcement that says what a test is now, when a run sets a best, that each quote keeps a best of its own, and why every old best was removed.
+- With the new settings page: the Typing test, Difficulty and Assists sections say that the rules are also in Test rules beside a test, and that expert, master and assisted tests keep bests of their own. Test rules links to Settings > Typing test.
+
+## A settings page that is easy to find your way around (2026-11-01)
+
+- The settings are in eight categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data, with Account last when accounts are on. Each category and each group opens with one plain sentence. Every setting is still there and works as before.
+- Search settings filters the page as you type, by a setting's name, its explanation, its choices and a few other words people use for it, such as "caret" or "dark". The words found are marked; a match among a list's choices says which choice. It says how many settings match, says plainly when none do, and Escape clears it. Press / on the page to search, unless the one-key shortcuts are turned off.
+- On a wide screen the categories are listed on the left and stay in view, with the one you are reading marked. On a phone or tablet the search and a Sections button stay under the header.
+- Start here, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
+- A setting changed from its default has a bar down its left edge and a Reset button that puts it back and saves it. Show only changed lists just those, with how many there are.
+- The settings few people change are folded under More settings in each group, and the theme builder under Build a theme. A search opens a fold when something in it matches.
+- Every setting has its own address, such as /settings/#set-layout: the page opens it, scrolls to it, puts focus on it and marks it for a moment. Old links to Test behavior, Result tags and the Account card still work.
+- In Look, a preview shows a few words in your typing font and size, with your cursor, your whitespace mark, how the text looks (the current word, flipped or colorful text, a fade or glow) and a mistake shown your way. After a change to the cursor it types a few letters so you can see the glide; with reduced motion it holds still.
+- The theme grid's row names the theme in use; once you choose another, Reset beside its name puts the site's own Light or Dark back.
+- Accessibility gathers the screen reader and shortcut settings, with links to the settings that make text easier to read.
+- Typing settings, in the More menu above the text, opens Settings at Typing test.
+- On a phone, Export JSON and Import JSON fit the screen; Import JSON ran off its edge.
+
+## Every display setting on at once, and still nothing cut off (2026-11-01)
+
+- With many readouts on, the numbers above the text ran off a phone's screen: "words left" was cut at the left edge, the recent average broke onto two lines, and the end button was crowded. Each readout now keeps to one line, and the row wraps onto a second or third line as a whole, so nothing is cut off, squeezed or covered, whatever is turned on, on a phone as narrow as 320 px.
+- The recent average reads as one item, "54 wpm · 86%", with "last 10" beside it.
+- The corner style keeps to the right end of its line and wraps there. It used to run off the left edge of a phone.
+- The Caps Lock warning takes the place of the numbers while it shows, instead of lying over them.
+- The text no longer moves as a run starts, or as the page loads, with several readouts on, with Hide UI or Hide the mode bar on, or with the on-screen keyboard under a quote or a book page.
+- On a touch screen, the favorite and rating buttons on a quote's results card, and the words in a run's breakdown, are at least 44 px each way.
+
+## Twenty-one more languages (2026-11-01)
+
+- Word lists in twenty-one more languages: Lithuanian, Latvian, Estonian, Slovak, Croatian, Catalan, Galician, Basque, Occitan, Icelandic, Norwegian Nynorsk, Azerbaijani, Malay, Swahili, Esperanto, Latin, Bulgarian, Serbian, Macedonian, Belarusian and Greek. With English, the site now has word lists in 42 languages.
+- Each new language has its 1,000 most common words, and Lithuanian, Esperanto, Latin and Macedonian also come as 5,000. Like the others, the words were counted from sentences written by the contributors of Tatoeba (tatoeba.org, CC BY 2.0 FR), and each list's page credits them.
+- Serbian is written in Cyrillic. Greek is the first list in the Greek alphabet.
+- Crude, sexual and hateful words are kept out of the new lists, as they are out of the others.
+- Settings marks the typing fonts that draw Greek. When a list needs letters your typing font lacks, such as Greek, the Azerbaijani ə or the Esperanto ĉ and ŝ, the practice page shows that list in Noto Sans Mono and says why.
+- In the word-list menus and on the word lists page, the other languages are in the order of their names.
+
+## Stats that add up: every key's real numbers, a streak that ends, a trend that draws what it says, and a calendar for the keyboard (2026-11-01)
+
+- Once you had pressed a key 200 times, the stats page's heatmap, Slowest keys, the character report and the keystroke count showed a tenth of its real error rate, a press time that grew without end, and error counts sixteen decimal places long. They now show every press you have made, as Keys at a glance already did, in whole numbers. The keys that really slow you down come first again.
+- Adaptive practice made the same mistake: a key past 200 presses counted as a tenth as weak as it was, so the letters you type most were drilled least. It now keeps each key's real error rate and speed, and a profile's existing numbers right themselves over the next few hundred presses of each key.
+- The Bigram chord says its widths and colors come from your recent typing, about the last 100 times you typed each pair, and its numbers are whole.
+- The Streak tile on the stats page, and the line beside Stats in the menu, kept showing a streak you had lost until your next run. Once a whole day goes by with no run, they now show it has ended.
+- The stats calendar works from the keyboard. Tab reaches it once, the arrow keys move a day or a week at a time, Home and End go to the first and last day, and Enter or Space opens the day. Each square tells a screen reader its date, runs and characters, and its tooltip says the same.
+- The speed trend's heading said it drew your last 30 runs, and it drew 100. It now says 100, as do the site map and the guide. A flagged run (over 250 wpm) is left out of it, as it is from the history chart, so one no longer squashes every real run into a strip at the bottom, and a line beside the heading says how many were left out, and how many runs the chart holds until it holds 100. A run with no speed no longer pushes your newest run off the right edge.
+- Recent runs listed every run as a 30-second test, because the timer's setting is kept with every run. A timed test still shows the length you chose; any other run shows how long it took, and By duration sorts on that. The little chart in each row, which always said "no per-word data", is gone.
+- Keys at a glance showed a "top speed" for each letter that was only its average times 1.2, a number nobody typed. It is gone, and "last speed", which was the average all along, is called average speed. A tap on a letter opens its numbers on a phone or tablet.
+- A flagged run (over 250 wpm) could set your best accuracy. It no longer can, just as it never could set your best speed, and a day's strip of hours leaves it out, as the day's own count always did. A best accuracy a flagged run set before this change stays as it is.
+- Personal bests by mode name book, idiom, poem and parable bests as Book, Idiom, Poem and Parable, not "book · total".
+- Slowest keys opens slowest first, as its heading says; it opened sorted by error rate. The character report's line no longer tells you to click a column header (it sorts with the buttons above it), and the per-finger chart no longer says its bars are cool and warm colors (the darker a bar, the slower the finger).
+- The calendar's Month and Week buttons say what they draw: 12 weeks and 2 weeks.
+- The stats page's contents no longer start with "Typing statistics", a heading only the printed report shows.
+- A profile backup made in the evening west of UTC is named for that day, not the next.
+- The stats page says what it means. Best accuracy and accuracy where it said "acc"; runs where the day strip's tooltips said sessions; samples where Slowest keys said hits; and each mode by its name, such as Your text or Poem, in History, Recent runs and the speed trend's tooltips, which showed the code's own names, such as "custom". The trend's tooltips read as a sentence, without "--" and "@". The missed words button says Clear, as its tooltip does, and a profile with less than a minute of typing says "under a minute in all", not "0 minutes".
+
+## 190 color themes in a grid, with favorites, a random theme and Follow my system (2026-11-01)
+
+- 130 new color themes, all my own, bring the total to 190: 82 light and 108 dark, from quiet papers and warm browns to cool blues and bright neon. Each one keeps its text readable on its panels and insets as well as on the page.
+- Settings → Look → Theme shows every theme as a card in a grid, in place of the long list. Each card has a small preview: the theme's background, typed text, the cursor in its accent color, text still to type, and its accent and second color. The theme in use has a heavier frame. Show Light, Dark or Favorites, or type part of a name to find one. The arrow keys move between the cards, and Enter or Space chooses one.
+- A star on each card adds the theme to your favorites. Favorites are saved with your profile.
+- Random theme after each run, in Settings, changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. It starts off.
+- Follow my system, in Settings, switches to your light theme or your dark theme when your device switches between light and dark, while the site is open or the next time you visit. It starts off. The button in the header still switches by hand.
+- The stylesheet every page waits for is about a fifth smaller than before, with three times the themes. It now holds only the Light and Dark themes; each other theme is a small file that a page loads only while you use it, before its first frame is drawn, so a page never shows the wrong theme first. The theme you use works offline too.
+
+## Ten more key sounds, four recorded sets, and a picture behind the page (2026-11-01)
+
+- Ten new key sounds made in the browser: Spring, Glass, Chime, Kalimba, Chip, Laser, Tick, Rain, Felt and Rim. They are under Settings, Sound theme, with the first ten, and the box under the picker plays each one as you type.
+- Four recorded sets in the same picker: a mechanical keyboard, a slim office keyboard, a typewriter and a laptop. Each key plays one of several real keystrokes, a little faster or slower each time, so a run does not sound like a loop. A set downloads one small file from this site the first time it is chosen. Until the file arrives, or if it cannot, a sound made in the browser plays instead, and Settings says so and what to do. Settings names who made the recording, and the license page credits all four.
+- A picture behind the page, under Settings, Look, Background: ten paintings and prints in the public domain from the Cleveland Museum of Art, from Hokusai's South Wind, Clear Sky to Church's Twilight in the Wilderness. It is off unless you choose one, and no picture is downloaded until you do. The picture fits a computer's screen or a phone held upright, and shows behind the page as soon as you pick it.
+- Dimming (Strong, Medium or Light) sets how much of the page color covers the picture, and Blur softens it. Faint text, the cursor and error colors turn a little brighter, or darker on a light theme, where they need to, so every word keeps the contrast the plain page must meet (4.5 to 1 for text, 3 to 1 for the cursor and rules) over any part of the picture, in every theme and in a theme you built.
+- The picture is left out when you print and in a high contrast mode, and it appears without a fade when your system asks for less motion.
+- The sound and the picture are saved with the profile, like the theme. They are not part of presets, which hold how a test behaves.
+
+## The small settings: a Caps Lock warning, readout styles, a recent average, reset, a settings file, more pace choices, how the text looks, and the on-screen keyboard (2026-11-01)
+
+- A line above the text says when Caps Lock is on, before a test or during one, and a screen reader says it once. It is on by default; Settings, While you type, Caps Lock warning turns it off.
+- The time, speed and accuracy above the text come in three styles, under Settings, While you type, Readout style: Text, as before; Bar, each number over a short bar that fills; and Corner, small numbers at the right end of the line.
+- Recent average, in the same place, shows your average speed, accuracy or both over your latest runs in that mode, up to ten, beside the timer.
+- Reset settings, under Start over, puts every setting back to its default after asking. Your runs, personal bests, presets, result tags and saved themes stay, and so do the keyboard layout, Emulate this layout and This device has a physical keyboard.
+- Export settings and Import settings, under Profile and data, Backup and transfer, save the settings alone to a small file and load them back, on this device or another.
+- The pace cursor can race your last run, your average today, or your best among the runs that carry a result tag you choose, beside your average, your best and a speed you choose.
+- Race your last try on Repeat, under Settings, While you type, Pace cursor: press Repeat and a pace cursor moves at the speed of the try you just finished. It starts off.
+- Settings shows the pace cursor's speed box only when A speed I choose is picked, and its tag only for a tag; the speed box used to show whatever was picked.
+- A new group in Settings, Look, How the text looks, with six choices, all off to start: smooth line scrolling, the current word on a soft band, flipped colors (the text to type bright, the typed text dim), colorful words in the theme's accent, a fade or a glow on each typed letter, and every line of a word test shown at once. None of them moves the text, colorful words stay easy to read in every theme, and a system set to reduce motion gets no sliding, fading or glow.
+- The on-screen keyboard can light each key for a moment as you press it, or nothing at all, besides the next key as before (Settings, Keyboard, What the keyboard lights), and Keyboard size draws it from half its width to all of it.
+
+## Books, poems and parables open where you left them (2026-11-01)
+
+- Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.
+- A paragraph is marked typed only once you type it to its end, at any accuracy. A paragraph opened on its own was marked typed however little of it you typed. A page's paragraphs, poems and parables already worked this way, and still do.
+- Reset progress on a book, and Clear marks on the poems or parables, also clear where you left them.
+
+## Today's runs on the stats calendar, a card for every run of a day, and a clearer Search (2026-11-01)
+
+- The stats page's calendar put each day's runs under the wrong square east of UTC, so today's runs never appeared, and west of UTC an evening run fell out of its day. Each square is now the day where you are.
+- Clicking a day opens that day's view again: its hours, one line that sums it up, and its runs. The calendar had been drawing a plain list over it. Each run opens into a card with every number it kept (speed, raw, accuracy, consistency, time, the four character counts, the word list and its tags), the chart of each second and the speed of each word for the runs whose keystrokes this browser still keeps (its last 50), and Share, the same button the recent runs carry.
+- In a light theme, the header's Search field has a boundary line, as a field should; the tint alone barely showed on white. Dark themes are unchanged.
+
+## Auto-advance on a phone, and a wrong key shown under its letter (2026-11-01)
+
+- Auto-advance works on phones and tablets. It used to be refused there, with a greyed-out switch and "Auto-advance needs a keyboard". If the phone's keyboard is still up when a run ends, the next run takes your next key; otherwise one tap on the text starts it. The "This device has a physical keyboard" switch in Settings now only decides whether a run takes your keys without that first tap.
+- The word list in the test bar lines up with the buttons beside it; it sat 3 px high.
+- A wrong key now shows under the letter you missed, which stays in place, rather than taking the letter's place. This is Below in Settings, Indicate typos; Replace is still there for anyone who prefers it, and a profile that chose either keeps its choice.
+
+## A results card that speaks each test's language, and words with tooltips (2026-11-01)
+
+- The results card's first button says what comes next in that kind of test, in place of "Next test" for everything: Next quote, Next idiom, Next poem or Next parable for another piece, Drill again, New words for a lesson, Try again for a challenge. A timed or word test still says Next test, and a book still says Next page or Next paragraph.
+- A quote, idiom, poem or parable opened from its own page used to come back the same on Next test, since its address names it; Next quote and the others now bring a different one. Where only the same text can come next (a lesson that sets its own text, a text of yours in one part), the first button is Repeat, and there is no second Repeat beside it.
+- Each word in Each word, under Details, shows its numbers in a tooltip, like the keys that slowed you down: its speed, and how many wrong keys it had and whether they were fixed ("59 wpm, 1 wrong key, fixed", or what was typed if it was left wrong). On a phone a tap opens it, with an X to close it. The line that said the same under the words is gone, except on a shared run's page, which draws no tooltips.
+
+## A share video at the speed you typed (2026-11-01)
+
+- The video of a run now plays the typing at the speed it was typed, for a run of up to 20 seconds. A longer run is sped up only as much as it needs to fit in 20 seconds: a 30-second test plays at one and a half times, a 60-second test at three times. A sped-up video says so on the frame, "3× speed", beside the progress line, so nobody takes it for the typist's own pace. Before, every run was squeezed into six seconds, so a 60-second test played at ten times its real speed.
+- A video takes as long to make as it lasts, so the longest now takes about 23 seconds to make, and its file is about 7 MB.
+- The privacy page describes the video this way.
+
+## A drill from a visitor, an inbox you can find, and tooltips for a touch screen (2026-11-01)
+
+- A new drill, Top right, suggested by a visitor through the contact page: the symbols at the top right of the keyboard, nearly all under the right ring finger and pinky. Its words are the visitor's, as sent.
+- A new announcement in the inbox says what has changed since the inbox opened, and names the new drill.
+- On a phone, the dot for an unread announcement is on Menu, not You: You opens the stats page, which has no way to the inbox, and the Inbox is in the menu. The menu now starts with a line, "1 new announcement in your inbox", that opens it. Where the bottom bar is not showing, the header's Menu button carries the dot. On a computer the dot stays on You.
+- On a touch screen a tap opens a tooltip. It used to need a half-second hold and vanished as the finger lifted, under the finger. Now it opens larger, with an outline and an X, marks the thing it explains, and stays up until the X, a tap anywhere else, Escape or another tooltip closes it. Scrolling leaves it open.
+- On a touch screen, buttons, links and form fields show no tooltip, since a tap on them does something else and their label already says what they do, and no tooltip opens while a test is under way. With a mouse or a keyboard, Escape now puts away a tooltip; nothing else changes there.
+
+## A word-list menu like the header's, keys that show why they slowed you, and no Full screen (2026-11-01)
+
+- The word-list menu in the test bar opens as a panel like the header's menus: a tinted panel, small grey group names, rows that fill on hover, and the chosen list in bold. It keeps the keyboard, typing to jump, and a phone's own picker where the browser has no customizable menu.
+- Keys that slowed you down now come from the run you just typed, and each shows why: its average time in milliseconds, and how often you missed it. The tooltip compares it with the run's average for all your keys, and a line under them gives that average. Spaces are left out, since a pause before a word is reading, not the key.
+- Full screen is gone from More. Your browser's own full screen (F11, or Control, Command and F on a Mac) works on every page.
+
+## A quieter library (2026-11-01)
+
+- The library's lists are lists now, not tables. Books, quotes, poems, idioms, fables and word lists each show one row per piece: its title, which opens its page, one quiet line under it (the author, a meaning, a source), a check if you have typed it, a heart if it is a favorite, and Type. The expanding rows, the column headings, the Open, Save and Reset buttons on every row and the ▸ ▾ ✓ ♥ characters are gone; the icons are Lucide's.
+- The search on the poetry, idioms and parables pages works: it reads titles, poets, meanings, sources, morals and tags. It did nothing before.
+- The lists of quotes, poems, idioms and parables come with the page instead of a moment after it. A script drew them from a file of every piece, which the browser fetched afresh on every visit (the parables' file is 250 KB); on a phone the list was the page's largest paint, and it arrived two seconds late.
+- The library's 22 genre, era and length buttons are three menus: All genres, All eras, Any length. A book's row shows how far you are once you start it, and a check when you finish.
+- A quote's page shows the quote once, as its title, in the book face. The idiom's page does the same. Under it: Type this, then Save to my texts and Share as small icon buttons that name themselves on hover or focus; on a quote, the heart and the five stars on a line of their own. The rules between the parts are gone.
+- Previous and Next sit at the foot of each piece, and "Typed · 54 wpm" between them when you have typed it, with an eraser that takes the mark off. That eraser takes over from the Reset button the list's rows had; Clear all marks, above each list, still clears them all.
+- A book's page is one column: the title, the author and year, how much you have typed, Continue typing, and Share and Reset progress as icon buttons. Then the chapter menu and the pager on one line, held at the top as you read, and the page in the book face, with no box around it. A typed paragraph is grey with a check in the margin.
+- A word list's page lists its words in plain columns under a search, without a box round each word. The word lists page is a list in two columns, each with its size and Practice; what a list is best for is on its page.
+- Each list ends with one line to suggest a piece, in place of a box with a heading and a button.
+- Quote collections keep every feature: Type collection, Add quotes, Rename, Delete, and moving a quote up or down, now with icons. Adding a quote is one way, Add quotes on the collection: the Save to collection button on every row, which did the same through a dialog, is gone.
+- Nothing on these pages moves while they load, including when the fonts arrive. A paragraph's width was set in a unit that changes with the font, so the text rewrapped as the fonts came; a Spanish word list moved by 0.05 and now by 0.0001.
+- Two sentences that were not true are gone: "Collections live in your browser only" (with an account, they follow you) and, on the parables page, "build a collection" (collections hold quotes).
+
+## Tape for every test, the keyboard in Settings, and a More menu that holds still (2026-11-01)
+
+- Tape, the one line that slides past a still cursor, now works for every test but a ranked run: quotes, lessons, drills, challenges, book pages, poems, idioms, parables and your own texts, as well as timed and word tests, zen and adaptive practice. A text of paragraphs runs on along the line.
+- The on-screen keyboard is no longer a button in the test bar. Turn it on in Settings, where it is now called On-screen keyboard.
+- While More is open, the page under it no longer scrolls when a thumb or a wheel moves.
+
+## The header stays put, and a phone's test controls move into it (2026-11-01)
+
+- The header no longer fades or scrolls away when you start typing. On a phone the page used to scroll as the header went, so the text jumped as a run began; now nothing moves.
+- On a phone, the test's controls sit in the header beside the mark: the button that names the test (or the way back to a lesson, book or list), Restart, the keyboard and More. The row they had of their own is gone, so the text starts right under the header, and they stay in view while you type.
+- Search is no longer in a phone's header. It is in the Menu at the bottom of the screen, and on the typing test in More, on a phone and a computer. Ctrl K and / still open it.
+- The counter says "1 second left" and "1 second elapsed", not "1 seconds".
+
+## A lighter stylesheet for every page (2026-11-01)
+
+- Each page now waits for less styling before it appears: the shared stylesheet holds only what every page uses, and each kind of page adds one small sheet of its own. The home page's styling went from 53 KB to 40 KB, a book or quote page's to 43 KB. Nothing looks different; every kind of page was compared pixel by pixel, at phone and desktop sizes, light and dark.
+
+## Quieter practice modes that hold still, and tape as a display (2026-11-01)
+
+- A lesson, challenge, book page, poem or text of your own now has one line above its text, its title, and one quiet line under it: the keys and what it takes to pass, a challenge's goal, the book and the page, where a quote or poem is from. The old headers had up to five lines (a label, a number in the course, the title, the keys, the pass rule). A quote, a drill and an idiom have no title at all: the text says what it is.
+- The way back (Back to lessons, Back to Pride and Prejudice, Back to your texts) sits at the left of the bar above the text, and goes with the bar while you type. A quote chosen in the mode bar or the menu has none, since it came from nowhere in particular.
+- The practice page no longer jumps: not while it loads, not when the first key lands on a phone, not when "Press Enter to restart" shows (it floats over the line above the text and used to push the text down), not when the on-screen keyboard opens, and not when the last run's summary appears in auto-advance.
+- A lesson's drill of keys or words keeps the three-line window of a word test; only a lesson with a set text (a poem, a speech, a page of code) shows it whole.
+- Tape, one line of words that slides past a still cursor, is now a way of showing a timed test, a word test or zen, not a mode of its own: More, then Tape, or Display in the phone's sheet. It is remembered, and the page opens on it. An old tape link still opens a timed test on tape.
+- On a phone, today's quote, a book page and a lesson's set text appear a few seconds sooner: the page draws them from their data before the rest of its scripts load. A book page fetches the part of the book that holds its chapter, a few tens of kilobytes, not the whole book.
+- The search shortcut is gone from the key hints under the text; the search box in the header shows it.
+
+## A quieter search, a Library sheet, and one link back (2026-11-01)
+
+- Search is quieter. On a computer the header's Search is one tinted field holding the word and the shortcut, with no key cap drawn round it; on a phone it is an icon. It opens a field and its Close button, nothing else, and results appear under it as you type: a title, and one line that says what it is ("Quote · Robert Frost").
+- Each result opens its own page: a book, a poem, an idiom, a fable or a quote opens where you can read it and type it, not the list it sits in. A quote used to start a test at once; its page has Type this.
+- Fewer stray results. A long text comes up only when it holds your words as typed, so "frost" finds 35 things instead of 548; a title, an author or a section still comes up with a letter missing.
+- "/" opens search on any page without a typing test, as Ctrl K does on every page. The Settings switch that turned off the ? shortcut is now called "Turn off the one-key shortcuts", and turns off both.
+- On a phone, search covers the screen, and its list ends above the phone's keyboard.
+- The search page is one field and plain rows of results under a heading for each kind, with no outlined cards.
+- On a phone, the Library tab opens a sheet with Books, Quotes, Poetry, Idioms, Fables and parables, and Word lists, as the Library menu does on a computer. A tap outside it, a swipe down, Escape, Close or Back closes it, and the tab is marked on every library page.
+- The band of "Home | section | page" under the header is gone: the menus and the bottom bar already show where every page sits. A book, a quote, a poem, an idiom, a fable or a word list opens with one quiet link back to its collection, in place of the label above its title and the "All books" or "All quotes" link further down.
+
+## Short links for shared runs (2026-11-01)
+
+- Sharing a run of a public text (a word list, a quote, a lesson, a book page, a drill or a challenge) copies a short link, guerillatype.com/s/ and ten letters and digits, in place of a link of a few kilobytes. The run is kept on the site for a year. The record holds the run as its long link carries it, and nothing about who made it: no account, no address. This works once the store is bound in Cloudflare (TODO.md, section 1); until then every share copies the long link, as before.
+- A short link shows the same title and result card in a preview as the long one, and opens the same replay, with Type this test and the ghost. Share this on that page hands on the same short link.
+- After a short link is made, the share sheet shows it, says what it is and how long it lasts, and offers Delete this link. The stats page shows the run's short link with Delete link. A deleted, expired or mistyped link opens a page that says so and what to do.
+- A run of your own text never gets a short link: its words still travel only in the link, after the #.
+- If a short link cannot be made (no store, a day's writes used up, no connection), Share copies the long link and says nothing about it.
+- The privacy page, the FAQ, the guide and the about page say all of this, and the Share buttons' tooltips no longer say the text always sits after the #.
+
+## Plain words in the stats, one Early bird, and a contact form that moves with you (2026-11-01)
+
+- On the contact page, choosing what to send puts the cursor in its first field, and on a phone scrolls the fields up under the header. It happens on a click, a tap, Enter or Space; the arrow keys still only move between the choices. Enter on a choice no longer tries to send the form.
+- The stats tables say "never", "not timed" or "not kept" where they used to show a dash, which a screen reader read aloud as "dash"; an empty cell stays empty. The history's pager reads "1 to 50 of 300", and its count says runs, not sessions. The charts' empty states and tooltips say tests and runs too, and "By WPM" is now "By speed".
+- The quote and library tables lose their dashes as well. Parables show their source (Aesop's Fables) under Source, where they showed a dash under Author.
+- Challenge and drill names are in sentence case, like every other name on the site: "Quote chase", "Home row".
+- The achievements list each achievement once. It showed 249 tiles for 207 achievements, three of them called Early bird; it now shows 204, each described by the words it is judged by. Nothing earned is taken away, and an old second name brings the one kept with it. The badge for one weekend run is now "Weekend typist", so it is not confused with Weekend warrior.
+- If Catch the word, Race or Boss cannot load, the page says so and Start tries again, in place of a box that said "Failed to load D3."
+
+## Lighter scripts, and practice pages that hold still (2026-11-01)
+
+- Every script the site sends is now minified at build time, file by file: about half the size over the wire (from 564 KB to 284 KB compressed for all of them; the practice page's own script from 50 KB to 22 KB).
+- A lesson, challenge, book page or quote no longer jumps down when its heading arrives. Its back link and an empty heading are laid out at once, and fill in place.
+- A drill, challenge, book page or quote starts fetching its text as the page loads, as a lesson already did.
+- "Custom text" and "Back to your custom texts" on the practice page now say "Your texts" and "Back to your texts".
+
+## The home page is the typing test, with a new mode bar (2026-11-01)
+
+- The home page is now the typing test, the same one the practice page shows, with the footer below and nothing else. The first test is 30 seconds, timed; after that, the page opens on the test you chose last.
+- The words and the cursor are there the moment the page appears, with no "Loading" and no blur. In a plain test, keys you type before the page has finished loading still count. On a phone, one tap on the text brings up the keyboard; the "Tap here to start typing" bubble is gone.
+- A quiet line above the text chooses the test: time, words, quote, zen or adaptive; the length (15, 30, 60 or 120 seconds; 10, 25, 50 or 100 words; a short, medium, long or any quote), or a number of seconds or words of your own; punctuation and numbers; and the word list. Your choice goes into the address, so a test can be bookmarked or shared, and it is remembered for your next visit.
+- On a phone the line folds into one button, such as "Time · 30 s", that opens the same choices in a sheet from the bottom of the screen. A choice closes it, and so do a swipe down and Back.
+- Beside it: restart, the on-screen keyboard (one press to show or hide it, remembered), and More, which holds pause, end the test, auto-advance, full screen, typing settings, help and feedback. The old row of outlined icon buttons and the live numbers in a bar under the header are gone.
+- While you type, the bar steps aside and only the time left, or the words left, show above the text. Moving the mouse brings the bar back. Live speed and accuracy are off by default now; turn them on in Settings if you want them.
+- When a test ends, the results card takes the text's place, and Enter starts the next test.
+- A timed test no longer runs out of words: 120 seconds, or a length of your own, keeps adding words as you type.
+- Keyboard and screen reader: the bar comes before the text in the Tab order, each group is one stop, the arrow keys move within a group, and a screen reader hears each group as a set of choices with the current one marked.
+
+## Small follow-ups to sharing (2026-11-01)
+
+- The share sheet names the places you can share to (X, Facebook, Email and the rest) instead of showing rough copies of their logos. Its other icons are Lucide's, like the rest of the site's.
+- A shared run's best is said in sentence case, "New personal best" or "New best for this test", as on the results card.
+- Sharing a book, quote or poem no longer shows the note about a run's numbers and typed text, which such a link does not carry.
+- The quotes page no longer shows "Active collection: none" when no collection is active.
+
+## Sharing a run (2026-11-01)
+
+- Share is one press. On a computer it copies the run's link and says "Link copied"; on a phone it opens the phone's own share menu, with the link and the result card as a picture where the phone takes one. Either way, More ways to share is one step further: the system menu, Copy link, Save the image, a video of the run, and the ten places to post. The results card's Share, a run's Share on the stats page and Share this on a shared run all work this way. A quote, a poem or a book page still opens the whole sheet at once.
+- Type this test, on a shared run: the same words, mode and length, punctuation and numbers included, typed right there. The sharer's run moves through the text as a second, fainter cursor, key by key and mistake by mistake, starting with your first key. At the end, both runs side by side: speed, accuracy, time, and the words each of you typed faster. Your run is saved to your profile as your own, like any other, and Share your run sends your link, not theirs. The page still loads no analytics.
+- A short video of the run, made in your browser from the replay in the link: a few seconds of the typing, then the result, black and white with the mark. Save it, or hand it to the phone's share menu as a file. It needs no connection and sends nothing anywhere. A browser that cannot record video is not offered one, and the sheet says why.
+- A shared run's link preview says the speed, the accuracy and the kind and length of the test ("a 30-second test", "a 25-word test") in its title. The result card it shows is black and white with the full mark and the name, and asks the reader to open the link to watch the run and type the same test. The accuracy bands read "95 to 97%" instead of using a dash.
+- On a phone the share sheet rises from the bottom edge.
+- A shared run's page puts its buttons (Type this test, Share this, Your own stats) under the numbers, where they are seen first, and its replay panel is flat like the rest of the new look. An empty line that showed as a coloured bar under the numbers on every shared run is gone.
+
+## Roderick Hudson, a buzz on mistakes, and the last old boxes (2026-11-01)
+
+- Roderick Hudson in the library is Henry James's novel, in its thirteen chapters. The page held Ariosto's Orlando Furioso by mistake, split into 3,295 one-stanza chapters.
+- Settings has Buzz on a mistake: a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
+- The on-screen keyboard starts off for new profiles, lessons included. A profile that already has it keeps its choice.
+- The stats page's tiles and charts, the book reader, the guide's and about page's boxes, the quote and library filters, saved texts and every chip are now tinted surfaces without outlines, like the rest of the new look.
+- The guide and FAQ say how completion really works: a quote, idiom, parable or poem needs 80% accuracy to the end, and a book paragraph is marked once your cursor passes its end. The guide lists every game, and names the Start over buttons as Settings does.
+
+## The results card on one screen (2026-10-31)
+
+- The card after a test fits on one screen, on a phone or a desktop: your speed, large, with accuracy and time beside it, the speed chart under them, and four buttons: Next test (or press Enter), Repeat, Practice my mistakes and Share. After a run with no mistakes, Practice slow words takes the place of Practice my mistakes.
+- Everything else is under Details: the characters, raw speed and consistency, XP, the speed of each word, the keys that slowed you down, tags for the run, a replay of the run you just typed, and the other actions (Practice weak keys, View stats, Send feedback, Leave a review, and for a book or a text of your own its chapter list or segment picker). Details starts closed, and stays open on later runs if you leave it open.
+- New achievements are one line, such as "3 new achievements", that opens to the ones the run earned. The card used to list them all at once, thirty on a first run.
+- A new personal best is said once, beside your speed.
+- A key or two typed just after a timed test ends no longer scrolls the card off the screen.
+- The card is flat and quiet, like the rest of the new look: a grey panel, no borders, sentence case.
+
+## Four places to go, on every screen (2026-10-31)
+
+- The menus are four: Practice, Learn, Library and You. From a tablet up they sit across the top of every page, and each opens a short list when you click it, never when the mouse passes over it. The old menus held 155 links, many of them twice; these hold 27, or 30 with accounts, and none twice.
+- On a phone held upright, a bar along the bottom of the screen holds Practice, Learn, Library, You and Menu, within reach of a thumb. It steps aside while you type, while a form field or a dialog is open, and while the phone's keyboard is up. On a phone turned sideways the Menu button is at the top right instead.
+- The phone menu is one list that scrolls as a whole, so every link can be reached on a phone turned sideways, where the old one could show none. It starts with Start typing and Today's quote, then a search row, every section's links, the site's own pages, a Dark theme switch, and Install the app wherever the browser offers it.
+- Learn starts with Next lesson: the first lesson you have not passed yet, in teaching order, worked out in your browser.
+- Search is at the top right on every screen, phones included, with the word Search and its shortcut on a wide screen.
+- The header's theme button switches between light and dark and keeps the theme you chose for each side. The sixty themes are in Settings. The settings, full screen and streak buttons have left the header: Settings and your streak are under You, and F11 still gives any page the whole screen.
+- Unread announcements show as a dot on You, with the count beside Inbox.
+- While you type, the header fades on a computer and comes back when you move the mouse, Tab into it, or finish; on a phone it scrolls away with the text and comes back at the end.
+- The footer is one line: Guide, FAQ, About, Support, Contact, Privacy, Terms, License and Site map.
+- By keyboard: eight Tab stops before the page, arrow keys inside a menu, and Escape closes it and puts you back on its button. During a test, Escape closes an open menu first and ends the test the second time.
+
+## Pages open on their titles (2026-10-31)
+
+- Every page now opens on its title alone. The paragraphs under the titles of the lessons, drills, challenges, games, word lists, library, quotes, idioms, parables, poetry, your texts, settings, contact, search and other pages are gone, and so are the small labels above the titles and the opening paragraphs of the guide, FAQ, about, privacy, terms and license pages.
+- What those paragraphs said is in the guide, which gains sections on the quotes, idioms, parables and poems pages, on search and on announcements, and says what the word lists leave out, where settings are kept, and how challenges are scored. The lessons page keeps one line: "New to touch typing? Start with the guide."
+- Pages also hold still while their fonts load: a paragraph near the top of the page for your texts, or the library, no longer rewraps and moves the page down a line when the site's font arrives.
+- The stats page is lighter on a phone: tooltips are made when you first point at one, not all at once as the page opens.
+
+## Faster book pages, and code from the site itself (2026-10-31)
+
+- A book page opens with the chapter list and the first chapter's opening pages, and fetches the rest of the book the first time you go past them. The pages were up to 3.4 MB, because each held its whole book; the largest is now under 200 KB. The first page shows before any script runs.
+- If a chapter cannot be fetched, the page says so and offers to try again.
+- Book pages give the year the book was published. Seventy-two of them showed the date Project Gutenberg released the e-text, such as "September 1, 1994" for Twenty Thousand Leagues Under the Sea; where only that date is known, no year is shown. The title now sits in the middle of the page.
+- The charts on the stats page, the tooltips, and EPUB and PDF import use libraries the site now serves itself, so they no longer wait on another server or break when it is down. The link prefetcher that came from instant.page is gone; the site's own did the same job.
+- Importing a PDF joins a word broken at the end of a line when the break is a Unicode or soft hyphen, as well as a plain one.
+- A robots.txt of the site's own welcomes search engines and turns away crawlers that gather text to train AI models.
+
+## The blog folds into the guide (2026-10-31)
+
+- The blog is gone: its posts, its index and tag pages, and its RSS feed. An old blog address shows the not-found page.
+- What the posts taught is in the guide now. A new section for people new to touch typing covers where to start, posture and the keyboard, and accuracy before speed, and the lessons page links straight to it.
+- The guide also has new sections on the library and on using the site offline or installing it, and covers what it had left out: the chapter view of your texts and Save as lesson, backups and what an import keeps, the rest of the stats page, the other word lists, typing fonts, visual aids, the theme builder, the full set of challenges, turning off the ? key, and the game form.
+- The menu, the menu panel and the site map no longer link the blog, and the menu panel's footer no longer has an RSS link.
+
+## The full mark, and pages that draw sooner (2026-10-31)
+
+- New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.
+- Pages draw sooner on a phone. The site's fonts now come from the site itself, not from a font service, and text appears at once in a matching system font until they arrive, sized so that lines break in the same places and the page does not jump when they do.
+- The offer to install the site as an app waits until you have finished a test, instead of appearing as a page opens.
+- The heading on the home page changes its word when you first move the mouse, press a key or touch the screen, not as soon as the page loads.
+- On a short page the footer now starts just below the first screen.
+- Screen readers: headings follow one another in order on the home page and the index pages; the filters on the library, quotes and stats pages say which choice is on; the logo link has a name on phones.
+- Locked achievements on the stats page are readable: they show a dashed border and a faded icon, where the whole card used to be faded.
+- The "Open" links in the lists of quotes, idioms, parables and poems are easier to tap.
+- Stats with no runs yet shows its first-run line and its link straight away.
+
+## Nothing stored until you start (2026-10-31)
+
+- A first visit stores nothing in your browser. The site keeps a profile for you in memory, and writes it down only when you do something: finish a run, change a setting, save a bookmark. Reading the guide or a blog post leaves no trace. The one exception is the sample text on the page for your texts, which is stored so you can try it out.
+- Announcements count as new only once you have saved something here. Before that there is nothing to mark them against.
+- A browser that ran out of room in the middle of an upgrade of its stored data picks up where it stopped. Before, it started again from the beginning, which could turn the on-screen keyboard back on, and the quote collections you had before the upgrade could be lost.
+
+## Plain words everywhere (2026-10-31)
+
+- Every page, blog post, catalog and menu is now written in the one plain voice the most-read pages took on 16 October. There are no dashes. A test or a run is never a "session". The names are the practice page, your texts, the library and stats, and the spelling is American.
+- Blog posts that had gone out of date now describe the site as it is. The keyboard shortcuts post lists the keys that work (Tab then Enter, Esc, Ctrl+K, ? and the Alt shortcuts) in place of shortcuts that never existed. The backup post says an import merges a profile and does not replace it. The modes post lists the modes the mode bar has today. The posts on themes, word lists and challenges take their counts from the data. Reach drills are stage 6, as they are in the course.
+- Lesson titles read "Author: Work", stage names read "Stage 1: Home row", and the lessons page counts its lessons from the data.
+- Achievement descriptions say "run". No description calls anything "world-class" any more.
+- An empty list says what will appear in it: "No runs yet. Your finished tests will be listed here."
+- The quote switch and its messages say "favorites".
+- The shortcuts overlay uses the names in the menu: practice page, stats, your texts.
+- The site map no longer calls the license MIT.
+- After an update, a browser that had the site open shortly before reads the new lessons, challenges and other data at once. Before, it could run the new pages on the old data for up to five minutes.
+
+## A typing test you can hear (2026-10-17)
+
+- A screen reader can now follow a test. The typing box names the word to type and the next one, and moves on as you do. Settings has a new choice, Read the test aloud: each word as you reach it (the default), each word and every mistake, or nothing while you type.
+- The start and the end of a test are said: "Started. Timed test, 30 seconds." and "Test finished: 54 words per minute, 97 percent accuracy." A run too short to count says so. The results card's heading takes focus when the card opens.
+- Your speed and the on-screen keyboard's finger hints are no longer read out during a run.
+- The prompts to start and to restart were drawn by the style sheet, where a screen reader cannot find them. They are now ordinary text on the page.
+- The practice page has a heading, and the browser tab names the test: "Timed test, 30 seconds", or "Lesson 1: Home row anchors".
+- Words from a list in another language are marked with that language, so a screen reader says them in it.
+- A lesson tells you its keys and which finger types each one before you start.
+
+## Plain words (2026-10-16)
+
+- The words people read most are rewritten in one voice, plainly and truly: every page description and the link previews, the home page, the menus, the practice page's buttons and tooltips, the results card, every message, confirmation and error, and the 404, offline and inbox pages.
+- One word for one thing: a test or a run, not a session; your texts, not custom text; your stats, not a dashboard or insights; delete when something is gone for good.
+- Errors say what happened and what to do next. A damaged EPUB, a scanned PDF, a file that is not a backup, a page that did not load: each now says so, and says how to go on.
+- The menu's filter says when nothing matches, and offers the full search. Clearing the filter no longer leaves most of the menu's sections hidden until a reload.
+- The mode bar's accuracy challenge opened a challenge that does not exist; it now opens the 50-word, 99% one.
+- A weak space bar shows on the results card as "space", not as an empty box.
+
+## Fixes after v0.18 (2026-10-15)
+
+- Choosing a theme from the header now works when a theme you built in Settings is on. Before, the built theme covered every other one, so the preview showed nothing and the choice did nothing at all; the same was true of the preset list in Settings.
+- Tabbing out of the theme picker closes it, as Escape and a click outside already did.
+- On a phone, a wrapped line no longer starts one space in. The space after each word now stays with that word, so a line can only break after it. Extra letters typed past the end of a word stay with the word too, and after the last letter of a line the cursor waits at the end of that line.
+- A link to a part of a page no longer hides the heading under the header.
+- A brand-new browser is no longer put through two storage upgrades meant for old data. Its first profile is written before the upgrades run, and it now carries the current schema mark from that moment, so the upgrades find nothing to do.
+- History shows the word count of a words test and the length of a quote, for runs from now on.
+- Text size and line width stay with the device they were chosen on, like the keyboard layout. A preset that includes them still carries them anywhere.
+- In Punctuation Storm, the fragment your typing has locked onto is underlined. In the Light, Dark and Midnight themes its colour was the same as every other fragment's, so you could not see which one it was.
+- A public page's verified runs have a Watch button that plays the run the server checked.
+- The privacy page now says that three things you name yourself travel privately with an account: the profile's name, saved history filters and quote collections.
+- The games and contribute pages use plain line icons in place of colored emoji, and so do the racers in Typing Race.
+- On the practice page, Tab now leaves the text: the first press offers a restart, and the second moves on. Escape lets go of the text when no test is running.
+- Letters typed while a menu, a dialog or the theme picker is open no longer reach the test behind it, and the closed menu drawer can no longer be reached with Tab.
+- Every switch in Settings is named and explained to screen readers, and shows a ring when the keyboard reaches it. One-key shortcuts can be turned off there.
+- Changing profile is now a list and a Switch button, so the arrow keys no longer reload the page at the first press. Import and Choose a file are real buttons the keyboard can reach.
+- A profile name in an imported backup can no longer run as code on the Settings page.
+- The heading on the home page now stops after a few words, and screen readers no longer announce every change.
+- A run you end early counts once it has 20 keystrokes and 5 seconds of typing. A shorter one shows its numbers and is not saved.
+- An achievement, once earned, is never taken away. Before, a broken streak or a run falling out of the history could remove one. Streak achievements follow your longest streak, and each achievement keeps the date you earned it.
+- A run flagged as faster than 250 wpm counts toward nothing: no achievement, no XP and no day of the streak.
+- Clearing a lesson or a challenge earns its achievement on that run, not the next one.
+- Pages you have opened work offline. Before, five minutes after a visit, a page opened without a connection showed its text with nothing working behind it.
+- The stats page lists each achievement once: 207, not 249, of which 42 were the same achievement under a second name.
+- Lessons now follow one course, in the order they are taught. Next lesson, auto-advance and the menu all go to the next lesson in that order: after lesson 9 comes the first single-key drill, not the numbers row. Every page uses the same lesson number, the one on the lessons page.
+- The practice page names the open lesson: its number, its title, the keys it uses and what it takes to pass.
+- One pass rule everywhere, 90% accuracy at 18 wpm, and nothing is locked. The menu no longer speaks of unlocking, and the long-form prose stage no longer promises a stricter rule it never applied.
+- The lessons page links the posts on where to start, posture, and accuracy before speed.
+- Crude, sexual and hateful words are gone from every word list, in all 21 languages, and from the lessons, drills, games and pages. A lesson that builds practice words from a few letters can no longer spell one by chance. The library, quotes, poems, idioms and parables are typed as written, and so are your own texts.
+- Words that were not true are gone from the menus, the games page, the Bigram Drill, the guide, the FAQ, the about, privacy and terms pages, and the link preview: lessons named for rows they do not teach, a daily challenge and idiom that were not daily, the 200 KB limit, eight forms where there are nine, links to a private repository, and "no tracking" where visits are counted.
+
+## v0.18 — Tags, presets, favourites, and an inbox (2026-10-08)
+
+- Tag a finished run from its results card with words like warm-up, tired or new keyboard, from a fixed list of 24, and filter your history by them on the stats page. Settings chooses up to 16 to offer.
+- Presets: save your practice and test settings into one of eight slots, named by letter or after the test they are for, and put them all back with one press.
+- Favourite a quote and rate it from 1 to 5, on its page or its results card; the quotes page filters to favourites and can type only them.
+- An inbox for site announcements, with an unread count on the menu, worked out in your browser with no request.
+
+## v0.17 — XP and levels (2026-10-08)
+
+- Every saved run earns XP: about one point per correct word, scaled by accuracy, up to double on a 100-day streak, plus 50 for your first run of the day. Flagged and failed runs earn nothing.
+- Your level and the way to the next one are on the results card, the stats page and the menu. Each level needs a little more than the last. XP counts from this release on.
+
+## v0.16 — Every second of a run, and a history of a thousand (2026-10-08)
+
+- The results card draws the run second by second: net speed so far, the raw pace of each second, and a mark on each second with a wrong key. Read any second by hovering, touching, or with the arrow keys; a screen reader hears the reading.
+- Characters are counted as correct, incorrect, extra and missed, and every word of the run is shown tinted by its speed, with what you typed for the ones you got wrong. Shared runs that carry a replay show the same detail.
+- History on the stats page: every run kept on the device, now up to 1,000 instead of 500. Sort any column, filter by mode, list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows as CSV, made in your browser.
+- When the browser has no room left, older runs are trimmed to make space, and if even that fails the results card says the run was not saved. Before, such a run vanished while the card celebrated it.
+- With skip punctuation on, the space typed after a skipped comma or full stop no longer counts as an error, and typing during a pause now resumes the run.
+- Shared poems and parables replay against the text that was actually typed.
+
+## v0.15 — Sixty themes, twenty-nine fonts, a pace caret, and sounds (2026-10-08)
+
+- Sixty colour themes, up from eleven: fifty-five published palettes (Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine and more) and five of the site's own. Every one is checked at build time for readable contrast, and some upstream colours were adjusted to pass. The header's picker can be filtered by typing, groups light and dark themes, and previews with the arrow keys.
+- Twenty-nine typing fonts, loaded only when picked; the picker says which have Cyrillic and Vietnamese letters. When a Russian, Ukrainian or Vietnamese list needs letters the chosen font lacks, the surface switches to Noto Sans Mono and says so. You can also name a font installed on your computer, which stays on that device.
+- A font size and a line width, each with an Automatic setting that scales with the window.
+- Eight caret shapes (line, hairline, thick, block, outline, box, underline, dot) and a glide speed for smooth caret motion, which now really glides. On phones every shape used to draw as a thin bar; each now draws as itself.
+- A pace caret: a fainter second caret that moves at your recent average, your best for the mode, or a speed you set. It is never recorded and never changes a result.
+- Live readouts: speed, accuracy and a burst figure (the last two seconds), each switchable, and a choice of timer style. They are set before the run starts, so the bar never shifts mid-run.
+- Ten synthesised key sounds, three error sounds and an optional warning a few seconds before a timed test ends. No audio files are downloaded, and nothing plays before you have pressed a key.
+- The palettes' copyright notices are published with the site, and the licence page lists them.
+
+## v0.14 — Corrected layouts, one engine at a time, and credits where the lists are typed (2026-10-08)
+
+- Every keyboard layout was checked key by key against the xkeyboard-config tables and Microsoft's own layout tables, and six were corrected: Gallium had the column-stagger arrangement instead of the row-stagger one, AZERTY's Shift with the ² key, Czech's ring accent, Turkish Q's circumflex, and the extra 102-key key on Russian and Ukrainian. Colemak-DH is labelled as the ANSI arrangement.
+- With emulation on, Backspace or Escape cancels an accent that is waiting for its letter, including Ctrl, Alt or Cmd with Backspace. Before, the accent stayed pending and landed on the next letter.
+- Restarting a run (Tab then Enter, or picking another mode) left the old typing engine listening, so two engines received every key and a finished run could save a second, junk session. A replaced engine now stops listening.
+- A run on a word list derived from Tatoeba shows a short credit under the typing surface, linking to the list's page. Settings credits the Workman layout's author, as he asks.
+- Search finds every word list and keyboard layout, and choosing a result on the page you are already on now closes the search and scrolls to it. The site index lists all 69 word lists.
+
+## v0.13 — Twenty languages, twenty code lists, and keyboard layouts that type (2026-10-07)
+
+- Word lists in twenty more languages: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each has its 1,000 most common words and fourteen have 5,000, counted from sentences written by the contributors of Tatoeba (tatoeba.org, CC BY 2.0 FR). Each list's page credits them, and so does the licence page.
+- Twelve more code lists: Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML and JSON. There are twenty in all.
+- Thirty-one keyboard layouts and a numpad, up from five: national QWERTY layouts, Russian and Ukrainian, the Dvorak family, Colemak and Colemak-DH, Workman, Norman, Halmak, Engram, Graphite, Canary, Gallium, Sturdy and Semimak. The heatmap, the on-screen keyboard and the finger report follow the layout you choose.
+- Fingers are counted by physical key, not by letter: on Dvorak an o belongs to the left ring finger. Before, every layout but QWERTY reported the wrong finger for most keys.
+- Emulate this layout, in Settings: each physical key types the chosen layout's character whatever your system is set to, dead keys included, so you can learn a layout without installing it. AltGr characters, phone keyboards and input methods keep your system layout.
+- Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.
+- Russian, Ukrainian and Vietnamese lists are shown in your system's monospace font for now, because not every typing font on offer has their letters.
+
+## v0.12 — A page about money, since withdrawn (2026-10-07)
+
+- The site gained a page about money, with links to pay on other sites and a wall of names, and the cost page, the contribute hub, why-contribute, the footer and the menu led to it. All of it was withdrawn on 8 November 2026: the site takes no money.
+- Why-contribute no longer invites a pull request.
+
+## v0.11 — Test behaviour: stricter runs, failed runs, and tests built from your own words (2026-10-06)
+
+- Settings has a Test behaviour card: stop on error (off, word, letter), difficulty (normal, expert, master), a minimum speed, accuracy and per-word burst, confidence mode, lazy mode, strict space, blind mode, how a typo is shown, and a quick restart key. Every default is how the site already behaved, so nothing changes until you change it.
+- A run that breaks a rule you set now fails. The results card says why, and that is all that happens: a failed run is not saved, sets no best, clears no lesson or challenge, earns no achievement and cannot be shared.
+- Stop on error has two strengths. Letter is the old switch: the caret will not move until you press the right key. Word lets you type past a wrong letter but will not let you leave the word until it is right.
+- Expert difficulty fails a run when you leave a word with a mistake still in it; master fails it on the first wrong key. Confidence mode takes backspace away, either past the current word or altogether. Lazy mode lets e stand for an accented e. Blind mode hides right and wrong until the results card.
+- Time and words tests have Punctuation and Numbers toggles in the practice bar. They work on any word list, where before punctuation and numbers were separate lists.
+- The results card can repeat the same text, or start a short run of the words you missed or the words you typed slowest.
+- Quick restart: choose Tab, Esc or Enter as a one-key restart. Tab then Enter still works whatever you choose. With Esc chosen, Esc restarts and no longer ends and saves the run; the Stop button does that.
+- Three challenges now run under the rules they always claimed. Stop on Error holds the caret, No Backspace has no backspace, and The Comeback is scored on its second half.
+- Any saved custom text can be used as a word test: in order, at random or shuffled; limited by words, by seconds or by sections; with an optional filter on which words are drawn. The filter is stored with the text on your device and never appears in a page address.
+- Share links carry seven practice settings instead of five: lazy mode and strict space change how a keystroke is read, so a replay needs them. Links made before this open and replay exactly as they did.
+
+## v0.10 — A wipe that really wipes, and a round of corrections (2026-10-06)
+
+- Bug reports and suggestions go through the contact form and the contribute hub now. The links to the code repository are gone from the footer, the menus and the pages that pointed at it.
+- Wipe everything, in Settings, erases everything. It used to remove five named keys and the imported texts, and left behind the theme, every lesson best, quote collections, form drafts and the keystroke replays. It now clears every key the site owns and the replay database.
+- The profile card in the menu shows the active profile. It read a storage key that never existed, so it always showed the first profile on the device.
+- New profiles get a globally unique id, and every profile declares its personal bests, game scores and missed-word peak up front instead of creating them on first use. Existing profiles are migrated in place and lose nothing.
+- The Uppercase Sprint challenge loads. It asked for a word list that was never shipped; the list exists now.
+- The feature list, the guide and the home page had fallen behind the site. They said 24 lessons, 7 drills, 11 challenges and about 120 achievements where there are 500, 71, 38 and 249, described custom text as capped at 200 KB and able to save a URL, and listed an epic quote length that cannot be picked. All corrected.
+- The privacy page said analytics never receives the accuracy of individual characters. For public texts a finished session does report its most-missed character and word and per-finger accuracy, which is what the community stats page is built from, and the page says so now. Your own texts still send nothing about their content.
+
+## v0.9 — A new look: ink on paper, no colour (2026-10-02)
+
+- The whole site adopted The Great Agnostic's design system (thegreatagnostic.com): monochrome ink on near-neutral paper, no chromatic accent, EB Garamond for reading and Inter for labels, square corners, borders instead of fills, a light theme by default with a mirrored dark theme, and a blue focus ring on every control that takes one.
+- Token names were kept and only their values moved, so --accent now equals the ink, --bg-1 equals --bg-0, and every --radius* is 0; The Great Agnostic's own names (--paper, --ink, --focus, --border, --rule-soft) sit on top as aliases.
+- Share cards were repainted to the same palette, with EB Garamond's own TTFs rather than the system serif.
+- The stats charts (the contribution grid, per-key bars, the calendar heatmap and more) read from one colour-mix ink ramp against the theme tokens now, instead of seven hard-coded sage-and-amber scales, so they follow light, dark and every saved theme.
+- The keyboard heatmap uses the same ink ramp: a key reads pale when it is clean and darker the slower or more error-prone it is, relative to the worst key on the board. A key with fewer than two samples stays unfilled, so hovering is still how you read its sample count.
+- Kept on purpose: theme presets, the typing-font picker, the monospace typing surface, red for a wrong key, and finger-colour key caps.
+- The bigram chord diagram on Stats shows which bigrams chain into which trigrams: click a ribbon in the ring and the trigrams it leads into and out of appear below it. The per-trigram data it needs was not recorded before this, so the engine now keeps a rolling per-trigram sample, and the panel says plainly when a profile has none yet. Restyled to the current design system: Inter labels, square swatches, the focus ring, and a 14 px floor so the smallest labels stay readable.
+
+## v0.8 — Sharing, auto-advance everywhere, custom books by chapter, and a page that stops jolting (2026-09-16)
+
+- Share a result, or share any page. A Share button sits on the results card and on every quote, idiom, parable, poem and book page: the native share sheet where a browser has one, otherwise X, Bluesky, Mastodon, LinkedIn, Reddit, WhatsApp, Telegram, email, copy link, or download the card as a PNG.
+- What a share link carries, exactly: in the address, where a server can see it, numbers (wpm, raw wpm, accuracy, consistency, duration, character counts), the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill was typed. Never the text typed, never a custom text's title, never keystrokes. When the text is one of your own, the words ride after the '#', and so do the keystroke replay when a run has one and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, and since v0.11 lazy mode and strict space). Browsers never send that part to this site, so it is decoded in the browser of whoever opens the link, and it rides along with the link wherever it is sent. Anyone holding the link can read all of it, so a shared link is public, and /privacy/ now says so in its own section.
+- Real link previews, at last. og:image was an SVG, and X, Facebook, LinkedIn, Slack and iMessage all refuse SVG, so every link to the site anywhere previewed as a blank grey box and nothing had ever looked. It is a PNG now, with the full set of Open Graph and Twitter tags on every page, and a gate that fails the build if the card stops being a 1200x630 PNG.
+- Preview cards are drawn per item, at build time: one for every quote, idiom, parable, poem, book, lesson, challenge and drill, plus a grid of result cards covering every whole number of wpm up to 200, one card for anything faster, each crossed with an accuracy band. 3,639 files, about 140 MB added to each deploy, none of it in git and none of it drawn per visitor -- rendering on demand would mean paying for CPU on every request.
+- Share a run from your stats. Every row in Recent sessions on /stats/ that can be rebuilt into a valid link carries the same Share button as the results card, and opens the same sheet; the list holds the sixty newest sessions. The link is built from what this browser stored when the run ended, so the numbers, the date, the personal-best badge and the public content id are the same ones the results card offered for that run. What you typed and the keystroke replay ride after the '#' only while this browser still has them: a text of your own travels while it is still saved here and stops travelling the moment you delete it, and a generated word stream travels while its replay is among the fifty this browser keeps. A run whose replay has been evicted shares its numbers and its date. A row the site cannot build a valid link for carries no button at all.
+- A shared result plays back. The recipient presses Play and the run types itself out as it happened, at 0.5x, 1x, 2x or 4x, painted by the same engine that painted it for the typist rather than a second renderer that would drift from it. When it ends the page says whether the replay's own wpm and accuracy match the numbers in the link, within one wpm and one point of accuracy. The keystrokes travel after the '#', so they never reach this site, and nothing plays until somebody presses Play.
+- Quotes, idioms, parables and poems have their own pages now, one per item, each with the text, its attribution, a Type this button and a Share button. They were reachable only through a list before.
+- Auto-advance, opt-in per mode, and it always advances. A finished segment, page, lesson, drill, challenge or test flows straight into the next one with no results card and no countdown; a one-line summary of the last run sits above the text until you start typing. A failed lesson or a missed challenge advances too and says which it was -- the card used to interrupt exactly the runs worth retrying immediately. Esc and Stop always end at the card, results flagged as suspect never advance, and touch devices are unchanged. Found on the way: two challenges (alphabet-sprint, numbers-alphabet) declared a text the runner did not implement and silently typed a pangram instead; they type what they declare now.
+- The practice toolbar's action buttons are icon-only at every width, so the row stops reflowing between breakpoints.
+- No more upward jolt at a paragraph break. The character that separates two paragraphs is hidden, so it measures zero by zero, and the caret took that cached position literally: the page yanked toward the top of the document and snapped back on the next keystroke. A zero-size character now inherits the trailing edge of the character before it. Separately, the page used to sit still for about eight lines and then teleport 250 px to re-centre; it now follows the caret a line at a time with a short ease, respects a manual scroll, and goes instant under prefers-reduced-motion.
+- The Auto-scroll setting does something. It has been in Settings for a while and nothing read it; switching it off now stops the page following the caret at all.
+- A custom text can be read by chapter as well as by segment. Chapter titles come from the file's own headings (markdown headings, CHAPTER I, roman and numeric heads, all-caps lines), with a table of contents recognised so it does not become five one-line chapters; a text with no headings reads as one chapter. By chapter means six paragraphs to a page in the same reader the bundled library uses -- paging, the page counter, per-paragraph progress and auto-advance are that reader's existing code, with the chapters coming from IndexedDB instead of a file. Texts saved before this work their chapters out the first time you open them.
+- The home page's sprint mode was advertised as 15 seconds and actually ran for 30, because the home page passed its duration under a different name than the engine reads. It runs 15 seconds now.
+- The results card is reachable from the keyboard after a run ends. Tab used to stay captured by the restart chord even once the run was over; it is released once the card appears. A bare Shift keypress used to pull focus back to the typing input, which made every Shift+Tab start back at the input; Shift is no longer treated as a key that restarts a run. Enter and Space now activate the card's Share and Send feedback buttons.
+- Settings gained a switch: 'this device has a physical keyboard'. Turning it on lets a tablet with an attached keyboard use auto-advance, which the touch check used to disable unconditionally.
+- Lesson 15, 'Capital letters', declared the key set A-Z but the generator lowercased it for matching and never restored the case in the finished text, so the one lesson about Shift asked for zero capitals in thousands of generated words. The key set decides now: a key set with an uppercase letter capitalises the start of every word in the returned text.
+- A null entry in the saved profiles list made getActive() throw, which blanked the whole practice page instead of showing any text. The list is sanitised wherever it is read or written, including an imported JSON file with a null entry, and the repaired array is saved back once rather than re-checked on every read.
+
+## v0.7 — Scanned books come out clean: OCR noise, running heads, and a typeable corpus (2026-09-02)
+
+- Scanner-noise cleanup for imported text. Guillemets and other quote look-alikes become straight quotes (with the French inner space removed along with the guillemet), clipped ellipses are repaired ('?..' becomes '?...'), and stray scanner glyphs (* ^ | \ ~ • ° < > ™) are dropped -- but only when three guards say it is safe. A glyph in a run survives (**bold**, scene breaks), a glyph next to a digit survives (x^2, 5*3, 20°C), and a glyph standing alone between spaces survives (a < b). A caret welded inside a word (all^r) is debris and goes; measured on a real 530-page scan, 110 of 131 welded glyphs were junk and none were legitimate.
+- Cleanup runs on import AND on display, so books imported before this existed are repaired the next time you open them -- no re-import needed. The cleaner is idempotent: re-cleaning cleaned text changes nothing, which matters because the practice page re-cleans on every open.
+- The /custom/ import preview now shows exactly what cleanup changed -- one row per rule, with counts -- and a 'Clean up OCR noise' checkbox to refuse it. Works for uploads and for pasted text alike, and the choice is stored per text, so display never silently undoes your answer.
+- Running heads and page numbers are stripped from scanned PDFs. A scanned book repeats its title and folio at the edge of every page, and the text layer hands them back mid-sentence ('...dont je ne pus m'expli- 10 LE JOURNAL D'UNE FEMME DE CHAMBRE quer la double expression...'). Page numbers are digits-only (roman numerals count only when the book actually paginates in roman -- 'Il', 'did' and 'mix' are words, not folios), and the scanner's ~50 misspellings of a head are fuzzy-clustered so they fall together. On the reference scan this took headed pages from 445 of 530 to 27, with chapter numbers, diary dates, refrains and speaker names all intact.
+- Japanese and Chinese texts now split into segments. Those scripts put no space after a full stop, so the sentence-boundary regex never matched and a whole book arrived as one giant segment. CJK boundaries are recognized, over-long sentences are cut at the segment cap, and segments are joined without inventing a space mid-sentence.
+- Custom texts get a reader header on the practice page -- title, author when known, and 'Segment N of M' -- mirroring the library book header. Quotes and poems keep their attribution header instead; single-segment texts skip the pointless 'Segment 1 of 1'.
+- Project Gutenberg license apparatus purged from the bundled library: 59 books cleaned, ~70,000 characters of boilerplate removed. Root cause was a one-character regex bug -- the start-of-text banner wraps onto two lines and '.' does not cross a newline, so the header stripper silently matched nothing and the full license shipped as chapters 11-20 of At the Mountains of Madness. Six genuine 'Gutenberg' mentions in the authors' own prose (Hugo, Joyce) are allowlisted and untouched.
+- Untypeable typography in the library mapped to what a keyboard makes: coordinate primes to quotes (47° 24′ becomes 47° 24'), vulgar fractions spelled out (size 1⅜ becomes size 1 3/8), dimension signs to x. Nine characters stay by design because they are the text -- Poe's Gold-Bug cryptogram symbols, the cross in Monte Cristo's will, Joyce's episcopal ✠, and the big full stop that ends the Ithaca episode of Ulysses.
+- A typeability census now gates the corpus: every character that can reach the typing surface is either ASCII, a letter in some script, allowlisted CJK punctuation, or individually pinned with a written justification. The next untypeable character fails the build instead of waiting for a user to notice it mid-sentence.
+
+## v0.6 — Import your own books, adaptive practice, numpad, fonts, three new games (2026-09-01)
+
+- EPUB and PDF import on /custom/. Drop a whole book; it is parsed in the browser (nothing uploaded anywhere), split into ~500-character segments at sentence boundaries, and stored locally. PDF words are rejoined by measuring glyph geometry instead of gluing fragments with spaces, so text no longer arrives as 'beca use' -- and accented words stopped gaining spaces, because a PDF draws the accent by jumping backwards over the letter.
+- Custom texts moved from localStorage to IndexedDB. The old shared 5 MB budget capped a text at 512 KB -- a 600-page PDF was silently cut a third of the way in. The ceiling is now ~12 MB of text per book, truncation is reported instead of silent, and a fallback path still works where IndexedDB is refused.
+- Imported text is typeable text: non-breaking/thin/figure spaces become real spaces, zero-width characters and soft hyphens are removed, accents are composed to real letters (NFC), and words broken across lines rejoin without gaining a space -- including accented words, which the ASCII-only pattern used to miss.
+- A segment picker for long texts: search and jump to any of a book's thousands of segments instead of pressing 'next' 3,900 times. The results screen offers 'Next segment', and progress resumes where you left off.
+- A custom text pinned as a lesson is now tracked like one -- its own WPM history, mastery state, and panel in lesson trends, namespaced so an imported novel can never count toward 'finish every lesson'.
+- Adaptive drills and an adaptive lesson curriculum: drills add repetitions of the characters you are worst at while still covering every word in the set, and key-set lessons weight their picker toward your slow keys and bigrams.
+- Numpad: a full 10-key layout with correct finger mapping, six numpad drills, and numpad support in the live keyboard and the stats heatmap.
+- Eleven typing fonts -- Fira Code, IBM Plex Mono, Iosevka, Cascadia Code, Roboto Mono, Source Code Pro, Ubuntu Mono, Space Mono, Inconsolata and Cousine join JetBrains Mono.
+- Three new games: Punctuation Storm (punctuation-heavy fragments in four lanes, combos and shields), Word Snake, and Boss Battle -- plus power-ups in Catch the Word (time-freeze, screen-clear).
+- Caret fixes for proportional rendering and caret-follow during fast typing, plus a typing-surface performance pass.
+- Lesson trends redrawn as small multiples -- one panel per lesson, WPM and accuracy on a shared scale.
+- Content quality passes over quotes, idioms and poetry: misattributions dropped, duplicates merged, formatting restored.
+- Book reader: chapter navigation improvements and layout fixes; megamenu scrolling fixed on short viewports.
+- The test suite got honest: gate scripts now prove a bug existed before asserting it fixed, assert exact strings rather than 'contains', and are checked by reverting the fix to confirm they go red. Several guards that could not fail were rewritten.
+
+## v0.5 — Tape mode, games depth, mobile toolbar, Umami live, red gorilla favicon (2026-05-11)
+
+- Tape (ticker) mode: words scroll horizontally as the caret advances. JS rAF-driven slide (lerp 0.28/frame) — no CSS transition jank, math is char[0]-anchored so getBoundingClientRect mid-animation reads stay correct. 15-second default. Hero now leads with the tape sprint CTA.
+- Games: per-mode high scores tracked separately in profile.gameStats.byMode (classic / endless / shooter). Best chip in the in-game HUD reflects current mode and flips on mode-tab switch. /games/ hub paints each card's personal best + best streak.
+- Visible combo multiplier in game stage HUD — 1.5x at streak 5, 2x at 10, 3x at 20, 5x at 40. Color escalates accent → orange → red. Multiplier now actually applies to score math (was hardcoded 1.5x before).
+- Score-pulse animation: each score increment fires a 360 ms scale + accent-glow on the Score number.
+- Game-over overlay: new-best detection adds 'New best!' headline + 'Personal <mode> best' chip. Falling-short rounds show your current best + 'need X more' hint.
+- Falling words no longer slide into the input box — miss-check pulled up to stageH - 80 px; shooter band trimmed to stageH - 160 so horizontal drift can't overlap the input either.
+- Word Shooter mode added (mode=shooter): words drift across the screen horizontally; type to shoot them down before they leave the frame. Plane-crash explosion animation on catch.
+- Endless mode added (mode=endless): no 3-miss cap, faster ramp. Persistent high score.
+- Catch on game-input mobile typing now uses the OS soft keyboard (inputmode='text') — old custom virtual keyboard mount was unreliable and covered the stage.
+- World-class mobile practice toolbar: stats row + 'current mode' summary chip. Tapping the chip opens a full bottom-sheet mode picker with every mode / variant / source. Old horizontally-scrolling chip strip + scroll-arrow chrome gone.
+- Mobile sheet sized to 62 vh max so it lives in the lower portion of the screen — toolbar and typing surface stay visible above it.
+- Definitive tap-to-type pause guard: engine.pauseTimer() itself rejects any pause request within 450 ms of the last keystroke. No code path can pause mid-typing regardless of what triggered it.
+- Service-worker auto-update: registered with updateViaCache:'none' so new sw.js bypasses the HTTP cache; controllerchange listener auto-reloads the page once the new worker takes over. End of stale-cache 'fix shipped locally but not live' divergence.
+- Comprehensive Umami event tracking — sessions, modes, variants, sources, library opens, lessons, challenges, achievements, theme/font/caret changes, exports, perf LCP buckets, external link clicks, PWA installs. ~50 named events.
+- Public Umami dashboard embedded at /analytics/ — the same view I look at, no login.
+- Red gorilla favicon: brand mark (gorilla + keyboard) re-colored to brand red across 16/32/48/64/180/192/256/512 PNGs. Generated by scripts/gen-red-favicons.mjs.
+- Footer: all 9 link sections (7 megamenu + Project + Resources) lay out in a single row at >=1180px. Status badges (License, Source, Hosting, Last update, Privacy, Cost) restored to multi-row; all six are now links.
+- Privacy badge says 'no cookies' (truthful — Umami is cookieless but it IS tracking; 'no tracking' overstated).
+- Megamenu: dead drill IDs fixed (code-js/py/html → code-js-keywords/py-decorators/html-tags); Word Shooter + Endless now in the Games > Play column; 'Game roadmap' link removed (no such page).
+- Achievements panel dedup: catalog had 3 entries sharing id='acc-99' so 'Three-nines — 99%' appeared three times in the celebration card. evaluate() now uses a Set to skip any id already processed.
+- Build stability: eleventy.before hook pre-creates every _site/library/<slug>/ directory before pagination writes — fixes Windows/OneDrive ENOENT race when ~290 paginated library pages mkdir in parallel.
+- Mobile fixes: ticker strip right-edge cutoff (min-width:0 on flex children), hero 'Or pick a different start' wraps cleanly (flex-wrap + white-space:nowrap on chips), testimonial prompt no longer wraps to 2 lines (shorter copy + non-wrapping link).
+
+## v0.4 — Contribute system, blog, completion tracking, fullscreen, modal swap (2026-05-08)
+
+- /contribute/ hub with eight Web3Forms-backed forms: quote, book, parable, idiom, poem, drill, testimonial, thanks-note
+- Smart /thank-you/ confirmation page tailors its message based on ?for=<kind>
+- /reviews/ and /thanks-wall/ public pages -- approval-required curation via _data/reviews.js and _data/thanks_notes.js
+- Per-corpus 'Suggest a...' CTAs at the bottom of /quotes/, /idioms/, /parables/, /poetry/, /library/, /drills/
+- Megamenu and footer gained a Contribute column
+- Post-session inline 'Leave a testimonial' prompt after 10+ lifetime sessions, dismissable
+- /blog/ launched with Atom RSS at /feed.xml, tag pages, sticky TOC, reading-progress bar, social share, drop cap, prev/next nav
+- Three starter posts: contribute system, completion tracking, why no em-dash
+- Completion tracking rewritten -- only items typed all-the-way-through (endCursor >= targetLen) at >=80% accuracy mark complete
+- Per-item and bulk reset on every corpus page (quotes, idioms, parables, poetry) and book detail page
+- corpusProgress slice on every profile mirrors bookProgress: { quote, idiom, parable, poem }
+- Native confirm() and prompt() replaced site-wide with styled <dialog> modals -- focus-trapped, theme-aware, cancel auto-focused on destructive actions
+- Em-dashes (--) replaced with ASCII double-hyphen across UI, content, lessons, drills, megamenu, and book ingest pipeline
+- Paragraph breaks now visible during book typing -- engine renders each paragraph as a block element with one space char joining them
+- Engine now exposes endCursor + targetLen + book mode in finish triggers
+- Contextual back link above the typing surface -- 'Back to quotes / idioms / parables / poetry / book / lessons / custom'
+- Attribution header above quote/parable/poem/idiom typing -- title, author, year, source, meaning
+- Tab+Enter restart replaces Alt+R -- two-key combo prevents accidental restart and avoids NVIDIA overlay collision
+- Header gained a Fullscreen button (Lucide maximize-2 icon) right of Settings, toggles native Fullscreen API
+- Streak chip simplified -- 'X day' instead of 'X day streak'
+- Footer fits all 7 columns on one row at >=1180px (container widens to 96vw, max 1480px)
+- Home page typing surface restored -- daily quote is now typeable inline, finish jumps to /practice/ for full results
+- Weak-keys widget on the results card now session-scoped (filters out chars not in the just-typed target)
+- Fixed mode-best card overflow at narrow viewports (220px min, flex-wrap on values, ellipsis on long labels)
+- Default preferences flipped -- virtual keyboard ON, finger colors ON (v3 -> v4 migration)
+- Quotes page is full-width with 'Type this' + 'Save to collection' actions, Random quote button, no pangrams in quote data
+
+## v0.3 — Site named: GuerillaType (2026-05-07)
+
+- New name: GuerillaType at guerillatype.com
+- New brand mark, favicon set, and OG card
+- Toolbar groups now have visible legends — Mode, Duration, Word count, Quote length
+- Live stats: third metric label changes per mode (seconds left / words typed / complete %)
+- Keyboard shortcuts overlay (press ? or Ctrl+/) with g-prefix navigation
+- Daily streak chip in the header (when ≥ 1 day)
+- Session WPM-over-time mini chart in the results card
+- Sticky-TOC click now scrolls to the precise section (header offset accounted for)
+- Lesson, drill, and adaptive sessions now save properly (auto-finish at end)
+- Heatmap visualizes keys with ≥ 2 samples (was ≥ 5) so first sessions show data
+
+## v0.2 — Editorial pivot, megamenus, and informative pages (2026-05-07)
+
+- New visual identity: warm-paper editorial palette, persimmon accent, Lora serif display
+- Megamenu nav with categorized sub-links (Practice, Learn, Compete, Insights)
+- Daily quote on the home page — one curated quote per visitor per day
+- Lessons now genuinely restrict the typing surface to their declared key set
+- Backspace in the engine no longer freezes the keystroke pipeline
+- New informative pages: Features, Tech stack, Analytics, Cost — all with sticky TOCs
+- About, FAQ, Privacy, Terms rewritten and migrated to article layout
+
+## v0.1 — Initial release (2026-05-07)
+
+- Practice modes: time, words, quote, zen, custom, adaptive
+- Adaptive engine with weak-key + bigram targeting
+- Custom text upload and saved-text manager
+- Stats dashboard: lifetime totals, trend chart, contribution grid, keyboard heatmap, per-key bars
+- Eleven challenges shipped, including code mode and mountain climb
+- Four keyboard layouts (QWERTY/Dvorak/Colemak/Workman) for heatmap rendering
+- Profiles with JSON export/import. localStorage only, no accounts.

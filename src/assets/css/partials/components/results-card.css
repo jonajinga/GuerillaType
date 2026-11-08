@@ -1,0 +1,317 @@
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below. Drawn by renderResults() in
+   pages/practice-boot.js; /r/ (src/r.njk) uses the same classes for a
+   shared run, so the shared parts below serve both.
+
+   The look is the flat and quiet one (partials/look.css): a tinted
+   panel instead of a border, one small radius, sentence case, black and
+   white, colour only where it means something (a mistake, a challenge
+   missed or cleared). Motion is 150 ms and stops when the system asks
+   for less.
+
+   The first screen, at 360 by 640 and up: the speed, large, with
+   accuracy and time beside it; the chart; four actions. Everything else
+   is in Details. */
+
+/* ---- The card ---- */
+.results{
+  box-sizing:border-box;width:100%;margin:var(--space-3) auto var(--space-6);max-width:880px;padding:var(--space-5);
+  background:var(--bg-1);border:0;border-radius:var(--radius);box-shadow:none;
+  scroll-margin-top:calc(var(--header-h, 58px) + 80px);
+}
+@media (max-width:640px){
+  .results{padding:var(--space-3) var(--space-3) var(--space-2);margin:var(--space-2) auto var(--space-5);max-width:none}
+}
+.results__icon{flex:none;width:18px;height:18px}
+
+/* ---- What happened, in words, and Edit beside it ---- */
+.results__intro{margin:0 0 var(--space-4);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-3)}
+.results__intro > :not(.results__edit){grid-column:1}
+.results__intro > .results__sub{grid-column:1 / -1}
+/* Edit opens the card's layout in Settings, over the card
+   (util/results-layout.js; pages/settings-card.js). */
+.results__edit{grid-column:2;grid-row:1 / span 2;align-self:start;display:inline-flex;align-items:center;gap:.35rem;min-height:36px;color:var(--fg-1)}
+.results__edit .results__icon{width:16px;height:16px}
+.results__eyebrow{margin:0 0 .1rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.results__heading{margin:0;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.011em;color:var(--fg-0)}
+/* The heading takes focus when the card appears, so a screen reader
+   starts there. It is not a control, so it draws no ring. */
+.results__heading:focus{outline:none}
+.results__sub{margin:.3rem 0 0;max-width:62ch;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* A run the browser had no room to save: a tint, in the colour of a
+   mistake, and the text in the body colour for contrast. */
+.results__sub--warn{color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-1));padding:.5rem .75rem;border-radius:var(--radius-sm)}
+@media (max-width:640px){
+  .results__intro{margin-bottom:var(--space-3)}
+  .results__heading{font-size:var(--fs-500)}
+}
+
+/* ---- The numbers: speed large, accuracy and time beside it ----
+   One grid. On a wide screen: the speed, its personal best, then
+   accuracy and time at the far end, and the kind of test under them.
+   On a phone: the speed with accuracy and time beside it, then the
+   personal best, then the kind of test. */
+.results__head{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;
+  gap:var(--space-1) var(--space-4);margin:0 0 var(--space-4);
+}
+.results__title{grid-column:1;margin:0;font-family:var(--font-display);font-size:3rem;font-weight:var(--fw-semibold);line-height:.95;letter-spacing:-.03em;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:768px){.results__title{font-size:4rem}}
+@media (min-width:1024px){.results__title{font-size:4.5rem}}
+.results__title-num{display:inline}
+.results__title-unit{margin-left:.05em;font-size:var(--fs-500);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+/* A new personal best, said once, beside the speed. */
+.results__pr{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .65rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:normal;text-transform:none;white-space:nowrap;
+  background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius-pill);
+  animation:results-in var(--t-fast) ease-out both;
+}
+.results__head > .results__pr{grid-column:2;justify-self:start;align-self:center;margin-top:.4rem}
+.results__pr--lifetime{background:var(--fg-0);color:var(--bg-0)}
+.results__pr .results__icon{width:16px;height:16px}
+.results__pr[hidden]{display:none}
+.results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
+.results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.results__value{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.02em;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+.results__label{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
+.results__head > .results__progress{grid-column:1 / -1}
+@media (max-width:640px){
+  .results__head{grid-template-columns:auto minmax(0,1fr);gap:var(--space-1) var(--space-3);margin-bottom:var(--space-3)}
+  .results__side{grid-column:2;justify-self:end;gap:var(--space-4)}
+  .results__head > .results__pr{grid-column:1 / -1;grid-row:2;margin-top:var(--space-1)}
+  .results__value{font-size:var(--fs-600)}
+  .results__meta{margin-top:0}
+}
+@media (max-width:400px){
+  .results__title{font-size:2.75rem}
+  .results__title-unit{font-size:var(--fs-400)}
+}
+@keyframes results-in{from{opacity:0}to{opacity:1}}
+/* The card arrives gently (the owner's request of 2 November 2026: it
+   "pops up fast and is jarring"): it fades in and rises a few pixels.
+   Its buttons stay dimmed while the card's guard holds (practice-boot.js,
+   cardGuarded) and wake when keys still being typed can no longer land
+   on them. */
+#tt-results:not([hidden]){animation:results-arrive 320ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes results-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#tt-results :is(.results__actions, .results__more, .results__edit){transition:opacity 200ms ease-out}
+#tt-results[data-guard] :is(.results__actions, .results__more, .results__edit){opacity:.45}
+#tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
+
+/* ---- The parts, in the order the layout gives them ----
+   util/results-layout.js moves them and marks a hidden one data-off: it
+   stays on the card (Enter still presses the first action) and is drawn
+   nowhere. A part with nothing in it takes no room. */
+.results__parts > [data-off],
+.results__parts > .results__xp-part:empty{display:none!important}
+/* Numbers that are not in the top row, smaller, in a row at their place. */
+.results__numbers{margin:0 0 var(--space-4)}
+.results__numbers .results__value{font-size:var(--fs-600)}
+/* The personal best, when a part comes before it, on a line of its own. */
+.results__pb{margin:0 0 var(--space-3)}
+.results__xp-part{margin:0 0 var(--space-4)}
+.results__xp-part .results__xp{margin:0}
+/* Missed words: each word the run had a wrong key in. */
+.results__missed{margin:0 0 var(--space-4)}
+.results__missed[hidden]{display:none}
+.results__missed-title{margin:0 0 .3rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
+.results__missed-words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0}
+.results__missed-word{padding:.15rem .5rem;font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-300);color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-2));border-radius:var(--radius-sm)}
+.results__missed-more,
+.results__missed-none{margin:0;align-self:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* The chart's height, when the layout asks for another. */
+.results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
+.results[data-chart-height="tall"] .results__chart .run-detail__chart{height:260px}
+@media (max-width:640px){
+  .results__numbers{margin-bottom:var(--space-3)}
+  .results__numbers .results__value{font-size:var(--fs-500)}
+  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:80px}
+  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:160px}
+}
+
+/* /r/ draws a shared run with its own four numbers in a row. */
+.results__meta-wrap{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
+.results__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin:0 0 var(--space-4)}
+@media (min-width:640px){.results__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.results__meta-wrap{grid-column:1 / -1;align-items:flex-start}}
+
+/* A lesson's or a challenge's verdict, under the numbers. */
+.results__note{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.results__challenge{
+  display:flex;align-items:center;gap:.45rem;margin:0 0 var(--space-3);padding:.5rem .75rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;
+  background:var(--bg-2);color:var(--fg-0);border:0;border-radius:var(--radius-sm);
+}
+.results__challenge--pass{background:color-mix(in oklab, var(--good) 12%, var(--bg-1));color:var(--fg-0)}
+.results__challenge--fail{background:color-mix(in oklab, var(--bad) 10%, var(--bg-1));color:var(--fg-0)}
+.results__challenge--pass .results__icon{color:var(--good)}
+.results__challenge--fail .results__icon{color:var(--bad)}
+.results__challenge .results__icon{width:16px;height:16px}
+
+/* ---- The chart: the run second by second (stats/run-detail.js),
+   drawn on the card itself, with no box of its own ---- */
+.results__chart{margin:0 0 var(--space-4)}
+.results__chart[hidden]{display:none}
+.results__chart .run-detail__figure{margin:0}
+.results__chart .run-detail__chart{height:180px;padding:0;border:0;background:transparent}
+.results__chart .run-detail__legend{margin-top:.2rem}
+.results__words-chart{height:140px}
+.results__words-chart svg{width:100%;height:100%;display:block}
+@media (max-width:640px){
+  .results__chart{margin-bottom:var(--space-3)}
+  .results__chart .run-detail__chart{height:104px}
+  .results__chart .results__words-chart{height:104px}
+  .results__chart .run-detail__legend{margin-top:0}
+}
+
+/* ---- Four actions ---- */
+.results__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.results__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  flex:1 1 auto;min-width:0;min-height:44px;padding:.6rem 1rem;
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.2;text-align:center;white-space:normal;
+  border-radius:var(--radius);
+  transition:background var(--t-fast) ease-out, color var(--t-fast) ease-out;
+}
+.results__btn-label{min-width:0}
+/* The key that presses the first action, shown where there is a
+   keyboard to press it with. */
+.results__key{
+  margin-left:.15rem;padding:.05rem .35rem;white-space:nowrap;
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-medium);line-height:1.3;
+  color:inherit;background:color-mix(in oklab, currentColor 18%, transparent);border:0;border-radius:4px;box-shadow:none;
+}
+@media (max-width:640px), (hover:none) and (pointer:coarse){.results__key{display:none}}
+@media (max-width:640px){
+  .results__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* An odd number of actions: the first one takes the whole row. */
+  .results__actions > .results__btn:first-child:nth-last-child(odd){grid-column:1 / -1}
+  .results__btn{padding:.5rem .6rem;font-size:var(--fs-200);gap:.4rem}
+}
+
+/* ---- Two disclosures: new achievements, and Details ---- */
+.results__achievements{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.results__achievements > summary,
+.results__details > summary{
+  display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.5rem .75rem;margin:0 calc(-1 * .75rem);
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);
+  text-transform:none;letter-spacing:normal;
+  list-style:none;cursor:pointer;border-radius:var(--radius);
+  transition:background var(--t-fast) ease-out;
+}
+.results__achievements > summary::-webkit-details-marker,
+.results__details > summary::-webkit-details-marker{display:none}
+@media (hover:hover){
+  .results__achievements > summary:hover,
+  .results__details > summary:hover{background:var(--bg-2)}
+}
+.results__achievements > summary:focus-visible,
+.results__details > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__achievements > summary > .results__icon:last-child,
+.results__details > summary > .results__icon:last-child{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) ease-out}
+.results__achievements[open] > summary > .results__icon:last-child,
+.results__details[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
+.results__achievements-list{list-style:none;margin:var(--space-2) 0 var(--space-1);padding:0;display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.results__achievement{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .75rem;background:var(--bg-0);border-radius:var(--radius-sm)}
+.results__achievement-name{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.results__achievement-desc{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+
+.results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.results__achievements + .results__details{margin-top:0;padding-top:0;border-top:0}
+.results__details-body{display:grid;gap:var(--space-4);padding:var(--space-3) 0 var(--space-3)}
+
+/* Each part of Details: a title, and what it holds. */
+.results__row{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:start}
+.results__row[hidden]{display:none}
+.results__row-title,
+.results .run-tags__label{
+  margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;
+  color:var(--fg-2);text-transform:none;letter-spacing:normal;
+}
+.results__row-body{min-width:0}
+@media (max-width:640px){
+  .results__row{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+}
+/* The weak-keys title is the one other label on the card with words
+   of its own; it reads exactly as the rest. */
+.results__weaklabel{font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+.results__weakkeys{display:flex;flex-wrap:wrap;gap:.4rem}
+.results__weakkey{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-width:3.5rem;padding:.35rem .6rem;color:var(--fg-0);background:var(--bg-2);border:0;border-radius:var(--radius-sm)}
+/* Each key carries its own evidence (the owner's request of 1 November
+   2026): its average time in this run, and its misses when it had any. */
+.results__weakkey-key{font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.2}
+.results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__weakkey-miss{color:var(--bad)}
+.results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.results__metrics{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
+.results__details .results__value{font-size:var(--fs-500)}
+.results__details .run-detail__chars{margin:0}
+.results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
+.results__details .results__words-chart svg{height:auto}
+.results__details .results__xp{margin:0}
+/* Where the text came from (practice-boot.js, sourceCreditLines): the
+   word list's credit, quiet, in Details rather than under the text. */
+.results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.results__credit + .results__credit{margin-top:var(--space-2)}
+.results__credit a{color:inherit}
+
+/* Tags for the run (marks-ui.js), laid out as a row of Details. */
+.results__row--tags:empty{display:none}
+.results .results__row--tags.run-tags{display:grid;margin:0}
+.results .results__row--tags > .run-tags__label{grid-column:1;padding-top:.45rem}
+.results .results__row--tags > .tag-chips,
+.results .results__row--tags > .run-tags__note{grid-column:2;margin:0}
+@media (max-width:640px){
+  .results .results__row--tags > .tag-chips,
+  .results .results__row--tags > .run-tags__note{grid-column:1}
+}
+.results .tag-chip{min-height:36px;padding:.3rem .8rem;color:var(--fg-1);background:var(--bg-2);border:0;border-radius:var(--radius-pill)}
+.results .tag-chip:hover{background:var(--bg-3);color:var(--fg-0)}
+.results .tag-chip[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.results .quote-marks{margin:0}
+
+/* The replay of the run (share/replay.js), as on /r/, on the paper. */
+.results__replay .replay{margin:0;padding:var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-0)}
+.results__replay .replay__eyebrow{display:none}
+.results__replay .replay__head{justify-content:flex-start}
+.results__replay .replay__live{justify-content:flex-start}
+.results__replay .tt-stage{margin:var(--space-2) 0;padding:var(--space-2) 0;max-width:none}
+.results__replay .tt-stage .tt-text{filter:none}
+.results__replay .tt-text--reader{max-width:none;margin:0;padding:0;border:0;font-family:var(--font-typing);font-size:var(--fs-400);line-height:1.6}
+.results__replay .live-stats{gap:var(--space-5);min-height:0}
+.results__replay .live-stats__metric{align-items:flex-start;padding-inline:0}
+.results__replay .live-stats__metric + .live-stats__metric::before{display:none}
+.results__replay .live-stats__value{font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fg-0);min-width:0;text-align:left}
+.results__replay .live-stats__label{margin-top:.2em;font-weight:var(--fw-medium);text-transform:none;letter-spacing:normal}
+.results__replay .replay__speed{border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans)}
+.results__replay .replay__speed[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.results__replay .replay__hint{color:var(--fg-2)}
+
+/* Every other action the card offers. */
+.results__more{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.results__more-btn{min-height:36px}
+
+@media (prefers-reduced-motion: reduce){
+  .results__pr{animation:none}
+  #tt-results:not([hidden]){animation:results-in 160ms linear both}
+  #tt-results :is(.results__actions, .results__more, .results__edit){transition:none}
+  .results__btn,
+  .results__achievements > summary,
+  .results__details > summary,
+  .results__achievements > summary > .results__icon:last-child,
+  .results__details > summary > .results__icon:last-child{transition:none}
+}
+
+/* ---- The challenge strip above the text ---- */
+.challenge-hud{
+  display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;
+  padding:var(--space-3) var(--space-4);margin:0 auto var(--space-3);max-width:1100px;
+  background:var(--bg-1);border:0;border-radius:var(--radius);
+}
+.challenge-hud__label{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.challenge-hud__name{font-family:var(--font-display);font-weight:var(--fw-semibold);color:var(--fg-0);font-size:var(--fs-500)}
+.challenge-hud__goal{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.challenge-hud__blurb{flex-basis:100%;margin-top:.2rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}

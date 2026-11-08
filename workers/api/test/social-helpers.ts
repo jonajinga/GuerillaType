@@ -1,0 +1,118 @@
+import { SELF, env } from "cloudflare:test";
+import { resolveUser } from "../src/db.js";
+import { mintSession } from "../src/auth/session.js";
+import { issueTicket } from "../src/lb/ticket.js";
+import { BOARDS, rankedText } from "../../../src/assets/js/engine/ranked.js";
+import { verifyRun } from "../../../src/assets/js/engine/verify.js";
+import { encodeLog, toBase64Url, MARK_BACKSPACE } from "../../../src/assets/js/share/codec.js";
+import { mulberry32 } from "../../../src/assets/js/util/rng.js";
+
+/* Shared by lb.test.ts, profile.test.ts and social.test.ts. */
+
+export const ORIGIN = "https://guerillatype.com";
+export const API = "https://api.test";
+const DAY = 86_400_000;
+
+export async function clearAll(): Promise<void> {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM lb_flags"),
+    env.DB.prepare("DELETE FROM lb_entries"),
+    env.DB.prepare("DELETE FROM lb_tickets"),
+    env.DB.prepare("DELETE FROM follows"),
+    env.DB.prepare("DELETE FROM blocks"),
+    env.DB.prepare("DELETE FROM public_profiles"),
+    env.DB.prepare("DELETE FROM sessions"),
+    env.DB.prepare("DELETE FROM identities"),
+    env.DB.prepare("DELETE FROM users"),
+  ]);
+}
+
+let seq = 0;
+
+/* A signed-in account. `ageMs` backdates its creation: ranked runs need
+   an account at least a day old, so the default is two days. */
+export async function signIn(ageMs = 2 * DAY) {
+  seq++;
+  const id = `${Date.now()}-${seq}-${Math.random().toString(36).slice(2, 8)}`;
+  const u = await resolveUser(env, "google", { providerUserId: id, email: `p${id}@example.com`, name: null, avatarUrl: null });
+  await env.DB.prepare("UPDATE users SET created_at = ? WHERE id = ?")
+    .bind(new Date(Date.now() - ageMs).toISOString(), u.id).run();
+  const { token } = await mintSession(env, u.id, "test");
+  return { u, token, h: { Authorization: `Bearer ${token}`, Origin: ORIGIN } as Record<string, string> };
+}
+
+/* Each public read from its own address, as real visitors are: the
+   public routes are limited per address. */
+let ipSeq = 0;
+export const anonHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": `198.51.${(ipSeq >> 8) & 255}.${ipSeq++ & 255}`, Origin: ORIGIN });
+
+export const call = (method: string, path: string, headers: Record<string, string> = {}, body?: unknown) =>
+  SELF.fetch(API + path, {
+    method,
+    headers: body === undefined ? headers : { ...headers, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
+  });
+
+export type Entry = [string, number];
+
+/* A keystroke log a person could have typed: gaps of 80 to 260 ms, a
+   slip now and then that is backspaced and fixed. A time board stops at
+   the bell; a words board types to the end. */
+export function typeRun(target: string, board: string, opts: { seed?: number; errRate?: number; gap?: (r: () => number) => number } = {}): Entry[] {
+  const rng = mulberry32(opts.seed ?? 7);
+  const gap = opts.gap ?? ((r) => 80 + Math.floor(r() * 180));
+  const errRate = opts.errRate ?? 0.03;
+  const spec = BOARDS[board as keyof typeof BOARDS];
+  const limit = spec.mode === "time" ? spec.duration * 1000 : Infinity;
+  const out: Entry[] = [];
+  let t = 0;
+  const push = (op: string) => {
+    const d = out.length ? gap(rng) : 0;
+    if (t + d > limit) return false;
+    t += d;
+    out.push([op, d]);
+    return true;
+  };
+  for (const ch of Array.from(target)) {
+    if (rng() < errRate) {
+      if (!push(ch === "x" ? "z" : "x")) break;
+      if (!push(MARK_BACKSPACE)) break;
+    }
+    if (!push(ch)) break;
+  }
+  return out;
+}
+
+export const pack = (log: Entry[]) => toBase64Url(encodeLog(log, { quantum: 1 }));
+
+/* What an honest browser claims for a log: the engine's numbers, which
+   verifyRun reproduces (scripts/check-verify.mjs). A time run's card time
+   is the bell plus a frame. */
+export function claimFor(log: Entry[], board: string, seed: number) {
+  const v = verifyRun({ target: rankedText(board, seed), log, board });
+  const spec = BOARDS[board as keyof typeof BOARDS];
+  return { wpm: v.wpm, raw: v.raw, acc: v.acc, ms: spec.mode === "time" ? spec.duration * 1000 + 12 : v.ms };
+}
+
+/* A ticket issued `agoMs` ago (a run takes time, and the Worker refuses
+   a run longer than its ticket's age). */
+export async function ticketFor(userId: string, board: string, agoMs = 120_000) {
+  const t = await issueTicket(env, userId, board, Date.now() - agoMs);
+  return { ticket: t.ticket, seed: t.payload.s, period: t.response.period, nonce: t.payload.n };
+}
+
+/* Ticket, honest log, honest claim: one submission ready to send. */
+export async function honestSubmission(userId: string, board: string, opts: { seed?: number; agoMs?: number } = {}) {
+  const t = await ticketFor(userId, board, opts.agoMs);
+  const log = typeRun(rankedText(board, t.seed), board, { seed: opts.seed });
+  return { t, log, body: { ticket: t.ticket, log: pack(log), claimed: claimFor(log, board, t.seed) } };
+}
+
+/* An entry straight into the table, for board tests that are about
+   ordering rather than verification. */
+export async function putEntry(userId: string, board: string, period: string, wpm: number, at: string, proofKey: string | null = null) {
+  await env.DB.prepare(
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed)
+     VALUES (?, ?, ?, ?, ?, 97, 80, 15000, ?, ?, 1)`,
+  ).bind(board, period, userId, wpm, wpm + 3, at, proofKey).run();
+}

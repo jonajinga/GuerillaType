@@ -1,0 +1,1017 @@
+import { DateTime } from "luxon";
+import fs from "node:fs";
+import path from "node:path";
+import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
+import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
+import * as lightningcss from "lightningcss";
+import { writeBookParts } from "./scripts/lib/book-parts.mjs";
+import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
+/* The books held back until their text is clean (src/_data/bookDrafts.js).
+   src/_data/books.js leaves them out of every page; the copy of src/data
+   below leaves their files out of _site/data. */
+import bookDrafts from "./src/_data/bookDrafts.js";
+const DRAFT_SLUGS = new Set(Object.keys(bookDrafts));
+/* The book titles that need their author where they stand alone
+   ("Poetry, by John Keats"; lib/book-title.js), from every book in the
+   library, read when the outlines are written. */
+const libraryGenericTitles = () => {
+  try { return genericTitles(JSON.parse(fs.readFileSync(path.resolve("src/data/library.json"), "utf8"))); } catch { return new Set(); }
+};
+import * as esbuild from "esbuild";
+/* Theme token blocks are generated from one data file; see the long
+   comment at the top of src/_data/themes.js. */
+import themesData from "./src/_data/themes.js";
+import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
+import { loadCovers, coverOf } from "./lib/covers.js";
+import { genericTitles } from "./lib/book-title.js";
+import { fillContents } from "./lib/contents-list.js";
+const themesCss = themesData.themesCss;
+
+/* OneDrive + Eleventy race-condition guard. On Windows with this
+   project sitting inside a OneDrive-synced folder, OneDrive
+   occasionally holds a handle on `_site/library/<slug>/` between
+   our prebuild mkdir and 11ty's parallel writeFileSync for the
+   paginated library pages -- the write fails with ENOENT despite
+   the dir having been created seconds earlier. Patch fs.writeFileSync
+   to mkdir the parent and retry on ENOENT. Pure no-op when there's
+   no race. */
+{
+  const _origWrite = fs.writeFileSync;
+  fs.writeFileSync = function patched(target, data, opts) {
+    try {
+      return _origWrite.call(fs, target, data, opts);
+    } catch (e) {
+      if (e && e.code === "ENOENT" && typeof target === "string") {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            return _origWrite.call(fs, target, data, opts);
+          } catch (e2) {
+            if (attempt === 3 || (e2 && e2.code !== "ENOENT")) throw e2;
+            // brief backoff before retry to let OneDrive release the lock
+            const wait = Date.now() + 60 * (attempt + 1);
+            while (Date.now() < wait) {}
+          }
+        }
+      }
+      throw e;
+    }
+  };
+}
+
+const CSS_DIR = "src/assets/css/partials";
+const CSS_ENTRY = "src/assets/css/global.css";
+/* The site's own fonts are a stylesheet of their own, loaded without
+   blocking the first paint (base.njk). Inside global.css, the browser
+   found six font files before it painted, and Lighthouse's phone model
+   then made the first paint wait for all of them (about 0.7 s on its
+   slow network). Text paints at once in the size-matched fallbacks
+   (tokens.css) and swaps when the fonts arrive. */
+const FONTS_ENTRY = "src/assets/css/fonts.css";
+const FONTS_ORDER = ["fonts-site.css"];
+/* The one exception: Inter's regular face again, as "Inter GT Text" with
+   font-display: optional, for the typing test's reading box (tokens.css,
+   --font-box). It is in global.css so that it exists when the box first
+   draws, which is the only time an optional face can be used. Only a
+   return visit names it (base.njk), so a first visit
+   asks for no font before it paints. Read from fonts-site.css, so it has
+   the same files and subsets. */
+const textFaces = () => {
+  const faces = fs.readFileSync(path.join(CSS_DIR, "fonts-site.css"), "utf8").split("\n")
+    .filter((l) => l.startsWith("@font-face{font-family:'Inter GT';font-style:normal;font-weight:400;font-display:swap;"))
+    .map((l) => l.replace("'Inter GT'", "'Inter GT Text'").replace("font-display:swap", "font-display:optional"));
+  if (!faces.length) throw new Error("fonts-site.css has no regular Inter faces for the reading box (textFaces in eleventy.config.js)");
+  return faces.join("\n");
+};
+
+const CSS_ORDER = [
+  "reset.css",
+  "tokens.css",
+  "fonts.css",
+  "base.css",
+  "typography.css",
+  "utilities.css",
+  "layout.css",
+  "navigation.css",
+  "components/buttons.css",
+  "components/forms.css",
+  "components/cards.css",
+  "components/tabs.css",
+  "components/badges.css",
+  "components/dialog.css",
+  "components/share-sheet.css",
+  "components/toast.css",
+  "components/theme-toggle.css",
+  "components/profile-switcher.css",
+  "components/typing-surface.css",
+  "components/live-stats.css",
+  "components/results-card.css",
+  "components/run-detail.css",
+  "components/test-bar.css",
+  "components/modifiers.css",
+  "components/site-search.css",
+  "components/keyboard.css",
+  "components/chart.css",
+  "components/contribution-grid.css",
+  "components/progress-ring.css",
+  "components/uploader.css",
+  "components/changelog.css",
+  "components/shortcuts-overlay.css",
+  "components/info-modal.css",
+  "components/toc.css",
+  "components/breadcrumbs.css",
+  "components/tippy.css",
+  "components/live-aids.css",
+  "components/virtual-keyboard.css",
+  "components/backdrop.css",
+  "components/panel.css",
+  "pages/game.css",
+  "pages/games.css",
+  "pages/article.css",
+  "pages/practice.css",
+  /* The reader: the reader page, and Read on the practice page. */
+  "pages/reader.css",
+  /* Highlights and notes: the reader, the practice page, Settings >
+     Reading and /highlights/. */
+  "pages/highlights.css",
+  "pages/lessons.css",
+  "pages/challenges.css",
+  "pages/drills.css",
+  "pages/custom.css",
+  "pages/stats.css",
+  "components/xp.css",
+  "pages/public-profile.css",
+  /* The contents of Stats and Settings: a component, kept with the page
+     partials so that only those two pages load it. */
+  "pages/contents.css",
+  "pages/settings.css",
+  "pages/background-picker.css",
+  "pages/legal.css",
+  "pages/404.css",
+  "pages/quotes.css",
+  "pages/corpus-detail.css",
+  "pages/library.css",
+  /* /wikipedia/: its search, featured article and recent articles. */
+  "pages/wikipedia.css",
+  "pages/wordlists.css",
+  /* The list controls of every list page (8 November 2026). */
+  "pages/list-controls.css",
+  "pages/contribute.css",
+  "pages/contact.css",
+  "pages/analytics.css",
+  "pages/community-stats.css",
+  "pages/leaderboards.css",
+  "components/social.css",
+  "components/analytics-charts.css",
+  "print.css",
+];
+
+/* The stylesheet split (plans/app.md, building step 8; 1 November 2026).
+
+   Every page used to block its first paint on all of CSS_ORDER, 312 KB
+   (53 KB compressed), of which the page partials, used one page at a
+   time, were about half. Now global.css holds everything except the
+   partials named in PAGE_BUNDLES, and each kind of page links one more
+   stylesheet, /assets/css/page-<name>.css, with the partials it uses.
+
+   The cascade is exactly what it was. A bundle holds its partials and,
+   after them, a copy of every partial that is not a page partial and
+   comes later in CSS_ORDER (components/xp.css, social.css,
+   analytics-charts.css and print.css), in CSS_ORDER's order. So
+   for any two rules on a page, the later one in CSS_ORDER is still the
+   later one in what the browser reads, and wins as it always did; the
+   duplicated rules are identical to the ones in global.css. look.css,
+   which came last and overrode every partial it restyled, is folded into
+   those partials, so it no longer rides in every bundle. A page whose
+   address matches no rule below gets the "all" bundle, every page
+   partial: a new page can look wrong only by being slower, never by
+   losing its styles.
+
+   Which partials a kind of page uses was measured in a browser, every
+   kind of page and its states (a game started, a test finished and its
+   Details open, the stats page with runs in it), by testing each rule's
+   selector against the page. Generic class names tie stats.css to the
+   games index and the walls of reviews and thanks, so their bundles
+   carry it. */
+const PAGE_BUNDLES = {
+  practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/reader.css", "pages/highlights.css"],
+  highlights: ["pages/highlights.css"],
+  /* The four games share one shell and one stylesheet (notes/games-review.md). */
+  game: ["pages/game.css"],
+  games: ["pages/games.css", "pages/stats.css"],
+  /* The library's lists share quotes.css (one row style for books,
+     quotes, poems, idioms, parables and word lists, 1 November 2026);
+     its item pages share corpus-detail.css and library.css. */
+  corpus: ["pages/quotes.css", "pages/list-controls.css"],
+  item: ["pages/corpus-detail.css", "pages/library.css"],
+  wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
+  wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
+  stats: ["pages/stats.css", "pages/contents.css"],
+  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/background-picker.css"],
+  custom: ["pages/custom.css"],
+  contact: ["pages/contact.css"],
+  lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
+  drills: ["pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
+  challenges: ["pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
+  walls: ["pages/stats.css"],
+  article: ["pages/article.css"],
+  notfound: ["pages/404.css"],
+};
+/* Every page partial is one: none stays in global.css. */
+const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
+PAGE_BUNDLES.all = [...PAGE_PARTIALS];
+const CORE_ORDER = CSS_ORDER.filter((f) => !PAGE_PARTIALS.has(f));
+function bundleOrder(name) {
+  const own = new Set(PAGE_BUNDLES[name]);
+  const first = CSS_ORDER.findIndex((f) => own.has(f));
+  return CSS_ORDER.filter((f, i) => i >= first && (own.has(f) || !PAGE_PARTIALS.has(f)));
+}
+/* The bundle for a page's address; "" for a page with no page partial. */
+const PAGE_CSS_RULES = [
+  [/^\/(practice\/)?$/, "practice"],
+  [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
+  [/^\/games\/$/, "games"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs)\/$/, "corpus"],
+  // The library's further pages of books (src/library.njk), a hundred to a page.
+  [/^\/library\/page\/\d+\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches)\/[^/]+\/$/, "item"],
+  [/^\/wordlists\//, "wordlists"],
+  [/^\/wikipedia\/$/, "wikipedia"],
+  [/^\/stats\/$/, "stats"],
+  [/^\/settings\/$/, "settings"],
+  [/^\/highlights\/$/, "highlights"],
+  [/^\/custom\/$/, "custom"],
+  [/^\/contact\/$/, "contact"],
+  [/^\/lessons\/$/, "lessons"],
+  [/^\/drills\/$/, "drills"],
+  // A language's drills (src/drills-language.njk).
+  [/^\/drills\/[a-z]{2}\/$/, "drills"],
+  [/^\/challenges\/$/, "challenges"],
+  [/^\/(reviews|thanks-wall)\/$/, "walls"],
+  [/^\/(guide|license|contact-thanks)\/$/, "article"],
+  [/^\/read\/$/, "read"],
+  [/^\/(404\.html|s\/)$/, "notfound"],
+  [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
+];
+export function pageCssFor(url) {
+  const u = String(url || "");
+  for (const [re, name] of PAGE_CSS_RULES) if (re.test(u)) return name;
+  return "all";
+}
+function minifyCss(filename, css) {
+  if (process.env.NODE_ENV === "development") return css;
+  try {
+    return lightningcss.transform({ filename, code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
+  } catch (err) {
+    console.warn(`[lightningcss] ${filename} minify failed:`, err?.message || err);
+    return css;
+  }
+}
+const readPartial = (partial) => {
+  const full = path.join(CSS_DIR, partial);
+  return fs.existsSync(full) ? `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n` : "";
+};
+
+export default function (eleventyConfig) {
+  // Passthrough
+  eleventyConfig.addPassthroughCopy("src/assets/img");
+  eleventyConfig.addPassthroughCopy("src/assets/fonts");
+  // The vendored-font provenance note is a .md file living inside a
+  // passthrough directory. Passthrough copies it verbatim (which is
+  // what we want -- the OFL wants the notice shipped next to the
+  // fonts), but 11ty ALSO globs it as a Markdown template and would
+  // render /assets/fonts/README/index.html. Ignore it as a template.
+  eleventyConfig.ignores.add("src/assets/fonts/README.md");
+  eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
+  eleventyConfig.addPassthroughCopy("src/assets/js");
+  /* Recorded key sounds (engine/sounds.js), fetched only when a
+     profile has that set chosen. Credits: THIRD-PARTY-NOTICES.md. */
+  eleventyConfig.addPassthroughCopy("src/assets/sounds");
+  /* The background sound's recordings (engine/bg-sound.js), fetched only
+     when played. Written by scripts/make-bg-audio.mjs; credits:
+     THIRD-PARTY-NOTICES.md, "Background sound". */
+  eleventyConfig.addPassthroughCopy("src/assets/audio");
+  /* Vendored third-party code the browser needs but npm cannot deliver:
+     the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
+     on a page visit touches any of it -- share/local-card.js imports it
+     on the first Download PNG of a result typed from your own text.
+     Same README-is-not-a-template problem as the fonts directory. */
+  eleventyConfig.addPassthroughCopy("src/assets/vendor");
+  eleventyConfig.ignores.add("src/assets/vendor/README.md");
+  // A licence that ships as Markdown is a file to copy, not a page to build.
+  eleventyConfig.ignores.add("src/assets/vendor/**/*.md");
+  /* lib/og/ itself is NOT copied here. It used to be, as five named
+     files under /assets/vendor/og/, and then main started copying the
+     whole directory to /assets/js/og/ for the /r/ page. Two copies of
+     one directory at two URLs is two module instances of every file,
+     and the browser-drawn card now imports the /assets/js/og/ one --
+     see the passthrough further down, and share/local-card.js. */
+  // src/data -> _site/data. The default 11ty passthrough uses
+  // @11ty/recursive-copy which races against OneDrive's sync locks
+  // and emits cryptic "Benchmark after() without a before()" errors.
+  // fs.cpSync (Node 16.7+) is sync, atomic per file, and noticeably
+  // faster on this ~290-book directory. Wrapped in a single
+  // eleventy.before hook so it runs before pagination starts.
+  eleventyConfig.on("eleventy.before", () => {
+    try {
+      const src = path.resolve("src/data");
+      const dest = path.resolve("_site/data");
+      if (!fs.existsSync(src)) return;
+      fs.mkdirSync(dest, { recursive: true });
+      /* A draft book's file is not copied, and the index of books,
+         /data/library.json (search reads it), is written without it.
+         Eleventy never deletes old output, so what an earlier build
+         wrote for a book that is now a draft is removed here: its file,
+         its parts, its page and its link-preview card. With that, a
+         draft's old address gets the not-found page however _site was
+         built before. src/data/stories is published below, at
+         /data/books/, where the book reader and the practice page look;
+         not as itself too. */
+      const bookFile = path.join(src, "books") + path.sep;
+      const storiesSrc = path.join(src, "stories");
+      const speechesSrc = path.join(src, "speeches");
+      fs.cpSync(src, dest, {
+        recursive: true,
+        force: true,
+        /* No book is copied whole any more (notes/standard-ebooks.md,
+           phase 2): the pages read its outline and parts, which
+           writeBookParts writes below, and a second whole copy of every
+           book would cost a file each under Cloudflare Pages' 20,000.
+           The stories are written below, the same way. */
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
+      });
+      const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
+      /* Whole book files an earlier build copied. */
+      for (const f of fs.existsSync(path.join(dest, "books")) ? fs.readdirSync(path.join(dest, "books")) : []) {
+        if (f.endsWith(".json")) fs.rmSync(path.join(dest, "books", f), { force: true });
+      }
+      for (const slug of DRAFT_SLUGS) {
+        fs.rmSync(path.join(dest, "books", slug), { recursive: true, force: true });
+        fs.rmSync(path.resolve("_site/library", slug), { recursive: true, force: true });
+        fs.rmSync(path.resolve("_site/og/book", `${slug}.png`), { force: true });
+      }
+      /* A word list held back (lib/wordlist-registry.js, `hidden`) keeps
+         its file in src/data/words/ but is not published: no page offers
+         it, and a saved setting that names it falls back to English 1k
+         (practice-boot.js) rather than fetching it. */
+      for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
+    } catch (e) {
+      console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* A short story is a one-chapter book, so the book reader and the
+       practice page's book mode read it from /data/books/<slug>/ (its
+       outline and parts), like any book. As with the books, no whole file
+       ships: nothing reads it, and it would cost a file each. The import
+       script and scripts/check-short-stories.mjs refuse a slug a book
+       already has. */
+    try {
+      const storiesDir = path.resolve("src/data/stories");
+      const booksOut = path.resolve("_site/data/books");
+      if (fs.existsSync(storiesDir)) {
+        fs.mkdirSync(booksOut, { recursive: true });
+        for (const f of fs.readdirSync(storiesDir)) {
+          if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
+        }
+        writeBookParts(storiesDir, booksOut, new Set(), libraryGenericTitles());
+        /* Eleventy never deletes old output: a story taken off the list
+           would keep its page, its card and its files. */
+        const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/stories");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            fs.rmSync(path.resolve("_site/og/story", `${d.name}.png`), { force: true });
+            if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`))) {
+              fs.rmSync(path.join(booksOut, `${d.name}.json`), { force: true });
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[stories] failed:", e.message);
+    }
+    /* A speech is typed as a book too (src/_data/speeches.js): its
+       outline and parts at /data/books/<slug>/, no whole file, and the
+       pages of a speech taken off the list removed, as for a story.
+       Speeches share one link-preview card, so none is drawn per speech. */
+    try {
+      const speechesDir = path.resolve("src/data/speeches");
+      const booksOut = path.resolve("_site/data/books");
+      if (fs.existsSync(speechesDir)) {
+        fs.mkdirSync(booksOut, { recursive: true });
+        for (const f of fs.readdirSync(speechesDir)) {
+          if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
+        }
+        writeBookParts(speechesDir, booksOut, new Set(), libraryGenericTitles());
+        const live = new Set(fs.readdirSync(speechesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/speeches");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`)) && !fs.existsSync(path.resolve("src/data/stories", `${d.name}.json`))) {
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[speeches] failed:", e.message);
+    }
+    /* Each book's outline and its text in parts, so a book page on the
+       practice page fetches one chapter's part, not the whole book
+       (scripts/lib/book-parts.mjs). None for a draft. */
+    try {
+      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS, libraryGenericTitles());
+    } catch (e) {
+      console.warn("[book-parts] failed:", e.message);
+    }
+  });
+  eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
+  eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
+  eleventyConfig.addPassthroughCopy({ "src/humans.txt": "humans.txt" });
+  // Browsers ask for /favicon.ico on their own; scripts/gen-favicons.mjs draws it.
+  eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
+  /* Which paths Cloudflare Pages may invoke a Function for. Everything
+     not listed here is served straight from the static bucket, which
+     is what keeps the Free plan's request budget for the one page that
+     needs a server: /r/. */
+  eleventyConfig.addPassthroughCopy({ "src/_routes.json": "_routes.json" });
+  /* lib/og is plain ESM with no Node built-ins, and three of its files
+     -- labels.js, validate.js, resolve.js -- are needed in the browser
+     too: the /r/ landing page validates its own query before drawing
+     anything and resolves a public `src` from /data/. Copying the
+     directory rather than duplicating the files is the point. The
+     label maps and the query schema must have ONE definition, or a
+     link the browser builds stops being a link the card renderer
+     accepts, and the failure is a blank preview nobody notices. */
+  eleventyConfig.addPassthroughCopy({ "lib/og": "assets/js/og" });
+
+  /* Curly quotes in the site's own words, made here so nobody types them
+     by hand (plans/copy.md, Typography; the owner's decision of
+     November 7, 2026). Every text node in a page's body, and the words
+     in aria-label, title, placeholder, alt, aria-description and
+     data-tip, have their straight quotation marks and apostrophes set
+     curly by the same rule literature uses (util/typeset.js
+     smartQuotes). Left straight, because a reader types them or reads
+     them as code: <code>, <kbd>, <pre>, <script>, <style>, <textarea>,
+     <svg>, <template>, and an element marked data-plain or a key list
+     (class *__key, *__keys). Not the <head>: the title and the link
+     preview words are read by other programs. */
+  const COPY_ATTRS = /\s(aria-label|title|placeholder|alt|aria-description|data-tip)=("[^"]*"|'[^']*'|[^\s>"']+)/g;
+  const SKIP_TAGS = new Set(["code", "kbd", "pre", "script", "style", "textarea", "svg", "template", "math"]);
+  const SKIP_CLASS = /(?:^|\s)[\w-]*__keys?(?:\s|$)/;
+  const decode = (t) => t.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;|&#34;|&#x22;/g, "\"");
+  const smartCopy = (t, before = " ") => {
+    if (!/['"]|&#39;|&#x27;|&quot;|&#34;/.test(t)) return t;
+    const out = smartQuotes(before + decode(t)).slice(before.length);
+    return out;
+  };
+  function curlyCopy(html) {
+    const bodyAt = html.search(/<body[\s>]/i);
+    if (bodyAt < 0) return html;
+    const head = html.slice(0, bodyAt);
+    const body = html.slice(bodyAt);
+    const stack = [];
+    let skipDepth = 0;
+    let last = " ";
+    /* A script, style or textarea is one token, read to its closing tag:
+       a "<svg" inside a script's string is not a tag. */
+    const out = body.replace(/<!--[\s\S]*?-->|<(script|style|textarea)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|[^<]+/gi, (m, raw, close, tag, attrs) => {
+      if (m.startsWith("<!--") || raw) return m;
+      if (tag) {
+        const name = tag.toLowerCase();
+        if (close) {
+          for (let i = stack.length - 1; i >= 0; i--) {
+            if (stack[i].name === name) { for (let j = stack.length - 1; j >= i; j--) if (stack[j].skip) skipDepth--; stack.length = i; break; }
+          }
+          if (!SKIP_TAGS.has(name) && /^(p|div|li|h[1-6]|td|th|br|section|article|header|footer|nav|main|ul|ol|dl|dd|dt|button|label|option)$/.test(name)) last = " ";
+          return m;
+        }
+        const cls = ((attrs || "").match(/\sclass=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/) || []).slice(1).find(Boolean) || "";
+        const selfClosing = /\/\s*$/.test(attrs || "") || /^(br|hr|img|input|meta|link|source|wbr|area|col|embed|param|track)$/.test(name);
+        const skip = SKIP_TAGS.has(name) || /\sdata-plain\b/.test(attrs || "") || SKIP_CLASS.test(cls);
+        let tagOut = m;
+        if (!skipDepth && !skip && attrs) {
+          tagOut = "<" + tag + attrs.replace(COPY_ATTRS, (a, k, v) => {
+            const q = v[0] === "\"" || v[0] === "'" ? v[0] : "";
+            const inner = q ? v.slice(1, -1) : v;
+            const set = smartCopy(inner);
+            if (set === inner) return a;
+            return ` ${k}="${set.replace(/"/g, "&quot;")}"`;
+          }) + ">";
+        }
+        if (!selfClosing) { stack.push({ name, skip }); if (skip) skipDepth++; }
+        if (/^(p|div|li|h[1-6]|td|th|br|section|article|header|footer|nav|main|ul|ol|dl|dd|dt|button|label|option)$/.test(name)) last = " ";
+        return tagOut;
+      }
+      if (skipDepth) return m;
+      const set = smartCopy(m, last);
+      last = m.length ? m[m.length - 1] : last;
+      return set;
+    });
+    return head + out;
+  }
+  /* The list in the contents of Stats and Settings, made from the page
+     itself (lib/contents-list.js), before the quotes are curled so its
+     words match the headings' to the letter. */
+  eleventyConfig.addTransform("contents-list", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !String(out).endsWith(".html")) return content;
+    return fillContents(content);
+  });
+  eleventyConfig.addTransform("curly-copy", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !String(out).endsWith(".html")) return content;
+    return curlyCopy(content);
+  });
+
+  // Plugins
+  if (process.env.NODE_ENV !== "development") {
+    /* HTML_MIN_CACHE=<dir> (set by scripts/release-check.mjs) looks a page
+       up instead of minifying it again when its text is unchanged; the
+       output is the same bytes (scripts/lib/html-min-cache.mjs). A bare
+       "1" (HTML_MIN_CACHE=1, as a switch) means release-check's own
+       folder: taken as a path, it filled a folder named "1" at the top
+       of the checkout, which a commit then carried into the repository.
+       A bare "0" (or false, no, off) means no cache, for the same reason. */
+    if (process.env.HTML_MIN_CACHE && !/^(0|false|no|off)$/i.test(process.env.HTML_MIN_CACHE)) {
+      const dir = /^(1|true|yes)$/i.test(process.env.HTML_MIN_CACHE) ? ".cache/html-min" : process.env.HTML_MIN_CACHE;
+      eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
+    } else {
+      eleventyConfig.addPlugin(pluginTinyHtml);
+    }
+  }
+
+  /* The page bundles (see PAGE_BUNDLES above): written once the build
+     is done, beside global.css, and named by base.njk through pageCss. */
+  eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  eleventyConfig.on("eleventy.after", async () => {
+    try {
+      const dir = path.resolve("_site/assets/css");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const name of Object.keys(PAGE_BUNDLES)) {
+        const css = bundleOrder(name).map(readPartial).join("\n");
+        fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
+      }
+    } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    /* Every theme but Light and Dark, one small file each, loaded only
+       while it is in use (see the comment above DEFAULT_THEMES in
+       src/_data/themes.js). Written as generated: each is one rule set
+       already, and a third-party palette's opens with its notice. */
+    try {
+      const dir = path.resolve("_site/assets/css/themes");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [id, css] of Object.entries(themesData.themeFiles())) fs.writeFileSync(path.join(dir, `${id}.css`), css);
+    } catch (e) { console.warn("[11ty:theme-css] failed:", e && e.message); }
+    /* The command line's index (src/assets/js/command-line.js): every
+       setting as the built Settings page shows it, with the defaults
+       and search words of util/settings-meta.js, and the tests the
+       practice page's mode bar offers (scripts/lib/command-index.mjs). */
+    try {
+      const { settingsIndex, modeBarIndex } = await import("./scripts/lib/command-index.mjs");
+      const meta = await import("./src/assets/js/util/settings-meta.js");
+      const read = (p) => fs.readFileSync(path.resolve("_site", p), "utf8");
+      const s = settingsIndex(read("settings/index.html"));
+      for (const r of s.rows) {
+        const kw = meta.KEYWORDS[r.id];
+        if (kw) r.keywords = kw;
+        const d = meta.DEFAULTS[r.id];
+        if (d === meta.MARKUP) r.dflt = r.markup;
+        else if (d !== undefined && d !== meta.AUTO) r.dflt = d;
+        delete r.markup;
+      }
+      for (const g of s.groups) if (meta.KEYWORDS[g.id]) g.keywords = meta.KEYWORDS[g.id];
+      const out = { ...s, themeKeywords: meta.KEYWORDS["settings-theme-row"] || "", modeBar: modeBarIndex(read("practice/index.html")) };
+      fs.mkdirSync(path.resolve("_site/data"), { recursive: true });
+      fs.writeFileSync(path.resolve("_site/data/commands.json"), JSON.stringify(out));
+    } catch (e) { console.warn("[11ty:commands] the command line's index was not written:", e && e.message); }
+  });
+
+  // CSS concatenation + minification
+  eleventyConfig.addTemplateFormats("css");
+  eleventyConfig.addExtension("css", {
+    outputFileExtension: "css",
+    compile: function (_inputContent, inputPath) {
+      const resolved = path.resolve(inputPath);
+      const isFonts = resolved === path.resolve(FONTS_ENTRY);
+      if (resolved !== path.resolve(CSS_ENTRY) && !isFonts) return;
+      return async () => {
+        if (isFonts) {
+          const css = FONTS_ORDER.map((partial) => fs.readFileSync(path.join(CSS_DIR, partial), "utf8")).join("\n");
+          if (process.env.NODE_ENV === "development") return css;
+          return lightningcss.transform({ filename: "fonts.css", code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
+        }
+        const concatenated = CORE_ORDER.map((partial) => {
+          const text = readPartial(partial);
+          if (!text) return "";
+          /* The two default themes follow the base tokens so they cascade
+             over them, and precede every component partial so components
+             see their values. Every other theme is a file of its own
+             (src/_data/themes.js, DEFAULT_THEMES). */
+          return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() + "\n/* the reading box's Inter (generated) */\n" + textFaces() + "\n" : text;
+        }).join("\n");
+        if (process.env.NODE_ENV === "development") return concatenated;
+        try {
+          const result = lightningcss.transform({
+            filename: "global.css",
+            code: Buffer.from(concatenated),
+            minify: true,
+            sourceMap: false,
+          });
+          return result.code.toString("utf8");
+        } catch (err) {
+          console.warn("[lightningcss] minify failed:", err?.message || err);
+          return concatenated;
+        }
+      };
+    },
+  });
+
+  // Cache-bust
+  // Single build hash shared by both the cssVersion global (used in
+  // HTML template paths) AND the post-build JS-import versioner
+  // (rewrites every static + dynamic JS import to carry the same
+  // ?v=HASH). Same value = HTML and JS module URLs reach Cloudflare
+  // as a coherent set; new build = new hash = no possibility of a
+  // stale module landing in a fresh module chain.
+  const BUILD_VERSION = String(Date.now());
+  eleventyConfig.addGlobalData("cssVersion", () => BUILD_VERSION);
+
+  // Expose the build version to post-build scripts (postbuild npm
+  // hook). The versioner runs as a separate process AFTER 11ty's
+  // passthrough copies have settled -- in-eleventy `eleventy.after`
+  // fires too early; the JS files aren't on disk yet.
+  eleventyConfig.on("eleventy.after", async (ev = {}) => {
+    try {
+      const { writeFile } = await import("node:fs/promises");
+      await writeFile("_site/.build-version", BUILD_VERSION);
+    } catch {}
+    /* Share-preview cards (scripts/gen-og-images.mjs) run HERE, inside
+       the build, for the same reason the import versioner below does:
+       Cloudflare Pages invokes Eleventy directly rather than `npm run
+       build`, so a package.json step never runs there and the first
+       deploy shipped a site whose /og/*.png links were all 404. Skipped
+       under --serve/--watch (3,600 cards on every keystroke is not a dev
+       loop) and with OG_SKIP=1. A generator failure is logged loudly but
+       does not fail the build: a deploy without preview cards beats no
+       deploy at all. */
+    if (ev.runMode === "build" || ev.runMode == null) {
+      if (process.env.OG_SKIP === "1") {
+        console.log("[11ty:og] OG_SKIP=1, no preview cards rendered");
+      } else {
+        try {
+          const { spawnSync } = await import("node:child_process");
+          const r = spawnSync(process.execPath, ["scripts/gen-og-images.mjs"], { stdio: "inherit", env: process.env });
+          if (r.status !== 0) console.warn(`[11ty:og] card generator exited ${r.status}; the site deploys without preview cards`);
+        } catch (e) {
+          console.warn("[11ty:og] card generator failed:", e && e.message);
+        }
+      }
+    }
+    // Versioner runs INSIDE the eleventy.after hook so it executes
+    // no matter how the build is invoked (npm run build, npx
+    // @11ty/eleventy directly, or whatever Cloudflare Pages decides
+    // to run). The standalone scripts/version-js-imports.mjs still
+    // exists for manual re-versioning, but this in-process pass is
+    // the authoritative one.
+    try {
+      const { readdir, readFile, writeFile } = await import("node:fs/promises");
+      const { join, resolve } = await import("node:path");
+      const ROOT = resolve(process.cwd(), "_site", "assets", "js");
+      const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
+      const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
+      /* `import "./nav.js";` -- a module loaded for its side effects.
+         Left unstamped, a browser kept last build's copy beside this
+         build's modules, and on 2026-10-08 a returning browser lost
+         every menu and mode after a deploy until it was replaced. */
+      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/gm;
+      let touched = 0, rewritten = 0;
+      async function walk(dir) {
+        let entries;
+        try { entries = await readdir(dir, { withFileTypes: true }); }
+        catch { return; }
+        for (const e of entries) {
+          const full = join(dir, e.name);
+          if (e.isDirectory()) await walk(full);
+          else if (e.isFile() && full.endsWith(".js")) {
+            const src = await readFile(full, "utf8");
+            let out = src, n = 0;
+            out = out.replace(STATIC_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
+            out = out.replace(DYNAMIC_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
+            out = out.replace(SIDE_EFFECT_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
+            if (n > 0) { await writeFile(full, out); rewritten += n; touched++; }
+          }
+        }
+      }
+      await walk(ROOT);
+      console.log(`[11ty:version-js-imports] rewrote ${rewritten} imports across ${touched} files (v=${BUILD_VERSION})`);
+    } catch (e) {
+      console.warn("[11ty:version-js-imports] failed:", e?.message || e);
+    }
+    /* Minify every script, file by file (scripts/minify-js.mjs), after
+       the versioner has stamped the imports. Here and not in package.json
+       for the reason the cards and the versioner are: Cloudflare Pages
+       runs Eleventy directly, and the first release with the step in
+       `npm run build` shipped every script unminified (1 November 2026).
+       Build mode only, never under --serve. A failure is loud but does
+       not stop the deploy: an unminified script still works. */
+    if (ev.runMode === "build" || ev.runMode == null) {
+      try {
+        const { spawnSync } = await import("node:child_process");
+        const r = spawnSync(process.execPath, ["scripts/minify-js.mjs"], { stdio: "inherit", env: process.env });
+        if (r.status !== 0) console.warn(`[11ty:minify-js] exited ${r.status}; some scripts ship unminified`);
+      } catch (e) {
+        console.warn("[11ty:minify-js] failed:", e && e.message);
+      }
+    }
+  });
+  eleventyConfig.addGlobalData("buildDate", () => new Date().toISOString().slice(0, 10));
+
+  // Date filters
+  eleventyConfig.addFilter("year", () => new Date().getUTCFullYear());
+  eleventyConfig.addFilter("readableDate", (date) =>
+    DateTime.fromJSDate(new Date(date), { zone: "utc" }).toFormat("LLLL d, yyyy")
+  );
+  eleventyConfig.addFilter("shortDate", (date) =>
+    DateTime.fromJSDate(new Date(date), { zone: "utc" }).toFormat("LLLL d, yyyy")
+  );
+  eleventyConfig.addFilter("htmlDateString", (date) =>
+    DateTime.fromJSDate(new Date(date), { zone: "utc" }).toISODate()
+  );
+  eleventyConfig.addFilter("isoDate", (date) =>
+    DateTime.fromJSDate(new Date(date), { zone: "utc" }).toISO()
+  );
+
+  /* The title of a work in a byline or caption, set as the Standard
+     Ebooks manual sets it (8.2.11): in italics when the work stands
+     alone (a book, a play, a periodical, a long poem), in quotation
+     marks when it is part of something larger (a short poem, an essay,
+     a speech, a story, a chapter). `kind` is "part" for the second.
+     plans/copy.md, Typography. */
+  eleventyConfig.addFilter("workTitle", (title, kind) => {
+    if (!title) return "";
+    const t = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return kind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  });
+
+  /* Verse in a quote keeps its lines (plans/copy.md, Typography): on
+     its own page as lines (verseBr), and run into a line of a list with
+     " / " between them, each keeping its capital (verseInline; the
+     Standard Ebooks manual, 8.14.4). */
+  const escHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  eleventyConfig.addFilter("verseBr", (t) => String(t || "").split("\n").map(escHtml).join("<br>"));
+  eleventyConfig.addFilter("verseInline", (t) => String(t || "").replace(/[ \t]*\n+[ \t]*/g, " / "));
+
+  /* Literature set for reading, on a page where it is read and not typed
+     (src/assets/js/util/typeset.js readingForm; plans/copy.md,
+     Typography): the ellipsis glyph, and real dashes and curly quotes
+     where a chapter title still has the old forms. */
+  eleventyConfig.addFilter("reading", (t) => readingForm(String(t == null ? "" : t)));
+
+  // Content filters
+  eleventyConfig.addFilter("head", (arr, n) => {
+    if (!Array.isArray(arr)) return arr;
+    return n < 0 ? arr.slice(n) : arr.slice(0, n);
+  });
+  eleventyConfig.addFilter("limit", (arr, n) =>
+    Array.isArray(arr) ? arr.slice(0, n) : arr
+  );
+  eleventyConfig.addFilter("striptags", (str) =>
+    String(str || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
+  );
+  eleventyConfig.addFilter("truncate", (str, n = 160, suffix = "…") => {
+    const s = String(str || "");
+    if (s.length <= n) return s;
+    const cut = s.slice(0, n);
+    const lastSpace = cut.lastIndexOf(" ");
+    return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:!?]+$/, "") + suffix;
+  });
+  eleventyConfig.addFilter("selectattr", (arr, attr, value) => {
+    if (!Array.isArray(arr)) return arr;
+    return arr.filter((item) => {
+      const v = item?.data?.[attr] ?? item?.[attr];
+      return value === undefined ? !!v : v === value;
+    });
+  });
+  eleventyConfig.addFilter("where", (arr, attr, value) => {
+    if (!Array.isArray(arr)) return arr;
+    return arr.filter((item) => {
+      const v = item?.data?.[attr] ?? item?.[attr];
+      return v === value;
+    });
+  });
+  eleventyConfig.addFilter("slugify", (str) =>
+    String(str || "")
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+  );
+  // A count with thousands separators: "49,906 words", not "49906 words".
+  eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
+  /* Speeds in a sentence written in wpm ("Hit 60 wpm at 95%"), each
+     marked for the person's unit (util/speed-unit.js): escaped, then
+     every "60 wpm" wrapped in <span data-speed-wpm="60">, which the
+     inline script in base.njk rewrites before the first
+     paint. Use it with | safe. */
+  eleventyConfig.addFilter("speeds", (str) => {
+    const esc = String(str == null ? "" : str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    return esc.replace(/(\d+(?:\.\d+)?) wpm\b/g, (m, n) => `<span data-speed-wpm="${n}">${n} wpm</span>`);
+  });
+  eleventyConfig.addFilter("formatDuration", (sec) => {
+    const s = Number(sec) || 0;
+    if (s < 60) return `${s} s`;
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return r ? `${m} min ${r} s` : `${m} min`;
+  });
+  eleventyConfig.addFilter("wordlistSize", (id, lists) => {
+    if (!lists || !id) return 0;
+    return lists[id]?.size || 0;
+  });
+  eleventyConfig.addFilter("startsWith", (str, prefix) =>
+    Boolean(str && String(str).startsWith(prefix))
+  );
+
+  /* A book page's own copy of its book (src/library-detail.njk; the
+     owner's decision of 31 October 2026, plans/app.md 35). The page
+     used to hold the whole book, up to 3.4 MB of HTML. It now holds
+     every chapter's title and paragraph count, which is all the
+     chapter list, the progress figure and Continue typing need, and
+     the text of the first chapter's opening pages: whole pages, up to
+     BOOK_FIRST_CHARS of text, so the first chapter
+     is there for search engines and a reader can page through it
+     without waiting. That is the whole first chapter for most books
+     (the median is 12 KB). The rest comes from /data/books/<slug>/, the
+     outline and parts the practice page fetches, the first time a
+     reader goes past what the page holds.
+     Paragraph ids are not carried: every book's are p0, p1, p2 ... in
+     order, which check-book-reader asserts. Written as JSON with "<"
+     escaped, so no text can close the script it sits in. */
+  /* The year a book page shows. A book's own "year" is often the date
+     Project Gutenberg released the e-text ("September 1, 1994" for
+     Verne), so the curated publication year in _data/bookMeta.js comes
+     first, as on /library/; then a plain year or era ("1886",
+     "19 BCE"); a release date alone shows no year at all. */
+  eleventyConfig.addFilter("bookYear", (book, meta) => {
+    if (meta && meta.pubYear) return meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`;
+    const y = String((book && book.year) || "").trim();
+    return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
+  });
+
+  /* The cover picture of a book, story or parable (lib/covers.js), or
+     null when it has none; partials/cover.njk draws it. */
+  const COVERS = loadCovers();
+  eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+
+  /* The book's outline and opening pages come ready from
+     src/_data/books.js (chapters with their page starts, and `first`, the
+     first chapter's opening pages): pages are cut by length
+     (engine/book-structure.js pageStarts). */
+  eleventyConfig.addFilter("bookFirstPage", (book) => {
+    const c = book.chapters[0];
+    const end = c && c.pages.length > 1 ? c.pages[1] : book.first.length;
+    return book.first.slice(0, end).map((text) => ({ text }));
+  });
+  /* Each speech's words, once each, folded to lower case and plain
+     letters, for the search on /speeches/ (src/speeches-words.njk). */
+  eleventyConfig.addFilter("speechWords", (speeches) => Object.fromEntries((speeches || []).map((s) => {
+    const text = s.chapters.flatMap((c) => c.paragraphs.map((p) => p.text)).join(" ");
+    const words = new Set((text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length > 2));
+    return [s.slug, [...words].join(" ")];
+  })));
+  eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
+  eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
+    slug: book.slug,
+    title: book.title,
+    chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages })),
+    first: book.first,
+  }).replace(/</g, "\\u003c"));
+
+  // Strip an array of any item equal to `val`. Drop-in for jinja2 reject.
+  eleventyConfig.addFilter("without", (arr, val) =>
+    Array.isArray(arr) ? arr.filter((x) => x !== val) : arr
+  );
+
+  // JSON-encode a value -- safe for embedding inside a JSON-LD <script>.
+  // Escapes quotes, backslashes, control chars, and the </script> trap.
+  eleventyConfig.addFilter("jsonString", (val) =>
+    String(val ?? "")
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r")
+      .replace(/\t/g, "\\t")
+      .replace(/<\/script/gi, "<\\/script")
+  );
+
+  // inlineSvg shortcode — reads SVG from src/assets/img/icons
+  /* An icon from src/assets/img/icons/: Lucide only (ISC, credited in
+     THIRD-PARTY-NOTICES.md and /assets/vendor/licenses/lucide-LICENSE.txt;
+     owner's decision of 2026-10-15). Decorative always: hidden from
+     screen readers and never focusable, because the card or control
+     around it carries the words. A missing icon fails the build rather
+     than leaving an empty space. */
+  eleventyConfig.addShortcode("inlineSvg", (name) => {
+    const file = path.join("src/assets/img/icons", `${name}.svg`);
+    if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);
+    return fs.readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->\s*/g, "")
+      .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
+  });
+  /* The same drawing as a <symbol>, for a template that shows one icon
+     many times (the theme grid's star, once per theme): the path is
+     written once and each copy is a short <use href="#id">. The stroke
+     comes from CSS (.icon-use), which reaches into the copy. */
+  eleventyConfig.addShortcode("svgSymbol", (name, id) => {
+    const file = path.join("src/assets/img/icons", `${name}.svg`);
+    if (!fs.existsSync(file)) throw new Error(`svgSymbol: there is no icon named "${name}" in src/assets/img/icons/`);
+    const inner = fs.readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->\s*/g, "")
+      .replace(/^[\s\S]*?<svg[^>]*>/, "")
+      .replace(/<\/svg>\s*$/, "")
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="${id}" viewBox="0 0 24 24">${inner}</symbol></svg>`;
+  });
+
+  // Pre-create every paginated /library/<slug>/ output directory
+  // up-front. Eleventy v3 on Windows + OneDrive intermittently
+  // fails the parallel writeFileSync calls for ~290 paginated
+  // library pages with ENOENT -- the recursive mkdir races with
+  // OneDrive's folder-lock during sync. Sequential mkdirSync here
+  // guarantees the dirs exist by the time the templates write.
+  eleventyConfig.on("eleventy.before", () => {
+    try {
+      const booksDir = path.resolve("src/data/books");
+      if (!fs.existsSync(booksDir)) return;
+      const outBase = path.resolve("_site/library");
+      fs.mkdirSync(outBase, { recursive: true });
+      for (const f of fs.readdirSync(booksDir)) {
+        if (!f.endsWith(".json")) continue;
+        // Read the actual slug from the JSON -- some files have slugs
+        // that differ from their filename. Without this the dev-mode
+        // ENOENT race fires for any mismatched book.
+        let slug = f.replace(/\.json$/, "");
+        // A draft has no page, so no directory waits for one.
+        if (DRAFT_SLUGS.has(slug)) continue;
+        try {
+          const parsed = JSON.parse(fs.readFileSync(path.join(booksDir, f), "utf8"));
+          if (parsed && typeof parsed.slug === "string" && parsed.slug) slug = parsed.slug;
+        } catch {}
+        try { fs.mkdirSync(path.join(outBase, slug), { recursive: true }); } catch {}
+        // Belt + suspenders: also pre-create using the filename slug
+        // in case the JSON slug field is stale. Either path the
+        // pagination uses now has a real directory waiting.
+        const fileSlug = f.replace(/\.json$/, "");
+        if (fileSlug !== slug && !DRAFT_SLUGS.has(fileSlug)) {
+          try { fs.mkdirSync(path.join(outBase, fileSlug), { recursive: true }); } catch {}
+        }
+      }
+    } catch (e) {
+      console.warn("[prebuild] library mkdir failed:", e.message);
+    }
+  });
+
+  // kbd paired shortcode
+  eleventyConfig.addPairedShortcode("kbd", (content) => `<kbd>${content}</kbd>`);
+  /* A lesson's own data file (src/lesson-item-data.njk): the record as
+     /data/lessons.json has it, and its number in the course. */
+  eleventyConfig.addFilter("lessonRecord", (lesson, order) => {
+    const i = Array.isArray(order) ? order.indexOf(Number(lesson.id)) : -1;
+    return Object.assign({}, lesson, { n: i >= 0 ? i + 1 : null });
+  });
+  /* An inline script, minified at build: {% minscript %}...{% endminscript %}
+     around the body of a <script>. The typing test's inline scripts
+     (partials/practice/typing-shell.njk) are in every load of "/" and
+     "/practice/", and carry the comments that explain them; the page
+     needs neither the comments nor the spaces. Syntax is left as it is
+     (no target), and a script esbuild cannot read ships as written. */
+  eleventyConfig.addPairedShortcode("minscript", (content) => {
+    try {
+      return esbuild.transformSync(content, { loader: "js", minify: true, legalComments: "none" }).code.trim();
+    } catch (e) {
+      console.warn("[minscript] left as written:", e && e.message ? e.message.split("\n")[0] : e);
+      return content;
+    }
+  });
+
+  return {
+    dir: {
+      input: "src",
+      output: "_site",
+      includes: "_includes",
+      data: "_data",
+    },
+    templateFormats: ["njk", "md", "html", "css"],
+    markdownTemplateEngine: "njk",
+    htmlTemplateEngine: "njk",
+  };
+}

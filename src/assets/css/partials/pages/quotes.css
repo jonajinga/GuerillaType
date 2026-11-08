@@ -1,0 +1,190 @@
+/* The library's lists: books (/library/), quotes, poetry, idioms and
+   parables, and the word lists' search (the owner's request of 1
+   November 2026: cleaner and more minimal). Calm lists rather than
+   tables: a search, filters where they help, one row per piece with its
+   title, one quiet line, its marks and Type, and no rules or boxes. The
+   quotes page adds your collections. */
+
+/* One reading column under the centered title, so a row's Type sits
+   near its words. */
+.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
+/* A paragraph here is as wide as its box. The site's default for one is
+   68ch, and a ch is the zero of whatever font is drawing, narrower in
+   the stand-in that shows first: text in a box sized in ch moved when
+   the fonts arrived. */
+.lib-item__line,.lib-summary__count,.lib-empty,.collection__empty,.lib-collecting p{max-width:none}
+
+/* ── The toolbar ──────────────────────────────────────────────────── */
+.lib-tools{display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-3)}
+.lib-tools__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.lib-search{position:relative;flex:1 1 16rem;min-width:0;display:block}
+.lib-search > .icon{position:absolute;left:.85rem;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--fg-2);pointer-events:none}
+.lib-search input{padding-left:2.6rem}
+.lib-tools__row > .btn .icon{width:18px;height:18px}
+
+/* Filter chips (the quotes' lengths and favorites): pills, filled when
+   pressed. */
+.lib-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.lib-chip{
+  display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .9rem;
+  border:0;border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.lib-chip .icon{width:16px;height:16px}
+.lib-chip:hover{background:var(--bg-3)}
+.lib-chip[aria-pressed="true"],.lib-chip[aria-pressed="true"]:hover{background:var(--fg-0);color:var(--bg-0)}
+.lib-chip[aria-pressed="true"] .icon{fill:currentColor}
+
+/* The books' three filters. */
+.lib-select{flex:1 1 11rem;width:auto;min-width:0}
+
+/* ── The line above the list: how many, and what to do with them ──── */
+.lib-summary{
+  display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);min-height:44px;margin-block:0 var(--space-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;
+}
+.lib-summary__count{margin:0}
+.lib-summary__link{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem;margin:0;
+  border:0;background:transparent;color:var(--fg-1);cursor:pointer;
+  font:inherit;font-weight:var(--fw-medium);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;
+}
+.lib-summary__link:hover{color:var(--fg-0);text-decoration-color:currentColor}
+.lib-summary__link[hidden]{display:none}
+
+/* "Add quotes" on a collection: which one is being filled. */
+.lib-collecting{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);
+  padding:var(--space-3) var(--space-4);margin-block:0 var(--space-3);
+  background:var(--bg-1);border-radius:var(--radius);font-family:var(--font-sans);
+}
+.lib-collecting[hidden]{display:none}
+.lib-collecting p{margin:0}
+
+/* ── The list ─────────────────────────────────────────────────────── */
+/* Every list is in its page's HTML (it was drawn by a script from a JSON
+   file until 1 November 2026, which made it a phone's largest paint, two
+   seconds late, and needed a screen-tall placeholder to hold still). */
+.lib-list{list-style:none;margin:0;padding:0}
+.lib-item{
+  display:grid;grid-template-columns:minmax(0, 1fr) auto auto;align-items:center;gap:var(--space-3);
+  padding:var(--space-3) var(--space-3);margin:0 calc(-1 * var(--space-3));
+  border-radius:var(--radius);
+  transition:background var(--t-fast) var(--ease);
+}
+.lib-item[hidden]{display:none}
+/* Only where there is a pointer to rest on it: a tap would leave it lit. */
+@media (hover:hover){
+  .lib-item:hover{background:var(--bg-1)}
+  .lib-item:hover .lib-item__type.btn{background:var(--bg-2)}
+}
+.lib-item__main{min-width:0}
+.lib-item__title{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;
+  color:var(--fg-0);text-decoration:none;
+}
+.lib-item__title:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+.lib-item__line{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  margin:.15rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);
+}
+/* The marks arrive with the script, into a space kept for them (a check,
+   and on a quote a heart), so the title beside them does not rewrap. */
+/* Room for every mark a row can carry (typed and read; a quote's heart
+   too), kept whether they show or not, so a mark arriving moves nothing. */
+.lib-item__marks{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:calc(32px + var(--space-2));color:var(--fg-1)}
+#quotes-list .lib-item__marks{min-width:calc(48px + 2 * var(--space-2))}
+.lib-item__mark{display:inline-flex}
+.lib-item__mark .icon{width:16px;height:16px}
+.lib-item__mark--fav .icon{fill:currentColor}
+/* Type, quiet: a light fill and a smaller box than a page's buttons,
+   forty times down a screen. A full 44 px on a touch screen. */
+.lib-item__type.btn{min-width:4.5rem;min-height:34px;padding:0 .85rem;background:var(--bg-1);font-weight:var(--fw-medium)}
+.lib-item__type.btn:hover,.lib-item__type.btn:focus-visible{background:var(--bg-3)}
+@media (pointer:coarse){.lib-item__type.btn{min-height:44px}}
+.lib-empty{margin:0;padding:var(--space-6) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.lib-empty[hidden]{display:none}
+
+/* A book's row: how far you are, in a space kept for it so the
+   figure's arrival moves nothing. */
+.library-row{grid-template-columns:minmax(0, 1fr) auto}
+/* One line, cut short if it must: on a phone the line wrapped one way in
+   the stand-in font and another in Inter, and the rows moved when the
+   fonts arrived. */
+.library-row .lib-item__line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-row__progress{
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:6rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;
+}
+.library-row__progress .icon{width:16px;height:16px}
+.library-row__read{display:inline-flex;margin-right:.2rem}
+
+/* A cover in a list (partials/cover.njk, lib/cover-sheets.js): a
+   thumbnail at the row's start, 32 by 48 for a book or story and a
+   square of 40 for a parable's picture, drawn from the page's sheet
+   (the element's own style says where in it). Its box is set here, so
+   nothing moves when the sheet arrives; a row without a picture keeps
+   the space, empty, so the titles stay in line. */
+.lib-list--covers .lib-item{grid-template-columns:32px minmax(0, 1fr) auto auto}
+.lib-list--covers .library-row{grid-template-columns:32px minmax(0, 1fr) auto}
+.lib-list--art .lib-item{grid-template-columns:40px minmax(0, 1fr) auto auto}
+.lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);background-color:var(--bg-1);background-repeat:no-repeat}
+.lib-item__cover--art{width:40px;height:40px}
+.lib-item__cover--none{background:none}
+
+/* The way to suggest a piece, one quiet line under the list. */
+.lib-suggest{margin-block:var(--space-7) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.lib-suggest a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.lib-suggest a:hover{color:var(--fg-0);text-decoration-color:currentColor}
+
+/* ── Your collections (the quotes page) ───────────────────────────── */
+.lib-collections{margin-top:var(--space-8)}
+.lib-collections__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.lib-collections__head h2{margin:0;font-size:var(--fs-600)}
+.collections-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
+@media (min-width:1024px){.collections-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}}
+.collections-grid > .lib-empty{grid-column:1 / -1;padding:var(--space-4) 0;text-align:left}
+.collection{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius)}
+.collection__head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.collection__name{margin:0;font-size:var(--fs-500);overflow-wrap:anywhere}
+.collection__count{flex:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.collection__list{margin:0;padding:0;list-style:none;counter-reset:coll}
+.collection__list li{display:flex;align-items:center;gap:var(--space-2);counter-increment:coll;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.collection__list li::before{content:counter(coll);min-width:1.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.collection__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.collection__row-actions{display:flex;flex:none}
+.collection__row-actions .btn--icon{width:36px;height:36px;min-height:36px;color:var(--fg-2)}
+.collection__row-actions .btn--icon .icon{width:18px;height:18px}
+.collection__row-actions .btn--icon[disabled]{opacity:.35}
+.collection__empty{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto}
+
+@media (max-width:600px){
+  /* The random pick keeps to the search's line as an icon button; its
+     name stays for a screen reader and in its tooltip. */
+  .lib-tools__row > .btn{width:44px;padding:0}
+  .lib-tools__row > .btn span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .lib-search{flex-basis:0}
+  .lib-select{flex-basis:calc(50% - var(--space-2))}
+  .lib-item{gap:var(--space-2)}
+  .lib-item__type.btn{min-width:0}
+}
+@media (pointer:coarse){.lib-chip{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.lib-item,.lib-chip{transition:none}}
+
+/* The library a hundred books to a page (src/library.njk). */
+.lib-pager{max-width:var(--col-list);margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
+.lib-pager[hidden]{display:none}
+.lib-pager .btn{gap:var(--space-1)}
+.lib-pager .btn .icon{width:18px;height:18px}
+.lib-pager__list{display:flex;flex-wrap:wrap;gap:var(--space-1);list-style:none;margin:0;padding:0}
+.lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.25rem;padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lib-pager__list a{color:var(--fg-1)}
+.lib-pager__list a:hover{background:var(--bg-1)}
+.lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
+.lib-more{max-width:var(--col-list);margin:var(--space-4) auto 0;text-align:center}
+.lib-more[hidden]{display:none}
+.lib-gone{max-width:var(--col-list);margin:0 auto var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.lib-gone[hidden]{display:none}

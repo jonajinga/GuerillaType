@@ -1,0 +1,9 @@
+---
+permalink: /data/themes.json
+eleventyExcludeFromCollections: true
+---
+{#- Every theme's id, kind and name, for the random theme after a run
+   (assets/js/theme-auto.js) and the favorites in the test's Quick
+   settings (assets/js/pages/quick-settings.js). Generated from
+   src/_data/themes.js. -#}
+[{% for t in themes %}{"id":"{{ t.id }}","mode":"{{ t.mode }}","name":{{ t.name | dump | safe }}}{% if not loop.last %},{% endif %}{% endfor %}]

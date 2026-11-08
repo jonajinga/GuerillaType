@@ -1,0 +1,18 @@
+---
+# One page per short story (src/_data/stories.js). The page body is the
+# book page's, from the shared partial: a story is typed like a book.
+pagination:
+  data: stories
+  size: 1
+  alias: book
+  addAllPagesToCollections: true
+permalink: "/stories/{{ book.slug }}/"
+layout: layouts/base.njk
+eleventyComputed:
+  # `| safe` for the reason given in library-detail.njk.
+  title: "{{ book.title | safe }} by {{ book.author | safe }}"
+  description: "Type {{ book.title | safe }}, a short story by {{ book.author | safe }}, a page at a time. The text is in the public domain, and your place in it is kept."
+  ogImage: "/og/story/{{ book.slug }}.png"
+  ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, a short story to type on GuerillaType"
+---
+{% include "partials/book-reader.njk" %}

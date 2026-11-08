@@ -1,0 +1,124 @@
+import { DAY_MS, isoIn, nowIso } from "./crypto.js";
+import { TICKET_TTL_MS } from "./lb/ticket.js";
+import type { Env } from "./env.js";
+
+/* Retention, in one place.
+
+   Every table here holds rows that stop being useful at a known moment,
+   and the privacy page states how long each is kept. A promise like that
+   is only true if something actually deletes the rows on time even when
+   nobody is using the site, so this runs from a Cron Trigger once an hour
+   (wrangler.jsonc, "triggers") as well as opportunistically from the
+   request paths that create the rows.
+
+   What it removes, and when:
+   - sign-in links: a used one as soon as it has expired, an unused one
+     about a day after it expired (kept that long so the per-address daily
+     limit in auth/email.ts can count it);
+   - sessions, as soon as they have expired (a signed-out session is
+     deleted on the spot, in auth/session.ts);
+   - profile tombstones, a year after the deletion they record;
+   - the daily mail counters, after a week;
+   - leaderboard tickets that were never spent, once they have expired
+     (a spent ticket is deleted when it is spent, in lb/routes.ts);
+   - the R2 objects of deleted accounts, which are swept once more each
+     hour for a day after the deletion and then the id is forgotten.
+
+   Each statement removes a bounded batch and the loop stops after a
+   bounded number of rounds, so one run can never become a scan that eats
+   the database's daily read allowance. Whatever is left is taken next
+   hour. */
+
+/* A profile tombstone stops a device that has not heard about a deletion
+   from uploading the profile back. A device that has been away for a
+   year is no longer a realistic case, and keeping the record forever
+   would grow the manifest every device downloads. */
+export const TOMBSTONE_TTL_DAYS = 365;
+
+const BATCH = 500;
+const MAX_ROUNDS = 20;
+const DELETED_USER_RECHECK_MS = DAY_MS;
+const MAIL_BUDGET_KEEP_DAYS = 7;
+
+/* Delete every R2 object under a prefix. R2 has no cascade and no
+   delete-by-prefix, so list and delete in pages. `keep` spares the keys
+   it returns true for. */
+export async function deletePrefix(env: Env, prefix: string, keep?: (key: string) => boolean): Promise<number> {
+  let removed = 0;
+  let cursor: string | undefined;
+  do {
+    const listed = await env.SYNC.list({ prefix, cursor });
+    const doomed = listed.objects.map((o) => o.key).filter((k) => !keep || !keep(k));
+    if (doomed.length) {
+      await env.SYNC.delete(doomed);
+      removed += doomed.length;
+    }
+    cursor = listed.truncated ? listed.cursor : undefined;
+  } while (cursor);
+  return removed;
+}
+
+export const sweepUserPrefix = (env: Env, userId: string) => deletePrefix(env, `u/${userId}/`);
+
+/* Sign-in links that have expired and were used, and those whose expiry
+   is more than a day past whether used or not. Reads the expires_at index
+   (migration 0005) over expired rows only, and the table holds at most a
+   couple of days of links, which MAIL_DAILY_LIMIT bounds. */
+export async function sweepExpiredLinks(env: Env, limit: number): Promise<number> {
+  const r = await env.DB.prepare(
+    `DELETE FROM magic_links WHERE id IN (
+       SELECT id FROM magic_links
+        WHERE expires_at < ? AND (used_at IS NOT NULL OR expires_at < ?)
+        LIMIT ?)`,
+  ).bind(nowIso(), isoIn(-DAY_MS), limit).run();
+  return r.meta.changes ?? 0;
+}
+
+async function inRounds(step: () => Promise<number>): Promise<void> {
+  for (let i = 0; i < MAX_ROUNDS; i++) {
+    if ((await step()) < BATCH) return;
+  }
+}
+
+export async function runSweep(env: Env): Promise<void> {
+  const now = nowIso();
+
+  await inRounds(() => sweepExpiredLinks(env, BATCH));
+
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM sessions WHERE id IN (SELECT id FROM sessions WHERE expires_at <= ? LIMIT ?)`,
+  ).bind(now, BATCH).run()).meta.changes ?? 0);
+
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM profile_tombstones WHERE rowid IN
+       (SELECT rowid FROM profile_tombstones WHERE deleted_at < ? LIMIT ?)`,
+  ).bind(isoIn(-TOMBSTONE_TTL_DAYS * DAY_MS), BATCH).run()).meta.changes ?? 0);
+
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM lb_tickets WHERE nonce IN (SELECT nonce FROM lb_tickets WHERE issued_at < ? LIMIT ?)`,
+  ).bind(isoIn(-TICKET_TTL_MS), BATCH).run()).meta.changes ?? 0);
+
+  await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
+    .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+
+  /* Deleted accounts. auth/routes.ts deleteAccount sweeps the prefix
+     itself, and an upload that lands afterwards removes its own object
+     (sync/routes.ts, push). This is the backstop for the cases neither
+     can cover: the Worker stopped between the two steps, R2 failed, or
+     an upload could not reach D1 to find out its account was gone. A
+     day of hourly passes outlasts any upload that was in flight. */
+  const { results } = await env.DB.prepare(
+    `SELECT id, deleted_at FROM deleted_users ORDER BY deleted_at LIMIT 100`,
+  ).all<{ id: string; deleted_at: string }>();
+  const expiredBefore = isoIn(-DELETED_USER_RECHECK_MS);
+  for (const row of results ?? []) {
+    try {
+      await sweepUserPrefix(env, row.id);
+      if (row.deleted_at < expiredBefore) {
+        await env.DB.prepare(`DELETE FROM deleted_users WHERE id = ?`).bind(row.id).run();
+      }
+    } catch (e) {
+      console.error("[guerillatype-api] sweep of a deleted account's objects failed; retrying next hour", e);
+    }
+  }
+}

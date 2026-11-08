@@ -1,0 +1,32 @@
+---
+layout: layouts/base.njk
+---
+<div class="article-layout{% if cta %} has-cta{% endif %}">
+
+  <aside class="article-toc" aria-label="On this page">
+    <div class="article-toc__title">On this page</div>
+    <nav class="article-toc__list"></nav>
+  </aside>
+
+  <article class="article-body">
+    {# Title only (the owner's decision of 31 October 2026: pages keep
+       just their titles, and how the site works is told in the guide). #}
+    <header class="article-head">
+      <h1>{{ title }}</h1>
+    </header>
+    {{ content | safe }}
+  </article>
+
+  {% if cta %}
+  <aside class="article-cta">
+    <h3>{{ cta.title }}</h3>
+    <p>{{ cta.body }}</p>
+    {% for action in cta.actions %}
+    <a class="btn{% if action.primary %} btn--primary{% endif %}" href="{{ action.url }}">{{ action.label }}</a>
+    {% endfor %}
+  </aside>
+  {% endif %}
+
+</div>
+
+<script type="module" src="/assets/js/auto-toc.js?v={{ cssVersion }}"></script>

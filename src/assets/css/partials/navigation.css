@@ -1,0 +1,447 @@
+/* Navigation: the header, its section panels, the phone menu, the bottom
+   bar and the footer (plans/navigation.md, sections 5 to 8; the owner's
+   decisions of 31 October in plans/app.md). Written in the flat and
+   quiet look: tinted fills instead of borders, the small radius, a faint
+   shadow only under what floats (a panel, the menu), 150 ms fades and
+   slides, and nothing moving when reduced motion is asked for.
+
+   Widths: from 768 px the header holds the four sections (Practice,
+   Learn and Library in a row, You among the tools at the right, beside
+   Settings); below it the bottom bar does, on screens at least 500 px tall (phones in portrait).
+   Shorter screens (landscape phones, 400% zoom) get the header's Menu
+   button instead. */
+
+/* ---- The header ---- */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:var(--bg-0);
+  border-bottom:1px solid var(--rule-soft);
+}
+.site-header__inner{
+  display:flex;align-items:center;gap:var(--space-4);
+  min-height:56px;min-width:0;
+  /* On the page column's edges (--frame-pad, tokens.css): the mark
+     starts where the page's content starts, at every width. */
+  padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left));
+}
+.site-brand{
+  display:inline-flex;align-items:center;gap:.6rem;flex-shrink:0;
+  min-height:44px;padding-right:var(--space-1);
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  border-radius:var(--radius);
+}
+.site-brand:hover{color:var(--fg-0)}
+.site-brand__mark{display:block;width:32px;height:32px;object-fit:contain;flex-shrink:0}
+.site-brand__name{font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:1.0625rem;letter-spacing:-.015em;line-height:1}
+
+/* ---- The section buttons (768 px and wider) ---- */
+.section-nav{display:none}
+.section-nav__list{display:flex;align-items:center;gap:var(--space-1);margin:0;padding:0;list-style:none}
+.section-nav__item{position:relative}
+.section-nav__button{
+  position:relative;display:inline-flex;align-items:center;gap:.3rem;
+  height:44px;padding:0 .7rem;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.section-nav__button:hover,
+.section-nav__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+.section-nav__button .icon{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.section-nav__button[aria-expanded="true"] .icon{transform:rotate(180deg)}
+/* The section that holds this page: a 2 px underline, not color alone. */
+.section-nav__button[aria-current="true"]{color:var(--fg-0)}
+.section-nav__button[aria-current="true"]::after{
+  content:"";position:absolute;left:.7rem;right:.7rem;bottom:5px;height:2px;
+  border-radius:2px;background:var(--fg-0);
+}
+
+/* ---- A section's panel ---- */
+.section-panel{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:60;
+  min-width:220px;
+  /* As tall as its links and no taller; past the window it scrolls. */
+  max-height:calc(100vh - var(--header-h, 56px) - 16px);
+  max-height:calc(100dvh - var(--header-h, 56px) - 16px);
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--space-2);
+  background:var(--bg-1);color:var(--fg-0);
+  border-radius:var(--radius);box-shadow:var(--shadow-2);
+}
+.section-panel[hidden]{display:none}
+/* A panel from a button at the right of the header (You) hangs from
+   the button's right edge, so it never runs off the window. */
+.section-panel--end{left:auto;right:0}
+.section-panel__groups{display:flex;gap:var(--space-2);align-items:flex-start}
+.section-panel__group{min-width:12rem}
+/* Four groups (Learn: Lessons, Drills, Challenges and Games) sit two by
+   two, so the panel fits a tablet's width; from 1280 px, in one row. */
+.section-panel--4 .section-panel__groups{display:grid;grid-template-columns:repeat(2, minmax(12rem, auto));gap:var(--space-1) var(--space-2)}
+@media (min-width:1280px){
+  .section-panel--4 .section-panel__groups{grid-template-columns:repeat(4, minmax(12rem, auto))}
+}
+.section-panel__label{
+  margin:0;padding:.5rem .75rem .25rem;
+  font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);
+}
+.section-panel__list{margin:0;padding:0;list-style:none}
+.section-panel__row{display:flex;align-items:center;gap:var(--space-3);border-radius:var(--radius-sm)}
+.section-panel__row[hidden]{display:none}
+.section-panel__link{
+  flex:1 1 auto;display:flex;align-items:center;min-height:44px;padding:0 .75rem;
+  border-radius:var(--radius-sm);
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);
+}
+/* The fill marks the whole row, so a note beside a link sits inside it. */
+.section-panel__row:hover{background:var(--bg-2)}
+.section-panel__link:hover{color:var(--fg-0)}
+.section-panel__row:has(> .section-panel__link[aria-current="page"]){background:var(--bg-2)}
+.section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
+.section-panel__note{flex:0 0 auto;padding-right:.75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2);white-space:nowrap}
+.section-panel__note[hidden]{display:none}
+/* Scroll cues, set by nav.js only when a panel really overflows. */
+.section-panel::before,
+.section-panel::after{
+  content:"";position:sticky;left:0;right:0;display:block;height:var(--space-5);
+  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) ease;
+}
+.section-panel::before{top:calc(var(--space-2) * -1);margin-bottom:calc(var(--space-5) * -1);background:linear-gradient(to bottom, var(--bg-1), transparent)}
+.section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
+.section-panel[data-overflowing="true"]:not([data-at-top="true"])::before{opacity:1}
+.section-panel[data-overflowing="true"]:not([data-at-end="true"])::after{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .section-panel:not([hidden]){animation:section-panel-in var(--t-fast) var(--ease)}
+}
+@keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---- Search, theme, Settings, You and Menu ---- */
+.site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
+/* The last button is a quiet icon: its icon's box ends on the column's
+   right edge, and its hit area hangs outside it (plans/design-system.md,
+   "Alignment"): Menu where it shows (a phone held sideways), You from
+   768 px. The buttons before it keep their whole box, so none overlaps
+   the next. */
+.header-menu{margin-right:calc((20px - 44px) / 2)}
+@media (min-width:768px){
+  .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((20px - 44px) / 2)}
+  /* Its panel ends where the icon does, on the column's edge, not
+     where the button's hanging hit area does. */
+  .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 20px) / 2)}
+}
+.header-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+  font-family:var(--font-sans);font-size:.875rem;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.header-button:hover{background:var(--bg-1);color:var(--fg-0)}
+.header-menu{position:relative}
+.header-button .icon{width:20px;height:20px}
+/* Search: an icon below 1024 px; from there a quiet field-like button,
+   one tinted fill holding the icon, the word and the shortcut, with no
+   outline and no key cap drawn around the shortcut. */
+.header-search__label,.header-search__key{display:none}
+.header-search__key{
+  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);letter-spacing:.02em;
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+}
+.header-theme{display:none}
+.header-menu{display:none}
+/* Settings and You (the owner's request of 7 November 2026): icon
+   buttons at the right from 768 px. Settings is a link; You opens its
+   section's panel. The page or section they lead to is marked as a
+   section button is, with a 2 px underline, not color alone. */
+.header-link,.header-tool{display:none}
+.header-link,.header-tool__button{position:relative;text-decoration:none}
+.header-tool__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+.header-link[aria-current],
+.header-tool__button[aria-current]{color:var(--fg-0)}
+.header-link[aria-current]::after,
+.header-tool__button[aria-current]::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;
+  border-radius:2px;background:var(--fg-0);
+}
+
+@media (min-width:768px){
+  .site-header__inner{gap:var(--space-3)}
+  .section-nav{display:block}
+  .header-theme,.header-link{display:inline-flex}
+  .header-tool{display:block}
+}
+@media (min-width:1024px){
+  .site-header__inner{gap:var(--space-5)}
+  .header-search{gap:.5rem;padding:0 .875rem 0 .75rem;background:var(--bg-1);min-width:12rem;justify-content:flex-start}
+  /* In a light theme the tint alone barely parts from the paper (the
+     owner's request of 1 November 2026), so the field takes the
+     boundary line every field has (--rule, 3:1 or more on paper). A
+     dark theme's tint stands out on its own, and keeps no line. A
+     browser without light-dark() keeps the transparent border. */
+  .header-search{border:1px solid transparent;border-color:light-dark(var(--rule), transparent)}
+  .header-search:hover{background:var(--bg-2)}
+  .header-search .icon{width:18px;height:18px;color:var(--fg-2)}
+  .header-search__label{display:inline;color:var(--fg-2)}
+  .header-search__key{display:inline;margin-left:auto}
+}
+/* Phones and small tablets: the mark alone where room is short. */
+@media (max-width:479px){
+  .site-brand__name{display:none}
+}
+/* Where the bottom bar is not showing (landscape, short screens), the
+   header carries the Menu button. */
+@media (max-width:767px) and (max-height:499px){
+  .header-menu{display:inline-flex}
+}
+
+/* ---- While a test runs ----
+   The header stays, at every width (the owner's request of 1 November
+   2026). It used to fade on a computer and scroll away on a phone when
+   the text took focus, and the page moved with it as a run began. */
+
+/* ---- A phone's header: the mark, and the test's controls beside it ----
+   The slot holds the typing test's bar below 768 px (typing-shell.njk
+   moves it in); Search lives in the Menu and in the test's More menu. */
+.site-header__slot{display:none}
+@media (max-width:767px){
+  .site-header__inner{gap:var(--space-2)}
+  .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+  .site-header__slot:empty{display:none}
+  .header-search{display:none}
+}
+
+/* ---- The bottom bar (phones in portrait) ---- */
+.tab-bar{display:none}
+@media (max-width:767px) and (min-height:500px){
+  .tab-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;
+    display:grid;grid-template-columns:repeat(5, minmax(64px, 1fr));
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:var(--bg-1);border-top:1px solid var(--rule-soft);
+  }
+  /* Any reason to step aside (nav.js) hides it at once, with no slide. */
+  .tab-bar[data-hide]:not([data-hide=""]){display:none}
+  .tab-bar[data-returning]{animation:tab-bar-in var(--t-fast) var(--ease)}
+  /* Room for the bar, so nothing is ever behind it, and focus is never
+     hidden under it (WCAG 2.4.11). Kept while it steps aside, so the
+     page does not jump when it comes back. */
+  body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  /* The toast lifts clear of it; the back-to-top button gives way to it
+     (pressing the current tab again scrolls to the top). */
+  html body .toast{bottom:calc(56px + env(safe-area-inset-bottom) + var(--space-3))}
+  #back-to-top{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .tab-bar[data-returning]{animation:none}
+}
+@keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
+.tab-bar__tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:64px;min-height:56px;padding:4px 2px;border:0;
+  background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
+  font-family:var(--font-sans);
+}
+.tab-bar__tab:hover{color:var(--fg-0)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:var(--radius)}
+.tab-bar__icon .icon{width:24px;height:24px}
+.tab-bar__label{font-size:.8125rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.tab-bar__tab[aria-current],
+.tab-bar__tab--menu[aria-expanded="true"]{color:var(--fg-0)}
+.tab-bar__tab[aria-current] .tab-bar__label,
+.tab-bar__tab--menu[aria-expanded="true"] .tab-bar__label{font-weight:var(--fw-semibold)}
+.tab-bar__tab[aria-current] .tab-bar__icon,
+.tab-bar__tab--menu[aria-expanded="true"] .tab-bar__icon{background:var(--bg-3)}
+@media (forced-colors:active){
+  .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
+  .section-nav__button[aria-current="true"]::after,
+  .header-link[aria-current]::after,.header-tool__button[aria-current]::after{background:CanvasText}
+  /* Fills are dropped in forced colors; a field-like button keeps its shape. */
+  .phone-menu__search{border:1px solid ButtonText}
+}
+@media (forced-colors:active) and (min-width:1024px){
+  .header-search{border:1px solid ButtonText}
+}
+
+/* ---- A tab's sheet (Library) ----
+   Rises from the bottom edge in the bar's own fill, with the same 48 px
+   rows as the phone menu. The <dialog> is only the box the sheet sits
+   in, so a tap on the dimmed page lands on it and closes it (nav.js). */
+.tab-sheet{
+  position:fixed;inset:auto 0 0 0;
+  width:100%;max-width:none;max-height:calc(100dvh - 48px);
+  margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
+  overflow:visible;
+}
+.tab-sheet::backdrop{background:rgba(0,0,0,.35)}
+html:has(.tab-sheet[open]){overflow:hidden}
+.tab-sheet__inner{
+  max-width:40rem;margin:0 auto;
+  max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--space-1) max(var(--space-3), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  background:var(--bg-1);border-top:1px solid var(--rule-soft);
+  border-radius:var(--radius) var(--radius) 0 0;box-shadow:var(--shadow-2);
+  touch-action:pan-y;
+}
+@media (prefers-reduced-motion:no-preference){
+  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-fast) var(--ease)}
+}
+@keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+.tab-sheet__handle{display:block;width:36px;height:4px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule)}
+.tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
+.tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.tab-sheet__title:focus{outline:none}
+.tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.tab-sheet__close{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+}
+.tab-sheet__close .icon{width:22px;height:22px}
+.tab-sheet__close:hover{background:var(--bg-2);color:var(--fg-0)}
+.tab-sheet__list{margin:0;padding:0;list-style:none}
+.tab-sheet__link{
+  display:flex;align-items:center;min-height:48px;padding:0 var(--space-3);
+  border-radius:var(--radius);color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:1rem;
+}
+.tab-sheet__link:hover{background:var(--bg-2);color:var(--fg-0)}
+.tab-sheet__link[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
+@media (forced-colors:active){
+  .tab-sheet__inner{border:1px solid CanvasText}
+  .tab-sheet__handle{background:CanvasText}
+  .tab-sheet__link[aria-current="page"]{outline:2px solid CanvasText;outline-offset:-2px}
+}
+
+/* ---- The phone menu ---- */
+.phone-menu{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;
+  background:var(--bg-0);color:var(--fg-0);
+  /* The whole sheet scrolls as one; only the top row stays put. */
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.phone-menu::backdrop{background:rgba(0,0,0,.35)}
+/* The page behind does not scroll while the menu is open. */
+html:has(.phone-menu[open]){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .phone-menu[open]{animation:phone-menu-in var(--t-fast) var(--ease)}
+}
+@keyframes phone-menu-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.phone-menu__top{
+  position:sticky;top:0;z-index:1;
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:56px;padding:0 max(var(--space-2), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
+  background:var(--bg-0);border-bottom:1px solid var(--rule-soft);
+}
+.phone-menu__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.phone-menu__title:focus{outline:none}
+.phone-menu__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.phone-menu__close{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+}
+.phone-menu__close:hover{background:var(--bg-1);color:var(--fg-0)}
+.phone-menu__close .icon{width:22px;height:22px}
+.phone-menu__body{
+  max-width:40rem;margin:0 auto;
+  padding:var(--space-4) max(var(--space-4), env(safe-area-inset-right)) calc(var(--space-6) + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+}
+.phone-menu__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.phone-menu__action{
+  display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--space-3);
+  border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);text-decoration:none;text-align:center;
+}
+.phone-menu__action:hover{background:var(--bg-3);color:var(--fg-0)}
+.phone-menu__action--primary{background:var(--fg-0);color:var(--bg-0)}
+.phone-menu__action--primary:hover{background:var(--accent-deep);color:var(--bg-0)}
+.phone-menu__search{
+  display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;margin-top:var(--space-3);padding:0 var(--space-3);
+  border:0;border-radius:var(--radius);
+  background:var(--bg-1);color:var(--fg-2);cursor:pointer;
+  font-family:var(--font-sans);font-size:1rem;text-align:left;
+}
+.phone-menu__search .icon{width:20px;height:20px}
+.phone-menu__section{margin-top:var(--space-5)}
+.phone-menu__heading{margin:0 0 var(--space-1);padding:0 var(--space-3);font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);color:var(--fg-0);letter-spacing:0}
+.phone-menu__label{margin:var(--space-3) 0 0;padding:0 var(--space-3);font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}
+.phone-menu__list{margin:0;padding:0;list-style:none}
+.phone-menu__list--two{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-2)}
+.phone-menu__row{display:flex;align-items:center;gap:var(--space-3);border-radius:var(--radius)}
+.phone-menu__row[hidden]{display:none}
+.phone-menu__link{
+  flex:1 1 auto;display:flex;align-items:center;min-height:48px;padding:0 var(--space-3);
+  border-radius:var(--radius);color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:1rem;
+}
+.phone-menu__row:hover{background:var(--bg-1)}
+.phone-menu__link:hover{color:var(--fg-0)}
+.phone-menu__row:has(> .phone-menu__link[aria-current="page"]){background:var(--bg-1)}
+.phone-menu__link[aria-current="page"]{font-weight:var(--fw-semibold)}
+.phone-menu__note{flex:0 1 auto;padding-right:var(--space-3);font-family:var(--font-sans);font-size:.875rem;color:var(--fg-2);text-align:right}
+.phone-menu__note[hidden]{display:none}
+.phone-menu__settings{margin-top:var(--space-5);padding-top:var(--space-3);border-top:1px solid var(--rule-soft)}
+.phone-menu__switch,
+.phone-menu__install{
+  display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:0 var(--space-3);
+  border:0;border-radius:var(--radius);background:transparent;color:var(--fg-0);cursor:pointer;
+  font-family:var(--font-sans);font-size:1rem;text-align:left;
+}
+.phone-menu__switch:hover,.phone-menu__install:hover{background:var(--bg-1)}
+.phone-menu__install[hidden]{display:none}
+.phone-menu__install .icon{width:20px;height:20px;color:var(--fg-1)}
+.phone-menu__switch-label{flex:1 1 auto}
+.phone-menu__track{position:relative;flex:0 0 auto;width:44px;height:26px;border-radius:var(--radius-pill);background:var(--rule);transition:background var(--t-fast) var(--ease)}
+.phone-menu__knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--bg-0);box-shadow:var(--shadow-1);transition:transform var(--t-fast) var(--ease)}
+.phone-menu__switch[aria-checked="true"] .phone-menu__track{background:var(--fg-0)}
+.phone-menu__switch[aria-checked="true"] .phone-menu__knob{transform:translateX(18px)}
+@media (prefers-reduced-motion:reduce){
+  .phone-menu__track,.phone-menu__knob{transition:none}
+}
+@media (forced-colors:active){
+  .phone-menu__track{border:1px solid CanvasText}
+  .phone-menu__knob{background:CanvasText}
+}
+
+/* ---- The footer: one line of text links ----
+   Six short words fit one line from 375 px; on a narrower phone they
+   wrap to two, centered. Each link keeps a 44 px tall target, and the
+   side padding shrinks on a phone so the six fit on one line there. */
+.site-footer{
+  margin-top:var(--space-12);
+  padding:var(--space-4) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
+  border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);text-align:center;
+}
+.site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
+.site-footer__links a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;
+  color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm);white-space:nowrap;
+}
+@media (max-width:479px){
+  .site-footer__links{gap:0}
+  .site-footer__links a{padding:0 .25rem}
+}
+.site-footer__links a:hover,
+.site-footer__links a:focus-visible{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
+.site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+
+/* ---- Touch screens: a tap leaves no hover fill behind ---- */
+@media (hover:none){
+  .section-nav__button:not([aria-expanded="true"]):hover,
+  .header-theme:hover,.header-menu:hover,.header-link:hover,
+  .header-tool__button:not([aria-expanded="true"]):hover,
+  .phone-menu__close:hover,
+  .phone-menu__row:not(:has(> [aria-current])):hover,
+  .phone-menu__switch:hover,.phone-menu__install:hover,
+  .tab-sheet__close:hover,.tab-sheet__link:not([aria-current]):hover,
+  .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
+  .tab-bar__tab:not([aria-current]):not([aria-expanded="true"]):hover{color:var(--fg-2)}
+}
+
+/* ---- Printing: no navigation on paper ---- */
+@media print{
+  .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}
+}

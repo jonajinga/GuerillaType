@@ -1,0 +1,315 @@
+#!/usr/bin/env node
+/* Every registered word list is what the registry says it is.
+
+   Written with the twenty non-English languages (M7b). Until then the
+   lists were English and hand-curated, and nothing checked them. Forty
+   generated lists in alphabets nobody on the project reads fluently
+   need a machine to hold the line, and the failures worth catching are
+   quiet ones:
+
+     - a list registered in src/_data/wordlists.js whose JSON file is
+       missing or empty renders a card with "0 words" and a practice
+       link that types nothing;
+     - a word in NFD looks identical on screen and can never be typed
+       correctly, because the keyboard sends NFC;
+     - one Cyrillic or Greek look-alike inside a Latin list is
+       untypeable on that language's keyboard;
+     - a list without a recorded source and licence is a legal problem,
+       not a typing one: this project's own code is CC0, and it may only ship
+       third-party data under public-domain, CC0, CC-BY or permissive
+       terms, each recorded in THIRD-PARTY-NOTICES.md;
+     - a list whose id is not in lib/og/labels.js produces share links
+       the edge function drops the language from.
+
+   Usage: node scripts/check-word-lists.mjs
+          (no browser, no server; reads the repo, not _site) */
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+process.chdir(ROOT);   // src/_data/wordlists.js resolves its paths off cwd
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
+  ok ? pass++ : fail++;
+};
+const few = (arr, n = 6) => arr.slice(0, n).join(", ") + (arr.length > n ? ` … (+${arr.length - n})` : "");
+
+/* Every list, shown or held back (lib/wordlist-registry.js); the site's
+   own data file (src/_data/wordlists.js) holds only the shown ones. */
+const REGISTRY = await import("../lib/wordlist-registry.js");
+const wordlists = REGISTRY.ALL_LISTS;
+const SHOWN = (await import("../src/_data/wordlists.js")).default;
+const { isShareAlike } = await import("../lib/word-sources.js");
+const LANGUAGES = (await import("../src/_data/languages.js")).default;
+const { validate } = await import("../lib/og/validate.js");
+const FONTS = await import("../src/assets/js/engine/typing-fonts.js");
+const NOTICES = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
+
+const EXPECTED_LANGS = [
+  "es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk",
+  // 2026-11-01 (plans/parity.md, section 3).
+  "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "la", "bg", "sr", "mk", "be", "el",
+];
+const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
+/* Licences this project may ship word data under. NonCommercial,
+   NoDerivatives and the GPL family (GPL, LGPL, AGPL) are refused by name
+   so a careless edit to the language table fails here rather than in a
+   lawyer's inbox. ShareAlike (CC BY-SA) is allowed for word data, with
+   credit, by the owner's decision of 2026-11-02; it never applies to
+   code. A list under CC BY-SA must carry its licence in its own JSON
+   file as well (section C3). */
+const LICENCE_OK = /^(CC BY(-SA)? \d\.\d|CC0( \d\.\d)?|Public domain|MIT|BSD|Apache-2\.0)/i;
+const LICENCE_BAD = /\b(NC|ND|GPL|LGPL|AGPL)\b/;
+
+console.log("## A. The registry and the files agree");
+const byId = new Map(wordlists.map((l) => [l.id, l]));
+/* Words the site-wide word filter took out of a list after it was built
+   (scripts/filter-words.mjs). A 5k list that lost six is 4,994 long until
+   it is next rebuilt from its corpus, when the builder filters as it ranks
+   and the list is full length again. */
+const REMOVED = existsSync(join(ROOT, "src/_data/wordFilterRemoved.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "src/_data/wordFilterRemoved.json"), "utf8")) : {};
+chk(byId.size === wordlists.length, "no list id is registered twice", `${wordlists.length} lists`);
+const missing = wordlists.filter((l) => !existsSync(join("src/data/words", l.id + ".json"))).map((l) => l.id);
+chk(missing.length === 0, "every registered list has its JSON file", few(missing));
+const empty = wordlists.filter((l) => !l.runtime && l.count < 10).map((l) => l.id);
+chk(empty.length === 0, "no registered list is empty", few(empty));
+const shape = wordlists.filter((l) => !Array.isArray(l.words) || l.words.some((w) => typeof w !== "string" || !w.length)).map((l) => l.id);
+chk(shape.length === 0, "every list is a flat array of non-empty strings", few(shape));
+const nfc = wordlists.filter((l) => l.words.some((w) => w !== w.normalize("NFC"))).map((l) => l.id);
+chk(nfc.length === 0, "every word in every list is NFC-normalised", few(nfc));
+/* Five lists that predate this gate repeat entries (a token listed
+   twice in a hand-written code list, a digit group in the numbers
+   drill). Whether a repeat there is a slip or deliberate weighting is
+   an editorial question, so they are pinned rather than rewritten:
+   any OTHER list with a repeat fails, and so does a pin that has gone
+   stale. */
+const KNOWN_REPEATS = new Set(["code-py", "code-html", "code-ts", "numbers", "scrabble"]);
+const dupes = wordlists.filter((l) => new Set(l.words).size !== l.words.length).map((l) => l.id);
+const newDupes = dupes.filter((id) => !KNOWN_REPEATS.has(id));
+chk(newDupes.length === 0, "no list repeats a word (five older lists are pinned)", few(newDupes));
+const stale = [...KNOWN_REPEATS].filter((id) => !dupes.includes(id));
+chk(stale.length === 0, "and every pinned list still needs its pin", few(stale));
+const ungrouped = wordlists.filter((l) => !l.group).map((l) => l.id);
+chk(ungrouped.length === 0, "every list has a group for /wordlists/ and the pickers", few(ungrouped));
+
+console.log("\n## B. The languages");
+const codes = LANGUAGES.map((l) => l.code);
+const absent = EXPECTED_LANGS.filter((c) => !codes.includes(c));
+chk(absent.length === 0, `all ${EXPECTED_LANGS.length} expected languages are in src/_data/languages.js`, few(absent));
+chk(new Set(codes).size === codes.length, "no language code is in the table twice");
+for (const l of LANGUAGES) {
+  const allowed = new Set(Array.from(l.letters + (l.marks || "")));
+  const problems = [];
+  if (!["Latn", "Cyrl", "Grek"].includes(l.script)) problems.push(`script ${l.script}`);
+  if (l.letters !== l.letters.normalize("NFC")) problems.push("alphabet not NFC");
+  if (new Set(Array.from(l.letters)).size !== Array.from(l.letters).length) problems.push("alphabet repeats a letter");
+  if (!/^['-]*$/.test(l.marks || "")) problems.push("marks beyond apostrophe and hyphen");
+  if (!(l.lists || []).includes(`${l.code}-1k`)) problems.push("no 1k list");
+  for (const id of l.lists || []) {
+    const reg = byId.get(id);
+    if (!reg) { problems.push(`${id} not registered`); continue; }
+    const want = id.endsWith("-1k") ? 1000 : id.endsWith("-5k") ? 5000 : null;
+    const removed = REMOVED[id] || 0;
+    if (want && reg.count + removed !== want) problems.push(`${id} has ${reg.count} words${removed ? ` and ${removed} filtered out` : ""}, expected ${want}`);
+    if (!reg.lang || reg.script !== l.script) problems.push(`${id} lacks lang/script`);
+    const lower = (w) => (["tr", "az"].includes(l.code) ? w.toLocaleLowerCase(l.code) : w.toLowerCase());
+    const notLower = reg.words.filter((w) => w !== lower(w));
+    if (notLower.length) problems.push(`${id} not lowercase: ${few(notLower, 3)}`);
+    const off = reg.words.filter((w) => Array.from(w).some((ch) => !allowed.has(ch)));
+    if (off.length) problems.push(`${id} outside the alphabet: ${few(off, 3)}`);
+    const short = reg.words.filter((w) => Array.from(w).length === 1 && !(l.oneLetter || []).includes(w));
+    if (short.length) problems.push(`${id} stray one-letter tokens: ${few(short, 5)}`);
+    const edge = reg.words.filter((w) => /^['-]|['-]$/.test(w));
+    if (edge.length) problems.push(`${id} words starting or ending in a mark: ${few(edge, 3)}`);
+  }
+  // The 1k is the head of the 5k when both come from one source, so the
+  // two never disagree on rank. Since 2026-11-02 a 5k may come from
+  // another source than its 1k (sources in languages.js).
+  const k1 = byId.get(`${l.code}-1k`), k5 = byId.get(`${l.code}-5k`);
+  if (k1 && k5 && k1.source === k5.source && k1.words.some((w, i) => k5.words[i] !== w)) problems.push("1k is not the first 1,000 of the 5k");
+  chk(problems.length === 0, `${l.name} (${l.code}): ${(l.lists || []).join(", ")}`, problems.join("; "));
+}
+
+/* A list in a script the chosen typing font cannot draw is shown in a
+   stand-in family (look.js, reconcileFontForWordlist). That only works
+   if the browser side knows each language's script, and if the
+   stand-in draws everything. typing-fonts.js is a browser module and
+   cannot import this table, so the two are held together here. */
+console.log("\n## B2. Typing fonts know every language's script");
+{
+  const want = (l) => (l.script === "Cyrl" ? "cyrillic" : l.script === "Grek" ? "greek" : l.code === "vi" ? "vietnamese" : null);
+  const wrong = LANGUAGES.filter((l) => FONTS.scriptForWordlist(`${l.code}-1k`) !== want(l)).map((l) => `${l.code}: ${FONTS.scriptForWordlist(`${l.code}-1k`)}`);
+  chk(wrong.length === 0, "scriptForWordlist names the script of every language list", few(wrong));
+  const stray = Object.keys(FONTS.SCRIPT_BY_LANG).filter((c) => !codes.includes(c));
+  chk(stray.length === 0, "and names no language the table lacks", few(stray));
+  const scripts = new Set(LANGUAGES.map(want).filter(Boolean));
+  const noName = [...scripts].filter((sc) => !FONTS.SCRIPT_NAMES[sc] || !FONTS.FALLBACK_FOR[sc]);
+  chk(noName.length === 0, "every script has a name for the notice and a stand-in family", few(noName));
+  const lacked = [...new Set(FONTS.TYPING_FONTS.flatMap((f) => f.lacks || []))];
+  const badLack = lacked.filter((c) => { const l = LANGUAGES.find((x) => x.code === c); return !l || FONTS.LANG_NAMES[c] !== l.name; });
+  chk(lacked.length > 0 && badLack.length === 0, "every language a family lacks is in the table, named as the table names it", few(badLack));
+  const standIns = [...new Set(Object.values(FONTS.FALLBACK_FOR))].map((id) => FONTS.fontById(id));
+  const weak = standIns.filter((f) => !f || (f.lacks || []).length || [...scripts].some((sc) => !f.scripts.includes(sc))).map((f) => (f ? f.id : "missing"));
+  chk(standIns.length > 0 && weak.length === 0, "the stand-in family draws every script and every language", few(weak));
+  const pt = FONTS.fontById("pt-mono"), noto = FONTS.fontById("noto-sans-mono");
+  chk(!FONTS.fontCovers(pt, null, "az") && FONTS.fontCovers(noto, null, "az") && !FONTS.fontCovers(pt, "greek", "el") && FONTS.fontCovers(pt, "cyrillic", "ru"),
+    "fontCovers can refuse a family for a script or for one language's letters (PT Mono: Greek and Azerbaijani)");
+}
+
+console.log("\n## C. Provenance: a source and an allowed licence, recorded");
+chk(/^## Word lists/m.test(NOTICES), "THIRD-PARTY-NOTICES.md has a Word lists section");
+/* Each list's own source: a language's Tatoeba export, or the published
+   list named for that id in `sources` (wordfreq, FrequencyWords, CC BY-SA
+   4.0, allowed since 2026-11-02), and the English lists and the
+   misspellings, which carry theirs in the registry. */
+const DEEDS = { "CC BY 2.0 FR": "https://creativecommons.org/licenses/by/2.0/fr/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/" };
+const HOMES = { tatoeba: "https://tatoeba.org", wordfreq: "https://github.com/rspeer/wordfreq", frequencywords: "https://github.com/hermitdave/FrequencyWords", wikipedia: "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" };
+const sourced = wordlists.filter((w) => w.source);
+for (const id of ["en-1k", "en-5k", "en-10k", "en-20k", "en-50k", "misspellings"]) {
+  chk(sourced.some((w) => w.id === id), `${id} names its source`);
+}
+for (const w of sourced) {
+  const s = w.source;
+  const problems = [];
+  if (!/^https:\/\//.test(s.url || "")) problems.push("no source URL");
+  if (!LICENCE_OK.test(s.licence || "") || LICENCE_BAD.test(s.licence || "")) problems.push(`licence "${s.licence}" is not on the allowed list`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
+  if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
+  if (!NOTICES.includes(`\`${w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  /* The licence asks for the credit where the work is offered, and the
+     repo is private: the list pages print these fields, so they must be
+     there (2026-10-06 licence review). */
+  if (!DEEDS[s.licence] || s.licenceTextUrl !== DEEDS[s.licence]) problems.push("no link to the licence deed");
+  if (!HOMES[s.type] || s.homeUrl !== HOMES[s.type]) problems.push(`no link to the source's home (${s.type})`);
+  if (!s.attribution) problems.push("no attribution line");
+  chk(problems.length === 0, `${w.id}: ${s.licence || "?"} (${s.type || "?"})`, problems.join("; "));
+}
+
+console.log("\n## C3. A ShareAlike list carries its licence in its own file");
+{
+  const shapes = [];
+  for (const w of wordlists) {
+    const json = JSON.parse(readFileSync(join("src/data/words", `${w.id}.json`), "utf8"));
+    const sa = isShareAlike(w.source);
+    if (sa && (Array.isArray(json) || json.licence !== w.source.licence || json.licenceUrl !== w.source.licenceTextUrl || !json.attribution || !Array.isArray(json.words))) shapes.push(`${w.id} lacks its licence`);
+    if (!sa && !Array.isArray(json)) shapes.push(`${w.id} is not a plain array`);
+  }
+  chk(shapes.length === 0, "every CC BY-SA list's JSON names its licence, deed and authors; every other list is a plain array", few(shapes));
+  const saIds = wordlists.filter((w) => isShareAlike(w.source)).map((w) => w.id);
+  chk(saIds.length > 0 && !saIds.includes("en-1k"), "English 1k, which the first paint and ranked boards draw on, is not under ShareAlike", few(saIds));
+}
+chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-PARTY-NOTICES.md links the licence deed");
+/* The places a visitor can actually see, since this repository is
+   private and the notices file above credits nobody in public
+   (layouts review, 2026-10-08). /license/ is where every footer and
+   every list page sends people for third-party notices, so it must
+   name Tatoeba and link the deed; the practice page is where the lists
+   are typed, so its results card must carry the credit (in Details,
+   since 2026-11-07: the owner asked for nothing under the text, and the
+   licences allow any reasonable place, notes/credit-placement.md); and
+   nothing may sit under the typing surface; /humans.txt must not
+   call everything public domain. And no deed link may be
+   rel="license", which would declare GuerillaType's own page CC BY. */
+const src = (p) => readFileSync(join(ROOT, p), "utf8");
+const LIC = src("src/license.md");
+chk(LIC.includes("https://tatoeba.org") && LIC.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "/license/ credits Tatoeba and links the CC BY 2.0 FR deed");
+const SHELL = src("src/_includes/partials/practice/typing-shell.njk");
+const creditLine = (SHELL.match(/<template id="tt-list-credits">[\s\S]*?<\/template>/) || [""])[0];
+const BOOT = src("src/assets/js/pages/practice-boot.js");
+chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
+  && /function sourceCreditLines/.test(BOOT) && /detailRow\("Source"/.test(BOOT),
+  "the practice page holds the credit for the results card's Details, and the picker marks the lists that need it");
+chk(!/id="tt-list-credit"|syncListCredit|\.tt-list-credit/.test(SHELL + BOOT + src("src/assets/css/partials/components/test-bar.css")),
+  "and no credit line is drawn under the typing surface");
+chk(["wordfreq", "frequencywords", "wikipedia"].every((k) => creditLine.includes(`data-credit-kind="${k}"`)) && creditLine.includes("https://creativecommons.org/licenses/by-sa/4.0/")
+  && /data-credit-kind=/.test(SHELL.replace(creditLine, "")),
+  "and it has a CC BY-SA line for each ShareAlike source, chosen by the option's data-credit-kind");
+chk(["https://github.com/rspeer/wordfreq", "https://github.com/hermitdave/FrequencyWords", "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words", "https://creativecommons.org/licenses/by-sa/4.0/", "SUBTLEX"].every((u) => LIC.includes(u)),
+  "/license/ credits wordfreq (with SUBTLEX), FrequencyWords and Wikipedia under CC BY-SA 4.0");
+chk(/tatoeba/i.test(src("src/humans.txt")) && !/Content is public domain\./.test(src("src/humans.txt")), "/humans.txt credits Tatoeba and no longer calls all content public domain");
+const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(src(p)));
+chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Tatoeba's sentences, not our pages)", few(relLicence));
+
+/* Tatoeba's regulars (Tom, Mary and friends) star in a large share of its
+   sentences. The build drops names by a capitalisation vote; this pins
+   that none of them ranks in any list's first hundred. Czech "tom" is the
+   locative of "ten" and Russian/Ukrainian "тому" is a pronoun form, both
+   documented in build-lang-lists.mjs, so they are allowed through. */
+console.log("\n## C2. Tatoeba regulars stay out of the head of every list");
+const REGULARS = new Set(["mary", "marie", "maria", "john", "ken", "mike", "jack", "boston", "том", "мэри", "мері", "мэры", "мери", "tomas", "tomás", "tomek", "toms", "tomo", "manjo", "τομ", "μαίρη"]);
+const HOMOGRAPHS = new Set(["cs:tom", "ru:тому", "uk:тому"]);
+for (const l of LANGUAGES) {
+  const hits = [];
+  for (const id of l.lists || []) {
+    const reg = byId.get(id);
+    if (!reg) continue;
+    reg.words.slice(0, 100).forEach((w, i) => {
+      if ((REGULARS.has(w) || w === "tom") && !HOMOGRAPHS.has(`${l.code}:${w}`)) hits.push(`${id}: ${w}@${i}`);
+    });
+  }
+  chk(hits.length === 0, `${l.name}: no Tatoeba regular in the first 100`, few(hits));
+}
+
+console.log("\n## D. Code lists");
+const codeMissing = EXPECTED_CODE.filter((c) => !byId.has(`code-${c}`));
+chk(codeMissing.length === 0, "the twelve new code lists are registered", few(codeMissing));
+const nonAscii = wordlists.filter((l) => l.id.startsWith("code-") && l.words.some((w) => /[^\x20-\x7E]/.test(w))).map((l) => l.id);
+chk(nonAscii.length === 0, "code lists are printable ASCII", few(nonAscii));
+
+console.log("\n## E. Share links accept every list id");
+const rejected = wordlists.filter((l) => {
+  const v = validate(new URLSearchParams({ v: "1", mode: "time", lang: l.id, wpm: "60", acc: "97" }));
+  return !v || v.lang !== l.id || !v.langLabel;
+}).map((l) => l.id);
+chk(rejected.length === 0, "lib/og/validate.js keeps the lang of every registered list", few(rejected));
+const bogus = validate(new URLSearchParams({ v: "1", mode: "time", lang: "xx-1k", wpm: "60", acc: "97" }));
+chk(!bogus || !bogus.lang, "and still drops an id that is not registered (the check can fail)");
+
+console.log("\n## H. Lists held back stay off the site, and the people who used them are told");
+{
+  /* A list with no source that passes the bar (notes/wordlist-sources.md)
+     is `hidden` in languages.js or the registry: its file is kept, but no
+     picker, page, search, sitemap, count or data export shows it, and a
+     saved setting that names it falls back to English 1k with a note. */
+  const hidden = wordlists.filter((w) => w.hidden).map((w) => w.id);
+  const fromTable = LANGUAGES.flatMap((l) => l.hidden || []);
+  chk(hidden.length > 0 && fromTable.every((id) => hidden.includes(id)), "every list languages.js holds back is hidden in the registry", few(hidden));
+  chk(hidden.every((id) => existsSync(join("src/data/words", `${id}.json`))), "and its file is kept in src/data/words/");
+  chk(hidden.every((id) => !SHOWN.some((w) => w.id === id)), "and it is not among the lists the site offers (src/_data/wordlists.js)");
+  const cfg = src("eleventy.config.js");
+  chk(/HIDDEN_LISTS/.test(cfg) && /rmSync\(path\.join\(dest, "words"/.test(cfg), "the build does not publish a hidden list's file");
+  const boot = src("src/assets/js/pages/practice-boot.js");
+  chk(/tt-held-back-lists/.test(SHELL) && /wordlistsHidden/.test(SHELL) && /HELD_BACK/.test(boot) && /state\.language = "en-1k"/.test(boot) && /tt:held-back-noted/.test(boot)
+    && /Your history and personal bests are kept/.test(boot),
+    "a saved setting or address naming one gets English 1k and a one-time note that history and bests are kept");
+  chk(/wordlistsHidden/.test(src("src/stats.njk")), "the stats page can still name a best set on one");
+  chk(/setLang\.value = "en-1k"/.test(src("src/assets/js/pages/settings-boot.js")), "Settings shows English 1k for a profile that still names one");
+  const counts = ["src/guide.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(src(p)));
+  chk(counts.length === 0, "no page counts or lists the languages from languages.js, which includes held-back lists", few(counts));
+  /* The built site, when there is one (npm run build): nothing of a
+     hidden list is published. */
+  if (existsSync("_site/wordlists/index.html")) {
+    const site = (p) => (existsSync(join("_site", p)) ? readFileSync(join("_site", p), "utf8") : "");
+    const leaks = [];
+    for (const id of hidden) {
+      if (existsSync(join("_site/data/words", `${id}.json`))) leaks.push(`${id}: data file`);
+      if (existsSync(join("_site/wordlists", id))) leaks.push(`${id}: page`);
+      if (site("wordlists/index.html").includes(`/wordlists/${id}/`)) leaks.push(`${id}: /wordlists/`);
+      if (site("sitemap.xml").includes(`/wordlists/${id}/`)) leaks.push(`${id}: sitemap.xml`);
+      if (site("sitemap/index.html").includes(`/wordlists/${id}/`)) leaks.push(`${id}: /sitemap/`);
+      if (site("practice/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: practice picker`);
+      if (site("settings/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: settings picker`);
+    }
+    for (const f of ["search-pages.json", "search-index.json"]) if (hidden.some((id) => site(f).includes(`/wordlists/${id}/`))) leaks.push(f);
+    chk(leaks.length === 0, "the built site publishes no page, file, picker entry, sitemap or search entry for a hidden list", few(leaks));
+  } else {
+    console.log("  SKIP  the built-site checks (no _site; run npm run build first)");
+  }
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

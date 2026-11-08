@@ -1,0 +1,209 @@
+/* check-verify: the ranked-run verifier (engine/verify.js) and the
+   ranked text (engine/ranked.js), in node, with no DOM.
+
+   The API Worker replays every leaderboard submission with verifyRun
+   and refuses it when the numbers the browser claimed differ from what
+   the replay finds. So the replay must agree with the real typing
+   engine on honest runs, or honest people get refused. This drives the
+   REAL engine (typing-engine.js with capture off, a virtual clock and a
+   renderer that paints nothing, as check-metrics.mjs does) over random
+   ranked runs on every board, with ranked settings, and requires
+   verifyRun to read back the same wpm, raw, accuracy, keystrokes and
+   time, and to raise no flag.
+
+   It also holds ranked.js to being deterministic per seed (the server
+   and the browser must build the same text), pins the frozen word list,
+   and times a 600-key replay against the Worker's CPU budget.
+
+   Node-only: `node scripts/check-verify.mjs` (npm run verify). */
+
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, periodFor, isSeed, boardSpec } from "../src/assets/js/engine/ranked.js";
+import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
+import { MARK_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok || !extra ? "" : "  -- " + extra}`);
+  ok ? pass++ : fail++;
+};
+
+/* The frozen list. Changing it changes the text behind every stored
+   proof (see scripts/build-ranked-words.mjs), so its checksum is pinned
+   here and a change has to be made on purpose, in both places. */
+const FROZEN_SHA256 = "d87502a30d7a99591ffa65b45aa73531e620877ceb7e511dcc5b6c71afdd68f9";
+
+console.log("\n## The frozen word list");
+{
+  const sha = createHash("sha256").update(JSON.stringify(RANKED_WORDS)).digest("hex");
+  chk(sha === FROZEN_SHA256, "ranked-words.js is the frozen list (checksum pinned)", sha);
+  chk(RANKED_WORDS.length >= 400 && new Set(RANKED_WORDS).size === RANKED_WORDS.length, "it has at least 400 distinct words", String(RANKED_WORDS.length));
+  chk(RANKED_WORDS.every((w) => /^[a-z]+$/.test(w)), "every word is plain lowercase a-z, so no ranked setting can change what a key means");
+  const en1k = JSON.parse(await readFile(new URL("../src/data/words/en-1k.json", import.meta.url), "utf8"));
+  if (JSON.stringify(en1k) !== JSON.stringify(RANKED_WORDS)) {
+    console.log("  NOTE  src/data/words/en-1k.json has changed since ranked-words.js was frozen. Ranked boards keep the frozen list; that is intended.");
+  } else {
+    chk(true, "and it is still the same as src/data/words/en-1k.json");
+  }
+}
+
+console.log("\n## ranked.js is deterministic per seed");
+{
+  for (const board of BOARD_IDS) {
+    const a = rankedText(board, 123456789);
+    const b = rankedText(board, 123456789);
+    const c = rankedText(board, 123456790);
+    const n = BOARDS[board].words;
+    chk(a === b, `${board}: the same seed builds the same text`);
+    chk(a !== c, `${board}: a different seed builds a different text`);
+    chk(a.split(" ").length === n && new Set(a.split(" ")).size === n, `${board}: ${n} words, no repeats`, String(a.split(" ").length));
+  }
+  /* Fixed outputs, so a change to mulberry32, the shuffle or the list
+     shows up by name, not only as a mismatch between two sides that
+     changed together. */
+  chk(rankedText("words-50", 1).startsWith("solve thank search so war week heard has gray believe"), "seed 1 on words-50 starts with the words it has always started with", rankedText("words-50", 1).slice(0, 60));
+  chk(dailySeed("2026-10-08") === 2932452859, "the daily seed for 2026-10-08 is fixed", String(dailySeed("2026-10-08")));
+  chk(dailySeed("2026-10-08") !== dailySeed("2026-10-09"), "and differs by date");
+  chk(periodFor("daily", Date.UTC(2026, 9, 8, 23, 59)) === "2026-10-08" && periodFor("time-60", 0) === "all", "periods: the UTC date for daily, 'all' otherwise");
+  chk(isSeed(0) && isSeed(0xffffffff) && !isSeed(-1) && !isSeed(2 ** 32) && !isSeed(1.5) && !isSeed("1"), "seeds are integers in [0, 2^32)");
+  chk(boardSpec("nope") === null && boardSpec("__proto__") === null, "unknown boards are null, prototype keys included");
+  chk(prefsMask(RANKED_PREFS) === 0, "ranked settings are share mask 0");
+}
+
+/* ── The real engine against verifyRun ─────────────────────────────── */
+const fakeEl = () => ({
+  dataset: {}, style: {}, className: "", innerHTML: "", textContent: "",
+  appendChild() {}, removeChild() {}, setAttribute() {}, removeAttribute() {}, after() {},
+  querySelector() { return null; }, querySelectorAll() { return []; },
+  classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+  addEventListener() {}, removeEventListener() {},
+  getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+});
+globalThis.document = globalThis.document || { createElement: () => fakeEl(), activeElement: null, contains: () => true, getElementById: () => null };
+globalThis.requestAnimationFrame = globalThis.requestAnimationFrame || (() => 1);
+globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
+const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
+
+let seed = 20261008;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+/* One honest ranked run: human gaps (40 to 400 ms, now and then a
+   hesitation), a few slips, some fixed with backspace. */
+function drive(board, textSeed, errRate) {
+  const spec = BOARDS[board];
+  const target = rankedText(board, textSeed);
+  let clock = 100000;
+  let result = null;
+  const eng = new TypingEngine({
+    host: fakeEl(), inputEl: null, textEl: fakeEl(), capture: false,
+    mode: spec.mode === "time" ? "time" : "words", durationSec: spec.duration || 30,
+    now: () => clock, freedom: true, ...RANKED_PREFS, stopOnError: "off",
+    onFinish: (r) => { result = r; },
+  });
+  eng.renderer = { setText() {}, appendText() {}, moveCaretTo() {}, setCorrect() {}, setIncorrect() {}, setUntyped() {} };
+  eng.start(target);
+  const timed = spec.mode === "time";
+  for (let step = 0; step < 20000 && !eng.finished; step++) {
+    clock += rnd() < 0.02 ? 400 + Math.floor(rnd() * 900) : 40 + Math.floor(rnd() * 360);
+    if (timed && eng.running && clock - eng.startTs >= eng.duration) { clock = eng.startTs + eng.duration; eng.finish(); break; }
+    const arr = eng.targetArr, cur = eng.cursor, exp = arr[cur];
+    if (exp === undefined) break;
+    const r = rnd();
+    if (r < errRate) eng.onChar(pick(LETTERS), clock);
+    else if (r < errRate * 1.6 && cur > 0) eng.onBackspace(rnd() < 0.2);
+    else eng.onChar(exp, clock);
+  }
+  if (!eng.finished) {
+    if (timed) { clock = Math.max(clock, eng.startTs + eng.duration); eng.finish(); }
+  }
+  return result;
+}
+
+console.log("\n## The real engine and verifyRun agree on honest ranked runs");
+{
+  const PER_BOARD = 40;
+  let runs = 0, bad = 0, flagged = 0, first = null, firstFlag = null, consMax = 0;
+  for (const board of BOARD_IDS) {
+    for (let i = 0; i < PER_BOARD; i++) {
+      const textSeed = Math.floor(rnd() * 2 ** 32);
+      const r = drive(board, textSeed, 0.01 + rnd() * 0.06);
+      if (!r) continue;
+      runs++;
+      /* Through the wire format, as the Worker receives it. */
+      const wire = toBase64Url(encodeLog(r.keylog, { quantum: 1 }));
+      const log = decodeLog(fromBase64Url(wire)).entries;
+      const v = verifyRun({ target: rankedText(board, textSeed), log, board });
+      const close = (x, y) => Math.abs(x - y) <= 0.05;
+      const diffs = [];
+      if (!close(v.wpm, r.wpm)) diffs.push("wpm");
+      if (!close(v.raw, r.raw)) diffs.push("raw");
+      if (!close(v.acc, r.accuracy)) diffs.push("acc");
+      if (v.chars !== r.chars) diffs.push("chars");
+      if (Math.abs(v.ms - r.ms) > 0) diffs.push("ms");
+      consMax = Math.max(consMax, Math.abs(v.consistency - r.consistency));
+      if (diffs.length) { bad++; if (!first) first = { board, diffs, v, r: { wpm: r.wpm, raw: r.raw, acc: r.accuracy, ms: r.ms, chars: r.chars } }; }
+      if (v.flags.length) { flagged++; if (!firstFlag) firstFlag = { board, flags: v.flags }; }
+    }
+  }
+  chk(runs === PER_BOARD * BOARD_IDS.length, `${runs} honest runs driven through the real engine`);
+  chk(bad === 0, "verifyRun reads back the engine's wpm, raw, accuracy, keystrokes and time on every one", first ? JSON.stringify(first).slice(0, 400) : "");
+  chk(flagged === 0, "and flags none of them", firstFlag ? JSON.stringify(firstFlag) : "");
+  chk(consMax <= 0.05, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
+}
+
+console.log("\n## What verifyRun refuses");
+{
+  const target = rankedText("words-50", 99);
+  const honest = (gap = () => 90 + Math.floor(rnd() * 160)) => Array.from(target).map((ch, i) => [ch, i ? gap() : 0]);
+  const ok = verifyRun({ target, log: honest(), board: "words-50" });
+  chk(ok.flags.length === 0 && Math.abs(ok.acc - 100) < 1e-9, "an honest clean run passes", JSON.stringify(ok.flags));
+  const cut = verifyRun({ target, log: honest().slice(0, 120), board: "words-50" });
+  chk(cut.flags.includes("short"), "a words run that stops before the last word is short", JSON.stringify(cut.flags));
+  const over = verifyRun({ target, log: [...honest(), ["x", 120]], board: "words-50" });
+  chk(over.flags.includes("overrun"), "keys after the end of a words run are an overrun", JSON.stringify(over.flags));
+  const even = verifyRun({ target, log: honest(() => 40), board: "words-50" });
+  chk(even.flags.includes("bot_even"), "a metronome at 40 ms is not a person", JSON.stringify(even.flags));
+  const fast = verifyRun({ target, log: honest(() => 8 + Math.floor(rnd() * 30)), board: "words-50" });
+  chk(fast.flags.includes("bot_median") && fast.flags.includes("speed"), "a median gap under 30 ms is not a person, and 250+ wpm is refused", JSON.stringify(fast.flags));
+  const burstLog = honest();
+  for (let i = 100; i < 112; i++) burstLog[i] = [burstLog[i][0], 5];
+  chk(verifyRun({ target, log: burstLog, board: "words-50" }).flags.includes("bot_burst"), "eleven gaps under 15 ms in a row is not a person");
+  chk(timingFlags([["a", 0], ["b", 100]]).length === 0, "two keys a human gap apart raise nothing");
+  const other = rankedText("words-50", 100);
+  const wrong = verifyRun({ target, log: Array.from(other).map((ch, i) => [ch, i ? 150 : 0]), board: "words-50" });
+  chk(wrong.flags.includes("accuracy"), "a log typed against another text fails accuracy", JSON.stringify(wrong.flags));
+  const paused = honest(); paused.splice(50, 0, [MARK_PAUSE, 200]);
+  chk(verifyRun({ target, log: paused, board: "words-50" }).flags.includes("paused"), "a paused run is refused");
+  const stopped = honest().slice(0, 100); stopped.push([MARK_END, 50]);
+  chk(verifyRun({ target, log: stopped, board: "words-50" }).flags.includes("stopped"), "a stopped run is refused");
+  const tt = rankedText("time-15", 5);
+  const late = Array.from(tt).slice(0, 120).map((ch, i) => [ch, i ? 140 : 0]);
+  chk(verifyRun({ target: tt, log: late, board: "time-15" }).flags.includes("overtime"), "keys well past the bell of a time run are overtime");
+  chk(verifyRun({ target, log: [], board: "words-50" }).flags.includes("empty"), "an empty log is refused");
+  chk(verifyRun({ target, log: [["ab", 0]], board: "words-50" }).flags.includes("bad_log"), "a malformed entry is refused");
+  chk(verifyRun({ target, log: honest(), board: "nope" }).flags.includes("board"), "an unknown board is refused");
+  chk(verifyRun({ target, log: new Array(VERIFY_LIMITS.maxEntries + 1).fill(["a", 100]), board: "time-60" }).flags.includes("too_long"), "an impossibly long log is refused before it is replayed");
+  const withBs = honest(); withBs.splice(30, 0, ["q", 120], [MARK_BACKSPACE, 130]);
+  const b = verifyRun({ target, log: withBs, board: "words-50" });
+  chk(b.flags.length === 0 && b.chars === Array.from(target).length + 1, "a corrected slip passes and counts as a keystroke", JSON.stringify(b.flags));
+}
+
+console.log("\n## CPU budget");
+{
+  const board = "time-60";
+  const target = rankedText(board, 4242);
+  const log = Array.from(target).slice(0, 600).map((ch, i) => [ch, i ? 60 + (i * 37) % 120 : 0]);
+  for (let i = 0; i < 20; i++) verifyRun({ target, log, board });
+  const N = 200;
+  const t0 = performance.now();
+  for (let i = 0; i < N; i++) verifyRun({ target, log, board });
+  const per = (performance.now() - t0) / N;
+  chk(per < 5, `a 600-key replay takes ${per.toFixed(3)} ms (budget 5 ms)`);
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

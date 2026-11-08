@@ -1,0 +1,92 @@
+---
+layout: layouts/base.njk
+title: "Lessons"
+description: "Lessons in teaching order, from the home row to numbers, symbols, code, prose, and poetry. Nothing is locked."
+---
+<header class="page__head">
+  <h1>Lessons</h1>
+  <p class="page__hint lessons-reading">New to touch typing? <a href="/guide/#new-to-touch-typing">Start with the guide</a>.</p>
+</header>
+
+{# The lessons in course order, stage by stage (src/_data/lessonStages.js,
+   engine/course.js), one row each: its number in the course, its name,
+   its keys and difficulty, your best, and Start. The list controls
+   (partials/list-controls.njk; the owner's request of 8 November 2026)
+   search, filter and sort them; any sort but course order lists them
+   without their stages, each row naming its stage. #}
+{% import "partials/list-controls.njk" as lc %}
+{% set L = modeLists.lessons %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="lc-groups" data-lc-groups>
+{%- for g in L.groups %}
+<section class="lessons-stage lc-group" data-lc-group aria-labelledby="stage-{{ g.key }}">
+  <h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2>
+  {%- if g.desc %}<p class="lc-group__desc">{{ g.desc }}</p>{% endif %}
+  <ul class="lib-list lc-list">
+    {%- for r in g.rows %}
+    <li class="lib-item lc-row lc-row--start lesson-card" data-id="{{ r.id }}" data-lesson="{{ r.id }}" data-f-stage="{{ r.stage }}" data-f-text="{{ r.text }}" data-f-level="{{ r.level }}" data-s-difficulty="{{ r.level or 9 }}" data-s-newest="{{ r.added }}">
+      <div class="lib-item__main">
+        <span class="lib-item__title" id="l-{{ r.id }}">{{ r.name }}</span>
+        <p class="lc-meta">
+          <span class="lesson-card__num">Lesson {{ r.num }}</span>
+          <span class="lc-row__stage">{{ r.stageLabel }}</span>
+          {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
+          {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}">{{ r.levelLabel }}</span>{% endif %}
+          <span>{{ "Fresh text" if r.text == "fresh" else "Set passage" }}</span>
+        </p>
+      </div>
+      <span class="lc-row__progress" data-lc-progress></span>
+      <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="l-{{ r.id }}">Start</a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endfor %}
+</div>
+{{ lc.tail(cfg, true) }}
+</div>
+
+{# User-pinned texts of your own. Hidden until at least one is pinned.
+   The list is drawn from this browser's storage. #}
+<section class="lessons-stage lc-group" id="user-lessons-stage" hidden>
+  <h2 class="lc-group__title">Your custom lessons</h2>
+  <p class="lc-group__desc">Pin one of <a href="/custom/">your texts</a> to make it appear here.</p>
+  <ul class="lib-list lc-list" id="user-lessons-grid"></ul>
+</section>
+
+<script type="module">
+  import { listLessonPinned, segCountOf } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getLessonBest } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  const stage = document.getElementById("user-lessons-stage");
+  const grid = document.getElementById("user-lessons-grid");
+  const pinned = listLessonPinned();
+  if (pinned.length) {
+    stage.hidden = false;
+    /* Resume where the reader got to. This card used to hard-code
+       seg=0, so a pinned 481-segment book restarted from the beginning
+       every single time -- the bookmark that /custom/ writes on every
+       finished segment was being written and then ignored here. */
+    grid.innerHTML = pinned.map((it) => {
+      const count = segCountOf(it);
+      const seg = Math.min(Math.max(0, it.lastSeg | 0), Math.max(0, count - 1));
+      const resuming = seg > 0;
+      /* Mastery, on the same footing as a curriculum lesson. Sessions
+         from a pinned text are recorded under "custom:<id>", so the
+         best-run key is the same shape lessons-boot.js reads. */
+      const best = getLessonBest(`custom:${it.id}`);
+      return `
+      <li class="lib-item lc-row lc-row--start">
+        <a class="lib-item__main lesson-card lc-row__link" href="/practice/?mode=custom&custom=${encodeURIComponent(it.id)}&seg=${seg}"${best ? ' data-mastered="true"' : ""}>
+          <span class="lib-item__title">${escape(it.title)}</span>
+          <span class="lc-meta"><span>${count} segments</span>${resuming ? `<span>resuming at ${seg + 1} of ${count}</span>` : ""}${best ? `<span>best ${speedText(best.wpm, speedUnit())}</span>` : ""}</span>
+        </a>
+        <span class="btn btn--small lib-item__type" aria-hidden="true">Start</span>
+      </li>`;
+    }).join("");
+  }
+  function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
+</script>

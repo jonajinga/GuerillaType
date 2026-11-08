@@ -1,0 +1,96 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "guerillatype-api",
+  "main": "src/index.ts",
+  // Cannot be later than the newest date the workerd bundled with
+  // @cloudflare/vitest-pool-workers supports (2026-08-22 for 0.22.0).
+  // A later date makes the test pool fail to start and vitest hang
+  // with no output. Raise it together with that package.
+  "compatibility_date": "2026-08-20",
+  /* Errors are logged; ordinary requests are not. A request log would
+     record every upload address, and the address carries the profile
+     name a person typed, for days, outliving a deleted account. The
+     privacy page says only failed requests leave a record. */
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+
+  // Deliberately NO nodejs_compat. Everything here runs on Web Crypto +
+  // fetch. Keep it that way -- it keeps cold starts cheap, and cold start
+  // is on the critical path for a sign-in redirect.
+
+  "vars": {
+    "APP_ORIGIN": "https://guerillatype.com",
+    "SESSION_TTL_DAYS": "30",
+    "EMAIL_FROM": "GuerillaType <signin@guerillatype.com>",
+    // Sign-in mails per UTC day, across everyone. Below Resend's free
+    // quota of 100 a day on purpose: a flood then spends this budget and
+    // gets 503s, instead of spending the provider's and leaving every real
+    // person unable to sign in until midnight. Raise it with the plan.
+    "MAIL_DAILY_LIMIT": "90",
+    // Accounts created before this instant carry the Early adopter badge
+    // (src/profile/routes.ts). The owner sets it; empty means nobody.
+    "EARLY_ADOPTER_BEFORE": "2027-01-01T00:00:00Z"
+  },
+
+  // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
+  // links, old tombstones and mail counters, and a backstop pass over the
+  // storage of recently deleted accounts. The privacy page's "how long"
+  // depends on this running.
+  "triggers": { "crons": ["17 * * * *"] },
+
+  // The Worker answers at api.guerillatype.com. As a Custom Domain,
+  // `wrangler deploy` creates the DNS record and the certificate itself,
+  // so no record is added by hand (notes/accounts-launch.md, step 6).
+  // guerillatype.com must already be a zone on the same Cloudflare account.
+  "routes": [
+    { "pattern": "api.guerillatype.com", "custom_domain": true }
+  ],
+
+  "d1_databases": [
+    { "binding": "DB", "database_name": "guerillatype", "database_id": "TBD", "migrations_dir": "migrations" }
+  ],
+
+  "r2_buckets": [
+    // Per-device profile blobs. R2 rather than D1 because these are bytes,
+    // not rows -- and one object per device means writes never collide.
+    { "binding": "SYNC", "bucket_name": "guerillatype-sync", "preview_bucket_name": "guerillatype-sync-preview" }
+  ],
+
+
+  // There is deliberately NO KV namespace. The OAuth `state` used to live
+  // in one, and KV's free tier allows 1,000 writes a day, which capped
+  // sign-in starts and was the cheapest thing here to exhaust on purpose.
+  // The state is signed and carries itself now (src/auth/state.ts).
+
+  // /auth/* is unauthenticated, and asking for an emailed link costs a
+  // database write and an outbound mail. The limiter is what stands
+  // between that and a bill.
+  //
+  // /sync is authenticated, so it is limited per ACCOUNT rather than per
+  // address. A sync cycle is a manifest, a download per changed device
+  // and an upload per changed profile, and the site starts one 20 seconds
+  // after a change, or when a page opens or comes back; 60 a minute is
+  // several times what that adds up to. Together with the per-account
+  // bounds in sync/routes.ts it makes what one account can cost finite.
+  // The revision stamp (migration 0009) makes it small as well: a client
+  // that already holds the current manifest is answered "unchanged" from
+  // the session lookup, one query, instead of the full list (a few
+  // hundred rows for a full account), and a session's "last used" time is written
+  // at most every five minutes rather than on every request.
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "SYNC_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    // Public profiles, leaderboards, follows and blocks: per account when
+    // signed in, per address for the public reads (src/social/common.ts).
+    // A board page is one read; a ranked run is a ticket and a submit.
+    { "name": "SOCIAL_LIMIT", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+  ]
+
+  // Custom domain, enable once DNS is ready:
+  // "routes": [{ "pattern": "api.guerillatype.com", "custom_domain": true }]
+
+  // Secrets (never in this file -- `wrangler secret put <NAME>`):
+  //   STATE_SECRET      any long random string; signs the OAuth state
+  //   GOOGLE_CLIENT_ID  GOOGLE_CLIENT_SECRET
+  //   GITHUB_CLIENT_ID  GITHUB_CLIENT_SECRET
+  //   RESEND_API_KEY    sends the emailed sign-in links
+}

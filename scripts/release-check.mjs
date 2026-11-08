@@ -1,0 +1,609 @@
+#!/usr/bin/env node
+/* release-check: every gate, against this tree, as fast as the machine
+ * allows. Run it before a merge to main.
+ *
+ *   npm run release-check                    the release run: both builds,
+ *                                            every gate, check-upgrade last
+ *   npm run release-check -- --changed       only the gates for files that
+ *                                            differ from origin/main, plus a
+ *                                            small core set (for iteration)
+ *   npm run release-check -- --changed=HEAD~3   ...differ from another ref
+ *
+ * Options:
+ *   --jobs=N        browser gates at once (default 6 on 4 cores; node-only
+ *                   gates run beside them, two at a time)
+ *   --only=a,b      just these gates (builds and servers as needed)
+ *   --skip=a,b      leave these out (reported as skipped)
+ *   --no-build      use the _site and accounts build already on disk
+ *   --no-upgrade    leave out check-upgrade (never in a release run)
+ *   --ports=A-B     the ports it may use (default 8800-8819, or the
+ *                   RELEASE_CHECK_PORTS environment variable)
+ *   --list          print the gates this run would take, and why, and stop
+ *
+ * What one release run does, and why it is faster than the old script:
+ *
+ *  1. Two builds at once. _site is the normal build WITH every link-preview
+ *     card, drawn through a card cache (OG_CACHE=.cache/og-cards, see
+ *     scripts/gen-og-images.mjs), so only cards whose inputs changed are
+ *     drawn. Both builds look pages up in a minifier cache
+ *     (HTML_MIN_CACHE=.cache/html-min, scripts/lib/html-min-cache.mjs):
+ *     minifying was three quarters of a build, and an unchanged page
+ *     comes out the same bytes. The accounts-on build (GT_ACCOUNTS=1) is built in a copy of
+ *     the tree under .cache/release-check/accounts, so both builds sit on
+ *     disk together and both sets of gates run side by side. Before, there
+ *     were six builds: one without cards, four accounts-on builds (one per
+ *     worker port) and one with every card drawn from nothing.
+ *  2. One accounts-on build serves every account gate. Each of them starts
+ *     its own local Worker on the port the build names, so they run one
+ *     after another, in one lane, beside the other gates.
+ *  3. Every gate gets its own free port in PORT (gates that serve _site
+ *     themselves read it), so none collides with another gate or another
+ *     checkout's server.
+ *  4. Longest first, from the timings of the last run on this machine
+ *     (.cache/release-check/timings.json), or else from the seconds each
+ *     gate took in the old release run (scripts/lib/gate-timings.json), so
+ *     the run is not left waiting on one slow gate at the end. The account
+ *     gates that start the Worker share one lane; the rest run side by side.
+ *  5. A gate that fails is run once more, alone, after the rest.
+ *     If it passes then it is reported as flaky, apart from real failures,
+ *     with both logs kept. A gate that fails twice fails the run.
+ *  6. check-typing-perf then runs alone (it times keystrokes), and
+ *     check-upgrade runs last, alone, against the live site. Both required.
+ *
+ * Gates not run here: lighthouse (fetches Lighthouse with npx and measures
+ * page speed, so it is run on its own: npm run lighthouse). Gates that need
+ * the open internet (look: the optional fonts from fonts.bunny.net) are
+ * run when Chromium can reach that host and otherwise reported as skipped,
+ * with the reason, never as passed.
+ *
+ * Logs: .cache/release-check/logs/<gate>.log (and <gate>.retry.log), and a
+ * summary in .cache/release-check/summary.json. */
+import { spawn, spawnSync, execFileSync } from "node:child_process";
+import {
+  existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync,
+  copyFileSync, utimesSync, lstatSync, symlinkSync, realpathSync, linkSync, statfsSync,
+} from "node:fs";
+import { join, resolve, dirname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "node:net";
+import { get as httpGet } from "node:http";
+import { availableParallelism } from "node:os";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const STATE = join(ROOT, ".cache", "release-check");
+const LOGS = join(STATE, "logs");
+const MIRROR = join(STATE, "accounts");
+const TIMINGS = join(STATE, "timings.json");
+const SEED_TIMINGS = join(ROOT, "scripts", "lib", "gate-timings.json");
+const PIDS = join(STATE, "servers.pid");
+const T0 = Date.now();
+
+/* ── options ──────────────────────────────────────────────────────── */
+const args = process.argv.slice(2);
+const opt = (name) => {
+  const a = args.find((x) => x === `--${name}` || x.startsWith(`--${name}=`));
+  if (!a) return undefined;
+  return a.includes("=") ? a.slice(a.indexOf("=") + 1) : true;
+};
+for (const a of args) {
+  if (!/^--(changed|jobs|only|skip|no-build|no-upgrade|ports|list|help)(=.*)?$/.test(a)) {
+    console.error(`release-check: unknown option ${a}. See the top of scripts/release-check.mjs.`);
+    process.exit(2);
+  }
+}
+if (opt("help")) {
+  console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0]);
+  process.exit(0);
+}
+const CHANGED = opt("changed");
+const RELEASE = !CHANGED && !opt("only");
+const CORES = availableParallelism();
+const JOBS = Math.max(1, Number(opt("jobs")) || Math.max(2, Math.round(CORES * 1.5)));
+const NODE_JOBS = 2;
+const NO_BUILD = !!opt("no-build");
+const list = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+const SKIP = new Set(list(opt("skip")));
+const [PORT_LO, PORT_HI] = String(opt("ports") || process.env.RELEASE_CHECK_PORTS || "8800-8819").split("-").map(Number);
+if (!(PORT_HI - PORT_LO >= 9)) { console.error("release-check: --ports needs a range of at least 10 ports, such as 8800-8819."); process.exit(2); }
+const PORT_OFF = PORT_LO;          // python http.server for _site
+const PORT_ON = PORT_LO + 1;       // python http.server for the accounts-on build
+const PORT_API = PORT_LO + 2;      // the local Worker each account gate starts
+const gatePorts = [];
+for (let p = PORT_LO + 3; p <= PORT_HI; p++) gatePorts.push(p);
+
+/* ── the gates ────────────────────────────────────────────────────── */
+const ALL = readdirSync(join(ROOT, "scripts"))
+  .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter(Boolean).sort();
+const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8");
+const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
+
+/* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social"];
+/* Run against both builds: their sentences differ with accounts on. */
+const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels"];
+const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
+const LAST = "upgrade";
+const NOT_RUN = {
+  lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
+};
+const NETWORK = {
+  look: { url: "https://fonts.bunny.net/css?family=inter:400", host: "fonts.bunny.net", why: "it loads the optional typing fonts" },
+};
+/* The core set a --changed run always adds: the course, the screen reader
+   tour, the menus, the results card, the copy rules. */
+const CORE = ["course", "screen-reader", "menu-coverage", "results-card", "voice"];
+
+/* ── choosing gates for --changed ─────────────────────────────────── */
+function changedFiles(ref) {
+  const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" });
+  const base = git("merge-base", ref, "HEAD");
+  if (base.status !== 0) { console.error(`release-check: git does not know ${ref}.`); process.exit(2); }
+  const out = new Set();
+  for (const r of [
+    git("diff", "--name-only", base.stdout.trim()),
+    git("ls-files", "--others", "--exclude-standard"),
+  ]) for (const l of r.stdout.split("\n")) if (l.trim()) out.add(l.trim());
+  return [...out];
+}
+
+function gatesFor(files) {
+  const picked = new Set(CORE);
+  const why = new Map();
+  const add = (g, reason) => { if (ALL.includes(g)) { picked.add(g); if (!why.has(g)) why.set(g, reason); } };
+  const texts = Object.fromEntries(ALL.map((g) => [g, src(g)]));
+  for (const f of files) {
+    let m;
+    if ((m = /^scripts\/check-(.+)\.mjs$/.exec(f))) { add(m[1], f); continue; }
+    /* Whole-site inputs: every gate. */
+    if (/^(eleventy\.config\.js|package(-lock)?\.json|src\/_includes\/layouts\/|src\/_data\/site\.js|scripts\/lib\/gate-browser\.mjs)/.test(f)) {
+      for (const g of ALL) add(g, f);
+      continue;
+    }
+    if (/^(workers\/|functions\/)/.test(f)) for (const g of [...ACCOUNTS_ONLY, ...BOTH_BUILDS, "short-links", "auth-session"]) add(g, f);
+    if (/^(lib\/og\/|scripts\/gen-og|scripts\/lib\/og-|src\/assets\/fonts\/og\/)/.test(f)) {
+      for (const g of ALL.filter((x) => /^og-|^share-|stats-share|item-pages|short-links/.test(x))) add(g, f);
+    }
+    if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
+      for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
+    }
+    if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
+    /* Otherwise: every gate whose source names this file, or the page it
+       builds. A module's name ("practice-boot", "settings.js") or a page's
+       path ("/stats/") in a gate is how a gate says what it covers. */
+    const base = f.split("/").pop().replace(/\.(m?js|css|njk|md|json|html)$/, "");
+    const needles = [];
+    if (base && base !== "index" && base.length > 3) needles.push(base);
+    if ((m = /^src\/([^_/][^/]*)\//.exec(f)) && !["assets", "data"].includes(m[1])) needles.push(`/${m[1]}/`);
+    /* A page's scripts are named for it: pages/settings-boot.js runs /settings/. */
+    if ((m = /^src\/assets\/js\/pages\/([a-z]+)/.exec(f))) needles.push(`/${m[1]}/`);
+    for (const g of ALL) {
+      if (needles.some((n) => texts[g].includes(n))) add(g, f);
+    }
+  }
+  return { picked, why };
+}
+
+/* ── small helpers ────────────────────────────────────────────────── */
+const secs = (ms) => Math.round(ms / 1000);
+const clock = (ms) => { const s = secs(ms); return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
+const stamp = (msg) => console.log(`[${clock(Date.now() - T0)}] ${msg}`);
+const children = new Set();
+
+function portFree(port) {
+  return new Promise((ok) => {
+    const s = createServer();
+    s.once("error", () => ok(false));
+    s.listen(port, "127.0.0.1", () => s.close(() => ok(true)));
+  });
+}
+
+function run(cmd, argv, { cwd = ROOT, env = {}, log } = {}) {
+  return new Promise((done) => {
+    const child = spawn(cmd, argv, { cwd, env: { ...process.env, ...env }, detached: true });
+    children.add(child);
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => {
+      children.delete(child);
+      if (log) writeFileSync(log, out);
+      done({ code, out });
+    });
+  });
+}
+
+function killTree(child) {
+  try { process.kill(-child.pid, "SIGKILL"); } catch { try { child.kill("SIGKILL"); } catch {} }
+}
+
+/* Servers started by an earlier run that died without cleaning up: stop
+   them only if the pid still runs the very command this script started. */
+function stopOldServers() {
+  if (!existsSync(PIDS)) return;
+  for (const line of readFileSync(PIDS, "utf8").split("\n")) {
+    const [pid, ...cmd] = line.split(" ");
+    if (!pid) continue;
+    try {
+      const now = readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").join(" ").trim();
+      if (now === cmd.join(" ").trim()) process.kill(Number(pid), "SIGTERM");
+    } catch { /* gone, or not Linux */ }
+  }
+  rmSync(PIDS, { force: true });
+}
+
+/* node:http, not fetch: an unread fetch body on a socket the server then
+   closes trips an assertion inside Node 22's fetch and kills the process. */
+function answers(port) {
+  return new Promise((ok) => {
+    const req = httpGet({ host: "127.0.0.1", port, path: "/", timeout: 2000 }, (res) => { res.resume(); ok(res.statusCode === 200); });
+    req.on("error", () => ok(false));
+    req.on("timeout", () => { req.destroy(); ok(false); });
+  });
+}
+
+const servers = [];
+async function serve(dir, port) {
+  if (!(await portFree(port))) {
+    throw new Error(`port ${port} is taken. Free it, or pick other ports with --ports=A-B.`);
+  }
+  const argv = ["-m", "http.server", String(port), "-d", dir, "--bind", "127.0.0.1"];
+  const child = spawn("python3", argv, { stdio: "ignore", detached: true });
+  servers.push(child);
+  writeFileSync(PIDS, servers.map((s) => `${s.pid} ${s.spawnargs.join(" ")}`).join("\n") + "\n");
+  for (let i = 0; i < 100; i++) {
+    if (await answers(port)) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`the server for ${dir} did not come up on ${port}`);
+}
+
+function cleanup() {
+  for (const c of children) killTree(c);
+  children.clear();
+  for (const s of servers.splice(0)) { try { process.kill(-s.pid, "SIGTERM"); } catch {} }
+  rmSync(PIDS, { force: true });
+  try { if (readFileSync(join(STATE, "lock"), "utf8") === String(process.pid)) rmSync(join(STATE, "lock"), { force: true }); } catch {}
+}
+
+/* ── the accounts-on copy of the tree ─────────────────────────────── */
+/* A copy (the books hard-linked, see below; the rest copied, since a
+   build writes in its own tree, src/data/custom-sample.json included), kept
+   between runs and brought up to date by size and time, so a second run
+   copies only what changed. Times are kept, because share-copy compares
+   the build's time with its sources'. */
+const MIRROR_SKIP = new Set(["_site", "node_modules", ".git", ".cache", ".claude", "audit", ".wrangler", ".tmp-dbg"]);
+const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const DATA_RE = new RegExp(`^(${esc(join(ROOT, "src", "data", "books"))}|${esc(join(ROOT, "src", "content"))})/`);
+function syncTree(from, to, top = true) {
+  mkdirSync(to, { recursive: true });
+  const want = new Set();
+  for (const e of readdirSync(from, { withFileTypes: true })) {
+    if (MIRROR_SKIP.has(e.name) || (top && e.name.endsWith(".log"))) continue;
+    want.add(e.name);
+    const a = join(from, e.name), b = join(to, e.name);
+    if (e.isDirectory()) { syncTree(a, b, false); continue; }
+    if (!e.isFile()) continue;
+    const sa = statSync(a);
+    let sb = null;
+    try { sb = lstatSync(b); } catch {}
+    if (sb && sb.isFile() && sb.size === sa.size && Math.abs(sb.mtimeMs - sa.mtimeMs) < 1) continue;
+    if (sb && !sb.isFile()) rmSync(b, { recursive: true, force: true });
+    /* The books (src/data/books and src/content, 350 of the tree's 390
+       MB) are only read by a build, so they are hard-linked, not copied;
+       a file git replaces is a new file, and is linked again next run. */
+    if (DATA_RE.test(a)) {
+      try { if (sb) rmSync(b, { force: true }); linkSync(a, b); continue; } catch { /* another disk: copy */ }
+    }
+    copyFileSync(a, b);
+    utimesSync(b, sa.atime, sa.mtime);
+  }
+  for (const e of readdirSync(to, { withFileTypes: true })) {
+    if (!want.has(e.name) && !MIRROR_SKIP.has(e.name)) rmSync(join(to, e.name), { recursive: true, force: true });
+  }
+}
+function linkModules(rel) {
+  const real = realpathSync(join(ROOT, rel));
+  const at = join(MIRROR, rel);
+  try { if (lstatSync(at).isSymbolicLink() && realpathSync(at) === real) return; rmSync(at, { recursive: true, force: true }); } catch {}
+  symlinkSync(real, at);
+}
+
+/* ── builds ───────────────────────────────────────────────────────── */
+async function build(cwd, env, label) {
+  const t = Date.now();
+  rmSync(join(cwd, "_site"), { recursive: true, force: true });
+  const r = await run("npm", ["run", "build"], { cwd, env, log: join(LOGS, `build-${label}.log`) });
+  const og = (r.out.match(/\[og\] \d+ rendered[^\n]*/) || [""])[0];
+  stamp(`build ${label}: ${r.code === 0 ? "done" : "FAILED"} in ${clock(Date.now() - t)}${og ? `  ${og.replace(/\s+\(.*$/, "")}` : ""}`);
+  /* The build itself never fails over the cards (a deploy without them
+     beats no deploy), but a release check does. */
+  const cards = /\[11ty:og\] card generator (exited|failed)[^\n]*/.exec(r.out);
+  if (r.code !== 0 || cards) {
+    throw new Error(`the ${label} build failed${cards ? ` (${cards[0]})` : ""}; see ${relative(ROOT, join(LOGS, `build-${label}.log`))}`);
+  }
+}
+
+/* ── running one gate ─────────────────────────────────────────────── */
+function tallyOf(out) {
+  const lines = out.split(/\r?\n/);
+  const tally = lines.filter((l) => /\d+ passed, \d+ failed|^ℹ (pass|fail) /.test(l)).join(" | ");
+  const fails = lines.filter((l) => /^\s*(FAIL|not ok|✖)/.test(l) || /^\w*Error\b/.test(l)).slice(0, 6).map((l) => l.trim().slice(0, 200));
+  return { tally, fails };
+}
+
+async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
+  const port = gatePorts.shift();
+  const t = Date.now();
+  const log = join(LOGS, `${g}${suffix}.log`);
+  const child = spawn(process.execPath, [join("scripts", `check-${g}.mjs`)], {
+    cwd, env: { ...process.env, ...env, PORT: String(port) }, detached: true,
+  });
+  children.add(child);
+  let out = "";
+  child.stdout.on("data", (d) => (out += d));
+  child.stderr.on("data", (d) => (out += d));
+  const timer = setTimeout(() => { out += "\n[release-check] stopped after 15 minutes\n"; killTree(child); }, 15 * 60 * 1000);
+  const code = await new Promise((r) => child.on("close", (c) => r(c)));
+  clearTimeout(timer);
+  children.delete(child);
+  /* A gate that exits leaves Chromium's helpers behind only if it was
+     killed; take the group either way, then give the port back. */
+  try { process.kill(-child.pid, "SIGKILL"); } catch {}
+  gatePorts.push(port);
+  writeFileSync(log, out);
+  const { tally, fails } = tallyOf(out);
+  return { gate: g, code, ms: Date.now() - t, tally, fails, log: relative(ROOT, log) };
+}
+
+/* ── main ─────────────────────────────────────────────────────────── */
+
+let selected;
+let reasons = new Map();
+if (CHANGED) {
+  const ref = CHANGED === true ? "origin/main" : CHANGED;
+  const files = changedFiles(ref);
+  const { picked, why } = gatesFor(files);
+  selected = [...picked];
+  reasons = why;
+  stamp(`--changed: ${files.length} files differ from ${ref}; ${selected.length} gates chosen`);
+} else if (opt("only")) {
+  selected = list(opt("only"));
+  for (const g of selected) if (!ALL.includes(g)) { console.error(`release-check: no gate named ${g}.`); process.exit(2); }
+} else {
+  selected = [...ALL];
+}
+const skipped = [];
+for (const g of [...selected]) {
+  let reason = null;
+  if (SKIP.has(g)) reason = "left out with --skip";
+  else if (NOT_RUN[g] && !opt("only")) reason = NOT_RUN[g];
+  else if (g === LAST && (opt("no-upgrade") || (CHANGED && !opt("only")))) reason = CHANGED ? "not in a --changed run (the release run always has it)" : "left out with --no-upgrade";
+  if (reason) { skipped.push({ gate: g, reason }); selected = selected.filter((x) => x !== g); }
+}
+if (opt("list")) {
+  for (const g of selected) console.log(`${g.padEnd(26)} ${usesBrowser(g) ? "browser" : "node   "}  ${reasons.get(g) || (CORE.includes(g) && CHANGED ? "core set" : "")}`);
+  for (const s of skipped) console.log(`${s.gate.padEnd(26)} skipped  ${s.reason}`);
+  process.exit(0);
+}
+if (RELEASE && skipped.some((s) => s.gate === LAST)) console.log("release-check: NOTE this run leaves out check-upgrade, so it is not a release run.");
+
+const needOn = selected.some((g) => ACCOUNTS_ONLY.includes(g) || BOTH_BUILDS.includes(g));
+const needOff = selected.some((g) => !ACCOUNTS_ONLY.includes(g));
+
+let seed = {};
+try { seed = JSON.parse(readFileSync(SEED_TIMINGS, "utf8")); } catch {}
+let last = {};
+try { last = JSON.parse(readFileSync(TIMINGS, "utf8")); } catch {}
+const est = (g) => last[g] ?? seed[g] ?? 20;
+
+console.log(`release-check: ${RELEASE ? "release run" : CHANGED ? "changed-only run" : "chosen gates"}, ${selected.length} gates, ` +
+  `${JOBS} browser gates at a time on ${CORES} cores, ports ${PORT_LO}-${PORT_HI}`);
+
+/* A full disk makes a build drop files without failing, and the gates
+   then fail for no reason in the code (7 November 2026). A run needs
+   about 1.5 GB; refuse below 1 GB, warn below 3. */
+try {
+  const fs = statfsSync(ROOT);
+  const free = (fs.bavail * fs.bsize) / 2 ** 30;
+  if (free < 1) { console.error(`release-check: only ${free.toFixed(1)} GB free on this disk; a run needs about 1.5 GB.`); process.exit(2); }
+  if (free < 3) console.log(`release-check: NOTE only ${free.toFixed(1)} GB free on this disk.`);
+} catch { /* statfs is not everywhere */ }
+
+/* One run per tree at a time: a second would clear the first one's logs
+   and stop its servers. */
+const LOCK = join(STATE, "lock");
+mkdirSync(STATE, { recursive: true });
+try {
+  const holder = Number(readFileSync(LOCK, "utf8"));
+  if (holder && holder !== process.pid) { process.kill(holder, 0); console.error(`release-check: another run (pid ${holder}) is using this tree. Wait for it, or stop it.`); process.exit(2); }
+} catch { /* no lock, or its process is gone */ }
+writeFileSync(LOCK, String(process.pid));
+process.on("SIGINT", () => { console.log("\nrelease-check: stopped."); cleanup(); process.exit(130); });
+process.on("exit", cleanup);
+process.on("uncaughtException", (e) => { console.error(e); cleanup(); process.exit(1); });
+process.on("SIGTERM", () => { cleanup(); process.exit(143); });
+mkdirSync(LOGS, { recursive: true });
+for (const f of readdirSync(LOGS)) rmSync(join(LOGS, f), { force: true });
+stopOldServers();
+
+const results = [];
+let failedEarly = null;
+try {
+  for (const p of [PORT_OFF, PORT_ON, PORT_API]) {
+    if (!(await portFree(p))) throw new Error(`port ${p} is taken. Free it, or pick other ports with --ports=A-B.`);
+  }
+
+  /* 1. builds, side by side */
+  const onEnv = { GT_ACCOUNTS: "1", GT_API_ORIGIN: `http://localhost:${PORT_API}`, OG_SKIP: "1" };
+  const HTML_CACHE = join(ROOT, ".cache", "html-min");
+  let offBuilt = Promise.resolve(), onBuilt = Promise.resolve();
+  if (!NO_BUILD) {
+    if (needOff) offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: "", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
+    if (needOn) {
+      const t = Date.now();
+      syncTree(ROOT, MIRROR);
+      linkModules("node_modules");
+      linkModules(join("workers", "api", "node_modules"));
+      stamp(`accounts copy of the tree: up to date in ${clock(Date.now() - t)}`);
+      onBuilt = build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
+    }
+  } else {
+    if (needOn && !existsSync(join(MIRROR, "_site", "index.html"))) throw new Error("--no-build, but there is no accounts build yet. Run once without it.");
+  }
+  /* Catch now, report when awaited, so one failing build does not leave
+     an unhandled rejection while the other is still running. */
+  const offOk = offBuilt.then(() => null, (e) => e);
+  const onOk = onBuilt.then(() => null, (e) => e);
+  const offErr = await offOk;
+  if (offErr) throw offErr;
+  if (needOff) await serve(join(ROOT, "_site"), PORT_OFF);
+  const offEnv = { BASE_URL: `http://127.0.0.1:${PORT_OFF}`, GT_ACCOUNTS: "", GT_API_ORIGIN: "" };
+  const onRunEnv = { GT_ACCOUNTS: onEnv.GT_ACCOUNTS, GT_API_ORIGIN: onEnv.GT_API_ORIGIN, BASE_URL: `http://localhost:${PORT_ON}` };
+
+  /* network-dependent gates: can Chromium reach the host? */
+  for (const g of selected.filter((x) => NETWORK[x])) {
+    const n = NETWORK[g];
+    let reached = false;
+    try {
+      const { chromium } = await import("playwright");
+      const b = await chromium.launch();
+      try {
+        const r = await (await b.newPage()).goto(n.url, { timeout: 10000 });
+        reached = !!r && r.ok();
+      } finally { await b.close(); }
+    } catch { reached = false; }
+    if (!reached) {
+      skipped.push({ gate: g, reason: `needs the open internet (${n.why} from ${n.host}), and Chromium on this machine cannot load ${n.host}; it runs on a machine that can` });
+      selected = selected.filter((x) => x !== g);
+    }
+  }
+
+  /* 2. the pool */
+  let poke = () => {};
+  const tasks = [];
+  const offGates = selected.filter((g) => !ACCOUNTS_ONLY.includes(g) && !ALONE.includes(g) && g !== LAST);
+  for (const g of offGates) {
+    const browser = usesBrowser(g);
+    tasks.push({ name: g, browser, est: est(g), ready: true, gates: [{ gate: g, cwd: ROOT, env: offEnv, browser }] });
+  }
+  /* The accounts-on build: the account gates in one lane, one after
+     another (each starts the Worker on PORT_API), and the gates that only
+     read that build as tasks of their own. All wait for the build. */
+  const onTasks = [];
+  const laneGates = ACCOUNTS_ONLY.filter((g) => selected.includes(g));
+  const onSpec = (g, label) => ({ gate: g, label, cwd: MIRROR, env: onRunEnv, browser: true, suffix: label === g ? "" : "@accounts" });
+  if (laneGates.length) {
+    onTasks.push({ name: "accounts lane", browser: true, est: laneGates.reduce((s, g) => s + est(g), 0), ready: false,
+      gates: laneGates.map((g) => onSpec(g, g)) });
+  }
+  for (const g of BOTH_BUILDS.filter((x) => selected.includes(x))) {
+    onTasks.push({ name: `${g}@accounts`, browser: usesBrowser(g), est: est(`${g}@accounts`), ready: false, gates: [{ ...onSpec(g, `${g}@accounts`), browser: usesBrowser(g) }] });
+  }
+  tasks.push(...onTasks);
+  if (onTasks.length) {
+    onOk.then(async (err) => {
+      if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); } catch (e) { err = e; } }
+      for (const t of onTasks) { if (err) t.buildError = err; t.ready = true; }
+      poke();
+    });
+  }
+  tasks.sort((a, b) => b.est - a.est);
+
+  const running = { browser: 0, node: 0 };
+  await new Promise((allDone) => {
+    let left = tasks.length;
+    if (!left) return allDone();
+    const start = (task) => {
+      const kind = task.browser ? "browser" : "node";
+      running[kind]++;
+      task.started = true;
+      (async () => {
+        if (task.buildError) {
+          for (const x of task.gates) results.push({ gate: x.label || x.gate, code: 1, ms: 0, tally: "", fails: [String(task.buildError.message)], log: "", browser: x.browser });
+        } else {
+          for (const x of task.gates) {
+            const r = await runGate(x.gate, { cwd: x.cwd, env: x.env, suffix: x.suffix || "" });
+            r.gate = x.label || x.gate;
+            r.browser = x.browser;
+            r.spec = x;
+            results.push(r);
+            console.log(`${r.code === 0 ? "ok  " : "FAIL"} ${r.gate.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
+            for (const f of r.code === 0 ? [] : r.fails) console.log(`       ${f}`);
+          }
+        }
+        running[kind]--;
+        left--;
+        if (!left) allDone(); else poke();
+      })();
+    };
+    poke = () => {
+      for (const task of tasks) {
+        if (task.started || !task.ready) continue;
+        if (task.browser ? running.browser < JOBS : running.node < NODE_JOBS) start(task);
+      }
+    };
+    poke();
+  });
+
+  /* 3. a second chance, alone, for a gate that failed. Node-only gates
+     too: some time themselves (verify holds a replay to 5 ms). */
+  for (const r of results.filter((x) => x.code !== 0 && x.spec)) {
+    stamp(`retrying ${r.gate} alone`);
+    const again = await runGate(r.spec.gate, { cwd: r.spec.cwd, env: r.spec.env, suffix: `${r.spec.suffix || ""}.retry` });
+    r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
+    console.log(`${again.code === 0 ? "ok  " : "FAIL"} ${r.gate} (retry) ${secs(again.ms)}s  ${again.tally}`);
+  }
+
+  /* 4. alone, then last */
+  for (const g of [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])]) {
+    stamp(`${g}, alone`);
+    let r = await runGate(g, { env: offEnv });
+    r.browser = true;
+    if (r.code !== 0) {
+      const again = await runGate(g, { env: offEnv, suffix: ".retry" });
+      r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
+    }
+    results.push(r);
+    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${g.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
+  }
+} catch (e) {
+  failedEarly = e;
+} finally {
+  cleanup();
+}
+
+/* ── the report ───────────────────────────────────────────────────── */
+const passed = results.filter((r) => r.code === 0);
+const flaky = results.filter((r) => r.code !== 0 && r.retry && r.retry.code === 0);
+const failed = results.filter((r) => r.code !== 0 && !(r.retry && r.retry.code === 0));
+const total = Date.now() - T0;
+
+const timings = { ...last };
+for (const r of results) if (r.ms) timings[r.gate] = secs(r.ms);
+writeFileSync(TIMINGS, JSON.stringify(timings, null, 1));
+writeFileSync(join(STATE, "summary.json"), JSON.stringify({
+  mode: RELEASE ? "release" : CHANGED ? "changed" : "only",
+  started: new Date(T0).toISOString(), seconds: secs(total), jobs: JOBS,
+  results: results.map(({ spec, ...r }) => ({ ...r, s: secs(r.ms) })),
+  skipped, reasons: Object.fromEntries(reasons),
+}, null, 1));
+
+console.log(`\nrelease-check: ${results.length} gate runs in ${clock(total)}`);
+console.log(`  passed                 ${passed.length}`);
+if (flaky.length) {
+  console.log(`  flaky, passed on retry ${flaky.length}: ${flaky.map((r) => r.gate).join(", ")}`);
+  for (const r of flaky) console.log(`      ${r.gate}: first run ${r.tally || `exit ${r.code}`} (${r.log})`);
+}
+console.log(`  failed                 ${failed.length}${failed.length ? ": " + failed.map((r) => r.gate).join(", ") : ""}`);
+for (const r of failed) {
+  console.log(`      ${r.gate}: ${(r.retry || r).tally || `exit ${(r.retry || r).code}`}  ${(r.retry || r).log}`);
+  for (const f of (r.retry || r).fails) console.log(`        ${f}`);
+}
+if (skipped.length) {
+  console.log(`  skipped                ${skipped.length}`);
+  for (const s of skipped) console.log(`      ${s.gate}: ${s.reason}`);
+}
+if (failedEarly) console.log(`\nrelease-check: STOPPED: ${failedEarly.message}`);
+const ok = !failedEarly && failed.length === 0;
+console.log(ok ? (RELEASE ? "\nRelease run passed." : "\nPassed.") : "\nNot clean.");
+process.exit(ok ? 0 : 1);

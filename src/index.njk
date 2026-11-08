@@ -1,0 +1,18 @@
+---
+layout: layouts/base.njk
+title: ""
+description: "A free typing tutor for everyone, from your first lesson on the home row to 100 wpm. Lessons, drills, challenges, and practice that adapts to you. No account needed."
+pageSlug: "home"
+testHeading: "Typing test"
+preloadPractice: true
+headScript: "partials/practice/early-data.njk"
+---
+{# The home page is the typing test and nothing else (plans/app.md,
+   decision 13; decision 14 of 17 October: no newcomer line), with the
+   footer below. The same test as /practice/: the same partial, booted
+   by the same script (main.js maps "home" to practice-boot.js). The
+   page keeps its own title, description and JSON-LD; its heading is
+   for a screen reader. #}
+{% include "partials/practice/typing-shell.njk" %}
+
+<script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>

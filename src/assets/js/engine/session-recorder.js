@@ -1,0 +1,729 @@
+/* Session recorder — merges a finished session into the active profile,
+   updating lifetime totals, daily buckets, perKey/perBigram/perTrigram from the
+   model, personal bests (one per test setup, engine/test-rules.js), and
+   achievements. Returns the updated profile + a `meta` object with the
+   best and achievement information so the results card can celebrate. */
+
+import { lessonPassed } from "./course.js";
+import { updateActive } from "../profiles.js";
+import { todayIso, localHourKey } from "../util/format.js";
+import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
+import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
+import { isCustomBookSlug } from "./book-structure.js";
+import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
+import { referenceFor } from "./skill-ref.js";
+import { keyCellFor } from "./layouts.js";
+import { bucket as quoteBucket } from "./quotes.js";
+import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
+
+/* How many of each list a profile keeps is in limits.js, because the
+   sync fold has to trim to the same numbers this file does. */
+
+/* What a stored run needs to become a share link later, and nothing
+   else. The rounded numbers above are for the page that draws them;
+   these are what the link is built from.
+
+   Two rules hold this to a small, boring shape:
+
+     - It carries IDS and SETTINGS, never words. No title, no sentence,
+       no typed text. `customId` is the exception that proves it: it is
+       the private handle of a text of this browser's own, kept so the
+       words can be looked up HERE, on this device, and never so they
+       can be named in a link. share/result-link.js has refused to put
+       a custom id in a `src` since the day it was written, and it is
+       still the only thing that decides.
+     - It stores the numbers UNROUNDED. A link built from a past run
+       has to come out character-identical to the one the results card
+       offered for the same run, and `round1(71.46)` is 71.5, which
+       rounds up to 72 where the card said 71. Rounding twice is how
+       two views of one run quietly disagree.
+
+   Every field is optional. A record written before this existed has
+   no `link` at all, and share/session-link.js shares it on its
+   numbers and its date. */
+function linkRecord(result, link) {
+  const l = link || {};
+  const out = {
+    v: 1,
+    exact: {
+      wpm: num4(result.wpm),
+      raw: num4(result.raw),
+      acc: num4(result.accuracy),
+      con: num4(result.consistency),
+      ms: num4(result.ms),
+    },
+  };
+  const put = (key, value) => {
+    if (value === undefined || value === null || value === "") return;
+    out[key] = value;
+  };
+  put("mode", str(l.mode, 40));
+  put("lang", str(l.language, 40));
+  put("lay", str(l.layout, 40));
+  put("words", intOrNull(l.words));
+  put("dur", intOrNull(l.duration));
+  put("bookSlug", str(l.bookSlug, 120));
+  put("bookCh", intOrNull(l.bookCh));
+  put("bookPage", intOrNull(l.bookPage));
+  put("bookParaId", str(l.bookParaId, 80));
+  put("lessonId", l.lessonId == null ? null : str(l.lessonId, 80));
+  put("drillId", str(l.drillId, 80));
+  put("customId", str(l.customId, 80));
+  put("kind", str(l.kind, 40));
+  put("sourceId", str(l.sourceId, 80));
+  put("challengeId", str(l.challengeId, 80));
+  if (l.challengeId && l.challengeOk != null) out.challengeOk = !!l.challengeOk;
+  /* The seven settings that change what a keystroke MEANS, as the
+     bitmask share/codec.js defines. Stored beside the run rather than
+     read off today's preferences, because a run typed a month ago with
+     stopOnError on is not replayable under whatever is set now. */
+  const prefs = intOrNull(l.prefs);
+  /* 127 = every bit of PREF_BITS in share/codec.js (it was 31 when
+     there were five). */
+  if (prefs != null) out.prefs = Math.max(0, Math.min(127, prefs));
+  /* A fingerprint of the target, so a text looked up later can be
+     checked against the one that was actually typed. Not the text. */
+  put("th", str(l.textHash, 60));
+  return out;
+}
+
+function str(v, max) {
+  if (v === undefined || v === null) return null;
+  const s = String(v).trim();
+  return s ? s.slice(0, max) : null;
+}
+function numOrNull(n) {
+  const v = Number(n);
+  return Number.isFinite(v) ? v : null;
+}
+/* Four decimals. The point of keeping these at all is that rounding
+   twice makes two views of one run disagree -- round1(71.46) is 71.5,
+   which rounds up to 72 where the card said 71 -- and four decimals is
+   far below the width of that mistake while keeping the record
+   readable and about 50 bytes a session smaller than a raw double. */
+function num4(n) {
+  const v = Number(n);
+  return Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : null;
+}
+function intOrNull(n) {
+  if (n === undefined || n === null || n === "") return null;
+  const v = Math.round(Number(n));
+  return Number.isFinite(v) ? v : null;
+}
+
+/* One run into its track, and what the results card says about it:
+   { track, layout, input, script, lang, fed, skipped, pending,
+   provisional, xp, change, level, levelBefore, langChanged, band, wpm,
+   reason }. `change` is null for a first reading. Mutates `p.skill`,
+   and marks the entry with its alphabet when that is not the Latin one;
+   called inside the recorder's save.
+
+   Every run feeds a track, whatever list or text it was typed from
+   (notes/xp-all-lists.md): the layout's own for Latin letters, code,
+   digits and signs, and one beside it for a run in Cyrillic or Greek.
+   The reference it is read against is the language typed most on the
+   track; `result.skillList` names the word list a run drew from, and a
+   run that drew from none (a book, a quote, a lesson) leaves it be. */
+function skillStep(p, entry, result, now) {
+  const script = textScript(result.skillPresses);
+  const tid = trackId(entry.layout, result.touch ? "touch" : "keyboard", script);
+  const { layout, input } = parseTrackId(tid);
+  if (Object.hasOwn(SCRIPTS, script)) entry.scr = script;
+  p.skill = p.skill && typeof p.skill === "object" ? cleanSkill(p.skill) : emptySkill();
+  const before = p.skill.tracks[tid] || null;
+  const run = {
+    keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
+    cons: Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
+    suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
+  };
+  const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
+  /* A run recorded without its keys (a shared run typed again, from a
+     page that does not collect them) is said as what it is when it
+     would not have counted anyway, and otherwise as nothing at all. */
+  if (!Array.isArray(run.keys)) return { ...base, skipped: skipReason({ ...run, seconds: Infinity, keys: new Array(20) }) || "none" };
+  const fed = feedRun(before || newTrack(), run);
+  if (!fed.used) return { ...base, skipped: fed.reason };
+  let t = fed.track;
+  const lang = trackLang(tid, t);
+  const ref = referenceFor(lang);
+  /* No reference yet (the practice page loads it before a run is
+     recorded; offline on a first visit it may not have it): the table
+     is fed, and the reading waits for the next run. */
+  const out = { ...base, fed: true, pending: !ref, lang };
+  if (ref) {
+    const cellFor = (c) => keyCellFor(c, layout);
+    /* The change is what this run did: the table before it and after it
+       read by the same rule against the same reference, so a run never
+       shows a gain or a loss that only a change of rule or of language
+       made. When the language a track is read in changes (another list
+       is now typed most on it), the level before is read in the new one
+       too, and the card says so. */
+    const langChanged = !!(before && before.cur && trackLang(tid, before) !== lang);
+    let xpBefore = base.xp, levelBefore = base.levelBefore;
+    if (before && before.cur) {
+      const rb = reading(before, ref, undefined, { prevLevel: langChanged ? 0 : base.levelBefore });
+      if (!rb.provisional) { xpBefore = rb.xp; if (langChanged) levelBefore = rb.level; }
+    }
+    const r = reading(t, ref, undefined, { prevLevel: levelBefore });
+    if (!r.provisional) {
+      t = { ...t, cur: curOf(r, t.at) };
+      const report = before ? runReport(before, run.keys, cellFor) : null;
+      const change = xpBefore == null ? null : t.cur.x - xpBefore;
+      Object.assign(out, {
+        provisional: false, xp: t.cur.x, change, level: t.cur.l, levelBefore, langChanged, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
+        reason: change ? reasonLine(report, change > 0) : "",
+      });
+      p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
+      const day = todayIso();
+      p.skill.days[day] = { ...(p.skill.days[day] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, regions(t, ref, cellFor)] };
+    }
+  }
+  p.skill.tracks[tid] = t;
+  capSkill(p.skill);
+  return out;
+}
+
+/* `link` is optional and additive: every caller that does not pass it
+   keeps exactly the record it had before, minus the `link` key. */
+export function recordSession(result, modelSerialized, link) {
+  /* A failed run (difficulty, or a minimum it fell under) is not a
+     session. It is not listed, sets no best, earns no achievement,
+     feeds no streak and does not persist the adaptive model it was
+     typed against. The practice page does not call this for one; the
+     guard is here so no other caller can record one by accident. */
+  if (result && result.failed) return { meta: {}, id: null, profile: null };
+  const id = "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const entry = {
+    id,
+    at: new Date().toISOString(),
+    mode: result.mode,
+    duration: result.duration,
+    wpm: round1(result.wpm),
+    raw: round1(result.raw),
+    acc: round1(result.accuracy),
+    cons: round1(result.consistency),
+    chars: result.chars,
+    correctChars: result.correctChars,
+    errors: result.errors,
+    lang: result.lang || null,
+    layout: result.layout || null,
+    suspect: !!result.suspect,
+    /* How long the run actually took. `duration` above is the setting
+       (30 for a 30-second test, nothing for a words run); this is the
+       elapsed time, which is what a share link reports and what the
+       sessions list already tried to read. */
+    ms: numOrNull(result.ms),
+  };
+  /* Typed on a touch screen: the run belongs to that track of the
+     layout's level (engine/skill.js), not to the keyboard's. Only when
+     it was, so a keyboard run's record is the one it always was. */
+  if (result.touch) entry.tch = 1;
+  /* How long the text was, for the modes whose length is the text
+     itself: "w:50" for fifty words, "q:long" for a long quote (the
+     quotes page's own three lengths). The history table could not say
+     either before, because only a share link carried the word count. */
+  const len = lengthTag(result);
+  if (len) entry.len = len;
+  /* Character counts as the text stood at the end: correct,
+     incorrect, extra, missed, in that order (engine/metrics.js
+     charStats). Four small integers in an array rather than four
+     named fields, because a session record is uploaded whole by sync
+     and every byte of it is paid for a thousand times over. A record
+     written before this existed has no `cs`, and the history table
+     shows a dash for it. */
+  const cs = result.charStats;
+  if (cs && typeof cs === "object") {
+    const four = [cs.correct, cs.incorrect, cs.extra, cs.missed].map((n) => Math.max(0, Math.round(Number(n) || 0)));
+    if (four.some((n) => n > 0)) entry.cs = four;
+  }
+  /* How many characters of a long text were skipped without typing
+     (Skip sentence, Skip paragraph), when any were: they are in no
+     count above. */
+  const sk = result.skipped && Number(result.skipped.chars);
+  if (sk > 0) entry.sk = Math.round(sk);
+  if (link) entry.link = linkRecord(result, link);
+  /* The rest of the setup (engine/test-rules.js): the rule level, one
+     word, on every run, since every run is typed under some rules; and
+     the extras, "p", "n" or "pn", and "b" after them for British
+     spelling, on a timed or word run that had any, the only two that
+     draw from the word list with them. The list and
+     the layout are above. A run recorded before these existed has no
+     `rule`, and the stats page says its setup was not kept. */
+  if (RULE_WORDS.includes(result.rule)) entry.rule = result.rule;
+  if ((entry.mode === "time" || entry.mode === "words") && /^p?n?b?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
+  /* The test modifiers the run was typed under, as their code
+     (engine/modifiers.js, encodeMods): "backward.mirror". Only when
+     there were any, so a plain run's record is the one it always was.
+     It labels the run in history and keeps it from every best and
+     every speed achievement (achievements.js, fairSpeed). */
+  if (typeof result.mods === "string" && /^[A-Za-z0-9._-]{1,400}$/.test(result.mods)) entry.mods = result.mods;
+  /* Why this run sets no personal best, when it sets none
+     (engine/test-rules.js): ended early, paused, idle at the end, a
+     repeat, shorter than the floor, from a link, ranked, typed with
+     modifiers, or practice.
+     Kept on the run for a timed, word or quote run only: every other
+     mode is practice by its name, and a session record is uploaded
+     whole by sync, so the word it would carry is left off. */
+  const noBest = noBestReason(result);
+  if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
+
+  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null };
+  const now = new Date();
+
+  const profile = updateActive((p) => {
+    p.sessions = p.sessions || [];
+    p.sessions.unshift(entry);
+    if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
+
+    p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };
+    p.lifetime.sessions += 1;
+    p.lifetime.chars += entry.chars;
+    p.lifetime.correctChars += entry.correctChars;
+    p.lifetime.totalMs += result.ms || 0;
+
+    /* Personal bests, one per setup (engine/test-rules.js, testKey).
+       Only a test that counts sets one: never practice, an early end,
+       a pause, an idle end, a repeat, a run from a link or a run under
+       the floor, and never a flagged run. A faster run replaces the
+       record; a tie stays with the earlier run, as sync/merge.js has
+       it. The lifetime best is the fastest counted test of any setup,
+       and the best accuracy of one (a flagged run sets neither, as it
+       sets nothing else), under names of their own: the old
+       bestWpm and bestAccuracy, which any run could set and the old
+       mode bests beside them, were removed for everyone in schema 7
+       (storage.js) and are not read here or anywhere. */
+    p.testBests = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
+    if (!entry.suspect && !noBest) {
+      const key = testKey(setupOfRun(entry));
+      if (key) {
+        const cur = p.testBests[key];
+        meta.bestKey = key;
+        meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? Number(cur.wpm) : null;
+        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
+          p.testBests[key] = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id };
+          meta.newBest = true;
+        }
+      }
+      if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
+      if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
+    }
+    /* The quote's own best (test-rules.js, quoteBestKey): a counted
+       quote test, or a Repeat of one, which sets no length best but
+       may beat its own quote. `quoteId` comes from the page that knew
+       which of the site's quotes this was; the record keeps the
+       quote's opening words and author to name it by. */
+    if (countsForQuoteBest(entry, noBest) && result.quoteId) {
+      const qkey = quoteBestKey({ id: String(result.quoteId), rule: entry.rule, layout: entry.layout });
+      if (qkey) {
+        const cur = p.testBests[qkey];
+        meta.quoteBestKey = qkey;
+        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
+          const rec = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id, t: quoteOpening(result.target) };
+          if (typeof result.quoteBy === "string" && result.quoteBy.trim()) rec.by = result.quoteBy.trim().slice(0, 80);
+          p.testBests[qkey] = rec;
+          meta.newQuoteBest = true;
+          meta.quoteBest = entry.wpm;
+        } else {
+          meta.quoteBest = Number(cur.wpm) || null;
+        }
+      }
+    }
+
+    /* The `pb` badge on a share card, decided here because this is
+       where a best is decided. It has to be written INSIDE this
+       callback: updateActive persists when the callback returns, so an
+       entry mutated afterwards is only mutated in memory. One badge
+       now, "New personal best", which share/result-link.js writes as
+       2; a run stored before with 1 keeps it. */
+    if (entry.link && meta.newBest) entry.link.pb = 2;
+
+    /* Skill: XP and level (engine/skill.js). The run's keystrokes feed
+       the table of its track (layout and kind of input) inside this
+       same save, so a run the browser has no room for changes nothing
+       and the card is never told about XP that was not kept. A flagged,
+       failed, assisted or modified run, or one typed through an input
+       method, feeds nothing (the owner's decisions of 7 November). */
+    meta.xp = skillStep(p, entry, result, now);
+
+    /* A suspect run (over 250 wpm) is listed, flagged, and counts toward
+       nothing (owner's decision, 15 October): no XP, as above, and no
+       day of activity, so no streak, since the streak is worked out from
+       the days with runs in them (here, and in sync/merge.js). */
+    const today = todayIso();
+    if (!entry.suspect) {
+      // Daily bucket
+      p.daily = p.daily || {};
+      const day = p.daily[today] || { sessions: 0, timeMs: 0, chars: 0 };
+      day.sessions++;
+      day.timeMs += result.ms || 0;
+      day.chars += entry.chars;
+      p.daily[today] = day;
+
+      // Streak
+      const yest = isoOffset(today, -1);
+      if (p.lifetime.lastDay === today) {
+        /* already counted today */
+      } else if (p.lifetime.lastDay === yest) {
+        p.lifetime.streakDays = (p.lifetime.streakDays || 0) + 1;
+      } else {
+        p.lifetime.streakDays = 1;
+      }
+      p.lifetime.lastDay = today;
+    }
+
+    /* The model in memory was built before this run, possibly long
+       before. If "Reset adaptive model" has happened since -- in
+       another tab, or on another device and synced in -- what is in
+       memory is the data that was reset, and writing it back would
+       undo the reset. The run itself is still recorded. */
+    const modelIsCurrent = !modelSerialized || !("epoch" in modelSerialized)
+      || (modelSerialized.epoch || null) === (p.modelEpoch || null);
+    if (modelSerialized && modelIsCurrent) {
+      p.perKey = modelSerialized.perKey;
+      p.perBigram = modelSerialized.perBigram;
+      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelSerialized.perTrigram);
+      if (modelSerialized.additive) {
+        /* Sums, so ADD what this run counted to what is stored now
+           rather than replace it: see serializeForSave() in adaptive.js. */
+        p.perFinger = addCounts(p.perFinger, modelSerialized.additive.perFinger);
+        p.perCharDetail = addCounts(p.perCharDetail, modelSerialized.additive.perCharDetail);
+      } else {
+        if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
+        if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
+      }
+      // When this device last recorded keystrokes. Sync uses it to
+      // decide which device's model is the fresher one.
+      p.modelAt = entry.at;
+    }
+
+    // Per-word miss tracking. Prefer the engine's erroredCursors set
+    // (positions where ANY wrong key landed during the session, even
+    // if backspaced + corrected) since it survives retypes that the
+    // typed[]-vs-target diff would miss. Falls back to the diff for
+    // older code paths that don't pass erroredCursors.
+    if (result.target != null) {
+      const missed = Array.isArray(result.erroredCursors) && result.erroredCursors.length
+        ? collectMissedWordsFromCursors(result.target, result.erroredCursors)
+        : (Array.isArray(result.typed)
+            ? collectMissedWords(result.target, result.typed, result.endCursor || 0)
+            : []);
+      if (missed.length) {
+        p.missedWords = p.missedWords || {};
+        const now = Date.now();
+        /* A word missed in a text of the person's own is a word of that
+           text. It is remembered here, for practice, and marked so that
+           sync never uploads it (sync/merge.js, toBlob): the promise
+           that an imported text stays on the device covers its words.
+
+           "Own" is decided the way sharing and analytics decide it
+           (share/result-link.js isOwnText): custom mode, or a custom
+           book read by chapter. Checking only for a custom-text id, as
+           this did, missed the chapter reader (?book=custom:<id>) and
+           the bare ?mode=custom the share page's Try it opens, and
+           those words went into the sync blob. The caller may also say
+           so outright with `own`.
+
+           Missed later in a public text, the same word is public
+           evidence and the mark comes off -- but not in the "my missed
+           words" drill, whose words come from this very list: a word
+           drawn from it is no more public for being typed again. */
+        const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
+        const fromMissedList = !!(link && link.language === "missed");
+        for (const word of missed) {
+          // `since`: when this count started. A clear made on another device
+          // after that drops the count when the two are merged (sync/merge.js).
+          const cur = p.missedWords[word] || { n: 0, last: 0, since: now };
+          cur.n += 1;
+          cur.last = now;
+          if (own) cur.c = 1; else if (!fromMissedList) delete cur.c;
+          p.missedWords[word] = cur;
+        }
+        // Cap at the top 500 most-missed (by recency-weighted count) so
+        // the map doesn't grow unbounded across thousands of sessions.
+        const entries = Object.entries(p.missedWords);
+        if (entries.length > MISSED_WORDS_CAP) {
+          entries.sort((a, b) => weightedMissScore(b[1], now) - weightedMissScore(a[1], now));
+          p.missedWords = Object.fromEntries(entries.slice(0, MISSED_WORDS_CAP));
+        }
+      }
+    }
+
+    // Hourly bucket — same shape as daily, keyed by local-tz
+    // "YYYY-MM-DDTHH" so the contribution drill-down columns line up
+    // with the user's actual clock (a 9 PM local session lands in the
+    // 21:00 column, not 02:00 of the next day). Like the daily bucket,
+    // it leaves a flagged run out: the day's hours should add up to the
+    // day.
+    if (!entry.suspect) {
+      p.hourly = p.hourly || {};
+      const hourKey = localHourKey(new Date(entry.at));
+      const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
+      hr.sessions++;
+      hr.timeMs += result.ms || 0;
+      hr.chars += entry.chars;
+      p.hourly[hourKey] = hr;
+    }
+
+    // Lesson results — append a per-lesson trend entry when this session
+    // came from a lesson. Index it for fast lookup by lessonId.
+    if (result.lessonId != null) {
+      const passed = lessonPassed(entry.wpm, entry.acc);
+      const lr = {
+        lessonId: result.lessonId,
+        sessionId: entry.id,
+        at: entry.at,
+        wpm: entry.wpm, acc: entry.acc,
+        durMs: result.ms || 0,
+        errors: entry.errors,
+        passed,
+      };
+      p.lessonResults = p.lessonResults || [];
+      p.lessonResults.unshift(lr);
+      if (p.lessonResults.length > LESSON_RESULTS_CAP) p.lessonResults.length = LESSON_RESULTS_CAP;
+      p.sessionsByLesson = p.sessionsByLesson || {};
+      const ix = p.sessionsByLesson[result.lessonId] || [];
+      ix.unshift(entry.id);
+      if (ix.length > SESSIONS_BY_LESSON_CAP) ix.length = SESSIONS_BY_LESSON_CAP;
+      p.sessionsByLesson[result.lessonId] = ix;
+    }
+
+    // Track all-time peak missed-word count so achievements that
+    // require "list grew above N then dropped" can verify historical
+    // state instead of just the current snapshot.
+    p.missedWordsPeak = Math.max(
+      p.missedWordsPeak || 0,
+      Object.keys(p.missedWords || {}).length,
+    );
+
+    // Evaluate achievements after all stats are updated. Pass the
+    // current session entry so context-sensitive achievements (time
+    // of day, endurance, library, easter eggs, etc.) only celebrate
+    // when this session is the actual qualifier -- otherwise they'd
+    // fire retroactively on unrelated sessions whenever they're newly
+    // added to the catalog.
+    /* Never for a suspect run; and what evaluate() hands back always
+       contains what the profile held before, so nothing is taken away. */
+    if (!entry.suspect) {
+      const ach = evaluateAchievements(p, entry);
+      p.achievements = ach.unlocked;
+      stampUnlocks(p, ach.added, now);
+      meta.achievementsEarned = ach.earned;
+    }
+
+    return p;
+  }, { shrink: makeRoom });
+
+  /* The browser refused the save even after makeRoom gave up what it
+     could. Nothing above happened as far as storage is concerned: no
+     run, no best, no achievement. Say so, with `saved: false`, rather
+     than hand back a profile and a celebration for a write that never
+     landed. The caller tells the person, and files no replay under an
+     id that no profile holds. */
+  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null }, id: null, saved: false };
+
+  /* `id` is returned as well as stored on the entry: the caller needs
+     it to file the keystroke log against this session in
+     engine/replay-store.js, and digging it back out of p.sessions[0]
+     would be guessing. */
+  /* Announced, for whatever waits for a finished run (the install offer
+     in pwa.js). Not in Node, where the gates call this directly. */
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode } }));
+    }
+  } catch { /* an announcement must never cost the run */ }
+  return { profile, meta, id, saved: true };
+}
+
+/* Making room for a finished run (profiles.js updateActive calls this).
+
+   Step 0 comes before the save, when the stored profiles together are
+   over PROFILES_SOFT_LIMIT, and later steps come after the browser has
+   refused it. Each step trims every profile in this browser to the
+   step's number of runs, oldest first: 500, the cap every profile
+   lived with until the history table, then 250, then 100. The run just
+   recorded is at the front of the active profile's list and is never
+   the one trimmed, and a profile's bests, totals, streak and
+   achievements are kept whole; what goes is the oldest rows of the
+   history table and their lesson-trend rows.
+
+   Why every profile and not only the one being typed in: the quota is
+   the browser's, and on a shared browser the room is usually being
+   taken by profiles nobody is using today. Trimming the old runs of
+   all of them a little is fairer than refusing the newest run of one.
+   Returns whether anything was removed, so the caller knows whether a
+   retry can help. */
+function makeRoom(list, activeIndex, step) {
+  const keep = SESSIONS_SHRINK_STEPS[step];
+  if (!keep) return false;
+  let removed = false;
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    if (Array.isArray(p.sessions) && p.sessions.length > keep) {
+      p.sessions.length = keep;
+      removed = true;
+    }
+    if (Array.isArray(p.lessonResults) && p.lessonResults.length > keep) {
+      p.lessonResults.length = keep;
+      removed = true;
+    }
+  }
+  return removed;
+}
+
+/* stored + counted, per key. The three counters add; the two times, where
+   present, keep the later. Never mutates `stored`'s entries in place for
+   keys that did not move. */
+function addCounts(stored, counted) {
+  const out = { ...(stored || {}) };
+  for (const k of Object.keys(counted || {})) {
+    const d = counted[k] || {}, was = out[k] || {};
+    const e = { ...was, n: (was.n || 0) + (d.n || 0), errors: (was.errors || 0) + (d.errors || 0), sumMs: (was.sumMs || 0) + (d.sumMs || 0) };
+    if ("lastSeen" in d || "lastSeen" in was) e.lastSeen = Math.max(d.lastSeen || 0, was.lastSeen || 0) || null;
+    if ("lastError" in d || "lastError" in was) e.lastError = Math.max(d.lastError || 0, was.lastError || 0) || null;
+    out[k] = e;
+  }
+  return out;
+}
+
+/* When each achievement was first earned, as an ISO time. Kept beside
+   the plain list of ids, which stays as it was for the public count and
+   for sync; a date already there is never moved. Achievements earned
+   before dates were kept have none. */
+function stampUnlocks(p, ids, now) {
+  if (!ids || !ids.length) return;
+  p.achievementDates = p.achievementDates && typeof p.achievementDates === "object" ? p.achievementDates : {};
+  const at = (now instanceof Date ? now : new Date()).toISOString();
+  /* An id brought in by an old second name (ALIASES) takes that name's
+     date, so it is not dated today for something earned long ago. */
+  const aliasDate = (id) => { for (const [old, kept] of Object.entries(ACHIEVEMENT_ALIASES)) if (kept === id && p.achievementDates[old]) return p.achievementDates[old]; return null; };
+  for (const id of ids) if (!p.achievementDates[id]) p.achievementDates[id] = aliasDate(id) || at;
+}
+
+/* Judge achievements again, after a page has written what a run earned
+   outside recordSession: a challenge's best and a lesson's best are
+   written after it returns, so their achievements arrived a run late
+   (achievements survey, 2026-10-15). Returns what to celebrate. */
+export function recheckAchievements(currentSession) {
+  let earned = [];
+  updateActive((p) => {
+    const ach = evaluateAchievements(p, currentSession || null);
+    p.achievements = ach.unlocked;
+    stampUnlocks(p, ach.added, new Date());
+    earned = ach.earned;
+    return p;
+  });
+  return earned;
+}
+
+function lengthTag(result) {
+  const t = typeof result.target === "string" ? result.target : "";
+  if (!t) return null;
+  if (result.mode === "words") {
+    const w = t.split(/\s+/).filter(Boolean).length;
+    return w ? `w:${w}` : null;
+  }
+  if (result.mode === "quote") return `q:${quoteBucket({ text: t })}`;
+  return null;
+}
+
+/* Keep the TRIGRAM_CAP most-sampled trigrams. Ranked by sample count
+   rather than by a recency decay (which is what missedWords uses)
+   because n IS the quantity the chord diagram draws -- ranking by
+   anything else would trim away the very chains the chart is about.
+   The tradeoff is that an established set ossifies slightly: a
+   brand-new trigram at n=1 loses to a settled one at n=60. At 600
+   entries against a chart that shows the busiest dozen keys, that
+   never reaches the drawing. */
+function capTrigrams(map) {
+  const keys = Object.keys(map || {});
+  if (keys.length <= TRIGRAM_CAP) return map;
+  const entries = keys.map((k) => [k, map[k]]);
+  entries.sort((a, b) => (b[1] && b[1].n || 0) - (a[1] && a[1].n || 0));
+  return Object.fromEntries(entries.slice(0, TRIGRAM_CAP));
+}
+
+function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+function isoOffset(iso, days) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/* Map each cursor position in `erroredCursors` to its containing
+   word in `target`, returning the de-duplicated, lowercased,
+   punctuation-stripped word list. This is the preferred path because
+   it survives backspace+retype -- the engine logs the position of
+   every wrong keystroke whether or not it was later corrected. */
+function collectMissedWordsFromCursors(target, erroredCursors) {
+  const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
+  if (!targetStr) return [];
+  const words = new Set();
+  for (const pos of erroredCursors) {
+    if (typeof pos !== "number" || pos < 0 || pos >= targetStr.length) continue;
+    // If the error was on the space char, credit the word that just
+    // ended (i.e., walk left).
+    let end = pos;
+    while (end < targetStr.length && targetStr[end] !== " ") end++;
+    let start = pos;
+    if (targetStr[start] === " ") start = pos - 1;
+    while (start > 0 && targetStr[start - 1] !== " ") start--;
+    if (start < 0) start = 0;
+    if (start >= end) continue;
+    const raw = targetStr.slice(start, end).trim();
+    const cleaned = raw.replace(/^[^\p{L}\p{N}_'-]+|[^\p{L}\p{N}_'-]+$/gu, "");
+    if (cleaned.length >= 2) words.add(cleaned.toLowerCase());
+  }
+  return Array.from(words);
+}
+
+/* Walk the target string and the parallel typed-char array. For each
+   space-delimited word in the target, if the user typed at least one
+   char wrong (or skipped a char), count that word as missed. Only
+   considers words the user actually reached -- early Esc partial
+   sessions don't get credited for words they never touched. */
+function collectMissedWords(target, typed, endCursor) {
+  const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
+  if (!targetStr) return [];
+  const limit = endCursor > 0 ? Math.min(endCursor, targetStr.length) : targetStr.length;
+  const out = [];
+  let wordStart = 0;
+  let wordHasError = false;
+  for (let i = 0; i <= limit; i++) {
+    const tch = targetStr[i];
+    const yped = typed[i];
+    const isBoundary = i === limit || tch === " ";
+    if (isBoundary) {
+      if (i > wordStart) {
+        const word = targetStr.slice(wordStart, i).trim();
+        // Strip trailing punctuation so "the." and "the" map together.
+        const cleaned = word.replace(/^[^\p{L}\p{N}_'-]+|[^\p{L}\p{N}_'-]+$/gu, "");
+        if (cleaned.length >= 2 && wordHasError) out.push(cleaned.toLowerCase());
+      }
+      wordStart = i + 1;
+      wordHasError = false;
+    } else if (i < limit && tch !== " ") {
+      // Char position the user reached. If typed entry exists and is
+      // marked incorrect (or the user skipped past without typing it),
+      // flag the word. We treat "no typed entry" as a miss only if
+      // the cursor moved past it -- which it always has by definition
+      // since i < endCursor.
+      if (!yped || yped === "" || (typeof yped === "string" && yped !== tch)) {
+        wordHasError = true;
+      }
+    }
+  }
+  // Dedupe within the session -- repeating the same missed word in
+  // one session shouldn't bump the count by 5x.
+  return Array.from(new Set(out));
+}
+
+/* Recency-weighted miss score for ranking. Each miss decays at half-
+   life ~2 weeks so old struggles fade out gradually as the user
+   improves. Newer misses always rank above ancient ones. */
+function weightedMissScore(entry, nowMs) {
+  const ageMs = Math.max(0, nowMs - (entry.last || 0));
+  const halfLifeMs = 14 * 24 * 60 * 60 * 1000;
+  const decay = Math.pow(0.5, ageMs / halfLifeMs);
+  return (entry.n || 0) * decay;
+}

@@ -1,0 +1,302 @@
+---
+layout: layouts/article.njk
+title: "Sitemap"
+permalink: /sitemap/
+description: "Every page and section on GuerillaType, in one list."
+---
+
+<div class="sitemap-page">
+  <div class="sitemap-page__controls">
+    <button type="button" class="btn btn--small" id="sitemap-expand-all">Expand all</button>
+    <button type="button" class="btn btn--small btn--ghost" id="sitemap-collapse-all">Collapse all</button>
+  </div>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Top of site</h2></summary>
+    <ul>
+      <li><a href="/">Home</a>: the typing test.</li>
+      <li><a href="/practice/">Practice</a>: the same test, and every lesson, drill, book, and text you open to type.</li>
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Practice (deep links)</h2></summary>
+    <h3>Time mode</h3>
+    <ul>
+      <li><a href="/practice/?mode=time&duration=15">15-second sprint</a></li>
+      <li><a href="/practice/?mode=time&duration=30">30-second test</a></li>
+      <li><a href="/practice/?mode=time&duration=60">60-second test</a></li>
+      <li><a href="/practice/?mode=time&duration=120">2-minute test</a></li>
+      <li><a href="/practice/?mode=time&duration=300">5-minute test</a></li>
+    </ul>
+    <h3>Words mode</h3>
+    <ul>
+      <li><a href="/practice/?mode=words&words=10">Words: 10</a></li>
+      <li><a href="/practice/?mode=words&words=25">Words: 25</a></li>
+      <li><a href="/practice/?mode=words&words=50">Words: 50</a></li>
+      <li><a href="/practice/?mode=words&words=100">Words: 100</a></li>
+    </ul>
+    <h3>Other modes</h3>
+    <ul>
+      <li><a href="/practice/?mode=quote">Quote mode</a>: four length buckets.</li>
+      <li><a href="/practice/?mode=quote&quote=daily">Daily quote</a>: one curated line per day.</li>
+      <li><a href="/practice/?mode=zen">Zen mode</a>: untimed, endless.</li>
+      <li><a href="/practice/?mode=adaptive">Adaptive mode</a>: words biased toward your weak keys.</li>
+      <li><a href="/custom/">Your texts</a>: upload, paste or save a text to type.</li>
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Lessons (full curriculum)</h2></summary>
+    <p><a href="/lessons/">Lessons index</a>: the full progressive curriculum.</p>
+    <ul>
+      {% for lesson in lessons %}
+      <li><a href="/practice/?lesson={{ lesson.id }}">Lesson {{ lesson.id }}: {{ lesson.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Drills</h2></summary>
+    <p><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</p>
+    <ul>
+      {% for drill in drills %}
+      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name }}</a>{% if drill.desc %} -- {{ drill.desc }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Challenges</h2></summary>
+    <p><a href="/challenges/">All challenges</a>: bests tracked locally.</p>
+    <ul>
+      {% for c in challenges %}
+      <li><a href="/practice/?{% if c.mode == 'time' %}mode=time&duration={{ c.durationSec or 60 }}{% elif c.mode == 'words' %}mode=words&words={{ c.words or 25 }}{% else %}mode={{ c.mode or 'quote' }}{% endif %}&challenge={{ c.id }}">{{ c.name }}</a>{% if c.blurb %} -- {{ c.blurb }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Games</h2></summary>
+    <p><a href="/games/">All games</a>: each keeps your best score.</p>
+    <ul>
+      {% for g in games %}
+      <li><a href="{{ g.url }}">{{ g.title }}</a>: {{ g.hook }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  {# Only in builds with accounts: the boards live in the account
+     service, and a build without it has no /leaderboards/ page. #}
+  {% if site.accounts.enabled %}
+  <details class="sitemap-section" open>
+    <summary><h2>Leaderboards</h2></summary>
+    <p><a href="/leaderboards/">All leaderboards</a>: ranked runs, replayed and measured by the server, submitted only by choice.</p>
+    <ul>
+      <li><a href="/practice/?ranked=time-15">Ranked 15-second test</a>: needs an account.</li>
+      <li><a href="/practice/?ranked=time-60">Ranked 60-second test</a>: needs an account.</li>
+      <li><a href="/practice/?ranked=words-50">Ranked 50-word test</a>: needs an account.</li>
+      <li><a href="/practice/?ranked=daily">Daily ranked run</a>: the same 50 words for everyone today.</li>
+    </ul>
+  </details>
+  {% endif %}
+
+  <details class="sitemap-section" open>
+    <summary><h2>Library</h2></summary>
+    <h3>Collections</h3>
+    <ul>
+      <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
+      <li><a href="/stories/">Short stories</a>: {{ stories.length | num }} public-domain stories, each whole.</li>
+      <li><a href="/speeches/">Speeches</a>: {{ speeches.length | num }} speeches from Pericles to the present, a page at a time: every one published before 1930, or given by an official of the United States government in office.</li>
+      <li><a href="/songs/">Songs</a>: {{ songs.length | num }} songs published in 1930 or earlier, opened in the reader.</li>
+      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} literary quotes, searchable, with your own collections.</li>
+      <li><a href="/poetry/">Poetry</a>: {{ poems.length | num }} public-domain poems.</li>
+      <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
+      <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
+      <li><a href="/wikipedia/">Wikipedia</a>: read and type articles from English Wikipedia.</li>
+      <li><a href="/wordlists/">Word lists</a>: every list and every word in it.</li>
+    </ul>
+    <h3>Speeches</h3>
+    <ul>
+      {% for sp in speeches %}
+      <li><a href="/speeches/{{ sp.slug }}/">{{ sp.title }}</a>, {{ sp.author }} ({{ sp.dateText }})</li>
+      {% endfor %}
+    </ul>
+    <h3>Books in the library</h3>
+    <ul>
+      {% for book in books %}
+      <li><a href="/library/{{ book.slug }}/">{{ book.title }}</a> by {{ book.author }}{% if book.year %} ({{ book.year }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+    <h3>Short stories</h3>
+    <ul>
+      {% for st in stories %}
+      <li><a href="{{ st.permalink }}">{{ st.title }}</a> by {{ st.author }}{% if st.year %} ({{ st.year }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+    <h3>Poems</h3>
+    <ul>
+      {% for po in poems %}
+      <li><a href="/poetry/{{ po.id }}/">{{ po.title }}</a> by {{ po.author }}</li>
+      {% endfor %}
+    </ul>
+    <h3>Fables and parables</h3>
+    <ul>
+      {% for pa in parables %}
+      <li><a href="/parables/{{ pa.id }}/">{{ pa.title }}</a></li>
+      {% endfor %}
+    </ul>
+    <h3>Quotes</h3>
+    <ul>
+      {% for q in quotes %}
+      <li><a href="/quotes/{{ q.id }}/">{{ q.text | verseInline | truncate(70) | safe }}</a> ({{ q.author | safe }})</li>
+      {% endfor %}
+    </ul>
+    <h3>Idioms</h3>
+    <ul>
+      {% for i in idioms %}
+      <li><a href="/idioms/{{ i.id }}/">{{ i.text }}</a>: {{ i.meaning }}</li>
+      {% endfor %}
+    </ul>
+    {# Every word list, from the registry (src/_data/wordlists.js), in
+       the same groups and order as /wordlists/ and the two pickers. It
+       used to be nine hand-written entries plus a generated loop for
+       the other languages only, so the page that promises every public
+       URL was missing seventeen list pages (English 20k and 50k, CSS,
+       Pangrams, the twelve newer code lists...) and would have missed
+       every list added after it. Now a list cannot exist without being
+       here; scripts/check-layouts.mjs compares the links with the
+       registry. #}
+    <h3>Word lists</h3>
+    <ul>
+      <li><a href="/wordlists/">All word lists</a>: browse every list and its size.</li>
+    </ul>
+    {% for g in wordlistGroups %}
+    <h3>Word lists: {{ g }}</h3>
+    <ul>
+      {% for list in wordlists %}{% if list.group == g %}
+      <li><a href="{{ list.permalink }}">{{ list.name }}</a>: {{ list.count }} words.</li>
+      {% endif %}{% endfor %}
+    </ul>
+    {% endfor %}
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>You</h2></summary>
+    <h3>Stats</h3>
+    <ul>
+      <li><a href="/stats/">Stats</a>: heatmap, trend, daily activity, lifetime totals.</li>
+      <li><a href="/stats/#level">Level and XP</a>: your level on each keyboard layout, and what moved it.</li>
+      <li><a href="/stats/#progress">Progress</a>, <a href="/stats/#keys-and-fingers">Keys and fingers</a>, <a href="/stats/#letters-and-words">Letters and words</a>, and <a href="/stats/#runs-and-bests">Runs and bests</a>: the stats page's sections.</li>
+      <li><a href="/stats/#achievements-grid">Achievements</a>: every unlockable badge.</li>
+      <li><a href="/stats/#mode-bests">Personal bests</a>: one for each test setup, and one for each quote.</li>
+      <li><a href="/stats/#heatmap">Keyboard heatmap</a>: speed and accuracy by key.</li>
+      <li><a href="/stats/#trend">Speed trend</a>: your last {{ site.trendRuns }} runs, plotted.</li>
+      <li><a href="/stats/#contribution">Daily activity</a>: contribution-style grid.</li>
+    </ul>
+    <h3>Your things</h3>
+    <ul>
+      <li><a href="/highlights/">Highlights and notes</a>: every passage you highlighted, with its notes, to search and export.</li>
+      <li><a href="/custom/">Your texts</a>: manage the texts you have saved.</li>
+    </ul>
+    <h3>Settings</h3>
+    <ul>
+      <li><a href="/settings/">Settings</a>: profiles, theme, layout, JSON export.</li>
+      <li><a href="/settings/#start-here">Start here</a>, <a href="/settings/#typing-test">Typing test</a>, <a href="/settings/#modifiers">Modifiers</a>, <a href="/settings/#while-you-type">While you type</a>, <a href="/settings/#look">Look</a>, <a href="/settings/#reading">Reading</a>, <a href="/settings/#text-and-cursor">Text and cursor</a>, <a href="/settings/#sound">Sound</a>, <a href="/settings/#keyboard">Keyboard</a>, <a href="/settings/#after-a-run">After a run</a>, <a href="/settings/#accessibility">Accessibility</a>, and <a href="/settings/#profile-and-data">Profile and data</a>{% if site.accounts.enabled %}, then <a href="/settings/#account">Account</a>{% endif %}: its categories.</li>
+      {# Every keyboard layout, from src/_data/layouts.js, with the
+         setting that selects it: the only page that names them all. #}
+      <li><a href="/settings/#set-layout">Keyboard layouts</a> ({{ layouts | length }}, drawn and emulated) --
+        {% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+    </ul>
+  </details>
+
+  {#- The guide's sections, read from src/guide.md (src/_data/faqIndex.js),
+      so a section cannot be added there without showing up here. -#}
+  <details class="sitemap-section" open>
+    <summary><h2>User guide</h2></summary>
+    <p><a href="/guide/">User guide</a>: how to use every part of the site, what it is, and answers to common questions.</p>
+    <ul>
+      {% for h in faqIndex %}{% if h.level == 2 %}
+      <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Contact</h2></summary>
+    <h3>Get in touch</h3>
+    <ul>
+      <li><a href="/contact/">Contact</a>: one form for everything below.</li>
+      <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book or drill.</li>
+      <li><a href="/contact/?about=problem">Report a problem</a></li>
+      <li><a href="/contact/?about=idea">Suggest an idea</a></li>
+      <li><a href="/contact/?about=game">Suggest a game</a></li>
+    </ul>
+    <h3>Share feedback</h3>
+    <ul>
+      <li><a href="/contact/?about=review">Leave a review</a></li>
+      <li><a href="/contact/?about=thanks">Send a thanks note</a></li>
+      <li><a href="/reviews/">All reviews</a>: published testimonials.</li>
+      <li><a href="/thanks-wall/">Thanks wall</a>: published thanks notes.</li>
+      <li><a href="/why-contribute/">Why contribute</a>: why the site is worth building together.</li>
+      <li><a href="/contact-thanks/">Message sent</a>: the page the contact form ends on.</li>
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Legal</h2></summary>
+    <ul>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/license/">License</a>: the site's own code and words in the public domain (CC0 1.0), and the licenses of everything else.</li>
+    </ul>
+  </details>
+
+  <details class="sitemap-section" open>
+    <summary><h2>Utility</h2></summary>
+    <ul>
+      <li><a href="/search/">Search</a>: search every page on the site.</li>
+      <li><a href="/offline/">Offline page</a>: shown when the network is down.</li>
+      <li><a href="/sitemap/">Sitemap (this page)</a></li>
+    </ul>
+  </details>
+
+  <details class="sitemap-section">
+    <summary><h2>For machines</h2></summary>
+    <ul>
+      <li><a href="/sitemap.xml">/sitemap.xml</a>: XML sitemap for search-engine crawlers.</li>
+      <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
+      <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
+      <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>
+    </ul>
+    <h3>Data files (JSON, public)</h3>
+    <ul>
+      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog.</li>
+      <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
+      <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
+      <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
+      <li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
+      <li><a href="/data/idioms.json">/data/idioms.json</a>: idioms catalog.</li>
+      <li><a href="/data/parables.json">/data/parables.json</a>: parables catalog.</li>
+      <li><a href="/data/poetry.json">/data/poetry.json</a>: poetry catalog.</li>
+      <li><a href="/data/words/en-1k.json">/data/words/en-1k.json</a></li>
+      <li><a href="/data/words/en-5k.json">/data/words/en-5k.json</a></li>
+      <li><a href="/data/words/en-10k.json">/data/words/en-10k.json</a></li>
+      <li><a href="/data/words/code-js.json">/data/words/code-js.json</a></li>
+      <li><a href="/data/words/code-py.json">/data/words/code-py.json</a></li>
+      <li><a href="/data/words/code-html.json">/data/words/code-html.json</a></li>
+      <li><a href="/data/words/punctuation.json">/data/words/punctuation.json</a></li>
+      <li><a href="/data/words/numbers.json">/data/words/numbers.json</a></li>
+      <li><a href="/data/words/scrabble.json">/data/words/scrabble.json</a></li>
+    </ul>
+  </details>
+</div>
+
+<script type="module">
+  document.getElementById("sitemap-expand-all").addEventListener("click", () => {
+    document.querySelectorAll(".sitemap-section").forEach((d) => d.open = true);
+  });
+  document.getElementById("sitemap-collapse-all").addEventListener("click", () => {
+    document.querySelectorAll(".sitemap-section").forEach((d) => d.open = false);
+  });
+</script>

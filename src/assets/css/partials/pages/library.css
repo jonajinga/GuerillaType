@@ -1,0 +1,96 @@
+/* A book's page, /library/<slug>/ (the list of books is in quotes.css,
+   with the library's other lists). Set like the other item pages
+   (corpus-detail.css): a centered title, one quiet line under it, one
+   primary action and quiet icon buttons; then a bar to choose the
+   chapter and turn the page, and the page itself in the reading face.
+   No rules and no boxes (the owner's request of 1 November 2026). */
+
+.book-header{max-width:42rem;margin:0 auto var(--space-6);text-align:center}
+/* Widths in em, not ch: see layout.css. */
+.book-header__title{max-width:15.83em;margin:0 auto var(--space-3);font-size:var(--fs-700);line-height:1.15}
+.book-header__byline{max-width:32.8em;margin:0 auto var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.book-header__meta{max-width:none;margin:0 auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-header__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
+.book-header__credit{margin-top:var(--space-1)}
+/* The read mark, at the end of the line (engine/reading.js). */
+.book-header__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
+.book-header__read[hidden]{display:none}
+.book-header__read > .icon{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:.2rem}
+.book-header__read-clear.btn--icon{width:32px;height:32px;min-height:32px;margin-left:.15rem;vertical-align:middle;color:var(--fg-2)}
+.book-header__read-clear.btn--icon .icon{width:15px;height:15px}
+.book-header__actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
+.book-header__actions .btn--primary{margin-right:var(--space-2)}
+
+/* The reader is a column of about 75 letters of the reading face. Its
+   paragraphs take that width, in rem, not the site's default of 68ch
+   for a paragraph: a ch is the width of the zero in whatever font is
+   drawing, narrower in the stand-in that shows first, so a page set in
+   ch rewrapped when the fonts arrived and moved everything under it. */
+.book-reader{max-width:36rem;margin:0 auto;padding:0 0 var(--space-8)}
+.book-reader p{max-width:none}
+
+/* The bar: the chapter list and the pager on one line, held under the
+   header as the page scrolls, on the page's own ground. */
+.book-reader__nav{
+  display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3);
+  padding:var(--space-2) 0;margin-bottom:var(--space-5);
+  background:var(--bg-0);
+  position:sticky;top:var(--header-h, 58px);z-index:5;
+}
+.book-reader__chapter-select{flex:1 1 16rem;min-width:0;width:auto;text-overflow:ellipsis}
+.book-reader__pager{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
+.book-reader__page{
+  min-width:7.5em;text-align:center;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+
+/* The page. */
+.book-reader__page-content{font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.75;color:var(--fg-0)}
+.book-reader__chapter-title{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);color:var(--fg-0)}
+/* While a chapter's text is on its way, or did not come. */
+.book-reader__status{margin:0;padding:.5rem 0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-300)}
+.book-reader__status .btn{margin-left:var(--space-2);vertical-align:baseline}
+
+/* Each paragraph is a button that types it. A typed one is muted, with a
+   check in the margin and, on hover or focus, an eraser that takes the
+   mark off. The check sits outside the text's box, so marking a
+   paragraph does not rewrap it. */
+.book-reader__para-wrap{position:relative;display:flex;align-items:flex-start;gap:var(--space-1)}
+.book-reader__para{
+  flex:1 1 auto;min-width:0;margin:0 -.75rem var(--space-3);padding:.5rem .75rem;
+  border-radius:var(--radius);cursor:pointer;font-family:var(--font-reading);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  /* A paragraph of verse or a speech in verse holds its lines with
+     "\n" (scripts/import-standard-ebooks.mjs); prose has none. */
+  white-space:pre-line;
+}
+.book-reader__para:hover{background:var(--bg-1)}
+.book-reader__para.is-typed{color:var(--fg-2)}
+.book-reader__tick{position:absolute;left:-1.25rem;top:.8rem;display:inline-flex;color:var(--fg-2)}
+.book-reader__tick .icon{width:16px;height:16px}
+.book-reader__para-reset.btn--icon{flex:none;width:36px;height:36px;min-height:36px;margin-top:.25rem;color:var(--fg-2);opacity:0;transition:opacity var(--t-fast) var(--ease)}
+.book-reader__para-reset.btn--icon .icon{width:16px;height:16px}
+.book-reader__para-wrap.is-typed:hover .book-reader__para-reset,
+.book-reader__para-wrap.is-typed:focus-within .book-reader__para-reset,
+.book-reader__para-reset:focus-visible{opacity:1}
+/* No hover on a touch screen: the eraser stays in sight. */
+@media (hover:none){.book-reader__para-wrap.is-typed .book-reader__para-reset{opacity:1}}
+/* Where there is a margin, the eraser sits in it, so a typed paragraph
+   keeps the width of the others. */
+@media (min-width:768px){.book-reader__para-reset.btn--icon{position:absolute;top:.25rem;right:-3rem;margin:0}}
+
+.book-reader__footer{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3);margin-top:var(--space-5)}
+.book-reader__hint{margin-left:auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+
+@media (max-width:600px){
+  .book-header__title{font-size:var(--fs-600)}
+  .book-reader__chapter-select{flex-basis:100%}
+  .book-reader__pager{margin-inline:auto}
+  .book-reader__para{padding-inline:.5rem;margin-inline:-.5rem}
+  .book-reader__tick{left:-.95rem}
+  .book-reader__tick .icon{width:14px;height:14px}
+  .book-reader__hint{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-reader__para,.book-reader__para-reset.btn--icon{transition:none}
+}

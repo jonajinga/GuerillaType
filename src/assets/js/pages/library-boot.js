@@ -1,0 +1,180 @@
+/* The list of books on /library/ (src/library.njk), with the list
+   controls every list page shares (util/list-controls.js; the owner's
+   request of 8 November 2026): a search, the genre, the era, the
+   author, the length and how far you are, and a sort.
+
+   The page's HTML holds its own hundred books, which is the list
+   without JavaScript (a hundred to a page, with a pager). This draws
+   every other book from /data/library-list.json (src/_data/coverSheets.js,
+   libraryList), in the same order and with the same words, hidden until
+   the controls show them, and runs the controls over all of them:
+   /library/ then shows the whole library 200 at a time, with Show more.
+   A page past the first shows its own hundred and the pager until a
+   search, a filter or a sort is chosen.
+
+   A drawn row's cover is a cell of a library page's sheet, asked for
+   only as the row comes near the screen: a search that finds a book on
+   each of ten pages does not fetch ten sheets before they are seen. */
+
+import { getActive } from "../profiles.js";
+import { readIds } from "../engine/reading.js";
+import { icon } from "../util/icons.js";
+import { mountListControls } from "../util/list-controls.js";
+
+const root = document.querySelector('[data-lc="library"]');
+const results = document.querySelector("[data-lc-results]");
+const list = document.getElementById("library-list");
+if (root && results && list) start();
+
+function start() {
+  const FROM = Number(list.dataset.from) || 0;
+  const pager = document.getElementById("library-pager");
+  const countEl = root.querySelector("[data-lc-count]");
+  const pageCount = countEl.textContent;
+  const search = root.querySelector("[data-lc-q]");
+  const own = new Map([...list.querySelectorAll(".lc-row")].map((el) => [el.dataset.id, el]));
+  const got = window.__libraryList || fetch("/data/library-list.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+  got.then(mount).catch((e) => {
+    console.warn("[library] list", e);
+    /* The page's own hundred and its pager stay; the controls, which
+       need every book, go. */
+    results.removeAttribute("data-lc-wait");
+    const bar = root.querySelector(".lc-bar");
+    if (bar) bar.style.display = "none";
+    countEl.textContent = `${pageCount}. The rest of the list did not load, so search and the filters are off. Check your connection, then reload the page.`;
+  });
+
+  function mount(data) {
+    const typed = search.value;
+    const GENRE = data.genres || {};
+    const [cw, ch] = data.shown || [32, 48];
+    const esc = (s) => String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
+    const authors = new Map();
+
+    /* What the filters and sorts read, for a book. */
+    function facts(b) {
+      const [slug, , author, year, genre, chars] = b;
+      const by = authorOf(author);
+      if (!authors.has(by.id)) authors.set(by.id, by);
+      const f = { id: slug, fGenre: genre, fBy: by.id, fLength: lengthOf(chars), sAuthor: by.key, sYear: year ? String(year) : "", sLength: String(chars) };
+      const era = eraOf(year);
+      if (era) f.fEra = era;
+      return f;
+    }
+    const attrs = (f) => Object.entries(f).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${esc(v)}"`).join("");
+    function row(b, f) {
+      const [slug, title, author, year, genre, chars, paras, sheet, col, rowAt] = b;
+      const y = year ? ` · ${year > 0 ? year : `${-year} BC`}` : "";
+      const cover = sheet >= 0
+        ? `<span class="lib-item__cover" data-sheet="${Number(sheet)}" data-col="${Number(col)}" data-row="${Number(rowAt)}" aria-hidden="true"></span>`
+        : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
+      return `<li class="lib-item lc-row library-row"${attrs(f)} hidden>${cover}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><p class="lib-item__line">${esc(author)}${y} · ${esc(GENRE[genre] || genre)} · ${Math.round(chars / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(slug)}" data-total="${Number(paras) || 0}"></span></li>`;
+    }
+
+    /* Every book in the list's order: the page's own rows where they
+       are, the rest drawn around them, hidden until shown. */
+    const before = [], after = [];
+    let seenOwn = false;
+    for (const b of data.books || []) {
+      const f = facts(b);
+      const el = own.get(b[0]);
+      if (el) { seenOwn = true; const { id, ...rest } = f; Object.assign(el.dataset, rest); continue; }
+      (seenOwn ? after : before).push(row(b, f));
+    }
+    if (before.length) list.insertAdjacentHTML("afterbegin", before.join(""));
+    if (after.length) list.insertAdjacentHTML("beforeend", after.join(""));
+
+    /* The authors, by surname, for the Author filter. */
+    const sel = root.querySelector('[data-lc-filter="by"]');
+    if (sel) {
+      const opts = [...authors.values()].sort((a, b) => a.key.localeCompare(b.key));
+      sel.insertAdjacentHTML("beforeend", opts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""));
+    }
+
+    /* Covers, as rows come near the screen. */
+    const sheets = data.sheets || [];
+    const draw = (el) => {
+      const s = sheets[Number(el.dataset.sheet)];
+      if (!s) return;
+      el.style.cssText = `background-image:url(${s[0]});background-size:${s[1] * cw}px ${s[2] * ch}px;background-position:${-Number(el.dataset.col) * cw}px ${-Number(el.dataset.row) * ch}px`;
+    };
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { draw(e.target); io.unobserve(e.target); }
+    }, { rootMargin: "600px 0px" }) : null;
+    for (const el of list.querySelectorAll(".lib-item__cover[data-sheet]")) { if (io) io.observe(el); else draw(el); }
+
+    const READ = `<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this book to its end">${icon("book-open-check")}</span>`;
+    const CHECK = icon("check");
+    mountListControls({
+      root, results,
+      /* A page past the first shows its own hundred until something is
+         chosen, with its pager; /library/ shows them all. */
+      idle: FROM > 0 ? (r) => own.has(r.id) : null,
+      idleCount: pageCount,
+      onRender(matched, shown, { idle }) {
+        if (pager) pager.hidden = !(idle && FROM > 0);
+      },
+      /* How far you are in each book, from the active profile's
+         bookProgress, and the read mark when the book has been read to
+         its end in the reader (engine/reading.js), apart from typing.
+         The space is kept for both, so nothing moves. The same record
+         feeds the "How far you are" filter and "Recently typed". */
+      progress() {
+        const active = getActive();
+        const progMap = active.bookProgress || {};
+        const read = readIds(active, "book");
+        const out = new Map();
+        for (const el of list.querySelectorAll(".library-row__progress")) {
+          const slug = el.dataset.slug;
+          const prog = progMap[slug];
+          const has = read.has(slug);
+          if (!prog && !has) { if (el.firstChild) { el.textContent = ""; el.classList.remove("is-done"); } continue; }
+          const total = parseInt(el.dataset.total, 10) || 0;
+          const typedAt = prog && prog.typed ? Object.values(prog.typed) : [];
+          const done = typedAt.length;
+          const mark = has ? READ : "";
+          const recent = typedAt.reduce((m, t) => Math.max(m, typeof t === "number" ? t : Date.parse(t && t.at) || 0), 0) || null;
+          const status = [done && total && done >= total ? "done" : done ? "started" : "", done >= total && total ? "" : "todo", has ? "read" : ""].filter(Boolean);
+          out.set(slug, { status, best: null, recent });
+          el.classList.remove("is-done");
+          if (!done || !total) { el.innerHTML = mark; continue; }
+          if (done >= total) {
+            el.innerHTML = mark + CHECK + "<span>Typed</span>";
+            el.classList.add("is-done");
+          } else {
+            const pct = Math.max(1, Math.floor((done / total) * 100));
+            el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
+          }
+        }
+        return out;
+      },
+    });
+    /* Letters typed into the search before the list arrived. */
+    if (typed && !search.value) { search.value = typed; search.dispatchEvent(new Event("input")); }
+  }
+}
+
+function eraOf(y) {
+  if (!y) return "";
+  if (y < 1500) return "ancient";
+  if (y < 1800) return "early";
+  if (y < 1900) return "1800s";
+  return "1900s";
+}
+function lengthOf(n) {
+  if (n < 100000) return "short";
+  if (n < 400000) return "medium";
+  if (n < 1000000) return "long";
+  return "epic";
+}
+/* An author's filter value and sort key: the first named author, by
+   surname ("Doyle, Arthur Conan"), a suffix such as "Jr." kept out. */
+function authorOf(name) {
+  const n = String(name || "").trim() || "Unknown";
+  const first = n.split(/\s+(?:and|&)\s+|,\s+/)[0];
+  const words = first.split(/\s+/);
+  while (words.length > 1 && /^(jr\.?|sr\.?|i{2,3}|iv)$/i.test(words[words.length - 1])) words.pop();
+  const last = words.pop();
+  const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  return { id: plain(n).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown", name: n, key: plain(`${last} ${words.join(" ")}`).trim() };
+}

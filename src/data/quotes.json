@@ -1,0 +1,1818 @@
+[
+  {
+    "id": "q-thousand-miles",
+    "text": "The journey of a thousand miles begins with a single step.",
+    "author": "Lao Tzu",
+    "tags": [
+      "motivation",
+      "philosophy",
+      "journey",
+      "beginning",
+      "perseverance"
+    ]
+  },
+  {
+    "id": "q-roads-diverged",
+    "text": "Two roads diverged in a wood, and I took the one less traveled by, and that has made all the difference.",
+    "author": "Robert Frost",
+    "tags": [
+      "literature",
+      "choice",
+      "independence",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-small-step",
+    "text": "That’s one small step for man, one giant leap for mankind.",
+    "author": "Neil Armstrong",
+    "tags": [
+      "history"
+    ]
+  },
+  {
+    "id": "q-excellence-habit",
+    "text": "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+    "author": "Will Durant",
+    "tags": [
+      "philosophy",
+      "habits",
+      "habit",
+      "excellence",
+      "virtue"
+    ]
+  },
+  {
+    "id": "q-unexamined-life-1",
+    "text": "The unexamined life is not worth living.",
+    "author": "Socrates",
+    "tags": [
+      "philosophy",
+      "life"
+    ]
+  },
+  {
+    "id": "q-trail-1",
+    "text": "Do not go where the path may lead, go instead where there is no path and leave a trail.",
+    "author": "Muriel Strode",
+    "tags": [
+      "philosophy",
+      "humor",
+      "independence",
+      "leadership"
+    ]
+  },
+  {
+    "id": "q-rising-1",
+    "text": "The greatest glory in living lies not in never falling, but in rising every time we fall.",
+    "author": "Oliver Goldsmith",
+    "tags": [
+      "motivation",
+      "resilience",
+      "perseverance"
+    ]
+  },
+  {
+    "id": "q-shoulders-giants-1",
+    "text": "If I have seen further than others, it is by standing upon the shoulders of giants.",
+    "author": "Isaac Newton",
+    "tags": [
+      "science",
+      "learning"
+    ]
+  },
+  {
+    "id": "q-hamlet",
+    "text": "To be, or not to be, that is the question.",
+    "author": "William Shakespeare",
+    "tags": [
+      "literature"
+    ],
+    "source": "Hamlet"
+  },
+  {
+    "id": "q-call-me",
+    "text": "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.",
+    "author": "Herman Melville",
+    "tags": [
+      "literature"
+    ],
+    "source": "Moby-Dick"
+  },
+  {
+    "id": "q-best-of-times",
+    "text": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.",
+    "author": "Charles Dickens",
+    "tags": [
+      "literature"
+    ],
+    "source": "A Tale of Two Cities"
+  },
+  {
+    "id": "q-truth-universally",
+    "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+    "author": "Jane Austen",
+    "tags": [
+      "literature"
+    ],
+    "source": "Pride and Prejudice"
+  },
+  {
+    "id": "q-twain-truth",
+    "text": "Truth is stranger than fiction, but it is because fiction is obliged to stick to possibilities; truth isn’t.",
+    "author": "Mark Twain",
+    "tags": [
+      "truth",
+      "literature"
+    ],
+    "source": "Following the Equator"
+  },
+  {
+    "id": "q-twain-courage",
+    "text": "Courage is resistance to fear, mastery of fear—not absence of fear.",
+    "author": "Mark Twain",
+    "tags": [
+      "courage"
+    ]
+  },
+  {
+    "id": "q-lincoln-stand",
+    "text": "A house divided against itself cannot stand.",
+    "author": "Abraham Lincoln",
+    "tags": [
+      "unity",
+      "history"
+    ]
+  },
+  {
+    "id": "q-lincoln-better-angels",
+    "text": "We are not enemies, but friends. We must not be enemies. Though passion may have strained, it must not break our bonds of affection.",
+    "author": "Abraham Lincoln",
+    "tags": [
+      "unity",
+      "history"
+    ],
+    "source": "First Inaugural Address",
+    "sourceKind": "part"
+  },
+  {
+    "id": "q-wilde-stars",
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "hope",
+      "wonder",
+      "perspective",
+      "literature"
+    ],
+    "source": "Lady Windermere's Fan"
+  },
+  {
+    "id": "q-wilde-experience",
+    "text": "Experience is simply the name we give our mistakes.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "experience",
+      "wisdom",
+      "mistakes",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-wilde-nothing-prepare",
+    "text": "I can resist anything except temptation.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "humor",
+      "temptation",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-emerson-friend",
+    "text": "The only way to have a friend is to be one.",
+    "author": "Ralph Waldo Emerson",
+    "tags": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "q-emerson-trust",
+    "text": "Trust thyself: every heart vibrates to that iron string.",
+    "author": "Ralph Waldo Emerson",
+    "tags": [
+      "self-reliance"
+    ],
+    "source": "Self-Reliance",
+    "sourceKind": "part"
+  },
+  {
+    "id": "q-emerson-day",
+    "text": "Write it on your heart that every day is the best day in the year.",
+    "author": "Ralph Waldo Emerson",
+    "tags": [
+      "gratitude",
+      "present"
+    ]
+  },
+  {
+    "id": "q-thoreau-march",
+    "text": "If a man does not keep pace with his companions, perhaps it is because he hears a different drummer. Let him step to the music which he hears, however measured or far away.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "individuality"
+    ],
+    "source": "Walden"
+  },
+  {
+    "id": "q-thoreau-deliberately",
+    "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "intention",
+      "nature"
+    ],
+    "source": "Walden"
+  },
+  {
+    "id": "q-thoreau-rich",
+    "text": "That man is the richest whose pleasures are the cheapest.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "simplicity"
+    ]
+  },
+  {
+    "id": "q-thoreau-castles",
+    "text": "If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "dreams",
+      "work"
+    ],
+    "source": "Walden"
+  },
+  {
+    "id": "q-whitman-multitudes",
+    "text": "Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)",
+    "author": "Walt Whitman",
+    "tags": [
+      "self"
+    ],
+    "source": "Song of Myself",
+    "sourceKind": "part"
+  },
+  {
+    "id": "q-franklin-time",
+    "text": "Lost time is never found again.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "time",
+      "regret"
+    ]
+  },
+  {
+    "id": "q-franklin-early",
+    "text": "Early to bed and early to rise makes a man healthy, wealthy, and wise.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "habits"
+    ]
+  },
+  {
+    "id": "q-franklin-good-deed",
+    "text": "Well done is better than well said.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "action",
+      "words"
+    ]
+  },
+  {
+    "id": "q-jefferson-i-like-the-dreams",
+    "text": "I like the dreams of the future better than the history of the past.",
+    "author": "Thomas Jefferson",
+    "tags": [
+      "future"
+    ]
+  },
+  {
+    "id": "q-jefferson-honesty",
+    "text": "Honesty is the first chapter in the book of wisdom.",
+    "author": "Thomas Jefferson",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "q-jefferson-question",
+    "text": "Question with boldness even the existence of a God; because, if there be one, He must more approve of the homage of reason than that of blindfolded fear.",
+    "author": "Thomas Jefferson",
+    "tags": [
+      "reason"
+    ]
+  },
+  {
+    "id": "q-roosevelt-arena",
+    "text": "It is not the critic who counts; not the man who points out how the strong man stumbles, or where the doer of deeds could have done them better. The credit belongs to the man who is actually in the arena.",
+    "author": "Theodore Roosevelt",
+    "tags": [
+      "courage",
+      "action"
+    ],
+    "source": "Citizenship in a Republic",
+    "sourceKind": "part"
+  },
+  {
+    "id": "q-roosevelt-do-what-you-can",
+    "text": "Do what you can, with what you have, where you are.",
+    "author": "Theodore Roosevelt",
+    "tags": [
+      "action",
+      "resourcefulness"
+    ]
+  },
+  {
+    "id": "q-douglass-power",
+    "text": "Power concedes nothing without a demand. It never did and it never will.",
+    "author": "Frederick Douglass",
+    "tags": [
+      "power",
+      "justice"
+    ]
+  },
+  {
+    "id": "q-nietzsche-stronger",
+    "text": "That which does not kill us makes us stronger.",
+    "author": "Friedrich Nietzsche",
+    "tags": [
+      "resilience",
+      "strength",
+      "philosophy"
+    ],
+    "source": "Twilight of the Idols"
+  },
+  {
+    "id": "q-aristotle-friend",
+    "text": "What is a friend? A single soul dwelling in two bodies.",
+    "author": "Aristotle",
+    "tags": [
+      "friendship"
+    ]
+  },
+  {
+    "id": "q-plato-beginning",
+    "text": "The beginning is the most important part of the work.",
+    "author": "Plato",
+    "tags": [
+      "beginnings",
+      "beginning",
+      "work"
+    ],
+    "source": "The Republic"
+  },
+  {
+    "id": "q-confucius-our-greatest-glory",
+    "text": "Our greatest glory is not in never falling, but in rising every time we fall.",
+    "author": "Oliver Goldsmith",
+    "tags": [
+      "resilience",
+      "perseverance"
+    ]
+  },
+  {
+    "id": "q-laotzu-thousand-miles",
+    "text": "A journey of a thousand miles begins with a single step.",
+    "author": "Lao Tzu",
+    "tags": [
+      "beginnings",
+      "journey",
+      "beginning"
+    ],
+    "source": "Tao Te Ching"
+  },
+  {
+    "id": "q-shakespeare-this-above",
+    "text": "This above all: to thine own self be true.",
+    "author": "William Shakespeare",
+    "tags": [
+      "literature",
+      "authenticity",
+      "self"
+    ],
+    "source": "Hamlet"
+  },
+  {
+    "id": "q-shakespeare-no-legacy",
+    "text": "No legacy is so rich as honesty.",
+    "author": "William Shakespeare",
+    "tags": [
+      "honesty"
+    ],
+    "source": "All's Well That Ends Well"
+  },
+  {
+    "id": "q-shakespeare-sweets",
+    "text": "How sweet the moonlight sleeps upon this bank!",
+    "author": "William Shakespeare",
+    "tags": [
+      "literature"
+    ],
+    "source": "The Merchant of Venice"
+  },
+  {
+    "id": "q-austen-fancy",
+    "text": "There is no charm equal to tenderness of heart.",
+    "author": "Jane Austen",
+    "tags": [
+      "literature",
+      "tenderness",
+      "heart"
+    ],
+    "source": "Emma"
+  },
+  {
+    "id": "q-austen-die-of",
+    "text": "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!",
+    "author": "Jane Austen",
+    "tags": [
+      "reading"
+    ],
+    "source": "Pride and Prejudice"
+  },
+  {
+    "id": "q-keats-thing-of-beauty",
+    "text": "A thing of beauty is a joy forever.",
+    "author": "John Keats",
+    "tags": [
+      "beauty",
+      "poetry"
+    ],
+    "source": "Endymion"
+  },
+  {
+    "id": "q-keats-truth",
+    "text": "Beauty is truth, truth beauty, that is all ye know on earth, and all ye need to know.",
+    "author": "John Keats",
+    "tags": [
+      "beauty",
+      "truth"
+    ],
+    "source": "Ode on a Grecian Urn",
+    "sourceKind": "part"
+  },
+  {
+    "id": "q-bronte-am-no-bird",
+    "text": "I am no bird; and no net ensnares me; I am a free human being with an independent will.",
+    "author": "Charlotte Brontë",
+    "tags": [
+      "freedom",
+      "independence"
+    ],
+    "source": "Jane Eyre"
+  },
+  {
+    "id": "q-ingersoll-happiness",
+    "text": "Happiness is the only good. The time to be happy is now. The place to be happy is here. The way to be happy is to make others so.",
+    "author": "Robert G. Ingersoll",
+    "tags": [
+      "happiness"
+    ]
+  },
+  {
+    "id": "q-paine-summer-soldier",
+    "text": "These are the times that try men’s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country.",
+    "author": "Thomas Paine",
+    "tags": [
+      "history"
+    ],
+    "source": "The American Crisis"
+  },
+  {
+    "id": "q-paine-character",
+    "text": "Character is much easier kept than recovered.",
+    "author": "Thomas Paine",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "q-tagore-faith",
+    "text": "Faith is the bird that feels the light when the dawn is still dark.",
+    "author": "Rabindranath Tagore",
+    "tags": [
+      "faith"
+    ]
+  },
+  {
+    "id": "q-seneca-anger",
+    "text": "The greatest remedy for anger is delay.",
+    "author": "Seneca",
+    "tags": [
+      "self-control"
+    ]
+  },
+  {
+    "id": "q-huxley-facts",
+    "text": "Facts do not cease to exist because they are ignored.",
+    "author": "Aldous Huxley",
+    "tags": [
+      "truth"
+    ]
+  },
+  {
+    "id": "q-mill-experiment",
+    "text": "The worth of a state in the long run is the worth of the individuals composing it.",
+    "author": "John Stuart Mill",
+    "tags": [
+      "politics",
+      "liberty"
+    ]
+  },
+  {
+    "id": "q-mill-opinion",
+    "text": "He who knows only his own side of the case knows little of that.",
+    "author": "John Stuart Mill",
+    "tags": [
+      "debate",
+      "wisdom"
+    ]
+  },
+  {
+    "id": "q-voltaire-doubt",
+    "text": "Doubt is not a pleasant condition, but certainty is absurd.",
+    "author": "Voltaire",
+    "tags": [
+      "doubt",
+      "skepticism"
+    ]
+  },
+  {
+    "id": "q-rousseau-chains",
+    "text": "Man is born free, and everywhere he is in chains.",
+    "author": "Jean-Jacques Rousseau",
+    "tags": [
+      "freedom",
+      "politics"
+    ]
+  },
+  {
+    "id": "q-hemingway-courage",
+    "text": "Courage is grace under pressure.",
+    "author": "Ernest Hemingway",
+    "tags": [
+      "courage",
+      "grace",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-fitzgerald-summer",
+    "text": "Life starts all over again when it gets crisp in the fall.",
+    "author": "F. Scott Fitzgerald",
+    "tags": [
+      "life",
+      "seasons"
+    ]
+  },
+  {
+    "id": "q-woolf-room",
+    "text": "A woman must have money and a room of her own if she is to write fiction.",
+    "author": "Virginia Woolf",
+    "tags": [
+      "writing",
+      "independence"
+    ]
+  },
+  {
+    "id": "q-woolf-lock",
+    "text": "Lock up your libraries if you like, but there is no gate, no lock, no bolt that you can set upon the freedom of my mind.",
+    "author": "Virginia Woolf",
+    "tags": [
+      "mind",
+      "freedom",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-edison-perspiration",
+    "text": "Genius is one percent inspiration and ninety-nine percent perspiration.",
+    "author": "Thomas Edison",
+    "tags": [
+      "work",
+      "genius"
+    ]
+  },
+  {
+    "id": "q-jfk-ask",
+    "text": "Ask not what your country can do for you—ask what you can do for your country.",
+    "author": "John F. Kennedy",
+    "tags": [
+      "civic",
+      "duty"
+    ]
+  },
+  {
+    "id": "q-fdr-fear",
+    "text": "The only thing we have to fear is fear itself.",
+    "author": "Franklin D. Roosevelt",
+    "tags": [
+      "courage"
+    ]
+  },
+  {
+    "id": "q-anthony-failure",
+    "text": "Failure is impossible.",
+    "author": "Susan B. Anthony",
+    "tags": [
+      "resolve"
+    ]
+  },
+  {
+    "id": "q-dubois-color",
+    "text": "The cost of liberty is less than the price of repression.",
+    "author": "W. E. B. Du Bois",
+    "tags": [
+      "liberty"
+    ]
+  },
+  {
+    "id": "q-dickinson-hope",
+    "text": "Hope is the thing with feathers\nThat perches in the soul.",
+    "author": "Emily Dickinson",
+    "tags": [
+      "hope",
+      "soul",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-frost-road",
+    "text": "Two roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
+    "author": "Robert Frost",
+    "tags": [
+      "choice"
+    ]
+  },
+  {
+    "id": "q-wilde-nothing",
+    "text": "I can resist everything except temptation.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "q-twain-easier",
+    "text": "It is easier to stay out than get out.",
+    "author": "Mark Twain",
+    "tags": [
+      "wisdom"
+    ]
+  },
+  {
+    "id": "q-thoreau-pace",
+    "text": "The cost of a thing is the amount of life which is required to be exchanged for it.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "money",
+      "life"
+    ]
+  },
+  {
+    "id": "q-russell-content",
+    "text": "To be without some of the things you want is an indispensable part of happiness.",
+    "author": "Bertrand Russell",
+    "tags": [
+      "happiness"
+    ]
+  },
+  {
+    "id": "q-einstein-imagination",
+    "text": "Imagination is more important than knowledge.",
+    "author": "Albert Einstein",
+    "tags": [
+      "creativity",
+      "imagination",
+      "knowledge",
+      "science"
+    ]
+  },
+  {
+    "id": "q-darwin-ignorance",
+    "text": "Ignorance more frequently begets confidence than does knowledge.",
+    "author": "Charles Darwin",
+    "tags": [
+      "knowledge"
+    ]
+  },
+  {
+    "id": "q-nietzsche-without",
+    "text": "Without music, life would be a mistake.",
+    "author": "Friedrich Nietzsche",
+    "tags": [
+      "music",
+      "life",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-wilde-truth",
+    "text": "The truth is rarely pure and never simple.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "truth",
+      "complexity",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-wilde-life",
+    "text": "To live is the rarest thing in the world. Most people exist, that is all.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "life",
+      "existence",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-shaw-write",
+    "text": "The reasonable man adapts himself to the world; the unreasonable one persists in trying to adapt the world to himself.",
+    "author": "George Bernard Shaw",
+    "tags": [
+      "progress"
+    ]
+  },
+  {
+    "id": "q-keller-window",
+    "text": "When one door of happiness closes, another opens.",
+    "author": "Helen Keller",
+    "tags": [
+      "hope"
+    ]
+  },
+  {
+    "id": "q-truman-buck",
+    "text": "The buck stops here.",
+    "author": "Harry S. Truman",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "q-epictetus-disturb",
+    "text": "Men are disturbed not by the things which happen, but by the opinions about the things.",
+    "author": "Epictetus",
+    "tags": [
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-socrates-self",
+    "text": "An unexamined life is not worth living.",
+    "author": "Socrates",
+    "tags": [
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-thucydides-strong",
+    "text": "The strong do what they can and the weak suffer what they must.",
+    "author": "Thucydides",
+    "tags": [
+      "politics"
+    ]
+  },
+  {
+    "id": "q-machiavelli-prince",
+    "text": "It is better to be feared than loved, if you cannot be both.",
+    "author": "Niccolò Machiavelli",
+    "tags": [
+      "politics"
+    ]
+  },
+  {
+    "id": "q-mill-experiments",
+    "text": "All good things which exist are the fruits of originality.",
+    "author": "John Stuart Mill",
+    "tags": [
+      "originality"
+    ]
+  },
+  {
+    "id": "q-darwin-mistake",
+    "text": "A man who dares to waste one hour of time has not discovered the value of life.",
+    "author": "Charles Darwin",
+    "tags": [
+      "time"
+    ]
+  },
+  {
+    "id": "q-newton-shoulders",
+    "text": "If I have seen further it is by standing on the shoulders of giants.",
+    "author": "Isaac Newton",
+    "tags": [
+      "humility",
+      "science"
+    ]
+  },
+  {
+    "id": "q-pasteur-prepared",
+    "text": "Chance favors the prepared mind.",
+    "author": "Louis Pasteur",
+    "tags": [
+      "preparation"
+    ]
+  },
+  {
+    "id": "q-twain-clothes",
+    "text": "Clothes make the man. Naked people have little or no influence on society.",
+    "author": "Mark Twain",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "q-aristotle-habit",
+    "text": "We are what we repeatedly do.",
+    "author": "Will Durant",
+    "tags": [
+      "habits"
+    ]
+  },
+  {
+    "id": "q-dickens-best",
+    "text": "It was the best of times, it was the worst of times.",
+    "author": "Charles Dickens",
+    "tags": [
+      "literature"
+    ]
+  },
+  {
+    "id": "q-dickens-pleasure",
+    "text": "There is nothing in the world so irresistibly contagious as laughter and good humor.",
+    "author": "Charles Dickens",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "q-austen-confess",
+    "text": "I declare after all there is no enjoyment like reading!",
+    "author": "Jane Austen",
+    "tags": [
+      "reading",
+      "joy",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-bronte-emily",
+    "text": "Whatever our souls are made of, his and mine are the same.",
+    "author": "Emily Brontë",
+    "tags": [
+      "love",
+      "souls",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-melville-call",
+    "text": "Call me Ishmael.",
+    "author": "Herman Melville",
+    "tags": [
+      "literature"
+    ]
+  },
+  {
+    "id": "q-melville-better",
+    "text": "It is better to fail in originality than to succeed in imitation.",
+    "author": "Herman Melville",
+    "tags": [
+      "originality"
+    ]
+  },
+  {
+    "id": "q-twain-traveling",
+    "text": "Travel is fatal to prejudice, bigotry, and narrow-mindedness.",
+    "author": "Mark Twain",
+    "tags": [
+      "travel",
+      "prejudice"
+    ]
+  },
+  {
+    "id": "q-tolstoy-war",
+    "text": "The strongest of all warriors are these two—Time and Patience.",
+    "author": "Leo Tolstoy",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "q-tolstoy-art",
+    "text": "Art is not a handicraft, it is the transmission of feeling the artist has experienced.",
+    "author": "Leo Tolstoy",
+    "tags": [
+      "art"
+    ]
+  },
+  {
+    "id": "q-dostoevsky-future",
+    "text": "Pain and suffering are always inevitable for a large intelligence and a deep heart.",
+    "author": "Fyodor Dostoevsky",
+    "tags": [
+      "suffering",
+      "intelligence",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-fitzgerald-beat",
+    "text": "So we beat on, boats against the current, borne back ceaselessly into the past.",
+    "author": "F. Scott Fitzgerald",
+    "tags": [
+      "literature"
+    ]
+  },
+  {
+    "id": "q-thoreau-genius",
+    "text": "Things do not change; we change.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "change",
+      "self"
+    ]
+  },
+  {
+    "id": "q-darwin-mystery",
+    "text": "There is grandeur in this view of life.",
+    "author": "Charles Darwin",
+    "tags": [
+      "nature"
+    ]
+  },
+  {
+    "id": "q-pascal-letter",
+    "text": "I have made this longer than usual because I have not had time to make it shorter.",
+    "author": "Blaise Pascal",
+    "tags": [
+      "writing"
+    ]
+  },
+  {
+    "id": "q-voltaire-garden",
+    "text": "We must cultivate our garden.",
+    "author": "Voltaire",
+    "tags": [
+      "work"
+    ]
+  },
+  {
+    "id": "q-voltaire-disagree",
+    "text": "I disapprove of what you say, but I will defend to the death your right to say it.",
+    "author": "Evelyn Beatrice Hall",
+    "tags": [
+      "liberty",
+      "freedom",
+      "speech",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-paine-times",
+    "text": "These are the times that try men’s souls.",
+    "author": "Thomas Paine",
+    "tags": [
+      "history"
+    ]
+  },
+  {
+    "id": "q-jefferson-truth",
+    "text": "Truth is the proper and sufficient antagonist to error.",
+    "author": "Thomas Jefferson",
+    "tags": [
+      "truth"
+    ]
+  },
+  {
+    "id": "q-jefferson-tree",
+    "text": "The tree of liberty must be refreshed from time to time with the blood of patriots and tyrants.",
+    "author": "Thomas Jefferson",
+    "tags": [
+      "liberty"
+    ]
+  },
+  {
+    "id": "q-franklin-empty",
+    "text": "An empty bag cannot stand upright.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "wisdom"
+    ]
+  },
+  {
+    "id": "q-lincoln-liberty",
+    "text": "Those who deny freedom to others deserve it not for themselves.",
+    "author": "Abraham Lincoln",
+    "tags": [
+      "liberty"
+    ]
+  },
+  {
+    "id": "q-roosevelt-tr",
+    "text": "Speak softly and carry a big stick; you will go far.",
+    "author": "Theodore Roosevelt",
+    "tags": [
+      "politics"
+    ]
+  },
+  {
+    "id": "q-dewey-democracy",
+    "text": "Democracy must be born anew every generation, and education is its midwife.",
+    "author": "John Dewey",
+    "tags": [
+      "education"
+    ]
+  },
+  {
+    "id": "q-thoreau-time",
+    "text": "As if you could kill time without injuring eternity.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "time"
+    ]
+  },
+  {
+    "id": "q-huxley-doors",
+    "text": "If the doors of perception were cleansed every thing would appear to man as it is, infinite.",
+    "author": "William Blake",
+    "tags": [
+      "perception"
+    ]
+  },
+  {
+    "id": "q-eliot-george-time",
+    "text": "Our deeds determine us, as much as we determine our deeds.",
+    "author": "George Eliot",
+    "tags": [
+      "action"
+    ]
+  },
+  {
+    "id": "q-cather-life",
+    "text": "There are some things you learn best in calm, and some in storm.",
+    "author": "Willa Cather",
+    "tags": [
+      "learning"
+    ]
+  },
+  {
+    "id": "q-james-h-experience",
+    "text": "Live all you can; it’s a mistake not to.",
+    "author": "Henry James",
+    "tags": [
+      "life"
+    ]
+  },
+  {
+    "id": "q-jung-shadow",
+    "text": "There is no coming to consciousness without pain.",
+    "author": "Carl Jung",
+    "tags": [
+      "growth"
+    ]
+  },
+  {
+    "id": "q-pascal-heart",
+    "text": "The heart has its reasons of which reason knows nothing.",
+    "author": "Blaise Pascal",
+    "tags": [
+      "heart",
+      "reason",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-russell-fanatic2",
+    "text": "Fanaticism consists of redoubling your efforts when you have forgotten your aim.",
+    "author": "George Santayana",
+    "tags": [
+      "fanaticism"
+    ]
+  },
+  {
+    "id": "q-santayana-history",
+    "text": "Those who cannot remember the past are condemned to repeat it.",
+    "author": "George Santayana",
+    "tags": [
+      "history"
+    ]
+  },
+  {
+    "id": "q-frost-poem-comma",
+    "text": "I have been one acquainted with the night.",
+    "author": "Robert Frost",
+    "tags": [
+      "solitude"
+    ]
+  },
+  {
+    "id": "q-frost-fences",
+    "text": "Good fences make good neighbors.",
+    "author": "Robert Frost",
+    "tags": [
+      "boundaries"
+    ]
+  },
+  {
+    "id": "q-yeats-dance",
+    "text": "How can we know the dancer from the dance?",
+    "author": "William Butler Yeats",
+    "tags": [
+      "art"
+    ]
+  },
+  {
+    "id": "q-keats-truth-beauty",
+    "text": "“Beauty is truth, truth beauty,”—that is all\nYe know on earth, and all ye need to know.",
+    "author": "John Keats",
+    "tags": [
+      "beauty",
+      "truth"
+    ]
+  },
+  {
+    "id": "q-shelley-power",
+    "text": "Look on my works, ye Mighty, and despair!",
+    "author": "Percy Bysshe Shelley",
+    "tags": [
+      "power"
+    ]
+  },
+  {
+    "id": "q-byron-mad",
+    "text": "She walks in beauty, like the night\nOf cloudless climes and starry skies.",
+    "author": "Lord Byron",
+    "tags": [
+      "beauty"
+    ]
+  },
+  {
+    "id": "q-wordsworth-emotion",
+    "text": "Poetry is the spontaneous overflow of powerful feelings: it takes its origin from emotion recollected in tranquillity.",
+    "author": "William Wordsworth",
+    "tags": [
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-coleridge-water",
+    "text": "Water, water, every where,\nNor any drop to drink.",
+    "author": "Samuel Taylor Coleridge",
+    "tags": [
+      "irony"
+    ]
+  },
+  {
+    "id": "q-burns-mice",
+    "text": "The best laid schemes of mice and men go often awry.",
+    "author": "Robert Burns",
+    "tags": [
+      "fate"
+    ]
+  },
+  {
+    "id": "q-emily-dickinson-bird",
+    "text": "I’m Nobody! Who are you?\nAre you—Nobody—too?",
+    "author": "Emily Dickinson",
+    "tags": [
+      "identity"
+    ]
+  },
+  {
+    "id": "q-marcus-aurelius-when-you-arise-in-the-morning-think-of-w",
+    "text": "When you arise in the morning, think of what a precious privilege it is to be alive - to breathe, to think, to enjoy, to love.",
+    "author": "Elbert Hubbard",
+    "tags": [
+      "life",
+      "gratitude",
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-marcus-aurelius-if-it-is-not-right-do-not-do-it-if-it-is",
+    "text": "If it is not right, do not do it; if it is not true, do not say it.",
+    "author": "Marcus Aurelius",
+    "tags": [
+      "truth",
+      "integrity",
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-seneca-we-suffer-more-often-in-imagination-than",
+    "text": "We suffer more often in imagination than in reality.",
+    "author": "Seneca",
+    "tags": [
+      "mind",
+      "stoicism",
+      "fear"
+    ]
+  },
+  {
+    "id": "q-seneca-as-long-as-you-live-keep-learning-how-to",
+    "text": "As long as you live, keep learning how to live.",
+    "author": "Seneca",
+    "tags": [
+      "learning",
+      "life",
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-seneca-it-is-not-the-man-who-has-too-little-but",
+    "text": "It is not the man who has too little, but the man who craves more, that is poor.",
+    "author": "Seneca",
+    "tags": [
+      "wealth",
+      "contentment",
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-epictetus-first-say-to-yourself-what-you-would-be-",
+    "text": "First say to yourself what you would be; and then do what you have to do.",
+    "author": "Epictetus",
+    "tags": [
+      "purpose",
+      "action",
+      "stoicism"
+    ]
+  },
+  {
+    "id": "q-lao-tzu-he-who-knows-does-not-speak-he-who-speak",
+    "text": "He who knows, does not speak. He who speaks, does not know.",
+    "author": "Lao Tzu",
+    "tags": [
+      "wisdom",
+      "silence",
+      "taoism"
+    ]
+  },
+  {
+    "id": "q-plato-at-the-touch-of-love-everyone-becomes-a-",
+    "text": "At the touch of love everyone becomes a poet.",
+    "author": "Plato",
+    "tags": [
+      "love",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-plato-be-kind-for-everyone-you-meet-is-fightin",
+    "text": "Be kind, for everyone you meet is fighting a hard battle.",
+    "author": "Ian Maclaren",
+    "tags": [
+      "kindness",
+      "empathy"
+    ]
+  },
+  {
+    "id": "q-aristotle-the-educated-differ-from-the-uneducated-",
+    "text": "The educated differ from the uneducated as much as the living differ from the dead.",
+    "author": "Aristotle",
+    "tags": [
+      "education",
+      "learning"
+    ]
+  },
+  {
+    "id": "q-aristotle-quality-is-not-an-act-it-is-a-habit",
+    "text": "Quality is not an act, it is a habit.",
+    "author": "Will Durant",
+    "tags": [
+      "quality",
+      "habit"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-some-are-born-great-some-achieve-greatne",
+    "text": "Some are born great, some achieve greatness, and some have greatness thrust upon them.",
+    "author": "William Shakespeare",
+    "tags": [
+      "greatness",
+      "destiny",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-the-fool-doth-think-he-is-wise-but-the-w",
+    "text": "The fool doth think he is wise, but the wise man knows himself to be a fool.",
+    "author": "William Shakespeare",
+    "tags": [
+      "wisdom",
+      "humility",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-brevity-is-the-soul-of-wit",
+    "text": "Brevity is the soul of wit.",
+    "author": "William Shakespeare",
+    "tags": [
+      "wit",
+      "brevity",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-cowards-die-many-times-before-their-deat",
+    "text": "Cowards die many times before their deaths;\nThe valiant never taste of death but once.",
+    "author": "William Shakespeare",
+    "tags": [
+      "courage",
+      "fear",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-whats-done-cannot-be-undone",
+    "text": "What’s done cannot be undone.",
+    "author": "William Shakespeare",
+    "tags": [
+      "regret",
+      "action",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-better-three-hours-too-soon-than-a-minut",
+    "text": "Better three hours too soon than a minute too late.",
+    "author": "William Shakespeare",
+    "tags": [
+      "time",
+      "punctuality",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-the-course-of-true-love-never-did-run-sm",
+    "text": "The course of true love never did run smooth.",
+    "author": "William Shakespeare",
+    "tags": [
+      "love",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-love-all-trust-a-few-do-wrong-to-none",
+    "text": "Love all, trust a few,\nDo wrong to none.",
+    "author": "William Shakespeare",
+    "tags": [
+      "love",
+      "ethics",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-william-shakespeare-our-doubts-are-traitors-and-make-us-lose",
+    "text": "Our doubts are traitors,\nAnd make us lose the good we oft might win,\nBy fearing to attempt.",
+    "author": "William Shakespeare",
+    "tags": [
+      "doubt",
+      "courage",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-ralph-waldo-emerson-the-earth-laughs-in-flowers",
+    "text": "The earth laughs in flowers.",
+    "author": "Ralph Waldo Emerson",
+    "tags": [
+      "nature",
+      "joy"
+    ]
+  },
+  {
+    "id": "q-henry-david-thoreau-live-each-season-as-it-passes-breathe-th",
+    "text": "Live each season as it passes; breathe the air, drink the drink, taste the fruit.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "nature",
+      "present"
+    ]
+  },
+  {
+    "id": "q-henry-david-thoreau-i-went-to-the-woods-because-i-wished-to-",
+    "text": "I went to the woods because I wished to live deliberately.",
+    "author": "Henry David Thoreau",
+    "tags": [
+      "intention",
+      "nature"
+    ]
+  },
+  {
+    "id": "q-benjamin-franklin-he-that-can-have-patience-can-have-what-",
+    "text": "He that can have patience can have what he will.",
+    "author": "Benjamin Franklin",
+    "tags": [
+      "patience",
+      "success"
+    ]
+  },
+  {
+    "id": "q-leonardo-da-vinci-he-who-thinks-little-errs-much",
+    "text": "He who thinks little, errs much.",
+    "author": "Leonardo da Vinci",
+    "tags": [
+      "thought",
+      "error"
+    ]
+  },
+  {
+    "id": "q-helen-keller-optimism-is-the-faith-that-leads-to-achi",
+    "text": "Optimism is the faith that leads to achievement. Nothing can be done without hope and confidence.",
+    "author": "Helen Keller",
+    "tags": [
+      "optimism",
+      "achievement"
+    ]
+  },
+  {
+    "id": "q-helen-keller-the-best-and-most-beautiful-things-in-th",
+    "text": "The best and most beautiful things in the world cannot be seen or even touched - they must be felt with the heart.",
+    "author": "Helen Keller",
+    "tags": [
+      "beauty",
+      "heart"
+    ]
+  },
+  {
+    "id": "q-helen-keller-although-the-world-is-full-of-suffering-",
+    "text": "Although the world is full of suffering, it is also full of the overcoming of it.",
+    "author": "Helen Keller",
+    "tags": [
+      "suffering",
+      "resilience"
+    ]
+  },
+  {
+    "id": "q-theodore-roosevelt-far-and-away-the-best-prize-that-life-ha",
+    "text": "Far and away the best prize that life has to offer is the chance to work hard at work worth doing.",
+    "author": "Theodore Roosevelt",
+    "tags": [
+      "work",
+      "purpose"
+    ]
+  },
+  {
+    "id": "q-theodore-roosevelt-nothing-in-the-world-is-worth-having-or-",
+    "text": "Nothing in the world is worth having or worth doing unless it means effort, pain, difficulty.",
+    "author": "Theodore Roosevelt",
+    "tags": [
+      "effort",
+      "value"
+    ]
+  },
+  {
+    "id": "q-nikola-tesla-i-do-not-think-there-is-any-thrill-that-",
+    "text": "I do not think there is any thrill that can go through the human heart like that felt by the inventor.",
+    "author": "Nikola Tesla",
+    "tags": [
+      "invention",
+      "inspiration",
+      "science"
+    ]
+  },
+  {
+    "id": "q-friedrich-nietzsche-the-man-of-knowledge-must-be-able-not-on",
+    "text": "The man of knowledge must be able not only to love his enemies but also to hate his friends.",
+    "author": "Friedrich Nietzsche",
+    "tags": [
+      "knowledge",
+      "truth",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-ernest-hemingway-the-world-breaks-everyone-and-afterward-",
+    "text": "The world breaks everyone, and afterward, some are strong at the broken places.",
+    "author": "Ernest Hemingway",
+    "tags": [
+      "resilience",
+      "strength",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-ernest-hemingway-there-is-nothing-noble-in-being-superior",
+    "text": "There is nothing noble in being superior to your fellow man; true nobility is being superior to your former self.",
+    "author": "Walter L. Sheldon",
+    "tags": [
+      "growth",
+      "character",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-robert-frost-the-best-way-out-is-always-through",
+    "text": "The best way out is always through.",
+    "author": "Robert Frost",
+    "tags": [
+      "perseverance",
+      "challenge",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-oscar-wilde-i-am-so-clever-that-sometimes-i-dont-und",
+    "text": "I am so clever that sometimes I don’t understand a single word of what I am saying.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "humor",
+      "wit",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-oscar-wilde-the-only-way-to-get-rid-of-a-temptation-",
+    "text": "The only way to get rid of a temptation is to yield to it.",
+    "author": "Oscar Wilde",
+    "tags": [
+      "humor",
+      "temptation",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-jane-austen-the-person-be-it-gentleman-or-lady-who-h",
+    "text": "The person, be it gentleman or lady, who has not pleasure in a good novel, must be intolerably stupid.",
+    "author": "Jane Austen",
+    "tags": [
+      "reading",
+      "books",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-voltaire-the-secret-of-being-a-bore-is-to-tell-ev",
+    "text": "The secret of being a bore is to tell everything.",
+    "author": "Voltaire",
+    "tags": [
+      "communication",
+      "wit",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-voltaire-common-sense-is-not-so-common",
+    "text": "Common sense is not so common.",
+    "author": "Voltaire",
+    "tags": [
+      "wisdom",
+      "humor",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-voltaire-the-best-is-the-enemy-of-the-good",
+    "text": "The best is the enemy of the good.",
+    "author": "Voltaire",
+    "tags": [
+      "perfectionism",
+      "good",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-leonardo-da-vinci-iron-rusts-from-disuse-water-loses-its-p",
+    "text": "Iron rusts from disuse; water loses its purity from stagnation. Even so does inaction sap the vigor of the mind.",
+    "author": "Leonardo da Vinci",
+    "tags": [
+      "action",
+      "mind"
+    ]
+  },
+  {
+    "id": "q-leo-tolstoy-if-you-want-to-be-happy-be",
+    "text": "If you want to be happy, be.",
+    "author": "Kozma Prutkov",
+    "tags": [
+      "happiness",
+      "simplicity",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-fyodor-dostoevsky-above-all-dont-lie-to-yourself",
+    "text": "Above all, don’t lie to yourself.",
+    "author": "Fyodor Dostoevsky",
+    "tags": [
+      "honesty",
+      "self",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-kahlil-gibran-out-of-suffering-have-emerged-the-strong",
+    "text": "Out of suffering have emerged the strongest souls; the most massive characters are seared with scars.",
+    "author": "Edwin Hubbell Chapin",
+    "tags": [
+      "suffering",
+      "character"
+    ]
+  },
+  {
+    "id": "q-kahlil-gibran-beauty-is-eternity-gazing-at-itself-in-a",
+    "text": "Beauty is eternity gazing at itself in a mirror.",
+    "author": "Kahlil Gibran",
+    "tags": [
+      "beauty",
+      "eternity"
+    ]
+  },
+  {
+    "id": "q-plutarch-painting-is-silent-poetry-and-poetry-is-",
+    "text": "Painting is silent poetry, and poetry is painting that speaks.",
+    "author": "Plutarch",
+    "tags": [
+      "art",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-marie-curie-i-was-taught-that-the-way-of-progress-wa",
+    "text": "I was taught that the way of progress was neither swift nor easy.",
+    "author": "Marie Curie",
+    "tags": [
+      "progress",
+      "work",
+      "science"
+    ]
+  },
+  {
+    "id": "q-bertrand-russell-the-good-life-is-one-inspired-by-love-an",
+    "text": "The good life is one inspired by love and guided by knowledge.",
+    "author": "Bertrand Russell",
+    "tags": [
+      "love",
+      "knowledge",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-carl-sandburg-poetry-is-the-synthesis-of-hyacinths-and",
+    "text": "Poetry is the synthesis of hyacinths and biscuits.",
+    "author": "Carl Sandburg",
+    "tags": [
+      "poetry",
+      "art"
+    ]
+  },
+  {
+    "id": "q-henry-ford-failure-is-simply-the-opportunity-to-beg",
+    "text": "Failure is simply the opportunity to begin again, this time more intelligently.",
+    "author": "Henry Ford",
+    "tags": [
+      "failure",
+      "opportunity"
+    ]
+  },
+  {
+    "id": "q-walt-whitman-i-exist-as-i-am-that-is-enough",
+    "text": "I exist as I am, that is enough.",
+    "author": "Walt Whitman",
+    "tags": [
+      "self",
+      "acceptance",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-walt-whitman-resist-much-obey-little",
+    "text": "Resist much, obey little.",
+    "author": "Walt Whitman",
+    "tags": [
+      "resistance",
+      "independence",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-emily-dickinson-if-i-can-stop-one-heart-from-breaking-i-",
+    "text": "If I can stop one heart from breaking,\nI shall not live in vain.",
+    "author": "Emily Dickinson",
+    "tags": [
+      "meaning",
+      "kindness",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-william-blake-the-road-of-excess-leads-to-the-palace-o",
+    "text": "The road of excess leads to the palace of wisdom.",
+    "author": "William Blake",
+    "tags": [
+      "wisdom",
+      "experience",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-william-blake-a-truth-thats-told-with-bad-intent-beats",
+    "text": "A truth that’s told with bad intent\nBeats all the lies you can invent.",
+    "author": "William Blake",
+    "tags": [
+      "truth",
+      "intention",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-john-donne-no-man-is-an-island-entire-of-itself-eve",
+    "text": "No man is an island entire of itself; every man is a piece of the continent.",
+    "author": "John Donne",
+    "tags": [
+      "unity",
+      "humanity",
+      "poetry"
+    ]
+  },
+  {
+    "id": "q-lao-tzu-the-wise-man-does-not-lay-up-his-own-tre",
+    "text": "The wise man does not lay up his own treasures. The more he gives to others, the more he has for his own.",
+    "author": "Lao Tzu",
+    "tags": [
+      "giving",
+      "wisdom",
+      "taoism"
+    ]
+  },
+  {
+    "id": "q-kahlil-gibran-work-is-love-made-visible",
+    "text": "Work is love made visible.",
+    "author": "Kahlil Gibran",
+    "tags": [
+      "work",
+      "love"
+    ]
+  },
+  {
+    "id": "q-kahlil-gibran-the-deeper-that-sorrow-carves-into-your-",
+    "text": "The deeper that sorrow carves into your being, the more joy you can contain.",
+    "author": "Kahlil Gibran",
+    "tags": [
+      "sorrow",
+      "joy"
+    ]
+  },
+  {
+    "id": "q-arthur-schopenhauer-compassion-is-the-basis-of-morality",
+    "text": "Compassion is the basis of morality.",
+    "author": "Arthur Schopenhauer",
+    "tags": [
+      "compassion",
+      "ethics",
+      "philosophy"
+    ]
+  },
+  {
+    "id": "q-james-joyce-mistakes-are-the-portals-of-discovery",
+    "text": "Mistakes are the portals of discovery.",
+    "author": "James Joyce",
+    "tags": [
+      "mistakes",
+      "discovery",
+      "literature"
+    ]
+  },
+  {
+    "id": "q-japanese-proverb-fall-seven-times-stand-up-eight",
+    "text": "Fall seven times, stand up eight.",
+    "author": "Japanese Proverb",
+    "tags": [
+      "resilience",
+      "perseverance"
+    ]
+  },
+  {
+    "id": "q-ovid-dripping-water-hollows-out-stone-not-thr",
+    "text": "Dripping water hollows out stone, not through force but through persistence.",
+    "author": "Ovid",
+    "tags": [
+      "persistence",
+      "time"
+    ]
+  },
+  {
+    "id": "q-carl-sagan-the-absence-of-evidence-is-not-evidence-",
+    "text": "The absence of evidence is not evidence of absence.",
+    "author": "Carl Sagan",
+    "tags": [
+      "evidence",
+      "science"
+    ]
+  }
+]

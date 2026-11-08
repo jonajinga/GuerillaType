@@ -1,0 +1,492 @@
+#!/usr/bin/env node
+/* Leaderboards (M5), the site side, end to end, in whichever mode the
+   site was BUILT. Same shape as check-account-card.mjs: it reads the
+   built settings page to see whether accounts are on, says so, and runs
+   the matching half.
+
+   OFF (the default build):
+     A. There is no /leaderboards/ page and no menu link to one, and
+        /practice/?ranked=words-50 says ranked runs are not available
+        and offers the ordinary test, without loading any account code.
+
+   ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8796):
+     This half starts the real Worker (`wrangler dev`, local D1 and R2 in
+     a throwaway directory) and drives the real pages against it.
+     B. A signed-out visitor: the leaderboards page asks for nothing
+        until "Show the boards" is pressed, and then makes one public
+        board request with no cookie; ranked mode says it needs an
+        account and asks for nothing at all.
+     C. A new account is refused a ticket (under 24 hours old) and the
+        panel says why. The account is then made old enough by editing
+        its row in the local D1 directly:
+          wrangler d1 execute guerillatype --local --persist-to <dir>
+            --command "UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '<id>'"
+        which is the only way to get a day-old account in a test that
+        runs for minutes. The Worker reads created_at at every ticket and
+        submission, so the change applies at once.
+     D. An honest ranked 50-word run: Pause is hidden, the text is the
+        ticket's (rankedText of its seed), nothing is sent when the run
+        ends, Submit sends it, and the server's verdict is shown.
+     E. The board shows it with the server's numbers, marked as mine.
+     F. Watch opens its proof on /r/, with the numbers, the text and the
+        keystrokes the server stored.
+     G. A stopped run is not offered for submission.
+     H. A ranked 15-second run: submitted, and its proof on /r/ carries
+        only the part of the 400-word text that was reached.
+     I. A second account sees Report and Block on the first one's rows;
+        a report is accepted; Block hides the first account's entries for
+        the second; the friends filter shows nobody else.
+     J. Signed out again: after "Show the boards", the entries are there,
+        with Watch but without Report or Block.
+     K. Remove my entries takes every entry and proof down.
+
+   Usage: node scripts/check-leaderboards.mjs   (needs _site served; BASE_URL)
+          npm run leaderboards */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "./lib/gate-browser.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+
+const { rankedText } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+const { trimToRun } = await import(pathToFileURL(join(ROOT, "src/assets/js/lb/boards.js")).href);
+const codec = await import(pathToFileURL(join(ROOT, "src/assets/js/share/codec.js")).href);
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail ? "  " + String(detail).slice(0, 300) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first.");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = apiOf(readFileSync(SETTINGS, "utf8"));
+
+const looksLikeApi = (u) => {
+  try {
+    const x = new URL(u);
+    if (API && x.origin === new URL(API).origin) return true;
+    return x.origin !== new URL(B).origin && /^\/(auth|sync|lb|blocks|friends)(\/|$)/.test(x.pathname);
+  } catch { return false; }
+};
+
+const browser = await chromium.launch();
+
+/* A deterministic generator for the typing delays, so a failure can be
+   reproduced keystroke for keystroke. */
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Type like a person: 70 to 160 ms between keys, never two the same,
+   with one slip corrected early on. The verifier's bot checks (median
+   gap, bursts, a metronome's evenness) have to see a hand. Stops early
+   when `done()` says the run is over (a time board's bell). */
+async function typeHonestly(page, text, { seed = 1, done = null, slipAt = 7 } = {}) {
+  const r = rng(seed);
+  const pause = () => page.waitForTimeout(70 + Math.floor(r() * 90));
+  let i = 0;
+  for (const ch of Array.from(text)) {
+    if (done && i % 8 === 0 && (await done())) return;
+    if (i === slipAt && ch !== " ") {
+      await page.keyboard.type(ch === "x" ? "z" : "x");
+      await pause();
+      await page.keyboard.press("Backspace");
+      await pause();
+    }
+    await page.keyboard.type(ch);
+    await pause();
+    i++;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+if (!API) {
+  console.log(`\nThis build has accounts OFF (no gt-api tag on ${B}/settings/). Checking that the boards are absent.`);
+  console.log("\n## A. No leaderboards without accounts");
+  const lbRes = await fetch(B + "/leaderboards/");
+  chk(lbRes.status === 404 || !existsSync(join(ROOT, "_site", "leaderboards", "index.html")), "/leaderboards/ was not built", String(lbRes.status));
+  const home = await (await fetch(B + "/")).text();
+  chk(!/href=["']?\/leaderboards\//.test(home), "no page links to /leaderboards/ (menus included)");
+  chk(!/ranked=/.test(home), "and the menus carry no ranked-run link");
+
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const seen = [];
+  const errors = [];
+  page.on("request", (q) => seen.push(q.url()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(B + "/practice/?ranked=words-50", { waitUntil: "load" });
+  await page.waitForSelector("#tt-ranked", { timeout: 15000 }).catch(() => {});
+  const panel = await page.evaluate(() => {
+    const p = document.getElementById("tt-ranked");
+    return p ? { text: p.textContent, ordinary: (document.getElementById("tt-ranked-ordinary") || {}).href || "", stageHidden: document.getElementById("tt-stage").hidden } : null;
+  });
+  chk(panel && /not available/.test(panel.text), "ranked mode says ranked runs are not available here", panel && panel.text.trim().slice(0, 80));
+  chk(panel && /mode=words&words=50/.test(panel.ordinary), "and offers the ordinary 50-word test", panel && panel.ordinary);
+  chk(panel && panel.stageHidden, "no surface is offered for a ranked run that cannot be submitted");
+  chk(!seen.some((u) => /\/assets\/js\/(account\.js|net\/api\.js|net\/lb-api\.js|auth\/session\.js)/.test(u)), "no account code was loaded");
+  chk(!seen.some(looksLikeApi), "and nothing API-shaped was requested");
+  chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
+  await ctx.close();
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  process.exit(fail ? 1 : 0);
+}
+
+/* ------------------------------------------------------------------ */
+console.log(`\nThis build has accounts ON, with the API at ${API}.`);
+let apiUrl;
+try { apiUrl = new URL(API); } catch { die(`The gt-api tag is not a URL: ${API}`); }
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. This gate drives a LOCAL Worker only. Rebuild with GT_API_ORIGIN=http://localhost:8796.`);
+}
+const PORT = apiUrl.port || "80";
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+
+const stateDir = mkdtempSync(join(tmpdir(), "gt-lb-"));
+const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+
+const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
+  // The Worker is set up as the Custom Domain api.guerillatype.com
+  // (wrangler.jsonc), and wrangler dev would hand it requests addressed
+  // there, which a local-mode Worker refuses (assertDevIsLocal). It sees
+  // the address the page really uses instead.
+  "--local-upstream", apiUrl.host, "--upstream-protocol", "http",
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--var", "DEV_LINKS:1",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+function stopApi() {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(api.pid), "/T", "/F"]);
+    else api.kill("SIGTERM");
+  } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+
+async function waitForApi() {
+  for (let i = 0; i < 120; i++) {
+    try { const r = await fetch(`${API}/health`); if (r.ok) return true; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+if (!(await waitForApi())) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+/* Sign in with an emailed link, the way the Account card does it, minus
+   the card: ask for the link from the site's origin (the Worker only
+   accepts trusted origins), open it, press its button. */
+async function signIn(page, email) {
+  await page.goto(B + "/settings/", { waitUntil: "load" });
+  const asked = await page.evaluate(async ([apiBase, address]) => {
+    const r = await fetch(apiBase + "/auth/email", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: address, redirect: "/settings/" }),
+    });
+    return r.json();
+  }, [API, email]);
+  if (!asked || !asked.devLink) throw new Error("no dev link: " + JSON.stringify(asked));
+  await page.goto(asked.devLink, { waitUntil: "load" });
+  await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
+  await page.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+  return page.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
+}
+
+/* Make an account a day old, in the local D1 the Worker is using. */
+function ageAccount(id) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("unexpected id " + id);
+  const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir,
+    "--command", `UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '${id}'`]);
+  return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
+}
+
+/* Start a ranked run: open the page, press Start, wait for the ticket
+   and the surface. Returns the ticket the page received. */
+async function startRanked(page, board) {
+  await page.goto(`${B}/practice/?ranked=${board}`, { waitUntil: "load" });
+  await page.waitForSelector("#tt-ranked-start", { timeout: 15000 });
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST"),
+    page.click("#tt-ranked-start"),
+  ]);
+  const ticket = await res.json();
+  await page.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 });
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  return ticket;
+}
+
+const resultsShown = (page) => page.evaluate(() => !document.getElementById("tt-results").hidden);
+const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
+
+const errors = [];
+let handleA = null;
+
+try {
+  /* ---- B ---- */
+  console.log("\n## B. A signed-out visitor");
+  const anon = await browser.newContext({ serviceWorkers: "block" });
+  const ap = await anon.newPage();
+  ap.on("pageerror", (e) => errors.push("anon: " + String(e)));
+  let anonApi = [];
+  ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push({ m: r.method(), p: new URL(r.url()).pathname + new URL(r.url()).search, cookie: r.headers().cookie || "" }); });
+  await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
+  await ap.waitForTimeout(900);
+  const gate = await ap.evaluate(() => ({ gate: !document.getElementById("lb-gate").hidden, board: !document.getElementById("lb-board").hidden, text: document.getElementById("lb-gate").textContent }));
+  chk(gate.gate && !gate.board, "the leaderboards page shows the gate, not a board");
+  chk(anonApi.length === 0, "and has asked the API for nothing", anonApi.map((x) => x.p).join(", "));
+  chk(/carries no cookie and nothing about you/.test(gate.text), "the gate says what pressing it sends");
+  await ap.click("#lb-show");
+  await ap.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
+  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === "/lb/time-15", "pressing Show the boards makes one public board request", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+  chk(anonApi.length === 1 && !anonApi[0].cookie, "with no cookie on it");
+  chk(await ap.evaluate(() => /Nobody is on this board yet/.test(document.getElementById("lb-empty").textContent) && !document.getElementById("lb-empty").hidden), "an empty board says so");
+  chk(await ap.evaluate(() => document.getElementById("lb-filters").hidden && document.getElementById("lb-mine").hidden), "no friends filter and no Remove my entries while signed out");
+
+  anonApi = [];
+  await ap.goto(B + "/practice/?ranked=words-50", { waitUntil: "load" });
+  await ap.waitForSelector("#tt-ranked", { timeout: 15000 });
+  await ap.waitForTimeout(600);
+  const sp = await ap.evaluate(() => ({ text: document.getElementById("tt-ranked").textContent, stageHidden: document.getElementById("tt-stage").hidden, ordinary: (document.getElementById("tt-ranked-ordinary") || {}).href || "" }));
+  chk(/Ranked runs need an account/.test(sp.text), "ranked mode says ranked runs need an account", sp.text.trim().slice(0, 60));
+  chk(/mode=words&words=50/.test(sp.ordinary), "and offers the ordinary test", sp.ordinary);
+  chk(sp.stageHidden, "the surface is not offered for a ranked run");
+  chk(anonApi.length === 0, "and no request went to the API", anonApi.map((x) => x.p).join(", "));
+
+  /* ---- C ---- */
+  console.log("\n## C. A new account, then a day-old one");
+  const ctxA = await browser.newContext({ serviceWorkers: "block" });
+  const pa = await ctxA.newPage();
+  pa.on("pageerror", (e) => errors.push("A: " + String(e)));
+  const userA = await signIn(pa, `lb-a-${Date.now()}@example.com`);
+  handleA = userA.handle;
+  chk(!!handleA, "signed in as a generated handle", handleA);
+  await pa.goto(`${B}/practice/?ranked=words-50`, { waitUntil: "load" });
+  await pa.waitForSelector("#tt-ranked-start", { timeout: 15000 });
+  chk(await pa.evaluate(() => !!document.getElementById("tt-ranked-start") && document.getElementById("tt-stage").hidden), "signed in, the ranked panel offers Start, and no surface until it is pressed");
+  await pa.click("#tt-ranked-start");
+  await pa.waitForSelector("#tt-ranked-note", { timeout: 15000 });
+  const note = await pa.textContent("#tt-ranked-note");
+  chk(/24 hours after an account is created/.test(note), "a new account's Start is refused, and the panel says why", note);
+  const aged = ageAccount(userA.id);
+  chk(aged === null, "the account was made a day old in the local D1", aged || "");
+
+  /* ---- D ---- */
+  console.log("\n## D. An honest ranked 50-word run");
+  let submitSeen = 0;
+  pa.on("request", (r) => { if (r.url() === `${API}/lb/submit`) submitSeen++; });
+  const t1 = await startRanked(pa, "words-50");
+  chk(t1 && t1.board === "words-50" && Number.isInteger(t1.seed), "Start asked for a ticket for this board", JSON.stringify(t1).slice(0, 120));
+  const expected = rankedText("words-50", t1.seed);
+  const onScreen = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
+  chk(onScreen === expected, "the text on the surface is rankedText of the ticket's seed", onScreen.slice(0, 60));
+  const bar = await pa.evaluate(() => ({ pause: document.getElementById("tt-pause").hidden, list: document.getElementById("tt-wordlist-pick").hidden, auto: document.getElementById("tt-autoadvance").hidden }));
+  chk(bar.pause && bar.list && bar.auto, "Pause, the word-list picker and Auto are off the bar", JSON.stringify(bar));
+  await typeHonestly(pa, expected, { seed: 11 });
+  await pa.waitForSelector("#tt-ranked-result", { timeout: 15000 });
+  const card = await pa.evaluate(() => ({
+    wpm: Number(document.querySelector(".results__title-num").textContent),
+    submit: !!document.getElementById("tt-ranked-submit"),
+    verdict: document.getElementById("tt-ranked-verdict").textContent,
+    next: (document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "",
+  }));
+  chk(card.submit, "the finished run's card offers Submit to leaderboard", card.verdict);
+  chk(/Not submitted/.test(card.verdict), "and says it has not been submitted");
+  await pa.waitForTimeout(1500);
+  chk(submitSeen === 0, "nothing was submitted when the run ended");
+  chk(card.next === "Another ranked run", "the card's first action is another ranked run", card.next);
+  const [subRes] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/submit`),
+    pa.click("#tt-ranked-submit"),
+  ]);
+  const sub = await subRes.json();
+  chk(sub.accepted === true && sub.improved === true && sub.rank === 1, "the server accepted it at rank 1", JSON.stringify(sub).slice(0, 200));
+  chk(sub.best && Math.abs(sub.best.wpm - card.wpm) <= 1, "with the numbers on the card, within a word a minute", `${sub.best && sub.best.wpm} vs ${card.wpm}`);
+  await pa.waitForFunction(() => document.getElementById("tt-ranked-verdict").dataset.accepted === "1", null, { timeout: 10000 });
+  const verdict = await pa.textContent("#tt-ranked-verdict");
+  chk(/rank 1/.test(verdict), "the card shows the server's verdict", verdict);
+  chk(!(await pa.$("#tt-ranked-submit")), "and Submit is gone: the ticket is spent");
+  const best50 = sub.best;
+
+  /* ---- E ---- */
+  console.log("\n## E. The board");
+  await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  const rowA = await pa.evaluate((h) => {
+    const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
+    return { rank: tr.dataset.rank, wpm: tr.querySelector(".lb__wpm").textContent, acc: tr.querySelector(".lb__acc").textContent, mine: tr.classList.contains("is-me"), report: !!tr.querySelector(".lb__report"), watch: !!tr.querySelector(".lb__watch") };
+  }, handleA);
+  chk(rowA.rank === "1" && rowA.wpm === fmt1(best50.wpm), "my entry is at rank 1 with the server's wpm", JSON.stringify(rowA));
+  chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
+  chk(rowA.mine && !rowA.report && rowA.watch, "marked as mine, with Watch and without Report");
+  chk(/rank 1/.test(await pa.textContent("#lb-me")), "the page says where I am", await pa.textContent("#lb-me"));
+  chk(await pa.evaluate(() => !document.getElementById("lb-filters").hidden && !document.getElementById("lb-mine").hidden), "signed in: the friends filter and Remove my entries are there");
+
+  /* ---- F ---- */
+  console.log("\n## F. Watch the proof on /r/");
+  const proof = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/words-50/proof/${h}?period=all`)).json(), [API, handleA]);
+  await Promise.all([
+    pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }),
+    pa.click(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`),
+  ]);
+  await pa.waitForSelector("#tt-shared:not([hidden])", { timeout: 15000 });
+  const rUrl = new URL(pa.url());
+  const frag = new URLSearchParams(rUrl.hash.replace(/^#/, ""));
+  const log = await codec.unpackLog({ r: frag.get("r"), ru: frag.get("ru") });
+  const stored = codec.decodeLog(codec.fromBase64Url(proof.log)).entries;
+  chk(rUrl.searchParams.get("wpm") === String(Math.round(best50.wpm)) && rUrl.searchParams.get("mode") === "words", "the /r/ link carries the server's numbers", rUrl.search);
+  chk(frag.get("t") === expected, "its fragment carries the text the run was typed against");
+  chk(!!log && JSON.stringify(log.entries) === JSON.stringify(stored), "and the stored keystrokes, unchanged", log ? `${log.entries.length} vs ${stored.length}` : "no log");
+  chk(!rUrl.searchParams.has("handle") && !rUrl.search.includes(handleA), "the query names no one");
+  const rPage = await pa.evaluate(() => ({
+    wpm: document.querySelector("[data-r=wpm]").textContent,
+    text: document.getElementById("tt-shared-text").textContent,
+    play: !document.getElementById("tt-replay-play").hidden,
+  }));
+  chk(rPage.wpm === String(Math.round(best50.wpm)) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
+
+  /* ---- G ---- */
+  console.log("\n## G. A stopped run cannot be submitted");
+  const t2 = await startRanked(pa, "words-50");
+  await typeHonestly(pa, rankedText("words-50", t2.seed).slice(0, 40), { seed: 5 });
+  await pa.keyboard.press("Escape");
+  await pa.waitForSelector("#tt-ranked-result", { timeout: 15000 });
+  const stopped = await pa.evaluate(() => ({ submit: !!document.getElementById("tt-ranked-submit"), reason: document.getElementById("tt-ranked-verdict").dataset.reason, text: document.getElementById("tt-ranked-verdict").textContent }));
+  chk(!stopped.submit && stopped.reason === "stopped", "a run ended with Esc has no Submit, and the card says it was stopped", stopped.text);
+
+  /* ---- H ---- */
+  console.log("\n## H. A ranked 15-second run, and its trimmed proof");
+  const t3 = await startRanked(pa, "time-15");
+  const text15 = rankedText("time-15", t3.seed);
+  await typeHonestly(pa, text15, { seed: 23, done: () => resultsShown(pa) });
+  await pa.waitForSelector("#tt-ranked-result", { timeout: 20000 });
+  const can15 = await pa.evaluate(() => ({ submit: !!document.getElementById("tt-ranked-submit"), verdict: document.getElementById("tt-ranked-verdict").textContent }));
+  chk(can15.submit, "a 15-second run that reached the bell is offered for submission", can15.verdict);
+  let sub15 = null;
+  if (can15.submit) {
+    const [r15] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-ranked-submit")]);
+    sub15 = await r15.json();
+  }
+  chk(sub15 && sub15.accepted === true && sub15.rank === 1, "and accepted", JSON.stringify(sub15 || {}).slice(0, 200));
+  await pa.goto(`${B}/leaderboards/?board=time-15`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`, { timeout: 15000 });
+  await Promise.all([pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }), pa.click(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`)]);
+  const f15 = new URLSearchParams(new URL(pa.url()).hash.replace(/^#/, ""));
+  const proof15 = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/time-15/proof/${h}?period=all`)).json(), [API, handleA]);
+  const entries15 = codec.decodeLog(codec.fromBase64Url(proof15.log)).entries;
+  const t15 = f15.get("t") || "";
+  chk(t15.length > 20 && t15.length < proof15.text.length / 2, "the 15-second proof's text is cut to what was reached, not all 400 words", `${t15.length} of ${proof15.text.length} characters`);
+  chk(t15 === trimToRun(proof15.text, entries15) && proof15.text.startsWith(t15), "and it is the start of the ranked text, cut after a whole word");
+  chk(new URL(pa.url()).searchParams.get("mode") === "time" && new URL(pa.url()).searchParams.get("dur") === "15", "the link says a 15-second time run", new URL(pa.url()).search);
+
+  /* ---- I ---- */
+  console.log("\n## I. Another account: report, block, friends");
+  const ctxB = await browser.newContext({ serviceWorkers: "block" });
+  const pb = await ctxB.newPage();
+  pb.on("pageerror", (e) => errors.push("B: " + String(e)));
+  const userB = await signIn(pb, `lb-b-${Date.now()}@example.com`);
+  await pb.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
+  await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  const seenByB = await pb.evaluate((h) => {
+    const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
+    return { report: !!tr.querySelector(".lb__report"), block: !!tr.querySelector(".lb__block"), mine: tr.classList.contains("is-me"), me: document.getElementById("lb-me").textContent };
+  }, handleA);
+  chk(seenByB.report && seenByB.block && !seenByB.mine, "someone else's row has Report and Block", JSON.stringify(seenByB));
+  chk(/not on this board yet/.test(seenByB.me), "and the page says I am not on the board", seenByB.me);
+  await pb.click(`#lb-rows tr[data-handle="${handleA}"] .lb__report`);
+  await pb.waitForSelector("#lb-report[open]", { timeout: 5000 });
+  chk(await pb.evaluate(() => document.querySelectorAll("#lb-report input[name=reason]").length === 3 && !document.querySelector("#lb-report textarea, #lb-report input[type=text]")), "Report offers three fixed reasons and nowhere to type");
+  await pb.check('#lb-report input[value="impossible"]');
+  const [repRes] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/lb/report`), pb.click("#lb-report-send")]);
+  const repBody = JSON.parse(repRes.request().postData() || "{}");
+  chk(repRes.status() === 200 && repBody.reason === "impossible" && repBody.handle === handleA && repBody.period === "all", "the report is sent with the reason chosen", JSON.stringify(repBody));
+  await pb.waitForFunction(() => /Thank you/.test(document.getElementById("lb-status").textContent), null, { timeout: 5000 });
+  chk(true, "and the page thanks the reporter");
+
+  await pb.click("#lb-friends");
+  await pb.waitForFunction(() => /friends/.test(document.getElementById("lb-heading").textContent) && !document.getElementById("lb-board").hidden, null, { timeout: 10000 });
+  chk(await pb.evaluate(() => document.querySelectorAll("#lb-rows tr").length === 0 && !document.getElementById("lb-empty").hidden), "the friends filter shows nobody: B follows no one");
+  await pb.click("#lb-friends");
+  await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
+
+  await pb.click(`#lb-rows tr[data-handle="${handleA}"] .lb__block`);
+  await pb.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
+  const [blkRes] = await Promise.all([pb.waitForResponse((r) => r.url().startsWith(`${API}/blocks/`)), pb.click("dialog[open] [data-ok]")]);
+  chk(blkRes.status() === 200 && blkRes.request().method() === "POST", "Block is sent after a confirmation", `${blkRes.request().method()} ${blkRes.status()}`);
+  await pb.waitForFunction((h) => !document.querySelector(`#lb-rows tr[data-handle="${h}"]`) && /blocked/.test(document.getElementById("lb-status").textContent), handleA, { timeout: 10000 });
+  chk(true, "the blocked person's entry is gone from B's board");
+  void userB;
+
+  /* ---- J ---- */
+  console.log("\n## J. Signed out, the boards as anyone sees them");
+  await ap.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
+  await ap.click("#lb-show");
+  await ap.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  const pub = await ap.evaluate((h) => {
+    const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
+    return { watch: !!tr.querySelector(".lb__watch"), report: !!tr.querySelector(".lb__report"), block: !!tr.querySelector(".lb__block"), me: document.getElementById("lb-me").hidden };
+  }, handleA);
+  chk(pub.watch && !pub.report && !pub.block && pub.me, "a signed-out visitor sees the entry with Watch only", JSON.stringify(pub));
+
+  /* ---- K ---- */
+  console.log("\n## K. Remove my entries");
+  await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  await pa.click("#lb-remove");
+  await pa.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
+  const [delRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/me`), pa.click("dialog[open] [data-ok]")]);
+  const del = await delRes.json();
+  chk(delRes.request().method() === "DELETE" && del.removed === 2, "Remove my entries removed both entries", JSON.stringify(del));
+  await pa.waitForFunction(() => /Removed 2 entries/.test(document.getElementById("lb-status").textContent), null, { timeout: 10000 }).catch(() => {});
+  chk(/Removed 2 entries/.test(await pa.textContent("#lb-status")), "the page says so", await pa.textContent("#lb-status"));
+  chk(await pa.evaluate((h) => !document.querySelector(`#lb-rows tr[data-handle="${h}"]`), handleA), "and the board no longer lists me");
+  /* no-store: the proof route is public and cached for a minute, and
+     this browser fetched the same proof in H. The question is what the
+     server holds, not what the browser kept. */
+  const gone = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/time-15/proof/${h}?period=all`, { cache: "no-store" })).status, [API, handleA]);
+  chk(gone === 404, "the proofs are gone too", String(gone));
+
+  chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 3).join(" | "));
+  await anon.close(); await ctxA.close(); await ctxB.close();
+} catch (e) {
+  chk(false, "the run completed without throwing", String((e && e.stack) || e).split("\n").slice(0, 4).join(" | "));
+  const reqs = apiLog.split(/\r?\n/).filter((l) => /\[wrangler:info\]\s+(GET|POST|PUT|DELETE|OPTIONS)\s/.test(l)).slice(-12);
+  for (const l of reqs) console.log("     " + l.replace(/\x1b\[[0-9;]*m/g, "").trim());
+} finally {
+  await browser.close();
+  stopApi();
+}
+
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
+process.exit(fail ? 1 : 0);

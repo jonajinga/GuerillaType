@@ -1,0 +1,5904 @@
+[
+  {
+    "id": "id-bucket",
+    "text": "kick the bucket",
+    "meaning": "die",
+    "tags": [
+      "death"
+    ]
+  },
+  {
+    "id": "id-leg",
+    "text": "break a leg",
+    "meaning": "good luck (especially before a performance)",
+    "tags": [
+      "luck",
+      "theater"
+    ]
+  },
+  {
+    "id": "id-beans",
+    "text": "spill the beans",
+    "meaning": "reveal a secret",
+    "tags": [
+      "secrets"
+    ]
+  },
+  {
+    "id": "id-cat",
+    "text": "let the cat out of the bag",
+    "meaning": "reveal a secret accidentally",
+    "tags": [
+      "secrets"
+    ]
+  },
+  {
+    "id": "id-piece",
+    "text": "a piece of cake",
+    "meaning": "something very easy",
+    "tags": [
+      "ease"
+    ]
+  },
+  {
+    "id": "id-bird-hand",
+    "text": "a bird in the hand is worth two in the bush",
+    "meaning": "what you have is more valuable than what you might get",
+    "tags": [
+      "risk",
+      "value"
+    ]
+  },
+  {
+    "id": "id-fence",
+    "text": "the grass is always greener on the other side",
+    "meaning": "other situations seem better than your own",
+    "tags": [
+      "envy"
+    ]
+  },
+  {
+    "id": "id-cake-eat",
+    "text": "you can’t have your cake and eat it too",
+    "meaning": "you can’t enjoy two desirable but mutually exclusive things",
+    "tags": [
+      "choice"
+    ]
+  },
+  {
+    "id": "id-eggs-basket",
+    "text": "don’t put all your eggs in one basket",
+    "meaning": "don’t risk everything on a single venture",
+    "tags": [
+      "risk",
+      "caution",
+      "prudence"
+    ]
+  },
+  {
+    "id": "id-hour-stitch",
+    "text": "a stitch in time saves nine",
+    "meaning": "fixing a problem early prevents bigger problems later",
+    "tags": [
+      "prevention"
+    ]
+  },
+  {
+    "id": "id-cooks-broth",
+    "text": "too many cooks spoil the broth",
+    "meaning": "too many people working on a task ruin it",
+    "tags": [
+      "teamwork"
+    ]
+  },
+  {
+    "id": "id-rome",
+    "text": "when in Rome, do as the Romans do",
+    "meaning": "adapt to local customs",
+    "tags": [
+      "adaptation"
+    ]
+  },
+  {
+    "id": "id-water-bridge",
+    "text": "water under the bridge",
+    "meaning": "past events that are no longer worth worrying about",
+    "tags": [
+      "forgiveness"
+    ]
+  },
+  {
+    "id": "id-ball-court",
+    "text": "the ball is in your court",
+    "meaning": "it’s your turn to make a decision",
+    "tags": [
+      "responsibility",
+      "decision",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-storm-teacup",
+    "text": "a storm in a teacup",
+    "meaning": "much fuss over a small matter",
+    "tags": [
+      "overreaction"
+    ]
+  },
+  {
+    "id": "id-blue-moon",
+    "text": "once in a blue moon",
+    "meaning": "very rarely",
+    "tags": [
+      "frequency",
+      "time"
+    ]
+  },
+  {
+    "id": "id-get-cold-feet",
+    "text": "get cold feet",
+    "meaning": "become nervous about doing something",
+    "tags": [
+      "fear",
+      "hesitation"
+    ]
+  },
+  {
+    "id": "id-fingers-pies",
+    "text": "have fingers in many pies",
+    "meaning": "involved in many activities",
+    "tags": [
+      "activity"
+    ]
+  },
+  {
+    "id": "id-iron-hot",
+    "text": "strike while the iron is hot",
+    "meaning": "act quickly when an opportunity arises",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-judge-cover",
+    "text": "don’t judge a book by its cover",
+    "meaning": "don’t form opinions based on appearance alone",
+    "tags": [
+      "wisdom"
+    ]
+  },
+  {
+    "id": "id-actions-words",
+    "text": "actions speak louder than words",
+    "meaning": "what someone does is more telling than what they say",
+    "tags": [
+      "wisdom",
+      "action"
+    ]
+  },
+  {
+    "id": "id-rain-pour",
+    "text": "when it rains it pours",
+    "meaning": "troubles come all at once",
+    "tags": [
+      "misfortune"
+    ]
+  },
+  {
+    "id": "id-tip-iceberg",
+    "text": "the tip of the iceberg",
+    "meaning": "only a small, visible part of a much larger situation",
+    "tags": [
+      "scale",
+      "surface"
+    ]
+  },
+  {
+    "id": "id-cut-corners",
+    "text": "cut corners",
+    "meaning": "save time or money by skipping proper steps, at a cost to quality",
+    "tags": [
+      "shortcuts"
+    ]
+  },
+  {
+    "id": "id-bite-bullet",
+    "text": "bite the bullet",
+    "meaning": "face a difficult or unpleasant situation with courage",
+    "tags": [
+      "courage",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-pot-kettle",
+    "text": "the pot calling the kettle black",
+    "meaning": "criticizing someone for a fault you have yourself",
+    "tags": [
+      "hypocrisy"
+    ]
+  },
+  {
+    "id": "id-blood-stone",
+    "text": "you can’t get blood from a stone",
+    "meaning": "you can’t extract what isn’t there",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-rome-day",
+    "text": "Rome wasn’t built in a day",
+    "meaning": "great work takes time",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "id-early-bird",
+    "text": "the early bird catches the worm",
+    "meaning": "those who act first have the advantage",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-light-tunnel",
+    "text": "light at the end of the tunnel",
+    "meaning": "the prospect of better times after difficulties",
+    "tags": [
+      "hope"
+    ]
+  },
+  {
+    "id": "id-burn-bridges",
+    "text": "burn your bridges",
+    "meaning": "destroy a relationship or option so it can’t be returned to",
+    "tags": [
+      "finality"
+    ]
+  },
+  {
+    "id": "id-pull-leg",
+    "text": "pull someone’s leg",
+    "meaning": "tease or joke with someone",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "id-fish-water",
+    "text": "a fish out of water",
+    "meaning": "someone uncomfortable in an unfamiliar setting",
+    "tags": [
+      "discomfort"
+    ]
+  },
+  {
+    "id": "id-hit-nail",
+    "text": "hit the nail on the head",
+    "meaning": "do or say something exactly right",
+    "tags": [
+      "accuracy"
+    ]
+  },
+  {
+    "id": "id-rain-cats-dogs",
+    "text": "raining cats and dogs",
+    "meaning": "raining very heavily",
+    "tags": [
+      "weather",
+      "british-english"
+    ]
+  },
+  {
+    "id": "id-skeleton-closet",
+    "text": "a skeleton in the closet",
+    "meaning": "an embarrassing or shameful secret",
+    "tags": [
+      "secrets"
+    ]
+  },
+  {
+    "id": "id-elephant-room",
+    "text": "the elephant in the room",
+    "meaning": "an obvious problem that no one wants to discuss",
+    "tags": [
+      "avoidance"
+    ]
+  },
+  {
+    "id": "id-cold-shoulder",
+    "text": "give the cold shoulder",
+    "meaning": "deliberately ignore someone",
+    "tags": [
+      "rejection"
+    ]
+  },
+  {
+    "id": "id-on-fence",
+    "text": "on the fence",
+    "meaning": "undecided between two options",
+    "tags": [
+      "indecision"
+    ]
+  },
+  {
+    "id": "id-bury-hatchet",
+    "text": "bury the hatchet",
+    "meaning": "make peace after a conflict",
+    "tags": [
+      "reconciliation",
+      "peace"
+    ]
+  },
+  {
+    "id": "id-wild-goose-chase",
+    "text": "a wild goose chase",
+    "meaning": "a futile pursuit",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-throw-towel",
+    "text": "throw in the towel",
+    "meaning": "give up",
+    "tags": [
+      "surrender"
+    ]
+  },
+  {
+    "id": "id-best-both-worlds",
+    "text": "the best of both worlds",
+    "meaning": "an ideal situation in which two desirable but seemingly contradictory things are possible",
+    "tags": [
+      "fortune",
+      "balance"
+    ]
+  },
+  {
+    "id": "id-piece-mind",
+    "text": "give someone a piece of your mind",
+    "meaning": "tell someone bluntly what you think, often angrily",
+    "tags": [
+      "anger"
+    ]
+  },
+  {
+    "id": "id-rule-thumb",
+    "text": "a rule of thumb",
+    "meaning": "a rough practical guideline rather than a precise rule",
+    "tags": [
+      "wisdom",
+      "principle"
+    ]
+  },
+  {
+    "id": "id-back-square-one",
+    "text": "back to square one",
+    "meaning": "return to the beginning after a setback",
+    "tags": [
+      "restart"
+    ]
+  },
+  {
+    "id": "id-by-and-large",
+    "text": "by and large",
+    "meaning": "in general; mostly",
+    "tags": [
+      "general"
+    ]
+  },
+  {
+    "id": "id-call-day",
+    "text": "call it a day",
+    "meaning": "decide to stop work or activity",
+    "tags": [
+      "work"
+    ]
+  },
+  {
+    "id": "id-cost-arm-leg",
+    "text": "cost an arm and a leg",
+    "meaning": "be very expensive",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-cry-spilt-milk",
+    "text": "don’t cry over spilt milk",
+    "meaning": "don’t waste effort regretting what can’t be undone",
+    "tags": [
+      "regret"
+    ]
+  },
+  {
+    "id": "id-curiosity-cat",
+    "text": "curiosity killed the cat",
+    "meaning": "being too inquisitive can be dangerous",
+    "tags": [
+      "caution",
+      "curiosity"
+    ]
+  },
+  {
+    "id": "id-dime-dozen",
+    "text": "a dime a dozen",
+    "meaning": "very common, easy to find, of little value",
+    "tags": [
+      "value",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-easy-pie",
+    "text": "easy as pie",
+    "meaning": "very easy to do",
+    "tags": [
+      "ease"
+    ]
+  },
+  {
+    "id": "id-face-music",
+    "text": "face the music",
+    "meaning": "accept the consequences of one’s actions",
+    "tags": [
+      "responsibility",
+      "consequence"
+    ]
+  },
+  {
+    "id": "id-fair-square",
+    "text": "fair and square",
+    "meaning": "honestly and according to the rules",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "id-feather-cap",
+    "text": "a feather in your cap",
+    "meaning": "an achievement to be proud of",
+    "tags": [
+      "achievement"
+    ]
+  },
+  {
+    "id": "id-foot-mouth",
+    "text": "put your foot in your mouth",
+    "meaning": "say something inappropriate or embarrassing",
+    "tags": [
+      "mistake",
+      "embarrassment"
+    ]
+  },
+  {
+    "id": "id-gift-horse",
+    "text": "don’t look a gift horse in the mouth",
+    "meaning": "don’t criticize a gift",
+    "tags": [
+      "gratitude"
+    ]
+  },
+  {
+    "id": "id-hand-foot",
+    "text": "wait on someone hand and foot",
+    "meaning": "serve them attentively in every way",
+    "tags": [
+      "service"
+    ]
+  },
+  {
+    "id": "id-have-your-head-in-the-clouds",
+    "text": "have your head in the clouds",
+    "meaning": "daydreaming, out of touch with reality",
+    "tags": [
+      "daydreaming",
+      "dreaming"
+    ]
+  },
+  {
+    "id": "id-heart-sleeve",
+    "text": "wear your heart on your sleeve",
+    "meaning": "display emotions openly",
+    "tags": [
+      "emotion"
+    ]
+  },
+  {
+    "id": "id-hold-horses",
+    "text": "hold your horses",
+    "meaning": "wait or slow down",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "id-hot-water",
+    "text": "in hot water",
+    "meaning": "in trouble",
+    "tags": [
+      "trouble"
+    ]
+  },
+  {
+    "id": "id-jump-bandwagon",
+    "text": "jump on the bandwagon",
+    "meaning": "join a popular trend or activity",
+    "tags": [
+      "trends",
+      "conformity"
+    ]
+  },
+  {
+    "id": "id-keep-eye-ball",
+    "text": "keep your eye on the ball",
+    "meaning": "stay focused on the task",
+    "tags": [
+      "focus"
+    ]
+  },
+  {
+    "id": "id-knock-socks",
+    "text": "knock your socks off",
+    "meaning": "amaze or impress greatly",
+    "tags": [
+      "amazement"
+    ]
+  },
+  {
+    "id": "id-last-straw",
+    "text": "the last straw",
+    "meaning": "the final problem in a series that breaks one’s patience",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "id-lend-ear",
+    "text": "lend an ear",
+    "meaning": "listen sympathetically",
+    "tags": [
+      "listening"
+    ]
+  },
+  {
+    "id": "id-long-shot",
+    "text": "a long shot",
+    "meaning": "an attempt with little chance of success",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-make-ends-meet",
+    "text": "make ends meet",
+    "meaning": "earn just enough money to survive",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-miss-boat",
+    "text": "miss the boat",
+    "meaning": "lose an opportunity",
+    "tags": [
+      "timing",
+      "opportunity"
+    ]
+  },
+  {
+    "id": "id-be-on-cloud-nine",
+    "text": "be on cloud nine",
+    "meaning": "be extremely happy",
+    "tags": [
+      "happiness"
+    ]
+  },
+  {
+    "id": "id-on-thin-ice",
+    "text": "on thin ice",
+    "meaning": "in a risky or precarious situation",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-out-of-blue",
+    "text": "out of the blue",
+    "meaning": "unexpectedly, without warning",
+    "tags": [
+      "surprise"
+    ]
+  },
+  {
+    "id": "id-paint-town",
+    "text": "paint the town red",
+    "meaning": "go out and have a wild, lively time",
+    "tags": [
+      "celebration"
+    ]
+  },
+  {
+    "id": "id-pull-strings",
+    "text": "pull strings",
+    "meaning": "use influence to gain an advantage",
+    "tags": [
+      "influence"
+    ]
+  },
+  {
+    "id": "id-read-lines",
+    "text": "read between the lines",
+    "meaning": "understand the hidden meaning behind what is said",
+    "tags": [
+      "interpretation",
+      "comprehension"
+    ]
+  },
+  {
+    "id": "id-rough-around-edges",
+    "text": "rough around the edges",
+    "meaning": "imperfect but with potential",
+    "tags": [
+      "potential"
+    ]
+  },
+  {
+    "id": "id-saved-bell",
+    "text": "saved by the bell",
+    "meaning": "rescued at the last possible moment",
+    "tags": [
+      "rescue"
+    ]
+  },
+  {
+    "id": "id-see-eye-eye",
+    "text": "see eye to eye",
+    "meaning": "agree completely with someone",
+    "tags": [
+      "agreement"
+    ]
+  },
+  {
+    "id": "id-shape-up",
+    "text": "shape up or ship out",
+    "meaning": "improve your behavior or leave",
+    "tags": [
+      "ultimatum"
+    ]
+  },
+  {
+    "id": "id-shoot-breeze",
+    "text": "shoot the breeze",
+    "meaning": "have a casual chat",
+    "tags": [
+      "conversation"
+    ]
+  },
+  {
+    "id": "id-show-ropes",
+    "text": "show someone the ropes",
+    "meaning": "teach someone how to do a task",
+    "tags": [
+      "teaching"
+    ]
+  },
+  {
+    "id": "id-sleep-it",
+    "text": "sleep on it",
+    "meaning": "delay a decision overnight to think it through",
+    "tags": [
+      "patience",
+      "decision"
+    ]
+  },
+  {
+    "id": "id-snail-pace",
+    "text": "at a snail’s pace",
+    "meaning": "extremely slowly",
+    "tags": [
+      "slowness"
+    ]
+  },
+  {
+    "id": "id-take-grain-salt",
+    "text": "take with a grain of salt",
+    "meaning": "regard skeptically",
+    "tags": [
+      "skepticism"
+    ]
+  },
+  {
+    "id": "id-tide-over",
+    "text": "tide someone over",
+    "meaning": "help someone get through a temporary difficulty",
+    "tags": [
+      "help"
+    ]
+  },
+  {
+    "id": "id-tough-cookie",
+    "text": "a tough cookie",
+    "meaning": "a strong, resilient person",
+    "tags": [
+      "resilience"
+    ]
+  },
+  {
+    "id": "id-turn-blind-eye",
+    "text": "turn a blind eye",
+    "meaning": "ignore something deliberately",
+    "tags": [
+      "avoidance",
+      "ignoring"
+    ]
+  },
+  {
+    "id": "id-twist-arm",
+    "text": "twist someone’s arm",
+    "meaning": "pressure someone into doing something they are reluctant to do",
+    "tags": [
+      "persuasion"
+    ]
+  },
+  {
+    "id": "id-feeling-under-the-weather",
+    "text": "feeling under the weather",
+    "meaning": "feeling slightly ill",
+    "tags": [
+      "illness",
+      "health"
+    ]
+  },
+  {
+    "id": "id-up-creek",
+    "text": "up the creek without a paddle",
+    "meaning": "in a difficult situation with no easy escape",
+    "tags": [
+      "trouble"
+    ]
+  },
+  {
+    "id": "id-wear-many-hats",
+    "text": "wear many hats",
+    "meaning": "have many roles or responsibilities",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-whole-nine",
+    "text": "the whole nine yards",
+    "meaning": "everything; the full extent",
+    "tags": [
+      "completeness"
+    ]
+  },
+  {
+    "id": "id-wing-prayer",
+    "text": "on a wing and a prayer",
+    "meaning": "with very little hope or means but trusting in luck",
+    "tags": [
+      "hope"
+    ]
+  },
+  {
+    "id": "id-zip-lip",
+    "text": "zip your lip",
+    "meaning": "stop talking; keep a secret",
+    "tags": [
+      "silence"
+    ]
+  },
+  {
+    "id": "id-better-late",
+    "text": "better late than never",
+    "meaning": "doing something late is preferable to not doing it at all",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-blessing-disguise",
+    "text": "a blessing in disguise",
+    "meaning": "something that initially seems bad but turns out to be good",
+    "tags": [
+      "fortune"
+    ]
+  },
+  {
+    "id": "id-break-ice",
+    "text": "break the ice",
+    "meaning": "begin a conversation in a tense or unfamiliar situation",
+    "tags": [
+      "social",
+      "communication"
+    ]
+  },
+  {
+    "id": "id-burning-midnight-oil",
+    "text": "burning the midnight oil",
+    "meaning": "working late into the night",
+    "tags": [
+      "work",
+      "effort"
+    ]
+  },
+  {
+    "id": "id-cross-bridge",
+    "text": "cross that bridge when you come to it",
+    "meaning": "deal with a problem when it arises, not before",
+    "tags": [
+      "patience",
+      "procrastination"
+    ]
+  },
+  {
+    "id": "id-go-extra-mile",
+    "text": "go the extra mile",
+    "meaning": "make a special effort to achieve something",
+    "tags": [
+      "effort"
+    ]
+  },
+  {
+    "id": "id-it-takes-two",
+    "text": "it takes two to tango",
+    "meaning": "both parties share responsibility in a conflict or partnership",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-let-bygones",
+    "text": "let bygones be bygones",
+    "meaning": "forget past disputes and move on",
+    "tags": [
+      "forgiveness"
+    ]
+  },
+  {
+    "id": "id-method-madness",
+    "text": "there’s a method to my madness",
+    "meaning": "an apparently strange behavior actually has a reason",
+    "tags": [
+      "reason"
+    ]
+  },
+  {
+    "id": "id-no-pain-gain",
+    "text": "no pain, no gain",
+    "meaning": "you must work hard to achieve worthwhile goals",
+    "tags": [
+      "effort"
+    ]
+  },
+  {
+    "id": "id-silver-lining",
+    "text": "every cloud has a silver lining",
+    "meaning": "even bad situations have some positive aspect",
+    "tags": [
+      "optimism"
+    ]
+  },
+  {
+    "id": "id-tongue-cheek",
+    "text": "tongue in cheek",
+    "meaning": "said with subtle humor, not seriously",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "id-walk-park",
+    "text": "a walk in the park",
+    "meaning": "very easy",
+    "tags": [
+      "ease"
+    ]
+  },
+  {
+    "id": "id-water-off-duck",
+    "text": "like water off a duck’s back",
+    "meaning": "criticism that has no effect on someone",
+    "tags": [
+      "resilience"
+    ]
+  },
+  {
+    "id": "id-armed-teeth",
+    "text": "armed to the teeth",
+    "meaning": "heavily equipped or prepared",
+    "tags": [
+      "preparation",
+      "conflict"
+    ]
+  },
+  {
+    "id": "id-axe-grind",
+    "text": "have an axe to grind",
+    "meaning": "a personal grievance or motive",
+    "tags": [
+      "motive"
+    ]
+  },
+  {
+    "id": "id-baby-bathwater",
+    "text": "throw the baby out with the bathwater",
+    "meaning": "discard valuable things along with unwanted ones",
+    "tags": [
+      "mistake",
+      "caution"
+    ]
+  },
+  {
+    "id": "id-back-burner",
+    "text": "on the back burner",
+    "meaning": "set aside for later",
+    "tags": [
+      "delay",
+      "priority"
+    ]
+  },
+  {
+    "id": "id-bark-tree",
+    "text": "barking up the wrong tree",
+    "meaning": "pursuing a mistaken or misguided line of thought or action",
+    "tags": [
+      "mistake",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-beat-around",
+    "text": "beat around the bush",
+    "meaning": "avoid talking about something directly",
+    "tags": [
+      "avoidance",
+      "speech",
+      "communication"
+    ]
+  },
+  {
+    "id": "id-bee-bonnet",
+    "text": "a bee in your bonnet",
+    "meaning": "an obsession or fixation",
+    "tags": [
+      "obsession"
+    ]
+  },
+  {
+    "id": "id-blood-water",
+    "text": "blood is thicker than water",
+    "meaning": "family bonds are strongest",
+    "tags": [
+      "family"
+    ]
+  },
+  {
+    "id": "id-blue-streak",
+    "text": "talk a blue streak",
+    "meaning": "talk rapidly and at length",
+    "tags": [
+      "speech"
+    ]
+  },
+  {
+    "id": "id-broken-record",
+    "text": "a broken record",
+    "meaning": "someone who repeats themselves endlessly",
+    "tags": [
+      "repetition"
+    ]
+  },
+  {
+    "id": "id-bull-shop",
+    "text": "a bull in a china shop",
+    "meaning": "clumsy in a delicate situation",
+    "tags": [
+      "clumsiness"
+    ]
+  },
+  {
+    "id": "id-burst-bubble",
+    "text": "burst someone’s bubble",
+    "meaning": "bring back to harsh reality",
+    "tags": [
+      "disillusion"
+    ]
+  },
+  {
+    "id": "id-cake-walk",
+    "text": "a cakewalk",
+    "meaning": "an easy task",
+    "tags": [
+      "ease"
+    ]
+  },
+  {
+    "id": "id-can-worms",
+    "text": "open a can of worms",
+    "meaning": "create a complicated problem",
+    "tags": [
+      "trouble"
+    ]
+  },
+  {
+    "id": "id-cat-tongue",
+    "text": "cat got your tongue",
+    "meaning": "said to someone who stays unexpectedly silent",
+    "tags": [
+      "silence"
+    ]
+  },
+  {
+    "id": "id-chip-shoulder",
+    "text": "a chip on your shoulder",
+    "meaning": "an angry attitude or grudge",
+    "tags": [
+      "grievance",
+      "resentment"
+    ]
+  },
+  {
+    "id": "id-coast-clear",
+    "text": "the coast is clear",
+    "meaning": "no danger nearby",
+    "tags": [
+      "safety"
+    ]
+  },
+  {
+    "id": "id-crack-whip",
+    "text": "crack the whip",
+    "meaning": "demand harder work",
+    "tags": [
+      "pressure"
+    ]
+  },
+  {
+    "id": "id-deep-end",
+    "text": "go off the deep end",
+    "meaning": "react with extreme emotion",
+    "tags": [
+      "overreaction"
+    ]
+  },
+  {
+    "id": "id-devil-details",
+    "text": "the devil is in the details",
+    "meaning": "trouble hides in small specifics",
+    "tags": [
+      "caution",
+      "detail"
+    ]
+  },
+  {
+    "id": "id-drop-hat",
+    "text": "at the drop of a hat",
+    "meaning": "without any hesitation; instantly",
+    "tags": [
+      "readiness",
+      "spontaneity"
+    ]
+  },
+  {
+    "id": "id-egg-face",
+    "text": "egg on your face",
+    "meaning": "looking foolish or embarrassed",
+    "tags": [
+      "embarrassment"
+    ]
+  },
+  {
+    "id": "id-elbow-grease",
+    "text": "elbow grease",
+    "meaning": "hard manual effort",
+    "tags": [
+      "work"
+    ]
+  },
+  {
+    "id": "id-eleventh-hour",
+    "text": "at the eleventh hour",
+    "meaning": "at the last possible moment",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-fish-fry",
+    "text": "bigger fish to fry",
+    "meaning": "more important matters to attend to",
+    "tags": [
+      "priority"
+    ]
+  },
+  {
+    "id": "id-flash-pan",
+    "text": "a flash in the pan",
+    "meaning": "brief, impressive but unsustained",
+    "tags": [
+      "fleeting"
+    ]
+  },
+  {
+    "id": "id-fly-wall",
+    "text": "a fly on the wall",
+    "meaning": "an unseen observer",
+    "tags": [
+      "observation"
+    ]
+  },
+  {
+    "id": "id-foot-door",
+    "text": "a foot in the door",
+    "meaning": "an initial small success leading to bigger things",
+    "tags": [
+      "opportunity"
+    ]
+  },
+  {
+    "id": "id-frog-throat",
+    "text": "a frog in your throat",
+    "meaning": "hoarseness",
+    "tags": [
+      "voice"
+    ]
+  },
+  {
+    "id": "id-from-scratch",
+    "text": "from scratch",
+    "meaning": "from the very beginning",
+    "tags": [
+      "origin"
+    ]
+  },
+  {
+    "id": "id-get-goat",
+    "text": "get someone’s goat",
+    "meaning": "annoy or irritate them",
+    "tags": [
+      "annoyance"
+    ]
+  },
+  {
+    "id": "id-go-dogs",
+    "text": "go to the dogs",
+    "meaning": "deteriorate badly",
+    "tags": [
+      "decline"
+    ]
+  },
+  {
+    "id": "id-grasp-straws",
+    "text": "grasping at straws",
+    "meaning": "trying anything in desperation",
+    "tags": [
+      "desperation"
+    ]
+  },
+  {
+    "id": "id-hands-tied",
+    "text": "my hands are tied",
+    "meaning": "unable to act due to constraints",
+    "tags": [
+      "constraint"
+    ]
+  },
+  {
+    "id": "id-hatchet-job",
+    "text": "do a hatchet job",
+    "meaning": "ruthlessly criticize or damage",
+    "tags": [
+      "criticism"
+    ]
+  },
+  {
+    "id": "id-hit-sack",
+    "text": "hit the sack",
+    "meaning": "go to bed",
+    "tags": [
+      "sleep",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-horse-mouth",
+    "text": "straight from the horse’s mouth",
+    "meaning": "directly from the original source",
+    "tags": [
+      "truth",
+      "source"
+    ]
+  },
+  {
+    "id": "id-ice-veins",
+    "text": "ice in your veins",
+    "meaning": "calm under extreme pressure",
+    "tags": [
+      "composure"
+    ]
+  },
+  {
+    "id": "id-jump-gun",
+    "text": "jump the gun",
+    "meaning": "act before the proper time",
+    "tags": [
+      "timing",
+      "mistake",
+      "haste"
+    ]
+  },
+  {
+    "id": "id-keep-tabs",
+    "text": "keep tabs on someone",
+    "meaning": "monitor closely",
+    "tags": [
+      "surveillance"
+    ]
+  },
+  {
+    "id": "id-kettle-fish",
+    "text": "a different kettle of fish",
+    "meaning": "an entirely different matter",
+    "tags": [
+      "distinction"
+    ]
+  },
+  {
+    "id": "id-lay-cards",
+    "text": "lay your cards on the table",
+    "meaning": "be completely honest",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "id-leaps-bounds",
+    "text": "by leaps and bounds",
+    "meaning": "very rapidly",
+    "tags": [
+      "progress"
+    ]
+  },
+  {
+    "id": "id-loose-cannon",
+    "text": "a loose cannon",
+    "meaning": "an unpredictable, dangerous person",
+    "tags": [
+      "unpredictability"
+    ]
+  },
+  {
+    "id": "id-mountain-molehill",
+    "text": "make a mountain out of a molehill",
+    "meaning": "exaggerate a small problem",
+    "tags": [
+      "exaggeration"
+    ]
+  },
+  {
+    "id": "id-nail-coffin",
+    "text": "another nail in the coffin",
+    "meaning": "one more step toward an inevitable end",
+    "tags": [
+      "ruin"
+    ]
+  },
+  {
+    "id": "id-needle-haystack",
+    "text": "a needle in a haystack",
+    "meaning": "almost impossible to find",
+    "tags": [
+      "difficulty"
+    ]
+  },
+  {
+    "id": "id-nip-bud",
+    "text": "nip it in the bud",
+    "meaning": "stop a problem before it grows",
+    "tags": [
+      "prevention"
+    ]
+  },
+  {
+    "id": "id-old-hat",
+    "text": "old hat",
+    "meaning": "so familiar it is no longer new or interesting",
+    "tags": [
+      "familiarity"
+    ]
+  },
+  {
+    "id": "id-once-over",
+    "text": "give it the once-over",
+    "meaning": "examine quickly",
+    "tags": [
+      "inspection"
+    ]
+  },
+  {
+    "id": "id-out-window",
+    "text": "out the window",
+    "meaning": "lost or abandoned",
+    "tags": [
+      "loss"
+    ]
+  },
+  {
+    "id": "id-pass-buck",
+    "text": "pass the buck",
+    "meaning": "shift responsibility to someone else",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-play-ear",
+    "text": "play it by ear",
+    "meaning": "improvise as the situation develops",
+    "tags": [
+      "improvisation"
+    ]
+  },
+  {
+    "id": "id-pulling-leg",
+    "text": "pulling my leg",
+    "meaning": "joking or teasing me",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "id-quick-buck",
+    "text": "make a quick buck",
+    "meaning": "earn money quickly",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-rain-parade",
+    "text": "rain on someone’s parade",
+    "meaning": "spoil their plans or mood",
+    "tags": [
+      "disappointment"
+    ]
+  },
+  {
+    "id": "id-red-tape",
+    "text": "red tape",
+    "meaning": "excessive bureaucracy",
+    "tags": [
+      "bureaucracy"
+    ]
+  },
+  {
+    "id": "id-rock-roll",
+    "text": "ready to rock and roll",
+    "meaning": "fully prepared and eager",
+    "tags": [
+      "readiness"
+    ]
+  },
+  {
+    "id": "id-rule-roost",
+    "text": "rule the roost",
+    "meaning": "be in charge",
+    "tags": [
+      "authority"
+    ]
+  },
+  {
+    "id": "id-second-fiddle",
+    "text": "play second fiddle",
+    "meaning": "have a subordinate role",
+    "tags": [
+      "hierarchy"
+    ]
+  },
+  {
+    "id": "id-shot-dark",
+    "text": "a shot in the dark",
+    "meaning": "a wild guess",
+    "tags": [
+      "guess"
+    ]
+  },
+  {
+    "id": "id-sitting-fence",
+    "text": "sitting on the fence",
+    "meaning": "undecided",
+    "tags": [
+      "indecision"
+    ]
+  },
+  {
+    "id": "id-slip-mind",
+    "text": "slipped my mind",
+    "meaning": "I forgot",
+    "tags": [
+      "memory"
+    ]
+  },
+  {
+    "id": "id-square-peg",
+    "text": "a square peg in a round hole",
+    "meaning": "a poor fit",
+    "tags": [
+      "fit"
+    ]
+  },
+  {
+    "id": "id-stiff-upper",
+    "text": "keep a stiff upper lip",
+    "meaning": "stay composed under stress",
+    "tags": [
+      "composure"
+    ]
+  },
+  {
+    "id": "id-take-cake",
+    "text": "that takes the cake",
+    "meaning": "that is the most extreme example",
+    "tags": [
+      "extreme"
+    ]
+  },
+  {
+    "id": "id-tall-order",
+    "text": "a tall order",
+    "meaning": "a difficult demand",
+    "tags": [
+      "difficulty"
+    ]
+  },
+  {
+    "id": "id-three-sheets",
+    "text": "three sheets to the wind",
+    "meaning": "very drunk",
+    "tags": [
+      "drunk"
+    ]
+  },
+  {
+    "id": "id-tongue-tied",
+    "text": "tongue-tied",
+    "meaning": "unable to speak from shyness or nervousness",
+    "tags": [
+      "speech"
+    ]
+  },
+  {
+    "id": "id-up-sleeve",
+    "text": "have something up your sleeve",
+    "meaning": "have a hidden plan",
+    "tags": [
+      "plan"
+    ]
+  },
+  {
+    "id": "id-walk-talk",
+    "text": "walk the talk",
+    "meaning": "act on what you say",
+    "tags": [
+      "integrity"
+    ]
+  },
+  {
+    "id": "id-whole-shebang",
+    "text": "the whole shebang",
+    "meaning": "everything included",
+    "tags": [
+      "completeness"
+    ]
+  },
+  {
+    "id": "id-wild-card",
+    "text": "a wild card",
+    "meaning": "an unpredictable factor",
+    "tags": [
+      "unpredictability"
+    ]
+  },
+  {
+    "id": "id-zero-hero",
+    "text": "from zero to hero",
+    "meaning": "rising rapidly to success",
+    "tags": [
+      "success"
+    ]
+  },
+  {
+    "id": "id-skin-teeth",
+    "text": "by the skin of one’s teeth",
+    "meaning": "just barely; by a narrow margin",
+    "tags": [
+      "narrow",
+      "narrow-escape",
+      "escape"
+    ]
+  },
+  {
+    "id": "id-running-circles",
+    "text": "running in circles",
+    "meaning": "making no progress despite effort",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-rest-laurels",
+    "text": "rest on your laurels",
+    "meaning": "be content with past achievements without striving further",
+    "tags": [
+      "complacency"
+    ]
+  },
+  {
+    "id": "id-bigger-britches",
+    "text": "too big for your britches",
+    "meaning": "overconfident or arrogant",
+    "tags": [
+      "arrogance"
+    ]
+  },
+  {
+    "id": "id-go-board",
+    "text": "go back to the drawing board",
+    "meaning": "starting over after a failed attempt",
+    "tags": [
+      "restart"
+    ]
+  },
+  {
+    "id": "id-bare-bones",
+    "text": "bare bones",
+    "meaning": "essential elements only",
+    "tags": [
+      "minimal"
+    ]
+  },
+  {
+    "id": "id-better-half",
+    "text": "my better half",
+    "meaning": "my spouse",
+    "tags": [
+      "marriage"
+    ]
+  },
+  {
+    "id": "id-big-cheese",
+    "text": "the big cheese",
+    "meaning": "the most important person",
+    "tags": [
+      "importance"
+    ]
+  },
+  {
+    "id": "id-big-picture",
+    "text": "see the big picture",
+    "meaning": "understand the overall situation",
+    "tags": [
+      "perspective"
+    ]
+  },
+  {
+    "id": "id-bird-bee",
+    "text": "the birds and the bees",
+    "meaning": "facts about reproduction (often discussed with children)",
+    "tags": [
+      "euphemism"
+    ]
+  },
+  {
+    "id": "id-bite-off",
+    "text": "bite off more than you can chew",
+    "meaning": "take on more than you can handle",
+    "tags": [
+      "overcommitment"
+    ]
+  },
+  {
+    "id": "id-bolt-blue",
+    "text": "a bolt from the blue",
+    "meaning": "a sudden unexpected event",
+    "tags": [
+      "surprise"
+    ]
+  },
+  {
+    "id": "id-bottom-line",
+    "text": "the bottom line",
+    "meaning": "the final result or most important point",
+    "tags": [
+      "summary",
+      "essence"
+    ]
+  },
+  {
+    "id": "id-brain-storm",
+    "text": "a brainstorm",
+    "meaning": "a sudden idea or burst of thinking",
+    "tags": [
+      "thinking"
+    ]
+  },
+  {
+    "id": "id-break-bank",
+    "text": "break the bank",
+    "meaning": "use up all available money",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-bump-road",
+    "text": "a bump in the road",
+    "meaning": "a minor obstacle",
+    "tags": [
+      "obstacle"
+    ]
+  },
+  {
+    "id": "id-butter-up",
+    "text": "butter someone up",
+    "meaning": "flatter for personal gain",
+    "tags": [
+      "flattery"
+    ]
+  },
+  {
+    "id": "id-call-shots",
+    "text": "call the shots",
+    "meaning": "make the decisions",
+    "tags": [
+      "control"
+    ]
+  },
+  {
+    "id": "id-card-up-sleeve",
+    "text": "a card up your sleeve",
+    "meaning": "a hidden advantage",
+    "tags": [
+      "strategy"
+    ]
+  },
+  {
+    "id": "id-castles-air",
+    "text": "build castles in the air",
+    "meaning": "have unrealistic dreams",
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "id-catch-22",
+    "text": "a catch-22",
+    "meaning": "a no-win situation",
+    "tags": [
+      "paradox"
+    ]
+  },
+  {
+    "id": "id-change-tune",
+    "text": "change your tune",
+    "meaning": "alter your opinion",
+    "tags": [
+      "opinion"
+    ]
+  },
+  {
+    "id": "id-cherry-pick",
+    "text": "cherry-pick",
+    "meaning": "select only the best items",
+    "tags": [
+      "selection"
+    ]
+  },
+  {
+    "id": "id-clean-slate",
+    "text": "a clean slate",
+    "meaning": "a fresh start",
+    "tags": [
+      "restart"
+    ]
+  },
+  {
+    "id": "id-clear-air",
+    "text": "clear the air",
+    "meaning": "resolve misunderstandings",
+    "tags": [
+      "reconciliation",
+      "resolution"
+    ]
+  },
+  {
+    "id": "id-close-call",
+    "text": "a close call",
+    "meaning": "a narrowly avoided disaster",
+    "tags": [
+      "narrow"
+    ]
+  },
+  {
+    "id": "id-come-clean",
+    "text": "come clean",
+    "meaning": "confess the truth",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "id-cooking-gas",
+    "text": "now you’re cooking with gas",
+    "meaning": "now you’re doing it well",
+    "tags": [
+      "progress"
+    ]
+  },
+  {
+    "id": "id-cross-fingers",
+    "text": "cross your fingers",
+    "meaning": "hope for good luck",
+    "tags": [
+      "luck",
+      "hope"
+    ]
+  },
+  {
+    "id": "id-cry-wolf",
+    "text": "cry wolf",
+    "meaning": "raise a false alarm",
+    "tags": [
+      "deception"
+    ]
+  },
+  {
+    "id": "id-dark-horse",
+    "text": "a dark horse",
+    "meaning": "an unexpected contender",
+    "tags": [
+      "surprise"
+    ]
+  },
+  {
+    "id": "id-dawn-realize",
+    "text": "it dawned on me",
+    "meaning": "I suddenly understood",
+    "tags": [
+      "realization"
+    ]
+  },
+  {
+    "id": "id-dead-water",
+    "text": "dead in the water",
+    "meaning": "stalled, unable to proceed",
+    "tags": [
+      "stuck"
+    ]
+  },
+  {
+    "id": "id-different-strokes",
+    "text": "different strokes for different folks",
+    "meaning": "people have different preferences",
+    "tags": [
+      "diversity"
+    ]
+  },
+  {
+    "id": "id-dollar-short",
+    "text": "a day late and a dollar short",
+    "meaning": "too late to be useful",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-down-pat",
+    "text": "have it down pat",
+    "meaning": "know it perfectly",
+    "tags": [
+      "mastery"
+    ]
+  },
+  {
+    "id": "id-drag-feet",
+    "text": "drag your feet",
+    "meaning": "delay action deliberately",
+    "tags": [
+      "delay"
+    ]
+  },
+  {
+    "id": "id-drink-fish",
+    "text": "drink like a fish",
+    "meaning": "drink heavily",
+    "tags": [
+      "alcohol"
+    ]
+  },
+  {
+    "id": "id-drop-line",
+    "text": "drop me a line",
+    "meaning": "send me a brief message",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-eager-beaver",
+    "text": "an eager beaver",
+    "meaning": "an enthusiastic worker",
+    "tags": [
+      "enthusiasm"
+    ]
+  },
+  {
+    "id": "id-easy-come",
+    "text": "easy come, easy go",
+    "meaning": "things gained easily are lost easily",
+    "tags": [
+      "impermanence"
+    ]
+  },
+  {
+    "id": "id-fall-deaf",
+    "text": "fall on deaf ears",
+    "meaning": "be ignored",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-fast-loose",
+    "text": "play fast and loose",
+    "meaning": "act recklessly",
+    "tags": [
+      "recklessness"
+    ]
+  },
+  {
+    "id": "id-fat-chance",
+    "text": "fat chance",
+    "meaning": "very unlikely",
+    "tags": [
+      "probability"
+    ]
+  },
+  {
+    "id": "id-fend-self",
+    "text": "fend for yourself",
+    "meaning": "manage on your own",
+    "tags": [
+      "independence"
+    ]
+  },
+  {
+    "id": "id-few-screws",
+    "text": "have a few screws loose",
+    "meaning": "be a bit eccentric",
+    "tags": [
+      "eccentric"
+    ]
+  },
+  {
+    "id": "id-flesh-blood",
+    "text": "flesh and blood",
+    "meaning": "a relative or family member",
+    "tags": [
+      "human",
+      "family"
+    ]
+  },
+  {
+    "id": "id-fly-handle",
+    "text": "fly off the handle",
+    "meaning": "lose one’s temper suddenly",
+    "tags": [
+      "anger"
+    ]
+  },
+  {
+    "id": "id-full-monty",
+    "text": "the full monty",
+    "meaning": "the whole thing, all of it",
+    "tags": [
+      "completeness"
+    ]
+  },
+  {
+    "id": "id-game-changer",
+    "text": "a game changer",
+    "meaning": "something that fundamentally shifts a situation",
+    "tags": [
+      "change"
+    ]
+  },
+  {
+    "id": "id-get-act",
+    "text": "get your act together",
+    "meaning": "organize yourself or improve your behavior",
+    "tags": [
+      "organization"
+    ]
+  },
+  {
+    "id": "id-give-up-ghost",
+    "text": "give up the ghost",
+    "meaning": "die, or stop working",
+    "tags": [
+      "surrender"
+    ]
+  },
+  {
+    "id": "id-go-flow",
+    "text": "go with the flow",
+    "meaning": "be flexible and adapt",
+    "tags": [
+      "adaptation"
+    ]
+  },
+  {
+    "id": "id-gold-mine",
+    "text": "a gold mine",
+    "meaning": "a source of great value",
+    "tags": [
+      "value"
+    ]
+  },
+  {
+    "id": "id-good-egg",
+    "text": "a good egg",
+    "meaning": "a kind, reliable person",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "id-hand-in-glove",
+    "text": "hand in glove",
+    "meaning": "in close cooperation",
+    "tags": [
+      "cooperation"
+    ]
+  },
+  {
+    "id": "id-have-it-out",
+    "text": "have it out with someone",
+    "meaning": "argue openly to settle a matter",
+    "tags": [
+      "confrontation"
+    ]
+  },
+  {
+    "id": "id-head-heels",
+    "text": "head over heels",
+    "meaning": "completely in love",
+    "tags": [
+      "love"
+    ]
+  },
+  {
+    "id": "id-hit-books",
+    "text": "hit the books",
+    "meaning": "study intensely",
+    "tags": [
+      "study",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-hold-fort",
+    "text": "hold the fort",
+    "meaning": "take charge while others are away",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-hot-cakes",
+    "text": "selling like hot cakes",
+    "meaning": "selling very quickly",
+    "tags": [
+      "popularity"
+    ]
+  },
+  {
+    "id": "id-ill-wind",
+    "text": "it’s an ill wind that blows nobody any good",
+    "meaning": "a misfortune that benefits someone",
+    "tags": [
+      "fortune"
+    ]
+  },
+  {
+    "id": "id-in-cards",
+    "text": "it’s in the cards",
+    "meaning": "it is destined to happen",
+    "tags": [
+      "destiny"
+    ]
+  },
+  {
+    "id": "id-in-tatters",
+    "text": "in tatters",
+    "meaning": "ruined, in pieces",
+    "tags": [
+      "ruin"
+    ]
+  },
+  {
+    "id": "id-jack-trade",
+    "text": "a jack of all trades",
+    "meaning": "skilled in many areas",
+    "tags": [
+      "versatility"
+    ]
+  },
+  {
+    "id": "id-keep-cool",
+    "text": "keep your cool",
+    "meaning": "stay calm under pressure",
+    "tags": [
+      "composure"
+    ]
+  },
+  {
+    "id": "id-kid-block",
+    "text": "a chip off the old block",
+    "meaning": "a child who resembles their parent",
+    "tags": [
+      "family"
+    ]
+  },
+  {
+    "id": "id-knee-deep",
+    "text": "knee-deep in something",
+    "meaning": "deeply involved in something",
+    "tags": [
+      "involvement"
+    ]
+  },
+  {
+    "id": "id-knock-wood",
+    "text": "knock on wood",
+    "meaning": "I hope my luck holds",
+    "tags": [
+      "superstition"
+    ]
+  },
+  {
+    "id": "id-lay-low",
+    "text": "lay low",
+    "meaning": "stay out of sight",
+    "tags": [
+      "concealment"
+    ]
+  },
+  {
+    "id": "id-leave-no-stone",
+    "text": "leave no stone unturned",
+    "meaning": "search exhaustively",
+    "tags": [
+      "thoroughness"
+    ]
+  },
+  {
+    "id": "id-let-slide",
+    "text": "let it slide",
+    "meaning": "ignore a minor offense",
+    "tags": [
+      "forgiveness"
+    ]
+  },
+  {
+    "id": "id-light-feet",
+    "text": "light on your feet",
+    "meaning": "agile, quick",
+    "tags": [
+      "agility"
+    ]
+  },
+  {
+    "id": "id-line-fire",
+    "text": "in the line of fire",
+    "meaning": "in a position to be attacked",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-lion-share",
+    "text": "the lion’s share",
+    "meaning": "the largest portion",
+    "tags": [
+      "portion"
+    ]
+  },
+  {
+    "id": "id-lose-your-touch",
+    "text": "lose your touch",
+    "meaning": "no longer have a skill you once had",
+    "tags": [
+      "communication",
+      "loss"
+    ]
+  },
+  {
+    "id": "id-make-bed",
+    "text": "you made your bed, now lie in it",
+    "meaning": "accept consequences of your choices",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-may-day",
+    "text": "have your day in court",
+    "meaning": "get a chance to state your case",
+    "tags": [
+      "fairness"
+    ]
+  },
+  {
+    "id": "id-mind-store",
+    "text": "mind the store",
+    "meaning": "watch over things while in charge",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-money-talks",
+    "text": "money talks",
+    "meaning": "wealth has influence",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-music-ears",
+    "text": "music to my ears",
+    "meaning": "very welcome news",
+    "tags": [
+      "news"
+    ]
+  },
+  {
+    "id": "id-name-game",
+    "text": "the name of the game",
+    "meaning": "the essential point",
+    "tags": [
+      "essence"
+    ]
+  },
+  {
+    "id": "id-neck-woods",
+    "text": "this neck of the woods",
+    "meaning": "this local area",
+    "tags": [
+      "place"
+    ]
+  },
+  {
+    "id": "id-night-day",
+    "text": "like night and day",
+    "meaning": "completely different",
+    "tags": [
+      "contrast"
+    ]
+  },
+  {
+    "id": "id-no-strings",
+    "text": "no strings attached",
+    "meaning": "with no conditions or restrictions",
+    "tags": [
+      "freedom"
+    ]
+  },
+  {
+    "id": "id-not-rocket",
+    "text": "it’s not rocket science",
+    "meaning": "it’s not difficult",
+    "tags": [
+      "simplicity"
+    ]
+  },
+  {
+    "id": "id-of-course",
+    "text": "go off the rails",
+    "meaning": "lose control or stability",
+    "tags": [
+      "disorder"
+    ]
+  },
+  {
+    "id": "id-on-house",
+    "text": "on the house",
+    "meaning": "free of charge",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-on-roll",
+    "text": "on a roll",
+    "meaning": "experiencing a series of successes",
+    "tags": [
+      "success"
+    ]
+  },
+  {
+    "id": "id-once-lifetime",
+    "text": "a once-in-a-lifetime opportunity",
+    "meaning": "a chance unlikely to come again",
+    "tags": [
+      "opportunity"
+    ]
+  },
+  {
+    "id": "id-out-pocket",
+    "text": "out of pocket",
+    "meaning": "paying from personal funds, or unreachable",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-piece-pie",
+    "text": "a piece of the pie",
+    "meaning": "a share of the rewards",
+    "tags": [
+      "share"
+    ]
+  },
+  {
+    "id": "id-play-fire",
+    "text": "play with fire",
+    "meaning": "take a dangerous risk",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-pull-punches",
+    "text": "pull no punches",
+    "meaning": "speak frankly without softening",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "id-quick-fix",
+    "text": "a quick fix",
+    "meaning": "a temporary solution",
+    "tags": [
+      "solution"
+    ]
+  },
+  {
+    "id": "id-raise-roof",
+    "text": "raise the roof",
+    "meaning": "celebrate loudly",
+    "tags": [
+      "celebration"
+    ]
+  },
+  {
+    "id": "id-rags-riches",
+    "text": "from rags to riches",
+    "meaning": "from poverty to wealth",
+    "tags": [
+      "transformation"
+    ]
+  },
+  {
+    "id": "id-right-track",
+    "text": "on the right track",
+    "meaning": "going in a good direction",
+    "tags": [
+      "progress"
+    ]
+  },
+  {
+    "id": "id-roll-eyes",
+    "text": "roll your eyes",
+    "meaning": "show contempt or disbelief",
+    "tags": [
+      "expression"
+    ]
+  },
+  {
+    "id": "id-salt-earth",
+    "text": "the salt of the earth",
+    "meaning": "a good, honest, basic person",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "id-set-stone",
+    "text": "set in stone",
+    "meaning": "fixed and unchangeable",
+    "tags": [
+      "permanence"
+    ]
+  },
+  {
+    "id": "id-shake-leg",
+    "text": "shake a leg",
+    "meaning": "hurry up",
+    "tags": [
+      "urgency"
+    ]
+  },
+  {
+    "id": "id-show-true",
+    "text": "show your true colors",
+    "meaning": "reveal your real character",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "id-silver-spoon",
+    "text": "born with a silver spoon in your mouth",
+    "meaning": "born into wealth",
+    "tags": [
+      "wealth"
+    ]
+  },
+  {
+    "id": "id-skin-deep",
+    "text": "beauty is only skin deep",
+    "meaning": "appearance is superficial",
+    "tags": [
+      "beauty"
+    ]
+  },
+  {
+    "id": "id-sleeping-dog",
+    "text": "let sleeping dogs lie",
+    "meaning": "leave a problem alone if it’s not causing trouble",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-spit-image",
+    "text": "the spitting image",
+    "meaning": "an exact likeness of someone",
+    "tags": [
+      "resemblance"
+    ]
+  },
+  {
+    "id": "id-stack-deck",
+    "text": "stack the deck",
+    "meaning": "arrange things unfairly in your favor",
+    "tags": [
+      "unfair"
+    ]
+  },
+  {
+    "id": "id-stand-ground",
+    "text": "stand your ground",
+    "meaning": "refuse to retreat or yield",
+    "tags": [
+      "resolve"
+    ]
+  },
+  {
+    "id": "id-steal-thunder",
+    "text": "steal someone’s thunder",
+    "meaning": "take credit for or attention from someone else’s accomplishment",
+    "tags": [
+      "credit"
+    ]
+  },
+  {
+    "id": "id-steer-clear",
+    "text": "steer clear of something",
+    "meaning": "avoid entirely",
+    "tags": [
+      "avoidance"
+    ]
+  },
+  {
+    "id": "id-stick-fingers",
+    "text": "sticky fingers",
+    "meaning": "tendency to steal",
+    "tags": [
+      "theft"
+    ]
+  },
+  {
+    "id": "id-stitch-up",
+    "text": "stitch someone up",
+    "meaning": "betray or frame someone",
+    "tags": [
+      "betrayal"
+    ]
+  },
+  {
+    "id": "id-string-along",
+    "text": "string someone along",
+    "meaning": "deceive over time with false hope",
+    "tags": [
+      "deception"
+    ]
+  },
+  {
+    "id": "id-sweep-rug",
+    "text": "sweep under the rug",
+    "meaning": "hide a problem",
+    "tags": [
+      "concealment"
+    ]
+  },
+  {
+    "id": "id-sweet-talk",
+    "text": "sweet talk",
+    "meaning": "flatter persuasively",
+    "tags": [
+      "flattery"
+    ]
+  },
+  {
+    "id": "id-take-back-seat",
+    "text": "take a back seat",
+    "meaning": "yield prominence to others",
+    "tags": [
+      "humility"
+    ]
+  },
+  {
+    "id": "id-take-toll",
+    "text": "take a toll",
+    "meaning": "cause damage or wear",
+    "tags": [
+      "damage"
+    ]
+  },
+  {
+    "id": "id-tar-feathered",
+    "text": "tarred and feathered",
+    "meaning": "publicly humiliated",
+    "tags": [
+      "humiliation"
+    ]
+  },
+  {
+    "id": "id-tear-hair",
+    "text": "tearing my hair out",
+    "meaning": "extremely frustrated",
+    "tags": [
+      "frustration"
+    ]
+  },
+  {
+    "id": "id-think-tank",
+    "text": "think tank",
+    "meaning": "a group focused on research and ideas",
+    "tags": [
+      "intellect"
+    ]
+  },
+  {
+    "id": "id-throw-curveball",
+    "text": "throw a curveball",
+    "meaning": "introduce something unexpected",
+    "tags": [
+      "surprise"
+    ]
+  },
+  {
+    "id": "id-tied-up",
+    "text": "tied up",
+    "meaning": "busy or unavailable",
+    "tags": [
+      "busy"
+    ]
+  },
+  {
+    "id": "id-tight-lipped",
+    "text": "tight-lipped",
+    "meaning": "saying very little",
+    "tags": [
+      "silence"
+    ]
+  },
+  {
+    "id": "id-tighten-belt",
+    "text": "tighten your belt",
+    "meaning": "spend less",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-tip-tongue",
+    "text": "on the tip of my tongue",
+    "meaning": "I almost remember it",
+    "tags": [
+      "memory"
+    ]
+  },
+  {
+    "id": "id-tooth-nail",
+    "text": "fight tooth and nail",
+    "meaning": "fight with all your strength",
+    "tags": [
+      "fight"
+    ]
+  },
+  {
+    "id": "id-top-billing",
+    "text": "top billing",
+    "meaning": "the most prominent position",
+    "tags": [
+      "prominence"
+    ]
+  },
+  {
+    "id": "id-top-line",
+    "text": "top of the line",
+    "meaning": "the highest quality",
+    "tags": [
+      "quality"
+    ]
+  },
+  {
+    "id": "id-tough-luck",
+    "text": "tough luck",
+    "meaning": "unfortunate, but accept it",
+    "tags": [
+      "misfortune"
+    ]
+  },
+  {
+    "id": "id-trip-down",
+    "text": "a trip down memory lane",
+    "meaning": "reminiscing about the past",
+    "tags": [
+      "memory"
+    ]
+  },
+  {
+    "id": "id-true-blue",
+    "text": "true blue",
+    "meaning": "genuinely loyal",
+    "tags": [
+      "loyalty"
+    ]
+  },
+  {
+    "id": "id-tug-war",
+    "text": "a tug of war",
+    "meaning": "a contested struggle",
+    "tags": [
+      "conflict"
+    ]
+  },
+  {
+    "id": "id-tunnel-vision",
+    "text": "tunnel vision",
+    "meaning": "narrow focus that ignores context",
+    "tags": [
+      "focus"
+    ]
+  },
+  {
+    "id": "id-turn-tables",
+    "text": "turn the tables",
+    "meaning": "reverse a situation",
+    "tags": [
+      "reversal"
+    ]
+  },
+  {
+    "id": "id-twiddle-thumbs",
+    "text": "twiddle your thumbs",
+    "meaning": "do nothing while waiting",
+    "tags": [
+      "idle"
+    ]
+  },
+  {
+    "id": "id-two-cents",
+    "text": "give your two cents",
+    "meaning": "offer your unsolicited opinion",
+    "tags": [
+      "opinion"
+    ]
+  },
+  {
+    "id": "id-uncharted-water",
+    "text": "uncharted waters",
+    "meaning": "an unfamiliar situation",
+    "tags": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "id-uphill-battle",
+    "text": "an uphill battle",
+    "meaning": "a difficult struggle",
+    "tags": [
+      "difficulty"
+    ]
+  },
+  {
+    "id": "id-up-arms",
+    "text": "up in arms",
+    "meaning": "very angry, ready to fight",
+    "tags": [
+      "anger"
+    ]
+  },
+  {
+    "id": "id-up-snuff",
+    "text": "up to snuff",
+    "meaning": "meeting an adequate standard",
+    "tags": [
+      "standard"
+    ]
+  },
+  {
+    "id": "id-walk-aisle",
+    "text": "walk down the aisle",
+    "meaning": "get married",
+    "tags": [
+      "marriage"
+    ]
+  },
+  {
+    "id": "id-walk-eggshells",
+    "text": "walking on eggshells",
+    "meaning": "being extremely careful around someone",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-watch-step",
+    "text": "watch your step",
+    "meaning": "be careful",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-water-down",
+    "text": "water something down",
+    "meaning": "weaken or dilute",
+    "tags": [
+      "dilution"
+    ]
+  },
+  {
+    "id": "id-wear-thin",
+    "text": "wearing thin",
+    "meaning": "running out of patience",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "id-weather-storm",
+    "text": "weather the storm",
+    "meaning": "endure a difficult time",
+    "tags": [
+      "resilience"
+    ]
+  },
+  {
+    "id": "id-wheel-deal",
+    "text": "wheel and deal",
+    "meaning": "engage in shrewd bargaining",
+    "tags": [
+      "negotiation"
+    ]
+  },
+  {
+    "id": "id-when-pigs",
+    "text": "when pigs fly",
+    "meaning": "something that will never happen",
+    "tags": [
+      "impossibility"
+    ]
+  },
+  {
+    "id": "id-whistle-wind",
+    "text": "whistle in the wind",
+    "meaning": "do something pointless",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-wide-berth",
+    "text": "give a wide berth",
+    "meaning": "avoid getting close",
+    "tags": [
+      "distance"
+    ]
+  },
+  {
+    "id": "id-wild-blue",
+    "text": "the wild blue yonder",
+    "meaning": "the open sky or unknown",
+    "tags": [
+      "unknown"
+    ]
+  },
+  {
+    "id": "id-wing-it",
+    "text": "wing it",
+    "meaning": "improvise without preparation",
+    "tags": [
+      "improvisation"
+    ]
+  },
+  {
+    "id": "id-wits-end",
+    "text": "at my wit’s end",
+    "meaning": "completely out of ideas",
+    "tags": [
+      "frustration"
+    ]
+  },
+  {
+    "id": "id-wolf-clothing",
+    "text": "a wolf in sheep’s clothing",
+    "meaning": "a dangerous person disguised as harmless",
+    "tags": [
+      "deception"
+    ]
+  },
+  {
+    "id": "id-word-mouth",
+    "text": "by word of mouth",
+    "meaning": "by personal communication",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-work-fingers",
+    "text": "work your fingers to the bone",
+    "meaning": "work very hard",
+    "tags": [
+      "work"
+    ]
+  },
+  {
+    "id": "id-worth-weight",
+    "text": "worth your weight in gold",
+    "meaning": "extremely valuable",
+    "tags": [
+      "value"
+    ]
+  },
+  {
+    "id": "id-write-walls",
+    "text": "the writing on the wall",
+    "meaning": "an obvious sign of what is to come",
+    "tags": [
+      "foresight"
+    ]
+  },
+  {
+    "id": "id-yes-no",
+    "text": "yes-man",
+    "meaning": "a person who agrees with everything",
+    "tags": [
+      "sycophancy"
+    ]
+  },
+  {
+    "id": "id-zero-tolerance",
+    "text": "zero tolerance",
+    "meaning": "no exceptions or leniency",
+    "tags": [
+      "strictness"
+    ]
+  },
+  {
+    "id": "id-acid-test",
+    "text": "the acid test",
+    "meaning": "the decisive proof",
+    "tags": [
+      "proof"
+    ]
+  },
+  {
+    "id": "id-against-grain",
+    "text": "go against the grain",
+    "meaning": "act contrary to expectations",
+    "tags": [
+      "nonconformity"
+    ]
+  },
+  {
+    "id": "id-all-bark",
+    "text": "all bark and no bite",
+    "meaning": "someone who threatens but doesn’t act",
+    "tags": [
+      "threat"
+    ]
+  },
+  {
+    "id": "id-all-ears",
+    "text": "I’m all ears",
+    "meaning": "I’m fully attentive",
+    "tags": [
+      "listening"
+    ]
+  },
+  {
+    "id": "id-apple-eye",
+    "text": "the apple of my eye",
+    "meaning": "someone cherished above all others",
+    "tags": [
+      "affection",
+      "love"
+    ]
+  },
+  {
+    "id": "id-around-clock",
+    "text": "around the clock",
+    "meaning": "constantly, day and night",
+    "tags": [
+      "time"
+    ]
+  },
+  {
+    "id": "id-as-luck",
+    "text": "as luck would have it",
+    "meaning": "by chance",
+    "tags": [
+      "chance"
+    ]
+  },
+  {
+    "id": "id-at-loose",
+    "text": "at loose ends",
+    "meaning": "with nothing to do",
+    "tags": [
+      "idle"
+    ]
+  },
+  {
+    "id": "id-at-stake",
+    "text": "at stake",
+    "meaning": "at risk of being lost",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-back-foot",
+    "text": "on the back foot",
+    "meaning": "in a defensive position",
+    "tags": [
+      "defensive"
+    ]
+  },
+  {
+    "id": "id-bad-apple",
+    "text": "a bad apple",
+    "meaning": "a person who corrupts a group",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "id-bad-blood",
+    "text": "bad blood",
+    "meaning": "lasting hostility",
+    "tags": [
+      "hostility"
+    ]
+  },
+  {
+    "id": "id-bad-egg",
+    "text": "a bad egg",
+    "meaning": "a dishonest or unreliable person",
+    "tags": [
+      "character"
+    ]
+  },
+  {
+    "id": "id-bag-tricks",
+    "text": "a bag of tricks",
+    "meaning": "a collection of clever methods",
+    "tags": [
+      "resources"
+    ]
+  },
+  {
+    "id": "id-balanced-act",
+    "text": "a balancing act",
+    "meaning": "managing competing demands",
+    "tags": [
+      "balance"
+    ]
+  },
+  {
+    "id": "id-bald-faced",
+    "text": "a bald-faced lie",
+    "meaning": "a brazen, obvious lie",
+    "tags": [
+      "deception"
+    ]
+  },
+  {
+    "id": "id-bandy-words",
+    "text": "bandy words",
+    "meaning": "exchange remarks in argument",
+    "tags": [
+      "argument"
+    ]
+  },
+  {
+    "id": "id-bare-knuckle",
+    "text": "bare-knuckle",
+    "meaning": "rough and direct",
+    "tags": [
+      "conflict"
+    ]
+  },
+  {
+    "id": "id-batten-hatches",
+    "text": "batten down the hatches",
+    "meaning": "prepare for trouble",
+    "tags": [
+      "preparation"
+    ]
+  },
+  {
+    "id": "id-beat-clock",
+    "text": "beat the clock",
+    "meaning": "finish before time runs out",
+    "tags": [
+      "time"
+    ]
+  },
+  {
+    "id": "id-beat-drum",
+    "text": "beat the drum for something",
+    "meaning": "publicly support",
+    "tags": [
+      "advocacy"
+    ]
+  },
+  {
+    "id": "id-beat-yourself",
+    "text": "beat yourself up",
+    "meaning": "blame yourself harshly",
+    "tags": [
+      "self-blame"
+    ]
+  },
+  {
+    "id": "id-bend-backwards",
+    "text": "bend over backwards",
+    "meaning": "try very hard to please someone",
+    "tags": [
+      "effort"
+    ]
+  },
+  {
+    "id": "id-get-bent-out-of-shape",
+    "text": "get bent out of shape",
+    "meaning": "upset or annoyed",
+    "tags": [
+      "emotion",
+      "upset"
+    ]
+  },
+  {
+    "id": "id-best-foot",
+    "text": "put your best foot forward",
+    "meaning": "make a strong first impression",
+    "tags": [
+      "impression"
+    ]
+  },
+  {
+    "id": "id-better-mousetrap",
+    "text": "build a better mousetrap",
+    "meaning": "make something so much better that it attracts people by itself",
+    "tags": [
+      "innovation"
+    ]
+  },
+  {
+    "id": "id-blank-check",
+    "text": "give a blank check",
+    "meaning": "grant unrestricted permission",
+    "tags": [
+      "permission"
+    ]
+  },
+  {
+    "id": "id-blowing-smoke",
+    "text": "blowing smoke",
+    "meaning": "talking nonsense or boasting",
+    "tags": [
+      "bluster"
+    ]
+  },
+  {
+    "id": "id-blue-collar",
+    "text": "blue collar",
+    "meaning": "manual or industrial worker",
+    "tags": [
+      "work"
+    ]
+  },
+  {
+    "id": "id-bottle-up",
+    "text": "bottle up",
+    "meaning": "suppress emotions",
+    "tags": [
+      "emotion"
+    ]
+  },
+  {
+    "id": "id-bounce-walls",
+    "text": "bouncing off the walls",
+    "meaning": "extremely energetic",
+    "tags": [
+      "energy"
+    ]
+  },
+  {
+    "id": "id-break-mold",
+    "text": "break the mold",
+    "meaning": "do something completely different",
+    "tags": [
+      "originality"
+    ]
+  },
+  {
+    "id": "id-burning-question",
+    "text": "the burning question",
+    "meaning": "the most pressing inquiry",
+    "tags": [
+      "urgency"
+    ]
+  },
+  {
+    "id": "id-burn-rubber",
+    "text": "burn rubber",
+    "meaning": "drive very fast",
+    "tags": [
+      "speed"
+    ]
+  },
+  {
+    "id": "id-button-up",
+    "text": "button up",
+    "meaning": "be silent or finish a task",
+    "tags": [
+      "silence"
+    ]
+  },
+  {
+    "id": "id-by-hook",
+    "text": "by hook or by crook",
+    "meaning": "by any means necessary",
+    "tags": [
+      "determination"
+    ]
+  },
+  {
+    "id": "id-cake-icing",
+    "text": "the icing on the cake",
+    "meaning": "an extra benefit on top",
+    "tags": [
+      "bonus"
+    ]
+  },
+  {
+    "id": "id-cap-hand",
+    "text": "cap in hand",
+    "meaning": "humbly asking for something",
+    "tags": [
+      "humility"
+    ]
+  },
+  {
+    "id": "id-card-trick",
+    "text": "an old trick",
+    "meaning": "a familiar tactic",
+    "tags": [
+      "familiarity"
+    ]
+  },
+  {
+    "id": "id-castles-spain",
+    "text": "build castles in Spain",
+    "meaning": "make impossible plans",
+    "tags": [
+      "fantasy"
+    ]
+  },
+  {
+    "id": "id-catch-eye",
+    "text": "catch your eye",
+    "meaning": "attract attention",
+    "tags": [
+      "attention"
+    ]
+  },
+  {
+    "id": "id-caught-act",
+    "text": "caught in the act",
+    "meaning": "discovered while doing something wrong",
+    "tags": [
+      "discovery",
+      "caught"
+    ]
+  },
+  {
+    "id": "id-chalk-cheese",
+    "text": "as different as chalk and cheese",
+    "meaning": "completely different",
+    "tags": [
+      "contrast"
+    ]
+  },
+  {
+    "id": "id-change-heart",
+    "text": "a change of heart",
+    "meaning": "a shift in feelings or opinion",
+    "tags": [
+      "change"
+    ]
+  },
+  {
+    "id": "id-charm-pants",
+    "text": "charm the pants off",
+    "meaning": "be very charismatic",
+    "tags": [
+      "charm"
+    ]
+  },
+  {
+    "id": "id-chase-tail",
+    "text": "chase your tail",
+    "meaning": "make no real progress",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-chickens-roost",
+    "text": "chickens come home to roost",
+    "meaning": "consequences return to you",
+    "tags": [
+      "consequence"
+    ]
+  },
+  {
+    "id": "id-clean-house",
+    "text": "clean house",
+    "meaning": "remove unwanted things or people",
+    "tags": [
+      "change"
+    ]
+  },
+  {
+    "id": "id-clear-cut2",
+    "text": "as clear as day",
+    "meaning": "very obvious",
+    "tags": [
+      "clarity"
+    ]
+  },
+  {
+    "id": "id-close-shave",
+    "text": "a close shave",
+    "meaning": "a near disaster",
+    "tags": [
+      "narrow"
+    ]
+  },
+  {
+    "id": "id-cold-call",
+    "text": "a cold call",
+    "meaning": "an unsolicited contact",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-cold-truth",
+    "text": "the cold, hard truth",
+    "meaning": "the unvarnished facts",
+    "tags": [
+      "truth"
+    ]
+  },
+  {
+    "id": "id-comb-fine",
+    "text": "go over it with a fine-tooth comb",
+    "meaning": "examine carefully",
+    "tags": [
+      "thoroughness"
+    ]
+  },
+  {
+    "id": "id-cook-books",
+    "text": "cook the books",
+    "meaning": "falsify financial records",
+    "tags": [
+      "fraud"
+    ]
+  },
+  {
+    "id": "id-corner-eye",
+    "text": "out of the corner of my eye",
+    "meaning": "seen at the edge of your vision",
+    "tags": [
+      "observation"
+    ]
+  },
+  {
+    "id": "id-cover-tracks",
+    "text": "cover your tracks",
+    "meaning": "hide evidence of what you did",
+    "tags": [
+      "concealment"
+    ]
+  },
+  {
+    "id": "id-crack-up",
+    "text": "crack up",
+    "meaning": "burst out laughing",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "id-cream-crop",
+    "text": "the cream of the crop",
+    "meaning": "the very best",
+    "tags": [
+      "quality",
+      "best"
+    ]
+  },
+  {
+    "id": "id-cross-purposes",
+    "text": "at cross purposes",
+    "meaning": "misunderstanding each other",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-cut-mustard",
+    "text": "cut the mustard",
+    "meaning": "meet the required standard",
+    "tags": [
+      "standard"
+    ]
+  },
+  {
+    "id": "id-day-night",
+    "text": "day and night",
+    "meaning": "constantly, without break",
+    "tags": [
+      "constancy"
+    ]
+  },
+  {
+    "id": "id-dead-set",
+    "text": "dead set against",
+    "meaning": "completely opposed",
+    "tags": [
+      "opposition"
+    ]
+  },
+  {
+    "id": "id-dig-heels",
+    "text": "dig in your heels",
+    "meaning": "refuse to budge",
+    "tags": [
+      "resistance"
+    ]
+  },
+  {
+    "id": "id-dip-toes",
+    "text": "dip your toes in",
+    "meaning": "try cautiously",
+    "tags": [
+      "trying"
+    ]
+  },
+  {
+    "id": "id-dish-revenge",
+    "text": "revenge is a dish best served cold",
+    "meaning": "delayed revenge is sweetest",
+    "tags": [
+      "revenge"
+    ]
+  },
+  {
+    "id": "id-divide-conquer",
+    "text": "divide and conquer",
+    "meaning": "split opposition to overcome it",
+    "tags": [
+      "strategy"
+    ]
+  },
+  {
+    "id": "id-dog-day",
+    "text": "every dog has its day",
+    "meaning": "everyone gets a chance to shine",
+    "tags": [
+      "fairness"
+    ]
+  },
+  {
+    "id": "id-dollars-cents",
+    "text": "down to dollars and cents",
+    "meaning": "when it comes to the actual cost",
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "id-down-pat2",
+    "text": "have down pat",
+    "meaning": "have memorized perfectly",
+    "tags": [
+      "mastery"
+    ]
+  },
+  {
+    "id": "id-draw-line",
+    "text": "draw the line",
+    "meaning": "set a limit on what one will accept",
+    "tags": [
+      "limit",
+      "boundary"
+    ]
+  },
+  {
+    "id": "id-drop-bucket",
+    "text": "a drop in the bucket",
+    "meaning": "a very small amount compared to what is needed",
+    "tags": [
+      "small"
+    ]
+  },
+  {
+    "id": "id-eat-words",
+    "text": "eat your words",
+    "meaning": "admit you were wrong",
+    "tags": [
+      "admission"
+    ]
+  },
+  {
+    "id": "id-end-rope",
+    "text": "at the end of my rope",
+    "meaning": "out of patience or resources",
+    "tags": [
+      "frustration"
+    ]
+  },
+  {
+    "id": "id-even-keel",
+    "text": "on an even keel",
+    "meaning": "stable and balanced",
+    "tags": [
+      "stability"
+    ]
+  },
+  {
+    "id": "id-eye-storm",
+    "text": "the eye of the storm",
+    "meaning": "a calm at the center of chaos",
+    "tags": [
+      "calm"
+    ]
+  },
+  {
+    "id": "id-eyes-back",
+    "text": "have eyes in the back of your head",
+    "meaning": "be very observant",
+    "tags": [
+      "awareness"
+    ]
+  },
+  {
+    "id": "id-fall-line",
+    "text": "fall in line",
+    "meaning": "comply with rules",
+    "tags": [
+      "compliance"
+    ]
+  },
+  {
+    "id": "id-fall-place",
+    "text": "fall into place",
+    "meaning": "work out as expected",
+    "tags": [
+      "resolution"
+    ]
+  },
+  {
+    "id": "id-far-fetched",
+    "text": "far-fetched",
+    "meaning": "implausible or unlikely",
+    "tags": [
+      "implausible"
+    ]
+  },
+  {
+    "id": "id-feet-ground",
+    "text": "keep your feet on the ground",
+    "meaning": "stay realistic",
+    "tags": [
+      "realism"
+    ]
+  },
+  {
+    "id": "id-fender-bender",
+    "text": "a fender-bender",
+    "meaning": "a minor traffic accident",
+    "tags": [
+      "accident"
+    ]
+  },
+  {
+    "id": "id-few-bricks",
+    "text": "a few bricks short of a load",
+    "meaning": "slightly foolish",
+    "tags": [
+      "foolish"
+    ]
+  },
+  {
+    "id": "id-finger-trigger",
+    "text": "trigger-happy",
+    "meaning": "too quick to react with force",
+    "tags": [
+      "aggression"
+    ]
+  },
+  {
+    "id": "id-firing-line",
+    "text": "in the firing line",
+    "meaning": "in a position to be criticized",
+    "tags": [
+      "criticism"
+    ]
+  },
+  {
+    "id": "id-first-blush",
+    "text": "at first blush",
+    "meaning": "at initial glance",
+    "tags": [
+      "impression"
+    ]
+  },
+  {
+    "id": "id-fish-fowl",
+    "text": "neither fish nor fowl",
+    "meaning": "doesn’t fit any category",
+    "tags": [
+      "category"
+    ]
+  },
+  {
+    "id": "id-flat-busted",
+    "text": "flat broke",
+    "meaning": "completely without money",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-flesh-out",
+    "text": "flesh out",
+    "meaning": "add detail to a plan",
+    "tags": [
+      "detail"
+    ]
+  },
+  {
+    "id": "id-fly-radar",
+    "text": "fly under the radar",
+    "meaning": "go unnoticed",
+    "tags": [
+      "concealment"
+    ]
+  },
+  {
+    "id": "id-foot-bill",
+    "text": "foot the bill",
+    "meaning": "pay for something",
+    "tags": [
+      "payment",
+      "money"
+    ]
+  },
+  {
+    "id": "id-from-go",
+    "text": "from the get-go",
+    "meaning": "from the very beginning",
+    "tags": [
+      "beginning"
+    ]
+  },
+  {
+    "id": "id-glove-fit",
+    "text": "fit like a glove",
+    "meaning": "match perfectly",
+    "tags": [
+      "fit"
+    ]
+  },
+  {
+    "id": "id-good-grace",
+    "text": "fall from grace",
+    "meaning": "lose status or favor",
+    "tags": [
+      "decline"
+    ]
+  },
+  {
+    "id": "id-grab-bull",
+    "text": "grab the bull by the horns",
+    "meaning": "tackle a problem directly",
+    "tags": [
+      "courage"
+    ]
+  },
+  {
+    "id": "id-green-thumb",
+    "text": "have a green thumb",
+    "meaning": "be skilled at gardening",
+    "tags": [
+      "skill"
+    ]
+  },
+  {
+    "id": "id-half-baked",
+    "text": "half-baked",
+    "meaning": "poorly thought out",
+    "tags": [
+      "incomplete"
+    ]
+  },
+  {
+    "id": "id-cut-to-the-chase",
+    "text": "cut to the chase",
+    "meaning": "get to the point quickly",
+    "tags": [
+      "communication",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-add-insult-to-injury",
+    "text": "add insult to injury",
+    "meaning": "worsen an injury by adding humiliation to it",
+    "tags": [
+      "worsening"
+    ]
+  },
+  {
+    "id": "id-catch-someone-red-handed",
+    "text": "catch someone red-handed",
+    "meaning": "catch someone in the act of doing something wrong",
+    "tags": [
+      "caught"
+    ]
+  },
+  {
+    "id": "id-caught-between-a-rock-and-a-hard-place",
+    "text": "caught between a rock and a hard place",
+    "meaning": "facing two equally difficult choices",
+    "tags": [
+      "dilemma"
+    ]
+  },
+  {
+    "id": "id-come-hell-or-high-water",
+    "text": "come hell or high water",
+    "meaning": "no matter what difficulties arise",
+    "tags": [
+      "determination"
+    ]
+  },
+  {
+    "id": "id-cry-over-spilled-milk",
+    "text": "cry over spilled milk",
+    "meaning": "complain about something that has already happened and cannot be changed",
+    "tags": [
+      "regret"
+    ]
+  },
+  {
+    "id": "id-devils-advocate",
+    "text": "play devil’s advocate",
+    "meaning": "one who argues an opposing position for the sake of debate",
+    "tags": [
+      "argument"
+    ]
+  },
+  {
+    "id": "id-dont-count-your-chickens-before-they-hatch",
+    "text": "don’t count your chickens before they hatch",
+    "meaning": "don’t assume success before it actually happens",
+    "tags": [
+      "caution",
+      "prudence"
+    ]
+  },
+  {
+    "id": "id-down-to-the-wire",
+    "text": "down to the wire",
+    "meaning": "until the last possible moment",
+    "tags": [
+      "deadline"
+    ]
+  },
+  {
+    "id": "id-easy-does-it",
+    "text": "easy does it",
+    "meaning": "go slowly and carefully",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-fit-as-a-fiddle",
+    "text": "fit as a fiddle",
+    "meaning": "in good physical health",
+    "tags": [
+      "health"
+    ]
+  },
+  {
+    "id": "id-follow-your-nose",
+    "text": "follow your nose",
+    "meaning": "go straight ahead, or follow your instinct",
+    "tags": [
+      "intuition"
+    ]
+  },
+  {
+    "id": "id-get-out-of-hand",
+    "text": "get out of hand",
+    "meaning": "become uncontrollable",
+    "tags": [
+      "control"
+    ]
+  },
+  {
+    "id": "id-give-the-benefit-of-the-doubt",
+    "text": "give the benefit of the doubt",
+    "meaning": "believe someone’s account, even if it’s questionable",
+    "tags": [
+      "trust"
+    ]
+  },
+  {
+    "id": "id-go-on-a-wild-goose-chase",
+    "text": "go on a wild goose chase",
+    "meaning": "pursue something that proves to be a waste of time",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-happy-camper",
+    "text": "happy camper",
+    "meaning": "a person who is content with their situation",
+    "tags": [
+      "happiness"
+    ]
+  },
+  {
+    "id": "id-have-a-chip-on-your-shoulder",
+    "text": "have a chip on your shoulder",
+    "meaning": "hold a grudge or feel resentment",
+    "tags": [
+      "resentment"
+    ]
+  },
+  {
+    "id": "id-in-the-heat-of-the-moment",
+    "text": "in the heat of the moment",
+    "meaning": "doing or saying something rash without thinking",
+    "tags": [
+      "rashness"
+    ]
+  },
+  {
+    "id": "id-jump-through-hoops",
+    "text": "jump through hoops",
+    "meaning": "do many different tasks to achieve a goal",
+    "tags": [
+      "effort",
+      "obstacle"
+    ]
+  },
+  {
+    "id": "id-keep-an-eye-on",
+    "text": "keep an eye on something",
+    "meaning": "watch carefully",
+    "tags": [
+      "watchfulness"
+    ]
+  },
+  {
+    "id": "id-keep-your-chin-up",
+    "text": "keep your chin up",
+    "meaning": "stay positive in difficult times",
+    "tags": [
+      "resilience"
+    ]
+  },
+  {
+    "id": "id-kill-two-birds-with-one-stone",
+    "text": "kill two birds with one stone",
+    "meaning": "accomplish two things with a single action",
+    "tags": [
+      "efficiency"
+    ]
+  },
+  {
+    "id": "id-like-two-peas-in-a-pod",
+    "text": "like two peas in a pod",
+    "meaning": "very similar",
+    "tags": [
+      "similarity"
+    ]
+  },
+  {
+    "id": "id-off-the-hook",
+    "text": "off the hook",
+    "meaning": "no longer in trouble or responsible",
+    "tags": [
+      "responsibility"
+    ]
+  },
+  {
+    "id": "id-off-the-top-of-my-head",
+    "text": "off the top of my head",
+    "meaning": "without thinking carefully or doing research",
+    "tags": [
+      "spontaneity"
+    ]
+  },
+  {
+    "id": "id-on-the-ball",
+    "text": "on the ball",
+    "meaning": "alert, attentive, doing a good job",
+    "tags": [
+      "attention"
+    ]
+  },
+  {
+    "id": "id-pay-through-the-nose",
+    "text": "pay through the nose",
+    "meaning": "pay an exorbitant amount",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-pull-yourself-together",
+    "text": "pull yourself together",
+    "meaning": "calm down and behave normally",
+    "tags": [
+      "composure"
+    ]
+  },
+  {
+    "id": "id-right-as-rain",
+    "text": "right as rain",
+    "meaning": "feeling fine and healthy",
+    "tags": [
+      "health"
+    ]
+  },
+  {
+    "id": "id-sit-on-the-fence",
+    "text": "sit on the fence",
+    "meaning": "be undecided",
+    "tags": [
+      "indecision"
+    ]
+  },
+  {
+    "id": "id-speak-of-the-devil",
+    "text": "speak of the devil",
+    "meaning": "said when a person being discussed appears",
+    "tags": [
+      "coincidence"
+    ]
+  },
+  {
+    "id": "id-take-it-with-a-grain-of-salt",
+    "text": "take it with a grain of salt",
+    "meaning": "be skeptical about what you hear",
+    "tags": [
+      "skepticism"
+    ]
+  },
+  {
+    "id": "id-take-the-bull-by-the-horns",
+    "text": "take the bull by the horns",
+    "meaning": "confront a problem directly",
+    "tags": [
+      "courage"
+    ]
+  },
+  {
+    "id": "id-the-last-laugh",
+    "text": "have the last laugh",
+    "meaning": "ultimate triumph after apparent defeat",
+    "tags": [
+      "victory"
+    ]
+  },
+  {
+    "id": "id-throw-caution-to-the-wind",
+    "text": "throw caution to the wind",
+    "meaning": "take a risk",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-to-make-a-long-story-short",
+    "text": "to make a long story short",
+    "meaning": "summarize",
+    "tags": [
+      "brevity"
+    ]
+  },
+  {
+    "id": "id-touch-base",
+    "text": "touch base",
+    "meaning": "make brief contact",
+    "tags": [
+      "contact"
+    ]
+  },
+  {
+    "id": "id-turn-over-a-new-leaf",
+    "text": "turn over a new leaf",
+    "meaning": "start fresh, change one’s behavior",
+    "tags": [
+      "change"
+    ]
+  },
+  {
+    "id": "id-two-heads-are-better-than-one",
+    "text": "two heads are better than one",
+    "meaning": "collaboration produces better results",
+    "tags": [
+      "collaboration"
+    ]
+  },
+  {
+    "id": "id-under-your-nose",
+    "text": "under your nose",
+    "meaning": "right in front of you, but unnoticed",
+    "tags": [
+      "oversight"
+    ]
+  },
+  {
+    "id": "id-up-in-the-air",
+    "text": "up in the air",
+    "meaning": "uncertain, undecided",
+    "tags": [
+      "uncertainty"
+    ]
+  },
+  {
+    "id": "id-wet-behind-the-ears",
+    "text": "wet behind the ears",
+    "meaning": "young and inexperienced",
+    "tags": [
+      "youth"
+    ]
+  },
+  {
+    "id": "id-where-theres-a-will-theres-a-way",
+    "text": "where there’s a will, there’s a way",
+    "meaning": "determination overcomes obstacles",
+    "tags": [
+      "determination"
+    ]
+  },
+  {
+    "id": "id-wrap-your-head-around",
+    "text": "wrap your head around",
+    "meaning": "understand something complex",
+    "tags": [
+      "comprehension"
+    ]
+  },
+  {
+    "id": "id-wrong-side-of-the-bed",
+    "text": "get up on the wrong side of the bed",
+    "meaning": "in a bad mood",
+    "tags": [
+      "mood"
+    ]
+  },
+  {
+    "id": "id-you-cant-judge-a-book-by-its-cover",
+    "text": "you can’t judge a book by its cover",
+    "meaning": "appearances can be deceiving",
+    "tags": [
+      "appearance"
+    ]
+  },
+  {
+    "id": "id-all-hands-on-deck",
+    "text": "all hands on deck",
+    "meaning": "everyone needs to help",
+    "tags": [
+      "teamwork"
+    ]
+  },
+  {
+    "id": "id-as-easy-as-pie",
+    "text": "as easy as pie",
+    "meaning": "very easy",
+    "tags": [
+      "ease"
+    ]
+  },
+  {
+    "id": "id-bark-worse-bite",
+    "text": "his bark is worse than his bite",
+    "meaning": "their threatening manner is worse than their actions",
+    "tags": [
+      "threat",
+      "appearance",
+      "character"
+    ]
+  },
+  {
+    "id": "id-bear-a-grudge",
+    "text": "bear a grudge",
+    "meaning": "hold resentment",
+    "tags": [
+      "resentment"
+    ]
+  },
+  {
+    "id": "id-beat-a-dead-horse",
+    "text": "beat a dead horse",
+    "meaning": "continue an effort that’s already failed",
+    "tags": [
+      "futility"
+    ]
+  },
+  {
+    "id": "id-bend-the-truth",
+    "text": "bend the truth",
+    "meaning": "lie slightly",
+    "tags": [
+      "honesty"
+    ]
+  },
+  {
+    "id": "id-between-a-rock-and-a-hard-place",
+    "text": "between a rock and a hard place",
+    "meaning": "stuck between two bad options",
+    "tags": [
+      "dilemma"
+    ]
+  },
+  {
+    "id": "id-birds-eye-view",
+    "text": "a bird’s-eye view",
+    "meaning": "an overview from above",
+    "tags": [
+      "perspective"
+    ]
+  },
+  {
+    "id": "id-bite-your-tongue",
+    "text": "bite your tongue",
+    "meaning": "stop yourself from saying something",
+    "tags": [
+      "restraint"
+    ]
+  },
+  {
+    "id": "id-blow-off-steam",
+    "text": "blow off steam",
+    "meaning": "release pent-up frustration",
+    "tags": [
+      "release"
+    ]
+  },
+  {
+    "id": "id-blow-your-own-horn",
+    "text": "blow your own horn",
+    "meaning": "brag about yourself",
+    "tags": [
+      "pride"
+    ]
+  },
+  {
+    "id": "id-close-but-no-cigar",
+    "text": "close but no cigar",
+    "meaning": "very nearly successful but not quite",
+    "tags": [
+      "near-miss"
+    ]
+  },
+  {
+    "id": "id-come-full-circle",
+    "text": "come full circle",
+    "meaning": "return to the original state",
+    "tags": [
+      "return"
+    ]
+  },
+  {
+    "id": "id-cool-as-a-cucumber",
+    "text": "cool as a cucumber",
+    "meaning": "calm and composed",
+    "tags": [
+      "composure"
+    ]
+  },
+  {
+    "id": "id-dance-to-someones-tune",
+    "text": "dance to someone’s tune",
+    "meaning": "do whatever someone says",
+    "tags": [
+      "compliance"
+    ]
+  },
+  {
+    "id": "id-dog-eat-dog",
+    "text": "dog-eat-dog",
+    "meaning": "ruthlessly competitive",
+    "tags": [
+      "competition"
+    ]
+  },
+  {
+    "id": "id-down-in-the-dumps",
+    "text": "down in the dumps",
+    "meaning": "feeling depressed",
+    "tags": [
+      "depression"
+    ]
+  },
+  {
+    "id": "id-draw-a-blank",
+    "text": "draw a blank",
+    "meaning": "be unable to think of something",
+    "tags": [
+      "forgetting"
+    ]
+  },
+  {
+    "id": "id-drop-a-bombshell",
+    "text": "drop a bombshell",
+    "meaning": "deliver shocking news",
+    "tags": [
+      "news"
+    ]
+  },
+  {
+    "id": "id-eat-humble-pie",
+    "text": "eat humble pie",
+    "meaning": "apologize and admit being wrong",
+    "tags": [
+      "apology"
+    ]
+  },
+  {
+    "id": "id-fall-flat",
+    "text": "fall flat",
+    "meaning": "fail completely",
+    "tags": [
+      "failure"
+    ]
+  },
+  {
+    "id": "id-fit-to-be-tied",
+    "text": "fit to be tied",
+    "meaning": "extremely angry",
+    "tags": [
+      "anger"
+    ]
+  },
+  {
+    "id": "id-flip-the-script",
+    "text": "flip the script",
+    "meaning": "reverse a situation or expectation",
+    "tags": [
+      "reversal"
+    ]
+  },
+  {
+    "id": "id-food-for-thought",
+    "text": "food for thought",
+    "meaning": "something to think about",
+    "tags": [
+      "reflection"
+    ]
+  },
+  {
+    "id": "id-for-crying-out-loud",
+    "text": "for crying out loud",
+    "meaning": "an exclamation of frustration",
+    "tags": [
+      "frustration"
+    ]
+  },
+  {
+    "id": "id-full-of-hot-air",
+    "text": "full of hot air",
+    "meaning": "talking nonsense or boasting without substance",
+    "tags": [
+      "nonsense"
+    ]
+  },
+  {
+    "id": "id-get-a-kick-out-of",
+    "text": "get a kick out of something",
+    "meaning": "enjoy something a lot",
+    "tags": [
+      "enjoyment"
+    ]
+  },
+  {
+    "id": "id-get-the-ball-rolling",
+    "text": "get the ball rolling",
+    "meaning": "start something happening",
+    "tags": [
+      "beginning"
+    ]
+  },
+  {
+    "id": "id-go-down-in-flames",
+    "text": "go down in flames",
+    "meaning": "fail spectacularly",
+    "tags": [
+      "failure"
+    ]
+  },
+  {
+    "id": "id-green-with-envy",
+    "text": "green with envy",
+    "meaning": "very jealous",
+    "tags": [
+      "jealousy"
+    ]
+  },
+  {
+    "id": "id-hand-over-fist",
+    "text": "hand over fist",
+    "meaning": "rapidly and in large amounts, especially of making money",
+    "tags": [
+      "rapidity"
+    ]
+  },
+  {
+    "id": "id-have-a-soft-spot-for",
+    "text": "have a soft spot for someone",
+    "meaning": "have affection for",
+    "tags": [
+      "affection"
+    ]
+  },
+  {
+    "id": "id-hit-a-snag",
+    "text": "hit a snag",
+    "meaning": "encounter a problem",
+    "tags": [
+      "problem"
+    ]
+  },
+  {
+    "id": "id-hit-rock-bottom",
+    "text": "hit rock bottom",
+    "meaning": "reach the lowest possible point",
+    "tags": [
+      "low"
+    ]
+  },
+  {
+    "id": "id-hit-the-road",
+    "text": "hit the road",
+    "meaning": "leave or begin a journey",
+    "tags": [
+      "departure"
+    ]
+  },
+  {
+    "id": "id-hold-your-tongue",
+    "text": "hold your tongue",
+    "meaning": "stay silent",
+    "tags": [
+      "silence"
+    ]
+  },
+  {
+    "id": "id-in-a-nutshell",
+    "text": "in a nutshell",
+    "meaning": "in summary",
+    "tags": [
+      "brevity"
+    ]
+  },
+  {
+    "id": "id-in-the-same-boat",
+    "text": "in the same boat",
+    "meaning": "in the same difficult situation",
+    "tags": [
+      "solidarity"
+    ]
+  },
+  {
+    "id": "id-keep-your-fingers-crossed",
+    "text": "keep your fingers crossed",
+    "meaning": "hope for the best",
+    "tags": [
+      "hope"
+    ]
+  },
+  {
+    "id": "id-kick-the-can-down-the-road",
+    "text": "kick the can down the road",
+    "meaning": "delay dealing with a problem",
+    "tags": [
+      "procrastination"
+    ]
+  },
+  {
+    "id": "id-knee-jerk",
+    "text": "a knee-jerk reaction",
+    "meaning": "an automatic, unthinking response",
+    "tags": [
+      "impulse",
+      "reaction",
+      "impulsive"
+    ]
+  },
+  {
+    "id": "id-learn-the-ropes",
+    "text": "learn the ropes",
+    "meaning": "learn the basics of a job or activity",
+    "tags": [
+      "learning"
+    ]
+  },
+  {
+    "id": "id-live-and-let-live",
+    "text": "live and let live",
+    "meaning": "tolerate others’ lifestyles",
+    "tags": [
+      "tolerance"
+    ]
+  },
+  {
+    "id": "id-look-before-you-leap",
+    "text": "look before you leap",
+    "meaning": "consider before acting",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-make-hay-while-the-sun-shines",
+    "text": "make hay while the sun shines",
+    "meaning": "take advantage of favorable circumstances",
+    "tags": [
+      "opportunity"
+    ]
+  },
+  {
+    "id": "id-miss-the-mark",
+    "text": "miss the mark",
+    "meaning": "fail to achieve a goal",
+    "tags": [
+      "failure"
+    ]
+  },
+  {
+    "id": "id-money-doesnt-grow-on-trees",
+    "text": "money doesn’t grow on trees",
+    "meaning": "money is hard to come by",
+    "tags": [
+      "money"
+    ]
+  },
+  {
+    "id": "id-not-playing-with-a-full-deck",
+    "text": "not playing with a full deck",
+    "meaning": "lacking intelligence or sanity",
+    "tags": [
+      "humor"
+    ]
+  },
+  {
+    "id": "id-off-the-beaten-path",
+    "text": "off the beaten path",
+    "meaning": "unconventional, away from the usual route",
+    "tags": [
+      "independence"
+    ]
+  },
+  {
+    "id": "id-off-the-cuff",
+    "text": "off the cuff",
+    "meaning": "spontaneously, without preparation",
+    "tags": [
+      "spontaneity"
+    ]
+  },
+  {
+    "id": "id-on-edge",
+    "text": "on edge",
+    "meaning": "anxious, nervous",
+    "tags": [
+      "anxiety"
+    ]
+  },
+  {
+    "id": "id-on-pins-and-needles",
+    "text": "on pins and needles",
+    "meaning": "anxiously waiting",
+    "tags": [
+      "anxiety"
+    ]
+  },
+  {
+    "id": "id-on-the-same-page",
+    "text": "on the same page",
+    "meaning": "in agreement",
+    "tags": [
+      "agreement"
+    ]
+  },
+  {
+    "id": "id-once-and-for-all",
+    "text": "once and for all",
+    "meaning": "finally and decisively",
+    "tags": [
+      "finality"
+    ]
+  },
+  {
+    "id": "id-over-the-moon",
+    "text": "over the moon",
+    "meaning": "extremely happy",
+    "tags": [
+      "happiness"
+    ]
+  },
+  {
+    "id": "id-pass-with-flying-colors",
+    "text": "pass with flying colors",
+    "meaning": "succeed brilliantly",
+    "tags": [
+      "success"
+    ]
+  },
+  {
+    "id": "id-pat-on-the-back",
+    "text": "pat on the back",
+    "meaning": "praise or encouragement",
+    "tags": [
+      "praise"
+    ]
+  },
+  {
+    "id": "id-penny-for-your-thoughts",
+    "text": "a penny for your thoughts",
+    "meaning": "what are you thinking?",
+    "tags": [
+      "curiosity"
+    ]
+  },
+  {
+    "id": "id-picture-is-worth-a-thousand-words",
+    "text": "a picture is worth a thousand words",
+    "meaning": "an image conveys more than language can",
+    "tags": [
+      "communication"
+    ]
+  },
+  {
+    "id": "id-pie-in-the-sky",
+    "text": "pie in the sky",
+    "meaning": "an unrealistic hope",
+    "tags": [
+      "unrealistic"
+    ]
+  },
+  {
+    "id": "id-pour-your-heart-out",
+    "text": "pour your heart out",
+    "meaning": "express feelings openly",
+    "tags": [
+      "expression"
+    ]
+  },
+  {
+    "id": "id-practice-makes-perfect",
+    "text": "practice makes perfect",
+    "meaning": "improvement comes with repetition",
+    "tags": [
+      "practice"
+    ]
+  },
+  {
+    "id": "id-pull-the-wool-over-someones-eyes",
+    "text": "pull the wool over someone’s eyes",
+    "meaning": "deceive someone",
+    "tags": [
+      "deception"
+    ]
+  },
+  {
+    "id": "id-push-the-envelope",
+    "text": "push the envelope",
+    "meaning": "go beyond accepted limits",
+    "tags": [
+      "limit"
+    ]
+  },
+  {
+    "id": "id-put-your-foot-down",
+    "text": "put your foot down",
+    "meaning": "assert your authority",
+    "tags": [
+      "assertion"
+    ]
+  },
+  {
+    "id": "id-raise-the-bar",
+    "text": "raise the bar",
+    "meaning": "set a higher standard",
+    "tags": [
+      "standard"
+    ]
+  },
+  {
+    "id": "id-rock-the-boat",
+    "text": "rock the boat",
+    "meaning": "disturb a stable situation",
+    "tags": [
+      "disturbance"
+    ]
+  },
+  {
+    "id": "id-save-face",
+    "text": "save face",
+    "meaning": "preserve one’s dignity",
+    "tags": [
+      "dignity"
+    ]
+  },
+  {
+    "id": "id-see-the-light",
+    "text": "see the light",
+    "meaning": "suddenly understand something",
+    "tags": [
+      "understanding"
+    ]
+  },
+  {
+    "id": "id-short-end-of-the-stick",
+    "text": "short end of the stick",
+    "meaning": "the worse part of an unequal arrangement",
+    "tags": [
+      "unfairness"
+    ]
+  },
+  {
+    "id": "id-sick-as-a-dog",
+    "text": "sick as a dog",
+    "meaning": "very ill",
+    "tags": [
+      "illness"
+    ]
+  },
+  {
+    "id": "id-sitting-pretty",
+    "text": "sitting pretty",
+    "meaning": "in a fortunate situation",
+    "tags": [
+      "fortune"
+    ]
+  },
+  {
+    "id": "id-six-of-one-half-a-dozen-of-the-other",
+    "text": "six of one, half a dozen of the other",
+    "meaning": "two options that are essentially the same",
+    "tags": [
+      "equivalence"
+    ]
+  },
+  {
+    "id": "id-snails-pace",
+    "text": "snail’s pace",
+    "meaning": "very slow speed",
+    "tags": [
+      "slowness"
+    ]
+  },
+  {
+    "id": "id-sour-grapes",
+    "text": "sour grapes",
+    "meaning": "pretending to dislike what one cannot have",
+    "tags": [
+      "resentment"
+    ]
+  },
+  {
+    "id": "id-stab-in-the-back",
+    "text": "stab in the back",
+    "meaning": "a betrayal",
+    "tags": [
+      "betrayal"
+    ]
+  },
+  {
+    "id": "id-start-from-scratch",
+    "text": "start from scratch",
+    "meaning": "begin from nothing",
+    "tags": [
+      "beginning"
+    ]
+  },
+  {
+    "id": "id-stick-to-your-guns",
+    "text": "stick to your guns",
+    "meaning": "maintain your position",
+    "tags": [
+      "resolve"
+    ]
+  },
+  {
+    "id": "id-take-a-rain-check",
+    "text": "take a rain check",
+    "meaning": "postpone an invitation",
+    "tags": [
+      "postponement",
+      "american-english"
+    ]
+  },
+  {
+    "id": "id-take-it-easy",
+    "text": "take it easy",
+    "meaning": "relax",
+    "tags": [
+      "relaxation"
+    ]
+  },
+  {
+    "id": "id-take-the-cake",
+    "text": "take the cake",
+    "meaning": "be the most extreme example",
+    "tags": [
+      "extremity"
+    ]
+  },
+  {
+    "id": "id-take-the-high-road",
+    "text": "take the high road",
+    "meaning": "act with integrity rather than retaliating",
+    "tags": [
+      "integrity"
+    ]
+  },
+  {
+    "id": "id-talk-the-talk-and-walk-the-walk",
+    "text": "talk the talk and walk the walk",
+    "meaning": "back up your words with actions",
+    "tags": [
+      "integrity"
+    ]
+  },
+  {
+    "id": "id-the-cherry-on-top",
+    "text": "the cherry on top",
+    "meaning": "a final wonderful addition",
+    "tags": [
+      "bonus"
+    ]
+  },
+  {
+    "id": "id-the-early-bird-gets-the-worm",
+    "text": "the early bird gets the worm",
+    "meaning": "those who act first benefit most",
+    "tags": [
+      "initiative"
+    ]
+  },
+  {
+    "id": "id-the-long-and-short-of-it",
+    "text": "the long and short of it",
+    "meaning": "the essential point, put briefly",
+    "tags": [
+      "summary"
+    ]
+  },
+  {
+    "id": "id-the-proof-is-in-the-pudding",
+    "text": "the proof is in the pudding",
+    "meaning": "the result is the test of quality",
+    "tags": [
+      "proof"
+    ]
+  },
+  {
+    "id": "id-the-world-is-your-oyster",
+    "text": "the world is your oyster",
+    "meaning": "you have many opportunities",
+    "tags": [
+      "opportunity"
+    ]
+  },
+  {
+    "id": "id-think-outside-the-box",
+    "text": "think outside the box",
+    "meaning": "think creatively, unconventionally",
+    "tags": [
+      "creativity"
+    ]
+  },
+  {
+    "id": "id-throw-a-wrench-in-the-works",
+    "text": "throw a wrench in the works",
+    "meaning": "disrupt",
+    "tags": [
+      "disruption"
+    ]
+  },
+  {
+    "id": "id-throw-cold-water-on",
+    "text": "throw cold water on something",
+    "meaning": "discourage",
+    "tags": [
+      "discouragement"
+    ]
+  },
+  {
+    "id": "id-throw-under-the-bus",
+    "text": "throw under the bus",
+    "meaning": "betray for personal gain",
+    "tags": [
+      "betrayal"
+    ]
+  },
+  {
+    "id": "id-till-the-cows-come-home",
+    "text": "till the cows come home",
+    "meaning": "for a very long time",
+    "tags": [
+      "duration"
+    ]
+  },
+  {
+    "id": "id-time-flies-when-youre-having-fun",
+    "text": "time flies when you’re having fun",
+    "meaning": "enjoyable activities make time seem to pass quickly",
+    "tags": [
+      "time"
+    ]
+  },
+  {
+    "id": "id-time-heals-all-wounds",
+    "text": "time heals all wounds",
+    "meaning": "pain fades with time",
+    "tags": [
+      "time",
+      "healing"
+    ]
+  },
+  {
+    "id": "id-to-each-their-own",
+    "text": "to each their own",
+    "meaning": "people have different preferences",
+    "tags": [
+      "preference"
+    ]
+  },
+  {
+    "id": "id-too-good-to-be-true",
+    "text": "too good to be true",
+    "meaning": "suspiciously favorable",
+    "tags": [
+      "suspicion"
+    ]
+  },
+  {
+    "id": "id-tooth-and-nail",
+    "text": "tooth and nail",
+    "meaning": "with great effort and ferocity",
+    "tags": [
+      "effort"
+    ]
+  },
+  {
+    "id": "id-turn-the-other-cheek",
+    "text": "turn the other cheek",
+    "meaning": "respond to insult with patience",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "id-under-ones-belt",
+    "text": "under one’s belt",
+    "meaning": "having gained experience or skill",
+    "tags": [
+      "experience"
+    ]
+  },
+  {
+    "id": "id-up-the-ante",
+    "text": "up the ante",
+    "meaning": "raise the stakes",
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "id-walk-on-eggshells",
+    "text": "walk on eggshells",
+    "meaning": "be cautious to avoid offense",
+    "tags": [
+      "caution"
+    ]
+  },
+  {
+    "id": "id-walk-the-line",
+    "text": "walk the line",
+    "meaning": "behave correctly",
+    "tags": [
+      "behavior"
+    ]
+  },
+  {
+    "id": "id-wet-blanket",
+    "text": "wet blanket",
+    "meaning": "a person who spoils others’ fun",
+    "tags": [
+      "damper"
+    ]
+  },
+  {
+    "id": "id-with-flying-colors",
+    "text": "with flying colors",
+    "meaning": "with great success",
+    "tags": [
+      "success"
+    ]
+  },
+  {
+    "id": "id-you-snooze-you-lose",
+    "text": "you snooze, you lose",
+    "meaning": "if you’re slow, you miss the opportunity",
+    "tags": [
+      "timing"
+    ]
+  },
+  {
+    "id": "id-a-dogs-life",
+    "text": "a dog’s life",
+    "meaning": "a hard, miserable life",
+    "tags": [
+      "hardship"
+    ]
+  },
+  {
+    "id": "id-all-in-the-same-boat",
+    "text": "all in the same boat",
+    "meaning": "facing the same situation",
+    "tags": [
+      "solidarity"
+    ]
+  },
+  {
+    "id": "id-all-over-the-map",
+    "text": "all over the map",
+    "meaning": "scattered, disorganized",
+    "tags": [
+      "disorder"
+    ]
+  },
+  {
+    "id": "id-all-roads-lead-to-rome",
+    "text": "all roads lead to Rome",
+    "meaning": "many paths lead to the same goal",
+    "tags": [
+      "paths"
+    ]
+  },
+  {
+    "id": "id-always-a-bridesmaid-never-a-bride",
+    "text": "always a bridesmaid, never a bride",
+    "meaning": "always close to success but never achieving it",
+    "tags": [
+      "near-miss"
+    ]
+  },
+  {
+    "id": "id-cat-among-pigeons",
+    "text": "put the cat among the pigeons",
+    "meaning": "do or say something that causes trouble and makes people angry",
+    "tags": [
+      "mischief",
+      "animals"
+    ]
+  },
+  {
+    "id": "id-cats-pajamas",
+    "text": "the cat’s pajamas",
+    "meaning": "an excellent person or thing",
+    "tags": [
+      "praise",
+      "animals"
+    ]
+  },
+  {
+    "id": "id-pig-poke",
+    "text": "a pig in a poke",
+    "meaning": "something bought or accepted without first being inspected",
+    "tags": [
+      "caution",
+      "commerce"
+    ]
+  },
+  {
+    "id": "id-hog-heaven",
+    "text": "in hog heaven",
+    "meaning": "extremely happy or contented",
+    "tags": [
+      "happiness",
+      "animals"
+    ]
+  },
+  {
+    "id": "id-eat-crow",
+    "text": "eat crow",
+    "meaning": "admit one was wrong, often humiliatingly",
+    "tags": [
+      "regret",
+      "truth"
+    ]
+  },
+  {
+    "id": "id-monkey-back",
+    "text": "get the monkey off one’s back",
+    "meaning": "free oneself of a long-standing problem or burden",
+    "tags": [
+      "relief",
+      "struggle"
+    ]
+  },
+  {
+    "id": "id-monkey-business",
+    "text": "monkey business",
+    "meaning": "silly, dishonest, or mischievous activity",
+    "tags": [
+      "mischief",
+      "work"
+    ]
+  },
+  {
+    "id": "id-monkeys-uncle",
+    "text": "well, I’ll be a monkey’s uncle",
+    "meaning": "an expression of complete surprise",
+    "tags": [
+      "surprise",
+      "exclamation"
+    ]
+  },
+  {
+    "id": "id-cat-got-tongue",
+    "text": "has the cat got your tongue",
+    "meaning": "asked of someone who is unexpectedly silent",
+    "tags": [
+      "silence",
+      "speaking"
+    ]
+  },
+  {
+    "id": "id-fish-other-fry",
+    "text": "have other fish to fry",
+    "meaning": "have more important things to do",
+    "tags": [
+      "priority",
+      "work"
+    ]
+  },
+  {
+    "id": "id-cock-bull",
+    "text": "a cock and bull story",
+    "meaning": "a far-fetched, untrue tale",
+    "tags": [
+      "lies",
+      "stories"
+    ]
+  },
+  {
+    "id": "id-snake-grass",
+    "text": "a snake in the grass",
+    "meaning": "a treacherous or deceitful person",
+    "tags": [
+      "betrayal",
+      "warning"
+    ]
+  },
+  {
+    "id": "id-paper-tiger",
+    "text": "a paper tiger",
+    "meaning": "someone or something that seems threatening but is actually weak",
+    "tags": [
+      "appearance",
+      "weakness"
+    ]
+  },
+  {
+    "id": "id-rabbit-hat",
+    "text": "pull a rabbit out of a hat",
+    "meaning": "produce an unexpected solution at the last moment",
+    "tags": [
+      "surprise",
+      "problem-solving"
+    ]
+  },
+  {
+    "id": "id-rabbit-hole",
+    "text": "go down the rabbit hole",
+    "meaning": "enter into a complex, bewildering, or absorbing situation",
+    "tags": [
+      "complexity",
+      "exploration"
+    ]
+  },
+  {
+    "id": "id-cooking-goose",
+    "text": "your goose is cooked",
+    "meaning": "you are in serious trouble with no way out",
+    "tags": [
+      "trouble",
+      "ruin"
+    ]
+  },
+  {
+    "id": "id-sitting-duck",
+    "text": "a sitting duck",
+    "meaning": "an easy, defenceless target",
+    "tags": [
+      "vulnerable",
+      "easy"
+    ]
+  },
+  {
+    "id": "id-duck-water",
+    "text": "like a duck to water",
+    "meaning": "naturally suited to or comfortable with a new activity",
+    "tags": [
+      "ability",
+      "natural"
+    ]
+  },
+  {
+    "id": "id-ugly-duckling",
+    "text": "an ugly duckling",
+    "meaning": "someone who develops from an unpromising start into something admirable",
+    "tags": [
+      "growth",
+      "change"
+    ]
+  },
+  {
+    "id": "id-busy-as-bee",
+    "text": "as busy as a bee",
+    "meaning": "very hard at work",
+    "tags": [
+      "work",
+      "industrious"
+    ]
+  },
+  {
+    "id": "id-birds-feather",
+    "text": "birds of a feather flock together",
+    "meaning": "similar people tend to associate with each other",
+    "tags": [
+      "friendship",
+      "sociology"
+    ]
+  },
+  {
+    "id": "id-night-owl",
+    "text": "a night owl",
+    "meaning": "a person who stays up and is most active late at night",
+    "tags": [
+      "habits",
+      "time"
+    ]
+  },
+  {
+    "id": "id-dog-fight",
+    "text": "fight like cats and dogs",
+    "meaning": "argue or quarrel constantly",
+    "tags": [
+      "conflict",
+      "argument"
+    ]
+  },
+  {
+    "id": "id-dog-house",
+    "text": "in the doghouse",
+    "meaning": "in trouble with someone, especially a partner",
+    "tags": [
+      "trouble",
+      "relationships"
+    ]
+  },
+  {
+    "id": "id-tail-wagging-dog",
+    "text": "the tail wagging the dog",
+    "meaning": "a small or unimportant part controlling the whole",
+    "tags": [
+      "power",
+      "priority"
+    ]
+  },
+  {
+    "id": "id-shoulder-cry",
+    "text": "a shoulder to cry on",
+    "meaning": "a sympathetic listener in times of distress",
+    "tags": [
+      "comfort",
+      "support"
+    ]
+  },
+  {
+    "id": "id-elbow-room",
+    "text": "elbow room",
+    "meaning": "space to move or work freely",
+    "tags": [
+      "space",
+      "freedom"
+    ]
+  },
+  {
+    "id": "id-slip-tongue",
+    "text": "a slip of the tongue",
+    "meaning": "a minor unintended verbal mistake",
+    "tags": [
+      "mistake",
+      "speaking"
+    ]
+  },
+  {
+    "id": "id-ears-burning",
+    "text": "my ears are burning",
+    "meaning": "I feel that someone is talking about me",
+    "tags": [
+      "gossip",
+      "superstition"
+    ]
+  },
+  {
+    "id": "id-eye-needle",
+    "text": "the eye of the needle",
+    "meaning": "a very narrow opening, literal or figurative",
+    "tags": [
+      "difficulty",
+      "passage"
+    ]
+  },
+  {
+    "id": "id-nose-grindstone",
+    "text": "keep your nose to the grindstone",
+    "meaning": "work hard and steadily",
+    "tags": [
+      "work",
+      "diligence"
+    ]
+  },
+  {
+    "id": "id-nose-out-joint",
+    "text": "put someone’s nose out of joint",
+    "meaning": "offend or annoy",
+    "tags": [
+      "offense",
+      "social"
+    ]
+  },
+  {
+    "id": "id-under-nose",
+    "text": "right under your nose",
+    "meaning": "very close by, but unnoticed",
+    "tags": [
+      "obvious",
+      "hidden"
+    ]
+  },
+  {
+    "id": "id-stick-neck-out",
+    "text": "stick your neck out",
+    "meaning": "take a risk, especially by saying or doing something bold",
+    "tags": [
+      "risk",
+      "courage"
+    ]
+  },
+  {
+    "id": "id-pain-neck",
+    "text": "a pain in the neck",
+    "meaning": "an annoying person or thing",
+    "tags": [
+      "annoyance",
+      "complaint"
+    ]
+  },
+  {
+    "id": "id-breathe-down-neck",
+    "text": "breathe down someone’s neck",
+    "meaning": "monitor or pressure someone closely",
+    "tags": [
+      "pressure",
+      "oversight"
+    ]
+  },
+  {
+    "id": "id-head-water",
+    "text": "keep your head above water",
+    "meaning": "manage to survive a difficult situation",
+    "tags": [
+      "survival",
+      "struggle"
+    ]
+  },
+  {
+    "id": "id-lose-head",
+    "text": "lose your head",
+    "meaning": "panic or become uncontrollably emotional",
+    "tags": [
+      "panic",
+      "emotion"
+    ]
+  },
+  {
+    "id": "id-bite-head-off",
+    "text": "bite someone’s head off",
+    "meaning": "respond to someone harshly and angrily",
+    "tags": [
+      "anger",
+      "harshness"
+    ]
+  },
+  {
+    "id": "id-hand-mouth",
+    "text": "live from hand to mouth",
+    "meaning": "have just enough money to survive day to day",
+    "tags": [
+      "poverty",
+      "survival"
+    ]
+  },
+  {
+    "id": "id-hand-on-heart",
+    "text": "with my hand on my heart",
+    "meaning": "speaking with complete sincerity",
+    "tags": [
+      "honesty",
+      "sincerity"
+    ]
+  },
+  {
+    "id": "id-give-hand",
+    "text": "give someone a hand",
+    "meaning": "help, or to applaud",
+    "tags": [
+      "help",
+      "support"
+    ]
+  },
+  {
+    "id": "id-leg-up",
+    "text": "give someone a leg up",
+    "meaning": "help someone succeed or get started",
+    "tags": [
+      "help",
+      "support"
+    ]
+  },
+  {
+    "id": "id-not-leg-stand",
+    "text": "not have a leg to stand on",
+    "meaning": "have no support for one’s position",
+    "tags": [
+      "weakness",
+      "argument"
+    ]
+  },
+  {
+    "id": "id-thumbs-up",
+    "text": "give the thumbs up",
+    "meaning": "indicate approval",
+    "tags": [
+      "approval",
+      "communication"
+    ]
+  },
+  {
+    "id": "id-finger-pulse",
+    "text": "have your finger on the pulse",
+    "meaning": "be fully aware of current developments",
+    "tags": [
+      "awareness",
+      "trends"
+    ]
+  },
+  {
+    "id": "id-finger-pies",
+    "text": "have a finger in every pie",
+    "meaning": "be involved in many different activities",
+    "tags": [
+      "involvement",
+      "busy"
+    ]
+  },
+  {
+    "id": "id-pointing-finger",
+    "text": "point the finger",
+    "meaning": "accuse or blame someone",
+    "tags": [
+      "blame",
+      "accusation"
+    ]
+  },
+  {
+    "id": "id-bring-home-bacon",
+    "text": "bring home the bacon",
+    "meaning": "earn money for the family",
+    "tags": [
+      "money",
+      "work"
+    ]
+  },
+  {
+    "id": "id-burn-candle",
+    "text": "burn the candle at both ends",
+    "meaning": "exhaust yourself by overworking",
+    "tags": [
+      "exhaustion",
+      "overwork"
+    ]
+  },
+  {
+    "id": "id-cash-cow",
+    "text": "a cash cow",
+    "meaning": "a business or product that reliably generates profit",
+    "tags": [
+      "money",
+      "business"
+    ]
+  },
+  {
+    "id": "id-not-penny-rub",
+    "text": "not have two pennies to rub together",
+    "meaning": "be very poor",
+    "tags": [
+      "poverty",
+      "money"
+    ]
+  },
+  {
+    "id": "id-penny-pincher",
+    "text": "a penny pincher",
+    "meaning": "someone unwilling to spend money",
+    "tags": [
+      "frugality",
+      "character"
+    ]
+  },
+  {
+    "id": "id-rolling-dough",
+    "text": "rolling in dough",
+    "meaning": "be very wealthy",
+    "tags": [
+      "wealth",
+      "money"
+    ]
+  },
+  {
+    "id": "id-pay-piper",
+    "text": "pay the piper",
+    "meaning": "face the consequences of past actions",
+    "tags": [
+      "consequence",
+      "payment"
+    ]
+  },
+  {
+    "id": "id-pretty-penny",
+    "text": "a pretty penny",
+    "meaning": "a large sum of money",
+    "tags": [
+      "money",
+      "cost"
+    ]
+  },
+  {
+    "id": "id-strike-gold",
+    "text": "strike gold",
+    "meaning": "find or achieve something very valuable",
+    "tags": [
+      "success",
+      "discovery"
+    ]
+  },
+  {
+    "id": "id-bring-table",
+    "text": "bring something to the table",
+    "meaning": "contribute something valuable in a discussion or partnership",
+    "tags": [
+      "contribution",
+      "value"
+    ]
+  },
+  {
+    "id": "id-tighten-screws",
+    "text": "tighten the screws on someone",
+    "meaning": "apply pressure to force action",
+    "tags": [
+      "pressure",
+      "force"
+    ]
+  },
+  {
+    "id": "id-pulling-strings",
+    "text": "pull some strings",
+    "meaning": "use personal influence to obtain a favor",
+    "tags": [
+      "influence",
+      "favor"
+    ]
+  },
+  {
+    "id": "id-time-flies",
+    "text": "time flies",
+    "meaning": "time passes quickly",
+    "tags": [
+      "time",
+      "perception"
+    ]
+  },
+  {
+    "id": "id-time-is-money",
+    "text": "time is money",
+    "meaning": "wasted time is wasted earning potential",
+    "tags": [
+      "time",
+      "money"
+    ]
+  },
+  {
+    "id": "id-time-essence",
+    "text": "time is of the essence",
+    "meaning": "speed is critically important",
+    "tags": [
+      "time",
+      "urgency"
+    ]
+  },
+  {
+    "id": "id-clock-watch",
+    "text": "watch the clock",
+    "meaning": "count the minutes until something ends",
+    "tags": [
+      "impatience",
+      "boredom"
+    ]
+  },
+  {
+    "id": "id-against-clock",
+    "text": "race against the clock",
+    "meaning": "hurry to finish before a deadline",
+    "tags": [
+      "urgency",
+      "deadline"
+    ]
+  },
+  {
+    "id": "id-out-frying-pan",
+    "text": "out of the frying pan and into the fire",
+    "meaning": "escape one bad situation only to enter a worse one",
+    "tags": [
+      "trouble",
+      "escape"
+    ]
+  },
+  {
+    "id": "id-irons-fire",
+    "text": "have too many irons in the fire",
+    "meaning": "be involved in too many activities at once",
+    "tags": [
+      "overcommitment",
+      "busy"
+    ]
+  },
+  {
+    "id": "id-haste-makes-waste",
+    "text": "haste makes waste",
+    "meaning": "rushing leads to mistakes",
+    "tags": [
+      "caution",
+      "speed"
+    ]
+  },
+  {
+    "id": "id-leap-of-faith",
+    "text": "take a leap of faith",
+    "meaning": "believe in or attempt something despite uncertainty",
+    "tags": [
+      "risk",
+      "trust"
+    ]
+  },
+  {
+    "id": "id-blow-fuse",
+    "text": "blow a fuse",
+    "meaning": "lose one’s temper suddenly",
+    "tags": [
+      "anger",
+      "outburst"
+    ]
+  },
+  {
+    "id": "id-blow-top",
+    "text": "blow your top",
+    "meaning": "become extremely angry",
+    "tags": [
+      "anger",
+      "outburst"
+    ]
+  },
+  {
+    "id": "id-hit-roof",
+    "text": "hit the roof",
+    "meaning": "react with intense anger",
+    "tags": [
+      "anger",
+      "reaction"
+    ]
+  },
+  {
+    "id": "id-keep-shirt-on",
+    "text": "keep your shirt on",
+    "meaning": "calm down; don’t lose patience",
+    "tags": [
+      "calm",
+      "patience"
+    ]
+  },
+  {
+    "id": "id-cards-vest",
+    "text": "play your cards close to the vest",
+    "meaning": "keep your plans secret",
+    "tags": [
+      "secrecy",
+      "caution"
+    ]
+  },
+  {
+    "id": "id-on-board",
+    "text": "on board with something",
+    "meaning": "in agreement with a plan or idea",
+    "tags": [
+      "agreement",
+      "support"
+    ]
+  },
+  {
+    "id": "id-ship-sailed",
+    "text": "that ship has sailed",
+    "meaning": "the opportunity has already passed",
+    "tags": [
+      "missed",
+      "finality"
+    ]
+  },
+  {
+    "id": "id-running-tight",
+    "text": "run a tight ship",
+    "meaning": "manage strictly and efficiently",
+    "tags": [
+      "discipline",
+      "management"
+    ]
+  },
+  {
+    "id": "id-jump-ship",
+    "text": "jump ship",
+    "meaning": "abandon a project or organization in trouble",
+    "tags": [
+      "abandonment",
+      "crisis"
+    ]
+  },
+  {
+    "id": "id-pulled-rug",
+    "text": "pull the rug out from under someone",
+    "meaning": "withdraw support suddenly",
+    "tags": [
+      "betrayal",
+      "abandonment"
+    ]
+  },
+  {
+    "id": "id-swim-against-current",
+    "text": "swim against the current",
+    "meaning": "act against prevailing opinion",
+    "tags": [
+      "nonconformity",
+      "resistance"
+    ]
+  },
+  {
+    "id": "id-rise-occasion",
+    "text": "rise to the occasion",
+    "meaning": "perform well in a challenging situation",
+    "tags": [
+      "excellence",
+      "challenge"
+    ]
+  },
+  {
+    "id": "id-walking-air",
+    "text": "walking on air",
+    "meaning": "feeling elated and happy",
+    "tags": [
+      "happiness",
+      "joy"
+    ]
+  },
+  {
+    "id": "id-feel-blue",
+    "text": "feeling blue",
+    "meaning": "feeling sad or melancholy",
+    "tags": [
+      "sadness",
+      "mood"
+    ]
+  },
+  {
+    "id": "id-silver-platter",
+    "text": "on a silver platter",
+    "meaning": "given easily, without having to work for it",
+    "tags": [
+      "easy",
+      "reward"
+    ]
+  },
+  {
+    "id": "id-call-spade",
+    "text": "call a spade a spade",
+    "meaning": "speak plainly without euphemism",
+    "tags": [
+      "honesty",
+      "plainness"
+    ]
+  },
+  {
+    "id": "id-fingers-burnt",
+    "text": "get your fingers burnt",
+    "meaning": "suffer because of an unwise involvement",
+    "tags": [
+      "regret",
+      "consequence"
+    ]
+  },
+  {
+    "id": "id-cut-from-cloth",
+    "text": "cut from the same cloth",
+    "meaning": "very similar in character or temperament",
+    "tags": [
+      "similarity",
+      "kinship"
+    ]
+  },
+  {
+    "id": "id-rotten-apple",
+    "text": "one rotten apple spoils the barrel",
+    "meaning": "one bad person can corrupt a whole group",
+    "tags": [
+      "corruption",
+      "influence"
+    ]
+  },
+  {
+    "id": "id-apple-tree",
+    "text": "the apple doesn’t fall far from the tree",
+    "meaning": "children resemble their parents",
+    "tags": [
+      "heredity",
+      "family"
+    ]
+  },
+  {
+    "id": "id-comparing-apples-oranges",
+    "text": "comparing apples and oranges",
+    "meaning": "comparing two unlike things",
+    "tags": [
+      "comparison",
+      "logic"
+    ]
+  },
+  {
+    "id": "id-grapevine",
+    "text": "I heard it through the grapevine",
+    "meaning": "I learned it through unofficial channels or gossip",
+    "tags": [
+      "gossip",
+      "rumor"
+    ]
+  },
+  {
+    "id": "id-spilling-tea",
+    "text": "spill the tea",
+    "meaning": "share gossip or revealing information",
+    "tags": [
+      "gossip",
+      "sharing"
+    ]
+  },
+  {
+    "id": "id-square-one",
+    "text": "back at square one",
+    "meaning": "right back where one started",
+    "tags": [
+      "restart",
+      "start"
+    ]
+  },
+  {
+    "id": "id-cut-long",
+    "text": "to cut a long story short",
+    "meaning": "summarize the key point of a longer tale",
+    "tags": [
+      "brevity",
+      "summary"
+    ]
+  },
+  {
+    "id": "id-walk-mile",
+    "text": "walk a mile in someone’s shoes",
+    "meaning": "try to see things from another’s perspective",
+    "tags": [
+      "empathy",
+      "perspective"
+    ]
+  },
+  {
+    "id": "id-cross-line",
+    "text": "cross the line",
+    "meaning": "behave unacceptably",
+    "tags": [
+      "offense",
+      "boundary"
+    ]
+  },
+  {
+    "id": "id-fine-line",
+    "text": "a fine line between love and hate",
+    "meaning": "a small but important distinction",
+    "tags": [
+      "distinction",
+      "subtlety"
+    ]
+  },
+  {
+    "id": "id-creme-creme",
+    "text": "the crème de la crème",
+    "meaning": "the finest of all",
+    "tags": [
+      "best",
+      "excellence"
+    ]
+  },
+  {
+    "id": "id-bottom-barrel",
+    "text": "scrape the bottom of the barrel",
+    "meaning": "use the least desirable option because nothing else is left",
+    "tags": [
+      "last-resort",
+      "poor"
+    ]
+  },
+  {
+    "id": "id-no-piece-cake",
+    "text": "no piece of cake",
+    "meaning": "not easy at all",
+    "tags": [
+      "difficulty",
+      "challenge"
+    ]
+  },
+  {
+    "id": "id-bread-butter",
+    "text": "bread and butter",
+    "meaning": "one’s main source of income",
+    "tags": [
+      "money",
+      "work"
+    ]
+  },
+  {
+    "id": "id-best-bread",
+    "text": "the best thing since sliced bread",
+    "meaning": "an exceptionally good innovation",
+    "tags": [
+      "praise",
+      "innovation"
+    ]
+  },
+  {
+    "id": "id-bring-bacon",
+    "text": "save someone’s bacon",
+    "meaning": "rescue someone from trouble",
+    "tags": [
+      "rescue",
+      "help"
+    ]
+  },
+  {
+    "id": "id-cold-turkey",
+    "text": "go cold turkey",
+    "meaning": "quit something addictive abruptly",
+    "tags": [
+      "quitting",
+      "health"
+    ]
+  },
+  {
+    "id": "id-talk-turkey",
+    "text": "talk turkey",
+    "meaning": "discuss something seriously and frankly",
+    "tags": [
+      "honesty",
+      "business"
+    ]
+  },
+  {
+    "id": "id-egg-someone-on",
+    "text": "egg someone on",
+    "meaning": "encourage someone to do something foolish",
+    "tags": [
+      "encouragement",
+      "mischief"
+    ]
+  },
+  {
+    "id": "id-deep-pockets",
+    "text": "deep pockets",
+    "meaning": "having plenty of money",
+    "tags": [
+      "wealth",
+      "money"
+    ]
+  },
+  {
+    "id": "id-chew-fat",
+    "text": "chew the fat",
+    "meaning": "talk informally about random topics",
+    "tags": [
+      "conversation",
+      "relaxed"
+    ]
+  },
+  {
+    "id": "id-end-tether",
+    "text": "at the end of my tether",
+    "meaning": "no longer able to cope",
+    "tags": [
+      "exhaustion",
+      "frustration"
+    ]
+  },
+  {
+    "id": "id-living-edge",
+    "text": "living on the edge",
+    "meaning": "taking many risks in life",
+    "tags": [
+      "risk",
+      "adventure"
+    ]
+  },
+  {
+    "id": "id-pin-down",
+    "text": "pin someone down",
+    "meaning": "get someone to commit definitely",
+    "tags": [
+      "commitment",
+      "specifics"
+    ]
+  },
+  {
+    "id": "id-toe-line",
+    "text": "toe the line",
+    "meaning": "follow rules and meet expectations",
+    "tags": [
+      "obedience",
+      "conformity"
+    ]
+  },
+  {
+    "id": "id-by-book",
+    "text": "by the book",
+    "meaning": "exactly according to the rules",
+    "tags": [
+      "rules",
+      "strict"
+    ]
+  },
+  {
+    "id": "id-pull-plug",
+    "text": "pull the plug",
+    "meaning": "terminate or end something",
+    "tags": [
+      "ending",
+      "cancel"
+    ]
+  },
+  {
+    "id": "id-down-count",
+    "text": "down for the count",
+    "meaning": "defeated or out of action",
+    "tags": [
+      "defeat",
+      "failure"
+    ]
+  },
+  {
+    "id": "id-hair-trigger",
+    "text": "on a hair trigger",
+    "meaning": "ready to react explosively at the slightest provocation",
+    "tags": [
+      "sensitive",
+      "reaction"
+    ]
+  },
+  {
+    "id": "id-toothpaste-tube",
+    "text": "you can’t put the toothpaste back in the tube",
+    "meaning": "some things, once done or said, cannot be undone",
+    "tags": [
+      "finality",
+      "regret"
+    ]
+  }
+]

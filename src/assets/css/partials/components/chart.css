@@ -1,0 +1,170 @@
+.chart{width:100%;background:transparent;border:1px solid var(--rule);padding:var(--space-3)}
+.chart__title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.chart__svg{width:100%;display:block}
+.chart__line{fill:none;stroke:var(--accent);stroke-width:1.5}
+.chart__area{fill:var(--accent);opacity:.12}
+.chart__axis{stroke:var(--rule);stroke-width:1}
+.chart__tick{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2)}
+.chart__bar{fill:var(--accent)}
+.chart__bar--mute{fill:var(--bg-3)}
+.chart__bar--bad{fill:var(--bad)}
+.chart__bar--warn{fill:color-mix(in oklab, var(--bad) 55%, var(--accent))}
+.chart__bar--ok{fill:var(--good, var(--accent))}
+.chart__bar-label{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2);dominant-baseline:central}
+.chart__dot{fill:var(--accent)}
+/* Lesson-trends small multiples. .chart__line above sets stroke, and a
+   CSS property beats an SVG presentation attribute, so a per-series
+   stroke="" on the element is ignored -- these two rules are what
+   actually colour the lines. Same specificity as .chart__line, declared
+   after it, so they win. */
+.chart__line--wpm{stroke:var(--accent)}
+.chart__line--acc{stroke:var(--good, var(--accent))}
+.chart__panel-title{fill:var(--fg-1);font-weight:600}
+.chart__panel-caption{fill:var(--fg-2)}
+/* A lesson with a single attempt has no line to draw, only a marker.
+   These must NOT reuse .chart__line, which sets fill:none. */
+.chart__point{stroke:none}
+.chart__point--wpm{fill:var(--accent)}
+.chart__point--acc{fill:var(--good, var(--accent))}
+.stats-section__lede{margin:.25rem 0 .75rem;color:var(--fg-2);font-size:var(--fs-300);line-height:1.5}
+.stats-section__lede:empty{display:none}
+
+/* Character report table — sortable per-character breakdown. */
+.char-table__wrap{max-height:520px;overflow-y:auto;border:1px solid var(--rule);border-radius:var(--radius)}
+.char-table{width:100%;border-collapse:collapse;font-size:var(--fs-200)}
+.char-table th, .char-table td{padding:.5rem .8rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+.char-table tbody tr:last-child td{border-bottom:0}
+.char-table tbody tr:hover{background:var(--bg-2)}
+.char-table th{
+  font-family:var(--font-sans);
+  color:var(--fg-2);font-weight:600;cursor:pointer;user-select:none;font-size:.72rem;
+  background:var(--bg-0);position:sticky;top:0;z-index:1;
+  border-bottom:2px solid var(--rule);text-transform:none;letter-spacing:normal}
+.char-table th:hover{color:var(--fg-0);background:var(--bg-2)}
+.char-table th.num, .char-table td.num{text-align:right}
+.char-table th.is-asc::after{content:" ↑";color:var(--accent)}
+.char-table th.is-desc::after{content:" ↓";color:var(--accent)}
+.char-table .tabular{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:.82rem;color:var(--fg-1)}
+.char-table__char{font-family:var(--font-mono);font-size:1rem;color:var(--accent);font-weight:600;width:3.5em}
+.char-table__when{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+
+/* ── Keys at a glance -- mastery strip A-Z ──────────────────── */
+.key-strip{display:flex;flex-direction:column;gap:var(--space-3)}
+.key-strip__legend{
+  display:flex;flex-wrap:wrap;gap:var(--space-3);margin:0;
+  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.04em;
+  color:var(--fg-2);
+}
+.key-strip__legend-item{display:inline-flex;align-items:center;gap:.4rem}
+.key-strip__swatch{
+  display:inline-block;width:14px;height:14px;border-radius:0;
+  border:1px solid var(--rule);
+}
+.key-strip__swatch[data-status="mastered"]{background:color-mix(in oklab, var(--good) 60%, var(--bg-2))}
+.key-strip__swatch[data-status="learning"]{background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
+.key-strip__swatch[data-status="untyped"]{background:var(--bg-2)}
+
+.key-strip__row{
+  display:grid;grid-template-columns:repeat(13, minmax(0, 1fr));
+  gap:.35rem;
+}
+@media (min-width:768px){.key-strip__row{grid-template-columns:repeat(26, minmax(0, 1fr))}}
+.key-strip__tile{
+  aspect-ratio:1;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-sans);font-weight:700;font-size:var(--fs-300);
+  border:1px solid var(--rule);border-radius:0;
+  background:var(--bg-2);color:var(--fg-1);
+  cursor:help;min-height:0;padding:0;
+  transition:transform var(--t-fast), border-color var(--t-fast);
+}
+.key-strip__tile:hover{transform:translateY(-1px);border-color:var(--fg-0)}
+.key-strip__tile[data-status="mastered"]{
+  background:color-mix(in oklab, var(--good) 55%, var(--bg-2));
+  color:var(--bg-0);border-color:var(--good);
+}
+.key-strip__tile[data-status="learning"]{
+  background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2));
+  color:var(--fg-0);border-color:var(--fg-0);
+}
+.key-strip__tile[data-status="untyped"]{
+  background:var(--bg-2);color:var(--fg-3);
+  border-style:dashed;
+}
+
+/* ── Bigram chord diagram ────────────────────────────────────────
+   Every colour here is a theme token or a color-mix of theme tokens,
+   so the six bundled themes and any custom one all get a coherent
+   chart without a single literal hex.
+
+   These are CSS PROPERTIES on purpose, not presentation attributes on
+   the elements. A property beats an attribute, so a fill="" written by
+   the renderer would be silently overridden by any class rule that
+   sets fill -- the exact trap .chart__line{fill:none} set for the
+   lesson-trends markers. Keeping the colour entirely in CSS means
+   there is only one place it can come from. */
+.chart__svg--chord{max-height:min(74vh, 620px)}
+.chord__caption{fill:var(--fg-3)}
+
+.chord__arc{fill:var(--accent);stroke:none;opacity:.85}
+.chord__arc.is-active{opacity:1}
+.chord__label{
+  font-family:var(--font-sans);font-size:15px;font-weight:700;
+  fill:var(--fg-2);pointer-events:none;
+}
+.chord__label.is-active{fill:var(--fg-0)}
+
+.chord__ribbon{stroke:none;opacity:.62;cursor:pointer;transition:opacity var(--t-fast)}
+.chord__ribbon--clean{fill:var(--good)}
+.chord__ribbon--ok{fill:color-mix(in oklab, var(--good) 45%, var(--warn))}
+.chord__ribbon--warn{fill:var(--warn)}
+.chord__ribbon--bad{fill:var(--bad)}
+.chord__ribbon:hover{opacity:.95}
+.chord__ribbon.is-dimmed{opacity:.3}
+.chord__ribbon.is-selected{opacity:1;stroke:var(--fg-0);stroke-width:1}
+.chord__ribbon:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.chord-legend{
+  display:flex;flex-wrap:wrap;gap:var(--space-3);margin:.6rem 0 0;
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.04em;color:var(--fg-2);
+}
+.chord-legend__item{display:inline-flex;align-items:center;gap:.4rem}
+.chord-legend__swatch{
+  display:inline-block;width:14px;height:14px;border-radius:0;
+  border:1px solid var(--rule);
+}
+.chord-legend__swatch[data-sev="clean"]{background:var(--good)}
+.chord-legend__swatch[data-sev="ok"]{background:color-mix(in oklab, var(--good) 45%, var(--warn))}
+.chord-legend__swatch[data-sev="warn"]{background:var(--warn)}
+.chord-legend__swatch[data-sev="bad"]{background:var(--bad)}
+
+.chord-chains{margin-top:var(--space-4)}
+.chord-chains__head{
+  display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule);
+}
+.chord-chains__bigram{
+  font-family:var(--font-mono);font-size:var(--fs-500);font-weight:700;
+  color:var(--accent);letter-spacing:.06em;
+}
+.chord-chains__meta{color:var(--fg-2);font-size:var(--fs-200)}
+.chord-chains__cols{display:grid;grid-template-columns:1fr;gap:var(--space-4);margin-top:var(--space-3)}
+@media (min-width:640px){.chord-chains__cols{grid-template-columns:1fr 1fr}}
+.chord-chains__col-title{
+  margin:0 0 .4rem;font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.chord-chains__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
+.chord-chains__empty{color:var(--fg-3);font-size:var(--fs-200);line-height:1.5;max-width:62ch}
+.chord-chain{display:grid;grid-template-columns:5.5em 1fr 3.5em;align-items:center;gap:.5rem}
+.chord-chain__text{font-family:var(--font-mono);font-size:var(--fs-300);letter-spacing:.08em}
+.chord-chain__base{color:var(--fg-2)}
+.chord-chain__new{color:var(--accent);font-weight:700}
+.chord-chain__bar{display:block;height:8px;background:var(--bg-2);border-radius:var(--radius-pill);overflow:hidden}
+.chord-chain__fill{display:block;height:100%;border-radius:var(--radius-pill)}
+.chord-chain__fill[data-sev="clean"]{background:var(--good)}
+.chord-chain__fill[data-sev="ok"]{background:color-mix(in oklab, var(--good) 45%, var(--warn))}
+.chord-chain__fill[data-sev="warn"]{background:var(--warn)}
+.chord-chain__fill[data-sev="bad"]{background:var(--bad)}
+.chord-chain__n{
+  font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-3);
+  text-align:right;font-variant-numeric:tabular-nums;
+}

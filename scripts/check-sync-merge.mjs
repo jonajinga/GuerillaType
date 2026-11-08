@@ -1,0 +1,1009 @@
+/* The sync fold, held to its laws. Run: npm run sync-merge
+   Uses node:test -- no new dependency, no browser, no network.
+
+   src/assets/js/sync/merge.js has four rules for four kinds of data. This
+   file does not test them one function at a time; it simulates DEVICES
+   (a profile, an id, and the three things a device does: type, upload,
+   catch up) and checks what a person would see.
+
+   The test that matters most is "THE ROUND TRIP". The first design of
+   this sync uploaded a device's totals as that device's contribution.
+   That works until a device has caught up with another one: its totals
+   then include the other device's work, the next upload hands that work
+   back as its own, and the account inflates a little on every round
+   trip. Nothing in a single-device or two-blob test shows it. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  mergeRemote, mergeSnapshot, toBlob, ownOf, comparable, recomputeStreak, unionById, maxByField, lwwFields,
+  ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
+} from "../src/assets/js/sync/merge.js";
+import { SESSIONS_CAP, MISSED_WORDS_CAP } from "../src/assets/js/engine/limits.js";
+import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const eq = (a, b, msg) => assert.deepEqual(clone(a), clone(b), msg);
+
+function blank(id = "11111111-2222-4333-8444-555555555555", name = "Default") {
+  return {
+    version: 8, id, name, createdAt: "2026-01-01T00:00:00.000Z",
+    settings: { layout: "qwerty", language: "en-1k" },
+    preferences: { soundTheme: "off", physicalKeyboard: false },
+    lifetime: { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null },
+    perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {},
+    missedWords: {}, missedWordsPeak: 0, sessions: [], daily: {}, hourly: {},
+    achievements: [], testBests: {}, challengeBests: {}, lessonBests: {}, lessonResults: [],
+    sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
+    gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
+    collections: [],
+    skill: { tracks: {}, days: {}, peak: 0 },
+  };
+}
+
+/* A device: a browser with a profile in it. */
+let seq = 0;
+function device(id, profile = blank()) {
+  return { id, p: clone(profile) };
+}
+/* One finished run, written the way session-recorder.js writes it: the
+   totals go up, the day and hour buckets go up, the model is replaced. */
+function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 30000, keys = { a: 5 }, miss = [], at, xp = 0 } = {}) {
+  /* `xp` writes the OLD XP (removed in schema 8), the way a device still
+     on an older build keeps adding it: for the tests that it cannot come
+     back. */
+  const p = dev.p;
+  const stamp = at || `${day}T${hour}:00:${String(seq++ % 60).padStart(2, "0")}.000Z`;
+  p.sessions.unshift({ id: `s_${dev.id}_${seq}`, at: stamp, mode: "time", wpm, acc, chars, correctChars: chars - 3, ms, suspect: false });
+  p.lifetime.sessions += 1; p.lifetime.chars += chars; p.lifetime.correctChars += chars - 3; p.lifetime.totalMs += ms;
+  p.lifetime.bestTestWpm = Math.max(p.lifetime.bestTestWpm, wpm); p.lifetime.bestTestAcc = Math.max(p.lifetime.bestTestAcc, acc);
+  // The setup's personal best, as the recorder keeps it (engine/test-rules.js).
+  const bk = "time:30|en-1k|-|standard|qwerty";
+  if (!p.testBests[bk] || wpm > p.testBests[bk].wpm) p.testBests[bk] = { wpm, acc, raw: wpm + 2, cons: 80, at: stamp, id: `s_${dev.id}_${seq}` };
+  const d = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 }; d.sessions++; d.timeMs += ms; d.chars += chars; p.daily[day] = d;
+  if (xp > 0) { p.lifetime.xp = (p.lifetime.xp || 0) + xp; d.xp = (d.xp || 0) + xp; }
+  const hk = `${day}T${hour}`;
+  const h = p.hourly[hk] || { sessions: 0, timeMs: 0, chars: 0 }; h.sessions++; h.timeMs += ms; h.chars += chars; p.hourly[hk] = h;
+  for (const [k, n] of Object.entries(keys)) {
+    const e = p.perKey[k] || { n: 0, errors: 0, sumMs: 0 }; e.n = Math.min(200, e.n + n); e.sumMs += n * 100; p.perKey[k] = e;
+    const c = p.perCharDetail[k] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null }; c.n += n; c.sumMs += n * 100; c.lastSeen = Date.parse(stamp); p.perCharDetail[k] = c;
+    const f = p.perFinger["L-index"] || { n: 0, errors: 0, sumMs: 0 }; f.n += n; f.sumMs += n * 100; p.perFinger["L-index"] = f;
+  }
+  for (const w of miss) { const e = p.missedWords[w] || { n: 0, last: 0, since: Date.parse(stamp) }; e.n++; e.last = Date.parse(stamp); p.missedWords[w] = e; }
+  p.modelAt = stamp;
+  return dev;
+}
+const upload = (dev) => clone(toBlob(dev.p, dev.id, "2026-06-01T00:00:00.000Z"));
+function catchUp(dev, blobs) { dev.p = mergeRemote(dev.p, blobs, { deviceId: dev.id, now: Date.parse("2026-06-01T00:00:00Z") }); return dev; }
+
+/* ---------------- rule 1: additive ---------------- */
+
+test("a device uploads what IT did, not what it shows", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const b = type(device("devB"), { day: "2026-03-01", chars: 40 });
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 140, "the laptop now shows both");
+  assert.equal(a.p.daily["2026-03-01"].chars, 140);
+  // ...but what it would upload is still only its own hundred.
+  eq(ownOf(a.p).lifetime, { sessions: 1, chars: 100, correctChars: 97, totalMs: 30000 });
+  eq(ownOf(a.p).daily, { "2026-03-01": { sessions: 1, timeMs: 30000, chars: 100 } });
+});
+
+test("THE ROUND TRIP: catching up and uploading again inflates nothing", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100, keys: { a: 10 } });
+  const b = type(device("devB"), { day: "2026-03-02", chars: 40, keys: { a: 4 } });
+  // A catches up with B, types some more, and uploads.
+  catchUp(a, [upload(b)]);
+  type(a, { day: "2026-03-03", chars: 7, keys: { a: 1 } });
+  const aBlob = upload(a);
+  // B catches up with A; then both go round again, twice.
+  catchUp(b, [aBlob]);
+  for (let i = 0; i < 2; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
+  // A third device that has typed nothing sees exactly what was typed.
+  const c = catchUp(device("devC"), [upload(a), upload(b)]);
+  for (const d of [a, b, c]) {
+    assert.equal(d.p.lifetime.sessions, 3, d.id);
+    assert.equal(d.p.lifetime.chars, 147, d.id);
+    assert.equal(d.p.lifetime.totalMs, 90000, d.id);
+    eq(d.p.daily, {
+      "2026-03-01": { sessions: 1, timeMs: 30000, chars: 100 },
+      "2026-03-02": { sessions: 1, timeMs: 30000, chars: 40 },
+      "2026-03-03": { sessions: 1, timeMs: 30000, chars: 7 },
+    }, d.id);
+    assert.equal(d.p.perCharDetail.a.n, 15, d.id);
+    assert.equal(d.p.perFinger["L-index"].n, 15, d.id);
+  }
+});
+
+test("idempotent: folding the same blobs in again changes nothing", () => {
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the"] });
+  const b = type(device("devB"), { day: "2026-03-02", miss: ["the", "quick"] });
+  const blobs = [upload(b)];
+  catchUp(a, blobs);
+  const once = clone(a.p);
+  catchUp(a, blobs); catchUp(a, blobs);
+  eq(a.p, once);
+});
+
+test("commutative: the order the blobs arrive in does not matter", () => {
+  // One local device, cloned for each ordering: the only thing allowed to
+  // differ between the runs is the order of the list.
+  const start = type(device("devA"), { day: "2026-03-01", keys: { a: 3, b: 9 } });
+  const mk = () => device("devA", start.p);
+  const b = upload(type(device("devB"), { day: "2026-03-02", keys: { a: 8 }, miss: ["fox"] }));
+  const c = upload(type(device("devC"), { day: "2026-03-02", hour: "22", keys: { b: 9, c: 1 }, wpm: 90 }));
+  const d = upload(type(device("devD"), { day: "2026-03-04", keys: { z: 2 } }));
+  const first = catchUp(mk(), [b, c, d]).p;
+  for (const order of [[d, c, b], [c, b, d], [b, d, c]]) eq(catchUp(mk(), order).p, first);
+});
+
+test("convergent: devices that have all seen each other agree", () => {
+  const a = type(type(device("devA"), { day: "2026-03-01", keys: { a: 50 } }), { day: "2026-03-02", wpm: 88 });
+  const b = type(device("devB"), { day: "2026-03-02", keys: { a: 50, b: 3 }, miss: ["lazy"] });
+  const c = type(device("devC"), { day: "2026-03-03", keys: { c: 7 }, acc: 100 });
+  const [ba, bb, bc] = [upload(a), upload(b), upload(c)];
+  catchUp(a, [bb, bc]); catchUp(b, [ba, bc]); catchUp(c, [ba, bb]);
+  eq(comparable(a.p), comparable(b.p));
+  eq(comparable(b.p), comparable(c.p));
+  assert.equal(a.p.lifetime.sessions, 4);
+});
+
+test("the same day on two devices adds up; it does not collapse to one", () => {
+  const a = type(device("devA"), { day: "2026-04-01", chars: 10, ms: 1000 });
+  const b = type(type(device("devB"), { day: "2026-04-01", chars: 20, ms: 2000 }), { day: "2026-04-01", chars: 5, ms: 500 });
+  catchUp(a, [upload(b)]);
+  eq(a.p.daily["2026-04-01"], { sessions: 3, timeMs: 3500, chars: 35 });
+});
+
+test("a device that goes away takes only its own contribution with it", () => {
+  // The base is recomputed from scratch on every pull, so a blob that is
+  // no longer in the account stops counting. (Deleting a device's data is
+  // not a feature yet; this is what keeps it possible.)
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const b = upload(type(device("devB"), { day: "2026-03-02", chars: 40 }));
+  catchUp(a, [b]);
+  assert.equal(a.p.lifetime.chars, 140);
+  catchUp(a, []);
+  assert.equal(a.p.lifetime.chars, 100);
+  eq(Object.keys(a.p.daily), ["2026-03-01"]);
+});
+
+test("our own blob in the list is ignored, so a device can never count itself twice", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  catchUp(a, [upload(a)]);
+  assert.equal(a.p.lifetime.chars, 100);
+  assert.equal(a.p.daily["2026-03-01"].sessions, 1);
+});
+
+test("a contribution is never negative, even from totals somebody edited by hand", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  catchUp(a, [upload(type(device("devB"), { day: "2026-03-01", chars: 40 }))]);
+  a.p.lifetime.chars = 5;                      // below the base of 40
+  a.p.daily["2026-03-01"].chars = 5;
+  assert.equal(ownOf(a.p).lifetime.chars, 0);
+  assert.equal(ownOf(a.p).daily["2026-03-01"].chars, 0);
+});
+
+test("lifetime bests of counted tests are the best anywhere; the streak is recomputed across devices", () => {
+  // Laptop Monday and Tuesday, phone Wednesday. Each alone thinks the
+  // streak broke; together it is three days.
+  const laptop = type(type(device("devA"), { day: "2026-03-02", wpm: 80, acc: 95 }), { day: "2026-03-03", wpm: 70 });
+  const phone = type(device("devB"), { day: "2026-03-04", wpm: 60, acc: 99 });
+  catchUp(laptop, [upload(phone)]);
+  assert.equal(laptop.p.lifetime.streakDays, 3);
+  assert.equal(laptop.p.lifetime.lastDay, "2026-03-04");
+  assert.equal(laptop.p.lifetime.bestTestWpm, 80);
+  assert.equal(laptop.p.lifetime.bestTestAcc, 99);
+  eq(recomputeStreak({ "2026-03-01": { sessions: 1 }, "2026-03-02": { sessions: 1 }, "2026-03-05": { sessions: 1 }, "2026-03-06": { sessions: 1 } }),
+    { streakDays: 2, lastDay: "2026-03-06" });
+});
+
+/* ---------------- the old XP: removed in schema 8 ----------------
+
+   XP used to be a sum like `chars`, kept as lifetime.xp and
+   daily[day].xp. The owner removed it on 7 November 2026: XP now
+   measures skill (engine/skill.js, below). A device still on an older
+   build keeps adding the old XP and uploads it in its contribution, and
+   a backup from before has it. None of those may bring it back. */
+
+test("the old XP: a device still on an older build cannot bring it back", () => {
+  const a = type(device("devA"), { day: "2026-05-01" });
+  const old = type(device("devOld"), { day: "2026-05-01", xp: 120 });
+  const blob = upload(old);
+  blob.own.lifetime.xp = 120;                  // an older build sends it
+  blob.own.daily["2026-05-01"].xp = 120;
+  catchUp(a, [blob]);
+  assert.equal("xp" in a.p.lifetime, false);
+  assert.equal("xp" in a.p.daily["2026-05-01"], false);
+  assert.equal(a.p.daily["2026-05-01"].sessions, 2, "and everything else still adds up");
+  assert.equal("xp" in ownOf(a.p).lifetime, false, "and none is uploaded");
+  assert.equal("xp" in a.p.sync.base.lifetime, false, "nor kept in the base");
+});
+
+test("the old XP: a local copy that has not migrated loses it in the fold", () => {
+  const a = type(device("devA"), { day: "2026-05-01", xp: 60 });
+  const b = type(device("devB"), { day: "2026-05-02" });
+  catchUp(a, [upload(b)]);
+  assert.equal("xp" in a.p.lifetime, false);
+  assert.equal(Object.values(a.p.daily).some((d) => "xp" in d), false);
+});
+
+test("the old XP: a backup that has it brings none back", () => {
+  const a = type(device("devA"), { day: "2026-05-01" });
+  const backup = type(device("devA"), { day: "2026-05-02", xp: 80 }).p;
+  const merged = mergeSnapshot(a.p, backup, { now: Date.parse("2026-06-01T00:00:00Z") });
+  assert.equal("xp" in merged.lifetime, false);
+  assert.equal(Object.values(merged.daily).some((d) => "xp" in d), false);
+  const kept = mergeSnapshot({ ...a.p, sync: { base: {} } }, backup, { keepTotals: true, now: Date.parse("2026-06-01T00:00:00Z") });
+  assert.equal("xp" in kept.lifetime, false, "nor into a syncing profile");
+});
+
+/* ---------------- skill: XP and levels (engine/skill.js) ----------------
+
+   Per track (a layout and a kind of input), a table of evidence: the
+   pace, each key and each pair, each a window that the fold settles
+   entry by entry (more presses, then the newer), never by adding, as it
+   does the adaptive model. The reading shown goes with the copy typed
+   last, the day readings by time, and the peak level is the higher. */
+
+const REF = buildReference("the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" "));
+/* A device's runs on one track, from a seed: keys at about `ms` each. */
+function practise(track, { seed, runs = 6, ms = 220, at = Date.parse("2026-05-01T10:00:00Z") }) {
+  let x = seed;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let t = track || newTrack();
+  for (let r = 0; r < runs; r++) {
+    const keys = [];
+    let prev = null;
+    for (let i = 0; i < 300; i++) {
+      const w = REF.words[Math.floor(rnd() * REF.words.length)] + " ";
+      for (const ch of w) { keys.push({ prev, ch, ok: rnd() > 0.02, ms: prev ? ms * (0.6 + rnd() * 0.8) : NaN }); prev = ch; }
+    }
+    t = feedRun(t, { keys, seconds: 60, at: at + r * 3600e3, cons: 80, lang: "en-1k" }).track;
+  }
+  const rd = reading(t, REF);
+  return { ...t, cur: curOf(rd, t.at) };
+}
+function withSkill(dev, tid, opts, peakDay = "2026-05-01") {
+  const t = practise(dev.p.skill.tracks[tid], opts);
+  dev.p.skill.tracks[tid] = t;
+  dev.p.skill.days[peakDay] = { ...(dev.p.skill.days[peakDay] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, null] };
+  dev.p.skill.peak = Math.max(dev.p.skill.peak, t.cur.l);
+  return dev;
+}
+
+test("skill: two devices fold to one table, one XP and one level, in any order", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 1, ms: 200 });
+  const b = withSkill(type(device("devB"), { day: "2026-05-02" }), "qwerty|keyboard", { seed: 2, ms: 260, at: Date.parse("2026-05-02T10:00:00Z") }, "2026-05-02");
+  const c = device("devC");
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); catchUp(c, [upload(b), upload(a)]);
+  eq(a.p.skill, b.p.skill);
+  eq(c.p.skill, a.p.skill);
+  assert.equal(a.p.skill.tracks["qwerty|keyboard"].cur.at, b.p.skill.tracks["qwerty|keyboard"].cur.at, "the reading shown is from the device typed last");
+  assert.ok(a.p.skill.tracks["qwerty|keyboard"].cur.w < 60, "B typed last, and slower: the level shown is B's");
+  assert.equal(Object.keys(a.p.skill.days).length, 2, "each device's day reading is kept");
+  const once = clone(a.p.skill);
+  catchUp(a, [upload(b)]); catchUp(a, [upload(b)]);
+  eq(a.p.skill, once, "folding the same blobs in again changes nothing");
+});
+
+test("skill: THE ROUND TRIP adds nothing: a table is never summed", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 3 });
+  const b = type(device("devB"), { day: "2026-05-02" });
+  for (let i = 0; i < 4; i++) { catchUp(b, [upload(a)]); catchUp(a, [upload(b)]); }
+  const pace = a.p.skill.tracks["qwerty|keyboard"].pace;
+  assert.ok(pace[0] <= 3000, "the pace window stays a window");
+  eq(b.p.skill, a.p.skill);
+});
+
+test("skill: a touch screen's track never mixes with a keyboard's, and the peak is the higher", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 4, ms: 180 });
+  const b = withSkill(type(device("devB"), { day: "2026-05-01" }), "qwerty|touch", { seed: 5, ms: 400 });
+  const kb = clone(a.p.skill.tracks["qwerty|keyboard"]), touch = clone(b.p.skill.tracks["qwerty|touch"]);
+  catchUp(a, [upload(b)]);
+  eq(a.p.skill.tracks["qwerty|keyboard"], kb);
+  eq(a.p.skill.tracks["qwerty|touch"], touch);
+  assert.equal(a.p.skill.peak, Math.max(kb.cur.l, touch.cur.l));
+});
+
+test("skill: a blob from a device that predates it takes nothing away, and garbage is dropped", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 6 });
+  const mine = clone(a.p.skill);
+  const old = upload(type(device("devOld"), { day: "2026-05-01" }));
+  delete old.skill;
+  catchUp(a, [old]);
+  eq(a.p.skill, cleanSkill(mine));
+  const bad = upload(type(device("devBad"), { day: "2026-05-01" }));
+  bad.skill = { tracks: { "qwerty|keyboard": { pace: "x" }, "<b>|touch": mine.tracks["qwerty|keyboard"] }, days: { nope: 1 }, peak: "99" };
+  catchUp(a, [bad]);
+  eq(a.p.skill, cleanSkill(mine));
+});
+
+/* ---------------- rule 2: model ---------------- */
+
+test("a new device adopts the established model instead of starting from nothing", () => {
+  const old = type(device("devA"), { day: "2026-03-01", keys: { a: 150, s: 90 } });
+  const fresh = catchUp(device("devB"), [upload(old)]);
+  eq(fresh.p.perKey.a, { n: 150, errors: 0, sumMs: 15000 });
+  eq(fresh.p.perKey.s, { n: 90, errors: 0, sumMs: 9000 });
+});
+
+test("the model is never summed: two devices at the cap stay at the cap", () => {
+  const a = type(device("devA"), { day: "2026-03-01", keys: { a: 200 }, at: "2026-03-01T10:00:00.000Z" });
+  const b = type(device("devB"), { day: "2026-03-02", keys: { a: 200 }, at: "2026-03-02T10:00:00.000Z" });
+  b.p.perKey.a.sumMs = 31000;                  // B is the slower, later keyboard
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.perKey.a.n, 200, "a sum would be 400, which adaptive.js can never produce");
+  // Between equals, whichever device typed most recently.
+  assert.equal(a.p.perKey.a.sumMs, 31000);
+});
+
+test("adopting a model and uploading it again cannot inflate it", () => {
+  const a = type(device("devA"), { day: "2026-03-01", keys: { a: 120 } });
+  const b = type(device("devB"), { day: "2026-03-02", keys: { b: 30 } });
+  for (let i = 0; i < 4; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
+  eq(a.p.perKey, { a: { n: 120, errors: 0, sumMs: 12000 }, b: { n: 30, errors: 0, sumMs: 3000 } });
+  eq(b.p.perKey, a.p.perKey);
+});
+
+test("Reset adaptive model on one device resets it for the profile", () => {
+  const a = type(device("devA"), { day: "2026-03-01", keys: { a: 150 } });
+  const b = type(device("devB"), { day: "2026-03-01", keys: { a: 60, b: 20 } });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.perCharDetail.a.n, 210);
+  // The reset, as settings does it: clear the five maps, stamp an epoch,
+  // and fold the cleared counters back out of the base.
+  const RESET = "2026-03-05T00:00:00.000Z";
+  Object.assign(a.p, { perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {}, modelEpoch: RESET, modelAt: null });
+  a.p.sync.base.perFinger = {}; a.p.sync.base.perCharDetail = {};
+  // B has not heard yet. A catching up with B's OLD blob must not bring it back.
+  catchUp(a, [upload(b)]);
+  eq(a.p.perKey, {}); eq(a.p.perCharDetail, {}); eq(a.p.perFinger, {});
+  // B hears about it and drops its own model too -- but not its activity.
+  catchUp(b, [upload(a)]);
+  eq(b.p.perKey, {}); eq(b.p.perCharDetail, {}); eq(b.p.perFinger, {});
+  assert.equal(b.p.modelEpoch, RESET);
+  assert.equal(b.p.lifetime.sessions, 2, "sessions and totals are not part of the model");
+  assert.equal(Object.keys(b.p.daily).length, 1);
+  // Typing after the reset counts again, and sums across devices as before.
+  type(a, { day: "2026-03-06", keys: { a: 5 } }); type(b, { day: "2026-03-06", keys: { a: 2 } });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.perCharDetail.a.n, 7);
+  assert.equal(b.p.perCharDetail.a.n, 7);
+  assert.equal(a.p.perKey.a.n, 5);
+});
+
+test("missed words take the highest count and the latest sighting, not a sum", () => {
+  const a = type(type(device("devA"), { day: "2026-03-01", miss: ["the"] }), { day: "2026-03-02", miss: ["the"] });
+  const b = type(device("devB"), { day: "2026-03-04", miss: ["the", "quick"] });
+  for (let i = 0; i < 3; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
+  assert.equal(a.p.missedWords.the.n, 2);
+  assert.equal(a.p.missedWords.quick.n, 1);
+  assert.equal(new Date(a.p.missedWords.the.last).toISOString().slice(0, 10), "2026-03-04");
+  eq(a.p.missedWords, b.p.missedWords);
+});
+
+test("clearing the missed-words list on one device clears it on the others, and stays cleared", () => {
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the", "fox"] });
+  const b = type(device("devB"), { day: "2026-03-01", miss: ["lazy"] });
+  catchUp(a, [upload(b)]);
+  a.p.missedWords = {}; a.p.resets = { missed: "2026-03-02T00:00:00.000Z" };
+  catchUp(a, [upload(b)]);
+  eq(a.p.missedWords, {}, "B's old blob must not bring the list back");
+  catchUp(b, [upload(a)]);
+  eq(b.p.missedWords, {});
+  // A word missed AFTER the reset is new information and survives.
+  type(b, { day: "2026-03-03", miss: ["dog"] });
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.missedWords), ["dog"]);
+});
+
+test("a device that has not heard of a clear keeps only what it missed after the clear", () => {
+  const a = device("devA"), b = device("devB");
+  // B misses "fox" five times before the clear, on the same day.
+  type(b, { day: "2026-03-01", miss: ["fox", "fox", "fox", "fox", "fox"] });
+  // A clears the list on 2 March; B has not heard yet.
+  a.p.resets = { missed: "2026-03-02T00:00:00.000Z" };
+  // B misses "fox" once more, and "dog" for the first time, after the clear.
+  type(b, { day: "2026-03-03", miss: ["fox", "dog"] });
+  catchUp(a, [upload(b)]);
+  // The five pre-clear misses are gone; "dog", missed after the clear, stays.
+  eq(Object.keys(a.p.missedWords), ["dog"]);
+  eq(a.p.missedWords.dog.n, 1);
+});
+
+test("the missed-words list is trimmed to the same cap the recorder uses", () => {
+  const a = device("devA"), b = device("devB");
+  for (let i = 0; i < MISSED_WORDS_CAP; i++) a.p.missedWords["a" + i] = { n: 1, last: Date.parse("2026-05-01") + i };
+  for (let i = 0; i < 40; i++) b.p.missedWords["b" + i] = { n: 9, last: Date.parse("2026-05-30") };
+  catchUp(a, [upload(b)]);
+  assert.equal(Object.keys(a.p.missedWords).length, MISSED_WORDS_CAP);
+  assert.ok("b0" in a.p.missedWords && "b39" in a.p.missedWords, "the recent, often-missed words are the ones kept");
+});
+
+/* ---------------- rule 3: best / union ---------------- */
+
+test("sessions are a union by id, newest first, capped; nothing is counted twice", () => {
+  const a = type(type(device("devA"), { day: "2026-03-01" }), { day: "2026-03-03" });
+  const b = type(device("devB"), { day: "2026-03-02" });
+  catchUp(a, [upload(b)]); catchUp(a, [upload(b)]);
+  eq(a.p.sessions.map((s) => s.at.slice(0, 10)), ["2026-03-03", "2026-03-02", "2026-03-01"]);
+  const many = Array.from({ length: SESSIONS_CAP + 40 }, (_, i) => ({ id: "x" + i, at: new Date(Date.parse("2026-01-01") + i * 60000).toISOString(), wpm: 1 }));
+  const big = device("devC"); big.p.sessions = many.slice().reverse();
+  catchUp(a, [upload(big)]);
+  assert.equal(a.p.sessions.length, SESSIONS_CAP);
+  assert.equal(a.p.sessions[0].at.slice(0, 10), "2026-03-03");
+});
+
+test("a run's setup and its reason for no best travel with it, untouched by a fold", () => {
+  const a = device("devA");
+  const b = device("devB");
+  const run = { id: "s_setup", at: "2026-03-04T10:00:00.000Z", mode: "time", duration: 60, wpm: 70, acc: 97, chars: 350, correctChars: 340, ms: 60000, suspect: false, lang: "en-5k", layout: "dvorak", extras: "pn", rule: "assisted" };
+  const early = { id: "s_early", at: "2026-03-04T11:00:00.000Z", mode: "time", duration: 60, wpm: 90, acc: 98, chars: 60, correctChars: 59, ms: 6600, suspect: false, rule: "standard", noBest: "early" };
+  b.p.sessions = [early, run];
+  catchUp(a, [upload(b)]);
+  const got = Object.fromEntries(a.p.sessions.map((s) => [s.id, s]));
+  eq(got.s_setup, run, "the extras, the rule level, the list and the layout arrive as they left");
+  eq(got.s_early, early, "and so does why a run set no best");
+  const again = mergeRemote(a.p, [upload(b)], { deviceId: "devA" });
+  eq(again.sessions, a.p.sessions, "a second fold changes nothing");
+});
+
+test("personal bests per setup: the faster whole run per key, across devices", () => {
+  const a = device("devA"), b = device("devB");
+  const k60 = "time:60|en-1k|-|standard|qwerty", k60p = "time:60|en-1k|p|standard|qwerty", kq = "quote:short|-|-|assisted|dvorak";
+  a.p.testBests = { [k60]: { wpm: 80, acc: 96, raw: 82, cons: 78, at: "2026-03-02T10:00:00.000Z", id: "s_a1" }, [k60p]: { wpm: 61, acc: 95, raw: 63, cons: 75, at: "2026-03-02T11:00:00.000Z", id: "s_a2" } };
+  b.p.testBests = { [k60]: { wpm: 84, acc: 94, raw: 86, cons: 70, at: "2026-03-03T10:00:00.000Z", id: "s_b1" }, [kq]: { wpm: 66, acc: 99, raw: 67, cons: 81, at: "2026-03-01T10:00:00.000Z", id: "s_b2" } };
+  const ba = upload(a), bb = upload(b);
+  eq(ba.testBests, a.p.testBests, "a blob carries the bests per setup");
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  eq(a.p.testBests[k60], b.p.testBests[k60], "both devices keep the same record for a setup");
+  assert.equal(a.p.testBests[k60].id, "s_b1", "the faster run, whole");
+  assert.equal(a.p.testBests[k60p].wpm, 61, "a setup only one device has comes across");
+  assert.equal(a.p.testBests[kq].wpm, 66);
+  eq(comparable(a.p).testBests, comparable(b.p).testBests, "convergent");
+  eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).testBests, a.p.testBests, "idempotent");
+});
+
+test("a quote's own best: the faster whole run per quote, rules and layout, its name with it", () => {
+  /* qid keys share testBests with the setup bests (engine/test-rules.js,
+     quoteBestKey), so they merge the same way: per key, the faster run
+     whole, its first words and author included. */
+  const a = device("devA"), b = device("devB");
+  const qs = "qid:q-do-love|standard|qwerty", qa = "qid:q-do-love|assisted|qwerty", qo = "qid:q-other|standard|qwerty";
+  const rec = (wpm, at, id) => ({ wpm, acc: 97, raw: wpm + 1, cons: 80, at, id, t: "The only way to do great...", by: "Steve Jobs" });
+  a.p.testBests = { [qs]: rec(71, "2026-03-02T10:00:00.000Z", "s_a1"), [qa]: rec(90, "2026-03-02T11:00:00.000Z", "s_a2") };
+  b.p.testBests = { [qs]: rec(77, "2026-03-04T10:00:00.000Z", "s_b1"), [qo]: { ...rec(55, "2026-03-01T10:00:00.000Z", "s_b2"), t: "Another quote", by: "Someone" } };
+  const ba = upload(a), bb = upload(b);
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  eq(a.p.testBests[qs], b.p.testBests[qs], "both devices keep the same record for the quote");
+  assert.equal(a.p.testBests[qs].id, "s_b1", "the faster run, a later one here");
+  assert.equal(a.p.testBests[qs].t, "The only way to do great...", "with the quote's first words");
+  assert.equal(b.p.testBests[qa].wpm, 90, "another rule level is a best of its own, and comes across");
+  assert.equal(a.p.testBests[qo].by, "Someone", "a quote only one device has comes across with its author");
+  eq(comparable(a.p).testBests, comparable(b.p).testBests, "convergent");
+  eq(mergeRemote(b.p, [ba], { deviceId: "devB" }).testBests, b.p.testBests, "idempotent");
+});
+
+test("the old bests never come back: not from an old device's blob, nor from what an old tab wrote here", () => {
+  /* Schema 7 removed modeBests and the lifetime best speed and accuracy
+     for everyone. A device still on the old build uploads them (`best`,
+     `modeBests`) and may have written them into this browser's profile
+     from a tab that was open across the deploy. */
+  const a = type(device("devA"), { day: "2026-03-05", wpm: 61, acc: 95 });
+  a.p.modeBests = { "time:60": { wpm: 190, acc: 100, at: "2026-01-01T00:00:00.000Z" } };
+  a.p.lifetime.bestWpm = 190; a.p.lifetime.bestAccuracy = 100;
+  const old = { ...upload(type(device("devOld"), { day: "2026-03-04", wpm: 50, acc: 90 })) };
+  delete old.testBest; delete old.testBests;
+  old.best = { bestWpm: 210, bestAccuracy: 100 };
+  old.modeBests = { "time:15": { wpm: 210, acc: 100, at: "2026-01-02T00:00:00.000Z" } };
+  catchUp(a, [old]);
+  assert.ok(!("modeBests" in a.p), "no mode bests after a fold, from either side");
+  assert.ok(!("bestWpm" in a.p.lifetime) && !("bestAccuracy" in a.p.lifetime), "and no old lifetime best");
+  assert.equal(a.p.lifetime.bestTestWpm, 61, "the lifetime best is the counted tests' own");
+  assert.equal(a.p.lifetime.bestTestAcc, 95);
+  const blob = upload(a);
+  assert.ok(!("modeBests" in blob) && !("best" in blob), "and a blob no longer carries them");
+  const restored = mergeSnapshot(blank(), { ...clone(a.p), modeBests: { "time:60": { wpm: 300 } }, lifetime: { ...a.p.lifetime, bestWpm: 300 } });
+  assert.ok(!("modeBests" in restored) && !("bestWpm" in restored.lifetime), "nor does a backup file that has them");
+});
+
+test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {
+  const x = { "time:60": { wpm: 80, acc: 97, at: "2026-03-02T10:00:00.000Z" } };
+  const y = { "time:60": { wpm: 70, acc: 99, at: "2026-03-03T10:00:00.000Z" }, "time:30": { wpm: 55, acc: 90, at: "2026-03-01T00:00:00.000Z" } };
+  const m = maxByField(x, y);
+  eq(m["time:60"], { wpm: 80, acc: 97, at: "2026-03-02T10:00:00.000Z" });
+  eq(m["time:30"], y["time:30"]);
+  eq(maxByField(y, x), m, "and it does not depend on which side is which");
+  // Equal speed: the run that set it first keeps the record.
+  const tie = maxByField({ k: { wpm: 60, acc: 90, at: "2026-03-05T00:00:00.000Z" } }, { k: { wpm: 60, acc: 99, at: "2026-03-01T00:00:00.000Z" } });
+  assert.equal(tie.k.at, "2026-03-01T00:00:00.000Z");
+});
+
+test("achievements, lesson bests and lesson history join; the per-lesson index is rebuilt", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.achievements = ["first-steps"]; b.p.achievements = ["night-owl", "first-steps"];
+  a.p.lessonBests = { 3: { wpm: 30, acc: 95, at: "2026-03-01T00:00:00.000Z" } };
+  b.p.lessonBests = { 3: { wpm: 41, acc: 92, at: "2026-03-02T00:00:00.000Z" }, 4: { wpm: 20, acc: 91, at: "2026-03-02T00:00:00.000Z" } };
+  a.p.lessonResults = [{ lessonId: 3, sessionId: "s1", at: "2026-03-01T00:00:00.000Z", wpm: 30 }];
+  b.p.lessonResults = [{ lessonId: 3, sessionId: "s2", at: "2026-03-02T00:00:00.000Z", wpm: 41 }, { lessonId: 4, sessionId: "s3", at: "2026-03-02T01:00:00.000Z", wpm: 20 }];
+  catchUp(a, [upload(b)]);
+  eq(a.p.achievements, ["first-steps", "night-owl"]);
+  assert.equal(a.p.lessonBests[3].wpm, 41);
+  assert.equal(a.p.lessonBests[4].wpm, 20);
+  eq(a.p.sessionsByLesson, { 3: ["s2", "s1"], 4: ["s3"] });
+});
+
+test("un-marking a quote, or resetting a book, on one device sticks on the others", () => {
+  const mark = (at) => ({ wpm: 50, acc: 95, at });
+  const a = device("devA"), b = device("devB");
+  a.p.corpusProgress = { quote: { q1: mark("2026-03-01T00:00:00.000Z"), q2: mark("2026-03-01T00:00:00.000Z") }, poem: { p1: mark("2026-03-01T00:00:00.000Z") } };
+  b.p.corpusProgress = clone(a.p.corpusProgress);
+  a.p.bookProgress = { emma: { typed: { "0:p1": mark("2026-03-01T00:00:00.000Z") }, lastChapter: 0, lastParagraphId: "p1" } };
+  b.p.bookProgress = clone(a.p.bookProgress);
+  // On A: reset one quote, every poem, and the whole book.
+  delete a.p.corpusProgress.quote.q1; a.p.corpusProgress.poem = {}; a.p.bookProgress.emma.typed = {};
+  a.p.resets = { "corpus:quote:q1": "2026-03-02T00:00:00.000Z", "corpus:poem": "2026-03-02T00:00:00.000Z", "book:emma": "2026-03-02T00:00:00.000Z" };
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.corpusProgress.quote), ["q2"], "B still had q1; it must not come back");
+  eq(a.p.corpusProgress.poem, {});
+  eq(a.p.bookProgress.emma.typed, {});
+  catchUp(b, [upload(a)]);
+  eq(Object.keys(b.p.corpusProgress.quote), ["q2"]);
+  eq(b.p.bookProgress.emma.typed, {});
+  // Typed again after the reset: that is new and it counts.
+  b.p.corpusProgress.quote.q1 = mark("2026-03-03T00:00:00.000Z");
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.corpusProgress.quote.q1.at, "2026-03-03T00:00:00.000Z");
+});
+
+test("a book bookmark follows whoever read last, and marks for a different edition are not mixed in", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.bookProgress = { emma: { typed: { "5:p9": { wpm: 40, acc: 95, at: "2026-03-01T00:00:00.000Z" } }, lastChapter: 5, lastParagraphId: "p9", lastPage: 2, sig: "v1" } };
+  // B went back to chapter 2 later. The reader belongs in chapter 2.
+  b.p.bookProgress = { emma: { typed: { "2:p3": { wpm: 50, acc: 96, at: "2026-03-04T00:00:00.000Z" } }, lastChapter: 2, lastParagraphId: "p3", lastPage: 0, sig: "v1" } };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.bookProgress.emma.lastChapter, 2);
+  assert.equal(a.p.bookProgress.emma.lastParagraphId, "p3");
+  eq(Object.keys(a.p.bookProgress.emma.typed).sort(), ["2:p3", "5:p9"]);
+  // A different chapter structure: keep the local marks whole.
+  const c = device("devC");
+  c.p.bookProgress = { emma: { typed: { "1:x": { wpm: 99, acc: 99, at: "2026-04-01T00:00:00.000Z" } }, lastChapter: 1, lastParagraphId: "x", sig: "v2" } };
+  catchUp(a, [upload(b), upload(c)]);
+  assert.ok(!("1:x" in a.p.bookProgress.emma.typed));
+  assert.equal(a.p.bookProgress.emma.sig, "v1");
+});
+
+/* ---------------- rule 4: last writer, per field ---------------- */
+
+test("settings are last-writer-wins PER FIELD, so two devices changing different things both keep theirs", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.preferences = { ...a.p.preferences, themePreset: "nord", soundTheme: "off" };
+  a.p.preferencesAt = { themePreset: "2026-03-05T00:00:00.000Z", soundTheme: "2026-03-01T00:00:00.000Z" };
+  b.p.preferences = { ...b.p.preferences, themePreset: "dracula", soundTheme: "typewriter" };
+  b.p.preferencesAt = { themePreset: "2026-03-01T00:00:00.000Z", soundTheme: "2026-03-05T00:00:00.000Z" };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.preferences.themePreset, "nord", d.id);
+    assert.equal(d.p.preferences.soundTheme, "typewriter", d.id);
+  }
+  // With no time on either side the device you are sitting at wins.
+  const r = lwwFields({ caret: "line" }, { caret: "block" }, {}, {});
+  assert.equal(r.values.caret, "line");
+});
+
+test("settings that describe the machine never leave it and are never overwritten", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.settings.layout = "dvorak"; a.p.settingsAt = { layout: "2026-03-01T00:00:00.000Z" };
+  b.p.settings.layout = "colemak"; b.p.settingsAt = { layout: "2026-03-09T00:00:00.000Z" };
+  b.p.preferences.physicalKeyboard = true; b.p.preferencesAt = { physicalKeyboard: "2026-03-09T00:00:00.000Z" };
+  const blob = upload(b);
+  for (const k of DEVICE_SETTINGS) assert.ok(!(k in blob.settings) && !(k in blob.settingsAt), k);
+  for (const k of DEVICE_PREFERENCES) assert.ok(!(k in blob.preferences) && !(k in blob.preferencesAt), k);
+  catchUp(a, [blob]);
+  assert.equal(a.p.settings.layout, "dvorak");
+  assert.equal(a.p.preferences.physicalKeyboard, false);
+});
+
+test("the profile name and the quote collections go to whoever changed them last", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.name = "Work"; a.p.nameAt = "2026-03-01T00:00:00.000Z";
+  b.p.name = "Office"; b.p.nameAt = "2026-03-02T00:00:00.000Z";
+  a.p.collections = [{ id: "c1", name: "Stoics", ids: ["q1"] }]; a.p.collectionsAt = "2026-03-05T00:00:00.000Z";
+  b.p.collections = [{ id: "c1", name: "Stoics", ids: ["q1"] }, { id: "c2", name: "Old", ids: [] }]; b.p.collectionsAt = "2026-03-02T00:00:00.000Z";
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.name, "Office", d.id);
+    // A deleted c2 on the later device stays deleted.
+    eq(d.p.collections.map((c) => c.id), ["c1"], d.id);
+  }
+});
+
+/* ---------------- the blob ---------------- */
+
+test("a blob carries no bookkeeping from the device that made it", () => {
+  const a = type(device("devA"), { day: "2026-03-01" });
+  catchUp(a, [upload(type(device("devB"), { day: "2026-03-02" }))]);
+  const blob = upload(a);
+  assert.ok(!("sync" in blob));
+  assert.equal(blob.v, 2);
+  assert.equal(blob.deviceId, "devA");
+  // Totals are not in it at all; only the contribution is.
+  for (const f of Object.keys(ADDITIVE)) assert.ok(!(f in blob), f);
+  assert.ok(!("lifetime" in blob));
+  eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger"]);
+});
+
+test("garbage in the list is skipped, not thrown on", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const good = upload(type(device("devB"), { day: "2026-03-02", chars: 40 }));
+  catchUp(a, [null, 7, "nope", {}, { deviceId: "devX" }, { deviceId: "devY", own: "x", sessions: 3, model: null, resets: [] }, good]);
+  assert.equal(a.p.lifetime.chars, 140);
+  assert.equal(a.p.sessions.length, 2);
+});
+
+/* ---------------- restoring a backup ---------------- */
+
+/* A backup file is not another device: it is the same profile at another
+   moment, so nearly everything in it is already here. Import used to
+   replace the profile wholesale, which lost whatever was typed since the
+   export; adding it as if it were a device would double everything. */
+
+test("importing a backup of the same profile doubles nothing and loses nothing", () => {
+  const a = type(type(device("devA"), { day: "2026-03-01", chars: 100, keys: { a: 10 }, miss: ["the"] }), { day: "2026-03-02", chars: 50, keys: { s: 1 } });
+  const backup = clone(a.p);                          // exported here
+  type(a, { day: "2026-03-03", chars: 7, keys: { a: 2 } });   // then more typing
+  const merged = mergeSnapshot(a.p, backup);
+  assert.equal(merged.lifetime.sessions, 3);
+  assert.equal(merged.lifetime.chars, 157);
+  eq(merged.daily, a.p.daily);
+  assert.equal(merged.perCharDetail.a.n, 12);
+  assert.equal(merged.sessions.length, 3, "the run typed after the export is still there");
+  assert.equal(merged.missedWords.the.n, 1);
+  // Importing the same file again is a no-op.
+  eq(mergeSnapshot(merged, backup), merged);
+});
+
+test("a backup that holds more than the browser restores the difference", () => {
+  const a = type(type(device("devA"), { day: "2026-03-01", chars: 100, wpm: 72 }), { day: "2026-03-02", chars: 50 });
+  const backup = clone(a.p);
+  // The same profile in a browser that was wiped.
+  const restored = mergeSnapshot(blank(), backup);
+  assert.equal(restored.lifetime.chars, 150);
+  assert.equal(restored.lifetime.sessions, 2);
+  assert.equal(restored.lifetime.bestTestWpm, 72);
+  assert.equal(restored.lifetime.streakDays, 2);
+  assert.equal(restored.sessions.length, 2);
+  eq(restored.daily, backup.daily);
+  eq(restored.perKey, backup.perKey);
+});
+
+test("a backup imported into a SYNCING profile joins its history and leaves the account totals alone", () => {
+  // The totals of a syncing profile are the sum of what its devices have
+  // uploaded. Raising them from a file would make this device upload the
+  // difference as new work of its own, on top of whoever really did it.
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  catchUp(a, [upload(type(device("devB"), { day: "2026-03-02", chars: 40 }))]);
+  const before = clone(a.p);
+  const file = type(type(device("devX"), { day: "2026-02-01", chars: 900, wpm: 99 }), { day: "2026-02-02", chars: 900 }).p;
+  const merged = mergeSnapshot(a.p, file, { keepTotals: true });
+  assert.equal(merged.lifetime.chars, before.lifetime.chars);
+  assert.equal(merged.lifetime.sessions, before.lifetime.sessions);
+  eq(merged.daily, before.daily);
+  eq(merged.sync, before.sync);
+  eq(ownOf(merged), ownOf(before), "what this device would upload as its own has not grown");
+  // History and bests are not sums, so they join as they always do.
+  assert.equal(merged.sessions.length, 4);
+  assert.equal(merged.lifetime.bestTestWpm, 99);
+});
+
+test("a quote re-typed after a reset survives a faster record from before it on another device", () => {
+  // The phone typed q1 at 80 wpm. The laptop un-marks q1 (a reset), then
+  // re-types it at 55. The phone has not heard of the reset yet.
+  const phone = device("devP"), laptop = device("devL");
+  phone.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.resets = { "corpus:quote:q1": "2026-03-02T10:00:00.000Z" };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 55, acc: 97, at: "2026-03-03T10:00:00.000Z" } } };
+  catchUp(laptop, [upload(phone)]);
+  assert.equal(laptop.p.corpusProgress.quote.q1 && laptop.p.corpusProgress.quote.q1.wpm, 55, "the laptop keeps its new record");
+  catchUp(phone, [upload(laptop)]);
+  assert.equal(phone.p.corpusProgress.quote.q1 && phone.p.corpusProgress.quote.q1.wpm, 55, "and the phone takes it, dropping its old one");
+  // The same for a book paragraph.
+  const a = device("devA"), b = device("devB");
+  b.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 90, at: "2026-03-01T00:00:00.000Z" } }, lastChapter: 0 } };
+  a.p.resets = { "book:alice": "2026-03-02T00:00:00.000Z" };
+  a.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 40, at: "2026-03-03T00:00:00.000Z" } }, lastChapter: 0 } };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.bookProgress.alice.typed["0:p1"] && a.p.bookProgress.alice.typed["0:p1"].wpm, 40);
+});
+
+test("auto-advance switched on for two different modes on two devices keeps both", () => {
+  const phone = device("devP"), laptop = device("devL");
+  for (const d of [phone, laptop]) { d.p.preferences.autoAdvance = { book: false, lesson: false }; d.p.preferencesAt = {}; }
+  phone.p.preferences.autoAdvance = { book: true, lesson: false };
+  phone.p.preferencesAt = { autoAdvance: "2026-03-01T10:00:00.000Z", "autoAdvance.book": "2026-03-01T10:00:00.000Z" };
+  laptop.p.preferences.autoAdvance = { book: false, lesson: true };
+  laptop.p.preferencesAt = { autoAdvance: "2026-03-01T10:05:00.000Z", "autoAdvance.lesson": "2026-03-01T10:05:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  catchUp(laptop, [upload(phone)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: true });
+  eq(laptop.p.preferences.autoAdvance, { book: true, lesson: true });
+  // The same switch changed on both: the later change wins, both ways.
+  laptop.p.preferences.autoAdvance = { ...laptop.p.preferences.autoAdvance, book: false };
+  laptop.p.preferencesAt = { ...laptop.p.preferencesAt, autoAdvance: "2026-03-02T00:00:00.000Z", "autoAdvance.book": "2026-03-02T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.preferences.autoAdvance, { book: false, lesson: true });
+  // A device without part stamps is read by the whole value's stamp.
+  const old = device("devO");
+  old.p.preferences.autoAdvance = { book: true, lesson: false };
+  old.p.preferencesAt = { autoAdvance: "2026-03-03T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop), upload(old)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: false });
+});
+
+test("a word missed in a text of your own never leaves the device", () => {
+  // session-recorder.js marks such a word with c:1. The blob must not
+  // carry it; the fold must not drop it; the mark must survive a fold.
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the"] });
+  a.p.missedWords.heirloom = { n: 2, last: Date.parse("2026-03-01T10:00:00Z"), c: 1 };
+  const blob = upload(a);
+  eq(Object.keys(blob.missedWords), ["the"]);
+  const b = type(device("devB"), { day: "2026-03-02", miss: ["the", "quick"] });
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.missedWords).sort(), ["heirloom", "quick", "the"]);
+  assert.equal(a.p.missedWords.heirloom.c, 1, "the mark survives the fold");
+  eq(Object.keys(upload(a).missedWords).sort(), ["quick", "the"], "and still keeps the word off the wire");
+  catchUp(b, [upload(a)]);
+  assert.equal("heirloom" in b.p.missedWords, false, "the other device never sees it");
+});
+
+test("a restored backup that JOINS its own account doubles nothing", () => {
+  // The laptop has typed and uploaded. Its backup file is restored on a new
+  // machine, which then signs in. The new machine has the laptop's totals
+  // already, and has contributed none of them.
+  const a = type(type(device("devA"), { day: "2026-03-01", chars: 100, keys: { a: 10 } }), { day: "2026-03-02", chars: 50, keys: { a: 5 } });
+  const { sync, ...backup } = clone(a.p);
+  const b = device("devB", backup);
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 150);
+  assert.equal(b.p.lifetime.sessions, 2);
+  eq(b.p.daily, a.p.daily);
+  assert.equal(b.p.perCharDetail.a.n, 15);
+  // Nothing of it is the new machine's own, so it uploads nothing as its own...
+  eq(ownOf(b.p).lifetime, { sessions: 0, chars: 0, correctChars: 0, totalMs: 0 });
+  eq(ownOf(b.p).daily, {});
+  // ...and the laptop, catching up, sees no change.
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 150);
+  // From here it is an ordinary device: what it types is its own, once.
+  type(b, { day: "2026-03-03", chars: 7, keys: { a: 1 } });
+  catchUp(b, [upload(a)]);
+  catchUp(a, [upload(b)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.lifetime.chars, 157, d.id);
+    assert.equal(d.p.lifetime.sessions, 3, d.id);
+    assert.equal(d.p.perCharDetail.a.n, 16, d.id);
+  }
+});
+
+test("a joining copy that holds work the account has not seen keeps it", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const { sync, ...backup } = clone(a.p);
+  // Restored, then used for a day before signing in.
+  const b = type(device("devB", backup), { day: "2026-03-05", chars: 30 });
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 130);
+  eq(ownOf(b.p).daily, { "2026-03-05": { sessions: 1, timeMs: 30000, chars: 30 } });
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 130);
+  assert.equal(a.p.lifetime.sessions, 2);
+  // Joining once is enough: the same fold again, as an ordinary device, changes nothing.
+  const again = clone(b.p);
+  catchUp(b, [upload(a)]);
+  eq(comparable(b.p), comparable(again));
+});
+
+test("unionById keeps the later record on a collision, and its order never depends on argument order", () => {
+  const x = [{ id: "s", at: "2026-01-01T00:00:00Z", wpm: 10 }];
+  const y = [{ id: "s", at: "2026-06-01T00:00:00Z", wpm: 99 }];
+  assert.equal(unionById(x, y)[0].wpm, 99);
+  assert.equal(unionById(y, x)[0].wpm, 99);
+  const same = [{ id: "b", at: "2026-01-01T00:00:00Z" }, { id: "a", at: "2026-01-01T00:00:00Z" }];
+  eq(unionById(same, []).map((r) => r.id), unionById(same.slice().reverse(), []).map((r) => r.id));
+});
+
+/* ---------------- social-lite (M9) ----------------
+
+   Five new things in a profile, all chosen by the person and none of
+   them typed: which result tags are on (tagDefs), a run's tags
+   (session.tags), settings presets (presets), favourite quotes
+   (favorites) and their ratings (ratings). How far the inbox had been
+   read (inboxReadAt) is dropped since the inbox went (8 November
+   2026). Each has its own rule in sync/merge.js foldSocial; each is held here to the three laws, and every one that
+   can be taken back is held to "the taking back travels and stays". */
+
+const T = (d, h = "10") => `2026-07-${String(d).padStart(2, "0")}T${h}:00:00.000Z`;
+
+test("M9 tags: a tag switched on one device and off on another is settled per tag, the later choice winning", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.tagDefs = { tired: { on: true, at: T(1) }, coffee: { on: true, at: T(5) } };
+  b.p.tagDefs = { tired: { on: false, at: T(3) }, music: { on: true, at: T(2) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    eq(d.p.tagDefs, { tired: { on: false, at: T(3) }, coffee: { on: true, at: T(5) }, music: { on: true, at: T(2) } }, d.id);
+  }
+  eq(comparable(a.p), comparable(b.p));
+});
+
+test("M9 tags: only the fixed words travel; anything else in a blob is dropped, never folded in", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.tagDefs = { "my secret words": { on: true, at: T(1) }, focused: { on: "yes", at: T(1) }, standing: { on: true } };
+  const blob = upload(b);
+  blob.sessions = [{ id: "s1", at: T(1), wpm: 50, tags: ["focused", "a sentence of my own", 7], tagsAt: T(2) }];
+  catchUp(a, [blob]);
+  eq(a.p.tagDefs, { focused: { on: false, at: T(1) } }, "unknown ids and stampless entries are gone; a non-boolean reads as off");
+  eq(a.p.sessions[0].tags, ["focused"]);
+});
+
+test("M9 a run's tags: a tag added on the phone after both had the run reaches the laptop, and so does taking it off", () => {
+  const laptop = type(device("devL"), { day: "2026-07-01" });
+  const phone = catchUp(device("devP"), [upload(laptop)]);
+  const id = laptop.p.sessions[0].id;
+  phone.p.sessions = phone.p.sessions.map((s) => (s.id === id ? { ...s, tags: ["tired", "travel"], tagsAt: T(2) } : s));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].tags, ["tired", "travel"], "the laptop has the phone's tags");
+  // Untagged on the laptop later; the phone's older tags must not come back.
+  laptop.p.sessions = laptop.p.sessions.map((s) => ({ ...s, tags: [], tagsAt: T(3) }));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].tags, [], "the phone's older tags do not come back");
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.sessions[0].tags, [], "and the phone hears that they were taken off");
+  eq(comparable(phone.p), comparable(laptop.p));
+  assert.equal(phone.p.lifetime.sessions, 1, "tagging a run never makes it a second run");
+});
+
+test("M9 presets: last writer per slot, a deletion travels, and a slot saved again after it wins", () => {
+  const a = device("devA"), b = device("devB");
+  const preset = (at, practice, extra = {}) => ({ at, practice, auto: false, settings: { language: "en-1k", ...extra }, preferences: { difficulty: "expert" } });
+  a.p.presets = { A: preset(T(1), "time-60"), B: preset(T(4), "words-50") };
+  b.p.presets = { A: preset(T(2), "time-30"), C: preset(T(1), "quote") };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.presets.A.practice, "time-30", d.id + ": the later save of slot A");
+    assert.equal(d.p.presets.B.practice, "words-50", d.id);
+    assert.equal(d.p.presets.C.practice, "quote", d.id);
+  }
+  // A deletes C. B, still holding C, folds A in: C stays deleted.
+  a.p.presets = { ...a.p.presets, C: { at: T(6), deleted: true } };
+  const stale = upload(b);
+  catchUp(a, [stale]);
+  assert.equal(a.p.presets.C.deleted, true, "B's older copy does not bring C back");
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.presets.C.deleted, true, "and B hears about the deletion");
+  // Saved again in slot C after the deletion: that is new.
+  b.p.presets = { ...b.p.presets, C: preset(T(8), "zen") };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.presets.C.practice, "zen");
+  eq(comparable(a.p), comparable(catchUp(b, [upload(a)]).p));
+});
+
+test("M9 presets: only slots A to H, only known practices, and only values a control can produce", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.presets = {
+    A: { at: T(1), practice: "time-60", settings: { language: "en-1k", caret: "a whole sentence here" }, preferences: { minWpm: 40, stopOnError: "word", note: "hi" } },
+    Z: { at: T(1), practice: "time-60", settings: {}, preferences: {} },
+    B: { at: T(1), practice: "custom-text", settings: {}, preferences: {} },
+  };
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.presets), ["A"]);
+  eq(a.p.presets.A.settings, { language: "en-1k" }, "a sentence is not a setting");
+  eq(a.p.presets.A.preferences, { stopOnError: "word", minWpm: 40 }, "an unknown preference is not kept");
+});
+
+test("M9 favourites: a union, an un-favourite travels and stays, and favouriting again after it counts", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  b.p.favorites = [{ id: "q-thousand-miles", at: T(2) }, { id: "q-do-love", at: T(1) }];
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-thousand-miles", "q-do-love"], "newest first");
+  eq(b.p.favorites, a.p.favorites);
+  // Un-favourited on A, as personal.js does it: removed, and a reset note.
+  a.p.favorites = a.p.favorites.filter((f) => f.id !== "q-do-love");
+  a.p.resets = { ...(a.p.resets || {}), "fav:q-do-love": T(3) };
+  catchUp(a, [upload(b)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-thousand-miles"], "B's copy does not bring it back");
+  catchUp(b, [upload(a)]);
+  eq(b.p.favorites.map((f) => f.id), ["q-thousand-miles"], "B drops it too");
+  // Favourited again on B, after the note: new, and it stays.
+  b.p.favorites = [{ id: "q-do-love", at: T(4) }, ...b.p.favorites];
+  catchUp(a, [upload(b)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-do-love", "q-thousand-miles"]);
+  eq(comparable(a.p), comparable(catchUp(b, [upload(a)]).p));
+});
+
+test("M9 favourites: capped at 500 on every device, the same 500, and nothing that is not a quote id", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.favorites = Array.from({ length: 400 }, (_, i) => ({ id: `q-a${i}`, at: new Date(Date.parse(T(1)) + i * 1000).toISOString() }));
+  b.p.favorites = Array.from({ length: 300 }, (_, i) => ({ id: `q-b${i}`, at: new Date(Date.parse(T(2)) + i * 1000).toISOString() }));
+  b.p.favorites.push({ id: "Not A Quote Id!", at: T(9) }, { id: "q-x" });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.favorites.length, 500);
+  eq(a.p.favorites, b.p.favorites, "both devices keep the same 500");
+  assert.ok(a.p.favorites.every((f) => /^q-[ab]\d+$/.test(f.id)), "the bad entries are gone");
+  assert.equal(a.p.favorites[0].id, "q-b299", "the newest favourites are the ones kept");
+});
+
+test("M9 ratings: last writer per quote, and clearing a rating travels", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.ratings = { "q-do-love": { r: 5, at: T(1) }, "q-roads-diverged": { r: 2, at: T(4) } };
+  b.p.ratings = { "q-do-love": { r: 3, at: T(2) }, "q-roads-diverged": { r: 4, at: T(3) }, "q-bad": { r: 9, at: T(5) }, "q-worse": { r: 2.5, at: T(5) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.ratings, { "q-do-love": { r: 3, at: T(2) }, "q-roads-diverged": { r: 2, at: T(4) } }, d.id);
+  a.p.ratings = { ...a.p.ratings, "q-do-love": { r: 0, at: T(6) } };
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.ratings["q-do-love"].r, 0, "the cleared rating wins over the older 3");
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.ratings["q-do-love"].r, 0);
+});
+
+test("M9 inbox: gone (8 November 2026); no device carries the read mark on, and none brings it back", () => {
+  const a = device("devA"), b = device("devB"), c = device("devC");
+  a.p.inboxReadAt = T(3); b.p.inboxReadAt = T(5);
+  assert.ok(!("inboxReadAt" in upload(b)), "an upload leaves the read mark out");
+  /* A blob from a device still on an older build may still carry one. */
+  const old = { ...upload(b), inboxReadAt: T(5) };
+  catchUp(a, [old, upload(c)]); catchUp(b, [upload(a), upload(c)]); catchUp(c, [upload(a), old]);
+  for (const d of [a, b, c]) assert.ok(!("inboxReadAt" in d.p), d.id);
+});
+
+test("M9 laws together: idempotent, commutative and convergent with every new field in play", () => {
+  const mk = (id, n) => {
+    const d = type(device(id), { day: `2026-07-0${n}` });
+    d.p.sessions[0] = { ...d.p.sessions[0], tags: ["focused"], tagsAt: T(n, "11") };
+    d.p.tagDefs = { focused: { on: n % 2 === 1, at: T(n) }, music: { on: true, at: T(9 - n) } };
+    d.p.presets = { A: { at: T(n), practice: n % 2 ? "time-60" : "words-25", auto: n === 2, settings: { language: "en-1k" }, preferences: {} } };
+    d.p.favorites = [{ id: `q-fav${n}`, at: T(n) }, { id: "q-shared", at: T(1) }];
+    d.p.ratings = { "q-shared": { r: n, at: T(n) } };
+    return d;
+  };
+  const a = mk("devA", 1), b = mk("devB", 2), c = mk("devC", 3);
+  c.p.resets = { "fav:q-shared": T(2) };
+  const [ba, bb, bc] = [upload(a), upload(b), upload(c)];
+  catchUp(a, [bb, bc]); catchUp(b, [ba, bc]); catchUp(c, [ba, bb]);
+  eq(comparable(a.p), comparable(b.p), "convergent (a, b)");
+  eq(comparable(b.p), comparable(c.p), "convergent (b, c)");
+  eq(a.p.favorites.map((f) => f.id).sort(), ["q-fav1", "q-fav2", "q-fav3"], "the reset on C took q-shared off every device");
+  assert.equal(a.p.ratings["q-shared"].r, 3);
+  assert.equal(a.p.presets.A.practice, "time-60");
+  const once = clone(a.p);
+  catchUp(a, [bb, bc]); catchUp(a, [bc, bb]);
+  eq(a.p, once, "idempotent, and the order does not matter");
+  const start = mk("devA", 1);
+  const first = catchUp(device("devA", start.p), [bb, bc]).p;
+  eq(catchUp(device("devA", start.p), [bc, bb]).p, first, "commutative");
+});
+
+test("M9 a profile from before M9 keeps its shape through a fold, and a blob carries the new fields", () => {
+  const a = type(device("devA"), { day: "2026-07-01" });
+  const b = type(device("devB"), { day: "2026-07-02" });
+  catchUp(a, [upload(b)]);
+  for (const k of ["tagDefs", "presets", "favorites", "ratings", "inboxReadAt"]) assert.ok(!(k in a.p), k + " is not written into a profile that has none");
+  assert.ok(!("tags" in a.p.sessions[0]) && !("tagsAt" in a.p.sessions[0]), "and a run nobody tagged gets no tags field");
+  b.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  const blob = upload(b);
+  eq(blob.favorites, [{ id: "q-do-love", at: T(1) }]);
+  for (const k of ["tagDefs", "presets", "ratings"]) eq(blob[k], {}, k);
+});
+
+test("M9 a backup imported after an un-favourite does not bring the favourite back", () => {
+  const a = device("devA");
+  a.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  a.p.presets = { B: { at: T(1), practice: "quote", auto: true, settings: {}, preferences: {} } };
+  const backup = clone(a.p);
+  a.p.favorites = [];
+  a.p.resets = { "fav:q-do-love": T(2) };
+  a.p.presets = { B: { at: T(2), deleted: true } };
+  const merged = mergeSnapshot(a.p, backup, { now: Date.parse("2026-08-01T00:00:00Z") });
+  assert.ok(!("favorites" in merged) || merged.favorites.length === 0, "the favourite stays off");
+  assert.equal(merged.presets.B.deleted, true, "and the deleted preset stays deleted");
+});

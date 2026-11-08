@@ -1,0 +1,994 @@
+/* Stats page boot. Renders all viz, achievements, and per-mode bests.
+
+   mountStats() draws the page's markup wherever it is: on /stats/
+   (main.js calls it once), and in the Stats dialog that opens over any
+   other page (panels.js), which puts a fresh copy of the same markup in
+   the dialog each time it opens and calls it again, so the numbers
+   include a run typed since. What it starts outside that markup, a
+   listener on the document, ends when `signal` aborts, as the dialog
+   closes. Its body is kept at the left margin, where it was when this
+   file ran it at load, so its history lines up. */
+
+import { getActive, updateActive, markReset } from "../profiles.js";
+import { Analytics } from "../analytics.js";
+import { listLessonPinned } from "../engine/custom-text.js";
+import { ACHIEVEMENTS } from "../engine/achievements.js";
+import { localDayIso } from "../util/format.js";
+import { graphsFromZero } from "../util/number-look.js";
+import { currentStreak } from "../engine/public-summary.js";
+import { $, htmlEscape, toast } from "../util/dom.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
+import { confirmModal } from "../util/modal.js";
+import { partFailed } from "../stats/part-error.js";
+/* A past run, turned back into the link the results card would have
+   offered for it. Every rule about what may be in one lives there and
+   in share/result-link.js; this page only draws the button. */
+import { shortLinkForSession, linkForSession } from "../share/session-link.js";
+/* Download PNG on a result typed from a text of your own draws the
+   card in this browser, because this site has never seen the words.
+   The results card does the same; these are the two halves of that
+   one feature and they must not drift. */
+import { setLocalCard } from "../share/share.js";
+import { excerptOf } from "../share/result-link.js";
+/* Read directly, and only to answer one question: is a write from a
+   run that has just finished still in the air? See settleReplays(). */
+import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KEPT } from "../engine/replay-store.js";
+import { prefsFromMask } from "../share/codec.js";
+import { localeForList } from "../engine/case-fold.js";
+import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
+import { goneQuoteIds } from "../engine/gone-quotes.js";
+
+
+/* ── The parts, loaded so that one can fail alone ────────────────────
+   The charts and reports are each their own module, fetched when Stats
+   opens rather than as imports of this file. Imports would make the
+   whole page one download: a single file that did not arrive (a phone
+   between two masts, a server that answered once with an error) and
+   the browser keeps the failure for the life of the page, so Stats
+   stayed empty until a reload, over any page and as a page of its own.
+   Fetched here, each is asked for once more at once if it fails, and
+   again under a new address when Try again is pressed, and a part
+   whose code never came says so in its own place while the rest of
+   the page is drawn (part, below). */
+const VQ = typeof window !== "undefined" && window.__cssVersion ? "v=" + window.__cssVersion : "";
+const PARTS = {
+  "../stats/viz-keyboard.js": ["renderKeyboard"],
+  "../stats/viz-trend-d3.js": ["renderTrendD3"],
+  "../stats/viz-contribution.js": ["renderDayStrip"],
+  "../stats/viz-contribution-d3.js": ["renderContributionD3"],
+  "../stats/viz-per-key-d3.js": ["renderPerKeyD3"],
+  "../stats/viz-per-finger.js": ["summarizePerFinger"],
+  "../stats/viz-per-finger-d3.js": ["renderPerFingerD3"],
+  "../stats/viz-character-table.js": ["renderCharacterTable"],
+  "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
+  "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
+  "../stats/viz-sessions-d3.js": ["renderSessionsD3", "runLength"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
+  "../stats/viz-bigram-chord-d3.js": ["renderBigramChordD3"],
+  "../stats/viz-key-strip.js": ["renderKeyStrip"],
+  "../stats/key-numbers.js": ["keyNumbers"],
+  "../stats/mode-names.js": ["modeName"],
+  "../stats/skill-view.js": ["paintSkill"],
+  "../stats/games-view.js": ["renderGames"],
+};
+const loaded = new Map();
+const tries = new Map();
+function fetchPart(path) {
+  const n = tries.get(path) || 0;
+  const q = [VQ, n ? `retry=${n}` : ""].filter(Boolean).join("&");
+  return import(path + (q ? "?" + q : "")).then((m) => { loaded.set(path, m); return m; }, (e) => { tries.set(path, n + 1); throw e; });
+}
+/* Every part not yet in hand, each tried twice. Never rejects. */
+export function loadParts() {
+  return Promise.all(Object.keys(PARTS).filter((p) => !loaded.has(p)).map((p) => fetchPart(p).catch(() => fetchPart(p)).catch((e) => console.warn("[stats] part did not load:", p, e))));
+}
+/* The parts' code, as functions that look it up when they are called,
+   so a part that arrives on Try again is used from then on. */
+class PartMissing extends Error {}
+const lazy = (path, name) => (...args) => {
+  const m = loaded.get(path);
+  if (!m) throw new PartMissing(`${path} did not load`);
+  return m[name](...args);
+};
+const renderKeyboard = lazy("../stats/viz-keyboard.js", "renderKeyboard");
+const renderTrendD3 = lazy("../stats/viz-trend-d3.js", "renderTrendD3");
+const renderDayStrip = lazy("../stats/viz-contribution.js", "renderDayStrip");
+const renderContributionD3 = lazy("../stats/viz-contribution-d3.js", "renderContributionD3");
+const renderPerKeyD3 = lazy("../stats/viz-per-key-d3.js", "renderPerKeyD3");
+const summarizePerFinger = lazy("../stats/viz-per-finger.js", "summarizePerFinger");
+const renderPerFingerD3 = lazy("../stats/viz-per-finger-d3.js", "renderPerFingerD3");
+const renderCharacterTable = lazy("../stats/viz-character-table.js", "renderCharacterTable");
+const renderCharacterTableD3 = lazy("../stats/viz-character-table-d3.js", "renderCharacterTableD3");
+const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMissedWordsD3");
+const renderSessionsD3 = lazy("../stats/viz-sessions-d3.js", "renderSessionsD3");
+const runLength = lazy("../stats/viz-sessions-d3.js", "runLength");
+const mountHistory = lazy("../stats/history.js", "mountHistory");
+const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
+const buildRows = lazy("../stats/history.js", "buildRows");
+const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
+const renderBigramChordD3 = lazy("../stats/viz-bigram-chord-d3.js", "renderBigramChordD3");
+const renderKeyStrip = lazy("../stats/viz-key-strip.js", "renderKeyStrip");
+const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
+const modeName = lazy("../stats/mode-names.js", "modeName");
+const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
+const renderGames = lazy("../stats/games-view.js", "renderGames");
+
+/* Draw one part of the page; if it throws (its code did not arrive, or
+   it met data it did not expect), a short line in its own section says
+   so, with Try again, and the rest of the page is drawn all the same. */
+function part(sel, fn) {
+  const fail = (e) => {
+    const host = typeof sel === "string" ? document.querySelector(sel) : sel;
+    const box = host && (host.closest(".stats-section, .stats-category") || host.parentElement);
+    if (box && box.hidden) box.hidden = false;
+    partFailed(box, {
+      text: "This part of Stats could not be drawn.",
+      error: e,
+      retry: async () => { await loadParts(); await fn(); },
+    });
+  };
+  try {
+    const r = fn();
+    if (r && typeof r.then === "function") r.catch(fail);
+  } catch (e) { fail(e); }
+}
+
+export async function mountStats(opts = {}) {
+  await loadParts();
+  return draw(opts);
+}
+
+function draw({ root = document.body, signal } = {}) {
+Analytics.statsViewed({});
+const profile = getActive();
+/* The speed charts start at zero unless Settings > After a run > Charts
+   start at zero is off (util/number-look.js). */
+const fromZero = graphsFromZero(profile.preferences);
+const lt = profile.lifetime || {};
+const sessionCount = lt.sessions || 0;
+
+// Print-cover personalization. Date renders in the user's locale,
+// profile name escapes any HTML the user might have set on themselves.
+const printDateEl = document.getElementById("stats-print-date");
+if (printDateEl) {
+  printDateEl.textContent = new Date().toLocaleDateString(undefined, {
+    weekday: "long", year: "numeric", month: "long", day: "numeric",
+  });
+}
+const printProfileEl = document.getElementById("stats-print-profile");
+if (printProfileEl && profile.name) {
+  printProfileEl.textContent = `Profile: ${profile.name}`;
+}
+
+// Tiles
+$('[data-tile="sessions"]').textContent = sessionCount;
+/* The fastest counted test, and the best accuracy of one
+   (engine/test-rules.js); schema 7 removed the old lifetime bests. */
+/* Every speed on this page is in the person's unit (util/speed-unit.js),
+   rounded as the results card rounds it, so the two always agree. */
+const UNIT = speedUnit(profile);
+const spv = (wpm) => speedValue(wpm, UNIT);
+const sp = (wpm) => speedText(wpm, UNIT);
+fillUnitLabels(document, UNIT);
+$('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
+$('[data-tile="bestAcc"]').textContent = Math.round(lifetimeBest(profile).acc) + "%";
+/* The streak as of today: lifetime.streakDays is only rewritten when a
+   run is saved, so a streak that ended a week ago would still show. */
+$('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
+
+/* Level and XP (engine/skill.js): a measure of skill, not of practice.
+   Shown once there is a run; the section says what a level needs when
+   no track has one yet. */
+if (sessionCount > 0) {
+  part("#level [data-xp=detail]", () => paintSkill(document.getElementById("level"), profile));
+}
+
+const summary = $("#stats-summary");
+if (sessionCount === 0) {
+  summary.innerHTML = `Type your first test and your stats will appear here. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
+} else {
+  const totalMin = Math.floor((lt.totalMs || 0) / 60_000);
+  const time = totalMin < 1 ? "under a minute" : `${totalMin.toLocaleString()} ${totalMin === 1 ? "minute" : "minutes"}`;
+  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${time} in all.`;
+}
+
+// If empty profile, dim/hide the heavy viz and show a friendly empty hero.
+if (sessionCount === 0) {
+  root.classList.add("stats-empty-mode");
+}
+
+// Contribution grid — interactive: cells open a drill-down panel
+// showing that day's hourly heatmap and session list.
+const contribSvg = document.getElementById("contrib-svg");
+const detailPanel = document.getElementById("contrib-detail");
+const detailTitle = document.getElementById("contrib-detail-title");
+const detailSessions = document.getElementById("contrib-detail-sessions");
+const daySvg = document.getElementById("contrib-day-svg");
+let contribView = "year";
+
+function paintContrib() {
+  // Expose sessions on window for the D3 day-panel click handler
+  // to filter against without re-importing the profile.
+  try { window.__profileSessions = profile.sessions || []; } catch {}
+  renderContributionD3(contribSvg, profile.daily || {}, detailPanel, {
+    view: contribView,
+    onDay: openDay,
+  });
+}
+
+/* A day of the calendar (the owner's request of 1 November 2026): the
+   day's hourly strip, a line that sums the day up, and each run as a
+   row that opens into its card: every number the run kept, the chart
+   of each second and the speed of each word when this browser still
+   has its keystrokes, and Share, the same button the recent runs carry. */
+const detailSum = document.getElementById("contrib-detail-sum");
+
+function openDay(iso) {
+  if (!detailPanel) return;
+  detailPanel.hidden = false;
+  detailTitle.textContent = humanDate(iso);
+  renderDayStrip(daySvg, profile.hourly || {}, iso);
+  // The contribution grid + hourly heatmap key off the LOCAL date
+  // (see localDayIso) -- a session typed at 11 PM local on May 8 lands
+  // in the May-8 column even when its `at` ISO string starts with
+  // "2026-05-09". Slicing s.at to compare against `iso` would miss
+  // those sessions; convert each session's timestamp to the local
+  // date before filtering.
+  const sessions = (profile.sessions || []).filter((s) => {
+    if (!s || !s.at) return false;
+    try { return localDayIso(new Date(s.at)) === iso; }
+    catch { return false; }
+  }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!sessions.length) {
+    if (detailSum) detailSum.textContent = "";
+    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No runs that day.</li>`;
+    detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+  const rows = new Map(buildRows(sessions).map((r) => [r.id, r]));
+  const ms = sessions.reduce((t, s) => t + (Number(s.ms) || 0), 0);
+  const chars = sessions.reduce((t, s) => t + (Number(s.chars) || 0), 0);
+  const best = Math.max(...sessions.map((s) => Number(s.wpm) || 0));
+  const acc = sessions.reduce((t, s) => t + (Number(s.acc) || 0), 0) / sessions.length;
+  if (detailSum) {
+    detailSum.textContent = [
+      `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
+      `${chars.toLocaleString()} characters`,
+      ms >= 60000 ? `${Math.round(ms / 60000)} min` : null,
+      `best ${sp(best)}`,
+      `${Math.round(acc)}% accuracy on average`,
+    ].filter(Boolean).join(", ");
+  }
+  detailSessions.innerHTML = sessions.map((s) => dayRunHtml(s, rows.get(s.id))).join("");
+  detailSessions.querySelectorAll(".day-run__details").forEach((d) => {
+    d.addEventListener("toggle", () => { if (d.open) mountDayRun(d.closest(".day-run")); });
+  });
+  wireRowShare(detailSessions);
+  detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function dayRunHtml(s, r) {
+  let hhmm = "";
+  try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
+  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
+  const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
+  const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
+  const facts = [
+    fact("speed", sp(Number(s.wpm) || 0)),
+    fact("raw", Number(s.raw) > 0 ? sp(Number(s.raw)) : ""),
+    fact("accuracy", `${Math.round(Number(s.acc) || 0)}%`),
+    fact("consistency", Number(s.cons) > 0 ? `${Math.round(Number(s.cons))}%` : ""),
+    fact("time", secs),
+    fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
+    fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
+    fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
+    fact("note", s.suspect ? `Over ${sp(250)}, so it counts toward nothing.` : ""),
+  ].join("");
+  return `
+    <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">
+      <details class="day-run__details">
+        <summary class="day-run__summary">
+          <span class="day-run__time">${htmlEscape(hhmm)}</span>
+          <span class="day-run__kind">${htmlEscape(kind)}</span>
+          <span class="day-run__wpm tabular"><strong>${spv(Number(s.wpm) || 0)}</strong> ${UNIT}</span>
+          <span class="day-run__acc tabular">${Math.round(Number(s.acc) || 0)}%</span>
+        </summary>
+        <div class="day-run__body">
+          <dl class="day-run__facts">${facts}</dl>
+          <div class="day-run__detail" data-day-run-detail></div>
+          <div class="day-run__actions" data-share-slot></div>
+        </div>
+      </details>
+    </li>`;
+}
+const LIST_MODE_SET = new Set(["time", "words", "zen", "adaptive", "tape", "tape-zen"]);
+
+/* The chart and the word strip need the run's keystrokes and its text,
+   which the replay store keeps for the last REPLAYS_KEPT runs; drawn the
+   first time the row is opened, not for every row of the day. */
+async function mountDayRun(li) {
+  if (!li || li.dataset.mounted) return;
+  li.dataset.mounted = "1";
+  const host = li.querySelector("[data-day-run-detail]");
+  const s = sessionsById.get(li.getAttribute("data-session-id") || "");
+  if (!host || !s) return;
+  let replay = null;
+  try { replay = await getReplay(s.id); } catch { replay = null; }
+  const th = s.link && s.link.th;
+  const trusted = replay && !(th && replay.textHash && replay.textHash !== th);
+  if (trusted && Array.isArray(replay.keylog) && replay.keylog.length && typeof replay.text === "string" && replay.text) {
+    try {
+      const { mountRunDetail } = await import("../stats/run-detail.js");
+      const drawn = mountRunDetail(host, {
+        keylog: replay.keylog,
+        target: replay.text,
+        ms: Number(s.ms) || undefined,
+        prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
+        locale: localeForList(s.lang),
+        unit: UNIT,
+        fromZero,
+        mode: s.mode,
+      });
+      if (drawn !== null) return;
+    } catch (err) { console.warn("[stats] run detail", err); }
+  }
+  host.hidden = false;
+  host.innerHTML = `<p class="muted day-run__gone">The chart of each second and the speed of each word need the run's keystrokes, which this browser keeps for its last ${REPLAYS_KEPT} runs.</p>`;
+}
+
+document.querySelectorAll(".contrib-toggle__btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".contrib-toggle__btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    contribView = btn.dataset.view || "year";
+    Analytics.statsTabSwitched({ tab: "contribution", view: contribView });
+    paintContrib();
+  });
+});
+const closeBtn = document.getElementById("contrib-detail-close");
+if (closeBtn) closeBtn.addEventListener("click", () => { detailPanel.hidden = true; });
+part("#contrib-svg", paintContrib);
+
+function humanDate(iso) {
+  // Parse as a LOCAL midnight, not UTC midnight, so the displayed
+  // weekday matches the date the user clicked (the contribution grid's
+  // dates are local). toUTCString on a local-midnight date would walk
+  // back into the previous day for users east of UTC.
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+}
+function escapeText(s) {
+  return String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));
+}
+
+// Trend -- D3 version (richer rendering: rolling mean, area fill,
+// per-point hover). Lazy-loads d3 (served from this site) on first call. The
+// legacy renderTrend fallback fires inside renderTrendD3 if D3
+// fails to load (offline, blocked CDN, etc.).
+part("#trend-svg", () => {
+  /* As many runs as the heading names (site.trendRuns, put on the svg by
+     the template), and a line saying which runs were left out. */
+  const trendSvg = document.getElementById("trend-svg");
+  return renderTrendD3(trendSvg, profile.sessions || [], {
+    n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
+    noteEl: document.getElementById("trend-note"),
+    fromZero,
+  });
+});
+
+/* Samples, errors and press time for each key, from the lifetime sums
+   (stats/key-numbers.js). The heatmap, Slowest keys, the character
+   report and the keystroke count below all read this one map, so they
+   agree with each other and with Keys at a glance. */
+let keyStatsMemo = null;
+const keyStats = () => (keyStatsMemo || (keyStatsMemo = keyNumbers(profile.perCharDetail, profile.perKey)));
+
+// Keyboard heatmap
+const kbSvg = document.getElementById("kb-svg");
+const kbSum = document.getElementById("kb-summary");
+let kbMetric = "errorRate";
+function paintKb() {
+  renderKeyboard(kbSvg, keyStats(), { layout: profile.settings.layout, metric: kbMetric });
+  if (kbSum) {
+    const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
+    const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
+    if (total === 0) {
+      kbSum.textContent = "No keystrokes yet. Type a test, and they will appear here.";
+    } else if (keys === 0) {
+      kbSum.textContent = `${total.toLocaleString()} keystrokes so far. Type a few more, so that each key has enough to measure.`;
+    } else {
+      kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
+    }
+  }
+}
+part("#kb-svg", paintKb);
+document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    kbMetric = b.dataset.metric;
+    part("#kb-svg", paintKb);
+  });
+});
+
+// Per-key bars
+part("#perkey-svg", () => renderPerKeyD3(document.getElementById("perkey-svg"), keyStats()));
+
+// New v2 reports — per-finger errors, character table, lesson trends.
+part("#key-strip-host", () => renderKeyStrip(document.getElementById("key-strip-host"), keyStats()));
+part("#perfinger-svg", () => {
+  const drawn = renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
+  const sum = summarizePerFinger(profile.perFinger || {});
+  const target = document.getElementById("perfinger-summary");
+  if (target && sum) target.textContent = sum.message;
+  return drawn;
+});
+// D3 character table -- richer than the legacy renderCharacterTable
+// (inline bar viz, sort toggles). Falls back to legacy if d3 fails.
+part("#char-table-host", async () => {
+  const host = document.getElementById("char-table-host");
+  if (!host) return;
+  const ok = await renderCharacterTableD3(host, keyStats());
+  if (!ok) renderCharacterTable(host, keyStats());
+});
+part("#lesson-trends-svg", async () => {
+  // Titles for any custom text pinned as a lesson, so its panel reads
+  // as the book rather than as "Lesson custom:c_ab7f".
+  const labels = {}, numbers = {};
+  for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
+  /* A course lesson is labelled and ordered by its number in the course
+     (lesson.n, engine/course.js), the number the lessons page prints,
+     not by its id: lesson id 10 is Lesson 175. */
+  const svg = document.getElementById("lesson-trends-svg");
+  try {
+    const res = await fetch("/data/lessons.json", { cache: "default" });
+    if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
+  } catch {}
+  /* The Stats dialog may have closed while the list was on its way. */
+  if (!svg || !svg.isConnected) return;
+  renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
+});
+
+// Bigram chord — ribbons are perBigram (recorded since the model
+// existed), chains are perTrigram (recorded only since the chart
+// needed them, because no arithmetic on aggregate bigram counts can
+// recover which trigram they came from). Lazy-loads d3; the legacy
+// hand-rolled chord renders instead if that fails.
+part("#bigram-chord-svg", () => renderBigramChordD3(
+  document.getElementById("bigram-chord-svg"),
+  profile.perBigram || {},
+  profile.perTrigram || {},
+  { chainHost: document.getElementById("bigram-chord-chains") },
+));
+
+// ── Missed-words ranked list ─────────────────────────────────────
+// Render missed-words via the D3 viz; falls back to the legacy
+// list if D3 fails. The legacy code below stays as the fallback.
+function renderMissedWords() {
+  const map = profile.missedWords || {};
+  const summary = document.getElementById("missed-words-summary");
+  const listEl = document.getElementById("missed-words-list");
+  const section = document.getElementById("missed-words-section");
+  if (!summary || !listEl) return;
+  // Try D3 first.
+  return (async () => {
+    const ok = await renderMissedWordsD3(listEl, map);
+    if (ok) {
+      const total = Object.keys(map).length;
+      summary.textContent = total > 0
+        ? `${total} word${total === 1 ? "" : "s"} tracked · sortable, scroll for more`
+        : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
+    }
+  })();
+  const now = Date.now();
+  const halfLifeMs = 14 * 24 * 60 * 60 * 1000;
+  const ranked = Object.entries(map).map(([w, e]) => {
+    const ageMs = Math.max(0, now - (e.last || 0));
+    const decay = Math.pow(0.5, ageMs / halfLifeMs);
+    return { word: w, n: e.n || 0, last: e.last || 0, score: (e.n || 0) * decay };
+  }).filter((r) => r.score > 0.05).sort((a, b) => b.score - a.score);
+  const total = ranked.length;
+  if (!total) {
+    summary.textContent = "No missed words yet. Finish a test, and any word you get wrong will appear here.";
+    listEl.innerHTML = "";
+    return;
+  }
+  summary.textContent = `${total} word${total === 1 ? "" : "s"} tracked · scroll to see all`;
+  // Show the full list -- the list-wrapper CSS provides a fixed
+  // max-height with overflow-y:auto so the user can scroll through
+  // every tracked word instead of being capped at 20.
+  const top = ranked.slice(0, 500);
+  const maxN = top[0].n || 1;
+  listEl.innerHTML = top.map((r) => {
+    const pct = Math.max(8, Math.round((r.n / maxN) * 100));
+    const ago = formatAgo(now - r.last);
+    return `
+      <li class="missed-word">
+        <span class="missed-word__text">${htmlEscape(r.word)}</span>
+        <span class="missed-word__bar" aria-hidden="true">
+          <span class="missed-word__bar-fill" style="width:${pct}%"></span>
+        </span>
+        <span class="missed-word__count" data-tip="Times missed across all your tests"><strong>${r.n}</strong> miss${r.n === 1 ? "" : "es"}</span>
+        <span class="missed-word__age muted">${ago}</span>
+      </li>
+    `;
+  }).join("");
+}
+function formatAgo(ms) {
+  const sec = Math.floor(ms / 1000);
+  if (sec < 60) return "just now";
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min}m ago`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}h ago`;
+  const day = Math.floor(hr / 24);
+  if (day < 30) return `${day}d ago`;
+  return `${Math.floor(day / 30)}mo ago`;
+}
+part("#missed-words-list", renderMissedWords);
+const resetMissedBtn = document.getElementById("missed-words-reset");
+if (resetMissedBtn) {
+  resetMissedBtn.addEventListener("click", async () => {
+    try {
+      const ok = await confirmModal({
+        title: "Clear your missed words?",
+        message: "The list starts again with the next word you miss.",
+        confirmLabel: "Clear the list",
+        danger: true,
+      });
+      if (!ok) return;
+    } catch {
+      if (!window.confirm("Clear your missed-words history?")) return;
+    }
+    updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
+    profile.missedWords = {};
+    part("#missed-words-list", renderMissedWords);
+  });
+}
+
+// ── Achievements grid ────────────────────────────────────────────
+part("#achievements-grid", () => {
+const grid = $("#achievements-grid");
+const earnedSet = new Set(profile.achievements || []);
+/* One tile per achievement. Each id is defined once in the catalog
+   (check-achievements G); the dedupe below stays as a guard. A profile
+   may hold ids the catalog has since dropped or folded into another
+   (ALIASES), which are kept but not shown. */
+const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).keys()].map((id) => ACHIEVEMENTS.find((a) => a.id === id));
+const earnedShown = catalog.filter((a) => earnedSet.has(a.id)).length;
+$("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlocked`;
+grid.innerHTML = catalog.map((a) => {
+  const earned = earnedSet.has(a.id);
+  return `
+    <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(inUnit(a.desc, UNIT))}">
+      <span class="ach__icon" aria-hidden="true">${earned ? "★" : "·"}</span>
+      <div class="ach__body">
+        <div class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</div>
+        <div class="ach__desc">${htmlEscape(inUnit(a.desc, UNIT))}</div>
+        <div class="ach__group">${htmlEscape(a.group)}</div>
+      </div>
+    </div>
+  `;
+}).join("");
+});
+
+// ── Personal bests ──────────────────────────────────────────────
+/* One for each setup a counted test was typed under (profile.testBests,
+   engine/test-rules.js), grouped by kind and ordered by length (15
+   seconds before 120), each named in words: "60 seconds · English 1k ·
+   punctuation · assisted". Under Quotes come the bests of single
+   quotes too (keys "qid:..."), each named by its first words and its
+   author, since a quote's best is about that text. The layout is named
+   only when the bests are on more than one. The old mode bests were
+   removed for everyone in schema 7 and are not read. */
+part("#mode-bests", () => {
+  const mb = $("#mode-bests");
+  let names = { lists: {}, layouts: {} };
+  try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
+  const valid = (b) => b && typeof b === "object" && Number.isFinite(Number(b.wpm));
+  const entries = Object.entries(profile.testBests || {});
+  const rows = entries
+    .map(([key, b]) => ({ key, b, s: parseTestKey(key) }))
+    .filter((r) => r.s && valid(r.b));
+  const qrows = entries
+    .map(([key, b]) => ({ key, b, s: parseQuoteKey(key) }))
+    .filter((r) => r.s && valid(r.b));
+  if (!rows.length && !qrows.length) {
+    mb.classList.add("stats-empty");
+    mb.textContent = "No personal bests yet. Type a test of 15 seconds or 10 words or more to its end, without a pause, and its best appears here.";
+  } else {
+    const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
+    const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
+    const label = (s) => setupWords(s, {
+      listName: (id) => (names.lists && names.lists[id]) || id,
+      layout: twoLayouts,
+      layoutName,
+    });
+    const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : Number(s.length));
+    const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
+    const card = ({ key, b, name }) => {
+      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      return `
+        <div class="mode-best" data-best-key="${htmlEscape(key)}">
+          <div class="mode-best__label">${htmlEscape(name)}</div>
+          <div class="mode-best__values">
+            <span class="mode-best__wpm">${spv(b.wpm)}<small>${UNIT}</small></span>
+            <span class="mode-best__acc">${num(b.acc)}<small>%</small></span>
+          </div>
+          ${more ? `<div class="mode-best__more">${more}</div>` : ""}
+          ${when ? `<div class="mode-best__date">${htmlEscape(when)}</div>` : ""}
+        </div>`;
+    };
+    const byQuote = qrows
+      .map((r) => ({ ...r, name: quoteBestWords(r.b, r.s, { layout: twoLayouts, layoutName }) }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"]];
+    mb.innerHTML = KINDS.map(([mode, title]) => {
+      const group = rows.filter((r) => r.s.mode === mode)
+        .map((r) => ({ ...r, name: label(r.s) }))
+        .sort((a, b) => size(a.s) - size(b.s) || a.name.localeCompare(b.name));
+      const quotes = mode === "quote" ? byQuote : [];
+      if (!group.length && !quotes.length) return "";
+      return `<div class="mode-bests__group" data-kind="${mode}"><h4 class="mode-bests__kind">${title}</h4>`
+        + (group.length ? `<div class="mode-bests__list">${group.map(card).join("")}</div>` : "")
+        + (quotes.length ? `<h5 class="mode-bests__sub">By quote</h5><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
+        + `</div>`;
+    }).join("");
+    /* A best set on a quote since taken off the site keeps its place,
+       and says the quote is gone (engine/gone-quotes.js). */
+    if (qrows.length) {
+      goneQuoteIds().then((gone) => {
+        for (const el of mb.querySelectorAll('[data-by="quote"] .mode-best')) {
+          const s = parseQuoteKey(el.dataset.bestKey);
+          if (s && gone.has(s.id) && !el.querySelector(".mode-best__gone")) el.insertAdjacentHTML("beforeend", '<div class="mode-best__more mode-best__gone">No longer on the site</div>');
+        }
+      });
+    }
+  }
+});
+
+// ── Games ────────────────────────────────────────────────────────
+/* Each game's modes, from gameStats.byMode (stats/games-view.js), named
+   from the games' entries the page carries (stats.njk). */
+part("#game-stats-root", () => {
+  const games = JSON.parse(document.getElementById("game-stats-names").textContent);
+  renderGames($("#game-stats-root"), profile, {
+    games, unit: UNIT, speedText,
+    dateText: (iso) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+  });
+});
+
+// ── History: every stored session, filtered, sorted, exported ─────
+/* The presets are the one thing the table writes back, and they go
+   through updateActive like everything else that belongs to the
+   person: one preference, one plain JSON list, so sync can carry it
+   as a field. */
+part("#history-root", () => {
+  const historyRoot = $("#history-root");
+  const all = profile.sessions || [];
+  if (historyRoot && all.length) {
+    historyRoot.classList.remove("stats-empty");
+    {
+      mountHistory(historyRoot, all, {
+        unit: UNIT,
+        presets: (profile.preferences || {}).historyPresets,
+        /* The change is applied to the presets as they are stored at
+           this moment, not to the list this page read when it loaded,
+           so a preset saved in another tab since is kept. Returns the
+           list that was saved, or null when the browser refused it. */
+        onPresetChange: (op) => {
+          const saved = updateActive((p) => {
+            p.preferences = p.preferences || {};
+            p.preferences.historyPresets = applyPresetChange(p.preferences.historyPresets, op);
+            return p;
+          });
+          return saved ? (saved.preferences || {}).historyPresets || [] : null;
+        },
+      });
+    }
+  }
+});
+
+// ── Recent sessions (D3 with sparklines) ─────────────────────────
+const sl = $("#sessions-list");
+const sessions = profile.sessions || [];
+
+/* ── Share a past run ─────────────────────────────────────────────
+   The same button the results card carries, on every row that the
+   site can still build a valid link for: a button[data-share] with
+   data-share-* attributes, opening the same sheet through the
+   delegated listener share.js installed once in main.js. Nothing
+   here knows what a link may contain -- share/session-link.js
+   answers that, and answers null for a row with no link, which is
+   the only reason a row has no button.
+
+   Two passes, for the reason wireResultShare() takes two: the
+   query-only link is written as the row is drawn, so a Share clicked
+   in the first second still shares something correct, and the
+   fragment (the text and the keystroke replay, which need a database
+   read and a compressor) upgrades data-share-url a moment later.
+   data-share-ready marks a button whose upgrade has been through. */
+const SHARE_TIP = "Share this run. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.";
+const SHARE_ICON = `<svg class="session-row__share-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
+const sessionsById = new Map();
+for (const s of sessions) if (s && s.id) sessionsById.set(String(s.id), s);
+
+/* The excerpt for the card the browser draws, one entry per button.
+
+   share.js holds ONE local card at a time -- it was written for the
+   results page, where there is one result on screen. A list has sixty
+   rows, so the row that was wired last would otherwise own the slot
+   and row 3's Download PNG would draw row 7's words. The slot is
+   therefore filled at click time, from this map, by a listener in the
+   CAPTURE phase: share.js's own listener is a bubbling one on the
+   document, so capture always runs first.
+
+   A WeakMap and not an attribute, for the reason result-link gives:
+   everything in a button's dataset is one careless template away from
+   an intent url. */
+const localCards = new WeakMap();
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("button[data-share]");
+  if (!btn) return;
+  /* Cleared for every share, so a public row cannot download the
+     previous private row's picture. */
+  setLocalCard(localCards.get(btn) || null);
+}, { capture: true, signal });
+
+function shareButtonFor(session) {
+  const short = shortLinkForSession(session);
+  /* No valid link, no button. That is a record with no numbers a
+     card could be drawn from, or one the validator in lib/og refuses
+     for any other reason -- not a judgement made here. */
+  if (!short) return null;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn--small session-row__share";
+  btn.setAttribute("data-share", "");
+  btn.setAttribute("data-share-kind", "result");
+  btn.setAttribute("data-share-surface", "stats");
+  btn.setAttribute("data-share-mode", short.mode || "");
+  btn.setAttribute("data-share-title", short.title);
+  btn.setAttribute("data-share-text", short.text);
+  btn.setAttribute("data-share-short-url", short.shortUrl);
+  btn.setAttribute("data-share-url", short.shortUrl);
+  btn.setAttribute("data-share-image", short.imageUrl);
+  btn.setAttribute("data-tip", SHARE_TIP);
+  /* A real <button>, so Enter and Space work with no key handling of
+     our own. The label is visible text AND the accessible name; the
+     icon is decorative. */
+  btn.setAttribute("aria-label", "Share");
+  btn.innerHTML = `${SHARE_ICON}<span class="session-row__share-label">Share</span>`;
+  return btn;
+}
+
+/* ── the write that may still be in the air ───────────────────────
+   practice-boot awaits the replay write before it draws the results
+   card, so by the time anybody can click "View stats" the record is
+   normally already filed. Normally. That await has a ceiling, a user
+   can open /stats/ in a second tab while the first one is still
+   finishing, and an IndexedDB write on a cold profile is not always
+   instant. In all three cases the symptom is the same and it is
+   silent: the newest row builds its link from a store that does not
+   have the run yet, so it shares numbers only, and looks permanent
+   until the page is loaded again.
+
+   What can be observed from here is cheap: the profile's newest
+   session, and the newest record the store holds. If the session is
+   newer than the record, a write is either in flight or was never
+   going to happen, and the two are indistinguishable from here. So
+   the wait is small and hard-capped, and it only starts when the
+   newest session is FRESH -- a run from yesterday is not a write in
+   flight, and a run with no keystrokes to file (Esc before typing a
+   single character) never writes at all. Without the freshness test a
+   browser with IndexedDB turned off would pay the full cap on every
+   single load, forever. */
+const REPLAY_SETTLE_MS = 1000;   // the cap the whole wait lives under
+const REPLAY_POLL_MS = 60;       // how often to look while waiting
+const RUN_IS_FRESH_MS = 20000;   // older than this is not a pending write
+
+async function settleReplays() {
+  if (!idbSupported()) return "no store";
+  /* The latest run by its stamp, not by its position. recordSession
+     unshifts, so index 0 is normally the newest -- but a record
+     imported or repaired by hand is not obliged to be, and a
+     freshness test that reads the wrong row either waits for nothing
+     or skips a wait it needed. */
+  let newest = null;
+  for (const s of sessions || []) {
+    if (!s || !s.id || !s.at) continue;
+    if (!newest || String(s.at) > String(newest.at)) newest = s;
+  }
+  if (!newest) return "no runs";
+  /* Read before the freshness test, not after it. list() is also
+     where engine/replay-store.js catches up with records written
+     before its text cap existed, and a /stats/ visit is the one
+     moment a profile that has finished no run since then passes
+     through the store at all. */
+  let rows = [];
+  try { rows = await listReplays(); } catch { return "store unreadable"; }
+  const age = Date.now() - Date.parse(newest.at);
+  if (!(age >= 0 && age < RUN_IS_FRESH_MS)) return "newest run is not fresh";
+  /* list() is newest first. String compare is right for the ISO
+     stamps both sides write, and a record whose stamp is not older
+     than the run is either this run's or newer than it; either way
+     nothing is pending. */
+  if (rows.length && String(rows[0].at) >= String(newest.at)) return "already landed";
+  const until = Date.now() + REPLAY_SETTLE_MS;
+  for (;;) {
+    let rec = null;
+    try { rec = await getReplay(newest.id); } catch { rec = null; }
+    if (rec) return "waited for the write";
+    if (Date.now() >= until) return "gave up waiting";
+    await new Promise((go) => setTimeout(go, REPLAY_POLL_MS));
+  }
+}
+
+/* Once per page load, however many times the rows are redrawn. The
+   verdict is left on window in the same spirit as /r/'s
+   window.__ttReplay: a wait nobody can see is a wait nobody can hold
+   to its cap. */
+let settling = null;
+const replaysSettled = () => (settling || (settling = settleReplays()
+  .catch(() => "failed")
+  .then((why) => { try { window.__ttReplaySettle = why; } catch {} return why; })));
+
+async function wireRowShare(root) {
+  if (!root) return;
+  const pending = [];
+  root.querySelectorAll("[data-session-id]").forEach((row) => {
+    const id = row.getAttribute("data-session-id");
+    if (!id || row.querySelector("button[data-share]")) return;
+    const session = sessionsById.get(id);
+    if (!session) return;
+    const btn = shareButtonFor(session);
+    if (!btn) return;
+    const host = row.querySelector(".session-row__head") || row.querySelector("[data-share-slot]") || row;
+    host.appendChild(btn);
+    pending.push([btn, session]);
+  });
+  if (!pending.length) return;
+  /* Before any link is built: let a write that is still in the air
+     land, or give up on it. Only the second pass waits -- every
+     button already carries its query-only link from the first. */
+  await replaysSettled();
+  /* One row at a time. Sixty rows is sixty reads out of IndexedDB and
+     sixty trips through the compressor; doing them in a queue keeps
+     the page responsive while they land. */
+  for (const [btn, session] of pending) {
+    let link = null;
+    try { link = await linkForSession(session); } catch (err) { console.warn("[stats] share link", err); }
+    if (!document.contains(btn)) continue;
+    if (link) {
+      btn.setAttribute("data-share-url", link.fullUrl);
+      btn.setAttribute("data-share-short-url", link.shortUrl);
+      if (link.dropped && link.dropped.length) btn.setAttribute("data-share-dropped", link.dropped.join(","));
+      /* A text of your own, with no public id: the one kind of result
+         this site can never draw a picture of. data-share-image stays
+         the pre-rendered grid card, which is what a crawler is given
+         and must not show the words; Download PNG renders the real
+         card from the same query instead. The predicate and the
+         excerpt are the ones wireResultShare() uses on the results
+         card -- same rule, same 600 characters, one definition.
+
+         Only when the words are actually in hand: a run whose text
+         this browser no longer has (deleted, or evicted with its
+         replay) keeps the grid card, because there is nothing to draw
+         with. */
+      if (link.private && link.target) {
+        localCards.set(btn, { text: excerptOf({ target: link.target }), stats: link.query });
+        btn.setAttribute("data-share-private", "1");
+      } else {
+        localCards.delete(btn);
+        btn.removeAttribute("data-share-private");
+      }
+      /* A run of a public text may be kept on the site for a short link
+         (share/short-link.js); session-link.js says which, by the same
+         rule as the results card. The id is the profile's own, so the
+         link can be found again for Delete link below. */
+      if (link.shorten) {
+        btn.setAttribute("data-share-shorten", "1");
+        if (session.id) btn.setAttribute("data-share-run", String(session.id));
+      } else {
+        btn.removeAttribute("data-share-shorten");
+        btn.removeAttribute("data-share-run");
+      }
+    }
+    btn.setAttribute("data-share-ready", "1");
+  }
+  paintShortLinks(root);
+}
+
+/* ── A run's short link, and Delete link ──────────────────────────
+   Under a row whose run this browser made a short link for: the link,
+   when it stops working, and a button that deletes it from the site.
+   The list lives in localStorage ("tt:short-links", written only when a
+   link is made or deleted), so a stats visit that finds no list loads
+   nothing for it. share.js announces every change with a document
+   event, and the rows follow. */
+const SHORT_LINKS_KEY = "tt:short-links";
+const TRASH_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+let shortLinksMod = null;
+const loadShortLinks = () => (shortLinksMod || (shortLinksMod = import("../share/short-link.js").catch((e) => { shortLinksMod = null; throw e; })));
+const lineCodes = new WeakMap();
+const shortListExists = () => { try { return !!localStorage.getItem(SHORT_LINKS_KEY); } catch { return false; } };
+
+async function paintShortLinks(root) {
+  if (!root) return;
+  if (!shortListExists() && !root.querySelector(".session-row__link")) return;
+  let m;
+  try { m = await loadShortLinks(); } catch { return; }
+  root.querySelectorAll("[data-session-id]").forEach((row) => {
+    const id = row.getAttribute("data-session-id");
+    const btn = row.querySelector("button[data-share]");
+    const link = id && btn ? m.findShortLink({ run: id, longUrl: btn.getAttribute("data-share-url") || "" }) : null;
+    let line = row.querySelector(".session-row__link");
+    if (!link) { if (line) line.remove(); return; }
+    if (!line) {
+      line = document.createElement("div");
+      line.className = "session-row__link";
+      const slot = row.querySelector("[data-share-slot]");
+      (slot || row).appendChild(line);
+    }
+    if (lineCodes.get(line) === link.code) return;
+    lineCodes.set(line, link.code);
+    line.innerHTML = `<span class="session-row__link-label">Short link</span>
+      <span class="session-row__link-url">${htmlEscape(link.url.replace(/^https?:\/\//, ""))}</span>
+      <span class="session-row__link-until">until ${htmlEscape(m.expiryLabel(link.expires))}</span>
+      <button type="button" class="btn btn--small session-row__unlink" aria-label="Delete this run's short link">${TRASH_ICON}<span>Delete link</span></button>`;
+  });
+}
+
+document.addEventListener("tt:short-links", () => { paintShortLinks(sl); }, { signal });
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest && e.target.closest(".session-row__unlink");
+  if (!btn) return;
+  const line = btn.closest(".session-row__link");
+  const code = line && lineCodes.get(line);
+  if (!code) return;
+  const ok = await confirmModal({
+    title: "Delete this link?",
+    message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. The run stays in your stats. This cannot be undone.",
+    confirmLabel: "Delete link",
+    danger: true,
+  });
+  if (!ok) { try { btn.focus(); } catch {} return; }
+  btn.disabled = true;
+  /* The line and its button go once the link does; focus moves to the
+     row's Share button rather than falling to the top of the page. */
+  const share = btn.closest("[data-session-id]") && btn.closest("[data-session-id]").querySelector("button[data-share]");
+  let res = { ok: false };
+  try { res = await (await loadShortLinks()).deleteShortLink(code); } catch { res = { ok: false }; }
+  btn.disabled = false;
+  if (res.ok) {
+    toast("Link deleted.");
+    if (share && document.contains(share)) { try { share.focus(); } catch {} }
+  } else {
+    toast("The link could not be deleted. Check your connection and try again.", "bad");
+    try { btn.focus(); } catch {}
+  }
+}, { signal });
+
+if (sessions.length) {
+  sl.classList.remove("stats-empty");
+  part("#sessions-list", async () => {
+    const ok = await renderSessionsD3(sl, sessions, { onRows: (rows) => { wireRowShare(rows); } });
+    if (!ok) {
+      /* Legacy fallback if D3 fails to load. The same sixty rows the
+         D3 list draws, and the same number the roadmap and the
+         changelog tell people: a claim that is only true when a CDN
+         answers is not a claim worth publishing. */
+      sl.innerHTML = `
+        <table class="sessions-table">
+          <thead><tr><th>When</th><th>Mode</th><th class="r">${UNIT}</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
+          <tbody>
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${spv(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          </tbody></table>`;
+      await wireRowShare(sl);
+    }
+  });
+}
+}

@@ -1,0 +1,286 @@
+/* The navigation: four sections and the footer, in one place
+   (plans/navigation.md, sections 4 and 6; the owner's decisions of 31
+   October in plans/app.md, 9 to 12 and 40 to 44).
+
+   Everything that lists the site's places reads this file, so they
+   cannot drift apart: the header's section panels (from 768 px), the
+   phone menu, the bottom bar's tabs, the footer, and the site search's
+   section names and old description words (/data/nav-index.json, from
+   src/nav-index-data.njk). The gates read it too (check-menu-coverage,
+   check-menu-subtext, check-voice, check-bottom-bar), each run with the
+   same GT_ACCOUNTS as the build it checks.
+
+   For each section: its label, its id, the Lucide icon its tab uses,
+   the address its tab opens, and its groups of links. Which section a
+   page belongs to is assets/js/nav-current.js, shared with the browser.
+   A section with `sheet` opens a sheet from its tab on a phone instead
+   of going to its address: `true` lists every link of the section, as
+   its panel does (Library); "groups" lists the links marked sheetTop,
+   then each group's own page under the group's name (Learn: Next
+   lesson, Lessons, Drills, Challenges, Games). The tab bar reads the
+   list from `sheetItems`, worked out at the end of this file.
+
+   A section with `tool` is not in the header's row of section buttons:
+   from 768 px it is an icon button at the right, among the tools, with
+   its section's icon and the same panel (You, beside Settings: the
+   owner's request of 7 November 2026). The bottom bar and the phone
+   menu show it as they show the others.
+
+   For each link:
+     label     the link's text, and nothing else (check-menu-subtext);
+     href      where it goes;
+     keywords  the old description words, for the site search only;
+     phoneTop  one of the two links that become the buttons at the top
+               of the phone menu ("Start typing", "Today's quote"), and
+               are left out of that menu's Practice list;
+     sheetTop  a link that heads its section's sheet (Next lesson);
+     note      plain text the browser writes beside the link, never in
+               it: "you" (streak, level and best speed), "account" (who
+               is signed in);
+     id        a hook for the browser: "next-lesson" has its address
+               worked out from this browser's progress;
+     headerButton
+               the Lucide icon of a button of its own in the header's
+               tools from 768 px (Settings), so that section's panel
+               leaves the link out: one address once in the header. The
+               phone menu keeps it in its list.
+   Links only in builds with accounts are not in the list at all
+   without them, so no page, menu or count can mention them. */
+
+import site from "./site.js";
+import lessons from "./lessons.js";
+import { courseOrder } from "../assets/js/engine/course.js";
+import { sectionOf } from "../assets/js/nav-current.js";
+
+const ACCOUNTS = site.accounts.enabled;
+const ORDER = courseOrder(lessons.map((l) => l.id));
+
+const sections = [
+  {
+    id: "practice",
+    label: "Practice",
+    icon: "keyboard",
+    href: "/",
+    /* One group since Games moved to Learn (the owner's decision of 1
+       November, evening; plans/parity.md, section 11, item 2), so it
+       goes without a name, as Library's and You's do. */
+    groups: [
+      {
+        id: "type",
+        label: null,
+        items: [
+          { label: "Start typing", href: "/", phoneTop: true, keywords: "test typing test start begin timed words quote zen tape" },
+          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
+          { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
+          { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "learn",
+    label: "Learn",
+    icon: "graduation-cap",
+    href: "/lessons/",
+    /* On a phone the Learn tab opens a sheet, as Library's does (the
+       owner's decision of 1 November, evening): Next lesson, then
+       Lessons, Drills, Challenges and Games, each to its own page. */
+    sheet: "groups",
+    groups: [
+      {
+        id: "lessons",
+        label: "Lessons",
+        items: [
+          /* The first lesson not yet passed, in teaching order. Until the
+             browser has looked (and with nothing passed) that is the first
+             lesson of the course; once every lesson is passed the link is
+             hidden. Worked out from this browser's progress, storing
+             nothing (decision 43). */
+          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", sheetTop: true, keywords: "continue course next lesson" },
+          { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
+        ],
+      },
+      {
+        id: "drills",
+        label: "Drills",
+        items: [
+          { label: "Home row", href: "/practice/?drill=home-row", keywords: "a s d f j k l home row drill" },
+          { label: "Top row", href: "/practice/?drill=top-row", keywords: "q w e r t y u i o p top row drill" },
+          { label: "Bottom row", href: "/practice/?drill=bottom-row", keywords: "z x c v b n m bottom row drill" },
+          { label: "All drills", href: "/drills/", keywords: "finger row key cluster code numpad drills" },
+        ],
+      },
+      {
+        id: "challenges",
+        label: "Challenges",
+        items: [
+          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sprint", keywords: "sprint challenge 60 seconds" },
+          { label: "All challenges", href: "/challenges/", keywords: "goals speed accuracy stamina challenges" },
+        ],
+      },
+      /* Moved here from Practice on 1 November (plans/parity.md, section
+         11, item 2): games teach the same keys in another form. */
+      {
+        id: "games",
+        label: "Games",
+        items: [
+          { label: "Catch the Word", href: "/practice/game/", keywords: "falling words game" },
+          { label: "Typing Race", href: "/practice/race/", keywords: "race ghost game" },
+          { label: "Boss Battle", href: "/practice/boss/", keywords: "boss battle hp game" },
+          { label: "All games", href: "/games/", keywords: "every game mini-games play" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "library",
+    label: "Library",
+    icon: "library",
+    href: "/library/",
+    /* On a phone the Library tab opens a sheet of this section's links
+       instead of going to /library/ (the owner's request of 1 November):
+       the bar's other tabs reach a hub, and Library has ten. */
+    sheet: true,
+    /* Four groups since Speeches and Songs came (8 November 2026): a
+       panel holds at most eight links in one group, or twelve in four of
+       at most four (scripts/check-menu-coverage.mjs). Wikipedia's
+       articles are typed a page at a time, as books and speeches are, so
+       they sit with the long texts; songs sit with the poems they are
+       most like. */
+    groups: [
+      {
+        id: "long",
+        label: "Long texts",
+        items: [
+          { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
+          { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
+          { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
+        ],
+      },
+      {
+        id: "short",
+        label: "Short texts",
+        items: [
+          { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
+          { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
+          { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
+        ],
+      },
+      {
+        id: "verse",
+        label: "Poems and songs",
+        items: [
+          { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
+          { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
+        ],
+      },
+      {
+        id: "words",
+        label: "Words",
+        items: [
+          { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "you",
+    label: "You",
+    icon: "circle-user",
+    href: "/stats/",
+    tool: true,
+    groups: [
+      {
+        id: "you",
+        label: null,
+        items: [
+          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
+          { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
+          /* Highlights and notes (the owner's answer 9 of 7 November 2026:
+             /highlights/, under You), beside Personal bests: the owner's
+             decision of 8 November 2026 raised the panels' limit to 32
+             links with accounts on (check-menu-coverage G) to keep both. */
+          { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
+          { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          ...(ACCOUNTS ? [
+            { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard" },
+            { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
+          ] : []),
+          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+          ...(ACCOUNTS ? [
+            { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
+          ] : []),
+        ],
+      },
+    ],
+  },
+];
+
+/* One line of text links at the foot of every page, and "More" in the
+   phone menu (decision 41; the owner's decisions of 8 November 2026 made
+   it these six). The about page and the FAQ are sections of the guide
+   now, the support page is gone because the site takes no payments, and
+   the inbox is gone with its announcements. */
+const footer = [
+  { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
+  { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
+  { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
+  { label: "Terms", href: "/terms/", keywords: "terms of use plain-english" },
+  { label: "License", href: "/license/", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
+  { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list" },
+];
+
+/* What a tab's sheet lists (see `sheet` above). A group's own page is
+   its one link to an address of its own, such as /drills/. */
+for (const s of sections) {
+  if (!s.sheet) continue;
+  const all = s.groups.flatMap((g) => g.items);
+  s.sheetItems = s.sheet === "groups"
+    ? [
+      ...all.filter((i) => i.sheetTop),
+      ...s.groups.map((g) => {
+        const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
+        return own && { ...own, label: g.label, sheetTop: false };
+      }).filter(Boolean),
+    ]
+    : all;
+}
+
+const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
+
+/* The page an item page belongs to, for its one "back" link and its
+   BreadcrumbList (plans/navigation.md, section 12). An item page is an
+   address one level under a page the menus link, such as a book under
+   /library/ or a word list under /wordlists/; its parent is named as the
+   menu names it ("Books", "Word lists"). Every other page has none: the
+   four menus, the bottom bar and the footer already say where it sits. */
+const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+function parentOf(url) {
+  const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(String(url || ""));
+  if (!m || !indexPages.has(m[1])) return null;
+  return { label: indexPages.get(m[1]), href: m[1] };
+}
+
+export default {
+  sections,
+  footer,
+  /* The links the header shows as buttons of their own (see
+     headerButton above), in the order the tools show them. */
+  headerButtons: allItems().filter((i) => i.headerButton).map(({ section, ...i }) => i),
+  /* For the templates: the header button whose page this is, or null. */
+  headerButtonFor: (url) => allItems().find((i) => i.headerButton && i.href === url) || null,
+  /* Lesson ids in teaching order, for /data/course-order.json: the
+     browser fetches it only when somebody has passed a lesson. */
+  courseOrder: ORDER,
+  /* The site search's entries for every place the navigation names,
+     with the section it sits in ("More" for the footer). */
+  searchIndex: [
+    ...allItems().map((i) => ({ title: i.label, url: i.href, section: i.section.label, keywords: i.keywords || "" })),
+    ...footer.map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
+  ],
+  /* For the templates: the section a page belongs to, from its path. */
+  sectionOf,
+  /* For the templates: an item page's parent, or null. */
+  parentOf,
+};

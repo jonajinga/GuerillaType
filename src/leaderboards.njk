@@ -1,0 +1,102 @@
+---
+layout: layouts/base.njk
+title: "Leaderboards"
+description: "Ranked 15-second, 60-second and 50-word tests, and a daily 50-word run everyone types the same. Every number was measured by the server from the run's keystrokes."
+pageSlug: leaderboards
+---
+{#
+  The leaderboards. Built only with accounts (leaderboards.11tydata.js
+  explains why), and painted by assets/js/pages/leaderboards-boot.js.
+
+  What the markup promises before any script runs:
+  - Nothing is fetched for a signed-out visitor until they press "Show
+    the boards". The gate below says so in the same words the privacy
+    page uses. A signed-in person's boards load at once: they already
+    talk to the account service, and their board is personal (their own
+    row, their blocks, their friends).
+  - No free text from anyone is ever shown. A row is a generated handle
+    and numbers.
+#}
+<header class="page__head">
+  <h1>Leaderboards</h1>
+</header>
+
+<div class="lb" id="lb">
+  <div class="lb__bar">
+    <div class="tabs lb__tabs" role="group" aria-label="Board">
+      <button type="button" class="tabs__btn" data-board="time-15" aria-pressed="false">15 seconds</button>
+      <button type="button" class="tabs__btn" data-board="time-60" aria-pressed="false">60 seconds</button>
+      <button type="button" class="tabs__btn" data-board="words-50" aria-pressed="false">50 words</button>
+      <button type="button" class="tabs__btn" data-board="daily" aria-pressed="false">Daily</button>
+    </div>
+    <a class="btn btn--primary" id="lb-play" href="/practice/?ranked=time-15">Play ranked</a>
+  </div>
+
+  {# The daily board's day. Today is the UTC day: everyone types the
+     same daily text for the same 24 hours. #}
+  <div class="lb__day" id="lb-day" hidden>
+    <button type="button" class="btn btn--small" id="lb-today">Today (UTC)</button>
+    <label class="lb__day-pick">Or pick a day <input type="date" id="lb-date" min="2026-01-01"></label>
+  </div>
+
+  <div class="lb__filters" id="lb-filters" hidden>
+    <label class="lb__friends"><input type="checkbox" id="lb-friends"> Only me and my friends</label>
+  </div>
+
+  <div class="lb__gate" id="lb-gate" hidden>
+    <p>The boards are kept by this site's account service. Showing them asks it for the public boards: the request carries no cookie and nothing about you, and nothing is asked until you press the button.</p>
+    <p><button type="button" class="btn btn--primary" id="lb-show">Show the boards</button></p>
+  </div>
+
+  <p class="lb__status" id="lb-status" role="status" hidden></p>
+
+  <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
+    <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
+    <p class="lb__me" id="lb-me" hidden></p>
+    <div class="lb__scroll">
+      <table class="lb__table" id="lb-table">
+        <thead>
+          <tr>
+            <th scope="col" class="lb__rank">#</th>
+            <th scope="col">Typist</th>
+            <th scope="col" class="lb__num" data-speed-unit>wpm</th>
+            <th scope="col" class="lb__num">Accuracy</th>
+            <th scope="col" class="lb__num lb__wide">Raw</th>
+            <th scope="col" class="lb__wide">Date</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="lb-rows"></tbody>
+      </table>
+    </div>
+    <p class="lb__empty" id="lb-empty" hidden></p>
+  </section>
+
+  <section class="lb__mine" id="lb-mine" hidden aria-labelledby="lb-mine-heading">
+    <h2 id="lb-mine-heading">Your entries</h2>
+    <p>Your entries show your handle, your numbers, and a replay of your keystrokes to anyone. Removing them takes every entry and every replay off every board at once. Your runs in this browser are not touched.</p>
+    <p><button type="button" class="btn" id="lb-remove">Remove my entries</button></p>
+  </section>
+</div>
+
+{# Report. Three fixed reasons and no text box: nothing anybody types
+   is ever stored or shown here. #}
+<dialog class="info-modal lb-report" id="lb-report" aria-labelledby="lb-report-title">
+  <form method="dialog" class="info-modal__body">
+    <h2 class="info-modal__title" id="lb-report-title">Report this entry</h2>
+    <p class="info-modal__message" id="lb-report-who"></p>
+    <fieldset class="lb-report__reasons">
+      <legend class="visually-hidden">Reason</legend>
+      <label><input type="radio" name="reason" value="bot" checked> Typed by a program, not a person</label>
+      <label><input type="radio" name="reason" value="impossible"> The numbers are not humanly possible</label>
+      <label><input type="radio" name="reason" value="other"> Something else is wrong with it</label>
+    </fieldset>
+    <p class="lb-report__note">The report goes to the site's owner, marked as yours, and is shown to nobody else. The entry stays up until it has been looked at.</p>
+    <div class="info-modal__actions">
+      <button type="submit" class="btn" value="cancel">Cancel</button>
+      <button type="submit" class="btn btn--primary" value="send" id="lb-report-send">Send report</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/assets/js/pages/leaderboards-boot.js?v={{ cssVersion }}"></script>

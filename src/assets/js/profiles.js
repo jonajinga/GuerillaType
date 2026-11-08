@@ -1,0 +1,993 @@
+import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, dropRetiredFields, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
+import { localDayIso } from "./util/format.js";
+import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
+import { cursorLook } from "./util/cursor-look.js";
+
+const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
+
+const DEFAULT_SETTINGS = {
+  layout: "qwerty",
+  language: "en-1k",
+  theme: "system",
+  punctuation: false,
+  numbers: false,
+  freedom: true,        // allow forward typing past errors
+  blindMode: false,     // don't show correctness highlight (advanced)
+  sound: false,
+  caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
+  showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
+  smoothCaret: true,
+  dailyGoalSec: 600,    // 10 minutes
+};
+
+const DEFAULT_PREFERENCES = {
+  stopOnError: false, forgiveErrors: false, spaceSkipsWords: false,
+  whitespaceMark: "none", soundTheme: "off", soundVolume: 0.5,
+  // The on-screen keyboard is OFF by default, lessons included (the
+  // owner's decision of 31 October 2026, plans/app.md 39): one click
+  // away on the practice page and in Settings, and remembered. Finger
+  // colors stay on, so the keyboard looks right the day it is turned on.
+  // A profile made before this keeps the value it has stored.
+  showVirtualKeyboard: false, keyboardFingerColors: true,
+  haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  showTicker: false,
+  reportFrequency: "word",
+  hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,
+  /* M7b. Type through the selected layout's key map instead of the OS
+     layout. Off by default: existing behaviour is unchanged. */
+  layoutEmulate: false,
+  skipPunctuation: false,
+  cursorStyle: "line",
+  typingFont: "jetbrains-mono",
+  customThemes: [],
+  /* A random background picture after each run: "off" until chosen
+     (engine/backgrounds.js, RANDOM_BACKGROUND_SETS). */
+  randomBackground: "off",
+  /* The background picture's brightness, saturation and opacity, in
+     percent (engine/backgrounds.js, BRIGHTNESS_LEVELS and the rest): the
+     picture as it is. With the dimming and blur, they apply to any
+     picture, your own (own-picture.js) included. */
+  backgroundBrightness: 100, backgroundSaturation: 100, backgroundOpacity: 100,
+  // Per-mode auto-advance switches, keyed by the mode family the
+  // practice page derives (time, words, quote, custom, book, lesson,
+  // drill, challenge, adaptive, idiom, poem, parable). Missing = off.
+  autoAdvance: {},
+  /* "This device has a physical keyboard", the Settings switch under
+     Auto-advance. The browser cannot tell an iPad with a Magic
+     Keyboard from an iPad without one: both report the touch-first
+     media query and a tablet user agent, so isMobileLike() in
+     typing-engine.js says soft keyboard and the site waits for a tap
+     before every run. This is the user overruling that, per device
+     (it lives in the profile, which is per browser). Off by default:
+     the tap-to-start path is the safe direction to be wrong in. */
+  physicalKeyboard: false,
+  /* The typing keyboard (engine/virtual-keyboard.js): the site's own
+     keyboard, typed by touch, in place of the device's. Off by default
+     on every device; it stays on the device it was turned on on
+     (DEVICE_PREFERENCES in sync/merge.js). */
+  mobileKeyboard: false,
+  /* Test behaviour (Settings -> "Test behaviour"). Every default is
+     "what the site did before the setting existed". Profiles written
+     before these keys were added simply lack them, and every reader
+     goes through testConfig() below, which fills the gaps, so no
+     migration and no schema bump is needed.
+     stopOnError (declared above as false) is now "off" | "word" |
+     "letter"; an old profile's true reads as "letter", false as "off". */
+  difficulty: "normal",       // normal | expert | master
+  minWpm: 0, minAcc: 0, minBurst: 0,   // 0 = off
+  /* The kinds of practice the four above also apply to (the owner's
+     decision of 2 November 2026; engine/test-rules.js, RULE_GROUPS): a
+     map of switches by group, { lessons: true }, like autoAdvance, so
+     sync settles each switch on its own. Empty: tests only. */
+  failRulesAlso: {},
+  confidenceMode: "off",      // off | on | max
+  lazyMode: false,
+  strictSpace: false,
+  /* The input extras (plans/parity.md, sections 6 and 12), each off.
+     Opposite-hand Shift: a capital counts only when typed with the
+     Shift on the other hand (a "strict" test, engine/test-rules.js).
+     Delete on error: a wrong key erases the letter or the whole word
+     typed so far. British spelling: an English list's words in British
+     spelling, a setup of its own (extras "b"). */
+  oppositeShift: false,
+  deleteOnError: "off",       // off | letter | word
+  britishSpelling: false,
+  blindMode: false,
+  indicateTypos: "below",     // below | replace | off (below by default since 1 November 2026)
+  quickRestart: "off",        // off | tab | esc | enter
+  /* In a text from the library or one of your own: Tab takes the cursor
+     back to the start of the paragraph (the owner's request of 7
+     November 2026, after a book-typing site). On from the start, since that
+     is what was asked for; "off" gives Tab back to Quick restart. */
+  paragraphRestart: "tab",    // tab | off
+  /* Readouts and basics (plans/parity.md, section 1, group 1, the
+     owner's decision of 1 November 2026). The caps lock warning is the
+     one new setting that starts ON: a line above the text while Caps
+     Lock is on, which costs nothing until it is needed. */
+  capsLockWarning: true,
+  liveStyle: "text",          // text | bar | corner: how the live numbers look
+  /* The unit every speed is shown in (util/speed-unit.js, plans/parity.md
+     section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
+     and every speed setting stay in wpm. */
+  speedUnit: "wpm",
+  /* The timer and the live numbers' color and strength, the results
+     card's decimals and the speed charts' axis (util/number-look.js;
+     plans/parity.md, section 12, item 9): the site as it was before
+     they existed. */
+  liveColor: "accent",        // accent | text | faint
+  liveFade: 100,              // 100 | 75 | 50 | 25 percent
+  showDecimals: false,
+  graphsFromZero: true,
+  showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
+  /* How the text looks (group 3; util/text-look.js). Every one off.
+     highlightWord was a switch for the current word and is now a choice
+     (util/text-look.js highlightOf): off | current | next | next2 |
+     next3, the current word and up to three after it. A profile's old
+     true reads as "current", false as "off". */
+  smoothLines: false, highlightWord: "off", flipColors: false, colorfulWords: false,
+  typedEffect: "off",         // off | fade | glow
+  wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink (engine/word-effects.js)
+  showAllLines: false,        // every line of a word test, not three
+  /* The on-screen keyboard (group 4): what it lights, and how wide it
+     is drawn (a fraction of its full width, 0.5 to 1). */
+  keyboardMode: "next",       // next | react | static
+  keyboardSize: 1,
+  /* The cursor (Settings > Text and cursor > Cursor; util/cursor-look.js, the
+     owner's request of 2 November 2026). Each default is the cursor as
+     it was before the setting existed: the accent color, the blink it
+     always had, each shape's own thickness and the text's height, and
+     the tape's stop at 30 percent. cursorColorCustom is only read while
+     cursorColor is "custom". */
+  cursorColor: "accent",      // accent | text | error | custom
+  cursorColorCustom: "#e8590c",
+  cursorBlink: "normal",      // normal | slow | fast | fade | off
+  cursorThickness: "shape",   // shape | 1 | 2 | 3 | 4 | 6 (pixels)
+  cursorHeight: "text",       // text | line | letter
+  cursorLetter: false, cursorShowsErrors: false, cursorTrail: false,
+  tapeMargin: 30,             // percent of the width, 10 to 90
+  paceCaretStyle: "line",     // line | thick | block | outline | underline | dot
+  /* Its look (the owner's request of 2 November 2026), read through
+     keyboardLook() in viz/keyboard-geometry.js, which turns anything
+     else into these defaults: the board the site always drew. */
+  keyboardShape: "staggered", // staggered | split | matrix | split-matrix
+  keyboardLabels: "lower",    // lower | upper | blank | shift
+  keyboardKeys: "numbers",    // letters | numbers | full
+  /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
+     util/mods-pref.js). None on: a map of switches, one per modifier,
+     so sync settles each one on its own. The choices below are
+     engine/modifiers.js OPTION_DEFAULTS, written out here so that every
+     page does not load the modifiers to make a profile;
+     check-modifiers holds the two equal. */
+  modifiers: {},
+  modLayouts: ["qwerty", "dvorak", "colemak"],
+  modLayoutEvery: 10,
+  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
+  modAhead: 1,
+  modReadAhead: 1,
+  modLetter: "e",
+};
+
+/* One tolerant read of every cursor setting (util/cursor-look.js), for
+   a profile or the active one. */
+export function cursorConfig(profile) {
+  const p = profile || getActive() || {};
+  return cursorLook(p.preferences, p.settings);
+}
+
+/* stopOnError, whatever shape the profile holds it in. */
+export function stopOnErrorMode(v) {
+  if (v === true || v === "letter") return "letter";
+  return v === "word" ? "word" : "off";
+}
+
+/* One tolerant read of every test-behaviour setting, for the practice
+   page and anything else that builds an engine. Takes a profile (or
+   nothing, for the active one). Unknown values fall back to the
+   default rather than reaching the engine. blindMode also honours the
+   old, never-wired settings.blindMode flag so a profile that somehow
+   has it set is not silently ignored. stopOnError reads "letter" when
+   settings.freedom is false (Allow forward typing past errors, off),
+   which has always stopped the cursor the same way, so every control
+   that shows the choice, and every engine, agrees with it. */
+export function testConfig(profile) {
+  const p = profile || getActive() || {};
+  const prefs = p.preferences || {};
+  const settings = p.settings || {};
+  const oneOf = (v, list, dflt) => (list.indexOf(v) !== -1 ? v : dflt);
+  const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0; };
+  return {
+    stopOnError: settings.freedom === false ? "letter" : stopOnErrorMode(prefs.stopOnError),
+    difficulty: oneOf(prefs.difficulty, ["normal", "expert", "master"], "normal"),
+    minWpm: num(prefs.minWpm, 400),
+    minAcc: num(prefs.minAcc, 100),
+    minBurst: num(prefs.minBurst, 400),
+    /* Where the four above apply besides tests: known groups only. The
+       practice page lays them aside for any other run (scopeRules). */
+    failRulesAlso: failRulesAlso(prefs.failRulesAlso),
+    confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
+    lazyMode: !!prefs.lazyMode,
+    strictSpace: !!prefs.strictSpace,
+    oppositeShift: prefs.oppositeShift === true,
+    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "word"], "off"),
+    blindMode: !!(prefs.blindMode || settings.blindMode),
+    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
+    quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
+    paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
+    punctuation: !!settings.punctuation,
+    numbers: !!settings.numbers,
+  };
+}
+
+/* A copy of the defaults, for a gate that holds them against the
+   modifiers' own (check-modifiers). */
+export const defaultPreferences = () => JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
+
+export function newProfile(name = "Default") {
+  return {
+    version: SCHEMA_VERSION,
+    // crypto.randomUUID so two devices used anonymously can't mint the
+    // same id. The old "p_" + 6 base36 chars was only ~2e9 wide and
+    // non-crypto, which is a real collision risk once profiles from
+    // several devices land in one account.
+    id: newProfileId(),
+    name,
+    createdAt: new Date().toISOString(),
+    settings: { ...DEFAULT_SETTINGS },
+    preferences: { ...DEFAULT_PREFERENCES },
+    lifetime: {
+      sessions: 0, chars: 0, correctChars: 0, totalMs: 0,
+      /* The fastest counted test of any setup, and the best accuracy of
+         one (engine/test-rules.js). Schema 7 removed the old bestWpm and
+         bestAccuracy, which any run could set. */
+      bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null,
+    },
+    perKey: {},
+    perBigram: {},
+    perTrigram: {},
+    perFinger: {},
+    perCharDetail: {},
+    missedWords: {},
+    sessions: [],
+    daily: {},
+    hourly: {},
+    achievements: [],
+    challengeBests: {},
+    /* A challenge tried and not cleared, { n, at } by id, and a drill's
+       best done run (95% over 20 keys), { wpm, acc, at } by id
+       (plans/challenges-drills.md, phase 0). A profile from before has
+       neither, and every reader takes that as none. */
+    challengeTries: {},
+    drillBests: {},
+    /* The daily and weekly challenges cleared: { d: { "YYYY-MM-DD": id },
+       w: { "YYYY-Www": id } } (engine/catalog.js). */
+    dailyChallenges: { d: {}, w: {} },
+    lessonResults: [],
+    sessionsByLesson: {},
+    bookProgress: {},
+    corpusProgress: {},
+    // These used to be created lazily at their write sites
+    // (session-recorder, the game boots) and were absent here, so every
+    // reader defended with "|| {}". Merging can't reason about a field
+    // that may or may not exist, so the shape is declared in one place.
+    // See storage.js migrateV4ToV5, which backfills them for existing
+    // profiles.
+    missedWordsPeak: 0,
+    /* Schema 7: personal bests, one per test setup, keyed by
+       engine/test-rules.js testKey(). It replaces modeBests, which
+       schema 7 removed for everyone (storage.js migrateV6ToV7). */
+    testBests: {},
+    gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
+    // Schema 6. Both used to be device-wide localStorage keys shared by
+    // every profile: tt:lesson-best-<n> and tt:collections.
+    lessonBests: {},
+    collections: [],
+    /* Schema 8: XP and levels, measured from skill (engine/skill.js):
+       a table per layout and kind of input, the last reading of each
+       day, and the highest level reached. */
+    skill: { tracks: {}, days: {}, peak: 0 },
+  };
+}
+
+/* Profile ids cross device boundaries once accounts exist, so they need
+   to be globally unique rather than merely unique within one array. */
+export function newProfileId() {
+  return (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+/* Is this thing a profile at all? The minimum every reader relies on is
+   an object with a string id -- getActive(), updateActive(),
+   renameProfile() and deleteProfile() all compare `p.id`, and `p.id` on
+   a null throws. Arrays are objects to typeof, hence the explicit
+   exclusion. */
+function isProfile(p) {
+  return !!p && typeof p === "object" && !Array.isArray(p)
+    && typeof p.id === "string" && p.id !== "";
+}
+
+/* THE ONE DOOR. Every reader in this module goes through getProfiles(),
+   so the array is cleaned here rather than at a call site.
+
+   A single null element in tt:profiles used to take the practice page
+   down: getActive() does `ps.find((p) => p.id === id)`, which throws a
+   TypeError on the null, the boot never reaches the typing surface and
+   the user sees an empty page with no text. Guarding getActive() alone
+   would have left updateActive(), renameProfile(), deleteProfile() and
+   importJson() holding the same loaded gun.
+
+   The cleaned array is written back, once, when something was actually
+   dropped. Three reasons: the two places that read the raw key without
+   this module (main.js's nav profile card and the pre-paint touch check
+   in typing-shell.njk) are then reading repaired data too; a bad
+   element otherwise comes back on every page load forever, because
+   nothing else rewrites the key until the user finishes a run; and
+   it is a repair of data the person already has, not a first write.
+   Only a load that finds damage writes -- a healthy array is never
+   rewritten, and an empty one is not written at all (see below). */
+/* The Default of a visitor with nothing stored yet, as JSON (see below),
+   kept per storage object. A page has one localStorage; the node gates
+   swap it to play several browsers, and each must keep its own unsaved
+   Default, as each real browser does. */
+const unsavedBy = new WeakMap();
+const NO_STORAGE = {};
+function storageKey() {
+  try { return (typeof localStorage !== "undefined" && localStorage) || NO_STORAGE; } catch { return NO_STORAGE; }
+}
+export function getProfiles() {
+  let p = read(KEY_PROFILES, null);
+  if (Array.isArray(p) && p.length) {
+    const clean = p.filter(isProfile);
+    if (clean.length !== p.length) write(KEY_PROFILES, clean);
+    p = clean;
+  }
+  if (!p || !Array.isArray(p) || !p.length) {
+    /* Nothing stored: a visitor who has not done anything yet. They get a
+       Default to type into, held in memory only, and the browser stores
+       nothing until the first save (persistProfiles below), which is the
+       first run, setting or bookmark. A visit to read the guide leaves no
+       trace. The same Default is handed out for the life of the page, so
+       its id holds still between two reads; storage is read first every
+       time, so a save made in another tab is seen at once. Each read gets
+       its own copy, as a read from storage does: callers change what they
+       are handed (the adaptive model keeps the profile's counts and adds
+       to them), and a shared object would carry one caller's changes into
+       the next one's read, which counted keystrokes twice. */
+    const k = storageKey();
+    if (!unsavedBy.has(k)) unsavedBy.set(k, JSON.stringify([newProfile("Default")]));
+    return JSON.parse(unsavedBy.get(k));
+  }
+  unsavedBy.delete(storageKey());
+  return p;
+}
+/* Whether this browser has stored profiles: false for a visitor who has
+   not saved anything yet. */
+export function hasStoredProfiles() {
+  const p = read(KEY_PROFILES, null);
+  return Array.isArray(p) && p.some(isProfile);
+}
+/* The same question asked on every save, without parsing what may be a
+   few megabytes of profiles: a save always follows a getProfiles(),
+   which has already cleaned an array of junk down to "[]", so anything
+   that is not an array with something in it is nothing. */
+function nothingStored() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch {}
+  if (typeof raw !== "string") return true;
+  return raw.charAt(0) !== "[" || raw === "[]";
+}
+/* Every write of the profiles goes through here, and announces itself.
+
+   Sync listens for the announcement to learn that there is something to
+   upload. An event rather than a call, because this module is loaded on
+   every page and the sync code only when somebody is signed in: the
+   core must not import it, and a signed-out page has no listener and
+   pays nothing. `changedId` names the profile that changed when the
+   caller knows; without it the listener assumes any of them did. */
+/* Returns whether the browser took the write. It can refuse: every
+   profile lives in one localStorage value, and the origin's quota is
+   about 5 MB, which WebKit (Safari, and every browser on an iPhone or
+   iPad) counts at two bytes a character. A refused write used to be a
+   console warning and nothing else, while the caller carried on as if
+   it had landed and sync was told there was something new to upload.
+   Now the announcement goes out only for a write that happened, and
+   the caller is told. */
+export function saveProfiles(p, changedId) {
+  return persistProfiles(JSON.stringify(p), changedId);
+}
+function persistProfiles(json, changedId) {
+  /* The first save of a browser that had nothing stored. The profiles
+     are at the current schema, and the marker has to say so in the same
+     breath: with profiles and no marker, migrate() would take them for
+     data from before schema 5 and run the v4 and v5 upgrades on them. A
+     marker already there is left alone: a browser whose migration failed
+     must keep its old version so that the next load retries. The device
+     id is minted here too, as it was on a first visit before, so that it
+     is there before anything is synced. The active id follows the list,
+     after it, so that it never names a profile that was not stored. */
+  const first = nothingStored();
+  /* The marker goes first: a marker with no profiles is a brand-new
+     browser, which is true, while profiles with no marker would be
+     taken for old data if the second write were refused. */
+  if (first && !getMeta()) setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+  if (!writeText(KEY_PROFILES, json)) return false;
+  if (first) {
+    unsavedBy.delete(storageKey());
+    getDeviceId();   // mints one only if there is none
+    try {
+      const ps = JSON.parse(json);
+      const id = read(KEY_ACTIVE, null);
+      if (Array.isArray(ps) && ps[0] && !ps.some((p) => p && p.id === id)) write(KEY_ACTIVE, ps[0].id);
+    } catch { /* getActiveId repairs a missing or dangling id on the next read */ }
+  }
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } }));
+    }
+  } catch { /* an announcement must never cost the write */ }
+  return true;
+}
+/* What a person is told when the browser has no room left for the
+   profiles. One sentence for every place that has to say it. */
+export const NO_ROOM_MESSAGE = "This browser has no room left for GuerillaType's data, so this was not saved. Export a backup in Settings, then delete a profile you no longer need.";
+
+/* The active profile's id. An id that names no stored profile is
+   treated like no id at all: the first profile becomes active and the
+   key is rewritten. That can happen when a write of the profile list
+   was refused but the (much smaller) write of the active id was not,
+   which is exactly what a sync that adopted an account's profiles on a
+   full browser used to do; with a dangling id, updateActive found no
+   profile and quietly dropped every run and every setting from then
+   on, while the page still showed the first profile. */
+export function getActiveId(list) {
+  const id = read(KEY_ACTIVE, null);
+  /* A caller that has just read the list passes it, so the (large)
+     profiles value is parsed once rather than twice. */
+  const ps = Array.isArray(list) ? list : getProfiles();
+  if (id && ps.some((p) => p.id === id)) return id;
+  // The unsaved Default of a visitor with nothing stored is not written down.
+  if (ps[0] && unsavedBy.has(storageKey()) && !hasStoredProfiles()) return ps[0].id;
+  if (ps[0]) { write(KEY_ACTIVE, ps[0].id); return ps[0].id; }
+  return id || null;
+}
+export function setActiveId(id) { write(KEY_ACTIVE, id); }
+
+/* A run in progress marks the profile it types into. The mark is refreshed
+   while the run goes on; a closed tab's mark stops counting after a few
+   seconds, so it cannot hold a profile forever. */
+const RUN_FRESH_MS = 8000;
+export function markRunning(on) {
+  try {
+    if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
+    // Read the stored id directly: this runs in the typing loop, and parsing
+    // every profile here would cost a frame each time.
+    let id = read(KEY_ACTIVE, null);
+    /* A first run on a browser with nothing stored: typing is doing
+       something, so the unsaved Default is stored now rather than when the
+       run ends. Otherwise the mark would name no profile, and a sign-in in
+       another tab (which has an unsaved Default of its own, with another
+       id) could replace the profile this run is typing into before the
+       run is saved. Once only: afterwards the active id is there (and
+       getActiveId writes it for stored profiles that lack one). */
+    if (!id) {
+      if (!hasStoredProfiles()) saveProfiles(getProfiles());
+      id = getActiveId();
+    }
+    write(KEY_RUNNING, { p: id, at: Date.now() });
+  } catch {}
+}
+export function runningProfileId() {
+  const v = read(KEY_RUNNING, null);
+  return v && typeof v === "object" && v.p && Date.now() - (v.at || 0) < RUN_FRESH_MS ? v.p : null;
+}
+
+export function getActive() {
+  const ps = getProfiles();
+  const id = getActiveId(ps);
+  return ps.find((p) => p.id === id) || ps[0];
+}
+/* "This device has a physical keyboard", the Settings switch under
+   Auto-advance, read fresh from the ACTIVE profile every time.
+
+   It lives here rather than in practice-boot because more than one
+   page builds a TypingEngine and every one of them has to ask the
+   same question: the practice page, and the home page's tape sprint
+   (which was the fifth call site nobody wired, verifier round 1).
+   Fresh on every call on purpose -- a module-level copy read at boot
+   is wrong the moment somebody changes the switch in another tab, and
+   wrong for the whole session if they switch profiles. */
+export function physicalKeyboardOn() {
+  const p = getActive();
+  return !!(p && p.preferences && p.preferences.physicalKeyboard === true);
+}
+
+/* When each setting was last changed.
+
+   Two devices that sync have to settle settings one FIELD at a time:
+   change the theme on a laptop and the sound on a phone and both must
+   survive, which a whole-object "newest wins" would not allow. That
+   needs a time per field, and there are forty-odd places that write a
+   setting. Rather than teach each of them to stamp one, the stamping
+   happens here, where every one of them already passes: compare the
+   settings before and after the caller's change and stamp what moved.
+   A write that changes no setting stamps nothing. */
+function fieldJson(o) {
+  const out = {};
+  if (o && typeof o === "object") for (const k of Object.keys(o)) out[k] = JSON.stringify(o[k]);
+  return out;
+}
+function snapshotForStamps(p) {
+  return {
+    settings: fieldJson(p.settings),
+    preferences: fieldJson(p.preferences),
+    collections: JSON.stringify(p.collections || []),
+    name: p.name,
+  };
+}
+const parseMap = (json) => {
+  try { const v = JSON.parse(json); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
+};
+function stampChanges(next, before) {
+  const now = new Date().toISOString();
+  for (const [field, tsField] of [["settings", "settingsAt"], ["preferences", "preferencesAt"]]) {
+    const after = fieldJson(next[field]);
+    let ts = null;
+    for (const k of new Set([...Object.keys(after), ...Object.keys(before[field])])) {
+      if (after[k] === before[field][k]) continue;
+      ts = ts || { ...(next[tsField] || {}) };
+      ts[k] = now;
+      /* A value that is itself a map of switches (auto-advance, one per
+         mode) gets a stamp per part as well, "autoAdvance.book", so that
+         sync can keep the book switch turned on on the phone and the
+         lessons switch turned on on the laptop, instead of whichever
+         device saved last. The whole-key stamp stays for devices that
+         know nothing of parts. */
+      const av = parseMap(after[k]), bv = parseMap(before[field][k]);
+      if (av || bv) {
+        for (const sub of new Set([...Object.keys(av || {}), ...Object.keys(bv || {})])) {
+          if (JSON.stringify((av || {})[sub]) !== JSON.stringify((bv || {})[sub])) ts[k + "." + sub] = now;
+        }
+      }
+    }
+    if (ts) next[tsField] = ts;
+  }
+  if (JSON.stringify(next.collections || []) !== before.collections) next.collectionsAt = now;
+  if (next.name !== before.name) next.nameAt = now;
+}
+
+/* Change the active profile and save. Returns the saved profile, or
+   null when there was nothing to change or the browser refused the
+   write: a caller that goes on to celebrate, file or show what it just
+   wrote must check, because a refused write leaves storage as it was.
+
+   `opts.shrink(list, activeIndex, step)` lets a caller whose write
+   matters more than old history make room. It is asked once before
+   the save when the profiles are over PROFILES_SOFT_LIMIT (step 0),
+   and again after each refusal with a growing step until it says it
+   has nothing left to give; it trims `list` in place and returns
+   whether it removed anything. Only the session recorder passes one
+   (engine/session-recorder.js says what it trims and why). */
+export function updateActive(mut, opts = {}) {
+  const ps = getProfiles();
+  const id = getActiveId(ps);
+  const i = ps.findIndex((p) => p.id === id);
+  if (i < 0) return null;
+  const before = snapshotForStamps(ps[i]);
+  const next = mut(ps[i]) || ps[i];
+  stampChanges(next, before);
+  ps[i] = next;
+  const shrink = typeof opts.shrink === "function" ? opts.shrink : null;
+  let json = JSON.stringify(ps);
+  if (shrink && json.length > PROFILES_SOFT_LIMIT && shrink(ps, i, 0)) json = JSON.stringify(ps);
+  let saved = persistProfiles(json, next.id);
+  for (let step = 0; !saved && shrink && step < SHRINK_STEPS; step++) {
+    if (!shrink(ps, i, step)) continue;
+    saved = persistProfiles(JSON.stringify(ps), next.id);
+  }
+  return saved ? ps[i] : null;
+}
+
+/* Turn the fail rules on or off for one kind of practice (engine/
+   test-rules.js, RULE_GROUPS). The one writer Test rules and Settings
+   both call, so the two cannot disagree. Only the part that changes is
+   written, so sync settles it on its own (stampChanges). Returns the
+   saved profile, or null when nothing changed or the write failed. */
+export function setFailRulesFor(id, on) {
+  if (!RULE_GROUP_IDS.includes(id)) return null;
+  const want = on === true;
+  if ((testConfig().failRulesAlso[id] === true) === want) return null;
+  return updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const cur = p.preferences.failRulesAlso;
+    p.preferences.failRulesAlso = { ...(cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {}), [id]: want };
+    return p;
+  });
+}
+
+/* ── Lesson bests ───────────────────────────────────────────────
+   { "<lesson key>": { wpm, acc, at } }, where the key is a lesson
+   number or "custom:<id>" for a custom text pinned as a lesson. In
+   the profile since schema 6; before that, one localStorage key per
+   lesson, shared by every profile and absent from every export. */
+export function lessonBestsOf(profile) {
+  const p = profile || getActive();
+  return (p && p.lessonBests && typeof p.lessonBests === "object") ? p.lessonBests : {};
+}
+export function getLessonBest(key, profile) {
+  return lessonBestsOf(profile)[String(key)] || null;
+}
+export function setLessonBest(key, record) {
+  return updateActive((p) => {
+    p.lessonBests = lessonBestsOf(p);
+    p.lessonBests[String(key)] = record;
+    return p;
+  });
+}
+
+/* ── Quote collections ───────────────────────────────────────── */
+export function getCollections() {
+  const p = getActive();
+  return (p && Array.isArray(p.collections)) ? p.collections : [];
+}
+export function saveCollections(list) {
+  return updateActive((p) => { p.collections = Array.isArray(list) ? list : []; return p; });
+}
+
+/* ── Resets that travel ──────────────────────────────────────────
+   Clearing something on this device has to clear it on the person's
+   other devices too, or the next sync quietly brings it back: the fold
+   that joins two devices' progress keeps anything either one has. So a
+   reset leaves a note -- a path and the time -- and the fold drops any
+   record older than a note that covers it (sync/merge.js).
+
+   Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
+   "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
+   id>" for a quote taken off the favourites (personal.js); "read:<kind>"
+   and "read:<kind>:<id>" for read marks (engine/reading.js). Call it
+   inside the same updateActive() that does the clearing. Harmless for
+   someone who never signs in: the notes are a few bytes each. */
+export function markReset(p, path) {
+  if (!p || typeof path !== "string" || !path) return p;
+  p.resets = { ...(p.resets || {}), [path]: new Date().toISOString() };
+  return p;
+}
+
+/* "Reset adaptive model". The model's reset is an EPOCH rather than a
+   note, because the model is not a list of dated records: everything
+   any device gathered before this moment is ignored from now on, by
+   every device, including by this one about its own older data. The
+   per-finger and per-character counts are sums across devices, so what
+   was folded in from the others is forgotten here as well. */
+export function resetAdaptiveModel() {
+  const at = new Date().toISOString();
+  return updateActive((p) => {
+    p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
+    p.perFinger = {}; p.perCharDetail = {};
+    p.modelEpoch = at;
+    p.modelAt = null;
+    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {} } };
+    return p;
+  });
+}
+
+/* Announce something to whoever is listening. Sync is the listener, and
+   it is only loaded for somebody signed in; see saveProfiles(). */
+function announce(type, detail) {
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(type, { detail }));
+    }
+  } catch { /* an announcement must never cost the write */ }
+}
+
+export function addProfile(name) {
+  const ps = getProfiles();
+  const np = newProfile(name);
+  // Somebody made this one on purpose, and the stamp says so. It is what
+  // tells it apart from the Default every browser makes for itself, which
+  // sync may replace with the account's own profile if it was never used
+  // (sync/reconcile.js, isEmptyProfile).
+  np.nameAt = new Date().toISOString();
+  ps.push(np);
+  saveProfiles(ps, np.id);
+  setActiveId(np.id);
+  announce("gt:profile-added", { id: np.id });
+  return np;
+}
+
+export function renameProfile(id, name) {
+  const ps = getProfiles();
+  const i = ps.findIndex((p) => p.id === id);
+  if (i < 0) return;
+  if (ps[i].name !== name) ps[i].nameAt = new Date().toISOString();
+  ps[i].name = name;
+  saveProfiles(ps, id);
+}
+
+export function deleteProfile(id) {
+  let ps = getProfiles();
+  const gone = ps.find((p) => p.id === id);
+  ps = ps.filter((p) => p.id !== id);
+  if (!ps.length) ps = [newProfile("Default")];
+  saveProfiles(ps, id);
+  if (getActiveId() === id) setActiveId(ps[0].id);
+  /* Deleting a profile that is in an account has to reach the account,
+     or the next sync would bring it straight back. The deletion is
+     queued HERE, in storage, not handed to the sync code: that code is
+     only loaded while signed in, and a profile can be deleted while
+     signed out or offline. The queue waits for the next sign-in to the
+     same account. */
+  const s = gone && gone.sync;
+  if (s && s.mode === "account" && typeof s.account === "string" && s.account) {
+    const queued = read(KEY_SYNC_DELETES, []);
+    // `at` is when the deletion was made here: the server dates the deletion
+    // by it, not by the moment the delete finally gets through.
+    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account, at: new Date().toISOString() }]);
+  }
+  announce("gt:profile-deleted", { id });
+  /* Its highlights and notes go with it (highlights/store.js). */
+  import("./highlights/store.js").then((m) => m.removeProfile(id)).catch(() => {});
+}
+
+/* Fill in whatever a profile written by an older version lacks, so the
+   rest of the app can read an imported one without defending against
+   every field. Values the profile has are never replaced. */
+export function upgradeProfile(p) {
+  const fresh = newProfile(p.name);
+  const out = { ...fresh, ...p };
+  out.settings = { ...fresh.settings, ...(p.settings || {}) };
+  out.preferences = { ...fresh.preferences, ...(p.preferences || {}) };
+  out.lifetime = { ...fresh.lifetime, ...(p.lifetime || {}) };
+  out.gameStats = { ...fresh.gameStats, ...(p.gameStats || {}) };
+  /* A backup or a device from before schema 7 still has the old bests;
+     they were removed for everyone, and an import must not bring them
+     back (storage.js migrateV6ToV7). */
+  clearOldBests(out);
+  /* And from before schema 8, the old XP (storage.js migrateV7ToV8). */
+  clearOldXp(out);
+  /* And fields of things the site no longer has, such as the inbox's
+     read mark (storage.js dropRetiredFields). */
+  dropRetiredFields(out);
+  out.version = SCHEMA_VERSION;
+  return out;
+}
+
+/* The backup file: every profile, in full.
+
+   Not in it: `sync`, which is this browser's bookkeeping about what it
+   has uploaded and would be wrong anywhere else; imported custom texts,
+   which are too large for a JSON file (they live in IndexedDB); and
+   keystroke replays, which never leave the device they were typed on.
+
+   In it beside the profiles: each profile's highlights and notes
+   (highlights/store.js, in IndexedDB), as `highlights`, keyed by the
+   profile's id. Those on a person's own texts are in it too: the file
+   is the person's own, and it goes only where they put it. */
+export async function exportJson() {
+  const ps = getProfiles().map((p) => { const { sync, ...rest } = p; return rest; });
+  const data = { version: SCHEMA_VERSION, profiles: ps };
+  try {
+    const hs = await (await import("./highlights/store.js")).exportAll(ps.map((p) => p.id));
+    if (Object.keys(hs).length) data.highlights = hs;
+  } catch {}
+  /* Named for the day where you are, as the history CSV is: the UTC
+     date named an evening backup west of UTC for the next day. */
+  downloadJson(data, `typing-tutor-profiles-${localDayIso(new Date())}.json`);
+}
+function downloadJson(data, name) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── Reset settings, and the settings file ───────────────────────
+   Settings > Start over > Reset settings, and Settings > Profile >
+   Settings file (plans/parity.md, section 1, group 1).
+
+   A reset writes every setting the profile holds back to its default
+   instead of deleting it. The difference matters once the profile
+   syncs: the fold settles settings key by key, newest stamp wins
+   (sync/merge.js, lwwFields), and a key that is simply missing never
+   wins, so a deletion would stay on this device while the account
+   kept the old value. A key with a default here gets the default; a
+   key without one (the many readers that default in code) gets null,
+   which every one of them reads as "not chosen", or an empty list for
+   a list. A map of switches (auto-advance, one per mode) keeps its
+   parts, each turned off, for the same reason.
+
+   Kept through a reset: the keyboard layout and its emulation, and
+   whether this device has a physical keyboard, which describe the
+   machine rather than a taste; and the things a person made rather
+   than set: saved themes and the stats page's saved filters. Runs,
+   bests, presets and result tags live outside settings and preferences
+   and are never touched. */
+const KEEP_ON_RESET = {
+  settings: ["layout"],
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets"],
+};
+function resetGroup(cur, defaults, keep) {
+  const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
+  const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const out = {};
+  for (const k of new Set([...Object.keys(defaults), ...Object.keys(now)])) {
+    if (keep.includes(k) && k in now) { out[k] = now[k]; continue; }
+    const d = k in defaults ? defaults[k] : undefined;
+    if (isMap(d)) out[k] = Object.fromEntries(Object.keys(isMap(now[k]) ? now[k] : {}).map((s) => [s, false]));
+    else if (Array.isArray(d)) out[k] = d.slice();
+    else if (d !== undefined) out[k] = d;
+    else out[k] = Array.isArray(now[k]) ? [] : null;
+  }
+  return out;
+}
+export function resetSettings() {
+  return updateActive((p) => {
+    p.settings = resetGroup(p.settings, DEFAULT_SETTINGS, KEEP_ON_RESET.settings);
+    p.preferences = resetGroup(p.preferences, DEFAULT_PREFERENCES, KEEP_ON_RESET.preferences);
+    return p;
+  });
+}
+
+/* The settings file: the active profile's settings and preferences,
+   nothing else. No runs, no stats, no presets. Left out: saved themes
+   (the Custom theme card copies and imports those on their own), a
+   built theme chosen as the theme (its colors are not in the file),
+   two pieces of page state that are not settings at all, and your own
+   background picture, which never leaves the browser it was chosen in
+   (own-picture.js): with it chosen, the file names no picture and says
+   why in its `note`. */
+export const SETTINGS_FILE_KIND = "guerillatype-settings";
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"];
+const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
+/* A value a setting can hold: a switch, a number, null, a short string,
+   or a small list or map of those (auto-advance). Anything larger is
+   no setting and is not carried in, whatever the file says. */
+function fileValue(v, nested = false) {
+  if (v === null || typeof v === "boolean") return true;
+  if (typeof v === "number") return Number.isFinite(v);
+  if (typeof v === "string") return v.length <= 120;
+  if (nested || !v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return v.length <= 100 && v.every((x) => fileValue(x, true));
+  const ks = Object.keys(v);
+  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true));
+}
+function fileGroup(src, leave) {
+  const out = {};
+  if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+  for (const k of Object.keys(src).slice(0, 300)) {
+    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k])) continue;
+    out[k] = src[k];
+  }
+  return out;
+}
+/* engine/backgrounds.js OWN_BACKGROUND, written out so that every page
+   does not load the picture list to make a profile. */
+const OWN_PICTURE_ID = "own";
+export const OWN_PICTURE_NOTE = "Your own background picture is not in this file. It stays in the browser it was chosen in.";
+const isBuiltThemePointer = (v) => typeof v === "string" && v.indexOf("custom:") === 0;
+export function settingsFile(profile) {
+  const p = profile || getActive() || {};
+  const settings = fileGroup(p.settings, []);
+  /* Live speed counts only when chosen (liveSpeedOn, below), so the
+     file says what the person sees, not the bare stored value. */
+  settings.showLiveWPM = liveSpeedOn(p);
+  const preferences = fileGroup(p.preferences, LEAVE_OUT_OF_FILE);
+  if (isBuiltThemePointer(preferences.theme)) delete preferences.theme;
+  const out = { kind: SETTINGS_FILE_KIND, version: 1, savedAt: new Date().toISOString(), settings, preferences };
+  if (preferences.background === OWN_PICTURE_ID) {
+    delete preferences.background;
+    out.note = OWN_PICTURE_NOTE;
+  }
+  return out;
+}
+export function exportSettings() {
+  downloadJson(settingsFile(), `guerillatype-settings-${localDayIso(new Date())}.json`);
+}
+/* Load a settings file into the active profile. Each setting in the
+   file replaces this profile's; a setting the file does not mention
+   (one added to the site after it was saved) stays as it is. Resolves
+   to the number of settings read; throws with a sentence to show. */
+export async function importSettings(file) {
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (data && Array.isArray(data.profiles)) throw new Error("This is a profile backup, not a settings file. Load it with Import JSON, above.");
+  if (!data || data.kind !== SETTINGS_FILE_KIND) throw new Error("This is not a GuerillaType settings file. Choose a file saved with Export settings.");
+  const settings = fileGroup(data.settings, []);
+  const preferences = fileGroup(data.preferences, LEAVE_OUT_OF_FILE);
+  const count = Object.keys(settings).length + Object.keys(preferences).length;
+  if (!count) throw new Error("This settings file holds no settings. Choose a file saved with Export settings.");
+  const saved = updateActive((p) => {
+    p.settings = { ...(p.settings || {}), ...settings };
+    p.preferences = p.preferences || {};
+    for (const k of Object.keys(preferences)) {
+      /* A built theme named by the file but not saved here would leave
+         the page with no theme at all: keep the current choice. */
+      if (k === "theme" && isBuiltThemePointer(preferences.theme)) continue;
+      p.preferences[k] = preferences[k];
+    }
+    /* A preset theme from the file replaces a built one chosen here,
+       whose colors would otherwise cover it (util/custom-theme.js). */
+    if (preferences.themePreset && isBuiltThemePointer(p.preferences.theme)) p.preferences.theme = null;
+    if (settings.showLiveWPM === true) p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    return p;
+  });
+  if (!saved) throw new Error(NO_ROOM_MESSAGE);
+  return { count };
+}
+
+/* Import a backup. Resolves to { added, merged, skipped }.
+
+   A profile the browser does not have is added. A profile it DOES have
+   is merged, not replaced: import used to overwrite it wholesale, so
+   importing last month's backup threw away this month's sessions. The
+   file is a snapshot of the same profile at another moment, and
+   sync/merge.js folds it in as exactly that -- history and bests
+   join, and each total takes the larger side rather than the sum.
+
+   A profile that is syncing keeps its totals: they are the sum of
+   what its devices have uploaded, and a file must not change that.
+
+   merge.js is fetched only when somebody imports. */
+export async function importJson(file) {
+  const text = await file.text();
+  const data = JSON.parse(text);
+  if (!data || !Array.isArray(data.profiles)) throw new Error("This is not a GuerillaType backup. Choose a file saved with Export in Settings.");
+  const { mergeSnapshot } = await import("./sync/merge.js");
+  const cur = getProfiles();
+  const byId = new Map(cur.map((p) => [p.id, p]));
+  const report = { added: 0, merged: 0, skipped: 0 };
+  for (const raw of data.profiles) {
+    // Same minimum as getProfiles(): a hand-edited or truncated export
+    // can carry a null in its profiles array, and `p.id` on it throws
+    // -- before anything is saved, so the import looked like a parse
+    // failure. Entries that are not profiles are skipped, not fatal.
+    if (!isProfile(raw)) { report.skipped++; continue; }
+    const incoming = upgradeProfile(raw);
+    // Never take another browser's upload bookkeeping from a file.
+    delete incoming.sync;
+    const mine = byId.get(incoming.id);
+    if (!mine) { byId.set(incoming.id, incoming); report.added++; continue; }
+    const syncing = !!(mine.sync && mine.sync.mode === "account");
+    byId.set(incoming.id, mergeSnapshot(mine, incoming, { keepTotals: syncing }));
+    report.merged++;
+  }
+  /* A refused write is a failed import, said as one. It used to report
+     its counts as if every profile had landed, and the page reloaded
+     onto the old data with "Imported." still on screen. */
+  if (!saveProfiles(Array.from(byId.values()))) throw new Error(NO_ROOM_MESSAGE);
+  /* The highlights in the file, folded into this device's: a later
+     change made here wins. Only for profiles the file brought. */
+  if (data.highlights && typeof data.highlights === "object" && !Array.isArray(data.highlights)) {
+    const ids = new Set(Array.from(byId.keys()));
+    const wanted = Object.fromEntries(Object.entries(data.highlights).filter(([id]) => ids.has(id)));
+    try { report.highlights = await (await import("./highlights/store.js")).importAll(wanted); }
+    catch { throw new Error("The profiles were imported, but this browser could not store their highlights. Free some space, then import the file again."); }
+  }
+  return report;
+}
+
+/* ── Live speed during a test ─────────────────────────────────────
+   While typing, only the timer or the words left (plans/app.md,
+   decision 15 of 31 October 2026); speed shows too only for someone
+   who turned it on in Settings. It used to be on by default and every
+   profile stored it as on, so the stored value alone cannot say who
+   chose it: the choice is the value together with its stamp in
+   settingsAt, which only a change made through updateActive writes.
+   setLiveSpeed() stamps it even when the stored value is already
+   true, so turning the switch on always counts. */
+export function liveSpeedOn(p) {
+  const prof = p || getActive() || {};
+  return !!(prof.settings && prof.settings.showLiveWPM === true && prof.settingsAt && prof.settingsAt.showLiveWPM);
+}
+export function setLiveSpeed(on) {
+  return updateActive((p) => {
+    p.settings = p.settings || {};
+    p.settings.showLiveWPM = !!on;
+    p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    return p;
+  });
+}
