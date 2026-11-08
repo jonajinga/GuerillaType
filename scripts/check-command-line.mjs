@@ -236,6 +236,10 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
        and up to three words after it. */
     ["highlight current", "Highlight: The current word", (x) => x.preferences.highlightWord === "current"],
     ["keyboard shape split", "Keyboard shape: Split in two halves", (x) => x.preferences.keyboardShape === "split"],
+    /* The results card's layout (util/results-layout.js): a preset, and
+       then a part shown, which makes the layout Custom. */
+    ["results card minimal", "Layout of the results card: Minimal", (x) => x.preferences.resultsCard === "minimal"],
+    ["missed words", "Missed words on the results card: on", (x) => x.preferences.resultsCard === "custom" && Array.isArray(x.preferences.cardParts) && x.preferences.cardParts.includes("missed") && x.preferences.cardParts.includes("chart:off")],
   ];
   for (const [q, want, ok] of steps) {
     await openSearch(p);
@@ -272,8 +276,10 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
     speed: document.getElementById("set-live-wpm").checked, stop: document.getElementById("pref-stopOnError").checked, mode: document.getElementById("pref-stopOnErrorMode").value,
     auto: document.getElementById("pref-autoAdvance-time").checked, hl: document.getElementById("pref-highlightWord").value === "current",
     shape: document.getElementById("pref-keyboardShape").value, font: document.getElementById("pref-typingFont").value,
+    card: document.getElementById("pref-resultsCard").value, missed: document.getElementById("pref-cardShow-missed").checked, chart: document.getElementById("pref-cardShow-chart").checked,
   }));
-  chk(s.layout === "dvorak" && s.blind && s.speed && s.stop && s.mode === "letter" && s.auto && s.hl && s.shape === "split" && s.font === "fira-code", "Settings shows each value the command line saved", JSON.stringify(s));
+  chk(s.layout === "dvorak" && s.blind && s.speed && s.stop && s.mode === "letter" && s.auto && s.hl && s.shape === "split" && s.font === "fira-code"
+    && s.card === "custom" && s.missed && !s.chart, "Settings shows each value the command line saved", JSON.stringify(s));
 
   /* On the Settings page itself, the control follows at once, and its
      changed marker. */

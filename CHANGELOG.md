@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The results card is yours to arrange (2026-11-08)
+
+- Settings, After a run, Results card, sets what the card after each run shows. Show or hide each part: speed, accuracy, raw speed, consistency, time, the chart, the XP change, the personal best line, missed words, Details and the actions. Move a part by dragging its handle, or with its up and down arrows, which work from the keyboard and a screen reader.
+- The top row takes up to four numbers, the first drawn large, from every measure a run has: speed in your unit, cpm, accuracy, raw speed, consistency, errors, time and XP.
+- The chart can draw any of its three marks (the speed line, the raw line and the crosses for mistakes), with the raw line smoothed over one, three or seven seconds, at three heights.
+- Three layouts to start from: Minimal, Standard and Everything. Standard is the card as it was, and every profile keeps it until it is changed. Any change makes the layout Custom, and choosing another layout keeps yours for later.
+- A preview shows each change at once. Edit, on the card itself, opens the same editor over the card, with the run you just typed in the preview.
+- Missed words is a new part: each word you hit a wrong key in, once.
+- With the actions hidden, Enter still starts the next test. The picture a shared run makes, and the replay, are the same whatever the layout. The layout is part of the profile, goes into the settings file, and follows you between devices with accounts on. The command line in Search changes it too ("results card minimal").
+- With reduced motion turned on in your system, closing Settings or Stats over a page now puts focus back on what opened it. It was left on the page itself.
+
 ## Wikipedia links work when an article is opened again (2026-11-08)
 
 - Opening a Wikipedia article a second time, from the copy kept on your device, made Read it on Wikipedia and the credit's links lead to a page that does not exist, named by a number. They name the article again, and the articles you opened before are put right as you open them.

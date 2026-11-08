@@ -582,3 +582,52 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   .theme-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 
+
+/* ---- After a run > Results card (pages/settings-card.js) ----
+   A preview of the card, then the controls: the layout, the top row,
+   the parts in their order and the chart. On a wide screen the preview
+   stays in view while the controls scroll under it. */
+.card-editor__layout{display:grid;gap:var(--space-2)}
+.card-editor__preview{margin:0 var(--space-4) var(--space-2);padding:var(--space-2);background:var(--bg-0);border-radius:var(--radius);z-index:1}
+@media (min-width:768px) and (min-height:700px){
+  .card-editor__preview{position:sticky;top:calc(var(--header-h, 58px) + var(--space-2));box-shadow:0 6px 16px -12px color-mix(in oklab, var(--fg-0) 40%, transparent)}
+}
+.card-editor__caption{margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+/* The card, drawn smaller: the same classes as the one after a run. */
+.card-editor__stage{zoom:.6;pointer-events:none;user-select:none}
+.card-editor__stage .results{margin:0 auto;max-width:880px}
+.card-editor__stage .results__heading{font-size:var(--fs-500)}
+.card-editor__stage .results__details-summary{display:flex;align-items:center;gap:.5rem;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0)}
+.card-editor__stage .results__details{padding-top:var(--space-2)}
+.card-editor__stage .results__parts > .results__details:not([data-off]){display:block;margin-top:var(--space-3);border-top:1px solid var(--rule-soft)}
+@media (max-width:640px){
+  .card-editor__preview{margin-inline:var(--space-3)}
+  .card-editor__stage{zoom:.75}
+}
+.card-editor__title{margin:var(--space-3) var(--space-4) .1rem;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-0)}
+.card-editor__sub{margin:0 var(--space-4) var(--space-2);max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* The parts: a handle to drag by, the name, two arrows, the switch. */
+.card-parts{list-style:none;margin:0;padding:0}
+.card-parts > .card-part{align-items:center;gap:var(--space-2);background:var(--bg-1)}
+.card-part__grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:44px;margin-left:calc(-1 * var(--space-2));color:var(--fg-2);cursor:grab;touch-action:none}
+.card-part__grip .icon{width:18px;height:18px}
+.card-part--dragging{position:relative;z-index:2;box-shadow:0 8px 20px -10px color-mix(in oklab, var(--fg-0) 50%, transparent);border-radius:var(--radius-sm)}
+.card-part--dragging .card-part__grip{cursor:grabbing}
+.card-parts > .card-part > .card-part__text{flex:1;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
+.card-parts > .card-part > .card-part__move{flex:none;display:inline-flex;gap:2px;min-width:auto}
+.card-parts > .card-part > .card-part__grip{flex:none;min-width:auto}
+/* A changed part's Reset sits under its arrows and switch. */
+.card-parts > .card-part[data-changed]{padding-bottom:2.4rem}
+.card-parts > .card-part .settings-reset{top:auto;bottom:.6rem;right:var(--space-4)}
+.card-part__btn{
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;
+  background:transparent;color:var(--fg-1);border:1px solid var(--rule-soft);border-radius:var(--radius-sm);cursor:pointer;
+}
+.card-part__btn .icon{width:18px;height:18px}
+.card-part__btn:hover:not(:disabled){background:var(--bg-2);color:var(--fg-0)}
+.card-part__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card-part__btn:disabled{opacity:.35;cursor:default}
+.card-parts > .card-part .toggle{margin-left:0}
+@media (prefers-reduced-motion: reduce){
+  .card-part--dragging{box-shadow:none}
+}

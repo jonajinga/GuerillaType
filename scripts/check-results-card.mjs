@@ -41,6 +41,11 @@
      K. A Repeat of a quote, the fullest card a test makes (its setup,
         why it set no best for its length, and the quote's own best),
         still fits the first screen at every size.
+     L. The layout (util/results-layout.js; the owner's request of 8
+        November 2026): Standard is the card above; Minimal and
+        Everything; a custom layout's order, hidden parts, top row and
+        chart; Enter with the actions hidden; and Edit, which opens the
+        editor over the card, with a preview of the run just typed.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -393,6 +398,140 @@ for (const size of [
   chk(le && (le.label === "New words" || (le.label === "Repeat" && le.repeats === 1)), "I. a lesson's is New words (or Repeat, alone, for a lesson that sets its text)", JSON.stringify(le));
   const w = await firstAction("/practice/?mode=words&words=10");
   chk(w && w.label === "Next test", "I. a words test's is still Next test", JSON.stringify(w));
+  await ctx.close();
+}
+
+/* L. The layout (util/results-layout.js; the owner's request of 8
+   November 2026), at a desk and on a phone. Standard is the card as it
+   was; Minimal and Everything are what they say; a custom layout hides,
+   orders and puts its own numbers in the top row; a hidden Actions part
+   still answers Enter; and Edit opens the editor over the card, which
+   the card follows at once. */
+for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false }, { name: "390x844", viewport: { width: 390, height: 844 }, phone: true }]) {
+  console.log(`\nL. the layout, ${size.name}`);
+  const ctx = await browser.newContext({ viewport: size.viewport, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  const setPrefs = (o) => p.evaluate(async (o) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.preferences = pr.preferences || {}; for (const [k, v] of Object.entries(o)) { if (v === null) delete pr.preferences[k]; else pr.preferences[k] = v; } return pr; });
+  }, o);
+  const shape = () => p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    const vis = (el) => !!el && el.checkVisibility();
+    return {
+      layout: card.dataset.layout,
+      title: card.querySelector(".results__head .results__title")?.dataset.measure || null,
+      side: [...card.querySelectorAll(".results__head .results__side .results__metric")].map((m) => m.dataset.measure),
+      numbers: [...card.querySelectorAll(".results__numbers .results__metric")].map((m) => m.dataset.measure),
+      parts: [...card.querySelectorAll(".results__parts > *")].filter(vis).map((el) => el.dataset.part || el.dataset.partMade || "").filter(Boolean),
+      pbInHead: !!card.querySelector(".results__head .results__pr"),
+      primary: !!card.querySelector(".results__actions .btn--primary"),
+      edit: card.querySelector("#tt-card-edit")?.getAttribute("href") || null,
+      editName: card.querySelector("#tt-card-edit")?.getAttribute("aria-label") || null,
+      missed: [...card.querySelectorAll(".results__missed-word")].map((e) => e.textContent),
+      raw: card.querySelectorAll("#results-speed .run-chart__raw").length,
+      wpm: card.querySelectorAll("#results-speed .run-chart__wpm").length,
+      legend: [...card.querySelectorAll("#results-speed .run-detail__key")].map((e) => e.textContent.trim()),
+      tip: card.querySelector("#results-speed .run-detail__chart")?.dataset.tip || "",
+      chartH: card.querySelector("#results-speed .run-detail__chart")?.getBoundingClientRect().height || 0,
+      cardH: card.getBoundingClientRect().height,
+      vh: innerHeight,
+    };
+  });
+
+  const t1 = await typeRun(p);
+  const st = await shape();
+  chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","time"]' && st.numbers.length === 0 && st.pbInHead,
+    `L. ${size.name}: a new profile's card is Standard, the card as it was: the speed large, accuracy and time beside it, the personal best by the speed`, JSON.stringify(st));
+  chk(JSON.stringify(st.parts) === '["chart","actions","details"]', `L. ${size.name}: then the chart, the actions and Details`, JSON.stringify(st.parts));
+  chk(st.edit === "/settings/#results-card" && st.editName === "Edit the results card", `L. ${size.name}: the card has Edit, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
+
+  await setPrefs({ resultsCard: "minimal" });
+  await typeRun(p);
+  const mi = await shape();
+  chk(mi.layout === "minimal" && mi.title === "speed" && JSON.stringify(mi.side) === '["accuracy"]' && mi.numbers.length === 0 && JSON.stringify(mi.parts) === '["actions"]',
+    `L. ${size.name}: Minimal is the speed, accuracy and the actions`, JSON.stringify(mi));
+  chk(mi.cardH < st.cardH, `L. ${size.name}: and is shorter than Standard`, `${Math.round(mi.cardH)} < ${Math.round(st.cardH)}`);
+
+  await setPrefs({ resultsCard: "everything" });
+  const t3 = await typeRun(p);
+  const ev = await shape();
+  const slipped = t3.split(" ")[1];
+  chk(ev.layout === "everything" && ev.title === "speed" && JSON.stringify(ev.side) === '["accuracy","time","errors"]' && JSON.stringify(ev.numbers) === '["raw","consistency"]',
+    `L. ${size.name}: Everything puts errors in the top row and raw speed and consistency under it`, JSON.stringify(ev));
+  chk(["numbers", "chart", "xp", "missed", "actions", "details"].every((x) => ev.parts.includes(x)), `L. ${size.name}: and shows every part`, JSON.stringify(ev.parts));
+  chk(ev.missed.includes(slipped), `L. ${size.name}: missed words lists the word with the wrong key`, JSON.stringify([ev.missed, slipped]));
+
+  await setPrefs({
+    resultsCard: "custom",
+    cardParts: ["actions:off", "chart", "pb", "speed", "accuracy", "time", "raw:off", "consistency:off", "xp:off", "missed:off", "details"],
+    cardHead: ["errors", "cpm", "", ""],
+    cardChart: { speed: true, raw: false, errors: true, smooth: "strong", height: "tall" },
+  });
+  await typeRun(p);
+  const cu = await shape();
+  chk(cu.layout === "custom" && cu.title === "errors" && JSON.stringify(cu.side) === '["cpm"]' && JSON.stringify(cu.numbers) === '["speed","accuracy","time"]',
+    `L. ${size.name}: a custom top row: errors large, cpm beside it, and the speed, accuracy and time in a row of their own`, JSON.stringify(cu));
+  const order = cu.parts.filter((x) => x !== "pb");
+  chk(JSON.stringify(order) === '["chart","numbers","details"]' && cu.primary, `L. ${size.name}: in the order given, the actions hidden but still on the card`, JSON.stringify(cu.parts));
+  chk(cu.raw === 0 && cu.wpm === 1 && !cu.legend.includes("raw") && !/dashed|raw pace/.test(cu.tip), `L. ${size.name}: the chart draws only the lines chosen, and its words say so`, JSON.stringify({ raw: cu.raw, wpm: cu.wpm, legend: cu.legend, tip: cu.tip }));
+  chk(cu.chartH >= (size.phone ? 150 : 250), `L. ${size.name}: and is tall`, String(Math.round(cu.chartH)));
+  const before = await p.evaluate(() => window.__tt.target);
+  await p.waitForTimeout(1100);
+  await p.keyboard.press("Enter");
+  await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", before, { timeout: 6000 }).catch(() => {});
+  const gone = await p.evaluate(() => document.getElementById("tt-results").hidden);
+  chk(gone, `L. ${size.name}: with the actions hidden, Enter still starts the next test`);
+
+  if (!size.phone) {
+    /* Edit, over the card. */
+    await setPrefs({ resultsCard: null, cardParts: null, cardHead: null, cardChart: null });
+    await typeRun(p);
+    await p.click("#tt-card-edit");
+    await p.waitForSelector(".gt-panel[open] #results-card", { timeout: 15000 });
+    await p.waitForSelector(".gt-panel[open] #card-preview .results--preview .results__title", { timeout: 15000 });
+    const ed = await p.evaluate(() => ({
+      caption: document.getElementById("card-preview-caption").textContent,
+      preset: document.getElementById("pref-resultsCard").value,
+      preview: document.querySelector("#card-preview .results--preview").dataset.layout,
+      inert: document.getElementById("card-preview").hasAttribute("inert"),
+      speed: document.querySelector("#card-preview .results__title-num").textContent,
+      card: document.querySelector("#tt-results .results__title-num").textContent,
+    }));
+    chk(ed.caption === "Preview, with the run you just typed" && ed.preset === "standard" && ed.preview === "standard" && ed.inert && ed.speed === ed.card,
+      "L. Edit opens the editor over the card, its preview drawn from the run just typed", JSON.stringify(ed));
+    await p.selectOption("#pref-resultsCard", "minimal");
+    await p.waitForTimeout(200);
+    const live = await p.evaluate(() => ({ card: document.getElementById("tt-results").dataset.layout, preview: document.querySelector("#card-preview .results--preview").dataset.layout }));
+    chk(live.card === "minimal" && live.preview === "minimal", "L. choosing Minimal changes the preview and the card under it at once", JSON.stringify(live));
+    await p.click('label.toggle:has(#pref-cardShow-chart)');
+    await p.waitForTimeout(200);
+    const cust = await p.evaluate(() => ({ preset: document.getElementById("pref-resultsCard").value, chart: document.querySelector('#tt-results [data-part="chart"]').hasAttribute("data-off") }));
+    chk(cust.preset === "custom" && cust.chart === false, "L. a change after a preset makes the layout Custom", JSON.stringify(cust));
+    const upName = await p.evaluate(() => document.querySelector('#card-parts .card-part[data-part="details"] [data-move="-1"]').getAttribute("aria-label"));
+    const idx0 = await p.evaluate(() => [...document.querySelectorAll("#card-parts .card-part")].findIndex((r) => r.dataset.part === "details"));
+    await p.focus('#card-parts .card-part[data-part="details"] [data-move="-1"]');
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(250);
+    const moved = await p.evaluate(async () => ({
+      at: [...document.querySelectorAll("#card-parts .card-part")].findIndex((r) => r.dataset.part === "details"),
+      focus: document.activeElement && document.activeElement.getAttribute("aria-label"),
+      status: document.getElementById("card-editor-status").textContent,
+      saved: (await import("/assets/js/profiles.js")).getActive().preferences.cardParts,
+    }));
+    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 11(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
+      "L. Move Details up, from the keyboard: it moves, keeps focus, is said and is saved", JSON.stringify({ upName, idx0, ...moved }));
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => document.activeElement && document.activeElement.id === "tt-card-edit", null, { timeout: 2000 }).catch(() => {});
+    const back = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, card: !document.getElementById("tt-results").hidden }));
+    chk(back.focus === "tt-card-edit" && back.card, "L. closing the editor returns focus to Edit, on the card", JSON.stringify(back));
+  }
+  chk(errs.length === 0, `L. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 

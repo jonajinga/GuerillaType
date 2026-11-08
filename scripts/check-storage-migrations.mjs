@@ -45,6 +45,13 @@
       nothing else is touched. A full disk leaves schema 7 for the next
       load, and a backup from before brings no old XP back.
 
+   J. The results card's layout (util/results-layout.js, 8 November
+      2026) is a preference that needs no migration: a profile without
+      it, or with a value it cannot read, has the Standard card; a change
+      is stamped per field (and per chart switch, for sync); it goes into
+      the settings file and comes back from it; Reset settings returns
+      Standard.
+
    Usage: node scripts/check-storage-migrations.mjs
           npm run storage-migrations */
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -643,6 +650,47 @@ console.log("\n## I. Schema 8 removes the old XP, and nothing else");
 
   const up = profiles.upgradeProfile(v7("p_cccccc", "Old backup"));
   chk(!("xp" in up.lifetime) && Object.values(up.daily).every((d) => !("xp" in d)) && up.version === 8 && same(up.skill, { tracks: {}, days: {}, peak: 0 }), "a backup from schema 7 is read without its old XP");
+}
+
+console.log("\n## J. The results card's layout");
+{
+  globalThis.window = globalThis.window || { addEventListener() {}, dispatchEvent() {}, location: { pathname: "/" } };
+  const L = await mod("src/assets/js/util/results-layout.js");
+  reset();
+  migrate();
+  const std = L.presetLayout("standard");
+  const strip = (l) => ({ parts: l.parts, head: l.head, chart: l.chart });
+  chk(L.cardLayout(profiles.getActive().preferences).preset === "standard" && same(strip(L.cardLayout(profiles.getActive().preferences)), std),
+    "a profile that never chose a layout has Standard");
+  chk(same(L.headMeasures(std), ["speed", "accuracy", "time"]) && L.partOn(std, "chart") && L.partOn(std, "details") && !L.partOn(std, "raw") && !L.partOn(std, "xp"),
+    "Standard is the card as it was: speed, accuracy and time, the chart, the actions and Details");
+  const junk = L.cardLayout({ resultsCard: "custom", cardParts: ["chart:off", "nonsense", 7, "chart", "pb"], cardHead: ["errors", "bogus", "errors", null, "time"], cardChart: { raw: "yes", smooth: "max", height: "tall" } });
+  chk(junk.parts.length === L.PARTS.length && junk.parts[0].id === "chart" && !junk.parts[0].on && same(junk.head, ["errors", "", "", ""]) && junk.chart.raw === true && junk.chart.smooth === "light" && junk.chart.height === "tall",
+    "a value it cannot read is read tolerantly: unknown parts and measures dropped, the rest from Standard", JSON.stringify(junk));
+  chk(L.cardLayout({ resultsCard: 42 }).preset === "standard" && L.cardLayout({ resultsCard: "custom" }).preset === "custom" && same(strip(L.cardLayout({ resultsCard: "custom" })), std),
+    "an unknown preset is Standard, and Custom with nothing kept is Standard's layout");
+  L.writeCardPreset("minimal");
+  let pr = profiles.getActive();
+  chk(pr.preferences.resultsCard === "minimal" && !!pr.preferencesAt.resultsCard && !("cardParts" in pr.preferences), "choosing a preset saves its name, stamped, and nothing else");
+  L.writeCardChart("raw", false);
+  pr = profiles.getActive();
+  const lay = L.cardLayout(pr.preferences);
+  chk(pr.preferences.resultsCard === "custom" && lay.chart.raw === false && same(L.headMeasures(lay), ["speed", "accuracy"]) && !L.partOn(lay, "chart"),
+    "a change after a preset makes it Custom, starting from the preset", JSON.stringify(pr.preferences));
+  const speedAt = pr.preferencesAt["cardChart.speed"];
+  await new Promise((r) => setTimeout(r, 5));
+  L.writeCardChart("errors", false);
+  L.writeCardChart("errors", true);
+  pr = profiles.getActive();
+  chk(!!speedAt && pr.preferencesAt["cardChart.speed"] === speedAt && pr.preferencesAt["cardChart.errors"] > speedAt, "the chart's switches are stamped one by one, so sync settles each", JSON.stringify(pr.preferencesAt));
+  L.writeCardPreset("everything");
+  L.writeCardPreset("custom");
+  chk(L.cardLayout(profiles.getActive().preferences).chart.raw === false, "choosing another layout keeps the custom one, and Custom brings it back");
+  const file = profiles.settingsFile();
+  chk(file.preferences.resultsCard === "custom" && Array.isArray(file.preferences.cardParts) && file.preferences.cardChart && file.preferences.cardChart.raw === false && same(file.preferences.cardHead, ["speed", "accuracy", "", ""]),
+    "the settings file carries the layout", JSON.stringify({ r: file.preferences.resultsCard, h: file.preferences.cardHead }));
+  profiles.resetSettings();
+  chk(L.cardLayout(profiles.getActive().preferences).preset === "standard", "Reset settings brings back Standard", JSON.stringify(profiles.getActive().preferences.resultsCard));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

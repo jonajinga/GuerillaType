@@ -13,7 +13,10 @@
       card stays, no new test starts. Its buttons are dimmed.
    C. A click on the card's first button in that moment does nothing.
    D. Once the guard ends the buttons wake, and Enter and a click work.
-   E. Keys that keep arriving hold the guard, but never past 2.5 s. */
+   E. Keys that keep arriving hold the guard, but never past 2.5 s.
+   F. With any layout of the card (util/results-layout.js): its Edit is
+      held and dimmed with the buttons, and with the actions hidden,
+      Enter right after the run still does nothing. */
 import { chromium } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -53,6 +56,7 @@ const cardState = (p) => p.evaluate(() => {
     state: document.getElementById("tt-stage").dataset.state,
     guard: !!r && r.hasAttribute("data-guard"),
     actionsOpacity: acts ? Number(getComputedStyle(acts).opacity) : null,
+    editOpacity: r && r.querySelector(".results__edit") ? Number(getComputedStyle(r.querySelector(".results__edit")).opacity) : null,
     anim: r ? getComputedStyle(r).animationName : "",
   };
 });
@@ -153,6 +157,40 @@ console.log("\nE. keys that keep coming hold the guard, up to 2.5 s");
   await p.waitForTimeout(700);
   const after = await cardState(p);
   chk(!after.guard && after.shown, "E. and released by 2.5 s even so", JSON.stringify(after));
+  await ctx.close();
+}
+
+console.log("\nF. any layout keeps the guard");
+{
+  const { ctx, p } = await openTest();
+  await finishRun(p);
+  const s0 = await cardState(p);
+  chk(s0.guard && s0.editOpacity !== null && s0.editOpacity < 0.9, "F. Edit is dimmed while the card is guarded", String(s0.editOpacity));
+  const box = await p.evaluate(() => { const r = document.getElementById("tt-card-edit").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.click(box.x, box.y);
+  await p.waitForTimeout(300);
+  const s1 = await cardState(p);
+  const open = await p.evaluate(() => !!document.querySelector(".gt-panel[open]"));
+  chk(s1.shown && !open, "F. a click on Edit in that moment does nothing", JSON.stringify({ ...s1, open }));
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.preferences.resultsCard = "custom"; pr.preferences.cardParts = ["actions:off", "chart", "details"]; return pr; });
+  });
+  await p.waitForTimeout(2600);
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(400);
+  await finishRun(p);
+  const s2 = await cardState(p);
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Space");
+  await p.waitForTimeout(150);
+  const s3 = await cardState(p);
+  chk(s2.guard && s3.shown && s3.state === "done", "F. with the actions hidden, Enter right after the run leaves the card where it is", JSON.stringify(s3));
+  await p.waitForTimeout(2600);
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(400);
+  const s4 = await cardState(p);
+  chk(!s4.shown && s4.state !== "done", "F. and once it wakes, Enter starts what comes next", JSON.stringify(s4));
   await ctx.close();
 }
 

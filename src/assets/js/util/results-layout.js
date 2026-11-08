@@ -1,0 +1,315 @@
+/* The results card's layout (the owner's request of 8 November 2026):
+   which parts the card after a run shows, in what order, which numbers
+   sit large in its top row, and how its chart is drawn.
+
+   Read by the practice page (pages/practice-boot.js, which draws the
+   card and then lays it out with arrangeCard below), by the editor in
+   Settings > After a run > Results card (pages/settings-card.js, which
+   draws its preview with the same code) and by the command line in
+   Search (command-line.js, through cardWriter).
+
+   What the profile keeps (its preferences, so it syncs with accounts on
+   like every other setting, and goes into the settings file):
+     resultsCard   "standard" (the default, and what a missing value
+                   reads as), "minimal", "everything" or "custom".
+     cardParts     the custom layout's parts, in order, each its id, or
+                   its id and ":off" when it is hidden.
+     cardHead      the custom layout's top row: four places, each a
+                   measure's id or "" for none.
+     cardChart     the custom layout's chart: { speed, raw, errors }
+                   switches for its three lines, smooth ("off", "light"
+                   or "strong") and height ("short", "medium", "tall").
+   A preset is a fixed layout, written out below. Choosing one leaves the
+   custom layout as it was, so Custom brings it back. Any change made in
+   the editor starts from the layout in use and makes it the custom one,
+   so the card then says Custom. Nothing here changes what is measured,
+   saved or shared: the shared picture keeps its own layout
+   (share/result-link.js). */
+
+import { getActive, updateActive } from "../profiles.js";
+import { Analytics } from "../analytics.js";
+
+/* The parts, in the order of the owner's list. Five are numbers: each
+   is shown in the top row when it is one of the top row's measures, and
+   otherwise in a row of smaller numbers at its own place. */
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "chart", "xp", "pb", "missed", "details", "actions"];
+export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
+export const PART_NAMES = {
+  speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
+  chart: "Chart", xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
+};
+/* Every measure the top row can show. */
+export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
+export const HEAD_SLOTS = 4;
+export const PRESETS = ["minimal", "standard", "everything"];
+export const PRESET_NAMES = { minimal: "Minimal", standard: "Standard", everything: "Everything", custom: "Custom" };
+export const CHART_LINES = ["speed", "raw", "errors"];
+/* Smoothing is the width, in seconds, of the average the raw line is
+   drawn with (engine/metrics.js, analyseRun's `smooth`). Light is the
+   three seconds the chart always had. */
+export const SMOOTHING = { off: 1, light: 3, strong: 7 };
+export const HEIGHTS = ["short", "medium", "tall"];
+const DEFAULT_CHART = { speed: true, raw: true, errors: true, smooth: "light", height: "medium" };
+
+const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }));
+/* Standard is the card as it was before it could be changed: the speed
+   large with accuracy and time beside it, the personal best beside the
+   speed, the chart, the actions, and Details. Raw speed, consistency
+   and XP stay in Details, as they were. */
+const STANDARD_ORDER = ["pb", "speed", "accuracy", "time", "chart", "actions", "raw", "consistency", "xp", "missed", "details"];
+const LAYOUTS = {
+  standard: {
+    parts: parts(STANDARD_ORDER, ["raw", "consistency", "xp", "missed"]),
+    head: ["speed", "accuracy", "time", ""],
+    chart: { ...DEFAULT_CHART },
+  },
+  minimal: {
+    parts: parts(STANDARD_ORDER, ["time", "chart", "raw", "consistency", "xp", "missed", "details"]),
+    head: ["speed", "accuracy", "", ""],
+    chart: { ...DEFAULT_CHART },
+  },
+  everything: {
+    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "chart", "xp", "missed", "actions", "details"], []),
+    head: ["speed", "accuracy", "time", "errors"],
+    chart: { ...DEFAULT_CHART },
+  },
+};
+const copy = (l) => ({ parts: l.parts.map((p) => ({ ...p })), head: l.head.slice(), chart: { ...l.chart } });
+export const presetLayout = (name) => copy(LAYOUTS[PRESETS.includes(name) ? name : "standard"]);
+
+/* Any stored value, read tolerantly: unknown parts and measures are
+   dropped, a part the list does not name is added where Standard has
+   it, shown or hidden as Standard has it. */
+function readParts(v) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of Array.isArray(v) ? v : []) {
+    const [id, flag] = String(raw).split(":");
+    if (!PARTS.includes(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, on: flag !== "off" });
+  }
+  if (!out.length) return presetLayout("standard").parts;
+  for (const p of LAYOUTS.standard.parts) if (!seen.has(p.id)) out.push({ ...p });
+  return out;
+}
+function readHead(v, fallback) {
+  if (!Array.isArray(v)) return fallback.slice();
+  const out = [];
+  for (let i = 0; i < HEAD_SLOTS; i++) {
+    const m = String(v[i] == null ? "" : v[i]);
+    out.push(MEASURES.includes(m) && !out.includes(m) ? m : "");
+  }
+  return out;
+}
+function readChart(v) {
+  const c = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const out = { ...DEFAULT_CHART };
+  for (const k of CHART_LINES) if (typeof c[k] === "boolean") out[k] = c[k];
+  if (c.smooth in SMOOTHING) out.smooth = c.smooth;
+  if (HEIGHTS.includes(c.height)) out.height = c.height;
+  return out;
+}
+
+export const presetOf = (prefs) => {
+  const v = prefs && prefs.resultsCard;
+  return v === "custom" || PRESETS.includes(v) ? v : "standard";
+};
+/* The layout in use: { preset, parts: [{ id, on }], head: [4 places],
+   chart: {...} }. */
+export function cardLayout(prefs) {
+  const p = prefs || {};
+  const preset = presetOf(p);
+  if (preset !== "custom") return { preset, ...presetLayout(preset) };
+  return { preset, parts: readParts(p.cardParts), head: readHead(p.cardHead, LAYOUTS.standard.head), chart: readChart(p.cardChart) };
+}
+const prefsNow = () => ((getActive() || {}).preferences) || {};
+export const partOn = (layout, id) => !!(layout.parts.find((p) => p.id === id) || {}).on;
+/* The measures the top row draws, in order: a number part that is
+   hidden is hidden there too. */
+export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_PARTS.has(m) || partOn(layout, m)));
+
+/* ---------------- writing ---------------- */
+
+const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart"];
+const encodeParts = (list) => list.map((p) => (p.on ? p.id : `${p.id}:off`));
+function save(mut) {
+  return !!updateActive((p) => {
+    p.preferences = p.preferences || {};
+    mut(p.preferences);
+    return p;
+  });
+}
+/* A preset, or Custom (the custom layout as it was kept). */
+export function writeCardPreset(name) {
+  const v = name === "custom" || PRESETS.includes(name) ? name : "standard";
+  const ok = save((pr) => { pr.resultsCard = v; });
+  Analytics.prefToggled({ key: "resultsCard", value: v });
+  return ok;
+}
+/* A change to the layout in use, which becomes the custom one. `mut`
+   gets a copy of the layout to change. */
+export function editCardLayout(mut) {
+  const next = cardLayout(prefsNow());
+  mut(next);
+  return save((pr) => {
+    pr.resultsCard = "custom";
+    pr.cardParts = encodeParts(next.parts);
+    pr.cardHead = next.head.slice(0, HEAD_SLOTS);
+    pr.cardChart = { ...next.chart };
+  });
+}
+export const writeCardPart = (id, on) => editCardLayout((l) => {
+  const p = l.parts.find((x) => x.id === id);
+  if (p) p.on = !!on;
+});
+export const writeCardOrder = (ids) => editCardLayout((l) => {
+  const byId = new Map(l.parts.map((p) => [p.id, p]));
+  const next = ids.map((id) => byId.get(id)).filter(Boolean);
+  for (const p of l.parts) if (!next.includes(p)) next.push(p);
+  l.parts = next;
+});
+/* One place in the top row. A measure chosen here leaves any other
+   place it held, and a hidden number part is shown again: choosing it
+   is asking to see it. */
+export const writeCardHead = (slot, measure) => editCardLayout((l) => {
+  const m = MEASURES.includes(measure) ? measure : "";
+  if (m) l.head = l.head.map((x) => (x === m ? "" : x));
+  l.head[slot] = m;
+  if (m && NUMBER_PARTS.has(m)) { const p = l.parts.find((x) => x.id === m); if (p) p.on = true; }
+});
+export const writeCardChart = (key, value) => editCardLayout((l) => {
+  if (CHART_LINES.includes(key)) l.chart[key] = !!value;
+  else if (key === "smooth" && value in SMOOTHING) l.chart.smooth = value;
+  else if (key === "height" && HEIGHTS.includes(value)) l.chart.height = value;
+});
+
+/* For the command line in Search: how each of the editor's controls is
+   read and saved, by its id, in the shape its writerFor() takes, or
+   null for any other control. Undo puts every card setting back as it
+   was. */
+const CHART_IDS = { "pref-cardChartSpeed": "speed", "pref-cardChartRaw": "raw", "pref-cardChartErrors": "errors", "pref-cardChartSmooth": "smooth", "pref-cardChartHeight": "height" };
+export function cardWriter(id) {
+  let get = null, write = null;
+  if (id === "pref-resultsCard") { get = () => presetOf(prefsNow()); write = writeCardPreset; }
+  const show = /^pref-cardShow-(.+)$/.exec(id);
+  if (show && PARTS.includes(show[1])) { get = () => partOn(cardLayout(prefsNow()), show[1]); write = (on) => writeCardPart(show[1], on); }
+  const head = /^pref-cardHead([1-4])$/.exec(id);
+  if (head) { const i = Number(head[1]) - 1; get = () => cardLayout(prefsNow()).head[i] || ""; write = (v) => writeCardHead(i, v); }
+  if (id in CHART_IDS) { const k = CHART_IDS[id]; get = () => cardLayout(prefsNow()).chart[k]; write = (v) => writeCardChart(k, v); }
+  if (!get) return null;
+  return {
+    get,
+    set: (v) => {
+      const had = Object.fromEntries(CARD_KEYS.map((k) => [k, prefsNow()[k]]));
+      const ok = write(v);
+      return { key: "resultsCard", ok, undo: () => save((pr) => { for (const k of CARD_KEYS) { if (had[k] === undefined) delete pr[k]; else pr[k] = had[k]; } }) };
+    },
+  };
+}
+
+/* ---------------- laying out a card ---------------- */
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+/* One number: `m` is { value, label, tip }, already in the person's
+   unit and with their decimals. */
+export function metricHtml(id, m) {
+  return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span></div>`;
+}
+/* The top row: the first measure large, the personal best beside it
+   when it comes first among the parts, the other measures at the far
+   end, and the lines under them (data.metaHtml: what the run was). */
+function headHtml(layout, data, pbInHead) {
+  const list = headMeasures(layout).filter((id) => data.measures[id]);
+  const [first, ...rest] = list;
+  const f = first ? data.measures[first] : null;
+  return (f ? `<p class="results__title" data-measure="${first}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
+    + (pbInHead && data.pbHtml ? data.pbHtml : "")
+    + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, data.measures[id])).join("")}</div>` : "")
+    + (data.metaHtml || "");
+}
+
+/* Lay a drawn card out. `card` holds `.results__head` and
+   `.results__parts`, whose children carry data-part (the chart, xp,
+   missed, details, actions); the numbers and the personal best are made
+   here from `data` ({ measures, pbHtml, metaHtml }). A hidden part is
+   kept, marked data-off, so its buttons still answer (Enter presses the
+   first action whether the actions show or not) and the replay and
+   share keep working; it is drawn nowhere. Nodes are moved only when
+   their order changes, so a replay playing or a focused control in
+   Details is left alone. */
+export function arrangeCard(card, layout, data) {
+  if (!card || !data) return;
+  const head = card.querySelector(".results__head");
+  const box = card.querySelector(".results__parts");
+  if (!head || !box) return;
+  const inHead = new Set(headMeasures(layout));
+  const visible = (p) => p.on && !(NUMBER_PARTS.has(p.id) && inHead.has(p.id));
+  /* The personal best sits beside the first number when nothing shown
+     comes before it among the parts. */
+  const pbAt = layout.parts.findIndex((p) => p.id === "pb");
+  const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
+  head.innerHTML = headHtml(layout, data, pbInHead);
+
+  box.querySelectorAll("[data-part-made]").forEach((el) => el.remove());
+  const want = [];
+  let numbers = null;
+  for (const p of layout.parts) {
+    if (NUMBER_PARTS.has(p.id)) {
+      if (!visible(p) || !data.measures[p.id]) continue;
+      if (!numbers) {
+        numbers = document.createElement("div");
+        numbers.className = "results__metrics results__numbers";
+        numbers.dataset.partMade = "numbers";
+        want.push(numbers);
+      }
+      numbers.insertAdjacentHTML("beforeend", metricHtml(p.id, data.measures[p.id]));
+      continue;
+    }
+    numbers = null;
+    if (p.id === "pb") {
+      if (p.on && !pbInHead && data.pbHtml) {
+        const line = document.createElement("p");
+        line.className = "results__pb";
+        line.dataset.partMade = "pb";
+        line.innerHTML = data.pbHtml;
+        want.push(line);
+      }
+      continue;
+    }
+    const el = box.querySelector(`:scope > [data-part="${p.id}"]`);
+    if (!el) continue;
+    if (p.on) el.removeAttribute("data-off"); else el.setAttribute("data-off", "");
+    /* New achievements are one line just above Details. */
+    if (p.id === "details") { const ach = box.querySelector(":scope > .results__achievements"); if (ach) want.push(ach); }
+    want.push(el);
+  }
+  /* Whatever is left (achievements with Details gone from the list)
+     goes last, in the order it had. */
+  for (const el of box.children) if (!want.includes(el)) want.push(el);
+  const now = [...box.children];
+  if (now.length !== want.length || now.some((el, i) => el !== want[i])) {
+    want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+  }
+  /* The chart's height (results-card.css); its lines and smoothing are
+     the chart's own (chartInput). Every line off is a chart with
+     nothing in it: the chart goes. */
+  if (CHART_LINES.every((k) => !layout.chart[k])) { const c = box.querySelector(':scope > [data-part="chart"]'); if (c) c.setAttribute("data-off", ""); }
+  if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
+  card.dataset.layout = layout.preset;
+}
+/* What the chart is drawn with (stats/run-detail.js, mountRunDetail):
+   its lines and the raw line's smoothing. */
+export const chartInput = (layout) => ({
+  smooth: SMOOTHING[layout.chart.smooth],
+  lines: { speed: !!layout.chart.speed, raw: !!layout.chart.raw, errors: !!layout.chart.errors },
+});
+/* Whether a block part takes room on this card: a hidden or empty one
+   does not, so the personal best can still sit beside the speed. */
+function blockShown(card, id, data) {
+  if (NUMBER_PARTS.has(id)) return !!data.measures[id];
+  if (id === "pb") return false;
+  const el = card.querySelector(`.results__parts > [data-part="${id}"]`);
+  return !!el && !el.hidden && el.childNodes.length > 0;
+}

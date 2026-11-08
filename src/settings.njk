@@ -1433,6 +1433,167 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <p class="settings-section__sub">What happens when a run ends.</p>
 </header>
 
+  {#- The results card's layout (the owner's request of 8 November 2026;
+      util/results-layout.js). Every row is written out here, so the
+      search and the command line find each one; pages/settings-card.js
+      puts the parts in the profile's order, saves each change and draws
+      the preview. Edit on the card opens this group over the card. -#}
+  <div class="settings__group settings-group card-editor" id="results-card" data-contents-level="2" data-keywords="results card layout edit customize parts order top row headline">
+    <h3 class="settings-group__title">Results card</h3>
+    <p class="settings-group__sub">What the card after each run shows, and in what order. <strong>Edit</strong> on the card opens this too. The picture a shared run makes keeps its own layout.</p>
+    <div class="card-editor__layout">
+      <figure class="card-editor__preview">
+        <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
+        <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
+      </figure>
+      <div class="card-editor__controls">
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-resultsCard">Layout<span class="visually-hidden"> of the results card</span></label>
+          <select id="pref-resultsCard" aria-describedby="pref-resultsCard-hint">
+            <option value="minimal">Minimal: speed, accuracy and the actions</option>
+            <option value="standard" selected>Standard: the usual card</option>
+            <option value="everything">Everything: every part</option>
+            <option value="custom">Custom: your own layout</option>
+          </select>
+          <span class="field__hint" id="pref-resultsCard-hint">Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.</span>
+        </div>
+      </div>
+      <h4 class="card-editor__title" id="card-head-title">Top row</h4>
+      <p class="card-editor__sub">Up to four numbers. The first is drawn large.</p>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardHead1">First number<span class="visually-hidden"> in the results card's top row</span></label>
+          <select id="pref-cardHead1"><option value="">None</option><option value="speed" selected>Speed</option><option value="cpm">Characters per minute (cpm)</option><option value="accuracy">Accuracy</option><option value="raw">Raw speed</option><option value="consistency">Consistency</option><option value="errors">Errors</option><option value="time">Time</option><option value="xp">XP</option></select>
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardHead2">Second number<span class="visually-hidden"> in the results card's top row</span></label>
+          <select id="pref-cardHead2"><option value="">None</option><option value="speed">Speed</option><option value="cpm">Characters per minute (cpm)</option><option value="accuracy" selected>Accuracy</option><option value="raw">Raw speed</option><option value="consistency">Consistency</option><option value="errors">Errors</option><option value="time">Time</option><option value="xp">XP</option></select>
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardHead3">Third number<span class="visually-hidden"> in the results card's top row</span></label>
+          <select id="pref-cardHead3"><option value="">None</option><option value="speed">Speed</option><option value="cpm">Characters per minute (cpm)</option><option value="accuracy">Accuracy</option><option value="raw">Raw speed</option><option value="consistency">Consistency</option><option value="errors">Errors</option><option value="time" selected>Time</option><option value="xp">XP</option></select>
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardHead4">Fourth number<span class="visually-hidden"> in the results card's top row</span></label>
+          <select id="pref-cardHead4"><option value="" selected>None</option><option value="speed">Speed</option><option value="cpm">Characters per minute (cpm)</option><option value="accuracy">Accuracy</option><option value="raw">Raw speed</option><option value="consistency">Consistency</option><option value="errors">Errors</option><option value="time">Time</option><option value="xp">XP</option></select>
+        </div>
+      </div>
+      <h4 class="card-editor__title" id="card-parts-title">Parts</h4>
+      <p class="card-editor__sub" id="card-parts-hint">Switch a part off to hide it. Drag a part by its handle, or use its arrows, to move it. A number in the top row shows there.</p>
+      <ol class="card-parts" id="card-parts" aria-labelledby="card-parts-title" aria-describedby="card-parts-hint">
+      <li class="settings__row card-part" data-part="speed">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-speed-name">Speed<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-speed-hint">Your speed, in the unit chosen under While you type.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Speed up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Speed down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-speed" aria-labelledby="pref-cardShow-speed-name" aria-describedby="pref-cardShow-speed-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="accuracy">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-accuracy-name">Accuracy<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-accuracy-hint">The share of keys you typed right the first time.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Accuracy up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Accuracy down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-accuracy" aria-labelledby="pref-cardShow-accuracy-name" aria-describedby="pref-cardShow-accuracy-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="raw">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-raw-name">Raw speed<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-raw-hint">Your speed counting every key, right or wrong.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Raw speed up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Raw speed down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-raw" aria-labelledby="pref-cardShow-raw-name" aria-describedby="pref-cardShow-raw-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="consistency">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-consistency-name">Consistency<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-consistency-hint">How steady your speed was from word to word.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Consistency up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Consistency down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-consistency" aria-labelledby="pref-cardShow-consistency-name" aria-describedby="pref-cardShow-consistency-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="time">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-time-name">Time<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-time-hint">How long you typed.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Time up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Time down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-time" aria-labelledby="pref-cardShow-time-name" aria-describedby="pref-cardShow-time-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="chart">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-chart-name">Chart<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-chart-hint">Your speed second by second. Its lines, smoothing and height are below.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Chart up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Chart down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-chart" aria-labelledby="pref-cardShow-chart-name" aria-describedby="pref-cardShow-chart-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="xp">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-xp-name">XP change<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-xp-hint">What the run did to your XP and level.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move XP change up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move XP change down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-xp" aria-labelledby="pref-cardShow-xp-name" aria-describedby="pref-cardShow-xp-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="pb">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-pb-name">Personal best<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-pb-hint">A line that says when the run set a new personal best.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Personal best up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Personal best down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-pb" aria-labelledby="pref-cardShow-pb-name" aria-describedby="pref-cardShow-pb-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="missed">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-missed-name">Missed words<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-missed-hint">Each word you hit a wrong key in.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Missed words up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Missed words down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-missed" aria-labelledby="pref-cardShow-missed-name" aria-describedby="pref-cardShow-missed-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="details">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-details-name">Details<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-details-hint">The characters, each word, the keys that slowed you down, tags, the replay and every other action.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Details up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Details down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-details" aria-labelledby="pref-cardShow-details-name" aria-describedby="pref-cardShow-details-hint"><span class="toggle__track"></span></label>
+      </li>
+      <li class="settings__row card-part" data-part="actions">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text"><span id="pref-cardShow-actions-name">Actions<span class="visually-hidden"> on the results card</span></span><span class="field__hint" id="pref-cardShow-actions-hint">Next test, Repeat and the rest. Hidden, Enter still starts the next test.</span></span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move Actions up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move Actions down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardShow-actions" aria-labelledby="pref-cardShow-actions-name" aria-describedby="pref-cardShow-actions-hint"><span class="toggle__track"></span></label>
+      </li>
+      </ol>
+      <h4 class="card-editor__title" id="card-chart-title">Chart</h4>
+      <div class="settings__row">
+        <span><span id="pref-cardChartSpeed-name">Speed line on the chart</span><span class="field__hint" id="pref-cardChartSpeed-hint">Your net speed so far, second by second.</span></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardChartSpeed" aria-labelledby="pref-cardChartSpeed-name" aria-describedby="pref-cardChartSpeed-hint"><span class="toggle__track"></span></label>
+      </div>
+      <div class="settings__row">
+        <span><span id="pref-cardChartRaw-name">Raw line on the chart</span><span class="field__hint" id="pref-cardChartRaw-hint">The raw pace, every key counted.</span></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardChartRaw" aria-labelledby="pref-cardChartRaw-name" aria-describedby="pref-cardChartRaw-hint"><span class="toggle__track"></span></label>
+      </div>
+      <div class="settings__row">
+        <span><span id="pref-cardChartErrors-name">Mistakes on the chart</span><span class="field__hint" id="pref-cardChartErrors-hint">A cross on each second with a wrong key.</span></span>
+        <label class="toggle"><input type="checkbox" id="pref-cardChartErrors" aria-labelledby="pref-cardChartErrors-name" aria-describedby="pref-cardChartErrors-hint"><span class="toggle__track"></span></label>
+      </div>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardChartSmooth">Chart smoothing</label>
+          <select id="pref-cardChartSmooth" aria-describedby="pref-cardChartSmooth-hint">
+            <option value="off">Off: each second as it was</option>
+            <option value="light" selected>Light: averaged over three seconds</option>
+            <option value="strong">Strong: averaged over seven seconds</option>
+          </select>
+          <span class="field__hint" id="pref-cardChartSmooth-hint">How much the raw line is evened out.</span>
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="field">
+          <label for="pref-cardChartHeight">Chart height</label>
+          <select id="pref-cardChartHeight">
+            <option value="short">Short</option>
+            <option value="medium" selected>Medium</option>
+            <option value="tall">Tall</option>
+          </select>
+        </div>
+      </div>
+      <p class="visually-hidden" id="card-editor-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+
   <div class="settings__group settings-group" id="auto-advance" data-contents-level="2">
     <h3 class="settings-group__title">Auto-advance</h3>
     <p class="settings-group__sub">Skip the results card and go straight into the next run, mode by mode. All off at first. Your stats are saved either way, and <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong> in the More menu above the text switches it for the mode you are in. On a phone or tablet the next run takes your next key if the phone&rsquo;s keyboard is still up; otherwise one tap on the text starts it. Zen and tape zen only end when you stop them, so they always show the card.</p>
