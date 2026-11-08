@@ -24,6 +24,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - As with songs, neither has a page per item: a line or a fact opens in the reader, with Previous and Next through its list, and Type types it. A fact's source is linked under it in the reader, and every source is listed with the day it was checked. After a run, the results card's Details names a line's book and printing or a fact's source, and Next goes on to the next line or fact.
 - Each is its own mode in your stats, Self-talk and Fact, and counts toward your totals, streak and XP. Highlights, notes, read marks and your place work as in any other text; share links name the line or fact and never carry its words. The site search finds both.
 
+## Space pictures behind the page (2026-11-08)
+
+- Settings, Look, Background has a Space group after the museum's pictures: nebulae, galaxies, star clusters, planets and the Earth, from the James Webb and Hubble space telescopes (as released by ESA/Webb and ESA/Hubble under CC BY 4.0) and from NASA's own image library. Each is a wide and a tall picture made for a full window, and only the one you choose is downloaded, from this site; the small pictures in the grid come from a few combined sheets.
+- The credit line of the chosen picture shows under the grid, exactly as its source gives it, with links to its page and its license. The license page lists every one, and says that no space agency endorses the site.
+- Searching the grid finds a Space picture by its name, by what it shows (NGC 3324, Carina Nebula) or by its telescope. The Light pictures and Dark pictures filters, the dimming, blur, brightness, saturation and opacity work on them as on any picture, and at Strong, Medium and Light dimming the text keeps its contrast over them.
+- Random picture after each run has a new choice, A space picture. Any picture still means the museum's pictures, so nothing changes for anyone who chose it before.
+
 ## More quotes, on one list (2026-11-08)
 
 - [Quotes](/quotes/) has 1,661 quotes now, from 199: famous lines from Shakespeare, Milton, Pope, Byron, Wordsworth, Tennyson, Burns, Longfellow, Burke, Emerson, Lincoln and more, every one published in 1930 or earlier, or said by a United States official in office. More are coming.

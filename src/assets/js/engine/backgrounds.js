@@ -41,6 +41,12 @@
  * This file runs in the browser and in Node (src/_data/backgrounds.js,
  * the fetch script, the gate): no window or document at the top level. */
 
+/* The Space pictures (engine/space-backgrounds.js) are a list of their
+   own, with their own sources and licenses; the functions below that
+   find a picture, its files and a random one take them too. */
+import { SPACE_BACKGROUNDS, isSpaceBackground, spaceById, spaceFiles } from "./space-backgrounds.js";
+export { SPACE_BACKGROUNDS, SPACE_GROUP, isSpaceBackground } from "./space-backgrounds.js";
+
 /* The kinds, in the order the picker shows them. */
 export const BACKGROUND_GROUPS = [
   { id: "land", name: "Land and mountains" },
@@ -764,7 +770,8 @@ export const BACKGROUNDS = [
     trim: T2, focus: C, tone: "light", v: 1 },
 ];
 
-export const backgroundById = (id) => BACKGROUNDS.find((b) => b.id === id) || null;
+/* A museum picture or a Space picture, by its id. */
+export const backgroundById = (id) => BACKGROUNDS.find((b) => b.id === id) || spaceById(id) || null;
 
 /* Your own picture (the owner's decision of 2 November 2026,
    plans/parity.md, section 12, item 10): preferences.background is
@@ -819,7 +826,7 @@ export function coverCredit(c) {
 /* A random picture after each run (the owner's request of 2 November
    2026), preferences.randomBackground. Its values: "off", the default;
    "any", "light" or "dark", by the tone the fetch script measured; or
-   "kind:<id>" for one kind; or, with the covers, "covers" for a cover
+   "kind:<id>" for one kind; "space" for a Space picture; or, with the covers, "covers" for a cover
    only and "everything" for a picture or a cover. When a run is saved,
    look.js puts on a picture picked from that set, never the one already
    showing, and saves it as the choice, as the random theme after each
@@ -830,12 +837,15 @@ export function coverCredit(c) {
    upright on a book, and on a wide screen it is cut to a band across
    its middle and made larger than its file, so it is a choice to make,
    not a surprise; and a random cover needs the list of covers fetched
-   first. So the covers join the random set only when asked for. */
+   first. So the covers join the random set only when asked for. The
+   Space pictures, too, are a set of their own: a person who chose "Any
+   picture" before they were added keeps the museum's pictures. */
 export const RANDOM_BACKGROUND_SETS = [
   { id: "off", name: "Off" },
   { id: "any", name: "Any picture" },
   { id: "light", name: "A light picture" },
   { id: "dark", name: "A dark picture" },
+  { id: "space", name: "A space picture" },
   { id: "covers", name: "A cover" },
   { id: "everything", name: "Any picture or cover" },
 ];
@@ -858,6 +868,7 @@ export function randomBackgroundPool(v, coverKeys = []) {
   if (set === "any") return BACKGROUNDS.slice();
   if (set === "covers") return covers();
   if (set === "everything") return [...BACKGROUNDS, ...covers()];
+  if (set === "space") return SPACE_BACKGROUNDS.slice();
   if (set === "light" || set === "dark") return BACKGROUNDS.filter((b) => b.tone === set);
   return BACKGROUNDS.filter((b) => b.group === set.slice(5));
 }
@@ -896,6 +907,8 @@ export const sourceOf = (b) => SOURCES[b.source] || SOURCES.cma;
 export const SIZES = { wide: [1920, 1200], tall: [900, 1600] };
 export const THUMB = [240, 150];
 export function backgroundFiles(b) {
+  /* A Space picture: a wide and a tall AVIF, and no JPEG. */
+  if (isSpaceBackground(b)) return spaceFiles(b);
   const base = `/assets/img/backgrounds/${b.id}-${b.v}`;
   return {
     wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif`, wideJpg: `${base}-wide.jpg`,
