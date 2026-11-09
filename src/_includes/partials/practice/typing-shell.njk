@@ -887,20 +887,49 @@
             }
           }
         }
+        /* The text before a resumed run's spot (spotFrom, below): drawn
+           as typed ahead of it, as the renderer's setText draws it
+           (engine/resume-spot.js textBefore), so nothing moves when the
+           page's script takes over. */
+        var spotPrior = null;
         var draw = function (target, cls, kind, mode) {
-          var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
+          var inner = d.createElement("div"), prior = spotPrior, pp = prior ? prior.paras : [], list = Array.isArray(target) ? target : [target];
+          var blocks = Array.isArray(target) || pp.length > 0;
+          var lead = prior && prior.lead ? String(prior.lead) : "";
           inner.className = "tt-text__inner";
+          var paint = function (host, text, done) {
+            var ws = String(text).split(" "), pos = 0;
+            for (var w = 0; w < ws.length; w++) {
+              var we = d.createElement("span"), cs = Array.from(ws[w]), left = false;
+              we.className = "tt-word";
+              for (var c = 0; c < cs.length; c++) {
+                var ce = d.createElement("span");
+                ce.className = pos < done ? "tt-char tt-char--correct tt-char--before" : "tt-char";
+                if (pos >= done) left = true;
+                ce.textContent = cs[c]; we.appendChild(ce); pos += cs[c].length;
+              }
+              if (w < ws.length - 1) {
+                var sp = d.createElement("span");
+                sp.className = "tt-char tt-char--space" + (pos < done ? " tt-char--correct tt-char--before" : "");
+                if (pos >= done) left = true;
+                sp.innerHTML = "&nbsp;"; we.appendChild(sp); pos += 1;
+              }
+              if (done > 0 && !left) we.className += " tt-word--past tt-word--done tt-word--before";
+              host.appendChild(we);
+            }
+          };
+          for (var k = 0; k < pp.length; k++) {
+            var pe = d.createElement("div");
+            pe.className = "tt-paragraph" + (prior.joins && prior.joins[k] ? " tt-paragraph--joined" : "");
+            paint(pe, pp[k], Infinity);
+            inner.appendChild(pe);
+            var ps = d.createElement("span"); ps.className = "tt-char tt-char--space tt-char--paraspace tt-char--correct tt-char--before"; ps.innerHTML = "&nbsp;"; inner.appendChild(ps);
+          }
           for (var b = 0; b < list.length; b++) {
             var host = inner;
             if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph" + (target.joins && target.joins[b] ? " tt-paragraph--joined" : ""); }
-            var ws = String(list[b]).split(" ");
-            for (var w = 0; w < ws.length; w++) {
-              var we = d.createElement("span"), cs = Array.from(ws[w]);
-              we.className = "tt-word";
-              for (var c = 0; c < cs.length; c++) { var ce = d.createElement("span"); ce.className = "tt-char"; ce.textContent = cs[c]; we.appendChild(ce); }
-              if (w < ws.length - 1) { var sp = d.createElement("span"); sp.className = "tt-char tt-char--space"; sp.innerHTML = "&nbsp;"; we.appendChild(sp); }
-              host.appendChild(we);
-            }
+            if (b === 0 && lead) paint(host, lead + String(list[b]), lead.length);
+            else paint(host, list[b], 0);
             if (blocks) {
               inner.appendChild(host);
               if (b < list.length - 1) { var sep = d.createElement("span"); sep.className = "tt-char tt-char--space tt-char--paraspace"; sep.innerHTML = "&nbsp;"; inner.appendChild(sep); }
@@ -916,11 +945,11 @@
           tx.appendChild(caret);
           /* Highlight (data-look "word"): the first word is the current
              one, and the stylesheet bands the words after it. */
-          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word"); if (fw) fw.classList.add("tt-word--current"); }
+          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word:not(.tt-word--before)"); if (fw) fw.classList.add("tt-word--current"); }
           showKb();
           st.setAttribute("data-mode", mode);
           st.setAttribute("data-state", "ready");
-          var first = tx.querySelector(".tt-char");
+          var first = tx.querySelector(".tt-char:not(.tt-char--before)");
           if (first) {
             if (curLetter) first.classList.add("tt-char--cursor");
             var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
@@ -1076,11 +1105,26 @@
           return { target: t.slice(at), offset: at, skip: 0 };
         };
         window.__ttSpotSlice = spotCut;
+        /* textBefore in engine/resume-spot.js, by hand: what lies before
+           the spot, { paras, lead }. */
+        var spotBefore = function (t, off) {
+          if (Object.prototype.toString.call(t) === "[object Array]") {
+            var acc = 0;
+            for (var i = 0; i < t.length; i++) {
+              var s = String(t[i]), end = acc + s.length;
+              if (off <= end) { var pp = []; for (var j = 0; j < i; j++) pp.push(String(t[j])); return { paras: pp, lead: s.slice(0, off - acc) }; }
+              acc = end + 1;
+            }
+            return null;
+          }
+          return { paras: [], lead: String(t).slice(0, off) };
+        };
+        window.__ttSpotBefore = spotBefore;
         var spotFrom = function (key, t) {
           /* Type this book (the reader): the spot in the address wins,
              as practice-boot.js has it (resumeAt, startAt). */
           var at = parseInt(q.get("at"), 10);
-          if (at > 0) { var ca = spotCut(t, at); return ca ? ca.target : t; }
+          if (at > 0) { var ca = spotCut(t, at); if (!ca) return t; spotPrior = spotBefore(t, ca.offset); return ca.target; }
           try {
             var raw = localStorage.getItem("tt:profiles") || "";
             if (raw.indexOf('"' + key + '"') === -1) return t;
@@ -1092,7 +1136,9 @@
             var r = a && a.resume && a.resume[key];
             if (!r || !(Number(r.offset) > 0) || Number(r.offset) >= len || Number(r.len) !== len) return t;
             var c = spotCut(t, r.offset);
-            return c ? c.target : t;
+            if (!c) return t;
+            spotPrior = spotBefore(t, c.offset);
+            return c.target;
           } catch (e) { return t; }
         };
 
@@ -1216,6 +1262,7 @@
                 for (var s = 0; s < slice.length; s++) { var ls = String(slice[s].text).split("\n"); for (var k = 0; k < ls.length; k++) { target.push(ls[k]); joins.push(k < ls.length - 1); } }
                 target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
                 if (target && target.length && typeof target !== "string") target.joins = joins.slice(joins.length - target.length);
+                if (spotPrior) spotPrior.joins = joins.slice(0, spotPrior.paras.length);
                 counter = "Page " + (page + 1) + " of " + (starts ? starts.length : Math.max(1, Math.ceil(info.n / 6)));
               } else {
                 var at = 0;
@@ -1224,6 +1271,7 @@
                 var one = String(paras[at].text).split("\n");
                 target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, one.length > 1 ? one : paras[at].text);
                 if (one.length > 1 && typeof target !== "string") { var oj = []; for (var q = 0; q < one.length; q++) oj.push(q < one.length - 1); target.joins = oj.slice(oj.length - target.length); }
+                if (spotPrior && one.length > 1) { spotPrior.joins = []; for (var rj = 0; rj < spotPrior.paras.length; rj++) spotPrior.joins.push(true); }
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");

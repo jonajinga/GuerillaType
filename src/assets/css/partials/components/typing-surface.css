@@ -388,6 +388,16 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 [data-word-fx="float"] .tt-word--done,
 [data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
 [data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* The words a resumed run left behind (renderer.js setText) are drawn
+   as typed, and Fade and Dots show on them as on any finished word. The
+   effects that clear a word leave these faint instead: they are on the
+   page so you can see what you typed before. */
+[data-word-fx="hide"] .tt-word--done.tt-word--before,
+[data-word-fx="burn"] .tt-word--done.tt-word--before,
+[data-word-fx="explode"] .tt-word--done.tt-word--before,
+[data-word-fx="float"] .tt-word--done.tt-word--before,
+[data-word-fx="shrink"] .tt-word--done.tt-word--before{opacity:.35}
+.tt-text .tt-char.tt-char--before{transition:none;animation:none !important}
 /* Dots: each letter see-through, over a dot of its own color. A wrong
    letter's dot is the error color, and its underline stays. */
 [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
@@ -421,7 +431,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    chosen; the rest keep their letters at full strength. */
 @media (forced-colors:active){
   [data-word-fx] .tt-word--done{opacity:1}
-  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong){opacity:0}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong):not(.tt-word--before){opacity:0}
   [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
   .tt-fx{display:none}
 }
