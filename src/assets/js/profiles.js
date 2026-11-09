@@ -644,7 +644,9 @@ export function saveCollections(list) {
    Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
    "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
    id>" for a quote taken off the favourites (personal.js); "read:<kind>"
-   and "read:<kind>:<id>" for read marks (engine/reading.js). Call it
+   and "read:<kind>:<id>" for read marks (engine/reading.js);
+   "letters:<language>:<layout>" for letter practice (pages/settings-
+   letters.js). Call it
    inside the same updateActive() that does the clearing. Harmless for
    someone who never signs in: the notes are a few bytes each. */
 export function markReset(p, path) {

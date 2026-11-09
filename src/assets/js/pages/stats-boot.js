@@ -303,7 +303,7 @@ function dayRunHtml(s, r) {
       </details>
     </li>`;
 }
-const LIST_MODE_SET = new Set(["time", "words", "zen", "adaptive", "tape", "tape-zen"]);
+const LIST_MODE_SET = new Set(["time", "words", "zen", "adaptive", "letters", "tape", "tape-zen"]);
 
 /* The chart and the word strip need the run's keystrokes and its text,
    which the replay store keeps for the last REPLAYS_KEPT runs; drawn the

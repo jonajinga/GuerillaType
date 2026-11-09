@@ -715,3 +715,24 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */
 .tt-last-run,.tt-stage__hint{text-transform:none;letter-spacing:normal}
+
+/* Letter practice (engine/letters.js): the strip of letters under the
+   text and on the results card. Each letter is unlocked, the focus, or
+   still locked, with a bar under it for its confidence. The strip is
+   for the eye; the words beside it say the same for a screen reader. */
+.letter-strip{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:.25rem .35rem;font-family:var(--font-typing);line-height:1.2}
+.letter-strip__key{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:1.1em;color:var(--fg-0)}
+.letter-strip__ch{display:block;text-align:center}
+.letter-strip__bar{display:block;width:100%;min-width:.9em;height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) calc(var(--conf,0) * 100%),var(--rule-soft) 0)}
+.letter-strip__key--ready .letter-strip__bar{background:var(--good)}
+.letter-strip__key--locked{color:var(--fg-3)}
+.letter-strip__key--locked .letter-strip__bar{background:none}
+.letter-strip__key--focus .letter-strip__ch{color:var(--accent);font-weight:var(--fw-semibold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
+.tt-letters{flex-basis:100%}
+.tt-letters__focus{font-family:var(--font-typing);color:var(--accent)}
+@media (forced-colors:active){
+  .letter-strip__bar{forced-color-adjust:none;background:linear-gradient(to right,Highlight calc(var(--conf,0) * 100%),GrayText 0)}
+  .letter-strip__key--ready .letter-strip__bar{background:Highlight}
+  .letter-strip__key--locked{color:GrayText}
+  .letter-strip__key--focus .letter-strip__ch{color:Highlight}
+}
