@@ -47,6 +47,11 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 
 Owner questions left open: whether Delete on error's Letter should now also erase the letter before the wrong one (a change for anyone who uses it); whether the bépo layout's CC BY-SA licence asks more than a credit; whether shared links for the letters mode should carry the mode.
 
+## 0b. Header sound and theme buttons (added 2026-11-09, not started)
+
+- [ ] The sound button in the header opens a small panel instead of only switching sound on and off: key sounds (on or off, the sound set, volume), the error sound, and background sound (the track, play and pause, volume), with a link to the full Sound settings. It must work from the keyboard and with a screen reader, close with Esc or a click outside, and fit a phone. Build it after `task/music-continuity` lands, since both touch background sound.
+- [ ] The theme button in the header opens a small panel instead of only switching light and dark: light, dark or follow my system; the theme for each side with favorites, recent themes and a search; random theme after a run; and a link to the full Look settings. Same keyboard, screen reader and phone rules. Check that it and the Quick settings menu do not duplicate each other in a confusing way.
+
 ## 0. Where work stopped (2 November 2026; read this first)
 
 The session stopped on a usage limit (it resets 7 November, 03:00 UTC).
