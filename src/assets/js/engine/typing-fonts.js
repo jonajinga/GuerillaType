@@ -62,7 +62,7 @@
  * anyway and a caret 20% wider than its cell was the bug, not the
  * behaviour).
  *
- * Seventy more families arrived on 2026-11-09 (the owner's request:
+ * Seventy-one more families arrived on 2026-11-09 (the owner's request:
  * "add as many fonts as you can"), each under the SIL Open Font
  * License 1.1 or the Apache License 2.0 (`licence`; THIRD-PARTY-
  * NOTICES.md and /licenses/ list them). Measured the same way: every

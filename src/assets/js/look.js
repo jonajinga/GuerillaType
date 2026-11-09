@@ -52,8 +52,22 @@ function setAttr(name, value, keep = true) {
   if (value == null || value === "") delete mem.a[name];
   else mem.a[name] = value;
 }
+/* Nothing is written for a visitor who chose nothing (the default font
+   at its own size, no layout): a visit stores nothing, and the
+   stylesheet already draws that first paint. */
+function isDefaultLook() {
+  const props = Object.keys(mem.p).filter((k) => k !== "--font-typing" && k !== "--typing-advance");
+  const attrs = Object.keys(mem.a).filter((k) => k !== "data-typing-font-id");
+  return !props.length && !attrs.length && !mem.f && (mem.a["data-typing-font-id"] || "jetbrains-mono") === "jetbrains-mono" && mem.p["--typing-advance"] === "0.6em";
+}
+let batching = false;
 function remember() {
-  try { localStorage.setItem(LOOK_KEY, JSON.stringify({ v: 1, p: mem.p, a: mem.a, f: mem.f })); } catch {}
+  if (batching) return;
+  try {
+    if (isDefaultLook()) { if (localStorage.getItem(LOOK_KEY) != null) localStorage.removeItem(LOOK_KEY); return; }
+    const next = JSON.stringify({ v: 1, p: mem.p, a: mem.a, f: mem.f });
+    if (localStorage.getItem(LOOK_KEY) !== next) localStorage.setItem(LOOK_KEY, next);
+  } catch {}
 }
 
 /* ---------- typing font ---------- */
@@ -107,9 +121,10 @@ function setFallbackFaces(css, keep) {
 
 /* The advance the cursor and the line width use: the font's, plus the
    letter spacing (Text layout), which widens every cell by as much. */
+const cell = (adv) => Math.round((adv + letterSp) * 10000) / 10000;
 function syncAdvance() {
-  root.style.setProperty("--typing-advance", (shownAdv + letterSp) + "em");
-  mem.p["--typing-advance"] = (chosenAdv + letterSp) + "em";
+  root.style.setProperty("--typing-advance", cell(shownAdv) + "em");
+  mem.p["--typing-advance"] = cell(chosenAdv) + "em";
   setLineWidth();
 }
 
@@ -188,7 +203,7 @@ export function applyTypingSizing(prefs) {
    their edges stay on the text's edges (plans/design-system.md,
    "Alignment"). For a monospaced face it is the width 60ch gave. */
 function setLineWidth() {
-  const w = (adv) => "calc(" + lineChars + " * " + (adv + letterSp) + " * var(--fs-typing))";
+  const w = (adv) => "calc(" + lineChars + " * " + cell(adv) + " * var(--fs-typing))";
   if (lineChars) root.style.setProperty("--typing-max-width", w(shownAdv));
   else root.style.removeProperty("--typing-max-width");
   if (lineChars) mem.p["--typing-max-width"] = w(chosenAdv);
@@ -316,8 +331,12 @@ window.addEventListener("gt:run-recorded", () => {
    the active profile's preferences. */
 export function applyLook(prefs) {
   prefs = prefs || {};
+  /* Kept for the next first paint once, when all three are on. */
+  batching = true;
   applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
   applyTypingSizing(prefs);
   applyTextLayout(prefs);
+  batching = false;
+  remember();
   applyBackground(prefs);
 }

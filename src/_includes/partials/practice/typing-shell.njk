@@ -889,6 +889,9 @@
         }
         var draw = function (target, cls, kind, mode) {
           var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
+          /* Justify (look.js, put on <html> by base.njk's early script):
+             a stretchable gap between words, as the renderer draws it. */
+          var justify = d.documentElement.getAttribute("data-text-justify") === "on";
           inner.className = "tt-text__inner";
           for (var b = 0; b < list.length; b++) {
             var host = inner;
@@ -900,6 +903,7 @@
               for (var c = 0; c < cs.length; c++) { var ce = d.createElement("span"); ce.className = "tt-char"; ce.textContent = cs[c]; we.appendChild(ce); }
               if (w < ws.length - 1) { var sp = d.createElement("span"); sp.className = "tt-char tt-char--space"; sp.innerHTML = "&nbsp;"; we.appendChild(sp); }
               host.appendChild(we);
+              if (justify && w < ws.length - 1) { var gp = d.createElement("span"); gp.className = "tt-gap"; gp.setAttribute("aria-hidden", "true"); gp.textContent = " "; host.appendChild(gp); }
             }
             if (blocks) {
               inner.appendChild(host);
