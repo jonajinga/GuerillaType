@@ -7,10 +7,13 @@ eleventyExcludeFromCollections: true
       authors: [[name, filter value], ...]
       rows:    [[id, text, author's index, work, 1 when the work is part
                  of something larger, year shown, era, where found, year
-                 for the sort], ...]
+                 for the sort, and for a passage its length], ...]
+    A passage (400 characters or more) has its opening only, with an
+    ellipsis; /data/quotes-passages.json has its whole words, for the
+    searches (src/quotes-passages-data.njk).
     The same fields as the page's own rows, worked out the same way. -#}
 {%- set authors = [] -%}
 {%- for a in quoteFacets.authors -%}{%- set authors = (authors.push([a, a | slugify]), authors) -%}{%- endfor -%}
 {%- set rows = [] -%}
-{%- for q in quotes -%}{%- set rows = (rows.push([q.id, q.text, quoteFacets.authors.indexOf(q.author), q.source or "", 1 if q.sourceKind == "part" else 0, q.year if q.year else null, q.era, q.from, q.y]), rows) -%}{%- endfor -%}
+{%- for q in quotes -%}{%- if q.opening -%}{%- set rows = (rows.push([q.id, q.opening, quoteFacets.authors.indexOf(q.author), q.source or "", 1 if q.sourceKind == "part" else 0, q.year if q.year else null, q.era, q.from, q.y, q.text | length]), rows) -%}{%- else -%}{%- set rows = (rows.push([q.id, q.text, quoteFacets.authors.indexOf(q.author), q.source or "", 1 if q.sourceKind == "part" else 0, q.year if q.year else null, q.era, q.from, q.y]), rows) -%}{%- endif -%}{%- endfor -%}
 {{ { authors: authors, rows: rows } | dump | safe }}

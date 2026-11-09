@@ -66,9 +66,14 @@ chk(vague.length === 0, "no quote is filed as anonymous",
 const words = (t) => (String(t).match(/[\p{L}\p{N}’']+/gu) || []).length;
 const pagesFile = JSON.parse(readFileSync(resolve("scripts/lib/quote-pages.json"), "utf8"));
 const older = new Set(pagesFile.ids);
-const longest = a.filter((q) => words(q.text) > 70);
+/* Passages (9 November 2026, notes/quotes.md, Passages): the "very long"
+   quotes, 400 to 2,000 characters from the site's own books, stories and
+   speeches. An id that starts "p-" is a passage, and only a passage may
+   be so long. */
+const isPassage = (q) => /^p-/.test(q.id);
+const longest = a.filter((q) => !isPassage(q) && words(q.text) > 70);
 chk(longest.length === 0, "no quote has grown into a long extract", longest.length ? longest.map((q) => `${q.id} (${words(q.text)} words)`).join(", ") : "none over 70 words");
-const offLength = a.filter((q) => !older.has(q.id) && (words(q.text) < 10 || words(q.text) > 66));
+const offLength = a.filter((q) => !older.has(q.id) && !isPassage(q) && (words(q.text) < 10 || words(q.text) > 66));
 chk(offLength.length === 0, "every quote added since 8 November 2026 is 10 to 66 words", offLength.slice(0, 3).map((q) => `${q.id} (${words(q.text)})`).join(", "));
 
 /* Nothing that failed the attribution audit may come back. This is the
@@ -166,8 +171,20 @@ const flatText = a.map((q) => ` ${flat(q.text).join(" ")} `);
 const inside = [];
 /* The audit of 1 November 2026 noted a few near duplicates among the
    older quotes; they keep their ids, and nothing new may join them. */
-for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length; j++) if (i !== j && !(older.has(a[i].id) && older.has(a[j].id)) && flatText[j].length > flatText[i].length && flatText[j].includes(flatText[i])) inside.push(`${a[i].id} in ${a[j].id}`);
+/* A passage may hold a quote: it is the longer reading around a known
+   line. No passage is inside another, and no quote inside a quote. */
+for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length; j++) if (i !== j && !(older.has(a[i].id) && older.has(a[j].id)) && !(isPassage(a[j]) && !isPassage(a[i])) && flatText[j].length > flatText[i].length && flatText[j].includes(flatText[i])) inside.push(`${a[i].id} in ${a[j].id}`);
 chk(inside.length === 0, "no quote is a part of another", inside.slice(0, 3).join("; "));
+
+console.log("\n## Passages (notes/quotes.md, Passages)");
+const passages = a.filter(isPassage);
+chk(passages.length >= 300, "there are passages, the very long quotes", `${passages.length}`);
+const badBand = a.filter((q) => isPassage(q) !== (q.text.length >= 400) || (isPassage(q) && q.text.length > 2000));
+chk(badBand.length === 0, "every passage is 400 to 2,000 characters, and every quote of 400 or more is a passage", badBand.slice(0, 3).map((q) => `${q.id} (${q.text.length})`).join(", "));
+const unsourced = passages.filter((q) => { const s = sources[q.id] || {}; return s.from !== "library" || !/^\/read\/\?book=[a-z0-9-]+&ch=\d+&p=\d+$/.test(s.link || "") || !s.ed || !String(s.ed.name || "").trim() || !String(q.source || "").trim(); });
+chk(unsourced.length === 0, "every passage is from a text on this site: its work, its place there and the edition it is typed from", unsourced.slice(0, 3).map((q) => q.id).join(", "));
+const lineBreaks = passages.filter((q) => /\n/.test(q.text));
+chk(lineBreaks.length === 0, "every passage is prose, one paragraph to type", lineBreaks.slice(0, 3).map((q) => q.id).join(", "));
 
 console.log("\n## The quotes that had a page of their own until 8 November 2026");
 const redirects = readFileSync(resolve("src/_redirects"), "utf8");

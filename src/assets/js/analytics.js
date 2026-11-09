@@ -62,7 +62,20 @@ export function practiceVolumeBucket(sessions) {
   return "1000+";
 }
 
+/* One of a person's own word lists (engine/own-lists.js) has an id of
+   its own, "own-" and eight letters; it goes out as "own", so no list
+   can be told from another, or followed from run to run. */
+function scrub(props) {
+  if (!props || typeof props !== "object") return props;
+  let out = props;
+  for (const k of ["lang", "list", "wordlist"]) {
+    if (typeof props[k] === "string" && /^own-/.test(props[k])) { if (out === props) out = { ...props }; out[k] = "own"; }
+  }
+  return out;
+}
+
 function track(name, props) {
+  props = scrub(props);
   if (_debug) console.log("[analytics]", name, props || {});
   try {
     if (window.umami && typeof window.umami.track === "function") {

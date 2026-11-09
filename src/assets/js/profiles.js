@@ -101,6 +101,10 @@ const DEFAULT_PREFERENCES = {
      November 2026, after a book-typing site). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
+  /* A quick restart in the middle of a quote brings the same quote back
+     (the owner's request of 9 November 2026, after the configurable
+     test's "repeat quotes"). Off, as before: a restart draws another. */
+  repeatQuotes: false,
   /* Readouts and basics (plans/parity.md, section 1, group 1, the
      owner's decision of 1 November 2026). The caps lock warning is the
      one new setting that starts ON: a line above the text while Caps
@@ -214,6 +218,7 @@ export function testConfig(profile) {
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
+    repeatQuotes: prefs.repeatQuotes === true,
     punctuation: !!settings.punctuation,
     numbers: !!settings.numbers,
   };

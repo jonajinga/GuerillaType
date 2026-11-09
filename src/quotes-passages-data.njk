@@ -1,0 +1,10 @@
+---
+permalink: /data/quotes-passages.json
+eleventyExcludeFromCollections: true
+---
+{#- The whole words of each passage (a quote of 400 characters or more),
+    by id, which /data/quotes-list.json gives only the opening of. The
+    quotes page and Search quotes in a quote test fetch it with the
+    first search typed (pages/quotes-boot.js, pages/quote-search.js). -#}
+{%- set ps = quotes | selectattr("opening") -%}
+{ {%- for q in ps -%}{{ q.id | dump | safe }}:{{ q.text | dump | safe }}{{ "," if not loop.last }}{%- endfor -%} }

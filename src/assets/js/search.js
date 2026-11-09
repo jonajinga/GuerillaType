@@ -153,6 +153,14 @@ const pageEntry = (p) => ({
 });
 
 const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals", plants: "Plants", earth: "The earth and weather", oceans: "Oceans", physics: "Physics", chemistry: "Chemistry", numbers: "Numbers and mathematics", language: "Language and words", inventions: "Inventions", geography: "Geography" };
+/* The quotes from the quotes list's own rows (src/quotes-list-data.njk),
+   which are lighter than every quote's record: a passage, a quote of 400
+   characters or more, comes as its opening. */
+function quoteRows(data) {
+  const authors = (data && Array.isArray(data.authors)) ? data.authors : [];
+  const rows = (data && Array.isArray(data.rows)) ? data.rows : [];
+  return rows.filter((r) => Array.isArray(r) && r[0] && r[1]).map((r) => ({ id: r[0], text: String(r[1]), author: (authors[r[2]] || [""])[0], source: r[3] || "" }));
+}
 function textEntries({ quotes, library, stories, speeches, idioms, parables, poetry, songs, rhymes = [], twisters = [], selftalk = [], facts = [] }) {
   const out = [];
   const by = (...parts) => parts.filter(Boolean).join(" · ");
@@ -227,7 +235,7 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
 function loadTexts() {
   if (loading) return loading;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json"].map(get))
+  loading = Promise.all(["/data/quotes-list.json", "/data/library.json", "/data/stories.json", "/data/speeches.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json", "/data/songs.json", "/data/rhymes.json", "/data/twisters.json", "/data/self-talk.json", "/data/facts.json"].map(get))
     .then(([quotes, library, stories, speeches, idioms, parables, poetry, generated, songs, rhymes, twisters, selftalk, facts]) => {
       const list = (v) => (Array.isArray(v) ? v : []);
       const byUrl = new Map(PAGES.map((p) => [p.url, p]));
@@ -240,7 +248,7 @@ function loadTexts() {
         p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
       }
       extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-      texts = textEntries({ quotes: list(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts) });
+      texts = textEntries({ quotes: quoteRows(quotes), library: list(library), stories: list(stories), speeches: list(speeches), idioms: list(idioms), parables: list(parables), poetry: list(poetry), songs: list(songs), rhymes: list(rhymes), twisters: list(twisters), selftalk: list(selftalk), facts: list(facts) });
       loaded = true;
     });
   return loading;

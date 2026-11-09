@@ -35,6 +35,8 @@ import { bookPlace } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
+/* Your word lists, the section under the saved texts. */
+import "./word-lists-ui.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");

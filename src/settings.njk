@@ -290,7 +290,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group settings-group" id="restart" data-contents-level="2">
     <h3 class="settings-group__title">Restart</h3>
-    <p class="settings-group__sub">The keys that start a test or a paragraph again.</p>
+    <p class="settings-group__sub">The keys that start a test or a paragraph again, and what a restart brings back.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-quickRestart">Quick restart</label>
@@ -312,6 +312,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         </select>
         <span class="field__hint" id="pref-paragraphRestart-hint">In a book, a poem or one of your texts, Tab takes the cursor back to the start of the paragraph and keeps what you typed before it. Tab then Enter restarts the whole text. Shift+Enter skips a sentence, and Ctrl+Enter (Cmd+Enter on a Mac) skips a paragraph, whichever you pick.</span>
       </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-repeatQuotes-name">Repeat quotes</span><span class="field__hint" id="pref-repeatQuotes-hint">Restart in the middle of a quote and the same quote comes back. Off, a restart picks another quote. A finished quote always moves on.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-repeatQuotes" aria-labelledby="pref-repeatQuotes-name" aria-describedby="pref-repeatQuotes-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
 </section>

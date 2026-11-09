@@ -102,3 +102,53 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
 
 <h2>Saved texts</h2>
 <div id="saved-list" class="saved-list"></div>
+
+{#- Your word lists (engine/own-lists.js; pages/word-lists-ui.js; the
+    owner's request of 9 November 2026): words or phrases typed at
+    random in a time or word test, chosen from the practice page's Word
+    list menu. Kept in this browser, like the texts above. -#}
+<section class="word-lists" id="word-lists" aria-labelledby="word-lists-title">
+  <h2 id="word-lists-title">Your word lists</h2>
+  <p class="word-lists__lead">A list of your own words or phrases, typed in a time test or a word test like any of the site's word lists: shuffled, drawn at random, or in the order you wrote them, with punctuation and numbers if you like. Each list keeps its own personal bests. Your lists stay in this browser.</p>
+  <form class="word-lists__form" id="wl-form" novalidate>
+    <h3 class="word-lists__heading" id="wl-form-title">Make a word list</h3>
+    <div class="field">
+      <label for="wl-name">Name</label>
+      <input type="text" id="wl-name" maxlength="60" autocomplete="off" placeholder="For example, Spanish verbs">
+    </div>
+    <div class="field">
+      <label for="wl-words">Words or phrases</label>
+      <textarea id="wl-words" class="word-lists__box" spellcheck="false" aria-describedby="wl-words-hint wl-count"></textarea>
+      <span class="field__hint" id="wl-words-hint">Type or paste them, or add a plain text file. To keep the words of a phrase together, choose how below: one phrase on each line, or a | between phrases, as in <code>good morning | thank you | see you soon</code>.</span>
+      <span class="field__hint" id="wl-count" aria-live="polite"></span>
+    </div>
+    <div class="word-lists__row">
+      <button type="button" class="btn btn--small" id="wl-file-btn">{% inlineSvg "file-plus" %}Add a text file</button>
+      <input class="uploader__file" id="wl-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.csv,.tsv,.md,text/plain,text/csv,text/markdown">
+    </div>
+    <div class="word-lists__choices">
+      <div class="field">
+        <label for="wl-split">What stays together</label>
+        <select id="wl-split">
+          <option value="words">Nothing: each word on its own</option>
+          <option value="lines">Each line</option>
+          <option value="pipe">The words between | signs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="wl-order">Order in a test</label>
+        <select id="wl-order">
+          <option value="shuffle">Shuffled: each once, then shuffled again</option>
+          <option value="random">Random: any of them at any time</option>
+          <option value="order">In order: as written, from the start</option>
+        </select>
+      </div>
+    </div>
+    <p class="word-lists__error" id="wl-error" role="alert" hidden></p>
+    <div class="custom-form__row">
+      <button type="submit" class="btn btn--primary" id="wl-save">Save word list</button>
+      <button type="button" class="btn" id="wl-cancel" hidden>Cancel</button>
+    </div>
+  </form>
+  <div class="word-lists__saved" id="wl-saved" aria-live="polite"></div>
+</section>

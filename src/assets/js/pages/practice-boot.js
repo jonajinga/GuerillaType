@@ -354,6 +354,7 @@ import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -831,6 +832,14 @@ if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
     try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
   }
 }
+/* One of your word lists (engine/own-lists.js) that is not in this
+   browser (deleted, or named by an address or a profile from another
+   device): English 1k, and a line that says why. */
+if (isOwnList(state.language) && !getWordList(state.language)) {
+  if (settings.language === state.language) updateActive((p) => { p.settings = p.settings || {}; p.settings.language = "en-1k"; return p; });
+  state.language = "en-1k";
+  setTimeout(() => toast("That word list of yours is not in this browser, so this test uses English 1k. Your word lists are under Your texts."), 0);
+}
 const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
@@ -936,6 +945,14 @@ async function loadWordlist(id) {
     const fresh = readMissedWordsFromProfile();
     if (fresh && fresh.length >= 12) return fresh;
     // Fall through to fetch the bootstrap fallback.
+  }
+  /* One of your word lists: its items, read again each time, so a
+     change under Your texts shows in the next test. */
+  if (isOwnList(id)) {
+    const own = getWordList(id);
+    if (!own) throw new Error("That word list is not in this browser");
+    wordlistCache[id] = own.items;
+    return own.items;
   }
   if (wordlistCache[id]) return wordlistCache[id];
   const res = await fetch(`/data/words/${id}.json`, { cache: "default" });
@@ -1406,6 +1423,11 @@ async function buildText() {
     const fromTrail = state._quoteFromTrail || null;
     state._quoteFromTrail = null;
     if (fromTrail) q = await quoteById(fromTrail);
+    /* A quote chosen in Search quotes (pages/quote-search.js): typed at
+       once, and it joins the trail like one drawn fresh. */
+    const searched = state._quotePick || null;
+    state._quotePick = null;
+    if (!q && searched) q = await quoteById(searched);
     /* The quote the early script drew before this module loaded (today's,
        one by its id, or one of the chosen length, picked there), when it
        answers this same choice: the test types the quote on screen. */
@@ -1415,7 +1437,7 @@ async function buildText() {
       const hit = await quoteById(early.qid);
       /* Tidied the way todaysQuote and pickQuote tidy theirs; a quote by
          its id, or one picked from the whole list, stands as stored. */
-      const tidied = sel === "daily" || sel === "short" || sel === "medium" || sel === "long";
+      const tidied = sel !== "id";
       if (hit) q = tidied ? normalizeQuote(hit) : hit;
     }
     if (q) {
@@ -1451,7 +1473,7 @@ async function buildText() {
       const ids = new Set(favoriteIds(getActive()));
       const pool = all.filter((x) => ids.has(x.id));
       const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
-      q = pool.length ? pickQuote(pool, "random", "", lastId) : null;
+      q = pool.length ? pickQuote(pool, "all", "", lastId) : null;
       if (!pool.length) toast("You have no favorite quotes yet, so this one is picked at random. Add favorites in the reader, under a quote, or on its results card.");
     } else {
       // Non-daily quote mode (length bucket / tag): re-pick on every
@@ -2089,14 +2111,19 @@ async function buildText() {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
-  if (state.mode === "zen") return testText(list, 50);
+  /* One of your word lists draws in its own order (shuffled, at random
+     or as written; engine/own-lists.js), carried on as a timed test
+     asks for more. */
+  state._ownDraw = isOwnList(state.language) ? ownDraw(list, (getWordList(state.language) || {}).order) : null;
+  const draw = (n) => (state._ownDraw ? state._ownDraw.next(n) : testText(list, n));
+  if (state.mode === "zen") return draw(50);
   state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
   /* Every word the test asks for, the list shuffled again once it runs
      out (engine/wordpicker.js, testText). */
-  if (state.mode === "words") return decorated(testText(list, state.words));
+  if (state.mode === "words") return decorated(draw(state.words));
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
-  return decorated(testText(list, 80));
+  return decorated(draw(80));
 }
 
 /* ── Test modifiers: the words (engine/modifiers.js) ───────────────
@@ -2139,6 +2166,8 @@ async function loadModPools(set, ids) {
 }
 /* The word filter, in the language of the list a word came from. */
 function modBlocked(word, listId) {
+  /* A person's own words are theirs, whatever a modifier makes of them. */
+  if (isOwnList(listId)) return false;
   const c = langCode(listId);
   return c ? isBlocked(word, filterSets[c] || NO_WORDS) : isBlocked(word);
 }
@@ -2330,6 +2359,7 @@ function startEngine(target) {
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n);
       const list = wordlistCache[state.language];
+      if (list && state._ownDraw && isOwnList(state.language)) return decorated(state._ownDraw.next(n));
       if (list) return decorated(testText(list, n));
       // The list still on its way (a fast start on a slow connection):
       // the run's own words, shuffled, for now.
@@ -2444,7 +2474,7 @@ function startEngine(target) {
     onFinish: handleFinish,
     onRunning: markRunning,
     onResume: () => paintPauseButton(engine),
-    onRestart: () => boot(),
+    onRestart: () => { keepQuoteOnRestart(); boot(); },
     onEscape: () => {
       // Esc commits a session and pops the results modal, even if
       // the user never typed a single keystroke. The previous logic
@@ -2871,7 +2901,7 @@ function handleFinish(result) {
          treated as own text here for that reason. */
       /* A Wikipedia article is kept out the same way: a word cut from it
          would say what the person reads, which analytics never do. */
-      const ownText = isOwnText() || state.language === "missed" || isWiki();
+      const ownText = isOwnText() || state.language === "missed" || isOwnList(state.language) || isWiki();
       if (worstCh && !ownText) emit("worstChar", { char: worstCh, missCount: worstChCount });
 
       // Per-finger totals + misses.
@@ -4145,7 +4175,10 @@ function sourceCreditLines() {
       const where = [work, qs.where ? htmlEscape(qs.where) : ""].filter(Boolean).join(", ");
       const link = typeof qs.link === "string" && /^\/[a-z]/.test(qs.link) ? ` <a href="${htmlEscape(qs.link)}" data-credit-more>Read it on this site</a>` : "";
       const print = qs.print && qs.print.title ? `, as printed in <cite class="work">${htmlEscape(qs.print.title)}</cite>${qs.print.url ? ` (<a href="${htmlEscape(qs.print.url)}" rel="noopener">Project Gutenberg</a>)` : ""}` : "";
-      if (where) out.push(line(`From ${where}${print}.${link}`));
+      /* A passage names the edition its words are typed from. */
+      const edName = qs.ed && typeof qs.ed.name === "string" ? qs.ed.name : "";
+      const ed = !edName ? "" : `, in the ${typeof qs.ed.url === "string" && /^https:\/\//.test(qs.ed.url) ? `<a href="${htmlEscape(qs.ed.url)}" rel="noopener">${htmlEscape(edName)}</a>` : htmlEscape(edName)} edition`;
+      if (where) out.push(line(`From ${where}${print}${ed}.${link}`));
       const d = qs.found && QUOTE_DICTIONARIES[qs.found.in];
       const found = d ? `Found in ${htmlEscape(d.name)} (${htmlEscape(d.edition)})${qs.found.page ? `, ${/-/.test(String(qs.found.page)) ? `pages ${htmlEscape(String(qs.found.page).replace("-", " to "))}` : `page ${htmlEscape(String(qs.found.page))}`}` : ""}. ` : "";
       if (found || qs.pd) out.push(line(`${found}${htmlEscape(qs.pd || "")}`));
@@ -4321,7 +4354,7 @@ function renderResults(r) {
       if (state.quote === "daily" || params.get("qid")) return link("Next quote", "/practice/?mode=quote&quote=random", "Type another quote, chosen at random.");
       if (params.get("collection")) return step("Type the next quote in this collection.");
       if (state.quote === "favorites") return step("Type another of your favorite quotes.");
-      if (/^(short|medium|long)$/.test(state.quote || "")) return step(`Type another ${state.quote} quote.`);
+      if (/^(short|medium|long|very-long)$/.test(state.quote || "")) return step(state.quote === "very-long" ? "Type another very long quote, a passage from a book, a story or a speech." : `Type another ${state.quote} quote.`);
       return step("Type another quote, chosen at random.");
     }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
@@ -5064,9 +5097,33 @@ function syncWordlistPicker() {
   const wrap = document.getElementById("tt-wordlist-pick");
   const sel = document.getElementById("tt-wordlist");
   if (!wrap || !sel) return;
+  ownListOptions(sel);
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
+}
+/* Your word lists (engine/own-lists.js), as a group of their own at the
+   end of the menu, read from this browser each time the menu is synced;
+   none, no group. The option's words are the list's name, which is what
+   the results card and a best call it (listName). */
+function ownListOptions(sel) {
+  const lists = listWordLists();
+  let group = sel.querySelector("optgroup[data-own]");
+  const sig = JSON.stringify(lists.map((l) => [l.id, l.name]));
+  if (group && group.dataset.sig === sig) return;
+  if (group) group.remove();
+  if (!lists.length) return;
+  group = document.createElement("optgroup");
+  group.label = "Your word lists";
+  group.dataset.own = "";
+  group.dataset.sig = sig;
+  for (const l of lists) {
+    const o = document.createElement("option");
+    o.value = l.id;
+    o.textContent = l.name;
+    group.appendChild(o);
+  }
+  sel.appendChild(group);
 }
 /* ── The mode bar (plans/app.md, 4b; decisions 15 to 19) ─────────────
    One quiet line above the text: the mode (time, words, quote, zen,
@@ -5094,7 +5151,7 @@ const testBar = document.getElementById("tt-bar");
 const PRESET_DURATIONS = new Set([15, 30, 60, 120]);
 const PRESET_WORDS = new Set([10, 25, 50, 100]);
 const CUSTOM_LIMITS = { duration: [5, 3600], words: [1, 1000] };
-const QUOTE_LENGTHS = new Set(["short", "medium", "long", "any"]);
+const QUOTE_LENGTHS = new Set(["short", "medium", "long", "very-long", "any"]);
 
 /* The mode as the bar shows it: tape is a time test on one line. */
 function barMode() {
@@ -5114,7 +5171,7 @@ function summaryLabel() {
   const m = barMode();
   if (m === "time") return `Time · ${state.duration} s`;
   if (m === "words") return `Words · ${state.words}`;
-  if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote : "chosen")}`;
+  if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote.replace("-", " ") : "chosen")}`;
   if (m === "zen") return "Zen";
   if (m === "adaptive") return "Adaptive";
   return "Test settings";
@@ -5690,6 +5747,8 @@ window.ttCommandHooks = {
   openRules: () => openRules(rulesBtn && rulesBtn.offsetParent ? rulesBtn : moreBtn, true),
   canMods: () => !!document.getElementById("tt-mods-dialog") && !(ranked || rankedParam),
   openMods: () => { const w = document.getElementById("tt-mods"); return openMods(w && w.offsetParent ? w : moreBtn, true); },
+  canSearchQuotes: () => quoteTest(),
+  openQuoteSearch: () => openQuoteSearchFrom(quoteSearchBtn && quoteSearchBtn.offsetParent ? quoteSearchBtn : null),
 };
 
 /* The on-screen keyboard is off by default everywhere (decision 39) and
@@ -6088,8 +6147,23 @@ window.ttFinish = () => {
   return true;
 };
 
-window.ttRestart = () => {
+/* Settings > Restart > Repeat quotes (the owner's request of 9 November
+   2026, after the configurable test's "repeat quotes"): a restart while
+   a quote is being typed brings the same quote back, with its source
+   and its own best, as Repeat does but as a fresh try, so it can set a
+   best. Before the first key, or once the quote is finished, a restart
+   draws another quote as it always has. Off by default. */
+function keepQuoteOnRestart() {
+  if (state.mode !== "quote" || state._lastTarget == null || stage.dataset.state !== "running") return;
+  if (!testConfig(getActive() || profile).repeatQuotes) return;
+  state._repeatTarget = state._lastTarget;
+}
+
+window.ttRestart = (why) => {
   resultsEl.hidden = true;
+  /* Previous and Next quote come through here too, and go where they
+     say whatever Repeat quotes says. */
+  if (why !== "quote-step") keepQuoteOnRestart();
   boot();
   // Scroll the typing stage to the top of the viewport (accounting
   // for the sticky site header + practice toolbar) so the user sees
@@ -6654,9 +6728,33 @@ window.ttQuoteStep = (dir) => {
     return;
   }
   saveQuoteTrail();
-  window.ttRestart();
+  window.ttRestart("quote-step");
   setTimeout(focusText, 0);
 };
+/* Search quotes (pages/quote-search.js, loaded on the first press): a
+   dialog that finds a quote by its words, author, work or year, and
+   types the one chosen here, at once. */
+window.ttTypeQuote = (id) => {
+  if (!quoteTest() || !id) return;
+  state._quotePick = String(id);
+  state._repeatTarget = null;
+  window.ttRestart("quote-step");
+  setTimeout(focusText, 0);
+};
+async function openQuoteSearchFrom(from) {
+  if (!quoteTest()) return false;
+  try {
+    const m = await import("./quote-search.js");
+    await m.openQuoteSearch({ from, typeQuote: window.ttTypeQuote });
+    return true;
+  } catch (e) {
+    console.warn("[quote search]", e);
+    toast("Search quotes did not load. Check your connection, then try again.");
+    return false;
+  }
+}
+const quoteSearchBtn = document.getElementById("tt-bar-search-quote");
+if (quoteSearchBtn) quoteSearchBtn.addEventListener("click", () => openQuoteSearchFrom(quoteSearchBtn));
 for (const el of quoteStepEls) {
   el.addEventListener("click", () => {
     if (el.getAttribute("aria-disabled") === "true") {
