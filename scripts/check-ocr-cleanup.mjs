@@ -610,7 +610,10 @@ const boot = readFileSync(fileURLToPath(new URL("../src/assets/js/pages/practice
 chk(/import\s*\{[^}]*\bcleanForDisplay\b[^}]*\}\s*from\s*"\.\.\/engine\/custom-text\.js"/.test(boot)
   || (/import\(\s*"\.\.\/engine\/custom-text\.js"\s*\)\.then\(\(m\)\s*=>\s*\(customText\s*=\s*m\)\)/.test(boot)),
   "practice-boot.js imports cleanForDisplay from the engine");
-chk(/return\s+textToParagraphs\(\s*(customText\.)?cleanForDisplay\(\s*segments\[idx\]\s*,\s*item\s*\)\s*\)/.test(boot),
+/* Since the resume spot (8 November 2026) the paragraphs are handed to
+   resumeAt(), which starts a segment left part way at its spot; what
+   it is handed is still the cleaned segment. */
+chk(/return\s+(?:resumeAt\(\s*spotKey\(\{[^)]*\}\)\s*,\s*)?textToParagraphs\(\s*(customText\.)?cleanForDisplay\(\s*segments\[idx\]\s*,\s*item\s*\)\s*\)/.test(boot),
   "…and the custom segment it returns goes through it, with the saved record");
 /* Deliberately NOT in the shared helper: book mode uses
    textToParagraphs/normalizeTypeable too, nobody asked for OCR cleanup

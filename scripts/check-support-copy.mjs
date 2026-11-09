@@ -14,7 +14,8 @@
      B. No page links to a way to pay or uses a word about money from
         the "money" group of scripts/lib/public-clean-terms.json (the
         words are kept there, so this file need not repeat them). The
-        library's texts are left out: a book may speak of money.
+        library's texts are left out: a book, a speech, a song or a
+        quote may speak of money.
      C. The pages that say so say so: the terms, the guide's About this
         site, and the contact page, whose line says the best support is
         feedback.
@@ -94,9 +95,10 @@ const all = [];
   }
 })(SITE);
 chk(all.length > 200, "the built site was read", `${all.length} pages`);
-/* A library text is a public-domain work: it may speak of money, and
-   that is its author's business, not the site's. */
-const CORPUS = /^\/(library|stories|quotes|poetry|idioms|parables|wordlists|read|r|s|u)\//;
+/* A library text is a third party's words (a book, story, speech, song,
+   rhyme, quote, fact or article): it may speak of money, and that is its
+   author's business, not the site's. */
+const CORPUS = /^\/(library|stories|quotes|poetry|idioms|parables|wordlists|speeches|songs|rhymes|self-talk|facts|tongue-twisters|wikipedia|read|r|s|u)\//;
 /* The money words, as check-public-clean.mjs reads them: a space in a
    term is an optional separator, and * any letters. */
 const TERMS = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "public-clean-terms.json"), "utf8"));

@@ -160,7 +160,7 @@ if (!fs.existsSync(path.join(SITE, "songs", "index.html"))) {
   chk(pages.length === 0, "no song has a page of its own", some(pages));
   const shipped = fs.readdirSync(path.join(SITE, "data", "songs"));
   chk(shipped.length === SHARDS && shipped.every((f) => /^\d+\.json$/.test(f)), `the songs ship in ${SHARDS} files`, `${shipped.length}`);
-  const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /song/.test(f)) : [];
+  const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /^songs?(?:[/\\.]|$)/.test(f)) : [];
   chk(cards.every((f) => f === "songs.png"), "no song has a card of its own (one card, /og/songs.png, for them all)", some(cards));
   const added = 1 + 1 + shipped.length + 1;
   chk(added <= 30, "the songs add at most 30 files: the list, its data, the songs' files and one card", `${added}`);

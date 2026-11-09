@@ -31,8 +31,9 @@ const json = (p) => JSON.parse(readFileSync(p, "utf8"));
 // ── A. one card per shareable thing ─────────────────────────────────
 console.log("\nA. counts");
 
+/* Quotes have no card each (notes/quotes.md, 8 November 2026): one
+   list, one card, below. */
 const CORPUS = [
-  ["quote", "src/data/quotes.json"],
   ["idiom", "src/data/idioms.json"],
   ["parable", "src/data/parables.json"],
   ["poem", "src/data/poetry.json"],
@@ -44,6 +45,29 @@ for (const [dir, file] of CORPUS) {
     `${files.length} PNGs vs ${ids.length} ids`);
   const missing = ids.filter((id) => !files.includes(`${id}.png`));
   chk(missing.length === 0, `every ${dir} id has its own card`, missing.slice(0, 3).join(", "));
+}
+
+/* The quotes: one card for them all, /og/quotes.png, and none of the
+   old cards each. /quotes/ and each of its pages of 200 name that card,
+   and no built page still points at a card at /og/quote/<id>.png (an
+   old quote page's address leads to /read/?quote=<id>, src/_redirects). */
+chk(existsSync(join(OG, "quotes.png")), "one card for all the quotes: /og/quotes.png");
+chk(!existsSync(join(OG, "quote")), "no quote has a card of its own (no _site/og/quote)");
+{
+  const quotePages = [join(SITE, "quotes", "index.html")];
+  const pageDir = join(SITE, "quotes", "page");
+  if (existsSync(pageDir)) for (const n of readdirSync(pageDir)) quotePages.push(join(pageDir, n, "index.html"));
+  const ogOf = (f) => (readFileSync(f, "utf8").match(/<meta[^>]*property=["']?og:image["'\s>][^>]*>/) || [""])[0];
+  const wrong = quotePages.filter((f) => !existsSync(f) || !/\/og\/quotes\.png/.test(ogOf(f)));
+  chk(quotePages.length > 1 && wrong.length === 0, "/quotes/ and every page of it share /og/quotes.png",
+    `${quotePages.length} pages${wrong.length ? "; wrong: " + wrong.map((f) => f.slice(SITE.length)).join(", ") : ""}`);
+  const redirects = existsSync(join(SITE, "_redirects")) ? readFileSync(join(SITE, "_redirects"), "utf8") : "";
+  chk(/^\/quotes\/q-[^\s]+ \/read\/\?quote=q-[^\s]+ 301$/m.test(redirects), "an old quote page's address leads to the reader");
+  const stale = [];
+  for (const f of [join(SITE, "index.html"), join(SITE, "read", "index.html"), join(SITE, "practice", "index.html"), ...quotePages]) {
+    if (existsSync(f) && /\/og\/quote\//.test(readFileSync(f, "utf8"))) stale.push(f.slice(SITE.length));
+  }
+  chk(stale.length === 0, "no page points at a card at /og/quote/<id>.png", stale.join(", "));
 }
 
 /* One card per book on the site: none for a book held back
@@ -85,7 +109,7 @@ console.log("\nC. the files themselves");
 const SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const SAMPLE = [
   join(OG, "result", "62-95.png"),
-  join(OG, "quote", json(join(ROOT, "src/data/quotes.json"))[0].id + ".png"),
+  join(OG, "quotes.png"),
   join(OG, "poem", json(join(ROOT, "src/data/poetry.json"))[0].id + ".png"),
   join(OG, "book", books[0].replace(/\.json$/, ".png")),
   join(OG, "story", stories[0].replace(/\.json$/, ".png")),

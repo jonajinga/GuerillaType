@@ -115,7 +115,7 @@ if (!fs.existsSync(path.join(SITE, "facts", "index.html"))) {
   chk(pages.length === 0, "no fact has a page of its own", some(pages));
   const shipped = fs.readdirSync(path.join(SITE, "data", "facts"));
   chk(shipped.length === SHARDS && shipped.every((f) => /^\d+\.json$/.test(f)), `the facts ship in ${SHARDS} files`, `${shipped.length}`);
-  const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /fact/.test(f)) : [];
+  const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /^facts?(?:[/\\.]|$)/.test(f)) : [];
   chk(cards.every((f) => f === "facts.png"), "no fact has a card of its own (one card, /og/facts.png)", some(cards));
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(/href="?\/facts\/"?/.test(human), "the site map describes the facts");

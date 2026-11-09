@@ -160,7 +160,12 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
     const c = t && getComputedStyle(t);
     return {
       rows: rows.length, tables: document.querySelectorAll("main table").length,
-      linked: rows.filter((r) => /^\/[a-z]+\/[^/]+\/$/.test((r.querySelector("a.lib-item__title") || {}).getAttribute?.("href") || "")).length,
+      /* A quote has no page of its own (notes/quotes.md): its title
+         opens it in the reader, /read/?quote=<id>. */
+      linked: rows.filter((r) => {
+        const h = (r.querySelector("a.lib-item__title") || {}).getAttribute?.("href") || "";
+        return s === "#quotes-list" ? h === `/read/?quote=${r.dataset.id}` : /^\/[a-z]+\/[^/]+\/$/.test(h);
+      }).length,
       glyphs: (document.querySelector("main").innerText.match(/[▸▾✓♥♡★☆→←]/g) || []).join(""),
       family: c ? c.fontFamily : "", tr: c ? c.textTransform : "",
     };
@@ -173,8 +178,29 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
   /* The library's HTML holds a page's hundred books; the list controls
      draw the rest from /data/library-list.json, below them. */
   if (path === "/library/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+  else if (path === "/quotes/") {
+    /* The quotes' HTML holds 200 to a page, /quotes/ and then
+       /quotes/page/2/ and on, for a reader without JavaScript; the list
+       controls draw the rest from /data/quotes-list.json. Every quote is
+       in the HTML of one of those pages, once. */
+    const ids = new Set(), pages = [raw];
+    for (const m of raw.matchAll(/href="?(\/quotes\/page\/\d+\/)/g)) {
+      if (pages.length > 100) break;
+      if (!pages.includes(m[1])) pages.push(m[1]);
+    }
+    let seen = 0;
+    for (const page of pages) {
+      const html = page === raw ? raw : await (await p.request.get(B + page)).text();
+      for (const m of html.matchAll(/<li\b[^>]*>/g)) {
+        const id = /\blib-item(?![\w-])/.test(m[0]) && (m[0].match(/\sdata-id="?([^"\s>]+)/) || [])[1];
+        if (id) { ids.add(id); seen++; }
+      }
+    }
+    chk(inHtml === 200 && got.rows > inHtml, `D1 ${path}: the first 200 rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+    chk(ids.size === got.rows && seen === got.rows, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${got.rows} (${seen} rows)`);
+  }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
-  chk(got.linked === got.rows, `D2 ${path}: every row's title links to the piece's own page`, `${got.linked} of ${got.rows}`);
+  chk(got.linked === got.rows, `D2 ${path}: every row's title links to the piece's own ${path === "/quotes/" ? "place in the reader" : "page"}`, `${got.linked} of ${got.rows}`);
   chk(got.glyphs === "", `D3 ${path}: no text glyph stands in for an icon`, got.glyphs);
   chk(/Inter/i.test(got.family) && got.tr === "none", `D4 ${path}: titles are Inter, in sentence case`, `${got.family.split(",")[0]} ${got.tr}`);
   await ctx.close();

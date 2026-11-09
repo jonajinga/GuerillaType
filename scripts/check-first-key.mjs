@@ -14,7 +14,8 @@
         firstNotSlash): a word list or drill whose words may begin with
         "/" never starts a test with one, keeps every word, and changes
         nothing else; every such list and drill has a word that does
-        not begin with one.
+        not begin with one. A drill made when it runs (its places, a
+        symbol, a code list's part) is drawn as its run draws it.
      C. A text typed as itself (leadingSlashes): the slashes at its
         start and the spaces after them are what is left out, and a text
         of nothing else loses nothing.
@@ -89,20 +90,56 @@ const { firstNotSlash, leadingSlashes } = await mod("src/assets/js/engine/first-
     const words = Array.isArray(w) ? w : w.words || [];
     if (words.some(slashFirst)) lists.push([`list ${f}`, words]);
   }
+  /* A drill's run is drawn from its words, except a drill made when it
+     runs (engine/catalog.js): a drill of places types words of the
+     person's language on their layout's keys, and a recipe (a symbol, a
+     code list's part, a number) makes its text from its id and a list.
+     Its `words` are then the keys it names, not what is typed: the
+     slash's own drill lists "/" alone, and types "/word", "word/",
+     "a/b" and "12/". So such a drill is drawn as the run draws it. */
   const drills = (await mod("src/_data/drills.js")).default;
-  for (const d of drills) if ((d.words || []).some(slashFirst)) lists.push([`drill ${d.id}`, d.words]);
-  const noOther = lists.filter(([, w]) => !w.some((x) => !slashFirst(x))).map(([n]) => n);
-  chk(lists.length > 0 && noOther.length === 0, "every list and drill with words that begin with \"/\" has others", `${lists.length} such: ${lists.map(([n]) => n).join(", ")}${noOther.length ? "; none other in " + noOther.join(", ") : ""}`);
-  let wrong = [];
+  const { isPositional, positionalText, drillRecipe, generatedDrillText } = await mod("src/assets/js/engine/catalog.js");
+  const readWords = (id) => { try { const w = json(`src/data/words/${id}.json`); return Array.isArray(w) ? w : w.words || []; } catch { return []; } };
+  const en = readWords("en-5k");
+  const draws = [];
   for (const [name, words] of lists) {
+    draws.push([name, () => { const pick = Array.from({ length: 12 }, () => words[Math.floor(Math.random() * words.length)]); return pick.join(" "); }, words]);
+  }
+  let made = 0;
+  for (const d of drills) {
+    const recipe = drillRecipe(d.id);
+    if (isPositional(d.id)) { made++; draws.push([`drill ${d.id}`, () => positionalText(d.id, "qwerty", en)]); }
+    else if (recipe) {
+      made++;
+      const words = recipe.list === "lang" ? en : recipe.list ? readWords(recipe.list) : [];
+      draws.push([`drill ${d.id}`, () => generatedDrillText(d.id, { layout: "qwerty", words })]);
+    } else if ((d.words || []).some(slashFirst)) {
+      lists.push([`drill ${d.id}`, d.words]);
+      draws.push([`drill ${d.id}`, () => { const pick = Array.from({ length: 12 }, () => d.words[Math.floor(Math.random() * d.words.length)]); return pick.join(" "); }, d.words]);
+    }
+  }
+  const noOther = lists.filter(([, w]) => !w.some((x) => !slashFirst(x))).map(([n]) => n);
+  chk(lists.length > 0 && noOther.length === 0, "every list and written drill with words that begin with \"/\" has others", `${lists.length} such${noOther.length ? "; none other in " + noOther.join(", ") : ""}`);
+  /* Drawn as a run draws them, 200 times each, with a word that begins
+     with "/" put first whenever one is drawn. */
+  const wrong = [], allSlash = [];
+  let slashed = 0;
+  for (const [name, draw] of draws) {
+    let hit = false;
     for (let k = 0; k < 200; k++) {
-      const pick = Array.from({ length: 12 }, () => words[Math.floor(Math.random() * words.length)]);
-      pick[0] = words.find(slashFirst);
-      const text = pick.join(" ");
+      const words = String(draw() || "").split(" ");
+      const i = words.findIndex(slashFirst);
+      if (i < 0) continue;
+      hit = true;
+      [words[0], words[i]] = [words[i], words[0]];
+      if (!words.some((w) => w && !slashFirst(w))) { allSlash.push(`${name}: ${words.slice(0, 6).join(" ")}`); break; }
+      const text = words.join(" ");
       const out = firstNotSlash(text);
       if (out[0] === "/" || sorted(out) !== sorted(text)) { wrong.push(`${name}: ${out.slice(0, 30)}`); break; }
     }
+    if (hit) slashed++;
   }
+  chk(made > 100 && slashed > 10 && !allSlash.length, "no run of a list or drill is made of nothing but words that begin with \"/\"", `${slashed} of ${draws.length} drew one (${made} drills made when they run)${allSlash.length ? "; " + allSlash.slice(0, 3).join(" | ") : ""}`);
   chk(wrong.length === 0, "drawn 200 times each with a slashed word first: never begins with \"/\", every word kept", wrong.slice(0, 3).join(" | "));
 }
 
