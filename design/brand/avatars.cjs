@@ -8,13 +8,13 @@ const tx = (sx) => (sx - EX.left) * K, ty = (sy) => (sy - EX.top) * K;
 const ZOX = tx(740), ZOY = ty(139);
 const INK = "#000", PAPER = "#fff";
 const eraseMouth = `<path d="M262,575 C380,560 520,580 600,590 L602,655 C598,690 584,712 564,728 C520,740 460,742 420,738 C350,730 300,700 262,660 Z" fill="${PAPER}"/><ellipse cx="324" cy="564" rx="40" ry="13" fill="${PAPER}"/><path d="M545.0,550 L549.5,556 L553.7,562 L557.7,568 L561.5,574 L564.9,580 L568.0,586 L570.9,592 L573.4,598 L575.7,604 L577.6,610 L579.2,616 L580.5,622 L581.5,628 L582.2,634 L582.6,640 L582.7,646 L582.4,652 L581.9,658 L581.1,664 L579.9,670 L578.5,676 L576.9,682 L574.9,688 L572.7,694 L570.2,700 L567.5,706 L564.6,712 L561.4,718 L558.1,724 L554.5,730 L550.8,736 L546.9,742 L542.9,748 L538.8,754 L534.5,760 L530.1,766 L525.7,772 L521.2,778 L516.7,784 L538.7,784 L543.2,778 L547.7,772 L552.1,766 L556.5,760 L560.8,754 L564.9,748 L568.9,742 L572.8,736 L576.5,730 L580.1,724 L583.4,718 L586.6,712 L589.5,706 L592.2,700 L594.7,694 L596.9,688 L598.9,682 L600.5,676 L601.9,670 L603.1,664 L603.9,658 L604.4,652 L604.7,646 L604.6,640 L604.2,634 L603.5,628 L602.5,622 L601.2,616 L599.6,610 L597.7,604 L595.4,598 L592.9,592 L590.0,586 L586.9,580 L583.5,574 L579.7,568 L575.7,562 L571.5,556 L567.0,550 Z" fill="${PAPER}"/><path d="M567.0,550 L571.5,556 L575.7,562 L579.7,568 L583.5,574 L586.9,580 L590.0,586 L592.9,592 L595.4,598 L597.7,604 L599.6,610 L601.2,616 L602.5,622 L603.5,628 L604.2,634 L604.6,640 L604.7,646 L604.4,652 L603.9,658 L603.1,664 L601.9,670 L600.5,676 L598.9,682 L596.9,688 L594.7,694 L592.2,700 L589.5,706 L586.6,712 L583.4,718 L580.1,724 L576.5,730 L572.8,736 L568.9,742 L564.9,748 L560.8,754 L556.5,760 L552.1,766 L547.7,772 L543.2,778 L538.7,784 L564.7,784 L569.2,778 L573.7,772 L578.1,766 L582.5,760 L586.8,754 L590.9,748 L594.9,742 L598.8,736 L602.5,730 L606.1,724 L609.4,718 L612.6,712 L615.5,706 L618.2,700 L620.7,694 L622.9,688 L624.9,682 L626.5,676 L627.9,670 L629.1,664 L629.9,658 L630.4,652 L630.7,646 L630.6,640 L630.2,634 L629.5,628 L628.5,622 L627.2,616 L625.6,610 L623.7,604 L621.4,598 L618.9,592 L616.0,586 L612.9,580 L609.5,574 L605.7,568 L601.7,562 L597.5,556 L593.0,550 Z" fill="${INK}"/>`;
-const eraseEye = `<ellipse cx="514" cy="464" rx="46" ry="19" fill="${INK}"/>`;
+const eraseEye = "";   // the eye is filled exactly by closeEye() for the faces in CLOSE_EYE
 const EXPR = {
   original: "",
   determined: eraseMouth + `<path d="M372,640 C430,628 510,628 572,642" stroke="${INK}" stroke-width="20" stroke-linecap="round" fill="none"/>`,
   surprised: eraseMouth + `<ellipse cx="478" cy="640" rx="38" ry="44" fill="${INK}"/>`,
-  wink: eraseEye + `<path d="M476,474 C496,452 534,452 556,472" stroke="${PAPER}" stroke-width="12" stroke-linecap="round" fill="none"/>`,
-  calm: eraseEye + `<path d="M476,458 C496,478 534,478 556,458" stroke="${PAPER}" stroke-width="12" stroke-linecap="round" fill="none"/>` + eraseMouth + `<path d="M380,630 C430,660 520,662 568,628" stroke="${INK}" stroke-width="17" stroke-linecap="round" fill="none"/>`,
+  wink: eraseEye + `<path d="M493,468 C503,455 523,455 533,466" stroke="${PAPER}" stroke-width="9" stroke-linecap="round" fill="none"/>`,
+  calm: eraseEye + `<path d="M493,457 C503,469 523,469 533,457" stroke="${PAPER}" stroke-width="9" stroke-linecap="round" fill="none"/>` + eraseMouth + `<path d="M380,630 C430,660 520,662 568,628" stroke="${INK}" stroke-width="17" stroke-linecap="round" fill="none"/>`,
   grin: eraseMouth + `<path d="M330,600 C400,690 540,700 600,610 C520,640 410,640 330,600 Z" fill="${INK}"/><path d="M372,628 C430,650 510,652 566,634 L560,646 C510,662 430,660 378,640 Z" fill="${PAPER}"/>`,
 };
 async function baseMask() {
@@ -22,8 +22,18 @@ async function baseMask() {
     .resize(W, H, { kernel: "lanczos3" }).greyscale().blur(1.4).raw().toBuffer({ resolveWithObject: true });
   return data; // 0..255, dark = ink
 }
+const CLOSE_EYE = new Set(["wink", "calm"]);
+function closeEye(g) {
+  // fill the pale eye with ink, exactly: flood from a point inside it, kept to a box around the eye
+  const x0 = ZOX + 440, x1 = ZOX + 600, y0 = ZOY + 420, y1 = ZOY + 500, st = [(ZOY + 462) * W + (ZOX + 512)];
+  while (st.length) { const p = st.pop(); const x = p % W, y = (p / W) | 0;
+    if (x < x0 || x > x1 || y < y0 || y > y1 || g[p] < 128) continue; g[p] = 0;
+    st.push(p + 1, p - 1, p + W, p - W); }
+  return g;
+}
 async function withExpression(grey, name) {
   const inner = EXPR[name]; if (!inner) return Buffer.from(grey);
+  if (CLOSE_EYE.has(name)) grey = closeEye(Buffer.from(grey));
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><g transform="translate(${ZOX},${ZOY})">${inner}</g></svg>`);
   const out = await sharp(grey, { raw: { width: W, height: H, channels: 1 } }).composite([{ input: svg }]).extractChannel(0).raw().toBuffer();
   return out;
