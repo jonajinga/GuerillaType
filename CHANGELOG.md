@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Reading times, similar books, a daily goal and larger covers (2026-11-09)
+
+- Every text with a length says how long it takes to read and to type: a book's page (and, under the page, that page and its chapter), a story, a speech, a poem, a parable, the reader (songs, rhymes and Wikipedia articles too), the lists of books, stories and speeches, your texts, and the Wikipedia articles you opened. Reading is at 240 words a minute. Typing is at your recent speed, the middle of your last 20 runs, in the unit you chose, and at 40 wpm until you have 3 runs, which the page says. Part typed, a text shows the time left from your place. The lists of stories, speeches, poems, idioms, parables, songs and rhymes gain **Longest first**.
+- **Similar books** under each book's page: up to six, by the same author, on the same subjects (the Standard Ebooks edition's tags), of the same genre, from the same years or of a like length, each with the reason that counted most. Worked out when the site is built, the same for everyone. Stories and speeches list similar stories and speeches.
+- **Recommended for you** at the top of the library: six short, well-known books at first; once you have typed part of a book or read one to its end, books like those, worked out in your browser. Nothing about what you read is sent.
+- A **daily goal**, under Settings, After a run: minutes of typing, words typed or runs finished, off until chosen. With one set, a quiet line under the test, on the results card and on Stats says how far today has come. Every kind of typing counts, the games' rounds included. No streak, and nothing said about a day missed.
+- A book's or a story's cover and a fable's picture open larger on a click, whole, with the artist and the license; on the item's page `Enter` opens it too, and the X, `Esc`, a click outside or a swipe down closes it.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

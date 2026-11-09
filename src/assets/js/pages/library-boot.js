@@ -20,6 +20,8 @@ import { getActive } from "../profiles.js";
 import { readIds } from "../engine/reading.js";
 import { icon } from "../util/icons.js";
 import { mountListControls } from "../util/list-controls.js";
+import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
+import { fillTimes } from "../util/time-fill.js";
 
 const root = document.querySelector('[data-lc="library"]');
 const results = document.querySelector("[data-lc-results]");
@@ -66,9 +68,9 @@ function start() {
       const [slug, title, author, year, genre, chars, paras, sheet, col, rowAt] = b;
       const y = year ? ` · ${year > 0 ? year : `${-year} BC`}` : "";
       const cover = sheet >= 0
-        ? `<span class="lib-item__cover" data-sheet="${Number(sheet)}" data-col="${Number(col)}" data-row="${Number(rowAt)}" aria-hidden="true"></span>`
+        ? `<span class="lib-item__cover" data-cover="book:${esc(slug)}" data-sheet="${Number(sheet)}" data-col="${Number(col)}" data-row="${Number(rowAt)}" aria-hidden="true"></span>`
         : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
-      return `<li class="lib-item lc-row library-row"${attrs(f)} hidden>${cover}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><p class="lib-item__line">${esc(author)}${y} · ${esc(GENRE[genre] || genre)} · ${Math.round(chars / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(slug)}" data-total="${Number(paras) || 0}"></span></li>`;
+      return `<li class="lib-item lc-row library-row"${attrs(f)} hidden>${cover}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><p class="lib-item__line">${esc(author)}${y} · ${esc(GENRE[genre] || genre)} · ${Math.round(chars / 1000)}k characters · <span class="time-est__type" data-time-type data-time-chars="${Number(chars) || 0}">${typeTime(chars, DEFAULT_WPM)}</span></p></div><span class="library-row__progress" data-slug="${esc(slug)}" data-total="${Number(paras) || 0}"></span></li>`;
     }
 
     /* Every book in the list's order: the page's own rows where they
@@ -128,7 +130,12 @@ function start() {
           const slug = el.dataset.slug;
           const prog = progMap[slug];
           const has = read.has(slug);
-          if (!prog && !has) { if (el.firstChild) { el.textContent = ""; el.classList.remove("is-done"); } continue; }
+          if (!prog && !has) {
+            const tt0 = el.parentNode && el.parentNode.querySelector("[data-time-left]");
+            if (tt0) tt0.removeAttribute("data-time-left");
+            if (el.firstChild) { el.textContent = ""; el.classList.remove("is-done"); }
+            continue;
+          }
           const total = parseInt(el.dataset.total, 10) || 0;
           const typedAt = prog && prog.typed ? Object.values(prog.typed) : [];
           const done = typedAt.length;
@@ -136,6 +143,13 @@ function start() {
           const recent = typedAt.reduce((m, t) => Math.max(m, typeof t === "number" ? t : Date.parse(t && t.at) || 0), 0) || null;
           const status = [done && total && done >= total ? "done" : done ? "started" : "", done >= total && total ? "" : "todo", has ? "read" : ""].filter(Boolean);
           out.set(slug, { status, best: null, recent });
+          /* The row's typing time becomes the time left, from the share
+             of paragraphs still to type, while the book is part typed. */
+          const tt = el.parentNode && el.parentNode.querySelector("[data-time-type]");
+          if (tt) {
+            if (done && total && done < total) tt.setAttribute("data-time-left", String(Math.round(Number(tt.dataset.timeChars) * (1 - done / total))));
+            else tt.removeAttribute("data-time-left");
+          }
           el.classList.remove("is-done");
           if (!done || !total) { el.innerHTML = mark; continue; }
           if (done >= total) {
@@ -146,9 +160,17 @@ function start() {
             el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
           }
         }
+        fillTimes(list);
         return out;
       },
     });
+    /* Every row's typing time at the person's own speed, and the time
+       left in a book part typed (util/time-fill.js). */
+    fillTimes(root);
+    /* Recommended for you, from what this profile has typed and read
+       (pages/library-rec.js). */
+    const rec = document.getElementById("library-rec");
+    if (rec) import("./library-rec.js").then((m) => m.mountRecommended(rec, data)).catch((e) => console.warn("[library] recommended", e));
     /* Letters typed into the search before the list arrived. */
     if (typed && !search.value) { search.value = typed; search.dispatchEvent(new Event("input")); }
   }

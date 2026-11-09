@@ -1,0 +1,9 @@
+---
+permalink: /data/covers.json
+eleventyExcludeFromCollections: true
+---
+{#- Every picture a list's thumbnail can open larger, whole, with its
+    credit and license (util/picture-viewer.js asks for this on the first
+    click on a thumbnail, never before; eleventy.config.js,
+    coverViewData). -#}
+{{ books | coverViewData(stories, parables) | safe }}

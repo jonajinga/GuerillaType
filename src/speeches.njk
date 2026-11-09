@@ -15,6 +15,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
    age, the country, the speaker, the kind, the length and how far you
    are, and a sort. #}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
 {% set eraNames = { "ancient": "The ancient world", "medieval": "500 to 1599", "early-modern": "1600 to 1799", "1800s": "The 1800s", "1900-1945": "1900 to 1945", "since-1946": "Since 1946" } %}
 {% set eraOpts = [] %}{% for k, v in eraNames %}{% set eraOpts = (eraOpts.push([k, v]), eraOpts) %}{% endfor %}
 {% set countries = [] %}
@@ -34,8 +35,8 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 1,000 words"], ["medium", "1,000 to 2,500 words"], ["long", "2,500 to 5,000 words"], ["longest", "Over 5,000 words, in parts"]] },
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
-  sorts: [["", "Oldest first", 1], ["year", "Newest first", -1], ["name", "Title, A to Z", 1], ["speaker", "Speaker, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]] } %}
-{{ lc.bar(cfg) }}
+  sorts: [["", "Oldest first", 1], ["year", "Newest first", -1], ["name", "Title, A to Z", 1], ["speaker", "Speaker, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
+{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 <ul class="lib-list" id="speeches-list">
@@ -44,7 +45,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
   <li class="lib-item lc-row speech-row" data-id="{{ sp.slug }}" data-f-era="{{ sp.era }}" data-f-country="{{ sp.country | slugify }}" data-f-by="{{ sp.author | slugify }}" data-f-kind="{{ sp.speechKind }}" data-f-length="{{ 'short' if w < 1000 else ('medium' if w <= 2500 else ('long' if w <= 5000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ sp.yearNum }}" data-s-speaker="{{ sp.author }}" data-more="{{ sp.occasion }} {{ sp.place }} {{ speechKinds[sp.speechKind].one }} {{ sp.country }}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ sp.permalink }}">{{ sp.title }}</a>
-      <p class="lib-item__line">{{ sp.author }} · {{ sp.dateText }} · {{ w | num }} words</p>
+      <p class="lib-item__line">{{ sp.author }} · {{ sp.dateText }} · {{ w | num }} words · {{ time.type(sp.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ sp.slug }}" data-total="{{ sp.paragraphCount }}"></span>
   </li>
@@ -60,6 +61,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  import { fillTimes } from "/assets/js/util/time-fill.js?v={{ cssVersion }}";
   /* How far you are in each speech, from the active profile's
      bookProgress, and the read mark when the speech has been read to its
      end in the reader, as on the list of short stories. */
@@ -83,6 +85,13 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
         const recent = typed.reduce((m, t) => Math.max(m, Date.parse(t && t.at) || 0), 0) || null;
         const status = [done && total && done >= total ? "done" : done ? "started" : "", done >= total && total ? "" : "todo", read.has(slug) ? "read" : ""].filter(Boolean);
         if (done || read.has(slug)) out.set(slug, { status, best: null, recent });
+        /* The row's typing time becomes the time left while it is part typed
+           (partials/time.njk, util/time-fill.js). */
+        const tt = el.parentNode.querySelector("[data-time-type]");
+        if (tt) {
+          if (done && total && done < total) tt.setAttribute("data-time-left", String(Math.round(Number(tt.dataset.timeChars) * (1 - done / total))));
+          else tt.removeAttribute("data-time-left");
+        }
         el.classList.remove("is-done");
         if (!done || !total) { el.innerHTML = mark; return; }
         if (done >= total) {
@@ -93,6 +102,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
           el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
         }
       });
+      fillTimes(document.querySelector("[data-lc-results]"));
       return out;
     },
   });

@@ -24,6 +24,7 @@ import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { mountReadingSettings } from "./settings-reading.js";
+import { mountGoalSettings } from "./settings-goal.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
@@ -473,6 +474,8 @@ export async function mountSettings({ signal } = {}) {
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
   mountReadingSettings();
+  /* Settings > After a run > Daily goal (settings-goal.js). */
+  mountGoalSettings();
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */
   let pageForCard = null;

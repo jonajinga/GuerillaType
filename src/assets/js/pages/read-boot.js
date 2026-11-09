@@ -34,6 +34,16 @@ import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { siblingsOf } from "../reader/siblings.js";
+import { countWords } from "../util/time-text.js";
+
+/* A text's whole size, for the reader's reading and typing times
+   (reader/reader.js, o.book.total): its characters and words, from
+   chapters of { paragraphs: [{ text }] }. */
+function totalOf(chapters) {
+  let chars = 0, words = 0;
+  for (const c of chapters || []) for (const p of c.paragraphs || []) { const t = String((p && p.text) || ""); chars += t.length; words += countWords(t); }
+  return { chars, words };
+}
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -208,7 +218,7 @@ async function openWiki(lang, id) {
 
   function show(a, { about, newer }) {
     const key = `${lang}:${id}`;
-    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length) });
+    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length), chars: a.chapters.reduce((n, x) => n + x.paragraphs.reduce((m, p) => m + String(p.text || "").length, 0), 0) });
     const sig = bookStructureSig(a.chapters);
     const slug = store.wikiSlug(lang, id);
     const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -271,6 +281,7 @@ async function openWiki(lang, id) {
         author: "",
         /* Its sections are called its pages. */
         unit: "page",
+        total: totalOf(a.chapters),
         chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
         sig,
         load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
@@ -384,6 +395,7 @@ async function openSong(id) {
       title: s.title,
       author: m.songByline(s),
       unit: "part",
+      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,
@@ -455,6 +467,7 @@ async function openShort(kind, id) {
       title: r.title,
       author: m.shortByline(kind, r),
       unit: "part",
+      total: totalOf(chapters),
       single: true,
       chapters: [{ title: "", n: 1 }],
       sig,
@@ -538,6 +551,7 @@ async function openRhyme(kind, id) {
       title: s.title,
       author: m.byline(s),
       unit: "part",
+      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,

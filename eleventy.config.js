@@ -6,6 +6,7 @@ import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
+import { timeLine, scopedLine, typeTime, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -126,6 +127,9 @@ const CSS_ORDER = [
   "components/tippy.css",
   "components/live-aids.css",
   "components/virtual-keyboard.css",
+  /* Reading and typing times, similar books, Recommended for you, the
+     daily goal and the picture viewer (9 November 2026). */
+  "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
   "pages/game.css",
@@ -818,6 +822,16 @@ export default function (eleventyConfig) {
   );
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
+  /* How long a text takes to read and to type (util/time-text.js), as
+     the HTML says it: at DEFAULT_WPM, the speed in a span the first
+     paint puts into the person's unit (base.njk), and util/time-fill.js
+     writes the person's own over it. */
+  const SPEED_HTML = `<span data-speed-wpm="${DEFAULT_WPM}">${DEFAULT_WPM} wpm</span>`;
+  eleventyConfig.addFilter("timeLine", (chars, words) => timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML }));
+  eleventyConfig.addFilter("scopedTime", (label, chars, words) => scopedLine({ label, chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM }));
+  eleventyConfig.addFilter("typeTime", (chars) => typeTime(Number(chars) || 0, DEFAULT_WPM));
+  eleventyConfig.addFilter("countWords", (text) => countWords(Array.isArray(text) ? text.join(" ") : text));
+  eleventyConfig.addGlobalData("timeDefaultWpm", DEFAULT_WPM);
   /* A sound a tongue twister drills, as its list names it (lib/rhyme-list.js). */
   eleventyConfig.addFilter("soundLabel", (k) => soundLabel(String(k || "")));
   /* Speeds in a sentence written in wpm ("Hit 60 wpm at 95%"), each
@@ -874,6 +888,30 @@ export default function (eleventyConfig) {
      null when it has none; partials/cover.njk draws it. */
   const COVERS = loadCovers();
   eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+  /* Every picture a list's thumbnail can open larger
+     (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
+     "story:<slug>" or "parable:<id>", [address, width, height, alt,
+     the picture's title, credit, license], the license as a number in
+     `licenses`, since most pictures share one. */
+  eleventyConfig.addFilter("coverViewData", (books, stories, parables) => {
+    const images = [], at = new Map(), licenses = [], lic = new Map(), items = {};
+    const add = (kind, list, idOf) => {
+      for (const it of list || []) {
+        const cv = coverOf(it, COVERS);
+        if (!cv) continue;
+        if (!at.has(cv.key)) {
+          if (!lic.has(cv.license)) { lic.set(cv.license, licenses.length); licenses.push(cv.license); }
+          at.set(cv.key, images.length);
+          images.push([cv.avif, cv.width, cv.height, cv.alt, (cv.picture && cv.picture.title) || cv.work || "", cv.credit || "", lic.get(cv.license)]);
+        }
+        items[`${kind}:${idOf(it)}`] = at.get(cv.key);
+      }
+    };
+    add("book", books, (b) => b.slug);
+    add("story", stories, (b) => b.slug);
+    add("parable", parables, (p) => p.id);
+    return JSON.stringify({ images, licenses, items });
+  });
 
   /* The book's outline and opening pages come ready from
      src/_data/books.js (chapters with their page starts, and `first`, the
@@ -891,11 +929,23 @@ export default function (eleventyConfig) {
     const words = new Set((text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length > 2));
     return [s.slug, [...words].join(" ")];
   })));
+  /* The characters and words of the first page (bookFirstPage), for its
+     reading and typing times (partials/book-reader.njk). */
+  eleventyConfig.addFilter("textSize", (paras) => {
+    const list = (paras || []).map((p) => (typeof p === "string" ? p : p.text || ""));
+    return { chars: list.reduce((n, t) => n + t.length, 0), words: list.reduce((n, t) => n + countWords(t), 0) };
+  });
+  /* Each book's similar books as positions in the list of books
+     (src/library-similar-data.njk). */
+  eleventyConfig.addFilter("similarIndex", (books) => {
+    const at = new Map((books || []).map((b, i) => [b.slug, i]));
+    return JSON.stringify((books || []).map((b) => (b.similar || []).map((o) => at.get(o.slug)).filter((i) => i != null)));
+  });
   eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
   eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
     slug: book.slug,
     title: book.title,
-    chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages })),
+    chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages, c: c.c || 0, w: c.w || 0 })),
     first: book.first,
   }).replace(/</g, "\\u003c"));
 

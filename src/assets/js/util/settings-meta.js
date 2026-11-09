@@ -99,6 +99,10 @@ export const DEFAULTS = {
   "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
+  /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
+     Its amount (#goal-amount) follows the kind, and has no marker of
+     its own. */
+  "pref-dailyGoal": "off",
   "pref-readerSize": "3",
   "pref-readerZen": false,
   "pref-swipePages": true,
@@ -216,6 +220,8 @@ export const KEYWORDS = {
   "pref-paceCaretWpm": "pace caret wpm speed",
   "set-freedom": "freedom forward",
   "set-live-wpm": "wpm speed live counter",
+  "pref-dailyGoal": "daily goal target aim minutes words runs per day today habit",
+  "goal-amount": "daily goal amount how many minutes words runs per day",
   "pref-readerSize": "reader text size bigger smaller read book",
   "pref-readerZen": "zen reader full screen focus distraction read",
   "pref-swipePages": "swipe gesture touch phone tablet turn page next previous left right reader paragraph",

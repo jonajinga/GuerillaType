@@ -1671,6 +1671,36 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
+  {# The daily goal (engine/daily-goal.js; the owner's request of 9
+     November 2026): off until chosen. pages/settings-goal.js saves both
+     lists and fills the second with the amounts for the kind chosen. #}
+  <div class="settings__group settings-group" id="daily-goal" data-contents-level="2" data-keywords="daily goal target aim minutes words runs per day today habit practice time">
+    <h3 class="settings-group__title">Daily goal</h3>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-dailyGoal">Daily goal</label>
+        <select id="pref-dailyGoal" aria-describedby="pref-dailyGoal-hint">
+          <option value="off" selected>Off</option>
+          <option value="minutes">Minutes of typing</option>
+          <option value="words">Words typed</option>
+          <option value="runs">Runs finished</option>
+        </select>
+        <span class="field__hint" id="pref-dailyGoal-hint">A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="goal-amount">Goal for each day</label>
+        <select id="goal-amount" aria-describedby="goal-amount-hint" disabled>
+          {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
+          <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
+          {%- endfor %}
+        </select>
+        <span class="field__hint" id="goal-amount-hint">How much of it makes a day's goal. A new day starts at midnight, by this device's clock.</span>
+      </div>
+    </div>
+  </div>
+
   {# Result tags (M9). The words come from a fixed list of 24
      (engine/social.js TAGS); pages/settings-personal.js draws them. #}
   <div class="settings__group settings-group settings-card" id="result-tags" data-contents-level="2">
