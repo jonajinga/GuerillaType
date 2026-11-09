@@ -22,6 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.
 - The Second wind challenges' line on the challenges page reads as a sentence: "Clear it at the tier's speed and 96% accuracy."
 - The guide says a quote's favorite and stars are under it in the reader, since a quote has no page of its own.
+- On a dark theme the header's gorilla is the light one from the first frame. It used to show the dark gorilla while the page loaded and then switch.
 
 ## Self-talk and Facts (2026-11-08)
 
