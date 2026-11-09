@@ -32,12 +32,9 @@ const SKIP_PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A
    (see finish()). Exported for the gates and the results card. */
 export const MIN_COUNTED_KEYS = 20;
 export const MIN_COUNTED_MS = 5000;
-/* What a person is told when a run is too short to count. One sentence
-   for every page that has to say it. */
-/* Delete on error's choices. The two "hard" ones also step back a word
-   on a wrong first letter: "letterHard" over the space before it, so the
-   cursor is back at the end of the word before; "wordHard" over that
-   whole word, so it is typed again too. */
+/* Delete on error's choices. The two "hard" ones also jump back on a
+   wrong first letter: over the space before it, so the cursor is at the
+   end of the word before. */
 export const DELETE_ON_ERROR = ["off", "letter", "letterHard", "word", "wordHard"];
 /* The burst a word must reach under a minimum burst of `min`: the
    minimum itself, or with "flex", 10 percent less for each letter past
@@ -47,6 +44,8 @@ export function burstFloor(min, letters, flex) {
   const over = Math.max(0, (Number(letters) || 0) - 5);
   return min * Math.max(0.5, 1 - 0.1 * over);
 }
+/* What a person is told when a run is too short to count. One sentence
+   for every page that has to say it. */
 export const SHORT_RUN_MESSAGE = `A run you end early counts once it has ${MIN_COUNTED_KEYS} keystrokes and ${MIN_COUNTED_MS / 1000} seconds of typing.`;
 
 /* Touch-only detection: does this device type with a soft keyboard?
