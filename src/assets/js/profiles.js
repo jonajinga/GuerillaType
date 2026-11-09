@@ -166,6 +166,34 @@ const DEFAULT_PREFERENCES = {
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",
+  /* The configurable test's remaining settings (9 November 2026). Each
+     default is the site as it was before the setting existed, so
+     nothing changes until a person chooses.
+       lockCorrectWords  Backspace cannot go back into a word typed right
+       ignoreLeadSpace   a space before a word's first letter does nothing
+       minBurstMode      "fixed" | "flex": a lower burst bar for long words
+       quickEnd          a fixed text ends on its last letter (true), or
+                         waits for a wrong last word to be put right
+       hideExtraLetters  a letter typed where a space belongs is not drawn
+       liveBurst         "seconds" | "word": live burst over two seconds,
+                         or the speed of the last word
+       timerFlash        the timer shows for a moment at each mark, else hides
+       tapeBy            "letter" | "word": how the tape moves
+       showKeyTips       the line of keys under the text
+       focusWarning      a line when the text loses the keyboard in a run
+       glarses           the results card hidden, the numbers in the console
+       fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
+                         live numbers, the timer bar and the pace cursor
+       errorSoundAlone   the error sound plays with the key sounds off
+       backgroundFit     "cover" | "contain" | "stretch"
+       backgroundUrl     the address of a picture, used when background is "url"
+       commandList       "flat" | "menus": the command line in Search
+       teasing           a teasing remark on the results card */
+  lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
+  hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
+  showKeyTips: true, focusWarning: false, glarses: false, fpsLimit: 0,
+  errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
+  commandList: "flat", teasing: false,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -202,16 +230,20 @@ export function testConfig(profile) {
     minWpm: num(prefs.minWpm, 400),
     minAcc: num(prefs.minAcc, 100),
     minBurst: num(prefs.minBurst, 400),
+    minBurstMode: oneOf(prefs.minBurstMode, ["fixed", "flex"], "fixed"),
     /* Where the four above apply besides tests: known groups only. The
        practice page lays them aside for any other run (scopeRules). */
     failRulesAlso: failRulesAlso(prefs.failRulesAlso),
     confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
+    ignoreLeadSpace: prefs.ignoreLeadSpace === true,
+    lockCorrectWords: prefs.lockCorrectWords === true,
+    quickEnd: prefs.quickEnd !== false,
     oppositeShift: prefs.oppositeShift === true,
-    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "word"], "off"),
+    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
-    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
+    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
     punctuation: !!settings.punctuation,

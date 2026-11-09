@@ -261,7 +261,10 @@ area("the keyboard shortcuts list and Quick settings keep the voice", ["src/asse
 
 console.log("\nF. messages, confirmations and errors");
 {
-  const files = walk("src/assets/js").filter((p) => p.endsWith(".js") && !/\/(og|sync|lb|viz|stats)\/|account-panel|leaderboards-boot|ranked|debug-overlay/.test(p));
+  /* engine/teasing.js is left out on purpose: the owner's exception to
+     the voice (plans/copy.md, "Teasing remarks"); check-settings-parity
+     holds its lines to the rules they keep. */
+  const files = walk("src/assets/js").filter((p) => p.endsWith(".js") && !/\/(og|sync|lb|viz|stats)\/|account-panel|leaderboards-boot|ranked|debug-overlay|engine\/teasing\.js/.test(p));
   const items = files.flatMap((p) => messages(read(p)).filter(isCopy).map((m) => [p.replace("src/assets/js/", ""), m]));
   chk(items.length > 80, `messages found across the scripts (${items.length})`);
   area("every message a reader sees keeps the voice", items);

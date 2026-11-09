@@ -8,7 +8,12 @@ import { MODIFIERS, OPTION_DEFAULTS, LAYOUT_EVERY, AHEAD, READ_AHEAD, SLOTS, LET
 const KINDS = [
   { kind: "words", title: "The words", sub: "For timed and word tests, zen and adaptive practice. A quote keeps its own words." },
   { kind: "view", title: "The view", sub: "For every test in the mode bar." },
-  { kind: "layout", title: "The layout", sub: "For every test in the mode bar." },
+  /* The motion modifiers, under a warning (notes/modifiers.md): off
+     unless chosen, and still while the device asks for reduced motion. */
+  { kind: "motion", title: "Motion", sub: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. Each is off until you turn it on, and none moves while your device is set to reduce motion. For every test in the mode bar." },
+  { kind: "listen", title: "Listening", sub: "Your device says the words aloud with its own voices, so the words are not sent anywhere. A device with no voice of its own for the word list's language uses another of its own, and one with none says nothing. For every test in the mode bar." },
+  { kind: "layout", title: "The keys", sub: "The layout, and the keys between the words. For every test in the mode bar." },
+  { kind: "run", title: "The run", sub: "For every test in the mode bar." },
 ];
 
 export default {

@@ -62,6 +62,12 @@ export class PaceCaret {
       return;
     }
     this._handle = requestAnimationFrame(this._loop);
+    /* The engine's frame-rate limit (Settings > Frame rate), if any. */
+    if (e.fpsLimit) {
+      const t = e.now();
+      if (this._drawnAt && t - this._drawnAt < 1000 / e.fpsLimit - 1) return;
+      this._drawnAt = t;
+    }
     if (!r._pos || !e.running || !e.startTs) {
       if (this._shown) { this._shown = false; this.el.removeAttribute("data-on"); }
       return;

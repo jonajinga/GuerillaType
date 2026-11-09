@@ -51,6 +51,12 @@
 .live-stats:not([data-show-burst="true"]) .live-stats__metric--burst{display:none !important}
 body[data-timer-style="bar"] .live-stats__metric--time,
 body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
+/* Flash the timer (Settings, 9 November 2026): during a run the time
+   and its bar hide, and show for a moment at each mark (practice-boot.js,
+   flashTheTimer). Hidden by visibility, so the line keeps its shape. */
+body[data-timer-flash="hide"] .live-stats__metric--time,
+body[data-timer-flash="hide"] .timer-bar,
+body[data-timer-flash="hide"] .tt-progress{visibility:hidden !important}
 body[data-timer-style="text"] .timer-bar,
 body[data-timer-style="off"] .timer-bar,
 body[data-timer-style="text"] .tt-progress,

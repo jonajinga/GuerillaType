@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Thirty more modifiers, and the last of the configurable test's settings (2026-11-09)
+
+- Thirty new test modifiers, 48 in all. For the words: all capitals, alternating case, no capitals or marks, every letter twice, letters shifted by 13, Morse code, common words more often, weak keys, random letters, random symbols, random characters, binary, hexadecimal, IPv4 and IPv6 addresses, arrow keys (typed with the arrow keys), poems from the library, and Wikipedia articles, credited under the text. For the view: scan lines, with no flicker. Under Motion, behind a warning and still while a device asks for reduced motion: swaying, turning and shaking text, turning letters, and a moving background. Listening: spoken words, and listen only, in the device's own voices. The keys: mirrored keys, no spaces, and underscores for spaces. The run: no restart, which leaves Esc and End test working.
+- Two of the other test's 48 stay out, each by a house rule: digits that spell a crude word, and sign-language letters, for which no font could be found under a license that allows it to be shipped.
+- Typing test: Delete on error's Letter now takes back the letter before the wrong one too, as other typing tests do, and two hard choices jump back to the word before on a wrong first letter. Indicate typos has Both. New, under More settings: Ignore a space before a word, Lock words typed right, Quick end (on, as before; off, a wrong last word waits for Space to finish or Backspace to fix it), and Hide extra letters. Minimum burst can be Flex, lower for long words.
+- While you type: live burst can measure the last word; Flash the timer; an out-of-focus warning; a switch for the line of key tips; and a frame-rate limit, kept on the device.
+- The tape can move word by word. The error sounds have a fourth, Drop, and can play with the key sounds off. A background picture can be fitted Cover, Contain or Stretch, and can come from an address on another site, off unless chosen, with a line saying that site then sees your IP address.
+- After a run: Teasing remarks, a short joke about the run under the numbers, off unless chosen; and Results in the console, which hides the card's numbers and writes them to the browser's console.
+- The command line in Search can list settings as menus: the sections, then their settings, then the choices.
+- Settings has a Privacy section: Count my visits, on at first, which when turned off stops the device loading Umami at all, and a line on what is kept and what is not. The privacy page and the guide say so.
+- Every new setting starts as the site was before it, so nothing changes until a person chooses.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

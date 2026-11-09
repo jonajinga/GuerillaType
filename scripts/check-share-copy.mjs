@@ -256,8 +256,9 @@ console.log("\nD. what the pages now say");
 const MUST = [
   ["/privacy/", "Sharing a result or a page"],
   /* Wikipedia (8 November 2026): looking up an article asks this site. */
-  ["/privacy/", "Nothing leaves your device unless you press Share or look up a Wikipedia article.", "off"],
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article.", "on"],
+  /* A background picture from an address (9 November 2026) asks that site for it. */
+  ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
@@ -349,8 +350,8 @@ const MUST = [
   ["/guide/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
   ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/guide/", "unless you press Share"],
-  ["/guide/", "Nothing leaves your device unless you press Share or look up a Wikipedia article.", "off"],
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article.", "on"],
+  ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it"],

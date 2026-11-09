@@ -309,9 +309,11 @@ console.log("\nB. Delete on error");
   await useText("abc def");
   await page.keyboard.type("ax");
   let s = await state();
-  chk(s.cursor === 1 && s.errors === 1 && s.red === 0 && s.typed === "a", "B. Letter: the wrong key is counted and erased, and the cursor stays", JSON.stringify(s));
-  chk(/^ax<\d+>$/.test(s.log), "B. and the erase is in the log as a backspace", s.log);
-  await page.keyboard.type("bc def");
+  /* Letter takes back the letter before the wrong one too, as other
+     typing tests do (their settings page, read 9 November 2026). */
+  chk(s.cursor === 0 && s.errors === 1 && s.red === 0 && s.typed === "", "B. Letter: the wrong key is counted and erased with the letter before it", JSON.stringify(s));
+  chk(/^ax<\d+><\d+>$/.test(s.log), "B. and the erase is in the log as two backspaces", s.log);
+  await page.keyboard.type("abc def");
   s = await state();
   chk(s.done && s.typed === "abc def" && s.errors === 1, "B. the text is then typed right", JSON.stringify(s));
   const rp = await page.evaluate(async () => {
@@ -351,7 +353,7 @@ console.log("\nB. Delete on error");
   await setPrefs({ deleteOnError: "letter", stopOnError: "word" });
   await openPractice();
   await useText("ab cd");
-  await page.keyboard.type("axb cd");
+  await page.keyboard.type("axab cd");
   s = await state();
   chk(s.done && s.errors === 1, "B. with Stop on error, Word: no mistake stays, so the space is never held back", JSON.stringify(s));
 

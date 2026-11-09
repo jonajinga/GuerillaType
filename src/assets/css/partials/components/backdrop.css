@@ -61,3 +61,9 @@ html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs) :is(input,
 @media print{
   .backdrop{display:none !important}
 }
+
+/* The fit (Settings > Background > Fit): cover by default; contain
+   shows the whole picture over the page color; stretch fills the
+   window out of proportion. */
+html[data-backdrop-fit="contain"] .backdrop__img{object-fit:contain}
+html[data-backdrop-fit="stretch"] .backdrop__img{object-fit:fill}

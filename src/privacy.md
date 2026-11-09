@@ -9,7 +9,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated handle and the profiles you choose to keep in your account; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share or look up a Wikipedia article. Signed in, your profiles also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit.{% else %}Nothing leaves your device unless you press Share or look up a Wikipedia article.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address. Signed in, your profiles also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed. Settings, under Privacy, turns it off for your device.
 
 ## What stays on your device
 
@@ -91,7 +91,11 @@ This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless ag
 - The background sound: which one you choose, or whether you play one at all.
 - Keystroke content. For public texts only, a finished run reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
 
-Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.
+Umami can be turned off for your device in Settings, under Privacy: with Count my visits off, the page does not load it at all. It can also be blocked by any privacy extension or by adding `umami.is` to a host blocklist; neither affects the typing experience.
+
+**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
+
+**Spoken words.** The Spoken words and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.
 
 Umami is the only analytics this site runs.
 

@@ -29,11 +29,15 @@ export function writePreference(key, value, { quiet = false } = {}) {
   if (key === "speedUnit" && saved) rememberUnit(value);
   /* The background sound is never counted (the owner's answer of
      7 November 2026): nothing about what a person listens to is sent. */
-  if (quiet || BG_KEYS.has(key)) return !!saved;
+  /* The address of a background picture is the person's own: never
+     counted, nor what it is (the owner's privacy rules). */
+  if (quiet || BG_KEYS.has(key) || PRIVATE_KEYS.has(key)) return !!saved;
   if (key === "typingFont") Analytics.fontChanged({ font: value });
   else Analytics.prefToggled({ key, value });
   return !!saved;
 }
+
+const PRIVATE_KEYS = new Set(["backgroundUrl"]);
 
 /* One of the settings kept in profile.settings rather than in the
    preferences: the word list ("language"), the keyboard layout
@@ -91,7 +95,7 @@ export function writeLiveSpeed(on) {
    background picture (look.js and backdrop.js), the key sound
    (engine/sounds.js) and the background sound (bg-sound-ui.js). Everything else is read by the typing test
    itself, when it starts. */
-const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics"]);
+const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics", "errorSoundAlone"]);
 /* The background sound (bg-sound-ui.js), which plays on the typing
    pages and in the reader. */
 const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey"]);

@@ -72,8 +72,70 @@ export const MODIFIERS = [
     hint: "Once you start, the word you are on is hidden, so you type it from memory while you read on." },
   { id: "memory", kind: "view", name: "Memory", label: "memory",
     hint: "The words show for a few seconds, then hide. For word and quote tests." },
+  /* Added 9 November 2026 (notes/modifiers.md): the rest of what other
+     typing tests offer, written fresh, each within the house rules. */
+  { id: "allCaps", kind: "words", name: "All capitals", label: "all capitals",
+    hint: "Every letter is a capital, for practice with Caps Lock or a held Shift." },
+  { id: "altCase", kind: "words", name: "Alternating case", label: "alternating case",
+    hint: "The letters of each word go small, capital, small, capital." },
+  { id: "plain", kind: "words", name: "No capitals or marks", label: "no capitals or marks",
+    hint: "Every word in small letters, with its punctuation taken off." },
+  { id: "doubled", kind: "words", name: "Every letter twice", label: "every letter twice",
+    hint: "Each letter is typed twice, so a word like cat is ccaatt." },
+  { id: "rot13", kind: "words", name: "Letters shifted by 13", label: "letters shifted by 13",
+    hint: "Each letter from a to z is swapped for the one 13 places along the alphabet, so the words read as code." },
+  { id: "morse", kind: "words", name: "Morse code", label: "Morse code",
+    hint: "Each word in Morse code: dots and hyphens, with a slash between its letters." },
+  { id: "commonFirst", kind: "words", name: "Common words more often", label: "common words more often",
+    hint: "The commonest words of the list come up far more often, as they do in everyday writing." },
+  { id: "weakKeys", kind: "words", name: "Weak keys", label: "weak keys",
+    hint: "Words chosen for the keys that slow you down, as adaptive practice chooses them." },
+  { id: "randomLetters", kind: "words", name: "Random letters", label: "random letters",
+    hint: "Strings of random letters from the list's alphabet, so no word can be typed from memory." },
+  { id: "symbols", kind: "words", name: "Random symbols", label: "random symbols",
+    hint: "Short strings of the symbol keys: brackets, slashes, signs and marks." },
+  { id: "randomChars", kind: "words", name: "Random characters", label: "random characters",
+    hint: "Short strings of any key on the keyboard: letters, digits and symbols mixed." },
+  { id: "binary", kind: "words", name: "Binary", label: "binary",
+    hint: "Numbers in binary, made of 0 and 1." },
+  { id: "hex", kind: "words", name: "Hexadecimal", label: "hexadecimal",
+    hint: "Numbers in hexadecimal, the digits and the letters a to f." },
+  { id: "ipv4", kind: "words", name: "IPv4 addresses", label: "IPv4 addresses",
+    hint: "Internet addresses in four parts, like 192.168.4.20." },
+  { id: "ipv6", kind: "words", name: "IPv6 addresses", label: "IPv6 addresses",
+    hint: "Internet addresses in hexadecimal groups, short forms with :: included." },
+  { id: "arrows", kind: "words", name: "Arrow keys", label: "arrow keys",
+    hint: "Strings of arrows, typed with the four arrow keys." },
+  { id: "poems", kind: "words", name: "Poems", label: "poems",
+    hint: "The words of a public-domain poem from the library, in order, one poem after another." },
+  { id: "wiki", kind: "words", name: "Wikipedia", label: "Wikipedia",
+    hint: "The words of a Wikipedia article, in order, fetched through this site and credited under the text." },
+  { id: "scanLines", kind: "view", name: "Scan lines", label: "scan lines",
+    hint: "The text glows behind faint lines, like an old monitor. Nothing flickers." },
+  { id: "sway", kind: "motion", name: "Swaying text", label: "swaying text",
+    hint: "The text sways slowly from side to side." },
+  { id: "spin", kind: "motion", name: "Turning text", label: "turning text",
+    hint: "The text turns slowly, a full turn every half minute." },
+  { id: "shake", kind: "motion", name: "Shaking text", label: "shaking text",
+    hint: "The text trembles a little, all the time." },
+  { id: "spinLetters", kind: "motion", name: "Turning letters", label: "turning letters",
+    hint: "The letters you have not typed yet turn in place." },
+  { id: "drift", kind: "motion", name: "A moving background", label: "a moving background",
+    hint: "Soft bands of color drift behind the text." },
+  { id: "speak", kind: "listen", name: "Spoken words", label: "spoken words",
+    hint: "Each word is said aloud by your device as you reach it." },
+  { id: "listenOnly", kind: "listen", name: "Listen only", label: "listen only",
+    hint: "Each word is said aloud as you reach it, and none is shown until you type it." },
   { id: "layouts", kind: "layout", name: "Layout cycling", label: "layout cycling",
     hint: "The keyboard layout changes among the layouts you choose. Your keys are read through each layout's key map, and the on-screen keyboard follows." },
+  { id: "mirrorKeys", kind: "layout", name: "Mirrored keys", label: "mirrored keys",
+    hint: "Each letter key types the letter of the key across from it, so q types p and a types the key under your right little finger." },
+  { id: "noSpace", kind: "layout", name: "No spaces", label: "no spaces",
+    hint: "The words run together and the spaces are passed over for you. A space typed is a mistake." },
+  { id: "underscores", kind: "layout", name: "Underscores for spaces", label: "underscores for spaces",
+    hint: "An underscore stands between the words, and you type it in place of a space." },
+  { id: "noRestart", kind: "run", name: "No restart", label: "no restart",
+    hint: "Restart does nothing until the run ends. Esc and End test still end it, so you can always stop." },
 ];
 export const MODIFIER_IDS = MODIFIERS.map((m) => m.id);
 const BY_ID = new Map(MODIFIERS.map((m) => [m.id, m]));
@@ -82,11 +144,42 @@ export const modifierById = (id) => BY_ID.get(id) || null;
 /* Pairs that cannot be on together, because one undoes the other or
    together they would hide every word. Turning one on turns the other
    off, and the page says so (clashText). */
+/* Modifiers that each make the whole of a test's words: only one at a
+   time. Made-up words and mixed languages still combine with each other,
+   as they always have. */
+export const SOURCES = ["randomLetters", "symbols", "randomChars", "binary", "hex", "ipv4", "ipv6", "arrows", "poems", "wiki", "weakKeys", "commonFirst"];
+/* Modifiers that each decide every letter's case: only one at a time,
+   and none with random capitals or capitals (which still go together,
+   as they always have). */
+const CASES = ["allCaps", "altCase", "plain"];
+const SOME_CASE = ["randomCaps", "capitals"];
+const pairsOf = (a, b = null) => {
+  const out = [];
+  if (b) { for (const x of a) for (const y of b) out.push([x, y]); return out; }
+  for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) out.push([a[i], a[j]]);
+  return out;
+};
 export const CLASHES = [
   ["growing", "shrinking"],
   ["oneWord", "hideAhead"], ["oneWord", "readAhead"], ["oneWord", "memory"],
   ["hideAhead", "readAhead"], ["hideAhead", "memory"],
   ["readAhead", "memory"],
+  ...pairsOf(SOURCES),
+  ...pairsOf(SOURCES, ["madeUp", "mixed", "noLetter"]),
+  /* A poem or an article is read in order: no reordering by length. */
+  ...pairsOf(["poems", "wiki"], ["growing", "shrinking"]),
+  ...pairsOf(CASES),
+  ...pairsOf(CASES, SOME_CASE),
+  ["plain", "morePunct"],
+  /* Morse code is dots and hyphens: no case, no letters doubled or marks. */
+  ...pairsOf(["morse"], [...CASES, ...SOME_CASE, "doubled", "morePunct", "moreNumbers", "randomLetters", "symbols", "randomChars", "binary", "hex", "ipv4", "ipv6", "arrows"]),
+  /* Listening needs the words read in order, one by one. */
+  ["speak", "listenOnly"],
+  ...pairsOf(["listenOnly"], ["oneWord", "hideAhead", "readAhead", "memory"]),
+  ["noSpace", "underscores"],
+  ["mirrorKeys", "layouts"],
+  /* Turning text and swaying text both turn the text box. */
+  ["sway", "spin"], ["sway", "shake"], ["spin", "shake"],
 ];
 export function clashesWith(id) {
   const out = [];
@@ -481,7 +574,11 @@ export function shapeWords(words, from, ids, ctx = {}) {
   let w = (words || []).slice();
   let f = (from || []).slice();
   if (on.has("growing") || on.has("shrinking")) ({ words: w, from: f } = byLength(w, f, on.has("shrinking") ? -1 : 1));
-  const shape = (x) => (on.has("backward") ? reverseWord(x) : x);
+  const shape = (x) => {
+    let y = on.has("backward") ? reverseWord(x) : x;
+    if (on.has("rot13")) y = rot13(y);
+    return y;
+  };
   const outW = [], outF = [];
   for (let i = 0; i < w.length; i++) {
     let word = shape(w[i]);
@@ -492,7 +589,7 @@ export function shapeWords(words, from, ids, ctx = {}) {
         if (cand && !blocked(cand, f[i])) word = cand;
       }
     }
-    if (word) { outW.push(word); outF.push(f[i]); }
+    if (word) { outW.push(on.has("doubled") ? doubleLetters(word) : word); outF.push(f[i]); }
   }
   return { words: outW, from: outF };
 }
@@ -506,6 +603,10 @@ export function dressWords(words, ids, { rng = Math.random, locale } = {}) {
   if (on.has("morePunct")) w = punctuate(w, rng);
   if (on.has("capitals")) w = w.map((x) => capitalFirst(x, locale));
   if (on.has("randomCaps")) w = w.map((x) => randomCapitals(x, rng, locale));
+  if (on.has("allCaps")) w = w.map((x) => allCapitals(x, locale));
+  if (on.has("altCase")) w = w.map((x) => alternateCase(x, locale));
+  if (on.has("plain")) w = w.map((x) => plainWord(x, locale)).filter(Boolean);
+  if (on.has("morse")) w = w.map((x) => toMorse(x)).filter(Boolean);
   return w;
 }
 
@@ -516,8 +617,14 @@ export function changesWords(ids) {
 /* Does it make new letters a list never had (so the filter must read
    each word, in its own language)? */
 export function makesNewWords(ids) {
-  return (ids || []).some((id) => id === "backward" || id === "madeUp");
+  return (ids || []).some((id) => id === "backward" || id === "madeUp" || id === "rot13" || id === "randomLetters");
 }
+/* Does it make every word itself, from nothing but chance (no list's
+   words needed beyond their letters)? */
+export const GENERATED = new Set(["randomLetters", "symbols", "randomChars", "binary", "hex", "ipv4", "ipv6", "arrows"]);
+/* Does it take its words, in order, from a text (a poem, an article)? */
+export const TEXT_SOURCES = new Set(["poems", "wiki"]);
+export const textSourceOf = (ids) => (ids || []).find((id) => TEXT_SOURCES.has(id)) || null;
 
 /* The whole test's words with these modifiers, from these pools:
      n        how many words;
@@ -530,7 +637,7 @@ export function makesNewWords(ids) {
      extras   { punctuation, numbers }, the mode bar's extras;
      blocked  (word, listId) -> true for a word the filter removes.
    Returns { words, from }, `from` naming each word's list. */
-export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = Math.random, blocked = () => false, locale } = {}) {
+export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = Math.random, blocked = () => false, locale, textSource = null } = {}) {
   const on = new Set(ids || []);
   const ps = (pools || []).filter((p) => p && Array.isArray(p.words) && p.words.length);
   if (!ps.length) return { words: [], from: [] };
@@ -541,13 +648,37 @@ export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = M
     return make ? make() : p.words[Math.floor(rng() * p.words.length)];
   };
   let words, from;
-  if (ps.length > 1) ({ words, from } = drawMixed(n, ps, rng));
+  const gen = [...on].find((id) => GENERATED.has(id));
+  if (gen) {
+    const letterSet = gen === "randomLetters" ? alphabetOf(ps[0].words) : null;
+    words = [];
+    for (let i = 0; words.length < n && i < n * 20; i++) {
+      const w = generate(gen, rng, letterSet);
+      if (gen === "randomLetters" && blocked(w, ps[0].id)) continue;
+      words.push(w);
+    }
+    from = words.map(() => ps[0].id);
+    /* Made of chance alone: the letter changes still apply, with no list
+       to draw again from, and the case changes; no other marks. */
+    ({ words, from } = shapeWords(words, from, [...on].filter((id) => id === "backward" || id === "rot13" || id === "doubled")));
+    words = dressWords(words, [...on].filter((id) => id === "randomCaps" || id === "allCaps" || id === "altCase"), { rng, locale });
+    return { words, from };
+  }
+  if (textSource) {
+    words = textSource(n);
+    from = words.map(() => ps[0].id);
+  } else if (on.has("commonFirst") && ps.length === 1) {
+    words = commonFirstDraw(ps[0].words, n, rng);
+    from = words.map(() => ps[0].id);
+  } else if (ps.length > 1) ({ words, from } = drawMixed(n, ps, rng));
   else {
     words = typeof base === "function" ? base(n) : testText(ps[0].words, n).split(" ").filter(Boolean);
     from = words.map(() => ps[0].id);
   }
   if (makers) words = words.map((w, i) => { const make = makers.get(from[i]); return make ? make() : w; });
-  ({ words, from } = shapeWords(words, from, [...on], { blocked, pick: pickBase }));
+  /* A poem's or an article's words are its author's: they are typed as
+     written, and the word filter never reads them (as in the library). */
+  ({ words, from } = shapeWords(words, from, [...on], { blocked: textSource ? () => false : blocked, pick: textSource ? null : pickBase }));
   if (on.has("moreNumbers")) words = numbersIn(words, rng);
   if (extras && (extras.punctuation || extras.numbers)) words = decorate(words, { punctuation: !!extras.punctuation, numbers: !!extras.numbers }, rng);
   words = dressWords(words, [...on], { rng, locale });
@@ -568,4 +699,144 @@ export function layoutFor(set, wordsDone, runNumber = 0) {
   if (!ls.length) return null;
   if (!s.every) return ls[((runNumber % ls.length) + ls.length) % ls.length];
   return ls[Math.floor((Number(wordsDone) || 0) / s.every) % ls.length];
+}
+
+
+/* ── The modifiers added on 9 November 2026 ─────────────────────────
+   Each written for this site from a one-line description of what such a
+   modifier does elsewhere (notes/modifiers.md). */
+
+/* Letters shifted by 13: a to z and A to Z only; anything else stays. */
+export function rot13(word) {
+  return String(word || "").replace(/[a-z]/gi, (c) => {
+    const base = c <= "Z" ? 65 : 97;
+    return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+  });
+}
+/* Every letter twice: each letter (with its accent) doubled; marks and
+   digits stay single. */
+export function doubleLetters(word) {
+  return letters(word).map((ch) => (/\p{L}/u.test(ch) ? ch + ch : ch)).join("");
+}
+export function allCapitals(word, locale) {
+  let out = "";
+  for (const ch of String(word || "")) out += /\p{Ll}/u.test(ch) ? upper(ch, locale) : ch;
+  return out;
+}
+/* Small, capital, small, capital, counting letters only. */
+export function alternateCase(word, locale) {
+  let out = "", k = 0;
+  for (const ch of String(word || "")) {
+    if (!/\p{L}/u.test(ch)) { out += ch; continue; }
+    let low;
+    try { low = ch.toLocaleLowerCase(locale || undefined); } catch { low = ch.toLowerCase(); }
+    if (Array.from(low).length !== 1) low = ch;
+    out += k++ % 2 ? upper(low, locale) : low;
+  }
+  return out;
+}
+/* No capitals or marks: small letters, and only letters and digits. */
+export function plainWord(word, locale) {
+  let w;
+  try { w = String(word || "").toLocaleLowerCase(locale || undefined); } catch { w = String(word || "").toLowerCase(); }
+  return w.replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+}
+
+/* Morse code: International Morse, letters and digits. An accented
+   letter is sent as its plain letter. Letters are joined by a slash, so
+   a word stays one word. A hyphen stands for the dash, since it is the
+   key that types one. */
+const MORSE = {
+  a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---",
+  k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-",
+  u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--..",
+  0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----.",
+};
+export function toMorse(word) {
+  const plain = String(word || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return [...plain].map((c) => MORSE[c]).filter(Boolean).join("/");
+}
+
+/* Common words more often: a list is kept in order of use, the
+   commonest first, so a word's chance falls with its place in the list
+   (rank r drawn with a chance of about 1 in r). */
+export function commonFirstDraw(list, n, rng = Math.random) {
+  const w = list || [];
+  if (!w.length) return [];
+  const out = [];
+  const logN = Math.log(w.length + 1);
+  while (out.length < n) {
+    const r = Math.min(w.length - 1, Math.floor(Math.exp(rng() * logN)) - 1);
+    const word = w[Math.max(0, r)];
+    if (word !== out[out.length - 1] || w.length < 3) out.push(word);
+  }
+  return out;
+}
+
+/* The letters a list is written in, for random letters: every small
+   letter its words use, at most 60. */
+export function alphabetOf(list) {
+  const set = new Set();
+  for (const raw of list || []) {
+    for (const ch of letters(String(raw || "").toLowerCase())) if (/^\p{Ll}\p{M}*$/u.test(ch)) set.add(ch);
+    if (set.size >= 60) break;
+  }
+  const out = [...set];
+  return out.length >= 5 ? out : "abcdefghijklmnopqrstuvwxyz".split("");
+}
+
+const SYMBOLS = "!@#$%^&*()-_=+[]{};:'\",.<>/?\\|`~".split("");
+const PRINTABLE = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i));
+const ARROWS = ["\u2190", "\u2191", "\u2192", "\u2193"];
+export const ARROW_KEYS = { ArrowLeft: "\u2190", ArrowUp: "\u2191", ArrowRight: "\u2192", ArrowDown: "\u2193" };
+/* One generated word of this kind. */
+export function generate(kind, rng = Math.random, alphabet = null) {
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const pick = (a) => a[Math.floor(rng() * a.length)];
+  const str = (pool, a, b) => { let s = ""; for (let i = int(a, b); i > 0; i--) s += pick(pool); return s; };
+  const hexDigits = "0123456789abcdef".split("");
+  if (kind === "randomLetters") return str(alphabet || "abcdefghijklmnopqrstuvwxyz".split(""), 2, 8);
+  if (kind === "symbols") return str(SYMBOLS, 1, 5);
+  if (kind === "randomChars") return str(PRINTABLE, 2, 7);
+  if (kind === "binary") return str(["0", "1"], 4, 8);
+  if (kind === "hex") return (rng() < 0.3 ? "0x" : "") + str(hexDigits, 2, 8);
+  if (kind === "ipv4") return [int(1, 255), int(0, 255), int(0, 255), int(0, 254)].join(".");
+  if (kind === "ipv6") {
+    const groups = Array.from({ length: 8 }, () => str(hexDigits, 1, 4).replace(/^0+(?=.)/, ""));
+    if (rng() < 0.5) {
+      /* The short form: one run of groups left out, written :: */
+      const at = int(1, 5), len = int(2, 4);
+      return `${groups.slice(0, at).join(":")}::${groups.slice(at + len).join(":")}`;
+    }
+    return groups.join(":");
+  }
+  if (kind === "arrows") return str(ARROWS, 2, 6);
+  return "";
+}
+
+/* Mirrored keys: each key of the three letter rows and the number row
+   swapped with the one across from it (q and p, a and the key under the
+   right little finger, 1 and 0). Keys outside those spans stay. */
+const MIRROR_ROWS = [
+  ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"],
+  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"],
+  ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"],
+];
+export const MIRROR_CODES = Object.freeze(Object.fromEntries(MIRROR_ROWS.flatMap((row) => row.map((c, i) => [c, row[row.length - 1 - i]]))));
+
+/* The words of a text, in order, as a source that hands out the next n
+   each time it is asked and goes round again at the end. */
+export function textWords(text) {
+  return String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+}
+export function orderedSource(words) {
+  const w = words || [];
+  let at = 0;
+  return (n) => {
+    const out = [];
+    if (!w.length) return out;
+    while (out.length < n) { out.push(w[at % w.length]); at++; }
+    return out;
+  };
 }

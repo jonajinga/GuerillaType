@@ -392,6 +392,21 @@ function render() {
   if (!modal) return;
   const q = input.value.trim();
   seeAll.href = q ? `/search/?q=${encodeURIComponent(q)}` : "/search/";
+  /* Submenus (Settings > Search, Command line list): an empty field
+     lists the sections of Settings, and the actions. */
+  if (!q && commands && commands.menusOn && commands.menusOn()) {
+    shown = commands.menuCommands().map((c) => ({ ...c, kind: "Command" }));
+    active = shown.length ? 0 : -1;
+    panel.hidden = !shown.length;
+    listbox.innerHTML = shown.map(rowHtml).join("");
+    none.hidden = true;
+    input.setAttribute("aria-expanded", shown.length ? "true" : "false");
+    if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
+    else input.removeAttribute("aria-activedescendant");
+    listbox.scrollTop = 0;
+    announce(shown.length ? `${shown.length} menus and actions` : "");
+    return;
+  }
   if (!q) {
     shown = [];
     active = -1;
