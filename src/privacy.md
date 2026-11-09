@@ -20,7 +20,7 @@ All of it:
 - Theme preference, keyboard layout selection.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
 - The keys that can delete the short links this browser made, if it made any.
-- Whether a background sound was playing when you left a page, kept for this tab only, in its `sessionStorage`, so the next page can offer it again.
+- Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 - The Wikipedia articles you opened, so you can read and type them offline (see [Wikipedia articles](#wikipedia-articles)).
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.

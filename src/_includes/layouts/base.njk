@@ -77,6 +77,43 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{# The background music going on from the last page (bg-sound-ui.js,
+   continueBg), started here, at the top of the page, rather than once
+   the page's modules have run, which took a quarter to half a second
+   more on a computer and longer on a phone: the change of page is then
+   barely heard. Only music (a sound made in the browser needs its
+   player), only when this tab left it playing less than half an hour ago
+   (tt:bg-resume, with the file, the second and the volume) and it is
+   still the sound chosen (tt:bg), and only where the browser allows it:
+   a refused play() is quiet, and Firefox is asked first. The player
+   (engine/bg-sound.js) takes the element over and goes on with it; if
+   it has not done so in fifteen seconds, the music stops, so no sound
+   ever plays here that the page cannot pause. #}
+<script>{% minscript %}
+(function () {
+  try {
+    var ss = sessionStorage, r = JSON.parse(ss.getItem("tt:bg-resume") || "null");
+    if (!r || typeof r.file !== "string" || !/^\/assets\/audio\/[a-z0-9-]+\.m4a$/.test(r.file)) return;
+    if (!(Date.now() - r.at < 18e5) || ss.getItem("tt:bg-paused") === "1" || localStorage.getItem("tt:bg") !== r.id) return;
+    if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("mediaelement") !== "allowed") return;
+    var a = new Audio(), v = Math.max(0, Math.min(1, Number(r.vol))), n = 0, t = 0;
+    if (!(v >= 0)) v = 0.3;
+    a.setAttribute("data-bg-sound", "");
+    a.preload = "auto";
+    a.src = r.file;
+    a.volume = 0;
+    if (r.time > 0) a.currentTime = r.time;
+    var early = window.__gtBgEarly = { el: a, file: r.file, stop: function () { clearInterval(t); clearTimeout(early.guard); } };
+    a.addEventListener("playing", function () {
+      t = setInterval(function () { n++; try { a.volume = v * Math.min(1, n / 8); } catch (e) {} if (n >= 8) clearInterval(t); }, 37);
+    }, { once: true });
+    early.guard = setTimeout(function () { if (window.__gtBgEarly === early) { early.stop(); a.pause(); window.__gtBgEarly = null; } }, 15000);
+    var p = a.play();
+    if (p && p.catch) p.catch(function () { early.stop(); if (window.__gtBgEarly === early) window.__gtBgEarly = null; a.removeAttribute("src"); a.load(); });
+  } catch (e) {}
+})();
+{% endminscript %}</script>
+
 {# The person's speed unit (util/speed-unit.js), from the copy in
    tt:speed-unit, before anything paints. The page's own markup is
    written in wpm, with hooks that fillUnitLabels() also reads:
