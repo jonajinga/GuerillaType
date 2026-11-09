@@ -359,6 +359,8 @@ The owner switched accounts on on 9 November 2026. The Pages build needs a redep
 - [ ] Leaderboards and Ranked runs as their own items in the navigation bar, within the menu-coverage caps (recount them).
 - [ ] Move the Account section and the Profile and data section to the top of Settings, and update its contents list.
 - [ ] Passkeys as a sign-in method (WebAuthn): add a passkey on the Account card and sign in with it, next to Google, GitHub and the emailed link. Needs Worker endpoints, a D1 table for credentials, challenge handling, and the same session and sync rules as the other methods.
+- [ ] A handle links to that person's public profile wherever it appears (leaderboards, friends, replays, the Account card, shared results), but only while they have Show a public profile turned on. A handle whose profile is off stays plain text, and no address hints that a hidden profile exists.
+- [ ] The public profile is easy to share: a Share button that uses the phone's or computer's own share sheet where the browser offers it, plus Copy link, and direct links for email, text message, WhatsApp, Telegram, Facebook, X, Bluesky, Reddit, LinkedIn and similar. Share links carry only the profile's address, never personal data, and load no third-party script (plain links only). Shown only to the owner of a profile that is public.
 - [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
