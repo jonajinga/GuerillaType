@@ -30,6 +30,23 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0a. Paused work (9 November 2026; resume here)
+
+Ten branches were paused part-way when the owner ran out of usage. Each is pushed to GitHub, none is on main, and each branch's last commit message is a handoff: what is done, which gates ran, and the next steps (`git log -1 origin/task/<name>`). Most were never built, because ten builds at once filled the disk: run three or four at a time. Accounts are now on, so run each branch's gates on an accounts-on build too (`npm run release-check` builds both) and `npm run upgrade` for any branch that stores new data.
+
+- [ ] `task/resume-typed`: the text typed before a resumed place stays on screen, dulled. Works in a browser; rerun typing-perf (failed once at 0.54 against 0.50; if it fails again, revert the two tape hunks in renderer.js) and read-mode, then release. Do this first.
+- [ ] `task/fonts-layout`: 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
+- [ ] `task/languages-layouts`: 7 more languages (Slovenian, Albanian, Bosnian, and right to left Arabic, Hebrew, Persian, Urdu), 38 more layouts, a separate layout for the drawn keyboard, Alice and steno shapes. Right-to-left typing has not been seen in a browser yet. Chinese, Japanese, Korean, Indic and Thai are not started.
+- [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
+- [ ] `task/library-extras`: reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
+- [ ] `task/music-continuity`: background sound plays on from the same second on the next page, with a short fade.
+- [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
+- [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.
+- [ ] `task/letter-unlock`: the letters mode (start with six letters, add one when all are fast, the slowest in every word).
+- [ ] `task/source-links`: an Authors page (478 authors) and links from source lines and author names to their pages.
+
+Owner questions left open: whether Delete on error's Letter should now also erase the letter before the wrong one (a change for anyone who uses it); whether the bépo layout's CC BY-SA licence asks more than a credit; whether shared links for the letters mode should carry the mode.
+
 ## 0. Where work stopped (2 November 2026; read this first)
 
 The session stopped on a usage limit (it resets 7 November, 03:00 UTC).
@@ -327,6 +344,17 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] Workers Paid ($5 a month) only if the free plan's daily limits are reached, for example once leaderboards grow beyond English.
+
+## 5a. After the accounts launch (added 2026-11-09)
+
+The owner switched accounts on on 9 November 2026. The Pages build needs a redeploy (or the next push) for `GT_ACCOUNTS=1` to show on the site.
+
+- [ ] Sign-in mail (Resend): the From address is a no-reply address on guerillatype.com, and replies should not reach an inbox the site shows. If a no-reply Reply-To does not work with Resend, use the owner's personal address, set only as a Worker secret (for example `REPLY_TO`), never written in the repository or on the site.
+- [ ] Make signing in easy to find: a sign-in icon (Lucide `log-in`) at the top right of the header while signed out, with accounts on; signed in, it becomes the account button.
+- [ ] Leaderboards and Ranked runs as their own items in the navigation bar, within the menu-coverage caps (recount them).
+- [ ] Move the Account section and the Profile and data section to the top of Settings, and update its contents list.
+- [ ] Passkeys as a sign-in method (WebAuthn): add a passkey on the Account card and sign in with it, next to Google, GitHub and the emailed link. Needs Worker endpoints, a D1 table for credentials, challenge handling, and the same session and sync rules as the other methods.
+- [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
 
