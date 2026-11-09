@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Authors, and sources that lead to their work (2026-11-09)
+
+- A new page, [Authors](/authors/), lists everyone with two texts or more here, with a search and a filter for what they wrote. Choose a name to see their books, short stories, poems and speeches, each linked to its page, and links to their quotes, songs, rhymes, fables and self-talk lines in those lists. The library page links it (Browse by author), and so do the site map and the search, which finds authors by name.
+- An author's name is a link to their entry wherever it shows: under a book's, a story's, a speech's or a poem's title, in the quotes, poetry, stories, speeches, songs, rhymes and self-talk lists, under a quote or a book on the practice page, in the reader, and on a shared run's page. A translator's name is a link only when they are an author here too. Someone with one text here has nothing else to go to, so their name stays plain.
+- Where a quote, a poem, a self-talk line or a rhyme names the work it is from and that work is here, its title is a link to the work's page: on the practice page, in the reader, in the lists, and in the results card's Details, which opens the book at the chapter the quote is in. Each match is made when the site is built, by the work's own address or by its exact title and author, never guessed; a source that matches nothing, or more than one work, stays plain.
+- Following a name or a work under the text in the middle of a run pauses the run first, so it waits where you left it.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

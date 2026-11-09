@@ -29,6 +29,7 @@ import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, type
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
@@ -3745,14 +3746,41 @@ function renderHead() {
    of November 7, 2026: no credit while someone types or reads); the
    results card's Source row gives the whole line, with the translator
    and year (sourceCreditLines, `withCredit`). */
+/* The work is a link to its page here when it has one (util/work-links.js,
+   matched at build time by lib/authors.js). */
 function sourceLine(meta, withCredit = false) {
   if (!meta || !meta.source) return "";
   const t = htmlEscape(workName(meta.source) || meta.source);
-  const title = meta.sourceKind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  const cite = meta.sourceKind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  const title = workLinkHtml(linksNow(), cite, meta.source, meta.kind === "parable" ? "Aesop" : meta.author || "", meta.sourceId ? `${meta.kind}:${meta.sourceId}` : "");
   if (!withCredit) return `from ${title}`;
   const credit = meta.credit ? `, ${htmlEscape(meta.credit)}` : "";
   const year = meta.credit && meta.sourceYear ? ` (${htmlEscape(String(meta.sourceYear))})` : "";
   return `from ${title}${credit}${year}`;
+}
+
+/* A book's title and its author line in the caption, with the names and
+   works in them linked to their pages here (util/work-links.js): a
+   book's, a story's or a speech's author; a song's writers; a self-talk
+   line's writer (its title) and work; a rhyme's writer. */
+function bookTitleHtml() {
+  const L = linksNow();
+  const title = state._bookTitle || "";
+  if (shortKind() === "selftalk" && state._short && title === state._short.writer) return authorLinksHtml(L, title);
+  return `<cite class="work">${htmlEscape(title)}</cite>`;
+}
+function bookAuthorHtml() {
+  const L = linksNow();
+  const by = state._bookAuthor || "";
+  if (!L || !by) return htmlEscape(by);
+  if (isSong() && state._song) return linkText(L, by, { names: [state._song.writer, state._song.music] });
+  if (shortKind() === "selftalk" && state._short) {
+    const r = state._short;
+    return linkText(L, by, { works: [[r.work, r.writer, `selftalk:${r.id}`]], names: [r.translator] });
+  }
+  if (shortKind()) return htmlEscape(by);
+  if (isRhyme() && state._rhyme) return linkText(L, by, { names: [state._rhyme.writer] });
+  return authorLinksHtml(L, by);
 }
 
 /* The caption's parts, each [class, html], in order. Empty parts are
@@ -3799,7 +3827,7 @@ function captionParts() {
     }
     /* A library book's title, in italics as the title of a work
        (plans/copy.md, Typography). */
-    return [["tt-book-title", `<cite class="work">${esc(state._bookTitle || "")}</cite>`], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
+    return [["tt-book-title", bookTitleHtml()], ["tt-book-author", bookAuthorHtml()], ["tt-book-page", counter]];
   }
   if (isSegmentedCustom()) {
     /* The counter only when there is more than one segment: "Segment 1
@@ -3815,7 +3843,7 @@ function captionParts() {
   const meta = state._customMeta;
   if (meta) {
     return [
-      ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
+      ["tt-attribution__cite", [meta.author ? authorLinksHtml(linksNow(), meta.author) : "", meta.year ? esc(String(meta.year)) : ""].filter(Boolean).join(" · ")],
       ["tt-attribution__source", sourceLine(meta)],
       ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
     ];
@@ -3845,7 +3873,22 @@ function renderCaption() {
   const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
+  /* The names and works in it become links once /data/links.json is
+     here (util/work-links.js), fetched only for a text that names any. */
+  if (!linksNow() && (state.mode === "book" || (state._customMeta && (state._customMeta.author || state._customMeta.source)))) loadLinks().then((L) => { if (L) renderCaption(); });
 }
+
+/* A name or a work in the caption opens its page here. Followed in the
+   middle of a run, the run is paused first, as Pause does, so it waits
+   where it was (and leaving the page keeps its place, saveSpotOfRun). */
+document.getElementById("tt-caption")?.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.src-link");
+  const eng = window.__tt || engine;
+  if (!a || !eng || ranked || !eng.running || eng._pauseAt) return;
+  eng._userPaused = true;
+  eng.pauseTimer("user-pause");
+  paintPauseButton(eng);
+});
 
 /* The test on the page, in words: the page's heading and title, and
    what a screen reader says when it starts; with its test modifiers
@@ -4141,7 +4184,14 @@ function sourceCreditLines() {
   if (meta && meta.kind === "quote" && state.mode === "quote" && meta.sourceId) {
     const qs = quoteSourceNow(meta.sourceId);
     if (qs) {
-      const work = meta.source ? (meta.sourceKind === "part" ? `\u201C${htmlEscape(meta.source)}\u201D` : `<cite class="work">${htmlEscape(meta.source)}</cite>`) : "";
+      /* The work links to its page here, at the chapter the quote is
+         in when its record reads it there (quote-sources.json `link`,
+         /read/?book=<slug>&ch=<n>, and the work is that book). */
+      const L = linksNow();
+      const at = typeof qs.link === "string" ? qs.link.match(/^\/read\/\?book=([a-z0-9-]+)&ch=(\d+)/) : null;
+      const href = linkHref(L, meta.source, meta.author || "", `quote:${meta.sourceId}`);
+      const hash = at && href.endsWith(`/${at[1]}/`) ? `#ch=${at[2]}&page=0` : "";
+      const work = meta.source ? workLinkHtml(L, meta.sourceKind === "part" ? `\u201C${htmlEscape(meta.source)}\u201D` : `<cite class="work">${htmlEscape(meta.source)}</cite>`, meta.source, meta.author || "", `quote:${meta.sourceId}`, hash) : "";
       const where = [work, qs.where ? htmlEscape(qs.where) : ""].filter(Boolean).join(", ");
       const link = typeof qs.link === "string" && /^\/[a-z]/.test(qs.link) ? ` <a href="${htmlEscape(qs.link)}" data-credit-more>Read it on this site</a>` : "";
       const print = qs.print && qs.print.title ? `, as printed in <cite class="work">${htmlEscape(qs.print.title)}</cite>${qs.print.url ? ` (<a href="${htmlEscape(qs.print.url)}" rel="noopener">Project Gutenberg</a>)` : ""}` : "";
@@ -4155,7 +4205,7 @@ function sourceCreditLines() {
      way of the words, as a poem's edition is. */
   if (isSong() && state._song) {
     const sg = state._song;
-    out.push(line(`From <cite class="work">${htmlEscape(sg.source)}</cite> (${htmlEscape(sg.printed || "")}), <a href="${htmlEscape(sg.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(sg.rights || "")}`));
+    out.push(line(`From ${workLinkHtml(linksNow(), `<cite class="work">${htmlEscape(sg.source)}</cite>`, sg.source, sg.writer || "", `song:${sg.id}`)} (${htmlEscape(sg.printed || "")}), <a href="${htmlEscape(sg.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(sg.rights || "")}`));
   }
   /* A self-talk line's book and printing, and a fact's source (notes/
      self-talk.md, notes/facts.md), out of the way of the words. */
@@ -4163,7 +4213,8 @@ function sourceCreditLines() {
     const r = state._short;
     const by = r.translator ? `, translated by ${htmlEscape(r.translator)}` : "";
     const checked = r.checkedAgainst ? `, checked word for word against <a href="${htmlEscape(r.checkedAgainst)}" rel="noopener">this printing</a>` : "";
-    out.push(line(`${htmlEscape(r.writer)}, <cite class="work">${htmlEscape(r.work)}</cite>${by}${r.chapter ? `, ${htmlEscape(r.chapter)}` : ""}. Printed ${htmlEscape(r.printing)}; the words from <a href="${htmlEscape(r.sourceUrl)}" rel="noopener">Project Gutenberg</a>${checked}. Published before 1931, so in the public domain in the United States.`));
+    const L = linksNow();
+    out.push(line(`${authorLinksHtml(L, r.writer)}, ${workLinkHtml(L, `<cite class="work">${htmlEscape(r.work)}</cite>`, r.work, r.writer, `selftalk:${r.id}`)}${by}${r.chapter ? `, ${htmlEscape(r.chapter)}` : ""}. Printed ${htmlEscape(r.printing)}; the words from <a href="${htmlEscape(r.sourceUrl)}" rel="noopener">Project Gutenberg</a>${checked}. Published before 1931, so in the public domain in the United States.`));
   }
   if (shortKind() === "fact" && state._short && state._short.source) {
     const src = state._short.source;
@@ -4172,7 +4223,7 @@ function sourceCreditLines() {
   /* A rhyme's or a tongue twister's the same way (notes/rhymes.md). */
   if (isRhyme() && state._rhyme) {
     const rh = state._rhyme;
-    out.push(line(`From <cite class="work">${htmlEscape(rh.source)}</cite> (${htmlEscape(rh.printed || "")}), <a href="${htmlEscape(rh.sourceUrl)}" rel="noopener">${htmlEscape(rh.host || "Project Gutenberg")}</a>. ${htmlEscape(rh.rights || "")}`));
+    out.push(line(`From ${workLinkHtml(linksNow(), `<cite class="work">${htmlEscape(rh.source)}</cite>`, rh.source, rh.writer || "", `${rhymeKind()}:${rh.id}`)} (${htmlEscape(rh.printed || "")}), <a href="${htmlEscape(rh.sourceUrl)}" rel="noopener">${htmlEscape(rh.host || "Project Gutenberg")}</a>. ${htmlEscape(rh.rights || "")}`));
   }
   /* A parable's moral that is not its own edition's says whose it is
      here, out of the way of the words (the owner: credits off the

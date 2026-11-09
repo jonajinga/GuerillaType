@@ -28,6 +28,7 @@
    this page ever asks for a short link of its own.
 */
 
+import { loadLinks, linkText } from "../util/work-links.js";
 import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
 import { resolveSrc } from "../og/resolve.js";
@@ -218,6 +219,19 @@ async function paintText(model, fragText) {
   box.textContent = bits.join("\n\n");
   box.style.whiteSpace = "pre-wrap";
   box.hidden = false;
+  /* The byline's author, and a poem's work, as links to their pages
+     here once /data/links.json is here (util/work-links.js): the words
+     stay as they were, only the names in them become links. */
+  if (by && piece.author) {
+    const at = bits.indexOf(by);
+    loadLinks().then((L) => {
+      const html = L ? linkText(L, by, { names: [piece.author], works: piece.kind === "poem" && piece.source ? [[piece.source, piece.author, ""]] : [] }) : "";
+      if (!html || !html.includes("<a ") || box.textContent !== bits.join("\n\n")) return;
+      const line = document.createElement("span");
+      line.innerHTML = html;
+      box.replaceChildren(document.createTextNode(bits.slice(0, at).concat("").join("\n\n")), line, document.createTextNode(bits.slice(at + 1).length ? `\n\n${bits.slice(at + 1).join("\n\n")}` : ""));
+    }).catch(() => {});
+  }
   /* A Wikipedia article goes with its credit, wherever it is shown. */
   if (piece.kind === "wikipedia" && piece.article) {
     try {

@@ -1,0 +1,286 @@
+#!/usr/bin/env node
+/* Names and sources as links (lib/authors.js; the owner's request of 9
+   November 2026: a source that is on the site links to it, and an
+   author's name links to everything of theirs).
+
+     A. The index (node only): every author has a slug of their own and
+        two texts or more; names are joined only by authorKey's rule or
+        by SAME_PERSON, each of whose names is in the data; every source
+        that leads somewhere leads to a page the site has, of a work by
+        the same author or the one the quote's own record names; a source
+        that matches nothing has no link; what /data/links.json says is
+        what the build would write. The counts of sources matched, by
+        kind, are printed.
+     B. The build (after npm run build): /data/links.json and the
+        authors' files are the index's; every link to /authors/ in the
+        pages it reads names an author whose entry lists that page's work
+        (or is their list); every link a source makes opens a page that
+        was built; a poem whose source matches nothing has no link round
+        it; /authors/ lists every author once; the library page, the site
+        map and the search's list reach it.
+     C. In a browser (with BASE_URL): an author's entry, its links and the
+        quotes list it opens; a quote's author and work under the text on
+        the practice page, with names a screen reader can say, reached by
+        Tab; following one in the middle of a run pauses the run; a quote
+        whose work is not here has no link; the reader's byline; the site
+        search finds an author; the list of authors searches.
+
+   Run: node scripts/check-source-links.mjs
+        BASE_URL=http://127.0.0.1:8765 node scripts/check-source-links.mjs */
+
+import fs from "node:fs";
+import path from "node:path";
+import { buildAuthorIndex, authorKey, normTitle, KINDS } from "../lib/authors.js";
+import { splitAuthors } from "../src/assets/js/util/author-names.js";
+import { sourceHref } from "../src/assets/js/util/work-links.js";
+import { AUTHOR_SHARDS, authorShardOf } from "../src/assets/js/util/author-names.js";
+
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
+const some = (list) => list.slice(0, 3).join(", ") + (list.length > 3 ? ` (+${list.length - 3})` : "");
+const read = (f) => JSON.parse(fs.readFileSync(path.resolve(f), "utf8"));
+
+console.log("\n## A. The index");
+const X = buildAuthorIndex();
+const L = X.links;
+chk(X.authors.length > 100, "there are authors", `${X.authors.length}`);
+const slugs = X.authors.map((a) => a.slug);
+chk(new Set(slugs).size === slugs.length && slugs.every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)), "every author has a slug of their own, lower case, digits and hyphens");
+chk(X.authors.every((a) => a.total >= 2), "every author has two texts or more");
+const odd = X.authors.filter((a) => a.names.some((n) => authorKey(n) !== a.key)).map((a) => a.names.join(" / "));
+chk(odd.length === 0, "every name an entry joins reads as that one person", some(odd));
+const joined = X.authors.filter((a) => a.names.length > 1).map((a) => a.names.join(" = "));
+console.log(`  (names joined: ${joined.join("; ") || "none"})`);
+const bySlug = new Map(X.authors.map((a) => [a.slug, a]));
+const badName = Object.entries(L.a).filter(([n, s]) => !bySlug.has(s) || !bySlug.get(s).names.includes(n)).map(([n]) => n);
+chk(badName.length === 0, "every name the browser links is one of its author's names", some(badName));
+const people = new Set(X.authors.map((a) => a.key));
+const notPeople = ["Traditional", "Anonymous", "Unknown"].filter((n) => L.a[n]);
+chk(notPeople.length === 0, "Traditional, Anonymous and Unknown are never linked", some(notPeople));
+void people;
+
+/* Every link a source makes, and where it goes. */
+const pages = new Map(X.works.map((w) => [w.href, w]));
+const targets = [...Object.values(L.w), ...Object.values(L.i)];
+const nowhere = targets.filter((h) => !pages.has(h));
+chk(nowhere.length === 0, "every source that leads somewhere leads to a book, story, speech or poem the site has", some(nowhere));
+const quotes = read("src/data/quotes.json");
+const qsrc = read("src/data/quote-sources.json");
+const linkSlug = (q) => { const l = (qsrc[q.id] || {}).link; const m = typeof l === "string" ? l.match(/^\/read\/\?book=([a-z0-9-]+)/) : null; return m ? m[1] : null; };
+const ownWork = (q) => (linkSlug(q) ? X.works.find((w) => w.kind !== "poem" && w.id === linkSlug(q)) : X.resolve(q.source, q.author, q.sourceKind)) || null;
+const sameWorks = new Map();
+for (const q of quotes) if (q.source && ownWork(q)) { const k = `${q.source}\n${q.author}`; sameWorks.set(k, (sameWorks.get(k) || new Set()).add(ownWork(q).href)); }
+const sameWork = (q) => { const s = sameWorks.get(`${q.source}\n${q.author}`); return s && s.size === 1 ? pages.get([...s][0]) : null; };
+const wrongAuthor = [], unmatchedLinked = [], byIdOnly = [];
+let qShown = 0, qLinked = 0;
+for (const q of quotes) {
+  if (!q.source) continue;
+  qShown++;
+  const href = sourceHref(L, q.source, q.author, `quote:${q.id}`);
+  const m = typeof (qsrc[q.id] || {}).link === "string" ? qsrc[q.id].link.match(/^\/read\/\?book=([a-z0-9-]+)/) : null;
+  /* Its own record's slug, else its title and author, else those of
+     another quote with the same title and author that found its work. */
+  const want = m ? X.works.find((w) => w.kind !== "poem" && w.id === m[1]) : X.resolve(q.source, q.author, q.sourceKind) || sameWork(q);
+  if (!want && href) unmatchedLinked.push(q.id);
+  if (want && href !== want.href) wrongAuthor.push(`${q.id} -> ${href || "nothing"}`);
+  if (href) {
+    qLinked++;
+    const w = pages.get(href);
+    const keys = new Set([authorKey(q.author), ...splitAuthors(q.author).map(authorKey)]);
+    if (!m && ![...keys].some((k) => w.keys.has(k))) byIdOnly.push(q.id);
+  }
+}
+chk(unmatchedLinked.length === 0, "a quote whose work is not here, or is more than one work here, has no link", some(unmatchedLinked));
+chk(wrongAuthor.length === 0, "every other quote's work links to the one work matched: by the slug its record reads it at, or by title and author", some(wrongAuthor));
+chk(byIdOnly.length === 0, "a work matched by title is by the quote's author", some(byIdOnly));
+/* Title matches are exact: the normalized titles agree. */
+const loose = quotes.filter((q) => q.source && !((qsrc[q.id] || {}).link) && !sameWork(q) && sourceHref(L, q.source, q.author, `quote:${q.id}`)).filter((q) => normTitle(pages.get(sourceHref(L, q.source, q.author, `quote:${q.id}`)).title) !== normTitle(q.source)).map((q) => q.id);
+chk(loose.length === 0, "a match by title is the same title, letter for letter once case, accents and punctuation are set aside", some(loose));
+console.log("  (sources matched, by kind:)");
+for (const [k, s] of Object.entries(X.stats)) console.log(`    ${k.padEnd(9)} ${String(s.linked).padStart(5)} of ${String(s.shown).padStart(5)} shown with a source`);
+chk(qShown === X.stats.quote.shown && qLinked === X.stats.quote.linked, "the quotes' count is the index's own", `${qLinked} of ${qShown}`);
+
+/* Every author's entry lists each of their works with a page. */
+const missingWork = [];
+for (const w of X.works) for (const p of splitAuthors(w.author)) {
+  const a = X.authorOf(p);
+  if (!a) continue;
+  const listed = (a.listed[w.kind] || []).map((x) => x[1]);
+  if (!listed.includes(w.href)) missingWork.push(`${a.slug}: ${w.href}`);
+}
+chk(missingWork.length === 0, "every author's entry lists each book, story, speech and poem of theirs", some(missingWork));
+const kinds = new Set(KINDS.map(([k]) => k));
+chk(X.authors.every((a) => Object.keys(a.counts).every((k) => kinds.has(k)) && Object.values(a.counts).reduce((n, c) => n + c, 0) === a.total), "every author's counts add up to their total");
+
+console.log("\n## B. The build");
+const SITE = path.resolve("_site");
+const built = (u) => fs.existsSync(path.join(SITE, u.replace(/^\//, "").replace(/[?#].*$/, ""), "index.html"));
+if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
+  console.log("  (no _site/data/links.json: run npm run build first; skipped)");
+} else {
+  const site = read(path.join(SITE, "data", "links.json"));
+  chk(JSON.stringify(site) === JSON.stringify(L), "/data/links.json is the index's");
+  const index = read(path.join(SITE, "data", "authors.json"));
+  chk(index.length === X.authors.length && index.every(([s, n]) => bySlug.has(s) && bySlug.get(s).name === n), "/data/authors.json has every author, by slug and name", `${index.length}`);
+  const shardsOk = X.authors.every((a) => {
+    const f = path.join(SITE, "data", "authors", `${authorShardOf(a.slug)}.json`);
+    if (!fs.existsSync(f)) return false;
+    const e = read(f)[a.slug];
+    return e && e.n === a.name && JSON.stringify(e.l) === JSON.stringify(a.listed);
+  });
+  chk(shardsOk && fs.readdirSync(path.join(SITE, "data", "authors")).length === AUTHOR_SHARDS, `the ${AUTHOR_SHARDS} files of entries hold every author's`);
+  const deadWorks = X.authors.flatMap((a) => Object.values(a.listed).flat().map((x) => x[1])).filter((h) => !built(h));
+  chk(deadWorks.length === 0, "every work an entry lists has its page in the build", some([...new Set(deadWorks)]));
+
+  /* The links in the pages, each to a real place. */
+  const dirs = ["library", "stories", "speeches", "poetry", "parables"];
+  const files = [];
+  for (const d of dirs) {
+    const dir = path.join(SITE, d);
+    if (!fs.existsSync(dir)) continue;
+    for (const s of fs.readdirSync(dir)) if (s !== "page" && fs.existsSync(path.join(dir, s, "index.html"))) files.push([`/${d}/${s}/`, path.join(dir, s, "index.html")]);
+  }
+  for (const d of ["quotes", "self-talk", "songs", "rhymes", "poetry", "stories", "speeches"]) files.push([`/${d}/`, path.join(SITE, d, "index.html")]);
+  let nAuthor = 0, nWork = 0;
+  const badA = [], badW = [], notListed = [];
+  for (const [url, f] of files) {
+    if (!fs.existsSync(f)) continue;
+    const html = fs.readFileSync(f, "utf8");
+    for (const m of html.matchAll(/<a class="?src-link"? href="?([^"\s>]+)"?/g)) {
+      const href = m[1].replace(/&amp;/g, "&");
+      const am = href.match(/^\/authors\/\?a=([a-z0-9-]+)$/);
+      if (am) {
+        nAuthor++;
+        const a = bySlug.get(am[1]);
+        if (!a) { badA.push(`${url}: ${href}`); continue; }
+        /* On a work's own page, the author's entry lists that work. */
+        const own = pages.get(url);
+        if (own && !(a.listed[own.kind] || []).some((x) => x[1] === url)) notListed.push(`${url}: ${a.slug}`);
+      } else {
+        nWork++;
+        if (!pages.has(href.replace(/#.*$/, "")) || !built(href)) badW.push(`${url}: ${href}`);
+      }
+    }
+  }
+  chk(nAuthor > 1000 && badA.length === 0, "every author link in the pages names an author with an entry", `${nAuthor} links${badA.length ? "; " + some(badA) : ""}`);
+  chk(notListed.length === 0, "on a work's own page, its author's entry lists that work", some(notListed));
+  chk(nWork > 100 && badW.length === 0, "every work link in the pages opens a page that was built", `${nWork} links${badW.length ? "; " + some(badW) : ""}`);
+  const poems = read("src/data/poetry.json");
+  const plainPoem = poems.find((p) => p.source && !sourceHref(L, p.source, p.author, `poem:${p.id}`));
+  const linkedPoem = poems.find((p) => p.source && sourceHref(L, p.source, p.author, `poem:${p.id}`));
+  if (plainPoem) {
+    const html = fs.readFileSync(path.join(SITE, "poetry", plainPoem.id, "index.html"), "utf8");
+    const by = (html.match(/<p class="?corpus-page__byline"?>([\s\S]*?)<\/p>/) || [, ""])[1];
+    chk(by && !/<a class="?src-link"? href="?\/(library|stories|speeches|poetry)\//.test(by), "a poem whose book is not here names it without a link", plainPoem.id);
+  }
+  if (linkedPoem) {
+    const html = fs.readFileSync(path.join(SITE, "poetry", linkedPoem.id, "index.html"), "utf8");
+    chk(html.includes(`href="${sourceHref(L, linkedPoem.source, linkedPoem.author, `poem:${linkedPoem.id}`)}"`), "a poem whose book is here links it", linkedPoem.id);
+  }
+  const ah = fs.readFileSync(path.join(SITE, "authors", "index.html"), "utf8");
+  const rows = [...ah.matchAll(/class="?lib-item lc-row author-row"? data-id="?([a-z0-9-]+)/g)].map((m) => m[1]);
+  chk(rows.length === X.authors.length && new Set(rows).size === rows.length, "/authors/ lists every author once", `${rows.length}`);
+  const lib = fs.readFileSync(path.join(SITE, "library", "index.html"), "utf8");
+  const map = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
+  chk(/href="?\/authors\/"?/.test(lib) && /href="?\/authors\/"?/.test(map), "the library page and the site map link /authors/");
+}
+
+const B = process.env.BASE_URL;
+if (B) {
+  console.log("\n## C. In a browser");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  /* An author's entry. The one with the most books and quotes both. */
+  const twain = X.authors.filter((a) => a.counts.book && a.counts.quote).sort((a, b) => b.total - a.total)[0];
+  await page.goto(`${B}/authors/?a=${twain.slug}`, { waitUntil: "load" });
+  await page.waitForSelector("#author-works .author-works", { timeout: 15000 }).catch(() => {});
+  const entry = await page.evaluate(() => ({
+    h1: document.getElementById("authors-title").textContent,
+    list: getComputedStyle(document.getElementById("author-index")).display,
+    books: [...document.querySelectorAll("#author-book-list a")].map((a) => a.getAttribute("href")),
+    lists: [...document.querySelectorAll(".author-works__list--lists a")].map((a) => [a.getAttribute("href"), a.textContent]),
+  }));
+  chk(entry.h1 === twain.name && entry.list === "none", "an author's address shows their entry, headed by their name, in place of the list", JSON.stringify([entry.h1, entry.list]));
+  chk(entry.books.length === twain.counts.book && entry.books.every((h) => pages.has(h)), "it lists each of their books, linked to its page", `${entry.books.length} of ${twain.counts.book}`);
+  const ql = entry.lists.find(([h]) => h.startsWith("/quotes/?by="));
+  chk(!!ql, "it links their quotes in the quotes list", JSON.stringify(entry.lists));
+  if (ql) {
+    await page.goto(`${B}${ql[0]}`, { waitUntil: "load" });
+    await page.waitForFunction(() => !document.querySelector("[data-lc-results]").hasAttribute("data-lc-wait") && document.querySelector("#quotes-count"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const count = await page.evaluate(() => Number((document.getElementById("quotes-count").textContent.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")));
+    chk(count === Number(ql[1].match(/\d+/)[0]), "the quotes list it opens holds that many, all theirs", `${count}, "${ql[1]}"`);
+  }
+  await page.goto(`${B}/authors/?a=no-such-author`, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  const none = await page.evaluate(() => [document.getElementById("author-missing").textContent, getComputedStyle(document.getElementById("author-index")).display]);
+  chk(/no author at this address/.test(none[0]) && none[1] !== "none", "an address that names no author says so, with the list", JSON.stringify(none));
+  await page.goto(`${B}/authors/`, { waitUntil: "load" });
+  await page.fill("#authors-search", twain.name.split(" ").pop());
+  await page.waitForTimeout(800);
+  const found = await page.evaluate(() => [...document.querySelectorAll(".author-row:not([hidden])")].map((r) => r.dataset.id));
+  chk(found.includes(twain.slug), "the list of authors finds one by name", JSON.stringify(found.slice(0, 4)));
+
+  /* A quote whose book is here, on the practice page. */
+  const q = quotes.find((x) => x.source && X.quoteWork.get(x.id) && X.quoteWork.get(x.id).kind === "book" && L.a[x.author] && x.text.length < 120 && /^[A-Za-z ,.;']+$/.test(x.text));
+  await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${q.id}`, { waitUntil: "load" });
+  await page.waitForSelector("#tt-caption a.src-link", { timeout: 15000 }).catch(() => {});
+  const cap = await page.evaluate(() => [...document.querySelectorAll("#tt-caption a.src-link")].map((a) => ({ href: a.getAttribute("href"), label: a.getAttribute("aria-label"), text: a.textContent })));
+  const aHref = `/authors/?a=${L.a[q.author]}`;
+  const wHref = sourceHref(L, q.source, q.author, `quote:${q.id}`);
+  chk(cap.some((c) => c.href === aHref && c.label.startsWith(q.author)) && cap.some((c) => c.href === wHref && c.label.startsWith(c.text)), "under a quote, its author and its book are links, each named for a screen reader by the words it shows", JSON.stringify(cap));
+  /* Reached by Tab from the text. */
+  const tabbed = [];
+  for (let i = 0; i < 40 && tabbed.length < 2; i++) {
+    await page.keyboard.press("Tab");
+    const h = await page.evaluate(() => (document.activeElement && document.activeElement.closest("#tt-caption") ? document.activeElement.getAttribute("href") : null));
+    if (h && !tabbed.includes(h)) tabbed.push(h);
+  }
+  chk(tabbed.includes(aHref) && tabbed.includes(wHref), "Tab reaches both", JSON.stringify(tabbed));
+  /* In the middle of a run, following one pauses it. The page is held
+     back from leaving, to read the run after. */
+  await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${q.id}`, { waitUntil: "load" });
+  await page.waitForSelector("#tt-caption a.src-link", { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  await page.keyboard.type(q.text.slice(0, 6), { delay: 40 });
+  await page.waitForTimeout(600);
+  const paused = await page.evaluate((h) => {
+    document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+    const before = !!(window.__tt && window.__tt.running && !window.__tt._pauseAt);
+    document.querySelector(`#tt-caption a.src-link[href="${h}"]`).click();
+    return { before, after: !!(window.__tt && window.__tt._userPaused && window.__tt._pauseAt) };
+  }, wHref);
+  chk(paused.before && paused.after, "following one in the middle of a run pauses the run first", JSON.stringify(paused));
+
+  /* A quote whose work is not here: plain. */
+  const plainQ = quotes.find((x) => x.source && !sourceHref(L, x.source, x.author, `quote:${x.id}`) && !L.a[x.author]);
+  if (plainQ) {
+    await page.goto(`${B}/practice/?mode=quote&quote=id&qid=${plainQ.id}`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-caption .tt-attribution__source", { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const n = await page.evaluate(() => [document.querySelectorAll("#tt-caption a").length, (document.querySelector("#tt-caption") || {}).textContent || ""]);
+    chk(n[0] === 0 && n[1].includes(plainQ.source.slice(0, 10)), "a quote whose work is not here, by someone with one text, names both without a link", JSON.stringify(n));
+  }
+
+  /* The reader's byline. */
+  await page.goto(`${B}/read/?quote=${q.id}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__byline a.src-link", { timeout: 15000 }).catch(() => {});
+  const rb = await page.evaluate(() => [...document.querySelectorAll(".reader__byline a.src-link")].map((a) => a.getAttribute("href")));
+  chk(rb.includes(aHref) && rb.includes(wHref), "the reader's byline links the quote's author and book", JSON.stringify(rb));
+
+  /* The site search. */
+  await page.goto(`${B}/search/?q=${encodeURIComponent(twain.name)}`, { waitUntil: "load" });
+  await page.waitForFunction((h) => !!document.querySelector(`a[href="${h}"]`), `/authors/?a=${twain.slug}`, { timeout: 15000 }).catch(() => {});
+  const hit = await page.evaluate((h) => !!document.querySelector(`a[href="${h}"]`), `/authors/?a=${twain.slug}`);
+  chk(hit, "the site search finds an author by name", twain.name);
+  chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
