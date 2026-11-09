@@ -162,8 +162,17 @@ The owner allowed CC BY-SA word data, with credit, on 2026-11-02. NonCommercial,
 | Basque | `eu-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/eu/eu_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
 | Galician | `gl-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/gl/gl_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
 | English | `misspellings` | https://en.wikipedia.org/wiki/Commonly_misspelled_English_words | CC BY-SA 4.0 | 2026-11-02 |
+| Slovenian | `sl-1k`, `sl-5k` | wordfreq 3.1.1, language "sl" (same URL) | CC BY-SA 4.0 | 2026-11-09 |
+| Albanian | `sq-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/sq/sq_50k.txt | CC BY-SA 4.0 | 2026-11-09 |
+| Bosnian | `bs-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/bs/bs_50k.txt | CC BY-SA 4.0 | 2026-11-09 |
+| Arabic | `ar-1k` | wordfreq 3.1.1, language "ar" (same URL) | CC BY-SA 4.0 | 2026-11-09 |
+| Hebrew | `he-1k` | wordfreq 3.1.1, language "he" (same URL) | CC BY-SA 4.0 | 2026-11-09 |
+| Persian | `fa-1k` | wordfreq 3.1.1, language "fa" (same URL) | CC BY-SA 4.0 | 2026-11-09 |
+| Urdu | `ur-1k` | wordfreq 3.1.1, language "ur" (same URL) | CC BY-SA 4.0 | 2026-11-09 |
 
 These languages' Tatoeba exports, listed above, are still read: Tatoeba's capitals vote the names out of the published lists.
+
+The seven languages added on 2026-11-09 read their Tatoeba exports (the weekly export of 2026-11-07) the same way, for the vote only; no Tatoeba list is made for them: Slovenian https://downloads.tatoeba.org/exports/per_language/slv/slv_sentences.tsv.bz2, Albanian https://downloads.tatoeba.org/exports/per_language/sqi/sqi_sentences.tsv.bz2, Bosnian https://downloads.tatoeba.org/exports/per_language/bos/bos_sentences.tsv.bz2, Arabic https://downloads.tatoeba.org/exports/per_language/ara/ara_sentences.tsv.bz2, Hebrew https://downloads.tatoeba.org/exports/per_language/heb/heb_sentences.tsv.bz2, Persian https://downloads.tatoeba.org/exports/per_language/pes/pes_sentences.tsv.bz2 and Urdu https://downloads.tatoeba.org/exports/per_language/urd/urd_sentences.tsv.bz2 (CC BY 2.0 FR). Arabic and Hebrew script have no capital letters, so names and places were taken out of those four lists by reading them. The Slovenian list was read with the Slovenian Hunspell dictionary (dictionary-sl 3.0.0) and the Bosnian one with the Croatian (dictionary-hr 2.0.0) as lookups at build time; neither dictionary is shipped or copied.
 
 ### British spelling (2026-11-07)
 
@@ -233,11 +242,11 @@ Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the 
 
 Every row was re-checked on 2026-10-08: each licence file was fetched and compared with the GitHub licence API, and none is copyleft or non-commercial. The MIT licence asks for its copyright notice to travel with the work. Since 1 November 2026 each palette ships in a file of its own, `/assets/css/themes/<id>.css` (before that, all of them were inside `global.css`), so each project's copyright line, the MIT text and the full Apache-2.0 text (Tokyo Night; that project has no NOTICE file) are in `src/assets/vendor/licenses/colour-themes-LICENSES.txt`, published at `/assets/vendor/licenses/colour-themes-LICENSES.txt`, and every third-party theme's file opens with a `/*!` comment pointing there (see `notice` in `src/_data/themes.js`). Gruvbox is the weakest row: its repository has no LICENSE file and no copyright line, only "MIT/X11" in the README and `"license": "MIT"` in package.json, so it is credited to its author, Pavel Pertsev (morhetz). Re-read on 2026-10-15 and unchanged. The author has declared MIT twice, in the README and in package.json, and the palette is credited, so it stays; if the author ever adds a LICENSE file with different terms, this row is the one to revisit. The Zenburn values are the base16 scheme by elnawe in tinted-theming/schemes.
 
-EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with no audio file; the recorded sets are listed under "Recorded key sounds" below.
+EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Since 2026-11-09 a word list in Arabic or Hebrew script draws its letters in Noto Naskh Arabic or Noto Sans Hebrew (`SCRIPT_FONTS` in the same file), served by Bunny Fonts in the same way, only when such a list is chosen, under the SIL Open Font License 1.1 (google/fonts `ofl/notonaskharabic`, `ofl/notosanshebrew`). Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with no audio file; the recorded sets are listed under "Recorded key sounds" below.
 
 ## Keyboard layouts
 
-The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from another typing site.
+The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on each layout (the numpad has no registry row). Key positions are facts. The first 31 were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). The 38 added on 2026-11-09 were read from xkeyboard-config (below). Nothing was taken from another typing site.
 
 ### Verified against
 
@@ -277,6 +286,55 @@ Every entry was compared key by key (base and Shift layers, the ISO extra key, d
 | sturdy | author's page https://oxey.dev/sturdy/index.html as archived by the Wayback Machine in 2024 (the live page returned 404 on the day); re-checked 2026-10-17 against the live page, now at https://oxey.dev/layouts/sturdy/index.html (source: https://github.com/O-X-E-Y/layouts, `sturdy/index.html`) | verified |
 | semimak | author's post https://semilin.github.io/blog/semimak and its image https://semilin.dev/static/semimak.avif | verified |
 | numpad | geometry only (`NUMPAD_KEYS` in layouts.js), no registry row | not applicable |
+
+### Added 2026-11-09, read from xkeyboard-config
+
+These 38 layouts were read key by key from xkeyboard-config 2.41 (the xkb-data package of Ubuntu 24.04, https://www.freedesktop.org/wiki/Software/XKeyboardConfig/), by compiling each layout for a pc105 board with libxkbcommon and reading its first two levels, the extra ISO key and its dead keys. The registry records the layout and variant in each entry's `xkb` field. Three things were changed on purpose: the Arabic lam-alef keys, which xkb writes as presentation forms (U+FEFB and the like), are written as the two letters they type, as Windows types them; US International's ' and " keys are dead keys drawn as themselves (`deadMap`); and the IntlBackslash key is left out where it would repeat a character of its layer, or where the layout is sold on ANSI boards (Arabic, Urdu, Lithuanian, Belarusian, as Russian already was). The key beside Enter on Neo and Bone is their third-layer modifier and types nothing here (`blank`). xkeyboard-config is distributed under MIT/X11-style terms; its notice is:
+
+> Permission to use, copy, modify, distribute, and sell this software and its documentation for any purpose is hereby granted without fee, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of the copyright holder(s) not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. The copyright holder(s) makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+
+| Layout | Read from |
+|---|---|
+| us-intl | xkb us(intl) |
+| canadian-fr | xkb ca(basic) |
+| canadian-multi | xkb ca(multix) |
+| azerty-be | xkb be(basic) |
+| azerty-afnor | xkb fr(afnor) |
+| qwertz-ch | xkb ch(basic) |
+| qwertz-ch-fr | xkb ch(fr) |
+| portuguese | xkb pt(basic) |
+| spanish-latam | xkb latam(basic) |
+| icelandic | xkb is(basic) |
+| estonian | xkb ee(basic) |
+| lithuanian | xkb lt(basic) |
+| slovak | xkb sk(basic) |
+| croatian | xkb hr(basic) |
+| romanian | xkb ro(std) |
+| turkish-f | xkb tr(f) |
+| albanian | xkb al(basic) |
+| esperanto | xkb epo(basic) |
+| belarusian | xkb by(basic) |
+| bulgarian | xkb bg(basic) |
+| bulgarian-phonetic | xkb bg(phonetic) |
+| serbian | xkb rs(basic) |
+| macedonian | xkb mk(basic) |
+| greek | xkb gr(basic) |
+| arabic | xkb ara(basic) |
+| persian | xkb ir(basic) |
+| urdu | xkb pk(basic) |
+| hebrew | xkb il(basic) |
+| dvorak-uk | xkb gb(dvorak) |
+| dvorak-es | xkb es(dvorak) |
+| svorak | xkb se(svdvorak) |
+| dvorak-no | xkb no(dvorak) |
+| colemak-dh-iso | xkb us(colemak_dh_iso) |
+| bepo | xkb fr(bepo) |
+| neo | xkb de(neo) |
+| bone | xkb de(bone) |
+| qgmlwy | xkb us(carpalx) |
+| qgmlwb | xkb us(carpalx-full) |
+
+The terms of the two alternative layouts with a project of their own were read on 2026-11-09. The bépo project (https://bepo.fr/wiki/Licence) says the layout and its site's text are under CC BY-SA and the GFDL, and its programs under the GPL. The Neo project (https://neo-layout.org/Beitragen/Lizenzfragen/) puts its texts and pictures under CC BY-SA 3.0 DE and its drivers under the GPL v3. No file of either project was used: the arrangements were read from xkeyboard-config's own symbols files, and an arrangement of keys is a fact about the layout, as the rest of this section treats it. Both are credited under the layout picker in Settings and in `/humans.txt` ("The bépo layout, by the bépo project", "Neo and Bone, by the Neo project"). Whether the bépo project's licence claim on the arrangement asks for more than that credit is a question for the owner.
 
 Workman's terms (https://github.com/workman-layout/Workman, LICENSE, read 2026-10-08): the layout is public and free to implement without permission or fees; attribution is requested, with the suggested wording "The Workman Keyboard Layout created by OJ Bucao. https://workmanlayout.org"; the name "Workman" is reserved for the unmodified alphabetic arrangement. The registry's arrangement is the unmodified one, so the name stands. The credit is given in that wording under the layout picker in Settings (`credit` on the registry entry, printed by `src/settings.njk`) and in `/humans.txt`. The terms of the other alternative layouts were read on 2026-10-15, from each author's own repository where one exists. Norman (https://github.com/deekayen/norman, LICENSE) and Colemak-DH (https://github.com/ColemakMods/mod-dh, LICENSE) are dedicated to the public domain under CC0 1.0, which asks for nothing. Engram (https://github.com/binarybottle/engram), Gallium (https://github.com/GalileoBlues/Gallium) and Semimak (https://github.com/semilin/semimak, and the post's source in https://github.com/semilin/semilin.github.io, src/blog/semimak.org) state no licence and ask for no credit anywhere in the repository or the post. Colemak and Sturdy could not be read that day (colemak.com and oxey.dev did not resolve from the machine doing the check) and were read on 2026-10-17:
 

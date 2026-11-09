@@ -103,7 +103,7 @@ export const FALLBACK_FOR = { cyrillic: "noto-sans-mono", greek: "noto-sans-mono
 
 /* What the notices call a script, and the languages a family can lack.
    scripts/check-word-lists.mjs holds both maps to src/_data/languages.js. */
-export const SCRIPT_NAMES = { cyrillic: "Cyrillic", greek: "Greek", vietnamese: "Vietnamese" };
+export const SCRIPT_NAMES = { cyrillic: "Cyrillic", greek: "Greek", vietnamese: "Vietnamese", arabic: "Arabic", hebrew: "Hebrew" };
 export const LANG_NAMES = { az: "Azerbaijani", eo: "Esperanto", mk: "Macedonian", sk: "Slovak", sr: "Serbian", tr: "Turkish" };
 
 /* The script each language list needs beyond Latin, by language code. */
@@ -111,6 +111,21 @@ export const SCRIPT_BY_LANG = {
   ru: "cyrillic", uk: "cyrillic", be: "cyrillic", bg: "cyrillic", mk: "cyrillic", sr: "cyrillic",
   el: "greek",
   vi: "vietnamese",
+  ar: "arabic", fa: "arabic", ur: "arabic",
+  he: "hebrew",
+};
+
+/* Scripts no monospaced typing font draws (added 2026-11-09 with the
+   right-to-left languages). A list in one is not moved to a stand-in
+   family with a notice: the chosen font is kept for digits and marks,
+   and this face, put first in the stack for the visit (look.js), draws
+   the letters. Both are Noto (SIL Open Font License 1.1), served by
+   Bunny Fonts like the typing fonts. Noto Naskh Arabic carries the
+   whole Arabic block, so it draws Persian and Urdu letters too
+   (U+0600 to U+06FF, read from Bunny's unicode-range on 2026-11-09). */
+export const SCRIPT_FONTS = {
+  arabic: { family: "Noto Naskh Arabic", slug: "noto-naskh-arabic", licence: "OFL-1.1" },
+  hebrew: { family: "Noto Sans Hebrew", slug: "noto-sans-hebrew", licence: "OFL-1.1" },
 };
 
 export function fontById(id) {

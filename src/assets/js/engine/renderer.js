@@ -362,6 +362,9 @@ export class Renderer {
        then draws text and caret mirrored together. Only when the cache
        is rebuilt, never on a keystroke. */
     const flipped = this.container.classList.contains("tt-text--flipped");
+    /* Which way the text runs. Read here, where the cache is rebuilt
+       (a new text, a resize), never on a key. */
+    this._rtl = getComputedStyle(this.container).direction === "rtl";
     if (flipped) this.container.classList.add("tt-text--measuring");
     const cr = this.container.getBoundingClientRect();
     const ir = this.inner.getBoundingClientRect();
@@ -711,7 +714,19 @@ export class Renderer {
     // end-of-text in those modes; the unified path fixes that.
     const past = i >= n || !this.chars[i];
     const k = (past ? n - 1 : i) * 4;
-    const x = past ? this._pos[k] + this._pos[k + 2] : this._pos[k];
+    /* Right to left (an Arabic, Hebrew, Persian or Urdu list; the page
+       sets dir="rtl" on the text): a letter's leading edge is its right
+       side. A bar cursor stands there; a cursor drawn over the letter's
+       cell (block, underline and the like) is drawn from its left side,
+       as it is in a left-to-right text, so it covers the letter. Past the
+       end, both go to the far side of the last letter. */
+    let x;
+    if (this._rtl) {
+      const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
+      x = past ? this._pos[k] - (bar ? 0 : this._pos[k + 2]) : this._pos[k] + (bar ? this._pos[k + 2] : 0);
+    } else {
+      x = past ? this._pos[k] + this._pos[k + 2] : this._pos[k];
+    }
     const y = this._pos[k + 1];
     const h = this._pos[k + 3];
 
@@ -728,7 +743,11 @@ export class Renderer {
     if (cont.classList.contains("tt-text--tape")) {
       // contX is already the char's untransformed x, so the old
       // char0-delta bookkeeping (_tapeChar0X) is no longer needed.
-      this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
+      /* Right to left, the tape runs the other way: the text slides
+         right, and the cursor stops as far in from the right edge. */
+      this._tapeTarget = this._rtl
+        ? Math.min(0, contX - this._contW * (1 - this.tapeAt))
+        : Math.max(0, contX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
       this._startTapeAnim();
@@ -893,7 +912,7 @@ export class Renderer {
       if (Math.abs(delta) < 0.5) next = target;
       else next = current + delta * 0.28;
       this._tapeShift = next;
-      this.inner.style.transform = next > 0 ? `translateX(${-next}px)` : "";
+      this.inner.style.transform = next !== 0 ? `translateX(${-next}px)` : "";
       // Caret tracks the typed char's POST-transform viewport x.
       const caretX = (this._tapeCaretContentX || 0) - next;
       this.caret.style.left = caretX + "px";

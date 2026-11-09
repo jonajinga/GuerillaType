@@ -20,6 +20,7 @@ import { isPositional, positionalText, positionalChars, untypeable, resolveDrill
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
+import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
@@ -34,7 +35,7 @@ import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-tex
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
-import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
+import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
@@ -2368,6 +2369,13 @@ function startEngine(target) {
   burstQ.length = 0;
   warned = false;
   applySpeedUnit();
+  /* An Arabic, Hebrew, Persian or Urdu list runs right to left. Set
+     before the engine draws the text, so the renderer measures it
+     that way from the first letter. A run with Mixed languages keeps
+     the first list's direction (that modifier offers no list written
+     right to left). */
+  if (dirForList(listLang() ? state.language : "") === "rtl") textEl.setAttribute("dir", "rtl");
+  else textEl.removeAttribute("dir");
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
     autoSkip: isWiki() && state._keyless ? state._keyless : null,
@@ -2588,12 +2596,12 @@ function startEngine(target) {
   if (prefs.showVirtualKeyboard && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard). */
     const look = keyboardLook(prefs);
-    mountLiveKeyboard(runLayout(), look);
+    mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
-    rememberKeyboardBox(boxKey(runLayout(), look));
+    rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
   } else {
     showLiveKeyboard(false);
@@ -5048,7 +5056,7 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(next, keyboardLook(pr));
+    mountLiveKeyboard(drawnLayout(pr, next), keyboardLook(pr));
     setKeyboardMode(pr.keyboardMode);
     setKeyboardSize(pr.keyboardSize);
     showLiveKeyboard(true);
@@ -5164,7 +5172,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(set.layout || "qwerty", keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -5610,7 +5618,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;

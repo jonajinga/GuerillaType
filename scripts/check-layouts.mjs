@@ -50,7 +50,12 @@ const { readFileSync } = await import("node:fs");
 // Resolves its word files off the working directory: run from the repo root.
 const WORDLIST_COUNT = (await import("../src/_data/wordlists.js")).default.length;
 
-const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian", "abnt2", "nordic", "danish", "norwegian", "polish", "czech", "hungarian", "turkish-q", "russian", "ukrainian", "dvorak", "dvorak-l", "dvorak-r", "dvorak-prog", "colemak", "colemak-dh", "workman", "norman", "halmak", "engram", "graphite", "canary", "gallium", "sturdy", "semimak", "numpad"];
+const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian", "abnt2", "nordic", "danish", "norwegian", "polish", "czech", "hungarian", "turkish-q", "russian", "ukrainian", "dvorak", "dvorak-l", "dvorak-r", "dvorak-prog", "colemak", "colemak-dh", "workman", "norman", "halmak", "engram", "graphite", "canary", "gallium", "sturdy", "semimak", "numpad",
+  // 2026-11-09: read from xkeyboard-config 2.41 (layout-registry.js says how).
+  "us-intl", "canadian-fr", "canadian-multi", "azerty-be", "azerty-afnor", "qwertz-ch", "qwertz-ch-fr", "portuguese", "spanish-latam",
+  "icelandic", "estonian", "lithuanian", "slovak", "croatian", "romanian", "turkish-f", "albanian", "esperanto",
+  "belarusian", "bulgarian", "bulgarian-phonetic", "serbian", "macedonian", "greek", "arabic", "persian", "urdu", "hebrew",
+  "dvorak-uk", "dvorak-es", "svorak", "dvorak-no", "colemak-dh-iso", "bepo", "neo", "bone", "qgmlwy", "qgmlwb"];
 const WIDTHS = [13, 13, 11, 10];
 
 console.log("## A. The registry");
@@ -66,7 +71,9 @@ for (const e of REGISTRY) {
     e[layer].forEach((row, ri) => {
       const chars = Array.from(row);
       if (chars.length !== WIDTHS[ri]) problems.push(`${layer} row ${ri} has ${chars.length} keys, not ${WIDTHS[ri]}`);
-      for (const c of chars) { if (seen.has(c)) problems.push(`${layer} repeats ${JSON.stringify(c)}`); seen.add(c); }
+      /* A blank key ("", a Neo modifier) is not a character; a twin is a
+         character the layout puts on two keys on purpose. */
+      for (const c of chars) { if (c && seen.has(c) && !(e.twins || "").includes(c)) problems.push(`${layer} repeats ${JSON.stringify(c)}`); seen.add(c); }
     });
     if (e.intl) { const c = e.intl[layer === "base" ? 0 : 1]; if (!c || seen.has(c)) problems.push(`${layer} IntlBackslash repeats or is empty`); }
   }
@@ -74,7 +81,9 @@ for (const e of REGISTRY) {
   const codes = L.ROW_CODES.flat().concat(e.intl ? ["IntlBackslash"] : []);
   const unfingered = codes.filter((c) => !(built.codes[c] && built.codes[c].finger >= 1 && built.codes[c].finger <= 8));
   if (unfingered.length) problems.push(`no finger for ${unfingered.join(" ")}`);
-  const untranslated = codes.filter((c) => !L.translateCode(e.id, c, false) || !L.translateCode(e.id, c, true));
+  const untranslated = codes.filter((c) => !(e.blank || []).includes(c) && (!L.translateCode(e.id, c, false) || !L.translateCode(e.id, c, true)));
+  const wrongBlank = (e.blank || []).filter((c) => L.translateCode(e.id, c, false) !== null);
+  if (wrongBlank.length) problems.push(`blank keys type something: ${wrongBlank.join(" ")}`);
   if (untranslated.length) problems.push(`no character for ${untranslated.join(" ")}`);
   const drawn = L.layoutRows(e.id).flat().length;
   if (drawn !== codes.length) problems.push(`draws ${drawn} caps for ${codes.length} keys`);

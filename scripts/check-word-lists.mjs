@@ -52,6 +52,8 @@ const EXPECTED_LANGS = [
   "es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk",
   // 2026-11-01 (plans/parity.md, section 3).
   "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "la", "bg", "sr", "mk", "be", "el",
+  // 2026-11-09: three more in Latin script and the first four written right to left.
+  "sl", "sq", "bs", "ar", "he", "fa", "ur",
 ];
 const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
 /* Licences this project may ship word data under. NonCommercial,
@@ -104,7 +106,7 @@ chk(new Set(codes).size === codes.length, "no language code is in the table twic
 for (const l of LANGUAGES) {
   const allowed = new Set(Array.from(l.letters + (l.marks || "")));
   const problems = [];
-  if (!["Latn", "Cyrl", "Grek"].includes(l.script)) problems.push(`script ${l.script}`);
+  if (!["Latn", "Cyrl", "Grek", "Arab", "Hebr"].includes(l.script)) problems.push(`script ${l.script}`);
   if (l.letters !== l.letters.normalize("NFC")) problems.push("alphabet not NFC");
   if (new Set(Array.from(l.letters)).size !== Array.from(l.letters).length) problems.push("alphabet repeats a letter");
   if (!/^['-]*$/.test(l.marks || "")) problems.push("marks beyond apostrophe and hyphen");
@@ -141,19 +143,27 @@ for (const l of LANGUAGES) {
    cannot import this table, so the two are held together here. */
 console.log("\n## B2. Typing fonts know every language's script");
 {
-  const want = (l) => (l.script === "Cyrl" ? "cyrillic" : l.script === "Grek" ? "greek" : l.code === "vi" ? "vietnamese" : null);
+  const want = (l) => (l.script === "Cyrl" ? "cyrillic" : l.script === "Grek" ? "greek" : l.script === "Arab" ? "arabic" : l.script === "Hebr" ? "hebrew" : l.code === "vi" ? "vietnamese" : null);
   const wrong = LANGUAGES.filter((l) => FONTS.scriptForWordlist(`${l.code}-1k`) !== want(l)).map((l) => `${l.code}: ${FONTS.scriptForWordlist(`${l.code}-1k`)}`);
   chk(wrong.length === 0, "scriptForWordlist names the script of every language list", few(wrong));
   const stray = Object.keys(FONTS.SCRIPT_BY_LANG).filter((c) => !codes.includes(c));
   chk(stray.length === 0, "and names no language the table lacks", few(stray));
   const scripts = new Set(LANGUAGES.map(want).filter(Boolean));
-  const noName = [...scripts].filter((sc) => !FONTS.SCRIPT_NAMES[sc] || !FONTS.FALLBACK_FOR[sc]);
-  chk(noName.length === 0, "every script has a name for the notice and a stand-in family", few(noName));
+  /* Arabic and Hebrew script have no monospaced family: their own face
+     (SCRIPT_FONTS) goes first in the stack instead of a stand-in. */
+  const noName = [...scripts].filter((sc) => !FONTS.SCRIPT_NAMES[sc] || !(FONTS.FALLBACK_FOR[sc] || FONTS.SCRIPT_FONTS[sc]));
+  chk(noName.length === 0, "every script has a name for the notice and a stand-in family or a face of its own", few(noName));
+  const sfBad = Object.entries(FONTS.SCRIPT_FONTS).filter(([sc, f]) => !scripts.has(sc) || !f.family || !/^[a-z-]+$/.test(f.slug || "") || f.licence !== "OFL-1.1").map(([sc]) => sc);
+  chk(sfBad.length === 0, "each script face serves a script in the table, by a Bunny slug, under the OFL", few(sfBad));
+  const { dirForList, RTL_LANGS } = await import("../src/assets/js/engine/text-direction.js");
+  const dirWrong = LANGUAGES.filter((l) => (dirForList(`${l.code}-1k`) === "rtl") !== (l.script === "Arab" || l.script === "Hebr")).map((l) => l.code);
+  const dirStray = [...RTL_LANGS].filter((c) => !codes.includes(c));
+  chk(dirWrong.length === 0 && dirStray.length === 0, "the typing surface runs right to left for exactly the Arabic- and Hebrew-script lists", few(dirWrong.concat(dirStray)));
   const lacked = [...new Set(FONTS.TYPING_FONTS.flatMap((f) => f.lacks || []))];
   const badLack = lacked.filter((c) => { const l = LANGUAGES.find((x) => x.code === c); return !l || FONTS.LANG_NAMES[c] !== l.name; });
   chk(lacked.length > 0 && badLack.length === 0, "every language a family lacks is in the table, named as the table names it", few(badLack));
   const standIns = [...new Set(Object.values(FONTS.FALLBACK_FOR))].map((id) => FONTS.fontById(id));
-  const weak = standIns.filter((f) => !f || (f.lacks || []).length || [...scripts].some((sc) => !f.scripts.includes(sc))).map((f) => (f ? f.id : "missing"));
+  const weak = standIns.filter((f) => !f || (f.lacks || []).length || [...scripts].some((sc) => !FONTS.SCRIPT_FONTS[sc] && !f.scripts.includes(sc))).map((f) => (f ? f.id : "missing"));
   chk(standIns.length > 0 && weak.length === 0, "the stand-in family draws every script and every language", few(weak));
   const pt = FONTS.fontById("pt-mono"), noto = FONTS.fontById("noto-sans-mono");
   chk(!FONTS.fontCovers(pt, null, "az") && FONTS.fontCovers(noto, null, "az") && !FONTS.fontCovers(pt, "greek", "el") && FONTS.fontCovers(pt, "cyrillic", "ru"),

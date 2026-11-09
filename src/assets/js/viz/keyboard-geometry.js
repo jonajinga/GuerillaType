@@ -19,6 +19,16 @@
    those two with a gap between the hands; which hand a key belongs to
    is a fact about the physical key (the 6, Y, H and N keys start the
    right hand), so the split falls in the same place for every layout.
+   "alice" (added 2026-11-09) is the split board with each half turned
+   inward, ALICE_TURN degrees, the way an Alice-style ergonomic board
+   is built: the inner ends of the rows rise toward the middle. The
+   turn is carried on each cap (rot, around px, py in drawing units)
+   and the box is worked out from the turned corners. "steno" and
+   "steno-matrix" draw the keys a stenography program uses on an
+   ordinary keyboard (Plover's map): the top and home rows from Q and A
+   to [ and ', the number bar, and C V and N M for the thumbs' vowels,
+   in staggered rows or in straight columns split between the hands.
+   They draw no Tab, Shift or Enter, whatever the key count.
 
    KEY COUNTS. "letters" draws the three letter rows and the space bar,
    trimmed at each end to the keys that carry letters (Dvorak keeps its
@@ -36,7 +46,7 @@
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 
-export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix"];
+export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
 export const KB_LABELS = ["lower", "upper", "blank", "shift"];
 export const KB_KEYS = ["letters", "numbers", "full"];
 export const KB_LOOK_DEFAULTS = { shape: "staggered", labels: "lower", keys: "numbers" };
@@ -51,6 +61,19 @@ export function keyboardLook(prefs) {
     labels: KB_LABELS.includes(p.keyboardLabels) ? p.keyboardLabels : KB_LOOK_DEFAULTS.labels,
     keys: KB_KEYS.includes(p.keyboardKeys) ? p.keyboardKeys : KB_LOOK_DEFAULTS.keys,
   };
+}
+
+/* The layout the drawing shows (Settings > Keyboard > On-screen
+   keyboard > Layout the keyboard draws, added 2026-11-09): the
+   keyboard layout itself unless another is chosen, for someone who
+   types one layout but wants to see where keys sit on another. A
+   numpad run always draws the numpad, and an id that is no longer a
+   layout draws the typing layout. */
+export function drawnLayout(prefs, typingLayout) {
+  const own = typingLayout || "qwerty";
+  const pick = prefs && prefs.keyboardLayout;
+  if (own === "numpad" || !pick || pick === "numpad" || !getLayout(pick)) return own;
+  return pick;
 }
 
 /* What the drawing's box depends on: the layout, and the shape and key
@@ -109,9 +132,11 @@ function rowSpan(row, ri, keys) {
 export function keyboardCaps(layoutId, look) {
   const l = look || KB_LOOK_DEFAULTS;
   const lay = getLayout(layoutId) || getLayout("qwerty");
+  if (l.shape === "steno" || l.shape === "steno-matrix") return stenoCaps(lay, l);
   const iso = lay.form === "iso";
   const matrix = l.shape === "matrix" || l.shape === "split-matrix";
-  const split = l.shape === "split" || l.shape === "split-matrix";
+  const alice = l.shape === "alice";
+  const split = l.shape === "split" || l.shape === "split-matrix" || alice;
   const full = l.keys === "full";
   let rows = layoutRows(lay.id);
   /* ABNT2's thirteenth bottom-row key sits on every ABNT2 board, so it
@@ -202,7 +227,78 @@ export function keyboardCaps(layoutId, look) {
   }
   for (const c of out) caps.push(c);
   const width = Math.max(...out.map((c) => c.x + c.w));
+  if (alice) return turnHalves(caps, width, sy + 1);
   return { caps, width, height: sy + 1 };
+}
+
+/* Alice: each half turned inward around the top of its inner edge, so
+   the rows rise toward the middle. */
+export const ALICE_TURN = 10;
+function capBox(c) {
+  const space = c.kind === "space";
+  const x = c.x * PITCH_X, y = c.y * PITCH_Y + (space ? 6 : 0);
+  return { x, y, w: c.w * PITCH_X - GAP, h: space ? CELL_H - 6 : c.h * PITCH_Y - GAP };
+}
+function turnHalves(caps, width, height) {
+  const left = caps.filter((c) => !c.right), right = caps.filter((c) => c.right);
+  const lx = Math.max(...left.map((c) => c.x + c.w)) * PITCH_X - GAP / 2;
+  const rx = Math.min(...right.map((c) => c.x)) * PITCH_X - GAP / 2;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const c of caps) {
+    c.rot = c.right ? ALICE_TURN : -ALICE_TURN;
+    c.px = c.right ? rx : lx;
+    c.py = 0;
+    const a = (c.rot * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const b = capBox(c);
+    for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) {
+      const tx = c.px + (x - c.px) * cos - (y - c.py) * sin;
+      const ty = c.py + (x - c.px) * sin + (y - c.py) * cos;
+      x0 = Math.min(x0, tx); y0 = Math.min(y0, ty); x1 = Math.max(x1, tx); y1 = Math.max(y1, ty);
+    }
+  }
+  const r = (v) => Math.round(v * 100) / 100;
+  /* The box, in drawing units, with the same room under the board as
+     the other shapes. */
+  const box = [r(x0), r(y0), r(x1 - x0), r(y1 - y0 + 24)];
+  return { caps, width, height, box };
+}
+
+/* A stenography board on an ordinary keyboard (Plover's map). Columns
+   0 to 10 run from Q to [; the right hand starts at column 5 (Y, H, 6).
+   "steno" keeps the keyboard's row stagger; "steno-matrix" lines the
+   columns up and opens a gap between the hands. */
+const STENO_ROWS = [
+  ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus"],
+  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft"],
+  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote"],
+];
+const STENO_THUMBS = [["KeyC", 2], ["KeyV", 3], ["KeyN", 6], ["KeyM", 7]];
+export const STENO_CODES = STENO_ROWS.flat().concat(STENO_THUMBS.map(([c]) => c));
+function stenoCaps(lay, l) {
+  const matrix = l.shape === "steno-matrix";
+  const cells = new Map(layoutRows(lay.id).flat().map((c) => [c.code, c]));
+  const out = [];
+  const firstRow = l.keys === "letters" ? 1 : 0;
+  const stagger = matrix ? [0, 0, 0] : [0, 0.5, 0.75];
+  const gap = (col) => (matrix && col >= 5 ? SPLIT_GAP : 0);
+  const put = (code, x, y) => {
+    const c = cells.get(code);
+    if (!c) return;
+    out.push({ id: c.ch, code, base: c.ch, shift: c.shift, x, y, w: 1, h: 1, finger: c.finger, kind: "char", right: rightHand(code) });
+  };
+  for (let ri = firstRow; ri < STENO_ROWS.length; ri++) {
+    STENO_ROWS[ri].forEach((code, col) => put(code, stagger[ri] + col + gap(col), ri - firstRow));
+  }
+  /* The thumbs' row: C V under D F, N M under J K, a half row lower
+     than a key row would be, as a steno machine's vowel keys sit. */
+  const ty = STENO_ROWS.length - firstRow;
+  for (const [code, col] of STENO_THUMBS) put(code, stagger[2] + col + 0.5 + gap(col), ty);
+  const sy = ty + 1;
+  const sx = Math.min(...out.filter((c) => c.y === ty).map((c) => c.x));
+  const sEnd = Math.max(...out.filter((c) => c.y === ty).map((c) => c.x + c.w));
+  out.push({ id: "_space", code: "Space", base: " ", shift: " ", x: sx, y: sy, w: sEnd - sx, h: 1, finger: "R_thumb", kind: "space", label: "space", right: true });
+  const width = Math.max(...out.map((c) => c.x + c.w));
+  return { caps: out, width, height: sy + 1 };
 }
 
 /* The drawing's viewBox, "0 0 W H", in drawing units. The default board
@@ -214,7 +310,8 @@ export function viewBoxFor(layoutId, look) {
     const pad = 12, cols = 4, rowCount = 5, w = 60, h = 52, g = 6;
     return `0 0 ${cols * (w + g) - g + pad * 2} ${rowCount * (h + g) - g + pad * 2}`;
   }
-  const { width, height } = keyboardCaps(layoutId, look);
+  const { width, height, box } = keyboardCaps(layoutId, look);
+  if (box) return box.join(" ");
   const W = Math.round(width * PITCH_X * 100) / 100;
   const H = (height - 1) * PITCH_Y + CELL_H + 24;
   return `0 0 ${W} ${H}`;

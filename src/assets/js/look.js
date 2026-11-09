@@ -17,7 +17,7 @@
  * THIS machine, so it is also listed in DEVICE_PREFERENCES in
  * sync/merge.js and never leaves the device. */
 
-import { TYPING_FONTS, FALLBACK_FOR, SCRIPT_NAMES, LANG_NAMES, fontById, fontStack, fontCssUrl, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
+import { TYPING_FONTS, FALLBACK_FOR, SCRIPT_NAMES, SCRIPT_FONTS, LANG_NAMES, fontById, fontStack, fontCssUrl, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
 const root = document.documentElement;
 /* The line width in characters and the typing font's advance (setLineWidth). */
@@ -102,6 +102,22 @@ export function reconcileFontForWordlist(wordlistId, prefs) {
   const localName = prefs && prefs.typingFontLocal;
   const id = (prefs && prefs.typingFont) || "jetbrains-mono";
   const row = fontById(id);
+  /* Arabic or Hebrew script: the chosen font stays, and the script's
+     own face goes first in the stack for this visit (SCRIPT_FONTS). */
+  const sf = SCRIPT_FONTS[script];
+  if (sf) {
+    applyTypingFont(id, localName);
+    if (!loaded.has(sf.slug)) {
+      loaded.add(sf.slug);
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.bunny.net/css?family=${sf.slug}:400&display=swap`;
+      link.setAttribute("data-typing-font-link", sf.slug);
+      document.head.appendChild(link);
+    }
+    root.style.setProperty("--font-typing", `"${sf.family}", ${fontStack(row, localName)}`);
+    return null;
+  }
   if (localName || !row || fontCovers(row, script, lang)) {
     applyTypingFont(id, localName);
     return null;

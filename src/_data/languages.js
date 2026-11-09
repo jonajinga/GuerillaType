@@ -36,17 +36,26 @@
    language (CC BY 2.0 FR); `sources` names the exceptions. See the header of build-lang-lists.mjs for
    why Tatoeba and not a news corpus.
 
-   script    "Latn", "Cyrl" or "Grek". The typing fonts that draw each
-             script are recorded in engine/typing-fonts.js (SCRIPT_BY_LANG
-             and each family's `scripts` and `lacks`).
+   script    "Latn", "Cyrl", "Grek", "Arab" or "Hebr". The typing fonts
+             that draw each script are recorded in engine/typing-fonts.js
+             (SCRIPT_BY_LANG and each family's `scripts` and `lacks`).
+             Arabic and Hebrew script are written right to left; the
+             registry marks their lists `dir: "rtl"` (RTL_SCRIPTS below)
+             and the typing surface lays them out that way.
 
-   Languages considered on 2026-11-01 and left out: Afrikaans, Slovenian,
-   Irish, Albanian, Welsh, Bosnian, Uzbek and Mongolian (too few Tatoeba
-   sentences for 1,000 words seen three times); Kabyle, Tatar, Kazakh,
+   Languages considered on 2026-11-01 and left out: Afrikaans,
+   Irish, Welsh, Uzbek and Mongolian (too few Tatoeba
+   sentences for 1,000 words seen three times; Slovenian, Albanian and
+   Bosnian came in on 2026-11-09 from published frequency lists); Kabyle, Tatar, Kazakh,
    Kurdish and Turkmen (no word filter written with enough confidence,
    and for Tatar and Kazakh letters most typing fonts lack); Armenian and
    Georgian (no typing font draws them); the constructed languages other
-   than Esperanto (little demand, and Toki Pona has too few words). */
+   than Esperanto (little demand, and Toki Pona has too few words).
+   Looked at again on 2026-11-09: Afrikaans, Breton, Kazakh and Armenian
+   have under 15,000 words in FrequencyWords and too few Tatoeba
+   sentences, and FrequencyWords' Georgian is Cyrillic subtitles decoded
+   as Georgian, so none of them has a source that passes the bar yet;
+   Malagasy has neither. */
 
 import { tatoeba as tatoebaSource, wordfreq, frequencyWords } from "../../lib/word-sources.js";
 
@@ -69,6 +78,12 @@ const tatoeba = (iso3, retrieved = RETRIEVED) => tatoebaSource(iso3, retrieved);
 // Vietnamese writes tone as a second diacritic on the vowel, which gives
 // 12 vowels x 6 tones. Composing them here instead of typing 72 look-alike
 // characters by hand keeps the set complete and provably NFC.
+/* The 2026-11-09 languages: Slovenian from wordfreq, Albanian and
+   Bosnian from FrequencyWords, and the right-to-left languages from
+   wordfreq. Their Tatoeba exports (the export of 2026-11-07) only vote
+   names out. */
+const RETRIEVED_4 = "2026-11-09";
+
 const VI_VOWELS = ["a", "ă", "â", "e", "ê", "i", "o", "ô", "ơ", "u", "ư", "y"];
 const VI_TONES = [0, 0x300, 0x301, 0x309, 0x303, 0x323].map((cp) => (cp ? String.fromCodePoint(cp) : ""));
 const VI_LETTERS =
@@ -386,6 +401,38 @@ export default [
     hidden: ["la-5k"],
     source: tatoeba("lat", RETRIEVED_2),
   },
+  /* ---- Added 2026-11-09 (plans/parity.md, section 3): Latin script. ---- */
+  {
+    // q w x y only occur in foreign names. r carries a syllable (vrt, smrt).
+    code: "sl", name: "Slovenian", nativeName: "Slovenščina", script: "Latn",
+    letters: "abcčdefghijklmnoprsštuvzž",
+    marks: "",
+    oneLetter: ["a", "h", "i", "k", "o", "s", "v", "z"],
+    lists: ["sl-1k", "sl-5k"],
+    sources: { "sl-1k": wordfreq("sl", RETRIEVED_4), "sl-5k": wordfreq("sl", RETRIEVED_4) },
+    source: tatoeba("slv", RETRIEVED_4),
+  },
+  {
+    // The digraphs (dh, gj, ll, nj, rr, sh, th, xh, zh) are typed as two
+    // letters; w is not Albanian.
+    code: "sq", name: "Albanian", nativeName: "Shqip", script: "Latn",
+    letters: "abcçdeëfghijklmnopqrstuvxyz",
+    marks: "",
+    oneLetter: ["a", "e", "i", "o", "u"],
+    lists: ["sq-1k"],
+    sources: { "sq-1k": frequencyWords("sq", RETRIEVED_4) },
+    source: tatoeba("sqi", RETRIEVED_4),
+  },
+  {
+    // Gaj's Latin alphabet, as Croatian.
+    code: "bs", name: "Bosnian", nativeName: "Bosanski", script: "Latn",
+    letters: "abcčćdđefghijklmnoprsštuvzž",
+    marks: "",
+    oneLetter: ["a", "i", "k", "o", "s", "u"],
+    lists: ["bs-1k"],
+    sources: { "bs-1k": frequencyWords("bs", RETRIEVED_4) },
+    source: tatoeba("bos", RETRIEVED_4),
+  },
   /* ---- Cyrillic. ---- */
   {
     code: "ru", name: "Russian", nativeName: "Русский", script: "Cyrl",
@@ -455,5 +502,56 @@ export default [
     oneLetter: ["η", "ή", "ο"],
     lists: ["el-1k"],
     source: tatoeba("ell", RETRIEVED_2),
+  },
+  /* ---- Right to left (added 2026-11-09). Abjads: short vowels are not
+     written, so the vowel rule of the build does not apply, and there is
+     no capital letter to vote names out with, so names were taken out by
+     reading each list. Diacritics (harakat, niqqud) and the tatweel are
+     not letters here: everyday text leaves them out. ---- */
+  {
+    // The hamza seats (أ إ آ ؤ ئ ء), ta marbuta and alif maqsura are
+    // letters of their own with their own keys.
+    code: "ar", name: "Arabic", nativeName: "العربية", script: "Arab",
+    letters: "ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي",
+    marks: "",
+    oneLetter: [],
+    lists: ["ar-1k"],
+    sources: { "ar-1k": wordfreq("ar", RETRIEVED_4) },
+    source: tatoeba("ara", RETRIEVED_4),
+  },
+  {
+    // The 22 letters and the five final forms, without niqqud.
+    code: "he", name: "Hebrew", nativeName: "עברית", script: "Hebr",
+    letters: "אבגדהוזחטיכךלמםנןסעפףצץקרשת",
+    marks: "",
+    oneLetter: [],
+    lists: ["he-1k"],
+    sources: { "he-1k": wordfreq("he", RETRIEVED_4) },
+    source: tatoeba("heb", RETRIEVED_4),
+  },
+  {
+    // Persian keh and yeh (ک ی), not the Arabic forms, which the build
+    // folds onto them. A word written with the zero-width non-joiner
+    // (می‌شود) is left out: the character is invisible on screen.
+    code: "fa", name: "Persian", nativeName: "فارسی", script: "Arab",
+    letters: "ءآأؤئابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی",
+    marks: "",
+    oneLetter: [],
+    lists: ["fa-1k"],
+    sources: { "fa-1k": wordfreq("fa", RETRIEVED_4) },
+    source: tatoeba("pes", RETRIEVED_4),
+  },
+  {
+    // Urdu heh goal and do-chashmi heh (ہ ھ) and bari yeh (ے) are their
+    // own letters; the Arabic heh, keh and yeh are folded onto Urdu's.
+    // ۂ, ۓ and أ are left out: the Urdu keyboard has no key for them
+    // (they are typed as a letter and a hamza mark, two characters).
+    code: "ur", name: "Urdu", nativeName: "اردو", script: "Arab",
+    letters: "ءآؤئابپتٹثجچحخدڈذرڑزژسشصضطظعغفقکگلمنںوہھیے",
+    marks: "",
+    oneLetter: [],
+    lists: ["ur-1k"],
+    sources: { "ur-1k": wordfreq("ur", RETRIEVED_4) },
+    source: tatoeba("urd", RETRIEVED_4),
   },
 ];

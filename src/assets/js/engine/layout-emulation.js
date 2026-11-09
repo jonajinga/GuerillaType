@@ -53,6 +53,10 @@ import { translateCode, getLayout, keyCellFor } from "./layouts.js";
 const COMBINING = {
   "´": "́", "`": "̀", "^": "̂", "¨": "̈",
   "~": "̃", "ˇ": "̌", "°": "̊", "˝": "̋",
+  // Added 2026-11-09 with the layouts that have them: Canadian French
+  // and Neo (cedilla), and the Greek tonos and dialytika tonos.
+  "¸": "̧", "˛": "̨", "˘": "̆", "˙": "̇", "¯": "̄",
+  "΄": "́", "΅": "̈́",
 };
 
 const LETTER = /^\p{L}$/u;
@@ -117,12 +121,15 @@ export function createEmulator({ getLayoutId, isEnabled }) {
     if (pendingDead) {
       const dead = pendingDead;
       pendingDead = "";
-      const composed = (ch + COMBINING[dead]).normalize("NFC");
+      /* A dead key whose cap is a plain character (US International's '
+         is a dead acute) composes as the accent it stands for and, when
+         nothing composes, types its own character. */
+      const composed = (ch + COMBINING[(lay.deadMap && lay.deadMap[dead]) || dead]).normalize("NFC");
       // One code point means the accent landed on the letter. Anything
       // else (acute + "t") types both, which is what a real board does.
       return Array.from(composed).length === 1 ? composed : dead + ch;
     }
-    if (lay.dead && lay.dead.includes(ch) && COMBINING[ch]) {
+    if (lay.dead && lay.dead.includes(ch) && COMBINING[(lay.deadMap && lay.deadMap[ch]) || ch]) {
       pendingDead = ch;
       return "";
     }

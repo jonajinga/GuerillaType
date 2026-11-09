@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## More languages, more layouts, and a keyboard drawn in another layout (2026-11-09)
+
+- Seven more languages: Slovenian (1,000 and 5,000 words), Albanian, Bosnian, Arabic, Hebrew, Persian and Urdu (1,000 words each). That is 45 languages and 96 word lists. Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter now covers all seven.
+- Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right edge, the cursor moves left, and tape mode slides the other way. Their letters are drawn in Noto Naskh Arabic and Noto Sans Hebrew, with your typing font kept for digits and marks. Mixed languages does not offer them, and the games play in English for them, and say so.
+- 38 more keyboard layouts, 69 and a numpad in all, each with its finger map, emulation and drawing: US International, Canadian French and Multilingual, AZERTY for Belgium and AFNOR, Swiss German and Swiss French, Portuguese, Latin American Spanish, Icelandic, Estonian, Lithuanian, Slovak, Croatian, Romanian, Turkish F, Albanian and Esperanto; Belarusian, Bulgarian (BDS and phonetic), Serbian and Macedonian; Greek, Arabic, Persian, Urdu and Hebrew; UK, Spanish, Swedish (Svorak) and Norwegian Dvorak; Colemak-DH for ISO boards; BÉPO, Neo, Bone, and Carpalx QGMLWY and QGMLWB. Drills that follow your layout follow these too.
+- Settings, On-screen keyboard: **Layout the keyboard draws** shows another layout than the one you type on, and lights each key where that layout has it.
+- Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

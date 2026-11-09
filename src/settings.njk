@@ -1389,8 +1389,29 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="split">Split in two halves</option>
           <option value="matrix">Straight columns (ortholinear)</option>
           <option value="split-matrix">Split, in straight columns</option>
+          <option value="alice">Alice: split, each half turned inward</option>
+          <option value="steno">Steno, in staggered rows</option>
+          <option value="steno-matrix">Steno, in straight columns</option>
         </select>
-        <span class="field__hint" id="pref-keyboardShape-hint">How the keys are laid out in the drawing. It changes the picture only, not what a key types.</span>
+        <span class="field__hint" id="pref-keyboardShape-hint">How the keys are laid out in the drawing. Alice turns each half inward. Steno draws the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs. It changes the picture only, not what a key types.</span>
+      </div>
+    </div>
+    {# The layout the drawing shows, when it is not the keyboard layout
+       (viz/keyboard-geometry.js, drawnLayout). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardLayout">Layout the keyboard draws</label>
+        <select id="pref-keyboardLayout" aria-describedby="pref-keyboardLayout-hint">
+          <option value="" selected>The keyboard layout above</option>
+          {% for fam in layoutFamilies %}{% if fam != "Pad" %}
+          <optgroup label="{{ fam }}">
+            {% for l in layouts %}{% if l.family == fam %}
+            <option value="{{ l.id }}">{{ l.name }}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endif %}{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-keyboardLayout-hint">Draw another layout than the one you type on, to learn where its keys are. The keyboard then lights each key where that layout has it. Typing still follows the keyboard layout above.</span>
       </div>
     </div>
     <div class="settings__row">

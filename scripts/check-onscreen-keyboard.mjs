@@ -83,7 +83,8 @@ console.log("A. Every layout's drawing matches its emulation map");
       const chars = caps.filter((c) => c.kind === "char");
       for (const c of chars) {
         const b = L.translateCode(id, c.code, false), s = L.translateCode(id, c.code, true);
-        if (c.base !== b || c.shift !== s) problems.push(`${look.shape}/${look.keys} ${c.code} draws ${c.base}${c.shift}, emulation types ${b}${s}`);
+        /* A blank key (Neo's Mod3 key) draws nothing and types nothing. */
+        if ((c.base || null) !== b || (c.shift || null) !== s) problems.push(`${look.shape}/${look.keys} ${c.code} draws ${c.base}${c.shift}, emulation types ${b}${s}`);
       }
       const codes = chars.map((c) => c.code);
       if (new Set(codes).size !== codes.length) problems.push(`${look.shape}/${look.keys} draws a key twice`);
@@ -96,7 +97,13 @@ console.log("A. Every layout's drawing matches its emulation map");
         if (notched && other.y === notched.y + 1 && other.x + other.w <= notched.x + notched.notch + 1e-9) continue;
         problems.push(`${look.shape}/${look.keys} ${a.id} overlaps ${bb.id}`);
       }
-      if (look.keys !== "letters") {
+      const steno = look.shape.startsWith("steno");
+      if (steno) {
+        /* Steno draws Plover's keys only: the two rows, the number bar
+           unless letters only, and C V N M. */
+        const want = G.STENO_CODES.filter((c) => look.keys !== "letters" || !/^(Digit|Minus)/.test(c)).filter((c) => lay.codes[c]);
+        if (codes.slice().sort().join() !== want.slice().sort().join()) problems.push(`${look.shape}/${look.keys} draws ${codes.length} keys, not the ${want.length} steno keys`);
+      } else if (look.keys !== "letters") {
         const want = Object.keys(lay.codes).concat(lay.extra.IntlRo ? ["IntlRo"] : []);
         const missing = want.filter((c) => !codes.includes(c));
         if (missing.length) problems.push(`${look.shape}/${look.keys} leaves out ${missing.join(" ")}`);
@@ -109,13 +116,30 @@ console.log("A. Every layout's drawing matches its emulation map");
       }
       if (look.keys === "full") {
         const mods = caps.filter((c) => c.kind === "mod").map((c) => c.id).sort().join(",");
-        if (mods !== "_backspace,_caps,_enter,_shift-l,_shift-r,_tab") problems.push(`${look.shape} full draws mods ${mods}`);
+        if (mods !== (steno ? "" : "_backspace,_caps,_enter,_shift-l,_shift-r,_tab")) problems.push(`${look.shape} full draws mods ${mods}`);
       }
       const spaces = caps.filter((c) => c.kind === "space").length;
-      if (spaces !== (look.shape.startsWith("split") ? 2 : 1)) problems.push(`${look.shape} draws ${spaces} space bars`);
+      if (spaces !== (look.shape.startsWith("split") || look.shape === "alice" ? 2 : 1)) problems.push(`${look.shape} draws ${spaces} space bars`);
       const vb = G.viewBoxFor(id, look).split(" ").map(Number);
-      const right = Math.max(...caps.map((c) => (c.x + c.w) * G.PITCH_X - G.GAP));
-      if (!(vb[2] >= right - 1e-6)) problems.push(`${look.shape}/${look.keys} box ${vb[2]} narrower than its caps ${right}`);
+      if (look.shape === "alice") {
+        /* Turned caps: every turned corner inside the box, each half
+           turned inward (left counterclockwise, right clockwise). */
+        const out = [];
+        for (const c of caps) {
+          const a = (c.rot * Math.PI) / 180;
+          const x = c.x * G.PITCH_X, y = c.y * G.PITCH_Y + (c.kind === "space" ? 6 : 0), w = c.w * G.PITCH_X - G.GAP;
+          for (const [px, py] of [[x, y], [x + w, y]]) {
+            const tx = c.px + (px - c.px) * Math.cos(a) - (py - c.py) * Math.sin(a);
+            const ty = c.py + (px - c.px) * Math.sin(a) + (py - c.py) * Math.cos(a);
+            if (tx < vb[0] - 0.01 || tx > vb[0] + vb[2] + 0.01 || ty < vb[1] - 0.01) out.push(c.code || c.id);
+          }
+          if ((c.right && !(c.rot > 0)) || (!c.right && !(c.rot < 0))) out.push(`${c.code || c.id} turn ${c.rot}`);
+        }
+        if (out.length) problems.push(`alice/${look.keys} outside its box or turned wrong: ${out.slice(0, 4).join(" ")}`);
+      } else {
+        const right = Math.max(...caps.map((c) => (c.x + c.w) * G.PITCH_X - G.GAP));
+        if (!(vb[2] >= right - 1e-6)) problems.push(`${look.shape}/${look.keys} box ${vb[2]} narrower than its caps ${right}`);
+      }
     }
     chk(problems.length === 0, `${id}: drawn as emulation types it, in ${LOOKS.length} shapes and key counts`, problems.slice(0, 4).join("; "));
   }
@@ -452,15 +476,16 @@ console.log("E. The typing keyboard");
   chk(wrongKeys.length === 0, `E. on all ${LAYOUT_IDS.length} layouts, each letter key of the typing keyboard types what emulation types, with and without Shift`, wrongKeys.slice(0, 5).join(", "));
   chk(unreachable.length === 0, "E. and every character on a layout's keys, both layers, has a key, a long press or a place on a page of its typing keyboard", unreachable.slice(0, 4).join("; "));
   chk(narrow.length === 0, "E. the keys are at least 29 px wide on a 320 px phone, and 32 px on a board ten keys across", narrow.join(", "));
-  const SCRIPT_LAYOUT = { Latn: "qwerty", Cyrl: "russian", Grek: "qwerty" };
+  const SCRIPT_LAYOUT = { Latn: "qwerty", Cyrl: "russian", Grek: "greek", Arab: "arabic", Hebr: "hebrew" };
+  const OWN_LAYOUT = { uk: "ukrainian", fa: "persian", ur: "urdu" };
   const langMiss = [];
   for (const lang of langs) {
-    const layout = lang.id === "uk" ? "ukrainian" : SCRIPT_LAYOUT[lang.script] || "qwerty";
+    const layout = OWN_LAYOUT[lang.code || lang.id] || SCRIPT_LAYOUT[lang.script] || "qwerty";
     const T = K.typingLayers(layout, lang.letters + lang.letters.toUpperCase() + (lang.marks || ""));
     const miss = Array.from(lang.letters + lang.letters.toUpperCase()).filter((c) => !T.reach(c));
     if (miss.length) langMiss.push(`${lang.id}: ${miss.join("")}`);
   }
-  chk(langMiss.length === 0, `E. every letter of all ${langs.length} languages' lists, small and capital, can be typed (on QWERTY, or the Russian or Ukrainian board)`, langMiss.slice(0, 4).join("; "));
+  chk(langMiss.length === 0, `E. every letter of all ${langs.length} languages' lists, small and capital, can be typed (on QWERTY, or its own script's board)`, langMiss.slice(0, 4).join("; "));
   const qw = K.typingLayers("qwerty", "café “hi” — £5");
   chk(qw.rows[0].find((k) => k.base === "e").alts.includes("é") && ["“", "”", "—", "£"].every((c) => qw.reach(c) && typeof qw.reach(c).layer === "number")
       && qw.reach("é").alt && qw.reach("É") && qw.reach("É").shift, "E. an accented letter goes under its base letter's long press; a symbol the layout lacks goes on a page", JSON.stringify(qw.reach("“")));

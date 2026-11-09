@@ -50,6 +50,12 @@ Persian, Urdu) and its languages. Chinese, Japanese and Korean wait for
 input-method support, a separate project. Every source is credited, and
 the word filter covers every language added.
 
+Done on 2026-11-09 (branch task/languages-layouts): Slovenian, Albanian
+and Bosnian, and right to left with Arabic, Hebrew, Persian and Urdu
+(notes/wordlist-sources.md, section 9). Still open: Chinese, Japanese
+and Korean with composition shown in the text, then the Indic scripts
+and Thai.
+
 ## 4. Speed units
 
 All five units, everywhere: wpm (the default), cpm, wps, cps and wph,
