@@ -357,7 +357,7 @@ export function challengeCatalog(lists = {}) {
   }
   for (const mins of [3, 5, 10]) for (const wpm of [45, 60, 75]) {
     add("second", `sw-${mins}`, `Second wind, ${timeText(mins * 60)}`, `${wpm} wpm`, { id: `sw-${mins}-${wpm}`, mode: "time", durationSec: mins * 60, source: lang("1k"), goal: { wpm, acc: 96 },
-      rules: { scoreFrom: 0.5 }, blurb: `Type for ${timeText(mins * 60)}; only the second half counts. ${wpm} wpm at 96% to clear it.` });
+      rules: { scoreFrom: 0.5 }, blurb: `Type for ${timeText(mins * 60)}; only the second half counts. Clear it at ${wpm} wpm and 96% accuracy.` });
   }
   for (const l of lists.language || []) for (const wpm of [30, 45, 60]) {
     add("language", `lg-${l.id}`, l.name, `${wpm} wpm`, { id: `lg-${l.id}-${wpm}`, mode: "time", durationSec: 60, source: { type: "wordlist", id: l.id }, goal: { wpm, acc: 95 },

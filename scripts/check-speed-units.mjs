@@ -336,10 +336,15 @@ let sharedQuery = "";
   const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass with/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
   chk(lessonRule === `Pass with 90% accuracy at ${U.speedText(18, "cps")} or faster.`, "H. a lesson's pass mark is shown in cps", lessonRule);
   await p.goto(B + "/challenges/", { waitUntil: "load" });
-  const ch = await p.evaluate(() => ({ flash: window.__flash, goals: [...document.querySelectorAll(".challenge-card__goal [data-speed-wpm]")].slice(0, 2).map((e) => e.getAttribute("data-speed-wpm") + "=" + e.textContent), blurb: (document.querySelector(".challenge-card__blurb") || {}).textContent }));
+  /* Each challenge is a tier of a ladder (8 November 2026): its goal is
+     on the tier's mark, and the ladder's line says "the tier's speed"
+     where one tier's line said its number. */
+  const ch = await p.evaluate(() => ({ flash: window.__flash, goals: [...document.querySelectorAll(".ch-tier [data-speed-wpm]")].map((e) => e.getAttribute("data-speed-wpm") + "=" + e.textContent), blurbs: [...document.querySelectorAll(".challenge-card__blurb")].map((e) => e.textContent) }));
   chk(!ch.flash.length, "E. challenges: no speed shows wpm at any frame of the load", ch.flash.slice(0, 3).join("; "));
-  chk(ch.goals.length && ch.goals.every((g) => { const [w, t] = g.split("="); return t === U.speedText(Number(w), "cps"); }), "H. challenges: each goal in cps", ch.goals.join(", "));
-  chk(!/ wpm\b/.test(ch.blurb || "") && / cps\b/.test(ch.blurb || ""), "H. challenges: a blurb's speed in cps too", ch.blurb);
+  const wrongGoals = ch.goals.filter((g) => { const [w, t] = g.split("="); return t !== U.speedText(Number(w), "cps"); });
+  chk(ch.goals.length > 100 && !wrongGoals.length, "H. challenges: each tier's goal in cps", `${ch.goals.length} tiers; ${ch.goals.slice(0, 2).join(", ")}${wrongGoals.length ? "; wrong: " + wrongGoals.slice(0, 3).join(", ") : ""}`);
+  const wpmBlurbs = ch.blurbs.filter((b) => /\bwpm\b/.test(b) || (/\d\s*(?:cps|cpm|wps|wph)\b/.test(b) && !/\bcps\b/.test(b)));
+  chk(ch.blurbs.length > 100 && !wpmBlurbs.length, "H. challenges: no ladder's line gives a speed in wpm", wpmBlurbs[0] || `${ch.blurbs.length} lines`);
   await p.goto(B + "/practice/?challenge=sprint", { waitUntil: "load" });
   await p.waitForFunction(() => /Goal:/.test(document.body.textContent), null, { timeout: 10000 }).catch(() => {});
   const goal = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Goal:/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });

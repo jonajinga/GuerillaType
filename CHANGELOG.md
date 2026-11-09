@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fixes after the release (2026-11-09)
+
+- A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.
+- The Second wind challenges' line on the challenges page reads as a sentence: "Clear it at the tier's speed and 96% accuracy."
+- The guide says a quote's favorite and stars are under it in the reader, since a quote has no page of its own.
+
 ## Self-talk and Facts (2026-11-08)
 
 - A new page, [Self-talk](/self-talk/), in the Library menu with the short texts: encouraging, steadying lines to say to yourself, word for word from writers published in 1930 or earlier (Marcus Aurelius in George Long's translation, Epictetus in Thomas Wentworth Higginson's, Ralph Waldo Emerson, James Allen, Samuel Smiles, Ralph Waldo Trine, Orison Swett Marden and Émile Coué). Search them, or keep one writer, one theme (calm, courage, persistence, focus, kindness, growth), one length or your marks.

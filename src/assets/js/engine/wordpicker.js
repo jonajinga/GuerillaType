@@ -123,15 +123,14 @@ function hasSpread(map) {
 
    So: shuffle the full list for coverage, then top up to `target` with
    draws weighted inside the drill's own key set, where every weight is
-   >= 1 and no word is ever starved. 69 of the 71 bundled drills hold
-   fewer than 40 words, so today every one of them shows each word
-   exactly once -- which leaves adaptation nothing to do unless the
-   session gets longer. The extra reps are the adaptation.
+   >= 1 and no word is ever starved. A drill runs 40 items, and most
+   drills hold fewer words than that: the plain drill (testText) fills
+   the rest with even repeats, and these extra reps go instead to the
+   weak material. The extra reps are the adaptation.
 
    Returns null when there is no in-set signal yet, and the caller keeps
-   the old uniform behaviour. That matters: lengthening a drill buys a
-   beginner nothing, so a drill only grows once the model has something
-   to say about it. */
+   the plain drill: until the model has something to say about the
+   drill's keys, there is nothing to weight. */
 export function drillText(words, model, allowed, target) {
   const list = (words || []).filter(Boolean);
   if (!list.length) return null;
@@ -152,7 +151,9 @@ export function drillText(words, model, allowed, target) {
      arithmetically unavoidable and turns the drill into a stutter. At a
      quarter of the session no word can ever force an adjacency, and the
      weighting still has plenty of room to express itself. */
-  const maxPer = Math.max(2, Math.ceil(target / 4));
+  /* A drill of fewer than four words needs a higher cap to reach its
+     length at all: then every word may take an equal share. */
+  const maxPer = Math.max(2, Math.ceil(target / 4), Math.ceil(target / list.length));
   const count = new Map(covered.map((w) => [w, (0)]));
   for (const w of covered) count.set(w, (count.get(w) || 0) + 1);
   const reps = [];

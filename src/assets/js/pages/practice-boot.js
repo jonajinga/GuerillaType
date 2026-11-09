@@ -2038,12 +2038,17 @@ async function buildText() {
          `adaptive: false` on a drill opts out, matching lessons. No
          bundled drill sets it; it exists so a drill whose sequence is
          meaningful can decline without needing `ordered`. */
+      /* The same 40 items either way: the plain drill repeats its words
+         to fill them, and the adaptive one spends the repeats on the
+         words with the keys you are worst at. (A 10-word drill used to
+         run 20 items once it adapted, half the plain drill's 40.) */
+      const DRILL_ITEMS = 40;
       if (drill.adaptive !== false) {
         const allowed = Array.from(new Set(drill.words.join(""))).join("").replace(/\s/g, "");
-        const adaptive = drillText(drill.words, model, allowed, Math.min(40, drill.words.length * 2));
+        const adaptive = drillText(drill.words, model, allowed, DRILL_ITEMS);
         if (adaptive) return adaptive;
       }
-      return testText(drill.words, 40);
+      return testText(drill.words, DRILL_ITEMS);
     }
     // Drill missing or malformed — defensive fallback to en-1k, never
     // to the active language.

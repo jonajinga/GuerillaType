@@ -180,7 +180,10 @@ console.log("\n## F. The real drill page actually uses it");
        with spaces, so counting items by whitespace would mis-tokenise
        them. That is a limitation of counting from the rendered surface,
        not of the drill or the picker. */
-    const d = all.filter((x) => !x.ordered && x.words && x.words.length >= 6 && x.words.length <= 14
+    /* Not a drill of places (a row, a hand, a finger): its text is made
+       from the layout's keys and the language's words
+       (engine/catalog.js), and its listed words are only a sample. */
+    const d = all.filter((x) => !x.ordered && !x.positional && x.words && x.words.length >= 6 && x.words.length <= 14
       && !x.words.some((w) => /\s/.test(w)))[0];
     return d ? { id: d.id, words: d.words } : null;
   });
@@ -198,12 +201,19 @@ console.log("\n## F. The real drill page actually uses it");
           .join("").trim().split(/\s+/));
     };
 
-    // Cold profile first: today's behaviour must be untouched.
+    /* A drill runs 40 items (pages/practice-boot.js): a cold profile
+       gets the plain drill, every word in even turns (testText), and a
+       signal spends the repeats on the weak keys, at the same length. */
+    const ITEMS = 40;
+    const share = (run) => run.filter((w) => w.includes(chars[0])).length / Math.max(1, run.length);
+    // Cold profile first: the plain drill, unchanged.
     await p.goto(`${B}/practice/?mode=words&words=20&drill=${drill.id}`, { waitUntil: "domcontentloaded" });
     await p.evaluate(() => localStorage.clear());
     await p.goto(`${B}/practice/?mode=words&words=20&drill=${drill.id}`, { waitUntil: "domcontentloaded" });
     const cold = await readTarget();
-    chk(cold.length === n, `a cold profile still gets the drill unchanged (${n} items)`, `got ${cold.length}`);
+    const counts = drill.words.map((w) => cold.filter((x) => x === w).length);
+    chk(cold.length === ITEMS && Math.min(...counts) >= Math.floor(ITEMS / n) && Math.max(...counts) <= Math.ceil(ITEMS / n),
+      `a cold profile still gets the plain drill (${ITEMS} items, every word in even turns)`, `got ${cold.length}, each word ${Math.min(...counts)} to ${Math.max(...counts)} times`);
 
     // Now seed a real weakness on the drill's own first character.
     await p.evaluate(async (args) => {
@@ -220,17 +230,20 @@ console.log("\n## F. The real drill page actually uses it");
       });
     }, [chars, chars[0]]);
 
-    await p.goto(`${B}/practice/?mode=words&words=20&drill=${drill.id}`, { waitUntil: "domcontentloaded" });
-    const warm = await readTarget();
-    const want = Math.min(40, n * 2);
-    chk(warm.length === want, `with a signal the drill runs ${want} items instead of ${n}`, `got ${warm.length}`);
-    chk(drill.words.every((w) => warm.includes(w)),
-      "…and every one of the drill's own words is still in it",
-      `missing: ${drill.words.filter((w) => !warm.includes(w)).join(" ") || "none"}`);
-    const weakCount = warm.filter((w) => w.includes(chars[0])).length;
-    const baseline = drill.words.filter((w) => w.includes(chars[0])).length;
-    chk(weakCount > baseline, `…with extra reps landing on the weak character "${chars[0]}"`,
-      `${weakCount} items contain it, vs ${baseline} in the plain drill`);
+    /* Three loads, so one unlucky draw cannot decide the weighting. */
+    const warms = [];
+    for (let i = 0; i < 3; i++) {
+      await p.goto(`${B}/practice/?mode=words&words=20&drill=${drill.id}`, { waitUntil: "domcontentloaded" });
+      warms.push(await readTarget());
+    }
+    const warm = warms[0];
+    chk(warms.every((w) => w.length === ITEMS), `with a signal the drill still runs ${ITEMS} items`, `got ${warms.map((w) => w.length).join(", ")}`);
+    const lost = warms.flatMap((w) => drill.words.filter((x) => !w.includes(x)));
+    chk(!lost.length, "…and every one of the drill's own words is still in it", `missing: ${[...new Set(lost)].join(" ") || "none"}`);
+    const weakShare = warms.reduce((a, w) => a + share(w), 0) / warms.length;
+    const baseline = drill.words.filter((w) => w.includes(chars[0])).length / n;
+    chk(weakShare > baseline, `…with extra reps landing on the weak character "${chars[0]}"`,
+      `${Math.round(weakShare * 100)}% of items contain it, vs ${Math.round(baseline * 100)}% of the plain drill's words (${warm.filter((w) => w.includes(chars[0])).length} of ${warm.length} in the first run)`);
   }
 
   await browser.close();
