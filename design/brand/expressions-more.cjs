@@ -1,22 +1,20 @@
 const m = require("fs").readFileSync(__dirname + "/avatars.cjs", "utf8");
 eval(m.slice(0, m.indexOf("(async () => {")) + `
 const st = (d, w, c) => '<path d="' + d + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
-const eyeBase = eraseEye;                                   // dark eye area
-const eyeOpen = (dx = 0) => eyeBase + '<circle cx="515" cy="463" r="15" fill="' + PAPER + '"/><circle cx="' + (519 + dx) + '" cy="464" r="7.5" fill="' + INK + '"/>';
-const eyeShut = (up) => eyeBase + st(up ? "M480,472 C498,452 532,452 552,470" : "M480,460 C498,478 532,478 552,460", 12, PAPER);
-const eyeHalf = eyeBase + '<path d="M482,462 C500,476 530,476 550,462 Z" fill="' + PAPER + '"/>' + st("M478,461 L554,461", 7, PAPER);
-const eyeNarrow = eyeBase + st("M484,466 L548,462", 9, PAPER);
+const eyeErase = '<ellipse cx="512" cy="459" rx="27" ry="18" fill="' + INK + '"/>';   // covers only the original eye
+const eyeShut = (up) => eyeErase + st(up ? "M492,466 C502,451 524,451 534,464" : "M492,456 C502,469 524,469 534,456", 9, PAPER);
+const lid = (h) => '<rect x="484" y="438" width="58" height="' + h + '" fill="' + INK + '"/>';   // a heavy lid over the original eye
 const NEW = {
   laughing: eyeShut(true) + eraseMouth + '<path d="M352,606 C420,622 540,622 590,604 C578,690 520,722 470,720 C410,716 362,676 352,606 Z" fill="' + INK + '"/><path d="M372,618 C430,632 530,632 578,616 L574,630 C526,644 430,644 376,630 Z" fill="' + PAPER + '"/>',
-  sleepy: eyeHalf + eraseMouth + '<ellipse cx="500" cy="650" rx="20" ry="26" fill="' + INK + '"/>',
-  focused: eyeNarrow + eraseMouth + st("M440,646 C480,640 530,636 568,628", 18, INK),
-  skeptical: eyeOpen(4) + eraseMouth + st("M380,652 C440,646 510,636 572,618", 18, INK),
+  sleepy: lid(14) + eraseMouth + '<ellipse cx="490" cy="648" rx="30" ry="36" fill="' + INK + '"/>',
+  focused: lid(19) + eraseMouth + st("M440,646 C480,640 530,636 568,628", 18, INK),
+  skeptical: eraseMouth + st("M380,652 C440,646 510,636 572,618", 18, INK),
   proud: eyeShut(false) + eraseMouth + st("M360,612 C410,668 530,672 584,610", 20, INK),
-  shocked: eyeOpen(0) + eraseMouth + '<ellipse cx="482" cy="650" rx="44" ry="56" fill="' + INK + '"/>',
-  whistling: eyeOpen(7) + eraseMouth + '<circle cx="540" cy="640" r="20" fill="' + INK + '"/><circle cx="540" cy="640" r="8" fill="' + PAPER + '"/>',
-  "tongue out": eyeShut(true) + eraseMouth + st("M372,620 C430,654 520,656 578,618", 18, INK) + '<path d="M450,644 C452,690 512,694 516,646 Z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="10" stroke-linejoin="round"/>' + st("M483,652 L483,672", 7, INK),
-  worried: eyeOpen(0) + eraseMouth + st("M372,654 C396,634 420,634 444,652 C468,670 492,670 516,652 C540,634 556,636 574,648", 16, INK),
-  tired: eyeHalf + eraseMouth + st("M382,668 C430,632 520,630 570,664", 18, INK),
+  shocked: eraseMouth + '<ellipse cx="482" cy="650" rx="46" ry="58" fill="' + INK + '"/>',
+  whistling: lid(9) + eraseMouth + '<circle cx="536" cy="640" r="30" fill="' + INK + '"/><circle cx="536" cy="640" r="13" fill="' + PAPER + '"/>',
+  "tongue out": eyeShut(true) + eraseMouth + '<path d="M370,616 C430,640 530,642 584,612 C572,676 420,684 370,616 Z" fill="' + INK + '"/><path d="M478,650 C470,716 560,724 562,648 C540,664 500,664 478,650 Z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/>',
+  worried: eraseMouth + st("M372,654 C396,634 420,634 444,652 C468,670 492,670 516,652 C540,634 556,636 574,648", 16, INK),
+  tired: lid(15) + eraseMouth + st("M382,668 C430,632 520,630 570,664", 18, INK),
 };
 (async () => {
   const grey = await baseMask();
@@ -30,5 +28,12 @@ const NEW = {
   await sheet(D + "/v3-expressions.png", 2, 5, 260, items);
   await sharp({ create: { width: 10 * 50 + 10, height: 56, channels: 4, background: "#ffffff" } })
     .composite(small.map((s, i) => ({ input: s, left: 10 + i * 50, top: 8 }))).png().toFile(D + "/v3-small.png");
+  const big = [];
+  for (const name of ["tongue out", "sleepy", "focused", "tired"]) {
+    const L = labels(await withExpression(grey, name), { chinFill: true });
+    big.push(await render(L, HEAD, 440, ["#f3ead8", "#1f2f4f"]));
+  }
+  await sharp({ create: { width: 4 * 450 + 10, height: 460, channels: 4, background: "#ffffff" } })
+    .composite(big.map((b, i) => ({ input: b, left: 10 + i * 450, top: 10 }))).png().toFile(D + "/v3-closeup.png");
   console.log("ok");
 })();`);
