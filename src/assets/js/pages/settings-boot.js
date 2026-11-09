@@ -24,6 +24,7 @@ import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { mountReadingSettings } from "./settings-reading.js";
+import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
@@ -125,6 +126,8 @@ export async function mountSettings({ signal } = {}) {
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
     try { await (await import("../own-picture.js")).removeOwnPicture(gone); } catch {}
+    /* And its font file (own-font.js). */
+    try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
     deleteProfile(gone);
@@ -472,7 +475,10 @@ export async function mountSettings({ signal } = {}) {
   setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
-  mountReadingSettings();
+  const readingSettings = mountReadingSettings();
+  /* Settings > Text and cursor: finding a font, your font file and the
+     text layout (settings-text-layout.js). */
+  const textLayoutSettings = mountTextLayoutSettings({ signal });
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */
   let pageForCard = null;
@@ -994,7 +1000,7 @@ export async function mountSettings({ signal } = {}) {
      whose code is fetched while the page is idle rather than while it
      opens, and is in hand before anything is deleted. */
   let wipeStores = null;
-  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js")])
+  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js"), import("../own-font.js")])
     .catch((e) => { wipeStores = null; throw e; }));
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
@@ -1020,7 +1026,7 @@ export async function mountSettings({ signal } = {}) {
       danger: true,
     });
     if (!ok) return;
-    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }] = await loadWipeStores();
+    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
        next person to land on a sign-in return could find themselves
@@ -1070,6 +1076,8 @@ export async function mountSettings({ signal } = {}) {
     // Your own background pictures, kept in their own IndexedDB
     // database, one per profile (own-picture.js).
     await clearOwnPictures();
+    // And your own font files, the same way (own-font.js).
+    await clearOwnFonts();
     // The Wikipedia articles kept for reading offline (wikipedia/store.js).
     await new Promise((done) => {
       try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
@@ -1107,6 +1115,8 @@ export async function mountSettings({ signal } = {}) {
     syncAutoAdvance();
     syncModControls();
     cardSettings.sync();
+    readingSettings.sync();
+    textLayoutSettings.sync();
     const prefs = getActive().preferences || {};
     for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
       const el = document.getElementById("pref-" + key);
@@ -1128,6 +1138,7 @@ export async function mountSettings({ signal } = {}) {
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+    if (window.applyTextLayout) window.applyTextLayout(prefs);
     patchFirstTest();
     syncBackground();
     settingsPage.refresh();

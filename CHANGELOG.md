@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## More fonts, your own font file, and text layout (2026-11-09)
+
+- Settings, Text and cursor, Typing font offers 99 fonts, up from 28: monospace fonts, fonts made to be easy to read (OpenDyslexic, Andika, Atkinson Hyperlegible Next and Inclusive Sans join Atkinson Hyperlegible, Lexend and Intel One Mono), sans serif and serif fonts, among them Inter and EB Garamond, which the site already serves, and a few that look handwritten (Comic Neue, Comic Relief, Shantell Sans, Playpen Sans, Patrick Hand, Balsamiq Sans). Each is under the SIL Open Font License or the Apache License; the license page lists every one.
+- The list is grouped under headings, and a box above it narrows it as you type a name or a kind (serif, proportional, Cyrillic). Enter picks the first font found.
+- Only the font you pick is downloaded: from Bunny Fonts, or from this site for the thirteen Bunny does not carry (Monaspace in five styles, Maple Mono, iA Writer Mono, mononoki, Iosevka Curly, League Mono, Pitagon Sans Mono, Adwaita Mono, OpenDyslexic). While a monospaced font downloads, the text is drawn in a font on your device scaled to its width, so no line moves when it arrives, and the chosen font, size and layout are put on the page before it first draws.
+- Your font file: choose a WOFF2, WOFF, TTF or OTF file and type in it. It is kept in this browser for the profile, never uploaded or synced, and left out of backups and the settings file. Delete everything and deleting the profile delete it too.
+- Text layout, for the text you type and the reader: Justify, Paragraph indent (none, small or large), Line height, Paragraph spacing and Letter spacing. Each starts as the page was. The cursor stays on its letter in a justified or indented text, in word tests, books, the tape and the reader; poems, songs, quotes and a fable's moral keep their own shape.
+- Settings, Reading: Font for books and long texts sets the reader, and a book, quote or poem on the practice page, in your typing font; Text width in the reader makes its column narrow, wide or wider.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

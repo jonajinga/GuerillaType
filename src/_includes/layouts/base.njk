@@ -77,6 +77,22 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{# The typing font, its size, the line width and the text layout
+   (look.js), from the copy in tt:look, before anything paints: the
+   variables and attributes look.js will set, and the local faces scaled
+   to a chosen monospaced font's width, so the text is drawn in its
+   place from the first frame and does not move when the module arrives.
+   Only names look.js writes are taken. #}
+<script>{% minscript %}
+(function(){try{
+  var l = JSON.parse(localStorage.getItem("tt:look") || "null"), r = document.documentElement, k;
+  if (!l || l.v !== 1) return;
+  for (k in l.p) if (/^--(font-typing|typing-advance|typing-max-width|fs-typing|text-[a-z-]+|reader-cols)$/.test(k)) r.style.setProperty(k, l.p[k]);
+  for (k in l.a) if (/^data-(typing-font|typing-font-id|text-justify|text-indent|reading-font)$/.test(k)) r.setAttribute(k, l.a[k]);
+  if (l.f && /^@font-face\{/.test(l.f)) { var s = document.createElement("style"); s.id = "gt-typing-fallback"; s.textContent = l.f; document.head.appendChild(s); }
+}catch(e){}})();
+{% endminscript %}</script>
+
 {# The person's speed unit (util/speed-unit.js), from the copy in
    tt:speed-unit, before anything paints. The page's own markup is
    written in wpm, with hooks that fillUnitLabels() also reads:
@@ -207,8 +223,9 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    served from this site (scripts/fetch-site-fonts.mjs writes
    partials/fonts-site.css), so the first paint waits for no other
    server; they came from fonts.bunny.net until 31 October 2026, which
-   cost a phone about a second. Iosevka is self-hosted too (Bunny does
-   not carry it). The other typing families (28) still come from Bunny,
+   cost a phone about a second. Iosevka and the families Bunny does not
+   carry are self-hosted too (assets/fonts/typing/, added by look.js as
+   FontFaces). The other typing families still come from Bunny,
    and only for somebody who picks one: look.js adds that family's
    stylesheet at boot, so nobody pays for fonts they never chose. #}
 

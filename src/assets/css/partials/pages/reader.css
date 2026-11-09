@@ -38,7 +38,7 @@
 /* As wide as the column of text, so the tools end where the text does. */
 .reader__tools{
   display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-1);
-  max-width:max(calc(26 * var(--reader-fs)), 38rem);margin:0 auto var(--space-5);min-height:44px;
+  max-width:max(calc(var(--reader-cols, 26) * var(--reader-fs)), 38rem);margin:0 auto var(--space-5);min-height:44px;
 }
 .reader__chapter-pick{flex:1 1 10rem;min-width:0;margin-right:auto}
 .reader__select{
@@ -59,9 +59,14 @@
 
 /* ── The text ── */
 .reader__text{
-  max-width:26em;margin:0 auto;
-  font-family:var(--font-reading);font-size:var(--reader-fs);line-height:1.65;
+  max-width:calc(var(--reader-cols, 26) * 1em);margin:0 auto;
+  font-family:var(--font-reading);font-size:var(--reader-fs);line-height:var(--text-lh, 1.65);
+  letter-spacing:var(--text-ls, normal);
 }
+/* Settings > Reading: the typing font for the text (look.js,
+   data-reading-font), and the column's width (--reader-cols, in em of
+   the text's own size, so it holds its number of letters at any size). */
+html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
 .reader__text :is(p,h1,h2){max-width:none}
 .reader__head{margin:0 0 1.5em;text-align:center}
 .reader__title{
@@ -76,7 +81,7 @@
   font-size:1.05em;line-height:1.3;text-align:center;
 }
 .reader__body{counter-reset:none}
-.reader__para{position:relative;margin:0 0 .95em;scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
+.reader__para{position:relative;margin:0 0 var(--text-para-gap, .95em);scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
 .reader__para:focus{outline:none}
 .reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
 .reader__p{margin:0;text-wrap:pretty;hyphens:auto}
@@ -94,6 +99,15 @@
 .reader[data-kind="poem"] .reader__body{width:fit-content;max-width:100%;margin:0 auto}
 .reader__line{display:block;white-space:pre-wrap;padding-left:1.5em;text-indent:-1.5em}
 .reader__para--moral .reader__p{font-style:italic;text-align:center;color:var(--fg-1)}
+/* Text layout (Settings > Text and cursor > Text layout; look.js), as on
+   the practice page: both edges of a prose line straight, and the first
+   line of a paragraph in from its start edge. Verse (a poem, a song, a
+   rhyme, a tongue twister, a stanza), a quote, an idiom and a fable's
+   moral keep their own shape. A line that ends where a verse paragraph
+   breaks it is never stretched (text-align-last). Logical properties
+   only, for a right-to-left text. */
+html[data-text-justify="on"] .reader:not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="quote"], [data-kind="idiom"])) .reader__para:not(.reader__para--moral) .reader__p{text-align:justify}
+html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"], [data-kind="quote"], [data-kind="idiom"])) .reader__para:not(.reader__para--moral) .reader__p{text-indent:var(--text-indent, 0)}
 /* A quote and an idiom are one paragraph: set larger, as on their page. */
 .reader[data-kind="quote"] .reader__text,
 .reader[data-kind="idiom"] .reader__text{text-align:center}
