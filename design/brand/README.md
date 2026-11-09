@@ -1,0 +1,7 @@
+# Brand source files
+
+Working files for the gorilla mark. Nothing here is published with the site.
+
+- `gorilla-mark.svg`: a vector tracing of the whole mark (the gorilla carrying the keyboard G), one color, made on 9 November 2026 from `src/assets/img/Guerilla Type Favicon.png`. The source picture was enlarged four times, smoothed and thresholded, then traced with Potrace (`trace.py`). It matches the original closely and scales to any size, but it is a tracing, not a redraw: the keys and corners keep the small irregularities of the original. A clean redraw is still to do before the mark is used for printed goods (see TODO.md).
+- `avatars.cjs`: the prototype that makes avatars from the mark: the head and whole-mark cuts, six expressions (original, determined, surprised, wink, calm, grin), the bandana as a third color, and contact sheets. Run `node design/brand/avatars.cjs <output folder>` from the repository root after `npm install`.
+- `trace.py`: the tracing script. Needs Python with `numpy`, `pillow` and `potracer` (`pip install potracer`).
