@@ -17,6 +17,17 @@
   <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
 </aside>
 
+{# The hand guide (viz/hand-guide.js): two hands, the finger for the
+   next key lit and moving toward it. Shown in the lessons that teach
+   the keys, unless Settings > Keyboard > Hand guide says always or
+   never. The box has the drawing's shape from the start, so the first
+   paint (typing-shell.njk) can keep its room before the hands are
+   drawn in it. Hidden from screen readers: the lesson's header names
+   the keys and their fingers, and Spoken words can say each one. #}
+<div class="hands" id="tt-hands" hidden aria-hidden="true">
+  <svg id="tt-hands-svg" class="hands__svg" viewBox="-30 -44 460 190" focusable="false"></svg>
+</div>
+
 {# Ticker — keystroke-by-keystroke pulse strip + per-keystroke WPM
    ribbon. Hidden by default. The single explanatory tooltip lives
    on the WPM ribbon so it doesn't conflict with per-cell timing

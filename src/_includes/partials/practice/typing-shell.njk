@@ -823,6 +823,18 @@
         var kb = saved.k ? d.getElementById("tt-live-keyboard") : null;
         var fixedBox = /^(time|zen|tape|tape-zen|adaptive)$/.test(set.mode) || (set.mode === "words" && !saved.a);
         var showKb = function () { if (kb) kb.hidden = false; };
+        /* The hand guide (viz/hand-guide.js), when this test shows it:
+           always (hg "on"), or in a lesson that teaches the keys (the
+           ranges are engine/course.js HAND_GUIDE_RANGES), never beside
+           the typing keyboard. Its room is kept as the keyboard's is. */
+        var hands = d.getElementById("tt-hands"), hg = saved.hg === "on" || saved.hg === "off" ? saved.hg : "lessons";
+        var handsWanted = !!hands && !saved.tk && (hg === "on" || (hg === "lessons" && q.has("lesson") && (function (id) {
+          var R = {{ course.handRanges | dump | safe }};
+          for (var i = 0; i < R.length; i++) if (id >= R[i][0] && id <= R[i][1]) return true;
+          return false;
+        })(parseInt(q.get("lesson"), 10))));
+        var showHands = function () { if (handsWanted) hands.hidden = false; };
+        if (fixedBox) showHands();
         if (kb) {
           if (fixedBox) showKb();
           /* Its size (Settings > Visual aids > Keyboard size), so its
@@ -918,6 +930,7 @@
              one, and the stylesheet bands the words after it. */
           if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word"); if (fw) fw.classList.add("tt-word--current"); }
           showKb();
+          showHands();
           st.setAttribute("data-mode", mode);
           st.setAttribute("data-state", "ready");
           var first = tx.querySelector(".tt-char");
@@ -1175,7 +1188,7 @@
               draw(text, "tt-text--full", "", "lesson");
               window.__ttFirst = { variant: "lesson", id: lid, target: text };
               listen();
-            }
+            } else showHands();
             caption(parts);
           }).catch(function () {});
           return;

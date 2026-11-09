@@ -34,7 +34,8 @@
    under the on-screen keyboard they would only be pushed down the page
    as the text or the keyboard arrived, so they step aside instead. */
 .practice-page:has(.tt-text--full) > .practice-page__bottom,
-.practice-page:has(> .live-kb:not([hidden])) > .practice-page__bottom{display:none}
+.practice-page:has(> .live-kb:not([hidden])) > .practice-page__bottom,
+.practice-page:has(> .hands:not([hidden])) > .practice-page__bottom{display:none}
 
 /* The results card takes the text's place, and its width: a card lines
    up by its box, so its edges are the column's (the reading box's, beside

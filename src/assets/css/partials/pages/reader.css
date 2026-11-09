@@ -237,7 +237,7 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
    2026): the title row above it is left out of sight, keeping its room,
    so the paragraph does not move as the view changes. */
 .practice-page[data-reading]:has(#tt-read .reader[data-view="paragraph"]) .tt-head{visibility:hidden}
-.practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.practice-page__bottom){display:none}
+.practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,#tt-hands,.practice-page__bottom){display:none}
 
 /* High contrast mode: the system's colors; the way out of Zen reading
    always shown, as a hover is not to be counted on. */

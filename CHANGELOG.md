@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Spoken words and a hand guide (2026-11-09)
+
+- Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. Choose each word as you reach it, each key and the finger that types it ("f, left index") in lessons and drills or in every test, or each sentence before you type it. Pick the voice for your word list's language, how fast it speaks and how loud, and hear a sample. Only voices that run on the device are used, so nothing you type leaves it, and a language with no voice is named rather than read wrongly. It is off until you turn it on.
+- With Spoken words on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test, opening Settings or Stats, and leaving the page stop the voice.
+- A hand guide: two hands drawn under the text light the finger for the next key, and the finger moves from where it rests toward the key, with the key named above it. It follows every layout, the one-handed Dvoraks and the numpad included. It shows in the lessons that teach the keys; Settings, Keyboard, and Quick settings turn it on for every test or off. With reduced motion asked for, the finger is lit and stays still.
+
 ## Fixes after the release (2026-11-09)
 
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.

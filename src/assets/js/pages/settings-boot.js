@@ -27,6 +27,7 @@ import { mountReadingSettings } from "./settings-reading.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountSpeechSettings } from "./settings-speech.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -300,6 +301,8 @@ export async function mountSettings({ signal } = {}) {
     "deleteOnError",
     /* What a screen reader hears during a test (a11y/test-reader.js). */
     "readAloud",
+    /* Spoken words (a11y/speech.js) and the hand guide (viz/hand-guide.js). */
+    "speech", "handGuide",
     /* Random theme after each run (theme-auto.js): "off" until chosen. */
     "randomTheme",
     /* The background picture, its dimming and its blur (look.js), and a
@@ -464,7 +467,9 @@ export async function mountSettings({ signal } = {}) {
     /* The cursor, which the first paint draws. */
     "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight", "cursorLetter", "tapeMargin",
     /* British spelling, which the first paint's words follow. */
-    "britishSpelling"].forEach((k) => {
+    "britishSpelling",
+    /* The hand guide, whose room the first paint keeps. */
+    "handGuide"].forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   });
@@ -1083,6 +1088,8 @@ export async function mountSettings({ signal } = {}) {
   /* The on-screen keyboard's shape, labels and keys, and its first-paint
      box (settings-keyboard.js). */
   const keyboardSettings = mountKeyboardSettings();
+  /* Spoken words: the voice, its rate and volume (settings-speech.js). */
+  const speechSettings = mountSpeechSettings({ signal });
   await nextTask();
   if (gone()) return null;
 
@@ -1103,6 +1110,7 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    speechSettings.sync();
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();
