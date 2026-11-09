@@ -13,6 +13,7 @@ Six plans for making GuerillaType ready for launch, written on 15 October 2026 f
 | [Minimal UI](minimal-ui.md) | Four sections, a home page that is the test, a mode bar, focus mode, and a flatter look; two clicks to anywhere. Decided 17 October 2026. |
 | [Challenges and drills](challenges-drills.md) | What the 38 challenges and 72 drills do today, and a plan to grow them into large catalogs made from data: challenge ladders, daily and weekly challenges, drills that follow every layout, weak-key drills. Written 8 November 2026; twelve decisions open. |
 | [Leaderboards](leaderboards.md) | Growing the boards: time windows, languages, layouts, a board per quote, a rating of our own, racing the board's replays, percentiles without an account, seasons and tiers, private group boards. Written 9 November 2026; four decisions open. |
+| [Modes and content](content-modes.md) | Growing what there is to type: plays, letters, founding documents, myths, recipes and science writing; numbers, code and technical text; dictation, typing along with recordings, from memory, proofreading, definitions, flashcards and translation pairs; courses, a children's path, reading programs, new games, daily picks and themed shelves. Written 9 November 2026; five decisions open. |
 
 ## What "best in class" means here
 
