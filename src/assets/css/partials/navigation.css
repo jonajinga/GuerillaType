@@ -164,7 +164,17 @@
   border-radius:2px;background:var(--fg-0);
 }
 
+/* Sign in (accounts builds): at every width, since a phone's header has
+   no You button; signed in it is the account button, and the icon swaps
+   on the html attribute the head sets (no move). The last icon on a
+   phone, so it hangs like Menu. */
+.header-link.header-signin{display:inline-flex;margin-right:calc((20px - 44px) / 2)}
+.header-signin span{display:contents}
+.header-signin__on{display:none !important}
+html[data-signed-in] .header-signin__in{display:none !important}
+html[data-signed-in] .header-signin__on{display:contents !important}
 @media (min-width:768px){
+  .header-link.header-signin{margin-right:0}
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
   .header-theme,.header-link{display:inline-flex}
@@ -186,6 +196,11 @@
 }
 /* Phones and small tablets: the mark alone where room is short. */
 @media (max-width:479px){
+  .site-brand__name{display:none}
+}
+/* Four sections and the sign-in button (builds with accounts) do not fit
+   beside the brand's name below 900 px: the mark alone there. */
+@media (min-width:768px) and (max-width:899px){
   .site-brand__name{display:none}
 }
 /* Where the bottom bar is not showing (landscape, short screens), the
@@ -215,7 +230,8 @@
 @media (max-width:767px) and (min-height:500px){
   .tab-bar{
     position:fixed;left:0;right:0;bottom:0;z-index:45;
-    display:grid;grid-template-columns:repeat(5, minmax(64px, 1fr));
+    /* Five tabs, or six with accounts on (Compete): equal columns. */
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
     padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background:var(--bg-1);border-top:1px solid var(--rule-soft);
   }
@@ -238,14 +254,18 @@
 @keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
 .tab-bar__tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:64px;min-height:56px;padding:4px 2px;border:0;
+  min-width:56px;min-height:56px;padding:4px 2px;border:0;
   background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
   font-family:var(--font-sans);
 }
 .tab-bar__tab:hover{color:var(--fg-0)}
-.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:var(--radius)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:32px;border-radius:var(--radius)}
 .tab-bar__icon .icon{width:24px;height:24px}
 .tab-bar__label{font-size:.8125rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+/* Six tabs (Compete, with accounts on): a 360 px phone gives each 60 px,
+   and "Compete" in bold, as the current tab, needs a size smaller to
+   stay on one line. */
+.tab-bar:has(> .tab-bar__tab:nth-child(6)) .tab-bar__label{font-size:.75rem;white-space:nowrap;overflow-wrap:normal}
 .tab-bar__tab[aria-current],
 .tab-bar__tab--menu[aria-expanded="true"]{color:var(--fg-0)}
 .tab-bar__tab[aria-current] .tab-bar__label,
@@ -415,6 +435,11 @@ html:has(.phone-menu[open]){overflow:hidden}
   border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:center;
 }
+/* People online (assets/js/online.js), above the links on the home page.
+   Its height is kept while it is empty, and it is only made visible when
+   a count arrives, so it never moves anything. */
+.site-footer__online{margin:0 0 var(--space-1);max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
+.site-footer__online[data-count]{visibility:visible}
 .site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
 .site-footer__links a{
   display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;

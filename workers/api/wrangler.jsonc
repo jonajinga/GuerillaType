@@ -46,7 +46,7 @@
   ],
 
   "d1_databases": [
-    { "binding": "DB", "database_name": "guerillatype", "database_id": "TBD", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "guerillatype", "database_id": "1accc533-03f0-4068-8b57-b6c2cffd66ab", "migrations_dir": "migrations" }
   ],
 
   "r2_buckets": [

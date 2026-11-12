@@ -57,6 +57,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP } from "../engine/social.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
+import { mergeLetters } from "../engine/letters.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -77,12 +78,15 @@ export const max = (a, b) => (num(a) >= num(b) ? num(a) : num(b));
 
    `sparse` lists sum fields that are left out of a bucket while they
    are zero, so a field added long after the buckets were does not
-   grow a zero on every day of every profile. None at the moment: the
-   one there was, the old XP, was removed in schema 8 (storage.js
-   migrateV7ToV8), and a bucket folded here keeps only the fields
-   listed, so an old device's `xp` cannot come back through it. */
+   grow a zero on every day of every profile: a day's games (the old
+   XP, the one there was before them, was removed in schema 8,
+   storage.js migrateV7ToV8, and a bucket folded here keeps only the
+   fields listed, so an old device's `xp` cannot come back through it). */
 export const ADDITIVE = {
-  daily:         { sum: ["sessions", "timeMs", "chars"], max: [] },
+  /* games, gameMs and gameChars: a game's rounds, for the daily goal
+     (engine/daily-goal.js, games/shell.js), sparse, so a day without
+     games has none of them. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars"], max: [], sparse: ["games", "gameMs", "gameChars"] },
   hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
@@ -92,10 +96,12 @@ export const ADDITIVE = {
 export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
 /* The old XP was a lifetime sum here until schema 8 removed it; XP now
    comes from skill (engine/skill.js), which is folded by rule 2. */
-export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs"];
+/* runsStarted, runsFinished and restarts are the per-person totals of
+   Stats (stats/accuracy-view.js); a profile from before has none of them. */
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "runsStarted", "runsFinished", "restarts"];
 /* Lifetime sums left out while zero, for the reason `sparse` gives in
    ADDITIVE. None at the moment. */
-export const LIFETIME_SPARSE = [];
+export const LIFETIME_SPARSE = ["runsStarted", "runsFinished", "restarts"];
 const sparseLifetime = (lt) => { for (const k of LIFETIME_SPARSE) if (lt[k] === 0) delete lt[k]; return lt; };
 export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
 
@@ -112,8 +118,9 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
      that holds them still carries them anywhere, because applying one
      is a choice made on that device. */
   "fontSize", "maxLineWidth",
-  /* The reader's text size (reader/reader.js), for the same reason. */
-  "readerSize",
+  /* The reader's text size (reader/reader.js), and its width
+     (look.js), for the same reason. */
+  "readerSize", "readerWidth",
   /* The on-screen keyboard's size, for the same reason: chosen for
      this screen (plans/parity.md, section 1). */
   "keyboardSize"];
@@ -458,6 +465,9 @@ export function toBlob(profile, deviceId, nowIso) {
        (wikipedia/store.js). Their text stays on the device. */
     wikipedia: obj(p.wikipedia),
     gameStats: obj(p.gameStats),
+    /* Letter practice (engine/letters.js): per language and layout, the
+       letters unlocked and each letter's recent presses. */
+    letters: obj(p.letters),
 
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
@@ -755,6 +765,15 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   if (Object.keys(reading).length) P.reading = reading; else delete P.reading;
   wiki = capWiki(wiki);
   if (Object.keys(wiki).length) P.wikipedia = wiki; else delete P.wikipedia;
+  /* Letter practice (engine/letters.js, mergeLetters): per language and
+     layout, the whole record with more letters unlocked, then the one
+     changed last; a reset ("letters:<language>:<layout>") drops every
+     record from before it. Optional, like `reading`. */
+  {
+    let letters = mergeLetters(obj(L.letters), {}, resets);
+    for (const r of remotes) letters = mergeLetters(letters, obj(r.letters), resets);
+    if (Object.keys(letters).length) P.letters = letters; else delete P.letters;
+  }
   P.gameStats = games;
   // The account is as old as its oldest device.
   if (createdAt) P.createdAt = createdAt;
@@ -1001,6 +1020,8 @@ const cleanWiki = (r) => {
   /* The paragraph count of each page, for the progress figure: whole
      numbers only, at most 500 pages. */
   if (Array.isArray(r.paras) && r.paras.length && r.paras.length <= 500 && r.paras.every((n) => Number.isInteger(n) && n >= 0 && n <= 100000)) out.paras = r.paras.slice();
+  /* Its length in characters, for its typing time on /wikipedia/. */
+  if (Number.isInteger(r.chars) && r.chars > 0 && r.chars <= 50000000) out.chars = r.chars;
   return out;
 };
 function mergeWiki(a, b) {

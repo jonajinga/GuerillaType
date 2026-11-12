@@ -18,7 +18,10 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    year, genre and length, and how far you are. Above it, the list
    controls every list page shares (partials/list-controls.njk; the
    owner's request of 8 November 2026): a search, the genre, the era,
-   the author, the length and how far you are, and a sort.
+   the author, the length and how far you are, and a sort. Each row ends
+   with how long the book takes to type (partials/time.njk), at 40 wpm
+   until the person has runs of their own, and the line above the list
+   says which speed.
 
    The HTML holds this page's hundred books, so without JavaScript the
    library is a hundred to a page with a pager (phase 2 of
@@ -30,6 +33,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    scripts/lib/book-facts.mjs (src/_data/bookGenres.js), and each book's
    genre and year from src/_data/books.js, by one rule. #}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
 {% set GENRE_ONE = bookGenres.one %}
 {% set FROM = pagination.pageNumber * 100 %}
 {% set countText = (books.length | num) + " books" %}
@@ -43,18 +47,35 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
+{# Recommended for you (pages/library-rec.js), on the first page only:
+   in the HTML, six short, well-known books (src/_data/libraryStarters.js),
+   true for anyone; once this browser's profile has typed or read a book,
+   the books most like those, worked out here in the browser from each
+   book's similar books (/data/library-similar.json). Nothing is sent. #}
+{% if held.similar and pagination.pageNumber == 0 %}
+{%- set starters = [] %}{% for b in books %}{% if b.slug in libraryStarters %}{% set starters = (starters.push(b), starters) %}{% endif %}{% endfor %}
+<section class="rec" id="library-rec" aria-labelledby="library-rec-title">
+  <h2 class="rec__title" id="library-rec-title">Short books to start with</h2>
+  <p class="rec__sub" id="library-rec-sub">Well-known books you can type in an evening or two. Once you have typed or read a book here, this shows books like it, worked out in your browser.</p>
+  <ul class="rec__list" id="library-rec-list">
+    {%- for b in starters %}
+    <li class="rec__item" data-id="{{ b.slug }}"><a class="rec__link" href="{{ b.permalink }}">{{ b.title }}</a><span class="rec__line">{{ b.author }} · {{ time.type(b.charCount) }}</span></li>
+    {%- endfor %}
+  </ul>
+</section>
+{% endif %}
 {#- Every author, with all of theirs across the site (src/authors.njk). #}
-{% call lc.bar(cfg) %}<a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
+{% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% import "partials/cover.njk" as covers %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 <ul class="lib-list lib-list--covers" id="library-list" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
   {% for book in shelf %}
   <li class="lib-item lc-row library-row" data-id="{{ book.slug }}">
-    {{ covers.thumb(coverSheets.at("library", book.slug)) }}
+    {{ covers.thumb(coverSheets.at("library", book.slug), false, "book:" + book.slug) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
-      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters</p>
+      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters · {{ time.type(book.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
   </li>

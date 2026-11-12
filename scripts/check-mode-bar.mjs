@@ -57,7 +57,7 @@
         More too; its switches write the profile as Settings does, a
         change starts the test again (the same words if it had not
         begun) and the button follows; the arrow keys move inside a
-        group and Escape closes, back on the button. Zen and adaptive sit
+        group and Escape closes, back on the button. Zen, adaptive and letters sit
         after a thin line and say they set no test best. On a phone the
         sheet holds the button, and it opens the same dialog.
      P. With the rules button in it the bar is still one line at 1024
@@ -128,7 +128,7 @@ for (const path of ["/", "/practice/"]) {
   chk(geo.barBottom <= geo.textTop && geo.textTop - geo.barBottom < 90 && geo.barTop > 0 && geo.barTop < geo.vh / 2, "A. the bar sits directly above the text, near the top", JSON.stringify(geo));
 
   // A. Every mode, one click; the address and the memory follow.
-  for (const mode of ["words", "quote", "zen", "adaptive", "time"]) {
+  for (const mode of ["words", "quote", "zen", "adaptive", "letters", "time"]) {
     await p.click(`#tt-mode-bar [data-mode="${mode}"]`);
     await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
     const q = await query(p);
@@ -715,10 +715,10 @@ for (const path of ["/", "/practice/"]) {
     const g = document.querySelector('#tt-mode-bar [data-group="mode"]');
     const kids = [...g.children].filter((c) => !c.classList.contains("mode-bar__label")).map((c) => c.dataset.mode || (c.classList.contains("mode-bar__divider") ? "|" : "?"));
     const tip = (m) => (g.querySelector(`[data-mode="${m}"]`).getAttribute("data-tip") || "");
-    return { kids: kids.join(" "), zen: tip("zen"), adaptive: tip("adaptive") };
+    return { kids: kids.join(" "), zen: tip("zen"), adaptive: tip("adaptive"), letters: tip("letters") };
   });
-  chk(order.kids === "time words quote | zen adaptive" && /practice/i.test(order.zen) && /sets no test best/.test(order.zen) && /sets no test best/.test(order.adaptive),
-    "O. zen and adaptive sit after a thin line, and their tooltips say they are practice and set no test best", JSON.stringify(order));
+  chk(order.kids === "time words quote | zen adaptive letters" && /practice/i.test(order.zen) && /sets no test best/.test(order.zen) && /sets no test best/.test(order.adaptive) && /sets no test best/.test(order.letters),
+    "O. zen, adaptive and letters sit after a thin line, and their tooltips say they are practice and set no test best", JSON.stringify(order));
   const before = await p.evaluate(() => window.__tt.target);
   await p.click("#tt-rules");
   const dlg = await p.evaluate(() => {

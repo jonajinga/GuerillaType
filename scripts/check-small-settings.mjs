@@ -41,6 +41,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { confirmOk as pressOk } from "./lib/confirm-ok.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -97,7 +98,7 @@ const capsText = () => page.evaluate(() => document.getElementById("tt-caps").te
 const run = (mode, wpm, acc, extra = {}) => ({ id: "s_" + Math.random().toString(36).slice(2, 10), at: new Date(Date.now() - 60000).toISOString(), mode, wpm, acc, raw: wpm, cons: 80, chars: 100, correctChars: 95, errors: 5, suspect: false, ...extra });
 async function confirmOk() {
   await page.waitForSelector("#confirm-modal[open] [data-ok]");
-  await page.click("#confirm-modal [data-ok]");
+  await pressOk(page, "#confirm-modal [data-ok]");
 }
 async function settingsReady() {
   await page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 10000 }).catch(() => {});

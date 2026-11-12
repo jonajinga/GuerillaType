@@ -1,0 +1,9 @@
+---
+permalink: false  # /data/library-similar.json, held back with src/_data/held.js
+eleventyExcludeFromCollections: true
+---
+{#- Each book's similar books (src/_data/books.js, scripts/lib/similar.mjs)
+    as positions in /data/library-list.json, in its order: what
+    "Recommended for you" on /library/ (pages/library-rec.js) builds on.
+    Asked for only by a browser whose profile has typed or read a book. -#}
+{{ books | similarIndex | safe }}

@@ -37,7 +37,7 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 200 words"], ["medium", "200 to 499 words"], ["long", "500 to 999 words"], ["longest", "1,000 words or more"]] },
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
-  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
   random: { id: "songs-random", label: "Random song", tip: "Read one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>

@@ -16,13 +16,14 @@
 
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
 const LIBRARY = /^\/(library|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists)\//;
-const YOU = /^\/(stats|settings|leaderboards)\//;
+const YOU = /^\/(stats|settings)\//;
+const COMPETE = /^\/leaderboards\//;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");
   const q = new URLSearchParams(search || "");
   if (p === "/" || p === "/practice/" || p === "/index.html") {
-    if (q.has("ranked")) return "you";
+    if (q.has("ranked")) return "compete";
     if (q.has("lesson") || q.has("drill") || q.has("challenge")) return "learn";
     return "practice";
   }
@@ -30,6 +31,7 @@ export function sectionOf(pathname, search) {
   if (p === "/custom/") return "practice";
   if (LEARN.test(p)) return "learn";
   if (LIBRARY.test(p)) return "library";
+  if (COMPETE.test(p)) return "compete";
   if (YOU.test(p)) return "you";
   return null;
 }
