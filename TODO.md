@@ -48,7 +48,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 
 ### Tier 2: finish the paused branches (S to M; written, needs building and gates)
 7. Fonts and text layout (`task/fonts-layout`). **Built 12 November.**
-8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
+8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half). **Built 12 November.** Similar books and Recommended for you are written but hidden by `src/_data/held.js` until release 14.
 9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
 10. Source and author links, the Authors page (`task/source-links`).
 11. The Privacy switch and the remaining settings (`task/settings-parity`, first half).
