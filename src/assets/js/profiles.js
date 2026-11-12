@@ -251,7 +251,7 @@ export function testConfig(profile) {
     lockCorrectWords: prefs.lockCorrectWords === true,
     quickEnd: prefs.quickEnd !== false,
     oppositeShift: prefs.oppositeShift === true,
-    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterHard", "word", "wordHard"], "off"),
+    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),

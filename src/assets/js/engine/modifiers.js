@@ -37,7 +37,7 @@ const FIXED_MODES = new Set(["words", "quote"]);
 
 /* Every modifier, in the order the dialog and Settings list them.
    `label` is how a run's note names it ("with backward, mirrored"). */
-export const MODIFIERS = [
+export const ALL_MODIFIERS = [
   { id: "backward", kind: "words", name: "Backward", label: "backward",
     hint: "Each word is spelled backward." },
   { id: "randomCaps", kind: "words", name: "Random capitals", label: "random capitals",
@@ -137,6 +137,13 @@ export const MODIFIERS = [
   { id: "noRestart", kind: "run", name: "No restart", label: "no restart",
     hint: "Restart does nothing until the run ends. Esc and End test still end it, so you can always stop." },
 ];
+/* The thirty added on 9 November 2026 wait for their own release (TODO.md,
+   section 00, release 16; src/_data/held.js says the same for the pages).
+   Until then no page offers them and cleanOn drops them, so a link or a
+   synced profile that names one types the test without it. Empty this set
+   to release them. */
+export const HELD_MODIFIERS = new Set(["allCaps", "altCase", "arrows", "binary", "commonFirst", "doubled", "drift", "hex", "ipv4", "ipv6", "listenOnly", "mirrorKeys", "morse", "noRestart", "noSpace", "plain", "poems", "randomChars", "randomLetters", "rot13", "scanLines", "shake", "speak", "spin", "spinLetters", "sway", "symbols", "underscores", "weakKeys", "wiki"]);
+export const MODIFIERS = ALL_MODIFIERS.filter((m) => !HELD_MODIFIERS.has(m.id));
 export const MODIFIER_IDS = MODIFIERS.map((m) => m.id);
 const BY_ID = new Map(MODIFIERS.map((m) => [m.id, m]));
 export const modifierById = (id) => BY_ID.get(id) || null;

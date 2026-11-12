@@ -43,6 +43,10 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
 process.on("unhandledRejection", (err) => { chk(false, "unhandled rejection", err?.stack ?? err); console.log(`\n${pass} passed, ${fail} failed`); process.exit(1); });
 const mod = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
+/* The thirty modifiers and the teasing remarks wait for release 16
+   (src/_data/held.js): until then, check they are not offered. */
+const HELD = (await mod("src/_data/held.js")).default;
+const MODS = !!HELD.modifiers, TEASE = !!HELD.teasing;
 
 /* The new preferences, their defaults, and their controls. */
 const NEW = {
@@ -64,6 +68,7 @@ const NEW = {
   commandList: ["flat", "pref-commandList", "flat"],
   teasing: [false, "pref-teasing", false],
 };
+if (!TEASE) delete NEW.teasing;
 
 /* ---- N ---- */
 console.log("\nN. without a browser");
@@ -91,15 +96,16 @@ console.log("\nN. without a browser");
   const E = await mod("src/assets/js/engine/typing-engine.js").catch((e) => ({ err: e }));
   if (E.burstFloor) {
     chk(E.burstFloor(60, 4, true) === 60 && E.burstFloor(60, 5, true) === 60 && Math.abs(E.burstFloor(60, 8, true) - 42) < 1e-9 && E.burstFloor(60, 20, true) === 30 && E.burstFloor(60, 12, false) === 60, "N. Flex: 10 percent off per letter past five, down to half; Fixed is the minimum", [4, 5, 8, 20].map((n) => E.burstFloor(60, n, true)).join(" "));
-    chk(E.DELETE_ON_ERROR.join() === "off,letter,letterHard,word,wordHard", "N. Delete on error has its five choices");
+    chk(E.DELETE_ON_ERROR.join() === "off,letter,letterBefore,letterHard,word,wordHard", "N. Delete on error has its six choices");
   } else chk(false, "N. the engine loads in Node", E.err && E.err.message);
   const C = await mod("src/assets/js/share/codec.js");
   chk(C.prefsFromMask(C.prefsMask({ quickEndOff: true })).quickEndOff === true && C.prefsFromMask(C.prefsMask({})).quickEndOff === false, "N. a shared run's mask carries Quick end off, so its replay waits as the run did");
 
   const M = await mod("src/assets/js/engine/modifiers.js");
-  chk(M.MODIFIERS.length === 48, `N. ${M.MODIFIERS.length} modifiers`);
+  chk(M.ALL_MODIFIERS.length === 48 && M.MODIFIERS.length === (MODS ? 48 : 18), `N. ${M.ALL_MODIFIERS.length} modifiers written, ${M.MODIFIERS.length} offered`);
+  if (!MODS) chk(M.cleanOn(["sway", "backward"]).join() === "backward", "N. a held modifier is dropped, so a link or profile that names one types without it");
   const pools = [{ id: "en-1k", words: "the quick brown fox jumps over a lazy dog and then some more words come along here to make up enough of them for a test now".split(" ") }];
-  const run = (ids, n = 40) => M.modWords(n, M.cleanOn(ids), { pools, rng: (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })() }).words;
+  const run = (ids, n = 40) => M.modWords(n, MODS ? M.cleanOn(ids) : ids, { pools, rng: (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })() }).words;
   chk(run(["allCaps"]).every((w) => w === w.toUpperCase()), "N. all capitals", run(["allCaps"], 4).join(" "));
   chk(run(["altCase"]).every((w) => [...w].every((c, i) => (i % 2 ? c === c.toUpperCase() : c === c.toLowerCase()))), "N. alternating case", run(["altCase"], 4).join(" "));
   chk(run(["plain", "moreNumbers"]).every((w) => /^[\p{Ll}\p{N}]+$/u.test(w)), "N. no capitals or marks", run(["plain", "moreNumbers"], 6).join(" "));
@@ -117,7 +123,7 @@ console.log("\nN. without a browser");
   chk(M.MIRROR_CODES.KeyQ === "KeyP" && M.MIRROR_CODES.KeyA === "Semicolon" && M.MIRROR_CODES.Digit1 === "Digit0" && M.MIRROR_CODES.KeyG === "KeyH", "N. mirrored keys swap each key with the one across");
   const src = M.orderedSource(M.textWords("one two\nthree"));
   chk(M.modWords(5, ["poems"], { pools, textSource: src }).words.join(" ") === "one two three one two", "N. a poem's words come in order, round again at the end");
-  chk(M.cleanOn(["binary", "hex"]).length === 1 && M.cleanOn(["allCaps", "randomCaps"]).length === 1 && M.cleanOn(["randomCaps", "capitals"]).length === 2, "N. two sources, or two cases, cannot be on together; random capitals and capitals still can");
+  if (MODS) chk(M.cleanOn(["binary", "hex"]).length === 1 && M.cleanOn(["allCaps", "randomCaps"]).length === 1 && M.cleanOn(["randomCaps", "capitals"]).length === 2, "N. two sources, or two cases, cannot be on together; random capitals and capitals still can");
   const notes = read("notes/modifiers.md");
   const left = notes.split("\n").filter((l) => /^\| [^|]+ \| left out \|/.test(l));
   chk(left.length === 2 && left.some((l) => /crude/.test(l)) && left.some((l) => /license/.test(l)), "N. two left out, each with its house rule (crude; a font with no license to ship)", left.map((l) => l.split("|")[1].trim()).join("; "));
@@ -256,7 +262,13 @@ console.log("\nA. the engine");
   await useText("abc def");
   await page.keyboard.type("abx");
   s = await state();
-  chk(s.cursor === 1 && s.typed === "a", "A. Letter: the wrong letter and the one before it go, as the other test's settings page says", JSON.stringify(s));
+  chk(s.cursor === 2 && s.typed === "ab", "A. Letter: only the wrong letter goes, as before (the owner's decision of 12 November 2026)", JSON.stringify(s));
+  await setPrefs({ deleteOnError: "letterBefore" });
+  await openPractice();
+  await useText("abc def");
+  await page.keyboard.type("abx");
+  s = await state();
+  chk(s.cursor === 1 && s.typed === "a", "A. Letter and the one before: the wrong letter and the one before it go", JSON.stringify(s));
   await setPrefs({ deleteOnError: "letterHard" });
   await openPractice();
   await useText("ab cd ef");
@@ -324,7 +336,13 @@ console.log("\nB. the text");
 
 /* ---- C ---- */
 console.log("\nC. the modifiers' keys");
-{
+if (!MODS) {
+  await openPractice("/practice/?mode=words&words=10&mods=underscores.sway");
+  const ids = await page.evaluate(() => [...document.querySelectorAll("#tt-mods-form input")].map((i) => i.value || i.name || i.id).join(" "));
+  chk(!/underscores|sway|morse/i.test(ids), "C. the held modifiers are not offered", ids.slice(0, 200));
+  const anim = await page.evaluate(() => getComputedStyle(document.getElementById("tt-text")).animationName);
+  chk(anim === "none", "C. and a link that names one types without it", anim);
+} else {
   const withMods = (code) => openPractice(`/practice/?mode=words&words=10&mods=${code}`);
   await withMods("underscores");
   await useText("ab cd");
@@ -438,7 +456,8 @@ console.log("\nE. after a run");
     actions: getComputedStyle(document.querySelector("#tt-results .results__actions")).display,
     note: (document.getElementById("tt-glarses") || {}).textContent || "",
   }));
-  chk(v.tease.length > 10 && !v.hidden, "E. a teasing remark under the numbers", v.tease);
+  if (TEASE) chk(v.tease.length > 10 && !v.hidden, "E. a teasing remark under the numbers", v.tease);
+  else chk(!v.tease, "E. no teasing remark while it is held back, even with the preference set", v.tease);
   chk(v.glarses === "true" && v.head === "none" && v.actions !== "none" && /console/.test(v.note), "E. Results in the console hides the numbers, keeps the actions, and says where they are", JSON.stringify(v));
   chk(logs.length >= 1, "E. and writes them to the console", logs[0] || "");
   await setPrefs({ teasing: false, glarses: false });
@@ -501,10 +520,10 @@ console.log("\nG. Settings and Search");
   await page.selectOption("#pref-deleteOnError", "letterHard");
   await page.selectOption("#pref-indicateTypos", "both");
   await page.selectOption("#pref-commandList", "menus");
-  await page.evaluate(() => { for (const id of ["pref-lockCorrectWords", "pref-teasing"]) document.getElementById(id).click(); });
+  await page.evaluate(() => { for (const id of ["pref-lockCorrectWords", "pref-teasing"]) { const el = document.getElementById(id); if (el) el.click(); } });
   await page.waitForTimeout(200);
   const pr = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
-  chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && pr.teasing === true, "G. the controls write the profile", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
+  chk(pr.deleteOnError === "letterHard" && pr.indicateTypos === "both" && pr.commandList === "menus" && pr.lockCorrectWords === true && (TEASE ? pr.teasing === true : pr.teasing !== true), "G. the controls write the profile", JSON.stringify({ d: pr.deleteOnError, t: pr.indicateTypos, c: pr.commandList, l: pr.lockCorrectWords, te: pr.teasing }));
   await page.fill("#settings-search", "freedom mode");
   await page.waitForTimeout(300);
   const found = await page.evaluate(() => !document.getElementById("pref-lockCorrectWords").closest(".settings__row").hidden && getComputedStyle(document.getElementById("pref-lockCorrectWords").closest(".settings__row")).display !== "none");

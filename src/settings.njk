@@ -450,12 +450,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-deleteOnError">Delete on error</label>
         <select id="pref-deleteOnError" aria-describedby="pref-deleteOnError-hint">
           <option value="off" selected>Off: a wrong key stays</option>
-          <option value="letter">Letter: the wrong letter and the one before it erase themselves</option>
+          <option value="letter">Letter: the wrong letter erases itself</option>
+          <option value="letterBefore">Letter and the one before: the wrong letter and the one before it erase themselves</option>
           <option value="letterHard">Letter, hard: and a wrong first letter jumps back to the word before</option>
           <option value="word">Word: the word typed so far erases itself</option>
           <option value="wordHard">Word, hard: and a wrong first letter jumps back to the word before</option>
         </select>
-        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. Letter takes back the wrong letter and the letter before it, as other typing tests do. The hard choices go further on a word's first letter: they also take back the space before it, so the cursor is at the end of the word before. Confidence mode keeps the word before. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
+        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. Letter takes back the wrong letter; Letter and the one before takes back the letter before it as well. The hard choices go further on a word's first letter: they also take back the space before it, so the cursor is at the end of the word before. Confidence mode keeps the word before. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -2177,10 +2178,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     {# Two extras on the card (9 November 2026), both off by default: a
        teasing remark (engine/teasing.js; the owner's exception to the
        voice, plans/copy.md), and the numbers in the console only. #}
-    <div class="settings__row">
+    {% if held.teasing %}<div class="settings__row">
       <span><span id="pref-teasing-name">Teasing remarks</span><span class="field__hint" id="pref-teasing-hint">A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-teasing" aria-labelledby="pref-teasing-name" aria-describedby="pref-teasing-hint"><span class="toggle__track"></span></label>
-    </div>
+    </div>{% endif %}
     <div class="settings__row">
       <span><span id="pref-glarses-name">Results in the console</span><span class="field__hint" id="pref-glarses-hint">The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-glarses" aria-labelledby="pref-glarses-name" aria-describedby="pref-glarses-hint"><span class="toggle__track"></span></label>

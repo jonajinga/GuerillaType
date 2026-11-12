@@ -358,6 +358,8 @@ import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUn
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
+/* Teasing remarks wait for release 16 (src/_data/held.js). */
+const TEASING_RELEASED = false;
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -4790,7 +4792,9 @@ function renderResults(r) {
      Results in the console, which hides the card's numbers and writes
      them to the browser's console. Both off by default. */
   const cardPrefs = ((getActive() || profile).preferences) || {};
-  const teasingOn = cardPrefs.teasing === true && !(r.failed && r.failed.reason === "short");
+  /* Held for release 16 (src/_data/held.js): Settings has no switch for
+     it yet, so nothing turns it on. */
+  const teasingOn = TEASING_RELEASED && cardPrefs.teasing === true && !(r.failed && r.failed.reason === "short");
   const glarsesOn = cardPrefs.glarses === true;
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   resultsEl.innerHTML = `

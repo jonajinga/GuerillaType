@@ -12,13 +12,16 @@ const KINDS = [
      unless chosen, and still while the device asks for reduced motion. */
   { kind: "motion", title: "Motion", sub: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. Each is off until you turn it on, and none moves while your device is set to reduce motion. For every test in the mode bar." },
   { kind: "listen", title: "Listening", sub: "Your device says the words aloud with its own voices, so the words are not sent anywhere. A device with no voice of its own for the word list's language uses another of its own, and one with none says nothing. For every test in the mode bar." },
-  { kind: "layout", title: "The keys", sub: "The layout, and the keys between the words. For every test in the mode bar." },
+  /* "The keys", with the keys between the words, once the held modifiers
+     come (release 16). */
+  { kind: "layout", title: "The layout", sub: "For every test in the mode bar." },
   { kind: "run", title: "The run", sub: "For every test in the mode bar." },
 ];
 
 export default {
   list: MODIFIERS,
-  groups: KINDS.map((g) => ({ ...g, items: MODIFIERS.filter((m) => m.kind === g.kind) })),
+  /* A kind with nothing in it yet (the held modifiers) is left out. */
+  groups: KINDS.map((g) => ({ ...g, items: MODIFIERS.filter((m) => m.kind === g.kind) })).filter((g) => g.items.length),
   defaults: OPTION_DEFAULTS,
   every: LAYOUT_EVERY.map((n) => ({ value: n, label: n === 0 ? "Once a run: a new layout each run" : `Every ${n} words` })),
   ahead: AHEAD.map((n) => ({ value: n, label: n === 0 ? "None: only the word you are on" : n === 1 ? "1 word" : `${n} words` })),

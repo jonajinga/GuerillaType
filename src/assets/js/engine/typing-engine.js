@@ -35,7 +35,7 @@ export const MIN_COUNTED_MS = 5000;
 /* Delete on error's choices. The two "hard" ones also jump back on a
    wrong first letter: over the space before it, so the cursor is at the
    end of the word before. */
-export const DELETE_ON_ERROR = ["off", "letter", "letterHard", "word", "wordHard"];
+export const DELETE_ON_ERROR = ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"];
 /* The burst a word must reach under a minimum burst of `min`: the
    minimum itself, or with "flex", 10 percent less for each letter past
    five, down to half of it. */
@@ -260,7 +260,7 @@ export class TypingEngine {
                     is not judged either. Ignore capitalization turns
                     it off: a capital that need not be typed is not
                     judged by its Shift.
-       deleteOnError "off" | "letter" | "letterHard" | "word" | "wordHard"
+       deleteOnError "off" | "letter" | "letterBefore" | "letterHard" | "word" | "wordHard"
                     (DELETE_ON_ERROR). A wrong key is counted, then
                     erased: with the letter before it, or the whole word
                     typed so far, so it must be typed again. The erase is logged
@@ -861,10 +861,13 @@ export class TypingEngine {
     const t = this.targetArr;
     let to = at;
     /* Word: back to the word's first letter. Letter: the wrong letter
-       and the one before it in the word, as other typing tests do (read
-       from their settings page on 9 November 2026). */
+       alone. Letter and the one before (and Letter, hard): the letter
+       before it in the word too, as other typing tests do (read from
+       their settings page on 9 November 2026). Letter stays as it was,
+       the owner's decision of 12 November 2026. */
+    const withBefore = this.deleteOnError === "letterBefore" || this.deleteOnError === "letterHard";
     if (byWord) while (to > 0 && t[to - 1] !== " ") to--;
-    else if (at > 0 && t[at - 1] !== " ") to = at - 1;
+    else if (withBefore && at > 0 && t[at - 1] !== " ") to = at - 1;
     /* The hard choices: a wrong first letter also jumps back over the
        space to the end of the word before, unless confidence mode keeps
        that word, or it is locked as typed right (lockCorrectWords). */
