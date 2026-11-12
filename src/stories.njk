@@ -36,7 +36,7 @@ description: "Public-domain short stories, each typed whole from a named edition
     {{ covers.thumb(coverSheets.at("stories", story.slug), false, "story:" + story.slug) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
-      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words · {{ time.type(story.charCount) }}</p>
+      <p class="lib-item__line">{{ story.author | authorLinks | safe }} · {{ story.year }} · {{ story.wordCount | num }} words · {{ time.type(story.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ story.slug }}" data-total="{{ story.paragraphCount }}"></span>
   </li>

@@ -49,7 +49,8 @@ function loadRows() {
       .then((data) => {
         const authors = data.authors || [];
         rows = (data.rows || []).map((q) => {
-          const [id, text, ai, source, part, year, , , , n] = q;
+          /* A passage's whole length is at 10 (src/quotes-list-data.njk). */
+          const [id, text, ai, source, part, year, , , , , n] = q;
           return { id, text: String(text || ""), by: (authors[ai] || [""])[0], work: source || "", part: !!part, year: year || null, n: Number(n) || String(text || "").length, hay: null };
         });
         return rows;

@@ -33,7 +33,23 @@ let _loadPromise = null;
 /* Promote data-tip to a native title so hovering still says something.
    Used when the CDN is unreachable, and when a page has asked for no
    third-party scripts at all. */
+/* A source or author link (util/work-links.js) carries no tooltip of its
+   own: it is made here from the link, the same words the HTML once held.
+   Its name already says it, so a screen reader is not told twice. */
+export function srcLinkTip(el) {
+  const href = el.getAttribute("href") || "";
+  if (href.startsWith("/authors/")) return `Everything by ${el.textContent.trim()} here`;
+  const m = (el.getAttribute("aria-label") || "").match(/, in (.+) here$/);
+  return m ? `Open ${m[1]}, the work it is in` : "Open its page here";
+}
+function giveSrcTip(el) {
+  if (el.classList && el.classList.contains("src-link") && !el.getAttribute("data-tip")) {
+    el.setAttribute("data-tip", srcLinkTip(el));
+    el.setAttribute("data-tip-quiet", "");
+  }
+}
 function nativeFallback() {
+  document.querySelectorAll("a.src-link").forEach(giveSrcTip);
   document.querySelectorAll("[data-tip]").forEach((el) => {
     if (!el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip || ""));
   });
@@ -113,6 +129,7 @@ function baseProps(el) {
 function bindElement(el) {
   if (!_tippy || el.dataset._tipBound === "1") return;
   el.dataset._tipBound = "1";
+  giveSrcTip(el);
   // Promote any leftover title to data-tip + remove it so the browser
   // doesn't double-render.
   const t = el.getAttribute("title");
@@ -122,7 +139,7 @@ function bindElement(el) {
   _tippy(el, baseProps(el));
 }
 
-const TARGET = "[data-tip], [title]";
+const TARGET = "[data-tip], [title], a.src-link";
 function targetOf(node) {
   const el = node && node.nodeType === 1 ? node : node && node.parentElement;
   return el && el.closest ? el.closest(TARGET) : null;
@@ -134,6 +151,7 @@ function stillWanted(el) {
   catch { return false; }
 }
 function giveNativeTitle(el) {
+  giveSrcTip(el);
   if (el.dataset.tip && !el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip));
 }
 

@@ -64,7 +64,8 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   </ul>
 </section>
 {% endif %}
-{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{#- Every author, with all of theirs across the site (src/authors.njk). #}
+{% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% import "partials/cover.njk" as covers %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}

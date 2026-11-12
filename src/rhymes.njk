@@ -43,7 +43,7 @@ ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to ty
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-from="{{ s.collection }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 50 else ('medium' if w < 150 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ s.source }}">
     <div class="lib-item__main">
       <a class="lib-item__title" id="r-{{ s.id }}" href="/read/?rhyme={{ s.id }}">{{ s.title }}</a>
-      <p class="lib-item__line">{{ s.writer }} · {{ when }} · {{ w | num }} words{% if s.riddle %} · Riddle{% endif %}</p>
+      <p class="lib-item__line">{{ s.writer | authorLinks | safe }} · {{ when }} · {{ w | num }} words{% if s.riddle %} · Riddle{% endif %}</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="rhyme:{{ s.id }}" data-total="{{ s.paras }}"></span>

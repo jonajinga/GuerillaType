@@ -45,7 +45,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
   <li class="lib-item lc-row speech-row" data-id="{{ sp.slug }}" data-f-era="{{ sp.era }}" data-f-country="{{ sp.country | slugify }}" data-f-by="{{ sp.author | slugify }}" data-f-kind="{{ sp.speechKind }}" data-f-length="{{ 'short' if w < 1000 else ('medium' if w <= 2500 else ('long' if w <= 5000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ sp.yearNum }}" data-s-speaker="{{ sp.author }}" data-more="{{ sp.occasion }} {{ sp.place }} {{ speechKinds[sp.speechKind].one }} {{ sp.country }}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ sp.permalink }}">{{ sp.title }}</a>
-      <p class="lib-item__line">{{ sp.author }} · {{ sp.dateText }} · {{ w | num }} words · {{ time.type(sp.charCount) }}</p>
+      <p class="lib-item__line">{{ sp.author | authorLinks | safe }} · {{ sp.dateText }} · {{ w | num }} words · {{ time.type(sp.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ sp.slug }}" data-total="{{ sp.paragraphCount }}"></span>
   </li>
