@@ -89,7 +89,7 @@ function mount() {
     const was = editing;
     reset();
     draw();
-    toast(was ? `Saved the changes to "${res.list.name}".` : `Saved "${res.list.name}". Type it from here, or choose it under Word list on the practice page.`);
+    toast(was ? `Saved the changes to “${res.list.name}”.` : `Saved “${res.list.name}”. Type it from here, or choose it under Word list on the practice page.`);
     const card = document.getElementById(`wl-${res.list.id}`);
     if (card) { card.scrollIntoView({ block: "nearest" }); card.querySelector("a") && card.querySelector("a").focus({ preventScroll: true }); }
   });
