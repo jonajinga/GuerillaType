@@ -30,6 +30,74 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 00. Release order (12 November 2026; read this first)
+
+The owner wants features live as soon as each is ready, to test them on the site along the way, not held until everything is done. So the work below is cut into small releases. Each one is finished, checked and pushed to main on its own, and goes live within the hour; the next starts when it is out. A release that is only part of a larger feature ships behind a setting or a quiet entry point, so nothing half-built confuses visitors.
+
+How each release goes: one branch, its own gates plus `npm run upgrade` if it stores data, a build with accounts on and off, push to main, confirm it live, then a short note to the owner of what to try. Three or four agents at most at once (the disk). The owner should set Cloudflare's preview branches to None, so each release is built at once instead of waiting behind branch previews.
+
+**Wave A: finish the paused work (TODO 0a)**
+1. Typed text stays on screen when resuming (`task/resume-typed`).
+2. The letters mode (`task/letter-unlock`), first phase of [adaptive training](plans/adaptive-training.md).
+3. Contributions through the contact forms, not GitHub (5a).
+4. Fonts and text layout (`task/fonts-layout`).
+5. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
+6. Similar books and Recommended for you (`task/library-extras`, second half).
+7. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
+8. Book passages as very long quotes (`task/texts-extras`, second half).
+9. Source and author links, the Authors page (`task/source-links`).
+10. The Privacy switch, the remaining settings (`task/settings-parity`, first half).
+11. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
+12. Music that plays on across pages (`task/music-continuity`).
+13. Spoken words (`task/speech-hands`, first half).
+14. The animated hand guide (`task/speech-hands`, second half).
+15. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
+16. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
+
+**Wave B: accounts, now that they are on (5a)**
+17. The sign-in icon in the header; Account and Profile at the top of Settings.
+18. Leaderboards and Ranked runs in the navigation bar.
+19. Typed confirmation before anything is deleted for good.
+20. Handles link to public profiles; sharing a profile.
+21. People online (Umami's count).
+22. The reply address for sign-in mail.
+23. Passkeys.
+
+**Wave C: leaderboards ([plan](plans/leaderboards.md))**
+24. The new board design, with the reset countdown for each language (sections 10 and 11).
+25. Weekly, monthly and seasonal windows; a board for each language and layout (section 1).
+26. Near me, and "faster than N%" on the results card (sections 5 and 9).
+27. A board for every quote; racing the board (sections 2 and 4).
+28. The rating; seasons and tiers (sections 3 and 7).
+
+**Wave D: adaptive training ([plan](plans/adaptive-training.md))**
+29. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson.
+30. Letter order for every language and layout; real words mixed in.
+31. Capitals, punctuation, numbers and symbols.
+32. Progress charts and unlock estimates.
+
+**Wave E: endurance ([plan](plans/endurance.md))**
+33. The mode itself: lengths, splits, saving and resuming.
+34. The results: fatigue and keys that tire first.
+35. The speed-duration curve and endurance records.
+36. Breaks, then training plans.
+
+**Wave F: look, mascot and social**
+37. The header's sound panel and theme panel (0b).
+38. Avatars from the mark, with expressions and bandana colors (5a), once the clean vector redraw is done.
+39. The mascot on the results card, empty pages and badges ([social plan](plans/social.md), phase 1), after the owner's decision on the color rule.
+40. Reactions, "beat my run" links and duels (social, phase 2).
+41. Preset phrases, the friends feed and the profile showcase (social, phase 3).
+42. A profile as good as the competitive quote site's (5a).
+
+**Wave G: content ([plan](plans/content-modes.md)), one collection or mode per release**
+43. Dictation.
+44. Daily picks and first and last lines.
+45. Themed shelves.
+46. Then plays, letters and diaries, founding documents, myths and fairy tales, recipes and science writing, one per release.
+
+The order can change at any time; the owner says which release comes next.
+
 ## 0a. Paused work (9 November 2026; resume here)
 
 Ten branches were paused part-way when the owner ran out of usage. Each is pushed to GitHub, none is on main, and each branch's last commit message is a handoff: what is done, which gates ran, and the next steps (`git log -1 origin/task/<name>`). Most were never built, because ten builds at once filled the disk: run three or four at a time. Accounts are now on, so run each branch's gates on an accounts-on build too (`npm run release-check` builds both) and `npm run upgrade` for any branch that stores new data.
@@ -383,6 +451,7 @@ The owner switched accounts on on 9 November 2026. The Pages build needs a redep
   - Repository: `CONTRIBUTING.md` says in two lines that contributions come through the contact form at guerillatype.com/contact/ and that pull requests and issues are not taken; remove `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`; `SECURITY.md` points to the contact form's private report; `CODE_OF_CONDUCT.md` goes, since there is no community space on GitHub. README says the same in one line.
   - Owner, in GitHub's settings: turn off Issues, Discussions, Wiki and Projects; if GitHub's settings offer a way to limit or turn off pull requests from people outside the repository, use it. Private vulnerability reporting is no longer needed.
   - Gates: `check-voice` and `public-clean` on the changed pages; a link check that no page on the site invites GitHub contributions.
+- [ ] **Adaptive training, beside the scripted course** (owner, 12 November 2026). Planned in [plans/adaptive-training.md](plans/adaptive-training.md); its first phase is the letters mode on `task/letter-unlock`. Release order: wave D in section 00.
 - [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
