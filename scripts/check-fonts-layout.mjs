@@ -85,12 +85,16 @@ async function openPractice(url = "/practice/?mode=words&words=60") {
   await page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
   await page.evaluate(() => document.fonts && document.fonts.ready);
 }
+/* Settings has mounted its controls once the changed count is written
+   (settings-boot.js); before that, typing in the box does nothing. */
+const settingsReady = () => page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
 const LAYOUT_OFF = { textJustify: undefined, textIndent: undefined, lineHeight: undefined, paraGap: undefined, letterSpacing: undefined, readingFont: undefined, readerWidth: undefined };
 
 /* ── B. find a font ── */
 console.log("\n## B. Find a font in Settings");
 await page.goto(B + "/settings/");
 await page.waitForSelector("#pref-typingFont");
+await settingsReady();
 {
   const list = await page.evaluate(() => {
     const sel = document.getElementById("pref-typingFont");
@@ -185,6 +189,7 @@ console.log("\n## F. Your font file");
   await setPrefs({ typingFont: "jetbrains-mono" });
   await page.goto(B + "/settings/#own-font");
   await page.waitForSelector("#own-font-file", { state: "attached" });
+  await settingsReady();
   await page.setInputFiles("#own-font-file", junk);
   await page.waitForFunction(() => /could not be read as a font/.test(document.getElementById("own-font-status").textContent), null, { timeout: 8000 }).catch(() => {});
   chk(/could not be read as a font\. Choose a WOFF2, WOFF, TTF or OTF file\./.test(await page.textContent("#own-font-status")), "a file that is not a font is refused, with what to do", await page.textContent("#own-font-status"));

@@ -173,9 +173,17 @@ export class Renderer {
     this._reflowHandle = requestAnimationFrame(() => {
       this._reflowHandle = null;
       /* A reflow is not a key: it moves the cursor without stopping its
-         blink or leaving a trail. */
+         blink or leaving a trail, and without its glide, as the first
+         placement does: the text moved under it, so it goes straight to
+         its letter (a font or a size settling after load on the tape
+         otherwise slid it there, a loading shift; check-combinations). */
       this._quietMove = true;
-      if (this.chars.length) this.moveCaretTo(this.cursor);
+      if (this.chars.length) {
+        this.caret.style.transition = "none";
+        this.moveCaretTo(this.cursor);
+        void this.caret.offsetLeft;
+        this.caret.style.transition = "";
+      }
       this._quietMove = false;
     });
   }
@@ -840,6 +848,14 @@ export class Renderer {
       this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
+      /* A placement that is not a key (the first one, a reflow) puts the
+         cursor on its letter now, while its glide is off (see reset and
+         _onReflow); left to the next frame's step, it glided there from
+         the corner, a loading shift (check-combinations). */
+      if (this._quietMove) {
+        this.caret.style.left = (contX - (this._tapeShift || 0)) + "px";
+        this.caret.style.top = contY + "px";
+      }
       this._startTapeAnim();
       return;
     }
