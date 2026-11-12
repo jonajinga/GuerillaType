@@ -39,13 +39,14 @@ export const authorHref = (slug) => `/authors/?a=${encodeURIComponent(slug)}`;
 
 /* The links themselves, the same wherever they are made. */
 export function authorAnchor(slug, n) {
-  return `<a class="src-link" href="${authorHref(slug)}" aria-label="${esc(n)}, everything by this author here" data-tip="Everything by ${esc(n)} here" data-tip-quiet>${esc(n)}</a>`;
+  /* The tooltip is made from the link by tooltips.js (srcLinkTip), so a
+     list of two hundred rows does not carry it twice. */
+  return `<a class="src-link" href="${authorHref(slug)}" aria-label="${esc(n)}, everything by this author here">${esc(n)}</a>`;
 }
 export function workAnchor(href, html, inWork, hash) {
   const shown = String(html).replace(/<[^>]*>/g, "");
   const label = inWork ? `${shown}, in ${esc(inWork)} here` : `${shown}, its page here`;
-  const tip = inWork ? `Open ${esc(inWork)}, the work it is in` : "Open its page here";
-  return `<a class="src-link" href="${esc(href + (hash || ""))}" aria-label="${label}" data-tip="${tip}" data-tip-quiet>${html}</a>`;
+  return `<a class="src-link" href="${esc(href + (hash || ""))}" aria-label="${label}">${html}</a>`;
 }
 
 function oneAuthor(L, n) {

@@ -34,6 +34,9 @@ import { buildAuthorIndex, authorKey, normTitle, KINDS } from "../lib/authors.js
 import { splitAuthors } from "../src/assets/js/util/author-names.js";
 import { sourceHref } from "../src/assets/js/util/work-links.js";
 import { AUTHOR_SHARDS, authorShardOf } from "../src/assets/js/util/author-names.js";
+/* Every href of an <a class="src-link"> in some HTML, attributes in any
+   order, quoted or not (the build's minifier changes both). */
+const srcLinks = (html) => [...String(html).matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\bclass="?src-link\b/.test(t)).map((t) => (t.match(/\bhref="?([^"\s>]+)/) || [])[1]).filter(Boolean);
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -146,21 +149,29 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
   for (const [url, f] of files) {
     if (!fs.existsSync(f)) continue;
     const html = fs.readFileSync(f, "utf8");
-    for (const m of html.matchAll(/<a class="?src-link"? href="?([^"\s>]+)"?/g)) {
-      const href = m[1].replace(/&amp;/g, "&");
+    /* On a work's own page, one of the authors linked (its author; a
+       translator may be linked too) has an entry that lists the work. */
+    const own = pages.get(url);
+    const ownAuthors = [];
+    /* The minifier drops quotes and may put href before class. */
+    for (const m of srcLinks(html)) {
+      const href = m.replace(/&amp;/g, "&");
       const am = href.match(/^\/authors\/\?a=([a-z0-9-]+)$/);
       if (am) {
         nAuthor++;
         const a = bySlug.get(am[1]);
         if (!a) { badA.push(`${url}: ${href}`); continue; }
-        /* On a work's own page, the author's entry lists that work. */
-        const own = pages.get(url);
-        if (own && !(a.listed[own.kind] || []).some((x) => x[1] === url)) notListed.push(`${url}: ${a.slug}`);
+        if (own) ownAuthors.push(a.slug);
       } else {
         nWork++;
         if (!pages.has(href.replace(/#.*$/, "")) || !built(href)) badW.push(`${url}: ${href}`);
       }
     }
+    /* The work's own author, when they have an entry, is linked here and
+       lists the work; a translator may be linked as well, and an author
+       with one text here has no entry to link. */
+    const mine = own && L.a[own.author];
+    if (mine && !(ownAuthors.includes(mine) && ((bySlug.get(mine) || {}).listed?.[own.kind] || []).some((x) => x[1] === url))) notListed.push(`${url}: ${mine}`);
   }
   chk(nAuthor > 1000 && badA.length === 0, "every author link in the pages names an author with an entry", `${nAuthor} links${badA.length ? "; " + some(badA) : ""}`);
   chk(notListed.length === 0, "on a work's own page, its author's entry lists that work", some(notListed));
@@ -170,15 +181,15 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
   const linkedPoem = poems.find((p) => p.source && sourceHref(L, p.source, p.author, `poem:${p.id}`));
   if (plainPoem) {
     const html = fs.readFileSync(path.join(SITE, "poetry", plainPoem.id, "index.html"), "utf8");
-    const by = (html.match(/<p class="?corpus-page__byline"?>([\s\S]*?)<\/p>/) || [, ""])[1];
-    chk(by && !/<a class="?src-link"? href="?\/(library|stories|speeches|poetry)\//.test(by), "a poem whose book is not here names it without a link", plainPoem.id);
+    const by = (html.match(/<p class="?corpus-page__byline"?>([\s\S]*?)(?:<\/p>|<p\b|<\/header>)/) || [, ""])[1];
+    chk(by && !srcLinks(by).some((h) => /^\/(library|stories|speeches|poetry)\//.test(h)), "a poem whose book is not here names it without a link", plainPoem.id);
   }
   if (linkedPoem) {
     const html = fs.readFileSync(path.join(SITE, "poetry", linkedPoem.id, "index.html"), "utf8");
-    chk(html.includes(`href="${sourceHref(L, linkedPoem.source, linkedPoem.author, `poem:${linkedPoem.id}`)}"`), "a poem whose book is here links it", linkedPoem.id);
+    chk(srcLinks(html).includes(sourceHref(L, linkedPoem.source, linkedPoem.author, `poem:${linkedPoem.id}`)), "a poem whose book is here links it", linkedPoem.id);
   }
   const ah = fs.readFileSync(path.join(SITE, "authors", "index.html"), "utf8");
-  const rows = [...ah.matchAll(/class="?lib-item lc-row author-row"? data-id="?([a-z0-9-]+)/g)].map((m) => m[1]);
+  const rows = [...ah.matchAll(/<li\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\bauthor-row\b/.test(t)).map((t) => (t.match(/\bdata-id="?([a-z0-9-]+)/) || [])[1]).filter(Boolean);
   chk(rows.length === X.authors.length && new Set(rows).size === rows.length, "/authors/ lists every author once", `${rows.length}`);
   const lib = fs.readFileSync(path.join(SITE, "library", "index.html"), "utf8");
   const map = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
@@ -279,6 +290,14 @@ if (B) {
   const hit = await page.evaluate((h) => !!document.querySelector(`a[href="${h}"]`), `/authors/?a=${twain.slug}`);
   chk(hit, "the site search finds an author by name", twain.name);
   chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
+  /* The tooltip is made from the link (tooltips.js, srcLinkTip), not
+     carried in the HTML, which keeps a list of 200 rows light. */
+  await page.goto(B + "/library/dracula/", { waitUntil: "networkidle" });
+  const raw = await page.evaluate(() => document.querySelector(".book-header__byline a.src-link").hasAttribute("data-tip"));
+  await page.hover(".book-header__byline a.src-link");
+  await page.waitForSelector("[data-tippy-root]", { timeout: 5000 }).catch(() => {});
+  const tip = await page.evaluate(() => (document.querySelector("[data-tippy-root]") || {}).textContent || document.querySelector(".book-header__byline a.src-link").getAttribute("title") || "");
+  chk(!raw && /^Everything by Bram Stoker here$/.test(tip.trim()), "an author link's tooltip is made on the page, not carried in the HTML", tip);
   await browser.close();
 }
 
