@@ -223,6 +223,8 @@ try {
   console.log("\n## P. Presets");
   await page.goto(B + "/settings/", { waitUntil: "load" });
   await page.waitForSelector("#preset-list", { timeout: 10000 });
+  /* The list is drawn once Settings has mounted its cards. */
+  await page.waitForSelector("#preset-list li", { timeout: 10000 }).catch(() => {});
   chk(/No presets yet/.test(await page.textContent("#preset-list")), "no presets to begin with");
   await page.selectOption("#pref-difficulty", "expert");
   await page.selectOption("#set-language", "en-5k").catch(() => {});

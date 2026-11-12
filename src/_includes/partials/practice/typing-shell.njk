@@ -161,8 +161,11 @@
         <div class="mode-bar__cluster" data-for="quote">
           <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
             <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
-            {% for q in ["short", "medium", "long", "any"] %}
-            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}">{{ q }}</button>
+            {#- "very long" is a passage of 400 characters or more from a
+                book, a story or a speech on the site (engine/quotes.js,
+                bucket); "any" is any of the other three. -#}
+            {% for q in (["short", "medium", "long", "very-long", "any"] if held.passages else ["short", "medium", "long", "any"]) %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}"{% if q == "very-long" %} data-tip="<strong>Very long</strong><br>A passage of 400 to 2,000 characters from a book, a story or a speech on this site."{% elif q == "any" %} data-tip="<strong>Any</strong><br>A short, medium or long quote."{% endif %}>{{ q | replace("-", " ") }}</button>
             {% endfor %}
           </div>
         </div>
@@ -246,7 +249,8 @@
           late. -#}
       {#- The actions of this kind of text (the owner's request of 8
           November 2026: with the mode, not in More). Previous and Next
-          quote in a quote test (html[data-quote-test]); Restart
+          quote and Search quotes (pages/quote-search.js) in a quote test
+          (html[data-quote-test]); Restart
           paragraph, Skip sentence and Skip paragraph in a long text, a
           book, a poem, a parable, an idiom or one of your texts
           (html[data-long-text]). The head sets both from the address
@@ -257,6 +261,7 @@
       <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
       <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">{% inlineSvg "skip-back" %}</button>
       <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-search-quote" aria-haspopup="dialog" aria-label="Search quotes" data-tip="<strong>Search quotes</strong><br>Find a quote by its words, its author, its work or its year, and type it.">{% inlineSvg "search" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">{% inlineSvg "undo-2" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">{% inlineSvg "step-forward" %}</button>
       <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">{% inlineSvg "fast-forward" %}</button>
@@ -1177,26 +1182,26 @@
           /* One of the quote files (engine/quotes.js, quoteShardOf and
              todaysQuote, of which these are hand copies): the quote's
              own, today's, or the one early-data.njk asked for. */
-          var QS = 32, shardOf = function (id) { var h = 2166136261; for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % QS; };
+          var QS = 64, shardOf = function (id) { var h = 2166136261; for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % QS; };
           var dh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; dh = dh >>> 0;
           var shard = qid ? shardOf(qid) : sel === "daily" ? dh % QS : window.__ttQuoteShard >= 0 ? window.__ttQuoteShard : Math.floor(Math.random() * QS);
           window.__ttWait = get("/data/quotes/" + shard + ".json").then(function (obj) {
             var it = null, norm = false, all = [], k;
             for (k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) all.push(obj[k]);
+            /* The lengths (engine/quotes.js, bucket and inBand): a passage,
+               400 characters or more, only when "very long" is chosen,
+               and never as today's quote. */
+            var band = function (x) { var n = x.text.length; return n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"; };
             if (qid) it = byId(all, qid);
-            else if (sel === "daily") { it = all.length ? all[Math.floor(dh / QS) % all.length] : null; norm = true; }
             else {
-              var pool = all;
-              if (sel === "short" || sel === "medium" || sel === "long") {
-                pool = [];
-                for (var i = 0; i < all.length; i++) {
-                  var len = all[i].text.length, bk = len < 80 ? "short" : len < 200 ? "medium" : "long";
-                  if (bk === sel) pool.push(all[i]);
-                }
-                norm = true;
-                if (!pool.length) { pool = all; norm = false; }
+              var pool = [], want = sel === "short" || sel === "medium" || sel === "long" || sel === "very-long" ? sel : "";
+              for (var i = 0; i < all.length; i++) {
+                var bk = band(all[i]);
+                if (want ? bk === want : bk !== "very-long") pool.push(all[i]);
               }
-              it = pool[Math.floor(Math.random() * pool.length)];
+              if (sel === "daily") it = pool.length ? pool[Math.floor(dh / QS) % pool.length] : null;
+              else it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+              norm = true;
             }
             if (!it || !it.text) return;
             var text = String(it.text);

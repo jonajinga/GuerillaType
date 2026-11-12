@@ -174,7 +174,7 @@ export const PRESET_PREFERENCES = [
   "typingFont", "fontSize", "maxLineWidth", "showLiveAccuracy", "showLiveBurst", "timerStyle",
   "caretSmoothSpeed", "paceCaret", "paceCaretWpm",
   "difficulty", "minWpm", "minAcc", "minBurst", "confidenceMode", "lazyMode", "strictSpace",
-  "blindMode", "indicateTypos", "quickRestart", "paragraphRestart",
+  "blindMode", "indicateTypos", "quickRestart", "paragraphRestart", "repeatQuotes",
   /* The small settings of 1 November 2026 (plans/parity.md, section 1),
      every one of them part of what a test is like: the readouts, what
      the pace cursor races, how the text looks, and what the on-screen

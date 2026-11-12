@@ -9,7 +9,7 @@
    early-data.njk hold hand copies of quoteShardOf and of today's pick,
    for the first paint: change them together. */
 
-export const QUOTE_SHARDS = 32;
+export const QUOTE_SHARDS = 64;
 export function quoteShardOf(id) {
   let h = 2166136261;
   const s = String(id);
@@ -50,19 +50,21 @@ function dayHash() {
 }
 export async function todaysQuote() {
   const h = dayHash();
-  const items = Object.values(await loadShard(h % QUOTE_SHARDS));
+  /* Never a passage (a "very long" one): today's quote is a quote. */
+  const items = Object.values(await loadShard(h % QUOTE_SHARDS)).filter((q) => q && q.text && q.text.length < PASSAGE_MIN);
   return items.length ? normalize(items[Math.floor(h / QUOTE_SHARDS) % items.length]) : null;
 }
 
-/* One of a length ("short", "medium", "long", or any for "random"), at
-   random, never `excludeId` when there is another: from a file picked
-   at random, and the next one if that file has none. */
+/* One of a length ("short", "medium", "long", "very-long", "any" or
+   "random" for any of the first three, or "all"), at random, never
+   `excludeId` when there is another: from a file picked at random, and
+   the next one if that file has none. */
 export async function randomQuote(b, excludeId) {
   const start = Math.floor(Math.random() * QUOTE_SHARDS);
   for (let i = 0; i < QUOTE_SHARDS; i++) {
     const items = Object.values(await loadShard((start + i) % QUOTE_SHARDS));
     const q = pickQuote(items, b, "", excludeId);
-    if (q && (!b || b === "random" || bucket(q) === b)) return q;
+    if (q && inBand(q, b)) return q;
   }
   return null;
 }
@@ -77,15 +79,33 @@ export async function loadQuotes() {
   return _quotes;
 }
 
+/* The lengths, in characters: short under 80, medium under 200, long
+   under 400, and very long from 400, the passages from the site's own
+   books, stories and speeches (notes/quotes.md, Passages). The quotes
+   list (src/quotes.njk, pages/quotes-boot.js), the search in the test
+   (pages/quote-search.js) and the first paint (partials/practice/
+   typing-shell.njk) cut at the same numbers. */
+export const QUOTE_BANDS = ["short", "medium", "long", "very-long"];
+export const PASSAGE_MIN = 400;
 export function bucket(quote) {
   const n = quote.text.length;
   if (n < 80) return "short";
   if (n < 200) return "medium";
-  return "long";
+  if (n < PASSAGE_MIN) return "long";
+  return "very-long";
+}
+/* Is this quote one the choice asks for? "any" and "random" are any
+   quote but a passage, as they were before passages came (a passage
+   comes only when "very long" is chosen); "all" is any at all (your
+   favorites, a collection). */
+export function inBand(q, b) {
+  if (b === "all") return true;
+  if (!b || b === "random" || b === "any") return bucket(q) !== "very-long";
+  return bucket(q) === b;
 }
 
 export function filterByBucket(quotes, b) {
-  return quotes.filter((q) => bucket(q) === b);
+  return quotes.filter((q) => inBand(q, b));
 }
 
 /* Defensive normalization: trim whitespace, force the first letter
@@ -99,12 +119,9 @@ export function normalize(q) {
 }
 
 export function pickQuote(quotes, b, tag, excludeId) {
-  // "random" is a non-bucket selector that means "any quote, picked
-  // uniformly at random across the full corpus". Falls through to the
-  // un-filtered branch below. Without this, "random" gets passed to
-  // filterByBucket as if it were a length bucket and matches nothing,
-  // returning null and breaking the daily-quote -> Next-quote flow.
-  const isBucket = b && b !== "random";
+  // `b` is a length or "any", "random" or "all" (inBand above). Only
+  // "all" (or nothing) leaves the list whole.
+  const isBucket = b && b !== "all";
   let list = isBucket ? filterByBucket(quotes, b) : quotes;
   if (tag) list = list.filter((q) => Array.isArray(q.tags) && q.tags.includes(tag));
   if (!list.length) {

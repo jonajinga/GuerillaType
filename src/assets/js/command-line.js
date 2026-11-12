@@ -529,6 +529,8 @@ function buildActions() {
     () => ({ title: "Open Test rules", sub: "Action · how strict the test is" }), () => hooks().openRules(), () => !!hooks() && hooks().canRules() && !running());
   action("mods", ["modifiers", "test modifiers"], "mods fun",
     () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
+  action("quote-search", ["search quotes", "find a quote", "quote search"], "quote author book passage",
+    () => ({ title: "Search quotes", sub: "Action · find a quote and type it" }), () => hooks().openQuoteSearch(), () => !!hooks() && typeof hooks().canSearchQuotes === "function" && hooks().canSearchQuotes() && !running());
   action("shortcuts", ["keyboard shortcuts", "shortcuts", "show the keyboard shortcuts"], "keys hotkeys help",
     () => ({ title: "Show the keyboard shortcuts", sub: "Action" }), () => window.openShortcuts(), () => typeof window.openShortcuts === "function");
   action("light-dark", ["light and dark", "switch between light and dark", "toggle theme"], "light dark mode",

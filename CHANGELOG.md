@@ -23,6 +23,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An author's name is a link to their entry wherever it shows: under a book's, a story's, a speech's or a poem's title, in the quotes, poetry, stories, speeches, songs, rhymes and self-talk lists, under a quote or a book on the practice page, in the reader, and on a shared run's page. A translator's name is a link only when they are an author here too. Someone with one text here has nothing else to go to, so their name stays plain.
 - Where a quote, a poem, a self-talk line or a rhyme names the work it is from and that work is here, its title is a link to the work's page: on the practice page, in the reader, in the lists, and in the results card's Details, which opens the book at the chapter the quote is in. Each match is made when the site is built, by the work's own address or by its exact title and author, never guessed; a source that matches nothing, or more than one work, stays plain.
 - Following a name or a work under the text in the middle of a run pauses the run first, so it waits where you left it.
+## Release 9 (2026-11-12): search quotes in the test, Repeat quotes, and your own word lists
+
+- **Search quotes**, the magnifying glass in a quote test (or "search quotes" in Search), finds a quote by its words, its author, its work or its year, with a length filter and Only my favorites. Choose one and it starts at once. Down moves into the list, Enter types the quote, Esc closes.
+- **Repeat quotes**, in Settings, Restart, off by default: a restart in the middle of a quote brings the same quote back as a fresh try. Before the first key, or once the quote is finished, a restart still moves on.
+- **Your word lists**, under Your texts: your own words or phrases, typed in a time or word test like any word list. Keep each word alone, each line together, or the words between `|` signs, and choose shuffled, random or in order. A list stays in this browser and is never synced; the word filter never reads it. Each list keeps its own personal bests.
+- The quote list and the quote search load lighter: the quotes are now in 64 files rather than 32.
 
 ## Release 8 (2026-11-12): reading and typing times, a daily goal, and larger covers
 

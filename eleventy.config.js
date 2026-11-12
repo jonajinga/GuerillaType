@@ -343,6 +343,8 @@ export default function (eleventyConfig) {
       const bookFile = path.join(src, "books") + path.sep;
       const storiesSrc = path.join(src, "stories");
       const speechesSrc = path.join(src, "speeches");
+      const heldSrc = path.join(src, "held");
+      fs.rmSync(path.join(dest, "held"), { recursive: true, force: true });
       fs.cpSync(src, dest, {
         recursive: true,
         force: true,
@@ -351,7 +353,9 @@ export default function (eleventyConfig) {
            writeBookParts writes below, and a second whole copy of every
            book would cost a file each under Cloudflare Pages' 20,000.
            The stories are written below, the same way. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
+        /* src/data/held waits for its own release (src/_data/held.js)
+           and is never published. */
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));

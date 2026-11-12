@@ -8,6 +8,7 @@
    timer, ends when `signal` aborts, as the dialog closes. */
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
+import { listWordLists } from "../engine/own-lists.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -218,8 +219,22 @@ export async function mountSettings({ signal } = {}) {
   const setLiveWpm = $("#set-live-wpm");
   const setSmoothCaret = $("#set-smooth-caret");
 
+  /* Your word lists (engine/own-lists.js, made under Your texts), as a
+     group of their own at the end, read from this browser. */
+  function ownListGroup() {
+    const lists = listWordLists();
+    let g = setLang.querySelector("optgroup[data-own]");
+    if (g) g.remove();
+    if (!lists.length) return;
+    g = document.createElement("optgroup");
+    g.label = "Your word lists";
+    g.dataset.own = "";
+    for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
+    setLang.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
+    ownListGroup();
     setLang.value = p.settings.language;
     // A list held back is not an option here; the practice page moves the
     // profile to English 1k with a note, and this shows what it will use.
@@ -288,6 +303,7 @@ export async function mountSettings({ signal } = {}) {
     /* Follow my system (theme-auto.js). Off until turned on. */
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+    "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
     "smoothLines", "flipColors", "colorfulWords", "showAllLines",
