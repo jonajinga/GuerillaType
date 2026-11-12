@@ -99,7 +99,7 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 - [x] `task/fonts-layout` (release 7): 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
 - [ ] `task/languages-layouts`: 7 more languages (Slovenian, Albanian, Bosnian, and right to left Arabic, Hebrew, Persian, Urdu), 38 more layouts, a separate layout for the drawn keyboard, Alice and steno shapes. Right-to-left typing has not been seen in a browser yet. Chinese, Japanese, Korean, Indic and Thai are not started.
 - [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
-- [ ] `task/library-extras`: reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
+- [~] `task/library-extras` (first half is release 8; Similar books and Recommended for you wait behind `src/_data/held.js` for release 14): reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
 - [ ] `task/music-continuity`: background sound plays on from the same second on the next page, with a short fade.
 - [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
 - [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.
