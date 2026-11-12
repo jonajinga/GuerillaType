@@ -39,7 +39,7 @@ The owner wants the site to change quickly, with each feature live as soon as it
 Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **L** several days, **XL** a week or more, split into its own releases.
 
 ### Tier 1: quick wins (XS to S, mostly done or a few lines)
-1. **Bundle 1 (XS):** typed text stays on screen when resuming (`task/resume-typed`, nearly done); the reply address for sign-in mail; contributions through the contact forms, not GitHub.
+1. **Bundle 1 (XS):** typed text stays on screen when resuming (`task/resume-typed`); the reply address for sign-in mail; contributions through the contact forms, not GitHub. **Built 12 November; live once pushed.** Owner, by hand: `wrangler secret put REPLY_TO` in `workers/api`; turn off Issues, Discussions, Wiki and Projects on GitHub.
 2. **Bundle 2 (S):** best accuracy removed, with average accuracy, clean runs, errors per 1,000 keys and accuracy at speed in its place; per-person totals in Stats: characters typed, time typed, runs started, runs finished and restarts ([stats plan](plans/stats-and-profiles.md), section 1).
 3. **Bundle 3 (S):** the letters mode (`task/letter-unlock`, one gate to fix); music that plays on across pages (`task/music-continuity`, changelog and gates left).
 4. **Bundle 4 (S):** the sign-in icon in the header; Account and Profile at the top of Settings; Leaderboards and Ranked runs in the navigation bar.

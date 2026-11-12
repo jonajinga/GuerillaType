@@ -52,7 +52,7 @@ Typing is one of the most used skills there is and one of the least taught. Most
 - **In the public domain.** The site's code and its own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
 - **Nothing hidden.** The [privacy page](/privacy/) says exactly what is recorded, every text names its source, and your profile exports as plain JSON whenever you like.
 - **The best support is feedback.** Tell the site what works and what does not, through the [contact page](/contact/).
-- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. The source is on [GitHub](https://github.com/jonajinga/GuerillaType), and [CONTRIBUTING.md](https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md) says how to start.
+- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. I take that help through the [contact page](/contact/): tell me what you would fix, add or type.
 
 <h3 id="site-accessibility">Accessibility</h3>
 

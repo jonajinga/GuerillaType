@@ -27,9 +27,10 @@
         site or speaks of a license it had before (the "license history"
         group of scripts/lib/public-clean-terms.json).
      E. Contributions are invited (the owner's decision of 8 November
+        2026), and come through the contact form, not GitHub (12 November
         2026): the guide's About this site and the contact page say that
-        anyone may help improve the site, and link to the repository and
-        its CONTRIBUTING.md.
+        anyone may help improve the site, and no page links to the
+        repository's issues, pull requests or CONTRIBUTING.md.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
           npm run support-copy */
@@ -166,14 +167,28 @@ for (const f of all) {
 chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
 console.log("\nE. anyone may help");
-const REPO = "https://github.com/jonajinga/GuerillaType";
 for (const route of ["/guide/", "/contact/"]) {
   say(route, "The code and the site's own words are in the public domain, so anyone may help improve them.");
   const html = page(route) || "";
-  const linked = (u) => new RegExp(`href="?${u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}["\\s>]`).test(html);
-  chk(linked(REPO) && linked(`${REPO}/blob/main/CONTRIBUTING.md`), `${route} links to the repository and its CONTRIBUTING.md`);
+  chk(/href="?\/contact\/["\s>]/.test(html), `${route} sends helpers to the contact page`);
 }
-chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "the repository has the CONTRIBUTING.md they link to");
+say("/contact/", "I take that help through this form: tell me what you would fix, add or type.");
+say("/guide/", "I take that help through the");
+{
+  // No page invites GitHub contributions: no link into the repository.
+  const bad = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) {
+    const p = join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== "og") walk(p); }
+    else if (e.name.endsWith(".html") && /github\.com\/[^"\s]*guerillatype/i.test(readFileSync(p, "utf8"))) bad.push(p.slice(SITE.length));
+  } };
+  walk(SITE);
+  chk(bad.length === 0, "no page links to the repository on GitHub", bad.slice(0, 4).join(", "));
+}
+for (const gone of ["CODE_OF_CONDUCT.md", ".github/ISSUE_TEMPLATE", ".github/pull_request_template.md"]) {
+  chk(!existsSync(join(ROOT, gone)), `the repository no longer carries ${gone}`);
+}
+chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "CONTRIBUTING.md says contributions come through the contact form");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

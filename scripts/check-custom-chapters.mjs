@@ -303,7 +303,7 @@ async function importFile(name, mimeType, buffer) {
 }
 
 const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) =>
-  els.filter((e) => !e.classList.contains("tt-char--extra"))
+  els.filter((e) => !e.classList.contains("tt-char--extra") && !e.classList.contains("tt-char--before"))
     .map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 
 /* 70 ms per key. Slower than a person, but never faster than the

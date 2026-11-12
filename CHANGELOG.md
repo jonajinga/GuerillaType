@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 1 (2026-11-12)
+
+- Help with the site comes through the contact form, not GitHub. The contact page and the guide say so and no longer link to the source; the repository takes no issues or pull requests, and its code of conduct and templates are gone.
+- Sign-in mail can carry a Reply-To. It is sent only when the Worker secret `REPLY_TO` is set, so no address is written in the repository or on the site.
+
 ## Fixes after the release (2026-11-09)
 
 - Coming back to a text you left part way keeps what you typed on the page. Continue typing on a book, Type this book in the reader, or a story, poem, parable, speech, song, rhyme, quote, Wikipedia article or text of your own opened at its kept place used to cut away everything before that place; it now shows as typed, with the cursor on the next character. It is only shown: it adds nothing to your speed, accuracy or keystrokes, and Backspace stops at the kept place, as before. Highlights in it show too. Finished words set to Fade or Dots look that way on it; the effects that clear a word leave it faint instead.

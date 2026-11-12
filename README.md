@@ -62,10 +62,10 @@ The account service has its own tests: `cd workers/api && npm install && npm tes
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+Contributions come through the [contact form](https://guerillatype.com/contact/); pull requests and issues are not taken. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
 GuerillaType's own code, and the words the site wrote itself, are dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see `LICENSE`). You may copy, change and use them for any purpose, without asking.
 
-The dedication covers only what the project made. The word lists, books, recordings, pictures, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/). The code of conduct is the Contributor Covenant, under CC BY 4.0.
+The dedication covers only what the project made. The word lists, books, recordings, pictures, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/).
