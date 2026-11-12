@@ -26,6 +26,12 @@ export const DEFAULTS = {
   "pref-typingFontLocal": "",
   "pref-fontSize": AUTO,
   "pref-maxLineWidth": AUTO,
+  /* Text layout (pages/settings-text-layout.js). */
+  "pref-textJustify": false,
+  "pref-textIndent": "0",
+  "pref-lineHeight": AUTO,
+  "pref-paraGap": AUTO,
+  "pref-letterSpacing": AUTO,
   "set-caret": "line",
   "set-freedom": true,
   "set-live-wpm": false,
@@ -96,6 +102,7 @@ export const DEFAULTS = {
   "pref-backgroundUrl": "",
   "pref-quickRestart": "off",
   "pref-paragraphRestart": "tab",
+  "pref-repeatQuotes": false,
   "pref-physicalKeyboard": false,
   "pref-showVirtualKeyboard": false,
   "pref-keyboardMode": "next",
@@ -119,7 +126,13 @@ export const DEFAULTS = {
   "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
+  /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
+     Its amount (#goal-amount) follows the kind, and has no marker of
+     its own. */
+  "pref-dailyGoal": "off",
   "pref-readerSize": "3",
+  "pref-readingFont": "site",
+  "pref-readerWidth": "medium",
   "pref-readerZen": false,
   "pref-swipePages": true,
   "pref-highlightsWhileTyping": "hidden",
@@ -231,8 +244,10 @@ export const DEFAULTS = {
   "pref-cardChartErrors": true,
   "pref-cardChartSmooth": "light",
   "pref-cardChartHeight": "medium",
+  "pref-lettersWpm": "35",
+  "pref-lettersAcc": "95",
 };
-for (const k of ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
+for (const k of ["time", "words", "quote", "adaptive", "letters", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
 }
 
@@ -245,8 +260,14 @@ export const KEYWORDS = {
   "set-language": "language words vocabulary english code wordlist",
   "set-layout": "keymap dvorak colemak azerty qwertz workman",
   "pref-layoutEmulate": "remap keymap emulation",
-  "pref-typingFont": "font family typeface monospace",
+  "pref-typingFont": "font family typeface monospace serif sans dyslexia dyslexic opendyslexic handwriting comic",
+  "own-font-choose": "font file upload custom font woff ttf otf my font local font file",
   "pref-typingFontLocal": "font installed local",
+  "pref-textJustify": "justify justified alignment align both edges typography",
+  "pref-textIndent": "indent indentation first line paragraph typography",
+  "pref-lineHeight": "line height leading line spacing spacing between lines",
+  "pref-paraGap": "paragraph spacing paragraph gap space between paragraphs margin",
+  "pref-letterSpacing": "letter spacing tracking character spacing kerning",
   "pref-fontSize": "font size zoom bigger larger text size",
   "pref-maxLineWidth": "line length columns wrap width",
   "set-caret": "caret shape block line underline beam bar box bracket glow wedge star spark hidden invisible off",
@@ -264,9 +285,17 @@ export const KEYWORDS = {
   "pref-paceCaretStyle": "pace caret ghost shape style",
   "pref-paceCaret": "pace caret ghost race target",
   "pref-paceCaretWpm": "pace caret wpm speed",
+  "pref-lettersWpm": "letters unlock unlocked new letter guided lesson target goal threshold wpm speed per key",
+  "pref-lettersAcc": "letters unlock unlocked new letter guided lesson target goal threshold accuracy per key",
+  "letters": "letters letter practice unlock locked new letter focus letter guided lessons progressive reset start over",
+  "letters-progress-row": "letters unlock all every letter reset progress start over",
   "set-freedom": "freedom forward",
   "set-live-wpm": "wpm speed live counter",
+  "pref-dailyGoal": "daily goal target aim minutes words runs per day today habit",
+  "goal-amount": "daily goal amount how many minutes words runs per day",
   "pref-readerSize": "reader text size bigger smaller read book",
+  "pref-readingFont": "reader font book font serif typeface reading face",
+  "pref-readerWidth": "reader width column line length measure narrow wide",
   "pref-readerZen": "zen reader full screen focus distraction read",
   "pref-swipePages": "swipe gesture touch phone tablet turn page next previous left right reader paragraph",
   "pref-highlightsWhileTyping": "highlights notes underline typing run practice reader",
@@ -295,6 +324,7 @@ export const KEYWORDS = {
   "pref-britishSpelling": "british english uk spelling colour organise centre american",
   "pref-quickRestart": "restart tab esc enter quick",
   "pref-paragraphRestart": "restart paragraph tab book poem reset skip sentence long text",
+  "pref-repeatQuotes": "repeat quotes same quote again restart retry quick",
   "pref-hideUI": "focus zen hide toolbar distraction minimal",
   "pref-hideToolbar": "mode bar hide toolbar",
   "pref-autoScroll": "scroll",

@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
   showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
-  dailyGoalSec: 600,    // 10 minutes
+  dailyGoalSec: 600,    // never shown or read; the daily goal is preferences.dailyGoal
 };
 
 const DEFAULT_PREFERENCES = {
@@ -101,6 +101,10 @@ const DEFAULT_PREFERENCES = {
      November 2026, after a book-typing site). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
+  /* A quick restart in the middle of a quote brings the same quote back
+     (the owner's request of 9 November 2026, after the configurable
+     test's "repeat quotes"). Off, as before: a restart draws another. */
+  repeatQuotes: false,
   /* Readouts and basics (plans/parity.md, section 1, group 1, the
      owner's decision of 1 November 2026). The caps lock warning is the
      one new setting that starts ON: a line above the text while Caps
@@ -111,6 +115,12 @@ const DEFAULT_PREFERENCES = {
      section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
      and every speed setting stay in wpm. */
   speedUnit: "wpm",
+  /* The daily goal (engine/daily-goal.js, Settings > After a run > Daily
+     goal): off until chosen, then minutes, words or runs a day. How many
+     of each is dailyGoalMinutes, dailyGoalWords or dailyGoalRuns, absent
+     until one is chosen. settings.dailyGoalSec above is older and shown
+     nowhere. */
+  dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
      plans/parity.md, section 12, item 9): the site as it was before
@@ -246,6 +256,7 @@ export function testConfig(profile) {
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
+    repeatQuotes: prefs.repeatQuotes === true,
     punctuation: !!settings.punctuation,
     numbers: !!settings.numbers,
   };
@@ -489,6 +500,28 @@ export function setActiveId(id) { write(KEY_ACTIVE, id); }
    while the run goes on; a closed tab's mark stops counting after a few
    seconds, so it cannot hold a profile forever. */
 const RUN_FRESH_MS = 8000;
+/* Per-person totals of runs (Stats): runs started (a first key),
+   runs finished (recorded, not ended early) and restarts (a run begun
+   again before its end). Counted in memory, since the first key must not
+   wait on a write of the whole profile, and added to the profile when a
+   run is recorded and when the page is hidden. */
+const pendingRuns = { runsStarted: 0, runsFinished: 0, restarts: 0 };
+export function noteRun(kind) {
+  if (kind in pendingRuns) pendingRuns[kind] += 1;
+}
+export function takePendingRuns(lifetime) {
+  for (const k of Object.keys(pendingRuns)) {
+    if (pendingRuns[k]) { lifetime[k] = (Number(lifetime[k]) || 0) + pendingRuns[k]; pendingRuns[k] = 0; }
+  }
+}
+export function flushPendingRuns() {
+  if (!Object.values(pendingRuns).some((n) => n > 0)) return;
+  try { updateActive((p) => { p.lifetime = p.lifetime || {}; takePendingRuns(p.lifetime); return p; }); } catch {}
+}
+if (typeof addEventListener === "function") {
+  addEventListener("pagehide", flushPendingRuns);
+}
+
 export function markRunning(on) {
   try {
     if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
@@ -676,7 +709,9 @@ export function saveCollections(list) {
    Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
    "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
    id>" for a quote taken off the favourites (personal.js); "read:<kind>"
-   and "read:<kind>:<id>" for read marks (engine/reading.js). Call it
+   and "read:<kind>:<id>" for read marks (engine/reading.js);
+   "letters:<language>:<layout>" for letter practice (pages/settings-
+   letters.js). Call it
    inside the same updateActive() that does the clearing. Harmless for
    someone who never signs in: the notes are a few bytes each. */
 export function markReset(p, path) {

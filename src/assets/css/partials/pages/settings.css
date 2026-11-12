@@ -157,6 +157,7 @@
 .settings__row .field{gap:.35rem}
 .settings__row .field > select,
 .settings__row .field > input[type="text"],
+.settings__row .field > input[type="search"],
 .settings__row .field > input[type="number"],
 .settings__row .field > input[type="range"]{max-width:30rem}
 .settings__row .field > input[type="number"]{max-width:10rem}
@@ -172,6 +173,11 @@
 /* The live value beside a range label ("2.2 rem"), and the button
    that hands the size or width back to the stylesheet. */
 .field__out{margin-left:.5em;font-weight:400;color:var(--fg-2)}
+/* Find a font (settings-text-layout.js): the box sits above the list it
+   narrows; the count under it says nothing until something is typed. */
+.settings__row .field > .font-find__count:empty{display:none}
+.own-font{display:flex;flex-direction:column;gap:var(--space-2)}
+.own-font .field__hint{margin:0}
 .field [data-pref-auto]{align-self:flex-start}
 /* A row of a plain sentence and a button (Light / dark, Start over). */
 .settings__row > .btn{flex:0 0 auto}
@@ -264,9 +270,9 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 .settings-preview{padding:var(--space-2) var(--space-4) var(--space-4);overflow:hidden}
 .settings-preview__text{
   position:relative;max-width:var(--typing-max-width, none);
-  max-height:calc(3 * 1.55em);overflow:hidden;
-  font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:1.55;
-  color:var(--fg-2);letter-spacing:0;word-spacing:0;user-select:none;-webkit-user-select:none;
+  max-height:calc(3em * var(--text-lh, 1.55));overflow:hidden;
+  font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:var(--text-lh, 1.55);
+  color:var(--fg-2);letter-spacing:var(--text-ls, 0);word-spacing:0;user-select:none;-webkit-user-select:none;
 }
 /* The cursor blinks here as Cursor blink sets it (typing-surface.css),
    and holds still while the preview types. */
@@ -635,3 +641,14 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 @media (prefers-reduced-motion: reduce){
   .card-part--dragging{box-shadow:none}
 }
+
+/* Letter practice: the progress line and its two buttons
+   (pages/settings-letters.js). */
+.settings-letters__status{display:block;color:var(--fg-0)}
+.settings-letters__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+
+/* Account and Profile and data are the first thing on the page, so what
+   arrives after load keeps its room: the saved-presets line and the
+   storage note (check-settings-page, layout shift). */
+#presets .presets__list{min-height:22px}
+.settings-card__quota-text{min-height:24px}

@@ -94,6 +94,8 @@ export class TypingEngine {
     this.onFinish = opts.onFinish || (() => {});
     // Told when a run starts (true, and again while it goes on) and ends (false).
     this.onRunning = opts.onRunning || (() => {});
+    /* The first key of a run that types something (not a replay). */
+    this.onBegin = opts.onBegin || (() => {});
     this.runMarkAt = 0;
     this.onTick = opts.onTick || (() => {});
     this.onError = opts.onError || (() => {});
@@ -147,6 +149,8 @@ export class TypingEngine {
          word. Display only. */
       hideExtra: !!opts.hideExtraLetters,
       tapeWord: opts.tapeBy === "word",
+      /* Settings > Text and cursor > Text layout > Justify. Display only. */
+      justify: !!opts.justify,
     });
 
     this.target = "";       // chars (string)
@@ -507,7 +511,10 @@ export class TypingEngine {
     delete this.host.dataset.erased;
     this.host.dataset.state = "ready";
     if (this.capturing) setRunning(false);
-    this.renderer.setText(this._paragraphs || this.target);
+    /* opts.before: the text a resumed run leaves behind, drawn as typed
+       ahead of it (engine/resume-spot.js textBefore). Drawn only: none
+       of it is in this.target, so it counts for nothing here. */
+    this.renderer.setText(this._paragraphs || this.target, opts.before || null);
     this._reportAt = 0;
     this._reportLine = null;
     this.updateLive(0, 100, 0, true);
@@ -814,7 +821,7 @@ export class TypingEngine {
     // on Escape — so it gets the streaming branch below.
     if (this.mode === "words" || this.mode === "quote" || this.mode === "custom" ||
         this.mode === "challenge" || this.mode === "lesson" || this.mode === "drill" ||
-        this.mode === "adaptive" || this.mode === "book" ||
+        this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" ||
         this.mode === "idiom" || this.mode === "poem" || this.mode === "parable" ||
         this.mode === "tape") {
       if (this.cursor >= this.targetArr.length) {
@@ -1251,7 +1258,7 @@ export class TypingEngine {
     this.host.dataset.state = "running";
     /* The page's one mark of a run in progress, for the navigation
        (util/run-state.js). Not for a replay, which types nothing. */
-    if (this.capturing) setRunning(true);
+    if (this.capturing) { setRunning(true); try { this.onBegin(); } catch {} }
     this.setHint("");
     this.markRun(true);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
@@ -1397,7 +1404,7 @@ export class TypingEngine {
           const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
           tel.textContent = String(Math.min(this.wordsTarget, left));
           if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
-        } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
+        } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
           tel.textContent = `${pct}%`;
           if (tlb) tlb.textContent = "complete";

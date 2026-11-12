@@ -13,6 +13,7 @@
    scripts/check-stats-history.mjs */
 
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -209,6 +210,9 @@ await p.selectOption("#history-root [data-preset-pick]", "0");
 g = await read();
 chk(/^75 of 300 runs$/.test(g.count) && g.modes.every((m) => m === "Quote"), "picking the preset applies its filter", g.count);
 await p.click("#history-root [data-preset-delete]");
+/* Deleting a preset asks first, with a typed word (release 5). */
+await confirmOk(p);
+await p.waitForFunction(() => ![...document.querySelectorAll("#history-root [data-preset-pick] option")].some((o) => o.textContent === "Quotes"), null, { timeout: 5000 }).catch(() => {});
 g = await read();
 chk(!g.presetOptions.includes("Quotes"), "delete removes it", g.presetOptions.join());
 stored = await p.evaluate(async () => {
@@ -373,7 +377,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
         more: [...g.querySelectorAll(".mode-best__more")].map((e) => e.textContent.trim()),
       })),
       empty: document.getElementById("mode-bests").classList.contains("stats-empty") ? document.getElementById("mode-bests").textContent.trim() : "",
-      tiles: [document.querySelector('[data-tile="bestWpm"]').textContent, document.querySelector('[data-tile="bestAcc"]').textContent],
+      tiles: [document.querySelector('[data-tile="bestWpm"]').textContent, document.querySelector('[data-tile="avgAcc"]').textContent],
     }));
   };
   let v = await panel(bests);
@@ -385,7 +389,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   chk(JSON.stringify((v.groups[1] || {}).labels) === JSON.stringify(["25 words · English 1k · punctuation · expert"]), "a word test with its extras and rule level", JSON.stringify((v.groups[1] || {}).labels));
   chk(JSON.stringify((v.groups[2] || {}).labels) === JSON.stringify(["Short quote", "Long quote"]), "quotes from short to long, with no word list", JSON.stringify((v.groups[2] || {}).labels));
   chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
-  chk(v.tiles[0] === "88" && v.tiles[1] === "99%", "the best speed and accuracy tiles are the counted tests' own", JSON.stringify(v.tiles));
+  chk(v.tiles[0] === "88" && v.tiles[1] === "0%", "the best speed tile is the counted tests' own, and the accuracy tile, an average of kept runs, does not read the old lifetime best (this profile keeps no run)", JSON.stringify(v.tiles));
   v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
   chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
   /* A best for each quote (qid keys), under Quotes, named by its first

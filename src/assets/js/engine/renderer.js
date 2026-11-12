@@ -50,6 +50,17 @@ export class Renderer {
        nothing is written. */
     this.markWord = !!options.markWord;
     this._curWord = null;
+    /* Settings > Text and cursor > Text layout > Justify (look.js puts
+       data-text-justify on <html>; typing-surface.css stretches the
+       lines). Each word is an inline-block with its space inside it, and
+       a line holds no space of its own between two inline-blocks, so a
+       justified line had nowhere to put its extra room. With this on, a
+       space of no width (.tt-gap, font-size 0) sits between each word
+       and the next: the browser stretches it, the line ends flush, and
+       the characters keep their own boxes, so the cursor and the
+       position cache below measure them as before. Off, nothing is
+       added. The gap is not a character: the engine never sees it. */
+    this.justify = !!options.justify;
     /* Settings > Text and cursor > Cursor (util/cursor-look.js rendererCursor): the
        parts of the cursor's look that act on a key. Each is off unless
        chosen, and each costs a comparison per key when off.
@@ -103,6 +114,9 @@ export class Renderer {
     container.appendChild(this.caret);
 
     this.chars = []; // {el, ch, isSpace}
+    /* The characters drawn ahead of a resumed run, as typed; never
+       typed, never measured (setText). */
+    this.before = [];
     this.cursor = 0;
     this.scrollPx = 0;
 
@@ -169,9 +183,17 @@ export class Renderer {
     this._reflowHandle = requestAnimationFrame(() => {
       this._reflowHandle = null;
       /* A reflow is not a key: it moves the cursor without stopping its
-         blink or leaving a trail. */
+         blink or leaving a trail, and without its glide, as the first
+         placement does: the text moved under it, so it goes straight to
+         its letter (a font or a size settling after load on the tape
+         otherwise slid it there, a loading shift; check-combinations). */
       this._quietMove = true;
-      if (this.chars.length) this.moveCaretTo(this.cursor);
+      if (this.chars.length) {
+        this.caret.style.transition = "none";
+        this.moveCaretTo(this.cursor);
+        void this.caret.offsetLeft;
+        this.caret.style.transition = "";
+      }
       this._quietMove = false;
     });
   }
@@ -379,6 +401,13 @@ export class Renderer {
     // ir is post-transform; add back the shift we applied so the caret
     // math stays correct when measured mid-scroll or mid-tape-slide.
     this._innerOffX = (ir.left - cr.left) + (this._tapeShift || 0);
+    /* On tape, from the layout itself, which no transform touches: the
+       shift on screen can trail _tapeShift by a frame (with reduced
+       motion, a first load measured the line about 100 px off, and the
+       cursor then sat beside its letter for the whole run). */
+    if (this.container.classList.contains("tt-text--tape") && this.inner.offsetParent === this.container) {
+      this._innerOffX = this.inner.offsetLeft + this.container.clientLeft;
+    }
     this._innerOffY = (ir.top - cr.top) + (this.scrollPx || 0);
     /* Container top in DOCUMENT space, so it stays valid as the page
        scrolls and the per-keystroke caret-follow below never needs a
@@ -458,14 +487,32 @@ export class Renderer {
     else if (this._posCount < this.chars.length) this._measure(this._posCount);
   }
 
-  setText(target) {
+  /* `before` (optional): the text a resumed run leaves behind
+     (engine/resume-spot.js textBefore, { paras, lead, joins }), drawn as
+     typed ahead of the target: the whole paragraphs first, then the
+     start of the target's first paragraph, in the same paragraph so the
+     text reads on unbroken. Its characters carry .tt-char--before and
+     are kept apart in this.before: this.chars, and so every index the
+     engine uses, hold the target alone. */
+  setText(target, before = null) {
     // Defensive class cleanup: when tape mode is the new active
     // mode, scrub any lingering --full / --reader class on the
     // container. The toggles in practice-boot SHOULD already do
     // this, but cross-class !important rules (typing-surface.css)
     // make any leftover state catastrophic for tape's transform.
-    if (this.container.classList.contains("tt-text--tape")) {
+    const tape = this.container.classList.contains("tt-text--tape");
+    if (tape) {
       this.container.classList.remove("tt-text--full", "tt-text--reader");
+    }
+    /* On tape the box keeps its size when the text's does not: a change
+       of the tape's font size after the text is measured (on a first
+       load, with reduced motion, the stylesheet's size arrived after
+       the first measure) moved every letter but the cursor. The line
+       itself is watched too. Only on tape: elsewhere the box shows it,
+       and the line grows with every word a stream adds. */
+    if (this._ro && tape !== !!this._roInner) {
+      if (tape) this._ro.observe(this.inner); else this._ro.unobserve(this.inner);
+      this._roInner = tape;
     }
     // Build word-grouped spans; each char gets its own <span>.
     // If target is an array, treat each entry as a separate paragraph
@@ -476,8 +523,27 @@ export class Renderer {
     // hidden from the visual flow but counted as a typeable keystroke.
     this.inner.innerHTML = "";
     this.chars = [];
-    const isBlocks = Array.isArray(target);
-    const blocks = isBlocks ? target : [target];
+    this.before = [];
+    const prior = before && ((Array.isArray(before.paras) && before.paras.length) || before.lead) ? before : null;
+    const priorParas = prior && Array.isArray(prior.paras) ? prior.paras : [];
+    /* A page left in its last paragraph types that paragraph alone, as a
+       string; the paragraphs before it still need their blocks. */
+    const isBlocks = Array.isArray(target) || priorParas.length > 0;
+    const blocks = Array.isArray(target) ? target : [target];
+
+    priorParas.forEach((para, k) => {
+      const blockEl = document.createElement("div");
+      blockEl.className = "tt-paragraph";
+      if (prior.joins && prior.joins[k]) blockEl.classList.add("tt-paragraph--joined");
+      this._paintWords(blockEl, para, Infinity);
+      this.inner.appendChild(blockEl);
+      const sep = document.createElement("span");
+      sep.className = "tt-char tt-char--space tt-char--paraspace tt-char--correct tt-char--before";
+      sep.innerHTML = "&nbsp;";
+      this.inner.appendChild(sep);
+      this.before.push({ el: sep, ch: " ", isSpace: true });
+    });
+    const lead = prior && prior.lead ? String(prior.lead) : "";
 
     blocks.forEach((block, bi) => {
       const blockEl = isBlocks ? document.createElement("div") : this.inner;
@@ -486,31 +552,8 @@ export class Renderer {
          (target.joins, practice-boot.js withLineJoins) sits close to it. */
       if (isBlocks && target.joins && target.joins[bi]) blockEl.classList.add("tt-paragraph--joined");
 
-      const words = String(block).split(" ");
-      words.forEach((w, wi) => {
-        const wordEl = document.createElement("span");
-        wordEl.className = "tt-word";
-        for (const ch of w) {
-          const sp = document.createElement("span");
-          sp.className = "tt-char";
-          sp.textContent = ch;
-          wordEl.appendChild(sp);
-          this.chars.push({ el: sp, ch, isSpace: false });
-        }
-        /* The space after a word lives INSIDE the word's inline-block.
-           It is a non-breaking space, so it never collapses: left as a
-           sibling of the word, the line could break before it as well as
-           after, and on a narrow screen it then opened the next line one
-           space in. Inside the word, the only break is after it. */
-        if (wi < words.length - 1) {
-          const sp = document.createElement("span");
-          sp.className = "tt-char tt-char--space";
-          sp.innerHTML = "&nbsp;";
-          wordEl.appendChild(sp);
-          this.chars.push({ el: sp, ch: " ", isSpace: true });
-        }
-        blockEl.appendChild(wordEl);
-      });
+      if (bi === 0 && lead) this._paintWords(blockEl, lead + String(block), lead.length);
+      else this._paintWords(blockEl, block, 0);
 
       if (isBlocks) this.inner.appendChild(blockEl);
 
@@ -561,6 +604,58 @@ export class Renderer {
     this._quietMove = false;
   }
 
+  /* One paragraph's words into `host`. The characters before `done`
+     (counted in UTF-16 units, as the text is sliced) are the part a
+     resumed run left behind: drawn as typed, into this.before. A word
+     made of them only is a word already passed and finished. */
+  _paintWords(host, text, done) {
+    const words = String(text).split(" ");
+    let pos = 0;
+    words.forEach((w, wi) => {
+      const wordEl = document.createElement("span");
+      wordEl.className = "tt-word";
+      let left = false;
+      for (const ch of w) {
+        const sp = document.createElement("span");
+        sp.textContent = ch;
+        wordEl.appendChild(sp);
+        if (pos < done) {
+          sp.className = "tt-char tt-char--correct tt-char--before";
+          this.before.push({ el: sp, ch, isSpace: false });
+        } else {
+          sp.className = "tt-char";
+          this.chars.push({ el: sp, ch, isSpace: false });
+          left = true;
+        }
+        pos += ch.length;
+      }
+      /* The space after a word lives INSIDE the word's inline-block.
+         It is a non-breaking space, so it never collapses: left as a
+         sibling of the word, the line could break before it as well as
+         after, and on a narrow screen it then opened the next line one
+         space in. Inside the word, the only break is after it. */
+      if (wi < words.length - 1) {
+        const sp = document.createElement("span");
+        sp.innerHTML = "&nbsp;";
+        wordEl.appendChild(sp);
+        if (pos < done) {
+          sp.className = "tt-char tt-char--space tt-char--correct tt-char--before";
+          this.before.push({ el: sp, ch: " ", isSpace: true });
+        } else {
+          sp.className = "tt-char tt-char--space";
+          this.chars.push({ el: sp, ch: " ", isSpace: true });
+          left = true;
+        }
+        pos += 1;
+      }
+      /* Done as a finished word is: a Finished words effect shows on it
+         as on any word typed (typing-surface.css keeps it in view). */
+      if (done > 0 && !left) wordEl.classList.add("tt-word--past", "tt-word--done", "tt-word--before");
+      host.appendChild(wordEl);
+      if (this.justify && wi < words.length - 1) host.appendChild(this._gap());
+    });
+  }
+
   appendText(target) {
     // Append additional words/chars (used by zen + adaptive streams).
     const words = target.split(" ");
@@ -585,8 +680,17 @@ export class Renderer {
         wordEl.appendChild(sp);
         this.chars.push({ el: sp, ch, isSpace: false });
       }
+      if (this.justify && this.inner.lastElementChild && this.inner.lastElementChild.classList.contains("tt-word")) this.inner.appendChild(this._gap());
       this.inner.appendChild(wordEl);
     });
+  }
+  /* The stretchable space between two words of a justified text. */
+  _gap() {
+    const g = document.createElement("span");
+    g.className = "tt-gap";
+    g.setAttribute("aria-hidden", "true");
+    g.textContent = " ";
+    return g;
   }
   _lastIsSpace() { return this.chars.length && this.chars[this.chars.length - 1].isSpace; }
 
@@ -618,6 +722,19 @@ export class Renderer {
     if (this._monospace !== false && !this._zeroWidth) return;
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    /* A justified line spreads its room over all its gaps, so a wider or
+       narrower word moves every word on its line, and can pull a word up
+       from the line below or push one down to it: re-measure from the
+       start of the line before. */
+    if (this.justify && this._pos && w < this._posCount) {
+      const p = this._pos;
+      for (let lines = 0; w > 0 && lines < 2; lines++) {
+        const y = p[w * 4 + 1];
+        while (w > 0 && p[(w - 1) * 4 + 1] === y) w--;
+        if (lines === 0 && w > 0) w--;
+      }
+      while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    }
     if (w < this._posCount) this._posCount = w;
   }
 
@@ -749,6 +866,14 @@ export class Renderer {
       this._tapeTarget = Math.max(0, anchorX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
+      /* A placement that is not a key (the first one, a reflow) puts the
+         cursor on its letter now, while its glide is off (see reset and
+         _onReflow); left to the next frame's step, it glided there from
+         the corner, a loading shift (check-combinations). */
+      if (this._quietMove) {
+        this.caret.style.left = (contX - (this._tapeShift || 0)) + "px";
+        this.caret.style.top = contY + "px";
+      }
       this._startTapeAnim();
       return;
     }
@@ -949,6 +1074,7 @@ export class Renderer {
     }
     this._pos = null;
     this.chars = [];
+    this.before = [];
     this.container.innerHTML = "";
   }
 }

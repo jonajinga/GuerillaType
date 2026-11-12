@@ -175,7 +175,9 @@ function entry(e) {
 
 const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity", "fpsLimit",
   /* The reader's text size, 1 to 5 (reader/reader.js). */
-  "readerSize"]);
+  "readerSize",
+  /* The paragraph indent in em (look.js applyTextLayout). */
+  "textIndent"]);
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */
@@ -550,7 +552,9 @@ function buildActions() {
   action("rules", ["test rules", "rules"], "difficulty strict mistakes assists fail",
     () => ({ title: "Open Test rules", sub: "Action · how strict the test is" }), () => hooks().openRules(), () => !!hooks() && hooks().canRules() && !running());
   action("mods", ["modifiers", "test modifiers"], "mods fun",
-    () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or keys" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
+    () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
+  action("quote-search", ["search quotes", "find a quote", "quote search"], "quote author book passage",
+    () => ({ title: "Search quotes", sub: "Action · find a quote and type it" }), () => hooks().openQuoteSearch(), () => !!hooks() && typeof hooks().canSearchQuotes === "function" && hooks().canSearchQuotes() && !running());
   action("shortcuts", ["keyboard shortcuts", "shortcuts", "show the keyboard shortcuts"], "keys hotkeys help",
     () => ({ title: "Show the keyboard shortcuts", sub: "Action" }), () => window.openShortcuts(), () => typeof window.openShortcuts === "function");
   action("light-dark", ["light and dark", "switch between light and dark", "toggle theme"], "light dark mode",

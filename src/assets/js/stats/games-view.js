@@ -1,5 +1,5 @@
 /* Games, in Stats: for each game and each of its modes, the best score,
-   the rounds kept, the wins, the best accuracy of a round and when it
+   the rounds kept, the wins and when it
    was last played, all from the profile's gameStats.byMode, where the
    games' shell (games/shell.js) keeps them. Games add no XP and no level
    (the owner's decision of 8 November 2026), so this is all Stats says
@@ -22,7 +22,6 @@ export function modeRow(m) {
     best: num(m.highScore),
     rounds: Math.round(num(m.rounds)),
     wins: Math.round(num(m.wins)),
-    acc: m.bestAcc != null && Number.isFinite(Number(m.bestAcc)) ? Number(m.bestAcc) : null,
     at,
   };
 }
@@ -73,7 +72,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-labelledby", head.id);
     const table = make("table", "chart-table game-stats__table");
-    const cols = ["Mode", "Best score", "Rounds", ...(game.wins ? ["Wins"] : []), "Best accuracy", "Last played"];
+    const cols = ["Mode", "Best score", "Rounds", ...(game.wins ? ["Wins"] : []), "Last played"];
     const thead = make("thead");
     const htr = make("tr");
     cols.forEach((c, i) => {
@@ -93,7 +92,6 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
         score,
         row.rounds.toLocaleString(),
         ...(game.wins ? [row.wins.toLocaleString()] : []),
-        row.acc == null ? "Not recorded" : `${Math.round(row.acc)}%`,
         row.at ? dateText(row.at) : "Not recorded",
       ];
       tr.append(name, ...cells.map((c) => make("td", "chart-table__num", c)));

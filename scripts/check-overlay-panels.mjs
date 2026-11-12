@@ -591,7 +591,7 @@ console.log("\nL. inside the dialog");
   const after = await p.$eval('#settings-bar .contents__link[aria-current="true"]', (a) => a.textContent.trim());
   const side = await p.evaluate(() => { const r = document.getElementById("settings-bar").getBoundingClientRect(); const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect(); return Math.round(r.top - sc.top); });
   /* Start here leads the list since 7 November 2026 (notes/settings-stats-sections.md). */
-  chk(before === "Start here" && after === "Sound" && side >= 0 && side < 40, "the contents follow the dialog's own scrolling, the sidebar staying in view", `${before} -> ${after}, sidebar ${side} px from the top`);
+  chk(/^(Account|Profiles|Start here)$/.test(before) && after === "Sound" && side >= 0 && side < 40, "the contents follow the dialog's own scrolling, the sidebar staying in view", `${before} -> ${after}, sidebar ${side} px from the top`);
   await p.click('#settings-bar .contents__link[href="#keyboard"]');
   await p.waitForTimeout(600);
   const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, len: history.length, focus: document.activeElement && document.activeElement.id, top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top) }));

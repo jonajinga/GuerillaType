@@ -1,6 +1,8 @@
 {#- The bottom bar (plans/navigation.md, section 7; decision 9 of 31
     October): on phones in portrait, narrower than 768 px and at least
-    500 px tall, five tabs. Practice and You go to their section's main
+    500 px tall, five tabs, or six with accounts on (Compete, after
+    Library, opens a sheet of its three links: the owner's request of 12
+    November 2026). Practice and You go to their section's main
     page; Learn opens a sheet of Next lesson, Lessons, Drills, Challenges
     and Games (the owner's decision of 1 November, evening; plans/
     parity.md, section 11, item 2); Library opens a sheet of its six
@@ -18,7 +20,8 @@
 {%- set here = navigation.sectionOf(page.url) -%}
 <nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar>
   {%- for s in navigation.sections %}
-  {%- if s.sheet %}
+  {%- if s.noTab %}
+  {%- elif s.sheet %}
   {#- Until nav.js has run, a press goes to the section's main page. -#}
   <button type="button" class="tab-bar__tab" data-tab="{{ s.id }}" data-sheet-open="{{ s.id }}-sheet"
           aria-expanded="false" aria-controls="{{ s.id }}-sheet"

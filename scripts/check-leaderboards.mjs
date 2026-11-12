@@ -48,6 +48,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -442,7 +443,7 @@ try {
 
   await pb.click(`#lb-rows tr[data-handle="${handleA}"] .lb__block`);
   await pb.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
-  const [blkRes] = await Promise.all([pb.waitForResponse((r) => r.url().startsWith(`${API}/blocks/`)), pb.click("dialog[open] [data-ok]")]);
+  const [blkRes] = await Promise.all([pb.waitForResponse((r) => r.url().startsWith(`${API}/blocks/`)), confirmOk(pb, "dialog[open] [data-ok]")]);
   chk(blkRes.status() === 200 && blkRes.request().method() === "POST", "Block is sent after a confirmation", `${blkRes.request().method()} ${blkRes.status()}`);
   await pb.waitForFunction((h) => !document.querySelector(`#lb-rows tr[data-handle="${h}"]`) && /blocked/.test(document.getElementById("lb-status").textContent), handleA, { timeout: 10000 });
   chk(true, "the blocked person's entry is gone from B's board");
@@ -465,7 +466,7 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   await pa.click("#lb-remove");
   await pa.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
-  const [delRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/me`), pa.click("dialog[open] [data-ok]")]);
+  const [delRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/me`), confirmOk(pa, "dialog[open] [data-ok]")]);
   const del = await delRes.json();
   chk(delRes.request().method() === "DELETE" && del.removed === 2, "Remove my entries removed both entries", JSON.stringify(del));
   await pa.waitForFunction(() => /Removed 2 entries/.test(document.getElementById("lb-status").textContent), null, { timeout: 10000 }).catch(() => {});

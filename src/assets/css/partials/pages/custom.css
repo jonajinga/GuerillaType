@@ -70,3 +70,18 @@
 .import-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .import-done__lead{margin:0}
 .import-done__ways{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+
+/* Your word lists (pages/word-lists-ui.js): the form, as the one for a
+   text, and each list as a saved text's card. */
+.word-lists{max-width:720px;margin:var(--space-6) 0 var(--space-5)}
+.word-lists__lead{margin:0 0 var(--space-3);color:var(--fg-1)}
+.word-lists__form{display:flex;flex-direction:column;gap:var(--space-3)}
+.word-lists__heading{margin:0;font-size:var(--fs-400)}
+.word-lists__box{width:100%;min-height:8rem;resize:vertical;font-family:var(--font-sans);line-height:1.5}
+.word-lists__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.word-lists__choices{display:grid;gap:var(--space-3);grid-template-columns:1fr}
+@media (min-width:640px){.word-lists__choices{grid-template-columns:1fr 1fr}}
+.word-lists__choices select{width:100%}
+.word-lists__error{margin:0;color:var(--bad);font-size:var(--fs-200)}
+.word-list .saved-item__actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.word-list__sample{margin:0;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}

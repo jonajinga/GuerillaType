@@ -34,6 +34,22 @@ const _profile = getActive(); // ensure default profile exists
   if (unit !== (window.__gtUnit || "wpm")) fillUnitLabels(document, unit);
 }
 
+/* Reading and typing times (util/time-fill.js; partials/time.njk): the
+   page's HTML gives them at 40 wpm, and this writes them at the
+   person's recent speed. Loaded only on a page that has one. */
+if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis], [data-time-scoped]")) {
+  import("./util/time-fill.js").then((m) => m.fillTimes(document)).catch(() => {});
+}
+
+/* A picture of a work, larger (util/picture-viewer.js): a cover on an
+   item's page, or a list's thumbnail. Loaded on the first click. */
+document.addEventListener("click", (e) => {
+  const el = e.target && e.target.closest && e.target.closest("[data-picture], [data-cover]");
+  if (!el) return;
+  e.preventDefault();
+  import("./util/picture-viewer.js").then((m) => m.openPicture(el)).catch(() => {});
+});
+
 /* Optional accounts. The tag is only in builds that were given an API
    origin, so without it nothing is imported and nothing is requested.
    Not awaited: sign-in state must never hold up the page. With the tag
@@ -41,6 +57,18 @@ const _profile = getActive(); // ensure default profile exists
    at the top of account.js. */
 if (document.querySelector('meta[name="gt-api"]')) {
   import("./account.js").then((m) => m.bootAccount()).catch(() => {});
+}
+
+/* The background sound goes on from the last page (bg-sound-ui.js,
+   continueBg), on every page of the site. Only a tab that left a sound
+   playing has tt:bg-resume, so nobody else loads anything for it. A page
+   back from the back-forward cache asks again: the sound was stopped as
+   it left, and a later page may have moved it on since. */
+{
+  const left = () => { try { return !!sessionStorage.getItem("tt:bg-resume"); } catch { return false; } };
+  const goOn = () => import("./bg-sound-ui.js").then((m) => m.continueBg()).catch(() => {});
+  if (left()) goOn();
+  window.addEventListener("pageshow", (e) => { if (e.persisted && left()) goOn(); });
 }
 
 /* Share buttons, every page. The listener is delegated from the

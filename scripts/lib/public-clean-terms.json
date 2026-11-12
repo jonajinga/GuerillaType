@@ -103,7 +103,7 @@
       "data/words/**",
       "data/wikipedia/**",
       "data/spelling/**",
-      "data/{custom-sample,idioms,library,pangrams,parables,poetry,quote-sources,quotes,quotes-list,speeches,speeches-words}.json",
+      "data/{covers,custom-sample,idioms,library,pangrams,parables,poetry,quote-sources,quotes,quotes-list,speeches,speeches-words}.json",
       "library/**",
       "stories/**",
       "speeches/**",

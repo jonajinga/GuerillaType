@@ -8,6 +8,7 @@
    timer, ends when `signal` aborts, as the dialog closes. */
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
+import { listWordLists } from "../engine/own-lists.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -24,9 +25,12 @@ import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { mountReadingSettings } from "./settings-reading.js";
+import { mountGoalSettings } from "./settings-goal.js";
+import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountLettersSettings } from "./settings-letters.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -119,12 +123,15 @@ export async function mountSettings({ signal } = {}) {
         : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
       confirmLabel: "Delete profile",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const before = themeOf();
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
     try { await (await import("../own-picture.js")).removeOwnPicture(gone); } catch {}
+    /* And its font file (own-font.js). */
+    try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
     deleteProfile(gone);
@@ -212,8 +219,22 @@ export async function mountSettings({ signal } = {}) {
   const setLiveWpm = $("#set-live-wpm");
   const setSmoothCaret = $("#set-smooth-caret");
 
+  /* Your word lists (engine/own-lists.js, made under Your texts), as a
+     group of their own at the end, read from this browser. */
+  function ownListGroup() {
+    const lists = listWordLists();
+    let g = setLang.querySelector("optgroup[data-own]");
+    if (g) g.remove();
+    if (!lists.length) return;
+    g = document.createElement("optgroup");
+    g.label = "Your word lists";
+    g.dataset.own = "";
+    for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
+    setLang.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
+    ownListGroup();
     setLang.value = p.settings.language;
     // A list held back is not an option here; the practice page moves the
     // profile to English 1k with a note, and this shows what it will use.
@@ -282,6 +303,7 @@ export async function mountSettings({ signal } = {}) {
     /* Follow my system (theme-auto.js). Off until turned on. */
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+    "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
     "smoothLines", "flipColors", "colorfulWords", "showAllLines",
@@ -361,6 +383,13 @@ export async function mountSettings({ signal } = {}) {
     if (pace) {
       setSpeedInput(pace, unit, 5, 300);
       if (document.activeElement !== pace) pace.value = inputValue((p.preferences || {}).paceCaretWpm || 60, unit);
+    }
+    /* Letter practice's target speed (settings-letters.js), the same way. */
+    const letters = document.getElementById("pref-lettersWpm");
+    if (letters) {
+      setSpeedInput(letters, unit, 10, 150);
+      const v = Number((p.preferences || {}).lettersWpm);
+      if (document.activeElement !== letters) letters.value = inputValue(v >= 10 && v <= 150 ? v : 35, unit);
     }
   }
 
@@ -490,7 +519,12 @@ export async function mountSettings({ signal } = {}) {
   setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
-  mountReadingSettings();
+  const readingSettings = mountReadingSettings();
+  /* Settings > Text and cursor: finding a font, your font file and the
+     text layout (settings-text-layout.js). */
+  const textLayoutSettings = mountTextLayoutSettings({ signal });
+  /* Settings > After a run > Daily goal (settings-goal.js). */
+  mountGoalSettings();
   /* Settings > Privacy > Count my visits: this device's own answer, kept
      in tt:count-visits, which the Umami loader reads before it loads
      anything (partials/analytics/umami.njk). umami.disabled is the
@@ -600,7 +634,7 @@ export async function mountSettings({ signal } = {}) {
      the mode I am in" with a single key. Same event wiring as
      bindPreference (change + input + deferred label click). */
   const AUTO_ADVANCE_KEYS = [
-    "time", "words", "quote", "adaptive", "custom", "book",
+    "time", "words", "quote", "adaptive", "letters", "custom", "book",
     "lesson", "drill", "challenge", "idiom", "poem", "parable",
   ];
   function syncAutoAdvance() {
@@ -916,6 +950,7 @@ export async function mountSettings({ signal } = {}) {
         message: "It is deleted from this browser. The file on your device stays where it is.",
         confirmLabel: "Delete it",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       const m = await ownModule();
@@ -1064,6 +1099,7 @@ export async function mountSettings({ signal } = {}) {
       message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
       confirmLabel: "Forget them",
       danger: true,
+      typed: "forget",
     });
     if (!ok) return;
     // In profiles.js because a reset has to be remembered, not just done:
@@ -1075,7 +1111,7 @@ export async function mountSettings({ signal } = {}) {
      whose code is fetched while the page is idle rather than while it
      opens, and is in hand before anything is deleted. */
   let wipeStores = null;
-  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js")])
+  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js"), import("../own-font.js")])
     .catch((e) => { wipeStores = null; throw e; }));
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
@@ -1099,9 +1135,10 @@ export async function mountSettings({ signal } = {}) {
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
       confirmLabel: "Delete everything",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
-    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }] = await loadWipeStores();
+    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
        next person to land on a sign-in return could find themselves
@@ -1151,6 +1188,8 @@ export async function mountSettings({ signal } = {}) {
     // Your own background pictures, kept in their own IndexedDB
     // database, one per profile (own-picture.js).
     await clearOwnPictures();
+    // And your own font files, the same way (own-font.js).
+    await clearOwnFonts();
     // The Wikipedia articles kept for reading offline (wikipedia/store.js).
     await new Promise((done) => {
       try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
@@ -1164,6 +1203,8 @@ export async function mountSettings({ signal } = {}) {
   /* The on-screen keyboard's shape, labels and keys, and its first-paint
      box (settings-keyboard.js). */
   const keyboardSettings = mountKeyboardSettings();
+  /* Letter practice: its targets and progress (settings-letters.js). */
+  const lettersSettings = mountLettersSettings() || { sync() {} };
   await nextTask();
   if (gone()) return null;
 
@@ -1184,10 +1225,13 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    lettersSettings.sync();
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();
     cardSettings.sync();
+    readingSettings.sync();
+    textLayoutSettings.sync();
     const prefs = getActive().preferences || {};
     for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
       const el = document.getElementById("pref-" + key);
@@ -1209,6 +1253,7 @@ export async function mountSettings({ signal } = {}) {
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+    if (window.applyTextLayout) window.applyTextLayout(prefs);
     patchFirstTest();
     syncBackground();
     settingsPage.refresh();
