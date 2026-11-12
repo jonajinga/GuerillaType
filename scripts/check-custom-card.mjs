@@ -79,6 +79,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const TASK = "custom-card";
 const PORT = Number(process.env.PORT)
@@ -283,7 +284,8 @@ chk(!S.insideHeading,
   "A. it is NOT inside the heading — the arrangement that broke it");
 
 const metaLine = ((await page.textContent(".saved-item__meta")) || "").replace(/\s+/g, " ").trim();
-chk(/^2,010 segments · 21 chapters · Saved /.test(metaLine),
+/* Since release 8 the time to type sits after the segments. */
+chk(/^2,010 segments · (about [\d,.]+ (hours?|minutes?)|under a minute) to type · 21 chapters · Saved /.test(metaLine),
   "A. the meta line carries both counts and a save date", JSON.stringify(metaLine));
 chk(/[A-Za-z]{3}/.test(metaLine.replace(/^.*Saved /, "")),
   "A. …and the date has a month NAME, so 9/16 and 16/9 cannot be confused",
@@ -377,8 +379,8 @@ await page.click('[data-action="delete"][data-id="c_ody"]');
 /* Wait for the confirmation's own button, not for any button in any
    dialog: the navigation has dialogs of its own (31 October 2026), and
    matching one of those returned before the confirmation was drawn. */
-const confirmBtn = await page.waitForSelector('button:visible:text-is("Delete text")', { timeout: 4000 }).catch(() => null);
-if (confirmBtn) await confirmBtn.click();
+/* Since release 5 the button waits for a typed word (confirmOk). */
+await confirmOk(page).catch(() => {});
 const goneEmpty = await page.waitForFunction(
   () => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0,
   null, { timeout: 8000 }).then(() => true).catch(() => false);

@@ -111,11 +111,14 @@ console.log("\nC. search quotes in a quote test");
   chk(await page.$$eval("#tt-qs-list li", (li) => li.length) === 0, "C. words that match nothing find nothing", await page.textContent("#tt-qs-count"));
   await page.fill("#tt-qs-q", "Flatland");
   await page.waitForFunction(() => document.querySelectorAll("#tt-qs-list li").length > 0, null, { timeout: 8000 }).catch(() => {});
+  const before = await typed(page);
   await page.focus("#tt-qs-q");
   await page.keyboard.press("ArrowDown");
   const want = await page.evaluate(() => (document.activeElement && document.activeElement.closest("li") || {}).textContent || "");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => !document.getElementById("tt-quote-search").open, null, { timeout: 8000 }).catch(() => {});
+  /* The restart draws the chosen quote a moment later. */
+  await page.waitForFunction((b) => window.__tt && window.__tt.target && String(window.__tt.target) !== b, before, { timeout: 8000 }).catch(() => {});
   await ready(page);
   const got = await typed(page);
   chk(want.length > 0 && want.replace(/\s+/g, " ").includes(got.slice(0, 30).replace(/\s+/g, " ")), "C. Down then Enter types the quote chosen", `${got.slice(0, 50)} | ${want.slice(0, 60)}`);
@@ -135,7 +138,8 @@ for (const on of [true, false]) {
   await page.keyboard.type(first.slice(0, 3), { delay: 30 });
   await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "running", null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(() => window.ttRestart());
-  await page.waitForTimeout(400);
+  /* Off, wait for the next quote; on, give it the same time to change. */
+  await page.waitForFunction((f) => window.__tt && window.__tt.target && String(window.__tt.target) !== f, first, { timeout: 3000 }).catch(() => {});
   await ready(page);
   const second = await typed(page);
   chk(on ? second === first : second !== first, on ? "D. on: a restart mid-quote brings the same quote back" : "D. off: a restart moves on to another quote", `${first.slice(0, 30)} | ${second.slice(0, 30)}`);
