@@ -119,6 +119,15 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <p class="stats-category__sub">How your speed and your practice change over time.</p>
 </header>
 
+  {# The daily goal (engine/daily-goal.js), set in Settings: today's
+     count against it, filled by stats-boot.js. Without one, a line
+     saying where to set it. #}
+  <section class="stats-section" id="goal-today" data-contents-level="2">
+    <div class="stats-section__title"><h3 id="daily-goal-today" tabindex="-1">Daily goal</h3></div>
+    <p class="tt-goal stats-goal" id="stats-goal" hidden><span class="tt-goal__text" data-goal-text></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+    <p class="muted" id="stats-goal-off">No daily goal is set. You can choose minutes, words or runs a day in <a href="/settings/#daily-goal">Settings</a>.</p>
+  </section>
+
   <section class="stats-section" id="contribution" data-contents-level="2">
     <div class="stats-section__title">
       <h3 id="daily-activity" tabindex="-1">Daily activity</h3>

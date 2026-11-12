@@ -318,6 +318,25 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+### How long a text takes
+
+A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the reader, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.
+
+The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so. Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings. On the lists of books, stories, speeches, poems, parables, songs and rhymes, **Shortest first** and **Longest first** sort by length, which is the same as sorting by time.
+
+{% if held.similar %}
+### Similar books and recommendations
+
+Under a book's page, **Similar books** lists up to six others like it: by the same author, on the same subjects (from the Standard Ebooks edition's own subject tags), of the same genre, from the same years, or of a like length. Each row says the reason that counted most. They are worked out when the site is built, from the books alone, so they are the same for everyone. Stories and speeches have the same list of stories and speeches.
+
+At the top of the [library](/library/), **Recommended for you** starts with a few short, well-known books. Once you have typed part of a book or read one to its end in the reader, it lists books like those instead, the most recent counting most, and leaves out any you have started or read. Your browser works this out from your profile; nothing about what you read or type is sent anywhere.
+
+{% endif %}
+
+### Covers, larger
+
+Click a book's or a story's cover, or a fable's picture, to see it larger, with its title, the artist, and why it may be shown here. On the item's own page the cover is a button, so `Enter` opens it too. Close it with the X, `Esc`, a click outside the picture, or a swipe down on a touch screen.
+
 ### Restart and skip in a long text
 
 In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row over the text):
@@ -486,6 +505,10 @@ A flagged run enters none of these.
 ### Totals
 
 Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
+
+### Daily goal
+
+Today's count against your daily goal, with a thin bar, when you have set one under Settings → After a run → Daily goal.
 
 ### Daily activity grid
 
@@ -688,6 +711,8 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 ### After a run
 
 **Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice. **Result tags**, chosen here too, are described under Tags, presets and favorites, above.
+
+**Daily goal** is off until you choose one: minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. With one set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." Everything you type counts: tests, lessons, drills, challenges, books, stories, speeches, Wikipedia, your texts, and the rounds of the games. A run that fails a rule is not saved and does not count. The day starts at midnight by your device's clock. There is no streak to keep and nothing is said about a day you miss.
 
 **Show decimals on the results card** shows speed, raw speed, accuracy and consistency with the one decimal each run is saved with, such as 71.5 wpm; the stats page rounds the same number to 72. **Speed charts start at zero**, on at first, starts the scale of the speed charts on the results card and on the stats page at 0 wpm; turned off, each chart starts a little under its slowest speed.
 

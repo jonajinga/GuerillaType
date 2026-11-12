@@ -69,7 +69,7 @@ export function recentArticles(profile) {
   for (const [k, r] of Object.entries(map)) {
     const a = parseArticleKey(k);
     if (!a || !r || typeof r.at !== "string") continue;
-    out.push({ ...a, title: String(r.title || ""), key: titleKey(r.key, r.title), rev: Number(r.rev) || null, at: r.at, paras: cleanCounts(r.paras) });
+    out.push({ ...a, title: String(r.title || ""), key: titleKey(r.key, r.title), rev: Number(r.rev) || null, at: r.at, paras: cleanCounts(r.paras), chars: cleanChars(r.chars) });
   }
   return out.sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
 }
@@ -78,15 +78,24 @@ export function recentRecord(profile, lang, id) {
   return r && typeof r.at === "string" ? r : null;
 }
 
+/* An article's length in characters, as a record keeps it for its typing
+   time on /wikipedia/ (util/time-fill.js), or null. */
+export function cleanChars(v) {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 && n <= 50000000 ? n : null;
+}
+
 /* Remember an article as opened now, at this revision, with the
-   paragraph count of each of its pages. */
-export function noteOpened({ lang, id, title, key, rev, paras }) {
+   paragraph count of each of its pages and its length in characters. */
+export function noteOpened({ lang, id, title, key, rev, paras, chars }) {
   if (!lang || !id || !rev) return;
   updateActive((p) => {
     const map = { ...obj(p.wikipedia) };
     const rec = { at: new Date().toISOString(), title: String(title || "").slice(0, 200), key: titleKey(key, title).slice(0, 300), rev: Number(rev) };
     const n = cleanCounts(paras);
     if (n) rec.paras = n;
+    const c = cleanChars(chars);
+    if (c) rec.chars = c;
     map[articleKey(lang, id)] = rec;
     const keys = Object.keys(map).sort((a, b) => (String(map[b].at) > String(map[a].at) ? 1 : -1));
     for (const k of keys.slice(RECENT_KEPT)) delete map[k];

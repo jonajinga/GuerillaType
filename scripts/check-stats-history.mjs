@@ -13,6 +13,7 @@
    scripts/check-stats-history.mjs */
 
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -209,6 +210,9 @@ await p.selectOption("#history-root [data-preset-pick]", "0");
 g = await read();
 chk(/^75 of 300 runs$/.test(g.count) && g.modes.every((m) => m === "Quote"), "picking the preset applies its filter", g.count);
 await p.click("#history-root [data-preset-delete]");
+/* Deleting a preset asks first, with a typed word (release 5). */
+await confirmOk(p);
+await p.waitForFunction(() => ![...document.querySelectorAll("#history-root [data-preset-pick] option")].some((o) => o.textContent === "Quotes"), null, { timeout: 5000 }).catch(() => {});
 g = await read();
 chk(!g.presetOptions.includes("Quotes"), "delete removes it", g.presetOptions.join());
 stored = await p.evaluate(async () => {

@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
   showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
-  dailyGoalSec: 600,    // 10 minutes
+  dailyGoalSec: 600,    // never shown or read; the daily goal is preferences.dailyGoal
 };
 
 const DEFAULT_PREFERENCES = {
@@ -111,6 +111,12 @@ const DEFAULT_PREFERENCES = {
      section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
      and every speed setting stay in wpm. */
   speedUnit: "wpm",
+  /* The daily goal (engine/daily-goal.js, Settings > After a run > Daily
+     goal): off until chosen, then minutes, words or runs a day. How many
+     of each is dailyGoalMinutes, dailyGoalWords or dailyGoalRuns, absent
+     until one is chosen. settings.dailyGoalSec above is older and shown
+     nowhere. */
+  dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
      plans/parity.md, section 12, item 9): the site as it was before

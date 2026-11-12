@@ -34,6 +34,22 @@ const _profile = getActive(); // ensure default profile exists
   if (unit !== (window.__gtUnit || "wpm")) fillUnitLabels(document, unit);
 }
 
+/* Reading and typing times (util/time-fill.js; partials/time.njk): the
+   page's HTML gives them at 40 wpm, and this writes them at the
+   person's recent speed. Loaded only on a page that has one. */
+if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis], [data-time-scoped]")) {
+  import("./util/time-fill.js").then((m) => m.fillTimes(document)).catch(() => {});
+}
+
+/* A picture of a work, larger (util/picture-viewer.js): a cover on an
+   item's page, or a list's thumbnail. Loaded on the first click. */
+document.addEventListener("click", (e) => {
+  const el = e.target && e.target.closest && e.target.closest("[data-picture], [data-cover]");
+  if (!el) return;
+  e.preventDefault();
+  import("./util/picture-viewer.js").then((m) => m.openPicture(el)).catch(() => {});
+});
+
 /* Optional accounts. The tag is only in builds that were given an API
    origin, so without it nothing is imported and nothing is requested.
    Not awaited: sign-in state must never hold up the page. With the tag

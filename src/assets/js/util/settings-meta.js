@@ -105,6 +105,10 @@ export const DEFAULTS = {
   "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   /* Settings > Reading (pages/settings-reading.js). */
+  /* Settings > After a run > Daily goal (pages/settings-goal.js): off.
+     Its amount (#goal-amount) follows the kind, and has no marker of
+     its own. */
+  "pref-dailyGoal": "off",
   "pref-readerSize": "3",
   "pref-readingFont": "site",
   "pref-readerWidth": "medium",
@@ -236,6 +240,8 @@ export const KEYWORDS = {
   "letters-progress-row": "letters unlock all every letter reset progress start over",
   "set-freedom": "freedom forward",
   "set-live-wpm": "wpm speed live counter",
+  "pref-dailyGoal": "daily goal target aim minutes words runs per day today habit",
+  "goal-amount": "daily goal amount how many minutes words runs per day",
   "pref-readerSize": "reader text size bigger smaller read book",
   "pref-readingFont": "reader font book font serif typeface reading face",
   "pref-readerWidth": "reader width column line length measure narrow wide",
