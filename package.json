@@ -145,6 +145,7 @@
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
     "accuracy": "node scripts/check-accuracy.mjs",
+    "signin-button": "node scripts/check-signin-button.mjs",
     "voice": "node scripts/check-voice.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",

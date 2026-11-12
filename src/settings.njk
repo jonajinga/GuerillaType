@@ -25,6 +25,8 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       - what happens when a run ends                 After a run
       - screen readers, shortcuts                    Accessibility
       - profiles, presets, backups                   Profile and data
+    Account (accounts builds) and Profile and data come first on the page,
+    before Start here (the owner's request of 12 November 2026).
     Put the row in the group it belongs to. A setting few people change
     goes inside that group's <details class="settings-more"> (add one,
     copied from another group, if the group has none).
@@ -84,6 +86,255 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <p class="settings-empty__text" id="settings-empty-text"></p>
   <button type="button" class="btn btn--small" id="settings-empty-clear">Clear search</button>
 </div>
+
+{# ═══════════════════════════ Account ═══════════════════════════ #}
+{#- Only in builds with accounts switched on. The card's own heading is
+    the category's heading, so the menus' Account link
+    (/settings/#account-card) and this section's (#account) land on
+    the same place. -#}
+{% if site.accounts.enabled %}
+<section class="settings-section settings-section--account" id="account" aria-labelledby="account-title" data-contents-level="1">
+  {# Optional accounts. Only in builds with accounts switched on; see
+     src/_data/site.js. Wired by assets/js/pages/account-panel.js. #}
+  <div class="settings__group settings-card" id="account-card">
+    <header class="settings-card__head">
+      <h2 id="account-title" tabindex="-1">Account</h2>
+      <p class="settings-card__sub">Optional. Everything on this site keeps working signed out, and nothing here is locked behind an account.</p>
+    </header>
+
+    <p id="account-error" class="settings-card__notice" data-kind="error" role="alert" hidden></p>
+    <p id="account-status" class="settings-card__notice" role="status" hidden></p>
+
+    <div id="account-signed-out">
+      <div class="settings-card__actions" role="group" aria-label="Sign in with a provider">
+        <button type="button" class="btn btn--small" id="signin-google">Continue with Google</button>
+        <button type="button" class="btn btn--small" id="signin-github">Continue with GitHub</button>
+      </div>
+      <form id="signin-email-form" class="settings-card__inline" novalidate>
+        <label for="signin-email" class="settings-card__label">Or get a sign-in link by email</label>
+        <div class="settings-card__inline-row">
+          <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
+        </div>
+      </form>
+      <p class="settings-card__notice" id="account-devlink" hidden></p>
+      <p class="settings-card__sub">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
+    </div>
+
+    <div id="account-signed-in" hidden>
+      <div class="settings-card__field">
+        <span class="settings-card__label">Signed in as</span>
+        <p class="settings-card__sub"><strong id="account-handle"></strong> &middot; <span id="account-email"></span></p>
+      </div>
+      <p class="settings-card__sub" id="account-providers"></p>
+      <div class="settings-card__actions" role="group" aria-label="Account actions">
+        <button type="button" class="btn btn--small" id="account-reroll">New handle</button>
+        <button type="button" class="btn btn--small" id="signout">Sign out</button>
+        <button type="button" class="btn btn--small" id="signout-all">Sign out everywhere</button>
+        <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
+      </div>
+      <p class="settings-card__sub" id="account-offline" hidden></p>
+
+      <hr class="settings-card__rule">
+
+      <div class="settings-card__field" id="account-sync">
+        <span class="settings-card__label">Sync</span>
+        {# One column beside the label: the field row is a flex row built
+           for a label and one value, and four loose children were laid
+           out side by side, squeezing the status into a sliver. #}
+        <div class="settings-card__sync">
+          <p class="settings-card__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</p>
+          <ul class="settings-card__asks" id="sync-asks" hidden></ul>
+          <div class="settings-card__actions" role="group" aria-label="Sync actions">
+            <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+          </div>
+          <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
+        </div>
+      </div>
+
+      <hr class="settings-card__rule">
+
+      {# Public profile (M4). Off until the person turns it on, and the
+         sentence under the switch is the whole list of what is
+         published: it is the same list the Worker accepts (anything
+         else is dropped on the server), so the page cannot promise
+         less than is sent. Wired by account-panel.js; the publishing
+         itself is sync/publish.js. #}
+      <div class="settings-card__field" id="account-public">
+        <span class="settings-card__label">Public profile</span>
+        <div class="settings-card__sync">
+          <div class="settings__row settings-card__switch">
+            <span><span id="account-public-toggle-name">Show a public profile</span></span>
+            <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
+          </div>
+          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
+          <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
+          <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
+          <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
+            <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="settings-card__rule">
+
+      {# Friends (M9). A friend is a mutual follow. Handles are found
+         only by typing one exactly: there is no search and no list of
+         anybody's handles to browse. The three lists are asked for
+         only when this card is shown signed in; nothing here runs for a
+         visitor who is signed out. Wired by account-panel.js. #}
+      <div class="settings-card__field" id="account-friends">
+        <span class="settings-card__label">Friends</span>
+        <div class="settings-card__sync">
+          <p class="settings-card__sub">Follow someone by typing their handle exactly. When they follow you back you are friends, and the leaderboards&rsquo; friends filter shows you both. Nobody is told when you follow or block them, and only you see these lists.</p>
+          <form class="settings-card__inline-row" id="friends-add-form" novalidate>
+            <label for="friends-add-handle" class="visually-hidden">Handle to follow</label>
+            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
+            <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
+          </form>
+          <p class="settings-card__sub" id="friends-status" role="status" hidden></p>
+          <div class="friends__lists">
+            <section class="friends__list" aria-labelledby="friends-following-h">
+              <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
+              <ul id="friends-following"></ul>
+            </section>
+            <section class="friends__list" aria-labelledby="friends-followers-h">
+              <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
+              <ul id="friends-followers"></ul>
+            </section>
+            <section class="friends__list" aria-labelledby="friends-blocked-h">
+              <h3 id="friends-blocked-h" class="friends__heading">Blocked <span class="friends__count" id="friends-blocked-count"></span></h3>
+              <ul id="friends-blocked"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ═══════════════════════════ Profile and data ═══════════════════════════ #}
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="profile-and-data-title" tabindex="-1">Profile and data</h2>
+  <p class="settings-section__sub">Your profiles on this device, presets, backups, and starting over.</p>
+</header>
+
+  <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
+    <header class="settings-card__head">
+      <h3 class="settings-group__title">Profiles</h3>
+      <p class="settings-card__sub">Each profile keeps its own data on this device.</p>
+    </header>
+
+    <div class="settings-card__field">
+      <label for="profile-select" class="settings-card__label">Active profile</label>
+      <div class="settings-card__select-row">
+        <select id="profile-select" class="settings-card__select"><option>Default</option></select>
+        <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
+      </div>
+    </div>
+
+    <div class="settings-card__actions" role="group" aria-label="Profile actions">
+      <button type="button" class="btn btn--small" id="profile-add">+ New profile</button>
+      <button type="button" class="btn btn--small" id="profile-rename">Rename</button>
+      <button type="button" class="btn btn--small" id="profile-delete">Delete</button>
+    </div>
+  </div>
+
+  {# Presets (M9). Wired by pages/settings-personal.js. A preset has
+     no name anybody types: it is called by its slot letter, or after
+     the test it is for, both from fixed lists (engine/social.js). What
+     it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
+     sentence below names them. #}
+  <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
+    <header class="settings-card__head">
+      <h3 class="settings-group__title">Presets</h3>
+      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
+    </header>
+    <div class="presets__save" role="group" aria-label="Save a preset">
+      <label class="presets__field"><span>Slot</span>
+        <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label class="presets__field"><span>For</span>
+        <select id="preset-practice">
+          <option value="time-15">time 15s</option>
+          <option value="time-30" selected>time 30s</option>
+          <option value="time-60">time 60s</option>
+          <option value="time-120">time 120s</option>
+          <option value="words-10">10 words</option>
+          <option value="words-25">25 words</option>
+          <option value="words-50">50 words</option>
+          <option value="words-100">100 words</option>
+          <option value="quote">quote</option>
+          <option value="adaptive">adaptive</option>
+          <option value="zen">zen</option>
+        </select>
+      </label>
+      <label class="presets__field"><span>Call it</span>
+        <select id="preset-naming">
+          <option value="letter">by its letter (Preset A)</option>
+          <option value="auto">after its test (time 30s)</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn--small btn--primary" id="preset-save">Save preset</button>
+    </div>
+    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
+    <p class="settings-card__sub" id="preset-status" role="status"></p>
+  </div>
+
+  <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
+    <div class="settings-card__backup">
+      <div class="settings-card__backup-text">
+        <h3 class="settings-group__title">Backup and transfer</h3>
+        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result{% if site.accounts.enabled %}, or add a profile to your account{% endif %}. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>
+        {# A button, not a label: a label for a hidden input cannot take
+           focus, so Import was mouse-only. #}
+        <button type="button" class="btn btn--small" id="profile-import-button">Import JSON</button>
+        <input id="profile-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    <div class="settings-card__backup" id="settings-file">
+      <div class="settings-card__backup-text">
+        <h4 class="settings-file__title">Settings file</h4>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme. Your own background picture stays out too: it never leaves this browser.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
+        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
+        <input id="settings-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
+    <div class="settings-card__quota">
+      <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
+      <p class="settings-card__quota-text" id="quota-hint"></p>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
+    <h3 class="settings-group__title">Start over</h3>
+    <p class="settings-group__sub">These cannot be undone.</p>
+    <div class="settings__row">
+      <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
+      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
+    </div>
+    <div class="settings__row">
+      <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
+      <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>
+    </div>
+    <div class="settings__row">
+      <span>Delete everything this site keeps in this browser</span>
+      <button type="button" class="btn btn--small" id="reset-all">Delete everything</button>
+    </div>
+  </div>
+</section>
 
 <section class="settings-start" id="start-here" aria-labelledby="start-here-title" data-contents-level="1">
   <h2 class="settings-start__title" id="start-here-title">Start here</h2>
@@ -1770,253 +2021,6 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   </div>
 </section>
 
-{# ═══════════════════════════ Profile and data ═══════════════════════════ #}
-<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
-<header class="settings-section__head">
-  <h2 id="profile-and-data-title" tabindex="-1">Profile and data</h2>
-  <p class="settings-section__sub">Your profiles on this device, presets, backups, and starting over.</p>
-</header>
 
-  <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
-    <header class="settings-card__head">
-      <h3 class="settings-group__title">Profiles</h3>
-      <p class="settings-card__sub">Several profiles can live on one device. All your data is kept with the active profile.</p>
-    </header>
-
-    <div class="settings-card__field">
-      <label for="profile-select" class="settings-card__label">Active profile</label>
-      <div class="settings-card__select-row">
-        <select id="profile-select" class="settings-card__select"></select>
-        <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
-      </div>
-    </div>
-
-    <div class="settings-card__actions" role="group" aria-label="Profile actions">
-      <button type="button" class="btn btn--small" id="profile-add">+ New profile</button>
-      <button type="button" class="btn btn--small" id="profile-rename">Rename</button>
-      <button type="button" class="btn btn--small" id="profile-delete">Delete</button>
-    </div>
-  </div>
-
-  {# Presets (M9). Wired by pages/settings-personal.js. A preset has
-     no name anybody types: it is called by its slot letter, or after
-     the test it is for, both from fixed lists (engine/social.js). What
-     it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
-     sentence below names them. #}
-  <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
-    <header class="settings-card__head">
-      <h3 class="settings-group__title">Presets</h3>
-      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
-    </header>
-    <div class="presets__save" role="group" aria-label="Save a preset">
-      <label class="presets__field"><span>Slot</span>
-        <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
-      </label>
-      <label class="presets__field"><span>For</span>
-        <select id="preset-practice">
-          <option value="time-15">time 15s</option>
-          <option value="time-30" selected>time 30s</option>
-          <option value="time-60">time 60s</option>
-          <option value="time-120">time 120s</option>
-          <option value="words-10">10 words</option>
-          <option value="words-25">25 words</option>
-          <option value="words-50">50 words</option>
-          <option value="words-100">100 words</option>
-          <option value="quote">quote</option>
-          <option value="adaptive">adaptive</option>
-          <option value="zen">zen</option>
-        </select>
-      </label>
-      <label class="presets__field"><span>Call it</span>
-        <select id="preset-naming">
-          <option value="letter">by its letter (Preset A)</option>
-          <option value="auto">after its test (time 30s)</option>
-        </select>
-      </label>
-      <button type="button" class="btn btn--small btn--primary" id="preset-save">Save preset</button>
-    </div>
-    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
-    <p class="settings-card__sub" id="preset-status" role="status"></p>
-  </div>
-
-  <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
-    <div class="settings-card__backup">
-      <div class="settings-card__backup-text">
-        <h3 class="settings-group__title">Backup and transfer</h3>
-        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result{% if site.accounts.enabled %}, or add a profile to your account{% endif %}. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
-      </div>
-      <div class="settings-card__backup-actions">
-        <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>
-        {# A button, not a label: a label for a hidden input cannot take
-           focus, so Import was mouse-only. #}
-        <button type="button" class="btn btn--small" id="profile-import-button">Import JSON</button>
-        <input id="profile-import" type="file" accept="application/json" hidden>
-      </div>
-    </div>
-
-    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
-       settings-boot.js; the file is profiles.js settingsFile(). #}
-    <div class="settings-card__backup" id="settings-file">
-      <div class="settings-card__backup-text">
-        <h4 class="settings-file__title">Settings file</h4>
-        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme. Your own background picture stays out too: it never leaves this browser.</p>
-      </div>
-      <div class="settings-card__backup-actions">
-        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
-        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
-        <input id="settings-import" type="file" accept="application/json" hidden>
-      </div>
-    </div>
-
-    <div class="settings-card__quota">
-      <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
-      <p class="settings-card__quota-text" id="quota-hint"></p>
-    </div>
-  </div>
-
-  <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
-    <h3 class="settings-group__title">Start over</h3>
-    <p class="settings-group__sub">These cannot be undone.</p>
-    <div class="settings__row">
-      <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
-      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
-    </div>
-    <div class="settings__row">
-      <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
-      <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>
-    </div>
-    <div class="settings__row">
-      <span>Delete everything this site keeps in this browser</span>
-      <button type="button" class="btn btn--small" id="reset-all">Delete everything</button>
-    </div>
-  </div>
-</section>
-
-{# ═══════════════════════════ Account ═══════════════════════════ #}
-{#- Only in builds with accounts switched on. The card's own heading is
-    the category's heading, so the menus' Account link
-    (/settings/#account-card) and this section's (#account) land on
-    the same place. -#}
-{% if site.accounts.enabled %}
-<section class="settings-section settings-section--account" id="account" aria-labelledby="account-title" data-contents-level="1">
-  {# Optional accounts. Only in builds with accounts switched on; see
-     src/_data/site.js. Wired by assets/js/pages/account-panel.js. #}
-  <div class="settings__group settings-card" id="account-card">
-    <header class="settings-card__head">
-      <h2 id="account-title" tabindex="-1">Account</h2>
-      <p class="settings-card__sub">Optional. Everything on this site keeps working signed out, and nothing here is locked behind an account.</p>
-    </header>
-
-    <p id="account-error" class="settings-card__notice" data-kind="error" role="alert" hidden></p>
-    <p id="account-status" class="settings-card__notice" role="status" hidden></p>
-
-    <div id="account-signed-out">
-      <div class="settings-card__actions" role="group" aria-label="Sign in with a provider">
-        <button type="button" class="btn btn--small" id="signin-google">Continue with Google</button>
-        <button type="button" class="btn btn--small" id="signin-github">Continue with GitHub</button>
-      </div>
-      <form id="signin-email-form" class="settings-card__inline" novalidate>
-        <label for="signin-email" class="settings-card__label">Or get a sign-in link by email</label>
-        <div class="settings-card__inline-row">
-          <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-          <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
-        </div>
-      </form>
-      <p class="settings-card__notice" id="account-devlink" hidden></p>
-      <p class="settings-card__sub">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
-    </div>
-
-    <div id="account-signed-in" hidden>
-      <div class="settings-card__field">
-        <span class="settings-card__label">Signed in as</span>
-        <p class="settings-card__sub"><strong id="account-handle"></strong> &middot; <span id="account-email"></span></p>
-      </div>
-      <p class="settings-card__sub" id="account-providers"></p>
-      <div class="settings-card__actions" role="group" aria-label="Account actions">
-        <button type="button" class="btn btn--small" id="account-reroll">New handle</button>
-        <button type="button" class="btn btn--small" id="signout">Sign out</button>
-        <button type="button" class="btn btn--small" id="signout-all">Sign out everywhere</button>
-        <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
-      </div>
-      <p class="settings-card__sub" id="account-offline" hidden></p>
-
-      <hr class="settings-card__rule">
-
-      <div class="settings-card__field" id="account-sync">
-        <span class="settings-card__label">Sync</span>
-        {# One column beside the label: the field row is a flex row built
-           for a label and one value, and four loose children were laid
-           out side by side, squeezing the status into a sliver. #}
-        <div class="settings-card__sync">
-          <p class="settings-card__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</p>
-          <ul class="settings-card__asks" id="sync-asks" hidden></ul>
-          <div class="settings-card__actions" role="group" aria-label="Sync actions">
-            <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
-          </div>
-          <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
-        </div>
-      </div>
-
-      <hr class="settings-card__rule">
-
-      {# Public profile (M4). Off until the person turns it on, and the
-         sentence under the switch is the whole list of what is
-         published: it is the same list the Worker accepts (anything
-         else is dropped on the server), so the page cannot promise
-         less than is sent. Wired by account-panel.js; the publishing
-         itself is sync/publish.js. #}
-      <div class="settings-card__field" id="account-public">
-        <span class="settings-card__label">Public profile</span>
-        <div class="settings-card__sync">
-          <div class="settings__row settings-card__switch">
-            <span><span id="account-public-toggle-name">Show a public profile</span></span>
-            <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
-          </div>
-          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
-          <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
-          <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
-          <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
-            <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
-          </div>
-        </div>
-      </div>
-
-      <hr class="settings-card__rule">
-
-      {# Friends (M9). A friend is a mutual follow. Handles are found
-         only by typing one exactly: there is no search and no list of
-         anybody's handles to browse. The three lists are asked for
-         only when this card is shown signed in; nothing here runs for a
-         visitor who is signed out. Wired by account-panel.js. #}
-      <div class="settings-card__field" id="account-friends">
-        <span class="settings-card__label">Friends</span>
-        <div class="settings-card__sync">
-          <p class="settings-card__sub">Follow someone by typing their handle exactly. When they follow you back you are friends, and the leaderboards&rsquo; friends filter shows you both. Nobody is told when you follow or block them, and only you see these lists.</p>
-          <form class="settings-card__inline-row" id="friends-add-form" novalidate>
-            <label for="friends-add-handle" class="visually-hidden">Handle to follow</label>
-            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
-            <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
-          </form>
-          <p class="settings-card__sub" id="friends-status" role="status" hidden></p>
-          <div class="friends__lists">
-            <section class="friends__list" aria-labelledby="friends-following-h">
-              <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
-              <ul id="friends-following"></ul>
-            </section>
-            <section class="friends__list" aria-labelledby="friends-followers-h">
-              <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
-              <ul id="friends-followers"></ul>
-            </section>
-            <section class="friends__list" aria-labelledby="friends-blocked-h">
-              <h3 id="friends-blocked-h" class="friends__heading">Blocked <span class="friends__count" id="friends-blocked-count"></span></h3>
-              <ul id="friends-blocked"></ul>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-{% endif %}
 </div>
 </div>

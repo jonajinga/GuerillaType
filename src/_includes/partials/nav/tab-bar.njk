@@ -18,7 +18,8 @@
 {%- set here = navigation.sectionOf(page.url) -%}
 <nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar>
   {%- for s in navigation.sections %}
-  {%- if s.sheet %}
+  {%- if s.noTab %}
+  {%- elif s.sheet %}
   {#- Until nav.js has run, a press goes to the section's main page. -#}
   <button type="button" class="tab-bar__tab" data-tab="{{ s.id }}" data-sheet-open="{{ s.id }}-sheet"
           aria-expanded="false" aria-controls="{{ s.id }}-sheet"

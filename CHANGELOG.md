@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 4 (2026-11-12)
+
+- With accounts on, a sign-in icon sits at the top right of the header, on a phone too. It goes to the Account card. Once you are signed in the same button shows an account icon and reads "Account", and it does not move.
+- Compete is a menu of its own in the bar, with Leaderboards, Ranked run and Daily ranked run. They left the You menu. The phone's bottom bar keeps its five tabs; the phone menu lists Compete.
+- Account and Profile and data are the first two sections of Settings, before Start here, and the contents list follows.
+- The menu may hold 38 links with accounts on.
+
 ## Release 3 (2026-11-12)
 
 - Continue typing on a book's page comes back to where typing stopped, in the view it was left in: a paragraph typed alone reopens as that paragraph, a page as that page, at the same character. It used to open the page of the first paragraph not yet typed.

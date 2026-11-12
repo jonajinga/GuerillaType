@@ -193,6 +193,29 @@ const sections = [
       },
     ],
   },
+  /* Compete: the ranked runs and their boards, in builds with accounts
+     (the owner's request of 12 November 2026: Leaderboards and Ranked
+     runs as items of their own in the bar, no longer inside You). It has
+     no tab in the phone's bottom bar, which keeps its five; the phone
+     menu lists it. */
+  ...(ACCOUNTS ? [{
+    id: "compete",
+    label: "Compete",
+    icon: "trophy",
+    href: "/leaderboards/",
+    noTab: true,
+    groups: [
+      {
+        id: "compete",
+        label: null,
+        items: [
+          { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
+          { label: "Ranked run", href: "/practice/?ranked=time-15", keywords: "ranked run play ranked 15 seconds submit leaderboard" },
+          { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
+        ],
+      },
+    ],
+  }] : []),
   {
     id: "you",
     label: "You",
@@ -212,10 +235,6 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          ...(ACCOUNTS ? [
-            { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard" },
-            { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
-          ] : []),
           { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
