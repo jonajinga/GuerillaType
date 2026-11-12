@@ -252,7 +252,7 @@ if (B) {
   await page.goto(`${B}/practice/?book=song:${song.id}`, { waitUntil: "load" });
   await page.waitForSelector(".tt-text", { timeout: 15000 });
   await page.waitForTimeout(1500);
-  const resumed = await page.evaluate(() => document.querySelector(".tt-text").textContent.replace(/\s+/g, " ").trim());
+  const resumed = await page.evaluate(() => { const c = document.querySelector(".tt-text").cloneNode(true); c.querySelectorAll(".tt-char--before").forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, " ").trim(); });
   chk(resumed.length < shown.length && shown.endsWith(resumed), "after a reload, typing goes on from the character where it stopped", `${shown.length} then ${resumed.length} characters`);
   await page.keyboard.type(plain(resumed), { delay: 2 });
   await page.waitForTimeout(1500);

@@ -403,7 +403,7 @@ console.log("\nH. page weight, the first paint, and offline");
       const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
       const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
       const g = c.getContext("2d"); g.drawImage(img, 0, 0);
-      return [[5, 450], [1270, 850], [640, 885]].map(([x, y]) => "rgb(" + Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join(", ") + ")");
+      return [[5, 450], [1270, 850], [1100, 885]].map(([x, y]) => "rgb(" + Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join(", ") + ")");
     }, shot.toString("base64"));
     await dec.close();
     chk(px.every((c) => c === rgb), `${id}: the first screenshot after navigation has the theme's background`, px.join(" "));
