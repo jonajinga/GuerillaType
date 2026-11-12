@@ -99,6 +99,7 @@ import { isEmptyProfile, lastActivity } from "../src/assets/js/sync/reconcile.js
 import { sliceTarget } from "../src/assets/js/engine/resume-spot.js";
 import { itemDoc, itemTarget, chapterParas, locate } from "../src/assets/js/reader/doc.js";
 import { pageStarts } from "../src/assets/js/engine/book-structure.js";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -389,7 +390,8 @@ await p.click("#corpus-clear-marks");
 await p.waitForSelector("dialog[open], [role=dialog]", { timeout: 5000 });
 const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); return d ? d.textContent : ""; });
 chk(/read mark/.test(msg), "Clear all marks says it takes the read marks off", msg.replace(/\s+/g, " ").slice(0, 160));
-await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); const b = [...d.querySelectorAll("button")].find((x) => /Clear marks/.test(x.textContent)); b.click(); });
+/* Clearing is for good, so the dialog asks for a typed word first. */
+await confirmOk(p);
 await p.waitForTimeout(300);
 chk(!Object.keys(await reading()).some((k) => k.startsWith("poem:")) && !!((await prof()).resets || {})["read:poem"], "and does, with a reset note for the kind");
 /* A book's Reset progress leaves the read mark, and says so. */

@@ -120,6 +120,7 @@
     "themes": "node scripts/check-themes.mjs",
     "look": "node scripts/check-look.mjs",
     "look-extras": "node scripts/check-look-extras.mjs",
+    "fonts-layout": "node scripts/check-fonts-layout.mjs",
     "sounds-backgrounds": "node scripts/check-sounds-backgrounds.mjs",
     "background-sound": "node scripts/check-background-sound.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",

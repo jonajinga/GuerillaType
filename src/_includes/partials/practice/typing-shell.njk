@@ -895,6 +895,9 @@
            page's script takes over. */
         var spotPrior = null;
         var draw = function (target, cls, kind, mode) {
+          /* Justify (look.js, put on <html> by base.njk's early script):
+             a stretchable gap between words, as the renderer draws it. */
+          var justify = d.documentElement.getAttribute("data-text-justify") === "on";
           var inner = d.createElement("div"), prior = spotPrior, pp = prior ? prior.paras : [], list = Array.isArray(target) ? target : [target];
           var blocks = Array.isArray(target) || pp.length > 0;
           var lead = prior && prior.lead ? String(prior.lead) : "";
@@ -918,6 +921,7 @@
               }
               if (done > 0 && !left) we.className += " tt-word--past tt-word--done tt-word--before";
               host.appendChild(we);
+              if (justify && w < ws.length - 1) { var gp = d.createElement("span"); gp.className = "tt-gap"; gp.setAttribute("aria-hidden", "true"); gp.textContent = " "; host.appendChild(gp); }
             }
           };
           for (var k = 0; k < pp.length; k++) {
