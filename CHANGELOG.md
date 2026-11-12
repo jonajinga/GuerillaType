@@ -25,6 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Your font file: choose a WOFF2, WOFF, TTF or OTF file and type in it. It is kept in this browser for the profile, never uploaded or synced, and left out of backups and the settings file. Delete everything and deleting the profile delete it too.
 - Text layout, for the text you type and the reader: Justify, Paragraph indent (none, small or large), Line height, Paragraph spacing and Letter spacing. Each starts as the page was. The cursor stays on its letter in a justified or indented text, in word tests, books, the tape and the reader; poems, songs, quotes and a fable's moral keep their own shape.
 - Settings, Reading: Font for books and long texts sets the reader, and a book, quote or poem on the practice page, in your typing font; Text width in the reader makes its column narrow, wide or wider.
+- On the tape, the cursor no longer slides in from the corner while a book loads; it starts on its letter.
 
 ## Release 6 (2026-11-12)
 
