@@ -421,7 +421,7 @@ await p.waitForFunction(() => document.querySelector(".reader").dataset.view ===
 const stanza2 = await p.evaluate(() => { const a = document.querySelector(".reader__type"); return { href: a.getAttribute("href"), name: a.getAttribute("aria-label"), line: document.querySelectorAll(".reader__para")[1].querySelector(".reader__line").textContent }; });
 chk(/at=\d+/.test(stanza2.href) && stanza2.name === "Type this poem, from stanza 2", "the second stanza read alone: Type this poem carries its spot, and says so", JSON.stringify(stanza2));
 await p.goto(B + stanza2.href, { waitUntil: "domcontentloaded" });
-const early = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].slice(0, 20).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+const early = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)"); return c.length ? [...c].slice(0, 20).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
 await ready();
 let tg = await target();
 chk(tg.startsWith(stanza2.line.trimStart()), "the practice page types from the stanza", tg.slice(0, 40));

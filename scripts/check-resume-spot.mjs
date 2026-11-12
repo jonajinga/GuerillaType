@@ -30,6 +30,13 @@
         the reader opens there when typing is newer than reading, and
         Type this book types from that very character.
 
+   And every text opened at its spot still shows what came before it
+   (the owner's report of 9 November 2026: the words typed before were
+   gone from the page): in the DOM, drawn as typed, and drawn so by the
+   early script too, with the cursor on the kept character. It counts
+   for nothing: the engine's text starts at the spot, Backspace stops
+   there, and a run typed on from it counts only its own keys.
+
    Run against a built site:
      python3 -m http.server 8765 -d _site
      BASE_URL=http://127.0.0.1:8765 node scripts/check-resume-spot.mjs */
@@ -72,6 +79,37 @@ const typeN = async (n) => {
 };
 const resumeMap = () => p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive() || {}).resume || {});
 const firstNonSpace = (t, o) => { while (o < t.length && /\s/.test(t[o])) o++; return o; };
+/* The characters drawn on the surface, as text: those still to type,
+   or (before) those a resumed run left behind. */
+const drawnText = (before) => p.evaluate((b) => [...document.querySelectorAll(`#tt-text .tt-char${b ? ".tt-char--before" : ":not(.tt-char--before)"}`)].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""), before);
+const flat = (s) => String(s).replace(/\s+/g, " ");
+/* What a resumed run shows before its spot: the whole text up to the
+   spot, drawn as typed (the class and the color of a typed letter), and
+   the cursor on the spot's character. */
+const priorShown = (label, full, at) => p.evaluate(() => {
+  const r = window.__tt.renderer;
+  const bs = [...document.querySelectorAll("#tt-text .tt-char--before")];
+  const letter = bs.find((e) => !e.classList.contains("tt-char--space"));
+  const probe = document.createElement("span");
+  probe.className = "tt-char tt-char--correct";
+  probe.textContent = "x";
+  (letter ? letter.parentNode : document.getElementById("tt-text")).appendChild(probe);
+  const typedColor = getComputedStyle(probe).color;
+  probe.remove();
+  const caret = document.querySelector("#tt-text .tt-caret").getBoundingClientRect();
+  const first = r.chars[0].el.getBoundingClientRect();
+  return {
+    n: bs.length,
+    typed: bs.every((e) => e.classList.contains("tt-char--correct")),
+    color: letter ? getComputedStyle(letter).color === typedColor : false,
+    caretOn: Math.abs(caret.left - first.left) < 3 && Math.abs(caret.top - first.top) < first.height,
+    cursor: window.__tt.cursor,
+  };
+}).then(async (got) => {
+  const shown = await drawnText(true);
+  chk(got.n === at && flat(shown) === flat(full.slice(0, at)) && got.typed && got.color, `${label}: the text before the spot is still on the page, drawn as typed`, JSON.stringify({ want: full.slice(Math.max(0, at - 30), at), got: shown.slice(-30), n: got.n, at, typed: got.typed, color: got.color }));
+  chk(got.caretOn && got.cursor === 0, `${label}: the cursor is on the kept character`, JSON.stringify(got));
+});
 
 /* ---------------------------------------------------------------- A */
 console.log("\nA. the early script's cut and the module's agree");
@@ -91,9 +129,25 @@ const agree = await p.evaluate(async () => {
       if (a !== b) bad.push([s, o, a, b]);
     }
   }
+  /* And what each leaves before the spot (textBefore and its hand copy). */
+  const { textBefore } = await import("/assets/js/engine/resume-spot.js");
+  const eb = window.__ttSpotBefore;
+  if (typeof eb !== "function") return { early: true, before: false };
+  for (const s of samples) {
+    const len = Array.isArray(s) ? s.reduce((t, x, i) => t + x.length + (i ? 1 : 0), 0) : s.length;
+    for (let o = 1; o < len; o++) {
+      const c = sliceTarget(s, o);
+      if (!c) continue;
+      n++;
+      const a = JSON.stringify(textBefore(s, c.offset)), b = JSON.stringify(eb(s, c.offset));
+      const back = textBefore(s, c.offset);
+      const sum = back.paras.reduce((t, x) => t + x.length + 1, 0) + back.lead.length;
+      if (a !== b || sum !== c.offset) bad.push([s, o, a, b, sum]);
+    }
+  }
   return { early: true, n, bad: bad.slice(0, 3) };
 });
-chk(agree.early && agree.n > 50 && agree.bad.length === 0, "A. at every offset of six samples, the two cuts are the same", JSON.stringify(agree));
+chk(agree.early && agree.n > 50 && agree.bad.length === 0, "A. at every offset of six samples, the two cuts are the same, and so is what each leaves before the spot", JSON.stringify(agree));
 
 /* ---------------------------------------------------------------- B */
 console.log("\nB. a book page, left part way, opens at the spot");
@@ -111,7 +165,14 @@ const saved = (await resumeMap())[key];
 chk(saved && saved.offset === 37 && saved.len === full.length, "B. leaving the page saves the spot: 37 characters into the page", JSON.stringify(saved));
 
 await p.goto(B + pageUrl, { waitUntil: "domcontentloaded" });
-const drawnEarly = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+/* The first text drawn, and what is drawn before its spot, at the same
+   moment, with whether the page's script had drawn it yet. */
+const firstDraw = await p.waitForFunction(() => {
+  const text = (sel) => [...document.querySelectorAll(sel)].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("");
+  const c = document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)");
+  return c.length ? { text: text("#tt-text .tt-char:not(.tt-char--before)"), prior: text("#tt-text .tt-char--before"), booted: !!window.__ttBooted } : null;
+}, null, { timeout: 15000, polling: 5 }).then((h) => h.jsonValue()).catch(() => null);
+const drawnEarly = firstDraw && firstDraw.text;
 await ready();
 const o = firstNonSpace(full, 37);
 const resumed = await target();
@@ -119,9 +180,19 @@ chk(resumed === full.slice(o), "B. opened again, the page starts at the spot", J
 chk(!!drawnEarly && full.slice(o).replace(/\s+/g, " ").startsWith(drawnEarly.replace(/\s+/g, " ").slice(0, 25)), "B. and is drawn from the spot before the page's script loads, so nothing jumps", JSON.stringify((drawnEarly || "").slice(0, 30)));
 const note = await p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
 chk(/Back where you stopped, \d+% of the way in\./.test(note), "B. a note says it is back where you stopped", note);
+await priorShown("B", full, o);
+/* The early script draws it too, when it drew the page before the
+   module took over. */
+chk(!!firstDraw && (firstDraw.booted || flat(firstDraw.prior) === flat(full.slice(0, o))), "B. and the early script draws it the same, so nothing jumps", JSON.stringify(firstDraw && { booted: firstDraw.booted, prior: firstDraw.prior.slice(-30) }));
+await p.click(".tt-stage").catch(() => {});
+await p.keyboard.press("Backspace");
+await p.keyboard.press("Backspace");
+const back = await p.evaluate(() => ({ cursor: window.__tt.cursor, n: window.__tt.renderer.before.length, keys: window.__tt.totalKeystrokes, errors: window.__tt.errors }));
+chk(back.cursor === 0 && back.n === o && back.errors === 0, "B. Backspace stops at the spot: the text before it stays as it was", JSON.stringify(back));
 await p.evaluate(() => window.ttRestart && window.ttRestart());
 await ready();
 chk(await target() === full, "B. Restart starts the page from the top");
+chk(await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char--before").length) === 0, "B. and draws nothing as typed");
 
 /* ---------------------------------------------------------------- C */
 console.log("\nC. a paragraph is marked typed only when typed to its end");
@@ -144,8 +215,11 @@ await p.goto(B + paraUrl, { waitUntil: "load" });
 await ready();
 const rest = await target();
 chk(rest === pt.slice(firstNonSpace(pt, 12)), "C. opened again, it starts where it was left", JSON.stringify(rest.slice(0, 20)));
+await priorShown("C", pt, firstNonSpace(pt, 12));
 await p.click(".tt-stage").catch(() => {});
 for (const ch of rest) await p.keyboard.type(keyFor(ch, true), { delay: 20 });
+const counted = await p.evaluate(() => ({ keys: window.__tt.totalKeystrokes, right: window.__tt.correctChars, errors: window.__tt.errors }));
+chk(counted.keys === Array.from(rest).length && counted.errors === 0, "C. typed on to its end, the run counts only the keys typed from the spot", JSON.stringify({ ...counted, rest: Array.from(rest).length }));
 await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
 await p.waitForTimeout(300);
 chk((await marks()).includes(`0:${short.id}`), "C. typed to its end, it is marked typed", JSON.stringify(await marks()));
@@ -165,6 +239,7 @@ await p.goto(B + poemUrl, { waitUntil: "load" });
 await ready();
 const prest = await target();
 chk(prest === pfull.slice(firstNonSpace(pfull, 25)), "D. opened again, it starts at the spot", JSON.stringify(prest.slice(0, 20)));
+await priorShown("D", pfull, firstNonSpace(pfull, 25));
 await p.click(".tt-stage").catch(() => {});
 for (const ch of prest) await p.keyboard.type(keyFor(ch, true), { delay: 20 });
 await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 }).catch(() => {});
@@ -189,12 +264,13 @@ await p.goto(B + "/privacy/", { waitUntil: "load" });
 const fspot = (await resumeMap())[`parable:${fable.id}`] || {};
 chk(fspot.offset === 300 && fspot.len === ffull.length, "E. leaving it part way saves its spot, against the whole text's length", JSON.stringify(fspot));
 await p.goto(B + fableUrl, { waitUntil: "domcontentloaded" });
-const fdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+const fdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
 await ready();
 const frest = await target();
 chk(frest === ffull.slice(firstNonSpace(ffull, 300)), "E. opened again, it starts at the spot", JSON.stringify(frest.slice(0, 20)));
 chk(!!fdrawn && frest.replace(/\s+/g, " ").startsWith(fdrawn.replace(/\s+/g, " ").slice(0, 25)), "E. and is drawn from the spot before the page's script loads", JSON.stringify((fdrawn || "").slice(0, 25)));
 chk(await p.evaluate(() => document.querySelectorAll(".tt-text .tt-paragraph").length) === 2, "E. the moral is still its own paragraph");
+await priorShown("E", ffull, firstNonSpace(ffull, 300));
 await p.click(".tt-stage").catch(() => {});
 for (const ch of frest) await p.keyboard.type(keyFor(ch, true), { delay: 15 });
 await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch(() => {});
@@ -214,10 +290,11 @@ const qfull = await typeN(40);
 await p.goto(B + "/privacy/", { waitUntil: "load" });
 chk(((await resumeMap())[`quote:${quote.id}`] || {}).offset === 40, "F. leaving a quote part way saves its spot", JSON.stringify((await resumeMap())[`quote:${quote.id}`]));
 await p.goto(B + quoteUrl, { waitUntil: "domcontentloaded" });
-const qdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+const qdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
 await ready();
 const qrest = await target();
 chk(qrest === qfull.slice(firstNonSpace(qfull, 40)), "F. opened again, it starts at the spot", JSON.stringify(qrest.slice(0, 20)));
+await priorShown("F", qfull, firstNonSpace(qfull, 40));
 chk(!!qdrawn && qrest.replace(/\s+/g, " ").startsWith(qdrawn.replace(/\s+/g, " ").slice(0, 20)), "F. and is drawn from the spot before the page's script loads", JSON.stringify((qdrawn || "").slice(0, 20)));
 await p.click(".tt-stage").catch(() => {});
 for (const ch of qrest) await p.keyboard.type(keyFor(ch, true), { delay: 15 });
@@ -247,6 +324,7 @@ chk(((await resumeMap())[`idiom:${idiom.id}`] || {}).offset === 12, "G. leaving 
 await p.goto(B + idiomUrl, { waitUntil: "load" });
 await ready();
 chk(await target() === ifull.slice(firstNonSpace(ifull, 12)), "G. opened again, it starts at the spot", JSON.stringify((await target()).slice(0, 20)));
+await priorShown("G", ifull, firstNonSpace(ifull, 12));
 
 /* ---------------------------------------------------------------- H */
 console.log("\nH. a segment of one of your texts");
@@ -266,6 +344,7 @@ chk(own.segs > 2 && ((await resumeMap())[`b:custom:${own.id}:s:1`] || {}).offset
 await p.goto(B + segUrl, { waitUntil: "load" });
 await ready();
 chk(await target() === sfull.slice(firstNonSpace(sfull, 33)), "H. opened again, it starts at the spot", JSON.stringify((await target()).slice(0, 20)));
+await priorShown("H", sfull, firstNonSpace(sfull, 33));
 
 /* ---------------------------------------------------------------- I */
 console.log("\nI. a library book in the reader");
@@ -286,6 +365,7 @@ console.log("\nI. a library book in the reader");
   await p.click(".reader__type");
   await ready();
   chk(await target() === bfull.slice(bat), "I. and does", JSON.stringify((await target()).slice(0, 20)));
+  await priorShown("I", bfull, bat);
 }
 
 chk(errs.length === 0, "no page errors", errs.join(" | "));

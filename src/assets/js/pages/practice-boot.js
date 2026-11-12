@@ -25,7 +25,7 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
-import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
+import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
@@ -1163,6 +1163,9 @@ let lastSpotKey = null;
    cut to match: the blocks dropped from the front are counted from the
    end, since resuming only ever drops blocks from the front. */
 function withLineJoins(target, joins) {
+  /* The whole text's marks, for the paragraphs a resumed run draws
+     ahead of it (spotBefore). */
+  state._spotJoins = joins;
   if (!Array.isArray(target) || !joins.some(Boolean)) return target;
   const cut = joins.slice(joins.length - target.length);
   Object.defineProperty(target, "joins", { value: cut, enumerable: false });
@@ -1207,6 +1210,7 @@ function resumeAt(key, full) {
   state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
+  state._spotResumed = false;
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
@@ -1218,6 +1222,7 @@ function resumeAt(key, full) {
   if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
+  state._spotResumed = true;
   dropParasBefore(cut.offset);
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
   /* Where typing stopped, found for an address that named no page
@@ -1233,6 +1238,19 @@ function resumeAt(key, full) {
     setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
   }
   return cut.target;
+}
+
+/* What a run resumed from a spot leaves behind: the text before the
+   spot, which the renderer draws as typed ahead of the run (the owner's
+   report of 9 November 2026: the words typed before were cut off the
+   page). Null for a run from the top, a restart and a repeat. The run
+   types the whole text from state._resumeFrom on, so this is all of it
+   before there. */
+function spotBefore() {
+  if (!state._spotResumed || !(state._resumeFrom > 0) || state._spotFull == null) return null;
+  const b = textBefore(state._spotFull, state._resumeFrom);
+  if (b && Array.isArray(state._spotJoins)) b.joins = state._spotJoins.slice(0, b.paras.length);
+  return b;
 }
 
 /* Save where the current run is, if it is a text with a place to come
@@ -1284,6 +1302,8 @@ async function buildText() {
   state._spotFullLen = 0;
   state._resumeFrom = 0;
   state._spotSaved = 0;
+  state._spotResumed = false;
+  state._spotJoins = null;
   /* "Repeat test": the identical text again, with everything that
      describes it (title, page, segment) left exactly as it is, which
      is why this sits above the resets below. One use only. */
@@ -2501,7 +2521,7 @@ function startEngine(target) {
     barLast.time = barLast.wpm = barLast.acc = -1;
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
-  engine.start(target);
+  engine.start(target, { before: spotBefore() });
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
@@ -6355,13 +6375,28 @@ function highlightText() {
   if (state.mode === "custom" && state.customId) return { text: `own-seg:${state.customId}`, ch: state.customSeg || 0, title: state._customTitle || "", by: meta.author || "", blocks, canonical: true };
   return null;
 }
+/* The characters drawn before a resumed run line up with the text from
+   its start (one per UTF-16 unit, which a letter outside the Basic
+   Multilingual Plane is not). */
+function hlBeforeFits(r) {
+  return Array.isArray(r.before) && r.before.length > 0 && r.before.length === (state._resumeFrom || 0);
+}
 function syncHighlights() {
   const next = highlightText();
   if (!next && !hlModule) return;
   const host = {
     textEl,
-    getChars: () => (engine && engine.renderer ? engine.renderer.chars : null),
-    resumeFrom: () => state._resumeFrom || 0,
+    /* With the text a resumed run leaves behind (renderer.before), which
+       is the whole text up to the spot, so a highlight there shows too. */
+    getChars: () => {
+      const r = engine && engine.renderer;
+      if (!r) return null;
+      return hlBeforeFits(r) ? r.before.concat(r.chars) : r.chars;
+    },
+    resumeFrom: () => {
+      const r = engine && engine.renderer;
+      return r && hlBeforeFits(r) ? 0 : state._resumeFrom || 0;
+    },
     focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
   };
   (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))

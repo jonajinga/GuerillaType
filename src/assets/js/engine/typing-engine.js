@@ -460,7 +460,10 @@ export class TypingEngine {
     delete this.host.dataset.erased;
     this.host.dataset.state = "ready";
     if (this.capturing) setRunning(false);
-    this.renderer.setText(this._paragraphs || this.target);
+    /* opts.before: the text a resumed run leaves behind, drawn as typed
+       ahead of it (engine/resume-spot.js textBefore). Drawn only: none
+       of it is in this.target, so it counts for nothing here. */
+    this.renderer.setText(this._paragraphs || this.target, opts.before || null);
     this._reportAt = 0;
     this._reportLine = null;
     this.updateLive(0, 100, 0, true);

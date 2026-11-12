@@ -19,6 +19,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Fixes after the release (2026-11-09)
 
+- Coming back to a text you left part way keeps what you typed on the page. Continue typing on a book, Type this book in the reader, or a story, poem, parable, speech, song, rhyme, quote, Wikipedia article or text of your own opened at its kept place used to cut away everything before that place; it now shows as typed, with the cursor on the next character. It is only shown: it adds nothing to your speed, accuracy or keystrokes, and Backspace stops at the kept place, as before. Highlights in it show too. Finished words set to Fade or Dots look that way on it; the effects that clear a word leave it faint instead.
+- On tape with reduced motion, a book's first page could leave the cursor beside its letter instead of on it. The tape now measures the line from its layout.
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.
 - The Second wind challenges' line on the challenges page reads as a sentence: "Clear it at the tier's speed and 96% accuracy."
 - The guide says a quote's favorite and stars are under it in the reader, since a quote has no page of its own.
