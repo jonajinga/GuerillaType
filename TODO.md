@@ -50,7 +50,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 7. Fonts and text layout (`task/fonts-layout`). **Built 12 November.**
 8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half). **Built 12 November.** Similar books and Recommended for you are written but hidden by `src/_data/held.js` until release 14.
 9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
-10. Source and author links, the Authors page (`task/source-links`).
+10. Source and author links, the Authors page (`task/source-links`). **Built 12 November.**
 11. The Privacy switch and the remaining settings (`task/settings-parity`, first half).
 12. Spoken words (`task/speech-hands`, first half).
 13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
@@ -104,7 +104,7 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 - [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
 - [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.
 - [x] `task/letter-unlock`: the letters mode (start with six letters, add one when all are fast, the slowest in every word).
-- [ ] `task/source-links`: an Authors page (478 authors) and links from source lines and author names to their pages.
+- [x] `task/source-links` (release 10): an Authors page (478 authors) and links from source lines and author names to their pages.
 
 Owner answers of 12 November: Delete on error's Letter stays as it is, and erasing the letter before as well becomes a choice of its own; bépo ships with a credit on the license page and in THIRD-PARTY-NOTICES. Still open: whether shared links for the letters mode should carry the mode.
 
