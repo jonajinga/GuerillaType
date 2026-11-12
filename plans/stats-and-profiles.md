@@ -25,6 +25,8 @@ Written 12 November 2026, at the owner's request: the Stats page, public profile
 - **Accuracy at speed:** accuracy on the runs at or above the person's own median speed, which shows whether speed costs them accuracy.
 - Bests by setup stay what they are (fastest counted run); accuracy appears beside each best as that run's accuracy, not as a best of its own.
 
+**Totals for each person** (owner, 12 November 2026), on Stats and, if the person chooses, on their profile: characters typed, words typed, time typed, runs started, runs finished, and restarts (runs begun again before the end). The same five, summed, are on the site totals page. The site's own word is "run", never "session" (plans/copy.md), so the count of sittings the owner asked for is shown as runs started and runs finished.
+
 ## 2. The Stats page
 
 **At the top, in plain words**
@@ -75,7 +77,7 @@ Everything on a profile comes from the person's own data and choices on the site
 A public page of totals for the whole site, as rich as it can be without touching anyone's privacy.
 
 **What it shows**
-- Runs, words, keystrokes and hours typed: today, this week, this year, all time; a chart of runs per day.
+- Runs started and finished, restarts, characters, words, keystrokes and time typed: today, this week, this year, all time; a chart of runs per day.
 - Books, stories and poems finished; the most-typed books, quotes, speeches and songs this month.
 - Modes, languages and layouts in use, as shares.
 - How speed and accuracy are spread across all runs, as charts with no names.
@@ -110,9 +112,9 @@ A public page of totals for the whole site, as rich as it can be without touchin
 - A new `check-site-totals`: the anonymous record carries no id, cookie, address or typed text; nothing is sent when "Count my visits" is off or Do Not Track or Global Privacy Control is on; no figure under 10 is shown.
 - `check-voice` and `check-screen-reader` on all three pages.
 
-## Decisions open
+## Decisions (owner, 12 November 2026)
 
-1. Site totals: a public page, or for the owner only.
-2. The threshold below which a figure is hidden (10, or more).
-3. Whether people without accounts send the anonymous end-of-run record (with the "Count my visits" switch), or the totals come from accounts only.
-4. Whether the plain-words summary at the top of Stats starts on or off.
+1. Site totals are a **public** page.
+2. Figures from fewer than **10** people or runs are hidden.
+3. People without accounts **do send** the anonymous end-of-run record (not when "Count my visits" is off, or Do Not Track or Global Privacy Control is on).
+4. The plain-words summary at the top of Stats starts **off**.

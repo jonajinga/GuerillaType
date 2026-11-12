@@ -30,80 +30,64 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
-## 00. Release order (12 November 2026; read this first)
+## 00. Release order (sorted 12 November 2026; read this first)
 
-The owner wants features live as soon as each is ready, to test them on the site along the way, not held until everything is done. So the work below is cut into small releases. Each one is finished, checked and pushed to main on its own, and goes live within the hour; the next starts when it is out. A release that is only part of a larger feature ships behind a setting or a quiet entry point, so nothing half-built confuses visitors.
+The owner wants the site to change quickly, with each feature live as soon as it is ready, and wants to spend as few tokens as possible. So the work is sorted from the smallest and easiest release to the largest and hardest, and the smallest are bundled so one build and one round of gates covers several. Each release is pushed to main on its own, confirmed live, and reported to the owner in a few lines with what to try.
 
-How each release goes: one branch, its own gates plus `npm run upgrade` if it stores data, a build with accounts on and off, push to main, confirm it live, then a short note to the owner of what to try. Three or four agents at most at once (the disk). The owner should set Cloudflare's preview branches to None, so each release is built at once instead of waiting behind branch previews.
+**To keep token use low:** one agent at a time (two at most), Sonnet for routine work, only the gates near the change (the full release check once per tier, not per release), tiny copy changes done directly without an agent, and no long reports. The owner should set Cloudflare's preview branches to None, so each release is built at once.
 
-**Wave A: finish the paused work (TODO 0a), plus one quick fix**
-1. Typed text stays on screen when resuming (`task/resume-typed`).
-2. The letters mode (`task/letter-unlock`), first phase of [adaptive training](plans/adaptive-training.md).
-3. Contributions through the contact forms, not GitHub (5a).
-4. Best accuracy removed; average accuracy, clean runs, errors per 1,000 keys and accuracy at speed in its place ([stats plan](plans/stats-and-profiles.md), phase 1).
-5. Fonts and text layout (`task/fonts-layout`).
-6. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
-7. Similar books and Recommended for you (`task/library-extras`, second half).
-8. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
-9. Book passages as very long quotes (`task/texts-extras`, second half).
+Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **L** several days, **XL** a week or more, split into its own releases.
+
+### Tier 1: quick wins (XS to S, mostly done or a few lines)
+1. **Bundle 1 (XS):** typed text stays on screen when resuming (`task/resume-typed`, nearly done); the reply address for sign-in mail; contributions through the contact forms, not GitHub.
+2. **Bundle 2 (S):** best accuracy removed, with average accuracy, clean runs, errors per 1,000 keys and accuracy at speed in its place; per-person totals in Stats: characters typed, time typed, runs started, runs finished and restarts ([stats plan](plans/stats-and-profiles.md), section 1).
+3. **Bundle 3 (S):** the letters mode (`task/letter-unlock`, one gate to fix); music that plays on across pages (`task/music-continuity`, changelog and gates left).
+4. **Bundle 4 (S):** the sign-in icon in the header; Account and Profile at the top of Settings; Leaderboards and Ranked runs in the navigation bar.
+5. **Bundle 5 (S):** typed confirmation before anything is deleted for good; handles link to public profiles; sharing a profile.
+6. **Bundle 6 (S):** people online (Umami's count, hidden under 5).
+
+### Tier 2: finish the paused branches (S to M; written, needs building and gates)
+7. Fonts and text layout (`task/fonts-layout`).
+8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
+9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
 10. Source and author links, the Authors page (`task/source-links`).
-11. The Privacy switch, the remaining settings (`task/settings-parity`, first half).
-12. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
-13. Music that plays on across pages (`task/music-continuity`).
-14. Spoken words (`task/speech-hands`, first half).
-15. The animated hand guide (`task/speech-hands`, second half).
-16. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
-17. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
+11. The Privacy switch and the remaining settings (`task/settings-parity`, first half).
+12. Spoken words (`task/speech-hands`, first half).
+13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
+14. Similar books and Recommended for you (`task/library-extras`, second half).
+15. Book passages as very long quotes (`task/texts-extras`, second half).
+16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
+17. The animated hand guide (`task/speech-hands`, second half).
 
-**Wave B: accounts, now that they are on (5a)**
-18. The sign-in icon in the header; Account and Profile at the top of Settings.
-19. Leaderboards and Ranked runs in the navigation bar.
-20. Typed confirmation before anything is deleted for good.
-21. Handles link to public profiles; sharing a profile.
-22. People online (Umami's count).
-23. The reply address for sign-in mail.
-24. Passkeys.
+### Tier 3: new features of middle size (M)
+18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)).
+19. Site totals, public: runs, characters, words, time typed, runs started and restarts, books finished and the rest, from accounts and from the anonymous end-of-run record, nothing under 10 shown ([stats plan](plans/stats-and-profiles.md), section 4).
+20. Stats: the numbers that matter now, progress over time, the timeline of records; the plain-words summary, off by default.
+21. The header's sound panel and theme panel (0b).
+22. Leaderboards: the new design with the reset countdown for each language ([leaderboards plan](plans/leaderboards.md), sections 10 and 11).
+23. Profiles: sections the owner chooses, records with Watch, the library, achievements.
+24. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson ([adaptive training](plans/adaptive-training.md)).
+25. Endurance mode: lengths, splits, saving and resuming ([endurance plan](plans/endurance.md)).
+26. Dictation ([content plan](plans/content-modes.md)).
+27. Daily picks, and first and last lines of the books.
+28. Passkeys.
 
-**Wave C: leaderboards ([plan](plans/leaderboards.md))**
-25. The new board design, with the reset countdown for each language (sections 10 and 11).
-26. Weekly, monthly and seasonal windows; a board for each language and layout (section 1).
-27. Near me, and "faster than N%" on the results card (sections 5 and 9).
-28. A board for every quote; racing the board (sections 2 and 4).
-29. The rating; seasons and tiers (sections 3 and 7).
-
-**Wave D: stats, profiles, site totals and long challenges ([stats plan](plans/stats-and-profiles.md), [challenges plan](plans/challenges-drills.md))**
-30. Stats: the numbers that matter now, a plain-words summary, progress over time, the timeline of records.
-31. Stats: kinds of error, habits, typing by mode, text kind, language and layout, the library.
-32. Profiles: sections the owner chooses, the avatar header, records with Watch, the library, achievements.
-33. Monthly and yearly challenges, and the text of the year.
-34. Site totals from accounts that sync.
-35. Site totals from people without accounts (the anonymous end-of-run record).
+### Tier 4: larger work (L)
+29. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
+30. Stats: kinds of error, habits, typing by mode, text kind, language and layout, the library.
+31. Leaderboards: weekly, monthly and seasonal windows; a board for each language and layout; near me and "faster than N%" on the results card.
+32. Training: letter order for every language and layout, real words mixed in; then capitals, punctuation, numbers and symbols.
+33. Endurance: fatigue, keys that tire first, the speed-duration curve and records.
+34. Themed shelves.
+35. Reactions, "beat my run" links and duels ([social plan](plans/social.md), phase 2).
 36. Profiles: ranks and the speed-duration curve, matched against the competitive quote site's.
 
-**Wave E: adaptive training ([plan](plans/adaptive-training.md))**
-37. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson.
-38. Letter order for every language and layout; real words mixed in.
-39. Capitals, punctuation, numbers and symbols.
-40. Progress charts and unlock estimates.
-
-**Wave F: endurance ([plan](plans/endurance.md))**
-41. The mode itself: lengths, splits, saving and resuming.
-42. The results: fatigue and keys that tire first.
-43. The speed-duration curve and endurance records.
-44. Breaks, then training plans.
-
-**Wave G: look, mascot and social**
-45. The header's sound panel and theme panel (0b).
-46. Avatars from the mark, with expressions and bandana colors (5a), once the clean vector redraw is done.
-47. The mascot on the results card, empty pages and badges ([social plan](plans/social.md), phase 1), after the owner's decision on the color rule.
-48. Reactions, "beat my run" links and duels (social, phase 2).
-49. Preset phrases, the friends feed and the profile showcase (social, phase 3).
-
-**Wave H: content ([plan](plans/content-modes.md)), one collection or mode per release**
-50. Dictation.
-51. Daily picks and first and last lines.
-52. Themed shelves.
-53. Then plays, letters and diaries, founding documents, myths and fairy tales, recipes and science writing, one per release.
+### Tier 5: the largest (XL, each split into its own releases when reached)
+37. Leaderboards: a board for every quote, racing the board, the rating, seasons and tiers.
+38. Avatars from the mark, with expressions and bandana colors, after the clean vector redraw of the logo; then the mascot across the site, after the owner's decision on the color rule.
+39. Preset phrases, the friends feed, the profile showcase; groups, study buddies, typing a book together.
+40. Endurance training plans and breaks; training progress charts and estimates.
+41. New collections, one per release: plays, letters and diaries, founding documents, myths and fairy tales, recipes, science writing.
 
 The order can change at any time; the owner says which release comes next.
 
@@ -460,9 +444,9 @@ The owner switched accounts on on 9 November 2026. The Pages build needs a redep
   - Repository: `CONTRIBUTING.md` says in two lines that contributions come through the contact form at guerillatype.com/contact/ and that pull requests and issues are not taken; remove `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`; `SECURITY.md` points to the contact form's private report; `CODE_OF_CONDUCT.md` goes, since there is no community space on GitHub. README says the same in one line.
   - Owner, in GitHub's settings: turn off Issues, Discussions, Wiki and Projects; if GitHub's settings offer a way to limit or turn off pull requests from people outside the repository, use it. Private vulnerability reporting is no longer needed.
   - Gates: `check-voice` and `public-clean` on the changed pages; a link check that no page on the site invites GitHub contributions.
-- [ ] **Adaptive training, beside the scripted course** (owner, 12 November 2026). Planned in [plans/adaptive-training.md](plans/adaptive-training.md); its first phase is the letters mode on `task/letter-unlock`. Release order: wave D in section 00.
-- [ ] **Stats, profiles and site totals, best in class with nothing to moderate; best accuracy removed** (owner, 12 November 2026). Planned in [plans/stats-and-profiles.md](plans/stats-and-profiles.md). Release order: release 4 and wave D in section 00.
-- [ ] **Monthly and yearly challenges, and a text of the year** (owner, 12 November 2026). Planned in [plans/challenges-drills.md](plans/challenges-drills.md), "Monthly and yearly challenges". Release 33.
+- [ ] **Adaptive training, beside the scripted course** (owner, 12 November 2026). Planned in [plans/adaptive-training.md](plans/adaptive-training.md); its first phase is the letters mode on `task/letter-unlock`. Release order: releases 3, 24, 32 and 40 in section 00.
+- [ ] **Stats, profiles and site totals, best in class with nothing to moderate; best accuracy removed** (owner, 12 November 2026). Planned in [plans/stats-and-profiles.md](plans/stats-and-profiles.md). Release order: releases 2, 19, 20, 23, 30 and 36 in section 00.
+- [ ] **Monthly and yearly challenges, and a text of the year** (owner, 12 November 2026). Planned in [plans/challenges-drills.md](plans/challenges-drills.md), "Monthly and yearly challenges". Release 18.
 - [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
