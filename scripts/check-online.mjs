@@ -15,7 +15,8 @@
         call, so no log.
 
    Against a built site (BASE_URL), with /api/online answered here:
-     B. The home page shows "12 people online" under the test, at 1280 and
+     B. The home page shows "12 people online" just above the footer's
+        links, at 1280 and
         390 px, and the line arriving moves nothing on the page; 1,234 is
         written with its comma; 5 shows; 4, null, an error and a page with
         no Function show nothing; the browser never asks Umami's API
@@ -157,12 +158,13 @@ if (!BASE) {
       });
       const page = await ctx.newPage();
       const state = () => page.evaluate(() => {
-        const el = document.getElementById("tt-online");
+        const el = document.getElementById("site-online");
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        const t = document.getElementById("tt-text").getBoundingClientRect();
+        const t = document.querySelector(".site-footer__links").getBoundingClientRect();
+        const inFooter = !!el.closest(".site-footer") && el.nextElementSibling === document.querySelector(".site-footer__nav");
         const cs = getComputedStyle(el);
-        return { text: el.textContent, shown: cs.visibility === "visible" && cs.display !== "none" && r.height > 0, y: Math.round(r.top), h: Math.round(r.height), textY: Math.round(t.top), docH: document.documentElement.scrollHeight };
+        return { text: el.textContent, shown: cs.visibility === "visible" && cs.display !== "none" && r.height > 0, y: Math.round(r.top), h: Math.round(r.height), textY: Math.round(t.top), above: inFooter && r.bottom <= t.top + 1, centered: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) < 2, docH: document.documentElement.scrollHeight };
       });
       const tag = `${vp.width} px:`;
 
@@ -173,10 +175,10 @@ if (!BASE) {
       await page.waitForTimeout(400);
       const before = await state();
       open(); release = null;
-      await page.waitForFunction(() => { const el = document.getElementById("tt-online"); return el && el.dataset.count && getComputedStyle(el).visibility === "visible"; }, null, { timeout: 5000 }).catch(() => {});
+      await page.waitForFunction(() => { const el = document.getElementById("site-online"); return el && el.dataset.count && getComputedStyle(el).visibility === "visible"; }, null, { timeout: 5000 }).catch(() => {});
       const after = await state();
       chk(before && !before.shown && before.text === "", `${tag} hidden until a count arrives`, JSON.stringify(before));
-      chk(after && after.shown && after.text === "12 people online", `${tag} "12 people online" under the test`, JSON.stringify(after));
+      chk(after && after.shown && after.text === "12 people online" && after.above && after.centered, `${tag} "12 people online", just above the footer's links, centered`, JSON.stringify(after));
       chk(before && after && before.y === after.y && before.h === after.h && before.textY === after.textY && before.docH === after.docH, `${tag} the line arriving moves nothing`, JSON.stringify({ before, after }));
 
       const cases = [[{ online: 1234 }, "1,234 people online"], [{ online: 5 }, "5 people online"], [{ online: 4 }, ""], [{ online: null }, ""], [500, ""], [404, ""]];
@@ -193,7 +195,7 @@ if (!BASE) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(BASE + "/practice/", { waitUntil: "load" });
-    chk((await page.locator("#tt-online").count()) === 0, "/practice/ has no line");
+    chk((await page.locator("#site-online").count()) === 0, "/practice/ has no line");
     await ctx.close();
   } finally {
     await browser.close();

@@ -2,10 +2,10 @@
    /api/online (functions/api/online.js), which answers with Umami's count
    of visitors on the site now, or null when it has none. The line shows
    only a real count at or above the threshold (site.online.min, in the
-   line's data-min); otherwise it stays hidden. It keeps its height
-   either way (pages/practice.css), so a count arriving never moves the
+   line's data-min); otherwise it stays hidden. The line sits above the
+   footer's links and keeps its height either way (navigation.css), so a count arriving never moves the
    page. Asked again each minute while the tab is in view. */
-const el = document.getElementById("tt-online");
+const el = document.getElementById("site-online");
 
 if (el) {
   const min = Math.max(1, Number(el.dataset.min) || 5);

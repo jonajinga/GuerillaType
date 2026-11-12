@@ -27,14 +27,8 @@
 .practice-page > .tt-stage > .tt-text--reader{max-width:var(--tt-col)}
 .practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
 @media (max-width:767px),(hover:none) and (pointer:coarse){
-  .practice-page > .practice-page__bottom:not(:has(> .tt-online)){display:none}
-  .practice-page__bottom > .tt-keys{display:none}
+  .practice-page > .practice-page__bottom{display:none}
 }
-/* People online (assets/js/online.js): one quiet line under the key
-   hints. Its height is kept while it is empty, and it is only made
-   visible when a count arrives, so it never moves anything. */
-.tt-online{margin:0;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-variant-numeric:tabular-nums;visibility:hidden}
-.tt-online[data-count]{visibility:visible}
 /* The key hints are for a word test's three lines. Beside a long text
    (a book page, a quote, a lesson's set text, a text of your own) and
    under the on-screen keyboard they would only be pushed down the page

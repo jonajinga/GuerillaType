@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 6 (2026-11-12)
 
-- The home page says how many people are on the site, in one quiet line under the test: "12 people online". The number is Umami's count of visitors seen in the last few minutes, asked by the site's own server about once a minute and never by your browser. Below 5 the line stays hidden, and it shows nothing until the Umami key is set on the server. Its room is kept from the start, so it never moves the page.
+- The home page says how many people are on the site, in one quiet line just above the footer's links: "12 people online". The number is Umami's count of visitors seen in the last few minutes, asked by the site's own server about once a minute and never by your browser. Below 5 the line stays hidden, and it shows nothing until the Umami key is set on the server. Its room is kept from the start, so it never moves the page.
 
 ## Release 5 (2026-11-12)
 

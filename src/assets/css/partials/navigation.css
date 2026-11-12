@@ -435,6 +435,11 @@ html:has(.phone-menu[open]){overflow:hidden}
   border-top:1px solid var(--rule-soft);background:transparent;color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:center;
 }
+/* People online (assets/js/online.js), above the links on the home page.
+   Its height is kept while it is empty, and it is only made visible when
+   a count arrives, so it never moves anything. */
+.site-footer__online{margin:0 0 var(--space-1);max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
+.site-footer__online[data-count]{visibility:visible}
 .site-footer__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-1);margin:0;padding:0;list-style:none}
 .site-footer__links a{
   display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;
