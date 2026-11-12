@@ -194,10 +194,13 @@ const LISTS = {
     const p = prefs();
     const now = fontById(p.typingFont) ? p.typingFont : "jetbrains-mono";
     const ids = FONTS_SHOWN.includes(now) ? FONTS_SHOWN : [...FONTS_SHOWN, now];
-    const fontItems = ids.map((id) => fontById(id)).filter(Boolean).map((f) => ({ kind: "radio", id: "font:" + f.id, label: fontName(f), checked: !p.typingFontLocal && now === f.id, pick: () => save("typingFont", f.id) }));
+    const fontItems = ids.map((id) => fontById(id)).filter(Boolean).map((f) => ({ kind: "radio", id: "font:" + f.id, label: fontName(f), checked: !p.typingFontLocal && p.typingFont !== "file" && now === f.id, pick: () => save("typingFont", f.id) }));
     /* A font installed on this computer wins over the list, in Settings
        as here; it shows as the one in use, and is changed in Settings. */
     if (p.typingFontLocal) fontItems.unshift({ kind: "radio", id: "font:local", label: `${p.typingFontLocal}, on this computer`, checked: true, pick: () => {} });
+    /* Your font file (own-font.js), when it is the choice: shown as the
+       one in use; it is chosen and changed in Settings. */
+    else if (p.typingFont === "file") fontItems.unshift({ kind: "radio", id: "font:file", label: "Your font file", checked: true, pick: () => {} });
     const size = Number(p.fontSize) || null;
     const sizes = SIZES.some(([v]) => v === size) ? SIZES : [...SIZES, [size, `${size.toFixed(1)} rem`]];
     return [

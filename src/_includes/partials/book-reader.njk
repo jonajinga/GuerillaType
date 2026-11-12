@@ -14,6 +14,7 @@
    then a bar to choose the chapter and turn the page, and the page in
    the reading face (the owner's request of 1 November 2026). #}
 {% import "partials/cover.njk" as covers %}
+{% import "partials/time.njk" as time %}
 {% set noun = "speech" if book.kind == "speech" else ("story" if book.kind == "story" else "book") %}
 {% set oneOrParts = book.kind == "story" or book.kind == "speech" %}
 <header class="book-header">
@@ -26,13 +27,13 @@
   {# Who gave it and when, the place and the occasion, its length, and
      the edition it is typed from with why it may be published
      (scripts/lib/speeches.json). #}
-  <p class="book-header__byline">{{ book.author }} · {{ book.dateText }}</p>
+  <p class="book-header__byline">{{ book.author | authorLinks | safe }} · {{ book.dateText }}</p>
   {% if book.occasion %}<p class="book-header__meta">{{ book.occasion }}.</p>{% endif %}
   <p class="book-header__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} parts{% endif %} · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this speech from the top again.">{% inlineSvg "eraser" %}</button></span></p>
-  <p class="book-header__meta book-header__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
+  <p class="book-header__meta book-header__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
   {% else %}
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
-  <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
+  <p class="book-header__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% endif %}
   {% if book.kind == "story" %}
   {# A story's length in words, counted from its text by the import
@@ -52,11 +53,15 @@
      the edition, and for a work taken out of one of their collections,
      that collection's title. The rest are Project Gutenberg texts. #}
   {% if book.source and book.source.name == "Standard Ebooks" %}
-  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
+  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
   {% else %}
   <p class="book-header__meta book-header__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
   {% endif %}
   {% endif %}
+  {# How long it takes to read and to type (partials/time.njk): at
+     40 wpm in the HTML, then at the person's recent speed, and the time
+     left from their place once they have started (the script below). #}
+  {{ time.line(book.charCount, book.wordCount, "book-header__meta book-header__time", "book-time") }}
   <div class="book-header__actions">
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
     {# The reader (/read/, src/read.njk): the book a chapter at a time,
@@ -112,16 +117,52 @@
     <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest of the {{ noun }} keeps its marks.">{% inlineSvg "eraser" %}</button>
     <span class="book-reader__hint">Or click a paragraph to type just that one.</span>
   </footer>
+  {# The page's and the chapter's times, as the header gives the whole
+     text's: the page shown, and its chapter when there is more than one.
+     The script below keeps them in step with the page. #}
+  {%- set fp = book | bookFirstPage | textSize %}
+  {%- set partNoun = "chapter" if not oneOrParts else "part" %}
+  {%- set ch0 = book.chapters[0] %}
+  <p class="book-reader__time" id="book-page-time"{% if book.chapters.length == 1 and firstPages == 1 %} hidden{% endif %}><span id="book-page-time-page" data-time-scoped data-time-label="This page" data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}>{{ "This page" | scopedTime(fp.chars, fp.words) }}</span>{% if book.chapters.length > 1 %} <span id="book-page-time-chapter" data-time-scoped data-time-label="This {{ partNoun }}" data-time-chars="{{ ch0.c }}" data-time-words="{{ ch0.w }}">{{ ("This " + partNoun) | scopedTime(ch0.c, ch0.w) }}</span>{% endif %}</p>
   {# What a paragraph's button says beyond its own text, for a screen
      reader: the text is the button's name, so the book can be read. #}
   <p class="visually-hidden" id="book-para-to-type">Press Enter to type this paragraph.</p>
   <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
 </div>
 
+{# Similar books, stories or speeches (scripts/lib/similar.mjs): picked
+   when the site is built, from what the site knows of each text (its
+   author, subjects, genre, years and length), never from what anyone
+   reads. Each row says the reason that counted most. A cover opens
+   larger on a click (util/picture-viewer.js). #}
+{% if held.similar and book.similar and book.similar.length %}
+{%- set simList = "stories" if book.kind == "story" else ("" if book.kind == "speech" else "library") %}
+<section class="similar" aria-labelledby="similar-title">
+  <h2 class="similar__title" id="similar-title">Similar {{ "speeches" if book.kind == "speech" else ("stories" if book.kind == "story" else "books") }}</h2>
+  <ul class="lib-list similar__list{% if simList %} lib-list--covers{% endif %}">
+    {%- for o in book.similar %}
+    {%- set oy = o.pubYear if book.kind != "story" and book.kind != "speech" else o.year %}
+    <li class="lib-item similar__item">
+      {#- The cover itself, small and lazy, rather than a cell of a list's
+          sheet: six books from six pages of the library would fetch six
+          sheets of a hundred covers each. -#}
+      {%- if simList %}{% set ocv = o | cover %}{% if ocv %}<span class="lib-item__cover similar__cover" data-cover="{{ ("book:" if simList == "library" else "story:") + o.slug }}"><img src="{{ ocv.avif }}" alt="" width="32" height="48" loading="lazy" decoding="async"></span>{% else %}<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>{% endif %}{% endif %}
+      <div class="lib-item__main">
+        <a class="lib-item__title" href="{{ o.permalink }}">{{ o.title }}</a>
+        <p class="lib-item__line">{{ o.author }}{% if oy %} · {% if oy < 0 %}{{ -oy }} BC{% else %}{{ oy }}{% endif %}{% endif %}{% if o.why %} · {{ o.why }}{% endif %}</p>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <script type="module">
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
   import { bookStructureSig, pageOf } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { bookPlace } from "/assets/js/engine/resume-spot.js?v={{ cssVersion }}";
+  import { chapterParas, placeInChapter } from "/assets/js/reader/doc.js?v={{ cssVersion }}";
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
@@ -129,6 +170,8 @@
      glyph here, "..." on the practice page, where it is three keys. */
   import { readingForm } from "/assets/js/util/typeset.js?v={{ cssVersion }}";
   import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
+  import { fillTimes } from "/assets/js/util/time-fill.js?v={{ cssVersion }}";
+  import { countWords } from "/assets/js/util/time-text.js?v={{ cssVersion }}";
 
   /* Render a public-domain book for typing: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -258,6 +301,42 @@
     return total > 0 ? Math.round((done / total) * 100) : 0;
   }
 
+  /* The times (partials/time.njk, util/time-fill.js): the whole text's
+     in the header, with the time left from the typed marks once some
+     are typed and some are not; under the page, the page's and its
+     chapter's. A chapter's untyped share of its characters is the time
+     left in it. */
+  const timeHead = document.getElementById("book-time");
+  const timeFoot = document.getElementById("book-page-time");
+  const timePage = document.getElementById("book-page-time-page");
+  const timeChap = document.getElementById("book-page-time-chapter");
+  function paintTimes(paras) {
+    if (timeHead) {
+      let left = 0, done = 0, total = 0;
+      CHAPTERS.forEach((c, i) => {
+        let typed = 0;
+        for (let k = 0; k < c.n; k++) if (isTyped(i, `p${k}`)) typed++;
+        done += typed; total += c.n;
+        if (c.n) left += (c.c || 0) * (1 - typed / c.n);
+      });
+      if (done > 0 && done < total) timeHead.setAttribute("data-time-left", String(Math.round(left)));
+      else timeHead.removeAttribute("data-time-left");
+    }
+    if (paras && timePage) {
+      timePage.setAttribute("data-time-chars", String(paras.reduce((n, p) => n + p.text.length, 0)));
+      timePage.setAttribute("data-time-words", String(paras.reduce((n, p) => n + countWords(p.text), 0)));
+      timePage.hidden = pagesIn(CHAPTERS[chapterIx]) < 2;
+    }
+    if (timeChap) {
+      const c = CHAPTERS[chapterIx] || {};
+      timeChap.setAttribute("data-time-chars", String(c.c || 0));
+      timeChap.setAttribute("data-time-words", String(c.w || 0));
+    }
+    if (timeFoot) timeFoot.hidden = !!(timePage && timePage.hidden) && !timeChap;
+    fillTimes(document.querySelector(".book-header"));
+    if (timeFoot) fillTimes(timeFoot);
+  }
+
   function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
 
   function paint() {
@@ -270,6 +349,7 @@
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
+    paintTimes();
     /* A page painted while a dialog is open (its text arriving late)
        leaves the address alone: the address is the dialog's then. */
     if (!dialogUp()) location.hash = `ch=${chapterIx}&page=${pageIx}`;
@@ -315,6 +395,7 @@
         </div>`;
       }).join("")}
     `;
+    paintTimes(paras);
     content.querySelectorAll(".book-reader__para").forEach((el) => {
       el.addEventListener("click", () => goType(el.dataset.pid));
       el.addEventListener("keydown", (e) => {
@@ -422,10 +503,29 @@
   prevBtn.addEventListener("click", prevPage);
   typeBtn.addEventListener("click", typePage);
   if (resetPageBtn) resetPageBtn.addEventListener("click", resetCurrentPage);
-  resumeBtn.addEventListener("click", () => {
-    // Find the first un-typed paragraph and drop the user straight
-    // into a typing session for that page. If the book is finished,
-    // start a fresh pass from chapter 0 page 0.
+  /* Where typing stopped, as the practice page's address: the page, or
+     the paragraph when it was typed alone, so the run comes back to the
+     very character (engine/resume-spot.js keeps the spot, and the page
+     it opens reads it). Null when there is no place to go back to. */
+  async function placeHref() {
+    const place = bookPlace(getActive(), slug, BOOK_SIG);
+    if (!place || place.ch >= CHAPTERS.length) return null;
+    try { await loadChapter(place.ch); } catch { return null; }
+    const list = texts[place.ch];
+    if (!list) return null;
+    let got = placeInChapter(place, chapterParas(list.map((p) => p.text), slug));
+    if (!got) return null;
+    const base = `/practice/?book=${encodeURIComponent(slug)}`;
+    if (got.next) return CHAPTERS[got.ch] ? `${base}&ch=${got.ch}&page=0` : null;
+    if (got.view === "para" && list[got.para]) return `${base}&ch=${got.ch}&p=${encodeURIComponent(list[got.para].id)}`;
+    return `${base}&ch=${got.ch}&page=${got.page}`;
+  }
+  resumeBtn.addEventListener("click", async () => {
+    const back = await placeHref();
+    if (back) { window.location.href = back; return; }
+    // No place kept: find the first un-typed paragraph and drop the
+    // user straight into a typing session for that page. If the book
+    // is finished, start a fresh pass from chapter 0 page 0.
     let targetCh = 0, targetPage = 0;
     let found = false;
     for (let c = 0; c < CHAPTERS.length && !found; c++) {

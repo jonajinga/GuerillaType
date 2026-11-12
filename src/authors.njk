@@ -1,0 +1,56 @@
+---
+layout: layouts/base.njk
+title: "Authors"
+description: "Everyone whose books, stories, poems, speeches, songs, rhymes, fables, self-talk lines or quotes are here more than once, with everything of theirs to read or type."
+---
+<header class="page__head">
+  <h1 id="authors-title">Authors</h1>
+</header>
+
+{# The authors (lib/authors.js; the owner's request of 9 November 2026:
+   an author's name should lead to "their quotes, books, etc."). One
+   page, not one per author: /authors/?a=<slug> shows one author's entry,
+   read from /data/authors/<n>.json (src/authors-shards.njk) by
+   pages/authors-boot.js, and the list below is every author, in the
+   HTML so it shows before any script runs. A name in a byline, a
+   caption or a list row anywhere on the site links here.
+
+   While the address names an author, the script below hides the list
+   before it paints, and authors-boot.js fills the entry. Without
+   JavaScript the address shows the list, and each name in it is the
+   same address. #}
+<script>try{if(/[?&]a=[a-z0-9-]/.test(location.search))document.documentElement.setAttribute("data-author-view","")}catch(e){}</script>
+
+<section class="author-view" id="author-view" aria-labelledby="authors-title" hidden>
+  <p class="author-view__back"><a href="/authors/" id="author-back">All authors</a></p>
+  <p class="author-view__summary" id="author-summary"></p>
+  <div id="author-works"></div>
+  <p class="lib-empty" id="author-missing" role="status" hidden></p>
+</section>
+
+<div class="author-index" id="author-index">
+<p class="lib-suggest author-index__intro">Everyone with two texts or more here. Choose a name to see their books, stories, poems, speeches and the rest, and the quotes, songs and lines of theirs in the other lists.</p>
+{% import "partials/list-controls.njk" as lc %}
+{% set cfg = { key: "authors", one: "author", many: "authors", search: "Search authors", placeholder: "Search names", searchId: "authors-search", countId: "authors-count", total: authorIndex.authors.length,
+  filters: [
+    { key: "kind", label: "Has", all: "Anything", options: authorIndex.kinds }
+  ],
+  sorts: [["", "Name, A to Z", 1], ["count", "Most texts first", -1]] } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="authors-list">
+  {%- for a in authorIndex.authors %}
+  <li class="lib-item lc-row author-row" data-id="{{ a.slug }}" data-f-kind="{{ a.kinds | join(' ') }}" data-s-count="{{ a.total }}"{% if a.names.length > 1 %} data-more="{{ a.names | join(' ') }}"{% endif %}>
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="/authors/?a={{ a.slug }}">{{ a.name }}</a>
+      <p class="lib-item__line">{{ a.summary }}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+</div>
+
+<script type="module" src="/assets/js/pages/authors-boot.js?v={{ cssVersion }}"></script>

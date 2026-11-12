@@ -31,7 +31,7 @@ ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to ty
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 50 words"], ["medium", "50 to 149 words"], ["long", "150 words or more"]] },
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
-  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
   random: { id: "rhymes-random", label: "Random rhyme", tip: "Read one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
@@ -43,7 +43,7 @@ ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to ty
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-from="{{ s.collection }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 50 else ('medium' if w < 150 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ s.source }}">
     <div class="lib-item__main">
       <a class="lib-item__title" id="r-{{ s.id }}" href="/read/?rhyme={{ s.id }}">{{ s.title }}</a>
-      <p class="lib-item__line">{{ s.writer }} · {{ when }} · {{ w | num }} words{% if s.riddle %} · Riddle{% endif %}</p>
+      <p class="lib-item__line">{{ s.writer | authorLinks | safe }} · {{ when }} · {{ w | num }} words{% if s.riddle %} · Riddle{% endif %}</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="rhyme:{{ s.id }}" data-total="{{ s.paras }}"></span>

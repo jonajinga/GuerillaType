@@ -297,6 +297,7 @@ async function removeMine() {
     message: "Every entry and every replay of yours comes off every board, now. Your runs in this browser are not touched. A run you submit later goes on the board again.",
     confirmLabel: "Remove my entries",
     danger: true,
+    typed: "remove",
   });
   if (!ok) return;
   try {

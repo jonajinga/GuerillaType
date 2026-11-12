@@ -73,3 +73,10 @@ h6{text-transform:none;letter-spacing:normal}
    default; a work that is part of something larger is set in quotation
    marks instead. */
 cite.work--part{font-style:normal}
+
+/* A name or a work that leads to its page here (lib/authors.js,
+   util/work-links.js): the line's own color and a faint underline, so
+   a byline or a caption reads as it did; the underline and the accent
+   come up on hover, and the focus ring on a key press. */
+a.src-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, currentColor 35%, transparent)}
+a.src-link:hover{color:var(--accent-deep);text-decoration-color:currentColor}

@@ -32,7 +32,10 @@ eleventyComputed:
 <article class="corpus-page corpus-page--poem" data-corpus-kind="poem" data-corpus-id="{{ poem.id }}">
   <header class="corpus-page__head">
     <h1 class="corpus-page__title">{{ poem.title }}</h1>
-    <p class="corpus-page__byline">{{ poem.author }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source | workTitle | safe }}{% endif %}</p>
+    <p class="corpus-page__byline">{{ poem.author | authorLinks | safe }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source | workTitle | workLink(poem.source, poem.author, "poem:" + poem.id) | safe }}{% endif %}</p>
+    {#- How long it takes to read and to type (partials/time.njk). -#}
+    {% import "partials/time.njk" as time %}
+    {{ time.line(poem.text | length, poem.text | countWords, "corpus-page__time") }}
   </header>
 
   {# One <p> per source line, blank lines kept as stanza breaks. The

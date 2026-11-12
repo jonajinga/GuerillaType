@@ -43,7 +43,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
     { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
     { key: "by", label: "Author", all: "Every author", options: authorOpts },
     { key: "from", label: "Found in", all: "Anywhere", options: quoteFacets.froms },
-    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]] },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]].concat([["very-long", "Very long (passages)"]] if held.passages else []) },
     { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Author, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
@@ -65,12 +65,13 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
   {{ lc.wait(cfg) }}
   <ul class="lib-list" id="quotes-rows" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
     {%- for q in shelf %}
-    {#- The practice page's own lengths (engine/quotes.js, bucket). #}
+    {#- The practice page's own lengths (engine/quotes.js, bucket). A
+        passage shows its opening; the reader has it whole. #}
     {%- set n = q.text | length %}
-    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
+    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else ('long' if n < 400 else 'very-long')) }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
       <div class="lib-item__main">
-        <a class="lib-item__title" id="t-{{ q.id }}" href="/read/?quote={{ q.id }}">{{ q.text | verseInline }}</a>
-        <p class="lib-item__line">{{ q.author }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/read/?quote={{ q.id }}"{% if q.opening %} data-passage="{{ n }}"{% endif %}>{{ (q.opening or q.text) | verseInline }}</a>
+        <p class="lib-item__line">{{ q.author | authorLinks | safe }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | workLink(q.source, q.author, "quote:" + q.id) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
       </div>
       <span class="lib-item__marks"></span>
       <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>

@@ -14,7 +14,7 @@
         command-line.js lists no setting, theme or layout by hand. It is
         fetched the first time Search opens, not before.
      B. Queries find the right command first, and its row says what
-        Enter will do: "dark", "font", "tape", "punctuation", "blind",
+        Enter will do: "dark", "typing font", "tape", "punctuation", "blind",
         "dvorak", "60", "words 50", "quote", "theme nord", "sound off".
         The pages are still found ("word lists", "Privacy", and "open
         stats" finds Your stats).
@@ -165,7 +165,8 @@ console.log("\nB. queries");
   await commandsIn(p);
   const CASES = [
     ["dark", "Theme: Dark"],
-    ["font", "Typing font: show the choices"],
+    /* "font" alone first finds Font for books and long texts (release 7). */
+    ["typing font", "Typing font: show the choices"],
     ["tape", "Turn on tape"],
     ["punctuation", "Turn on punctuation"],
     ["blind", "Turn on blind mode"],
@@ -253,7 +254,7 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
   /* A list through its name: Enter on "show the choices" lists them,
      the dialog staying open. */
   await openSearch(p);
-  await query(p, "font");
+  await query(p, "typing font");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(200);
   const listed = await p.evaluate(() => ({ open: document.getElementById("site-search").open, value: document.querySelector(".site-search__input").value, rows: [...document.querySelectorAll("#site-search [data-cmd] .site-search__title")].map((e) => e.textContent).slice(0, 4) }));

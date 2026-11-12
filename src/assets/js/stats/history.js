@@ -76,7 +76,7 @@ export function buildRows(sessions) {
       lang: s.lang || "",
       layout: s.layout || "",
       len,
-      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2)} quote` : "",
+      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2).replace("-", " ")} quote` : "",
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
       acc: Number(s.acc) || 0,
@@ -542,9 +542,18 @@ export function mountHistory(root, sessions, opts = {}) {
     pick.value = i >= 0 ? String(i) : "";
     delBtn.disabled = i < 0;
   });
-  delBtn.addEventListener("click", () => {
+  delBtn.addEventListener("click", async () => {
     const p = picked();
     if (!p) return;
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Delete the filter preset "${p.name}"?`,
+      message: "The runs it shows stay in your stats.",
+      confirmLabel: "Delete preset",
+      danger: true,
+      typed: "delete",
+    });
+    if (!ok || picked() !== p) return;
     if (!apply({ type: "delete", name: p.name })) { note.textContent = "Not deleted: this browser has no room left to save the change."; return; }
     paintPresets();
     pick.value = "";
@@ -585,10 +594,10 @@ export function applyPresetChange(list, op) {
 function lenLabel(l) {
   if (l.startsWith("d:")) return `${l.slice(2)} seconds`;
   if (l.startsWith("w:")) return `${l.slice(2)} words`;
-  if (l.startsWith("q:")) return `${l.slice(2)} quotes`;
+  if (l.startsWith("q:")) return `${l.slice(2).replace("-", " ")} quotes`;
   return l;
 }
-const QUOTE_ORDER = ["short", "medium", "long"];
+const QUOTE_ORDER = ["short", "medium", "long", "very-long"];
 function lenOrder(a, b) {
   const kind = (s) => (s.startsWith("d:") ? 0 : s.startsWith("w:") ? 1 : 2);
   const size = (s) => (s.startsWith("q:") ? QUOTE_ORDER.indexOf(s.slice(2)) : Number(s.slice(2)));

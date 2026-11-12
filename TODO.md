@@ -30,6 +30,89 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 00. Release order (sorted 12 November 2026; read this first)
+
+The owner wants the site to change quickly, with each feature live as soon as it is ready, and wants to spend as few tokens as possible. So the work is sorted from the smallest and easiest release to the largest and hardest, and the smallest are bundled so one build and one round of gates covers several. Each release is pushed to main on its own, confirmed live, and reported to the owner in a few lines with what to try.
+
+**To keep token use low:** one agent at a time (two at most), Sonnet for routine work, only the gates near the change (the full release check once per tier, not per release), tiny copy changes done directly without an agent, and no long reports. The owner should set Cloudflare's preview branches to None, so each release is built at once.
+
+Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **L** several days, **XL** a week or more, split into its own releases.
+
+### Tier 1: quick wins (XS to S, mostly done or a few lines)
+1. **Bundle 1 (XS):** typed text stays on screen when resuming (`task/resume-typed`); the reply address for sign-in mail; contributions through the contact forms, not GitHub. **Built 12 November; live once pushed.** Owner, by hand: `wrangler secret put REPLY_TO` in `workers/api`; turn off Issues, Discussions, Wiki and Projects on GitHub.
+2. **Bundle 2 (S), built 12 November (words typed is not in it yet):** best accuracy removed, with average accuracy, clean runs, errors per 1,000 keys and accuracy at speed in its place; per-person totals in Stats: characters typed, time typed, runs started, runs finished and restarts ([stats plan](plans/stats-and-profiles.md), section 1).
+3. **Bundle 3 (S), built 12 November, with: Continue typing in the paragraph view; no mention of open source; the guide's sticky contents; Read as an icon; Stats text moved to the guide; the music gate's section S needs a real Chrome to run:** the letters mode (`task/letter-unlock`, one gate to fix); music that plays on across pages (`task/music-continuity`, changelog and gates left).
+4. **Bundle 4 (S), built 12 November:** the sign-in icon in the header; Account and Profile at the top of Settings; Leaderboards and Ranked runs in the navigation bar.
+5. **Bundle 5 (S), built 12 November:** typed confirmation before anything is deleted for good; handles link to public profiles; sharing a profile; a Compete tab in the phone's bottom bar. Owner, by hand: redeploy the Worker (`wrangler deploy` in `workers/api`) so followers carry the public flag; until then their handles stay plain text.
+6. **Bundle 6 (S), built 12 November:** people online (Umami's count, hidden under 5). Owner, by hand: set the `UMAMI_API_KEY` secret on the Pages project; until then the line stays hidden.
+
+### Tier 2: finish the paused branches (S to M; written, needs building and gates)
+7. Fonts and text layout (`task/fonts-layout`). **Built 12 November.**
+8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half). **Built 12 November.** Similar books and Recommended for you are written but hidden by `src/_data/held.js` until release 14.
+9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half). **Built 12 November.** The 983 passages wait in `src/data/held/passages.json` for release 15.
+10. Source and author links, the Authors page (`task/source-links`). **Built 12 November.**
+11. The Privacy switch and the remaining settings (`task/settings-parity`, first half).
+12. Spoken words (`task/speech-hands`, first half).
+13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
+14. Similar books and Recommended for you (`task/library-extras`, second half).
+15. Book passages as very long quotes (`task/texts-extras`, second half).
+16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
+17. The animated hand guide (`task/speech-hands`, second half).
+
+### Tier 3: new features of middle size (M)
+18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)).
+19. Site totals, public: runs, characters, words, time typed, runs started and restarts, books finished and the rest, from accounts and from the anonymous end-of-run record, nothing under 10 shown ([stats plan](plans/stats-and-profiles.md), section 4).
+20. Stats: the numbers that matter now, progress over time, the timeline of records; the plain-words summary, off by default.
+21. The header's sound panel and theme panel (0b).
+22. Leaderboards: the new design with the reset countdown for each language ([leaderboards plan](plans/leaderboards.md), sections 10 and 11).
+23. Profiles: sections the owner chooses, records with Watch, the library, achievements.
+24. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson ([adaptive training](plans/adaptive-training.md)).
+25. Endurance mode: lengths, splits, saving and resuming ([endurance plan](plans/endurance.md)).
+26. Dictation ([content plan](plans/content-modes.md)).
+27. Daily picks, and first and last lines of the books.
+28. Passkeys.
+
+### Tier 4: larger work (L)
+29. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
+30. Stats: kinds of error, habits, typing by mode, text kind, language and layout, the library.
+31. Leaderboards: weekly, monthly and seasonal windows; a board for each language and layout; near me and "faster than N%" on the results card.
+32. Training: letter order for every language and layout, real words mixed in; then capitals, punctuation, numbers and symbols.
+33. Endurance: fatigue, keys that tire first, the speed-duration curve and records.
+34. Themed shelves.
+35. Reactions, "beat my run" links and duels ([social plan](plans/social.md), phase 2).
+36. Profiles: ranks and the speed-duration curve, matched against the competitive quote site's.
+
+### Tier 5: the largest (XL, each split into its own releases when reached)
+37. Leaderboards: a board for every quote, racing the board, the rating, seasons and tiers.
+38. Avatars from the mark, with expressions and bandana colors, after the clean vector redraw of the logo; then the mascot across the site, after the owner's decision on the color rule.
+39. Preset phrases, the friends feed, the profile showcase; groups, study buddies, typing a book together.
+40. Endurance training plans and breaks; training progress charts and estimates.
+41. New collections, one per release: plays, letters and diaries, founding documents, myths and fairy tales, recipes, science writing.
+
+The order can change at any time; the owner says which release comes next.
+
+## 0a. Paused work (9 November 2026; resume here)
+
+Ten branches were paused part-way when the owner ran out of usage. Each is pushed to GitHub, none is on main, and each branch's last commit message is a handoff: what is done, which gates ran, and the next steps (`git log -1 origin/task/<name>`). Most were never built, because ten builds at once filled the disk: run three or four at a time. Accounts are now on, so run each branch's gates on an accounts-on build too (`npm run release-check` builds both) and `npm run upgrade` for any branch that stores new data.
+
+- [ ] `task/resume-typed`: the text typed before a resumed place stays on screen, dulled. Works in a browser; rerun typing-perf (failed once at 0.54 against 0.50; if it fails again, revert the two tape hunks in renderer.js) and read-mode, then release. Do this first.
+- [x] `task/fonts-layout` (release 7): 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
+- [ ] `task/languages-layouts`: 7 more languages (Slovenian, Albanian, Bosnian, and right to left Arabic, Hebrew, Persian, Urdu), 38 more layouts, a separate layout for the drawn keyboard, Alice and steno shapes. Right-to-left typing has not been seen in a browser yet. Chinese, Japanese, Korean, Indic and Thai are not started.
+- [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
+- [~] `task/library-extras` (first half is release 8; Similar books and Recommended for you wait behind `src/_data/held.js` for release 14): reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
+- [ ] `task/music-continuity`: background sound plays on from the same second on the next page, with a short fade.
+- [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
+- [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.
+- [x] `task/letter-unlock`: the letters mode (start with six letters, add one when all are fast, the slowest in every word).
+- [x] `task/source-links` (release 10): an Authors page (478 authors) and links from source lines and author names to their pages.
+
+Owner answers of 12 November: Delete on error's Letter stays as it is, and erasing the letter before as well becomes a choice of its own; bépo ships with a credit on the license page and in THIRD-PARTY-NOTICES. Still open: whether shared links for the letters mode should carry the mode.
+
+## 0b. Header sound and theme buttons (added 2026-11-09, not started)
+
+- [ ] The sound button in the header opens a small panel instead of only switching sound on and off: key sounds (on or off, the sound set, volume), the error sound, and background sound (the track, play and pause, volume), with a link to the full Sound settings. It must work from the keyboard and with a screen reader, close with Esc or a click outside, and fit a phone. Build it after `task/music-continuity` lands, since both touch background sound.
+- [ ] The theme button in the header opens a small panel instead of only switching light and dark: light, dark or follow my system; the theme for each side with favorites, recent themes and a search; random theme after a run; and a link to the full Look settings. Same keyboard, screen reader and phone rules. Check that it and the Quick settings menu do not duplicate each other in a confusing way.
+
 ## 0. Where work stopped (2 November 2026; read this first)
 
 The session stopped on a usage limit (it resets 7 November, 03:00 UTC).
@@ -327,6 +410,44 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0009, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] Workers Paid ($5 a month) only if the free plan's daily limits are reached, for example once leaderboards grow beyond English.
+
+## 5a. After the accounts launch (added 2026-11-09)
+
+The owner switched accounts on on 9 November 2026. The Pages build needs a redeploy (or the next push) for `GT_ACCOUNTS=1` to show on the site.
+
+- [ ] Sign-in mail (Resend): the From address is a no-reply address on guerillatype.com, and replies should not reach an inbox the site shows. If a no-reply Reply-To does not work with Resend, use the owner's personal address, set only as a Worker secret (for example `REPLY_TO`), never written in the repository or on the site.
+- [ ] Make signing in easy to find: a sign-in icon (Lucide `log-in`) at the top right of the header while signed out, with accounts on; signed in, it becomes the account button.
+- [ ] Leaderboards and Ranked runs as their own items in the navigation bar, within the menu-coverage caps (recount them).
+- [ ] Move the Account section and the Profile and data section to the top of Settings, and update its contents list.
+- [ ] Passkeys as a sign-in method (WebAuthn): add a passkey on the Account card and sign in with it, next to Google, GitHub and the emailed link. Needs Worker endpoints, a D1 table for credentials, challenge handling, and the same session and sync rules as the other methods.
+- [x] A handle links to that person's public profile wherever it appears (leaderboards, friends, replays, the Account card, shared results), but only while they have Show a public profile turned on. A handle whose profile is off stays plain text, and no address hints that a hidden profile exists.
+- [x] The public profile is easy to share: a Share button that uses the phone's or computer's own share sheet where the browser offers it, plus Copy link, and direct links for email, text message, WhatsApp, Telegram, Facebook, X, Bluesky, Reddit, LinkedIn and similar. Share links carry only the profile's address, never personal data, and load no third-party script (plain links only). Shown only to the owner of a profile that is public.
+- [x] Typed confirmation before anything is deleted for good: Delete account, deleting a profile, clearing results or history, removing leaderboard entries, and any other "delete" that cannot be undone. The person types a set word or their handle (for the account) into a box, and the Delete button stays disabled until it matches exactly. Say plainly what will be deleted, and where (this device, or everywhere through sync). Works from the keyboard and with a screen reader; the box is labeled and the reason the button is disabled is announced. A gate checks that every such action requires it.
+- [ ] A profile picture chosen from the site's own pictures: any book cover, any background picture (paintings, prints, space), or an avatar made from the site's own mark. Only the picture's id is stored, never an uploaded file, so nothing needs moderating. It shows on the public profile, leaderboards and friends only when the profile is public; otherwise only on the person's own Account card. Thumbnails reuse the existing sheets, so this adds few files.
+  - **Avatars from the mark** (owner's choice, 9 November 2026; the owner likes every color pair and both cuts). Two cuts of the gorilla mark: the whole mark (the gorilla carrying the keyboard G) and the head alone. The ink and paper of the mark are recolored with a pair of colors, inside a circle. At 40 px the head reads clearly and the whole mark does not, so the head is used where avatars are small (leaderboards, friends, the header button) and either cut on the profile page.
+  - **Where the prototype cut them** (from `src/assets/img/Guerilla Type Favicon.png`, worked at 4x): the head at x 676, y 116, 246 px square, wide enough to show the bandana's knot, with the keyboard under the chin filled with ink so the shoulder is solid; the whole mark at x 446, y 118, 520 px square.
+  - **Expressions** (owner approved): original, determined (a straight mouth), surprised (a round open mouth), wink, calm (eye closed, small smile) and grin (teeth showing). The old mouth is erased over the whole muzzle, lower lip and the start of the smile under the cheek included, and the inner edge of the right jaw line, where the old smile and lower lip ran into it, is redrawn along one smooth curve fitted to the original edge measured above and below the mouth (paper inside the curve, ink outside), so nothing of the old mouth shows and the cheek keeps its natural line. Check each expression at a large size (500 px or more) as well as small. At 40 px surprised, grin and determined read clearly; wink and calm change only the eye and read best on the profile page, so make their eye bolder if they should read small.
+  - **Bandana color** (owner approved): a third color for the bandana, which is the knot and tails at the back of the head plus the pale band across the forehead, joined by a thin strip of the same color. Tried in red, orange, gold, green, teal, blue, purple and pink, on both cuts and on dark and light pairs; all read. Bandana colors could also mark the season tiers in [the leaderboards plan](plans/leaderboards.md).
+  - **More expressions** (owner wants more, 9 November 2026). Candidates, each drawn the same way (mouth and eye shapes over the cleaned face): laughing (eyes squeezed shut, open grin), sleepy (heavy lids, small yawn), focused (brow down, mouth set to one side), skeptical (one brow raised), proud (chin up, closed smile), shocked (eyes wide, mouth open), whistling (small round mouth, eyes to the side), tongue out, worried, and tired after a long run. Let the owner pick from a sheet before any is added.
+  - Trace the mark once into one small SVG, with the bandana as its own shape and each expression as a small set of mouth and eye shapes, so every avatar is drawn in three colors, sharp at any size, with no image file per avatar. The stored id names the cut, expression and colors (for example "head, grin, navy, gold").
+  - One avatar per theme: every theme's background and text colors give a pair, so there are as many as there are themes (190 today), times six expressions, times the bandana colors.
+  - Contrast: each pair must keep the mark legible (at least 3:1 between ink and paper), and the bandana must stand apart from the ink it sits on; pairs that fail are left out.
+- [ ] Public profiles as good as or better than the competitive quote site's (the owner's bar). First study its public profiles signed out, several of them, and list every part: ratings, records, graphs, history, top runs, badges, activity, setup and the rest. Then match or beat each one with what GuerillaType already records (bests per setup, the 365-day activity, levels and XP, achievements, per-key and per-finger stats, books and texts finished, replays), within the house rules: the profile stays off until the person turns it on, they choose which sections show, nothing is held back for paying, and no third-party scripts. Describe the other site in our own words only; copy nothing. Do this together with handle links, sharing and profile pictures above.
+- [ ] **A master logo, good enough to print.** The mark exists only as a 1408 by 768 picture with a paper texture. `design/brand/gorilla-mark.svg` (9 November 2026) is a vector tracing of it that scales to any size, but the keys and corners keep the original's small irregularities. Before the mark goes on anything printed: redraw it cleanly in vector (even keys, true corners, smooth curves, the bandana as its own shape, the face built so expressions can be swapped), set the wordmark in a font whose license allows logo use, and make the file set: SVG and PDF, one color, two colors and reversed, the head alone, clear space and smallest size, and exact colors for screen and print. Also confirm where the original art came from (its source picture had a small watermark in one corner) and that the owner holds the rights to use it on goods and to register it as a trademark.
+- [ ] **Merch: owner's decision open** (raised 9 November 2026). Offering goods conflicts with the standing rules as written (see CLAUDE.md). The owner chooses between offering them at cost, offering them through a print-on-demand service, or leaving them out; the wording of the rules in CLAUDE.md follows the choice. Nothing is built until the owner decides.
+- [ ] **People online** (owner approved, 9 November 2026). A quiet line on the home page under the test, and perhaps in the footer: "12 people online", later "12 people online, 5 typing now". The number is always real (CLAUDE.md: a count shown is computed from the data or left out), and below 5 the line is hidden rather than shown small (the owner can change the threshold).
+  - [x] **First: Umami's count of visitors on the site now** (release 6: `functions/api/online.js`, `lib/online/count.js`, `npm run online`; the threshold is `site.online.min`). A small Pages function asks the Umami API about once a minute, caches the answer at the edge, and keeps the API key as a secret on the server. No new tracking and nothing new stored. It undercounts people who block analytics and anyone who turned off "Count my visits" (on `task/settings-parity`), which is right.
+  - **Later, if wanted: our own presence count.** Each open page sends an anonymous signal about once a minute (no id, no cookie, no address); a Durable Object counts the signals of the last two minutes. This allows "typing now" and counts for a book, a mode or a group (see plans/social.md). Check Cloudflare's current free-plan limits for Durable Objects first. Nobody who turned off "Count my visits" sends a signal. A gate checks the count falls when tabs close or computers sleep.
+- [ ] **Leaderboards: reset countdown per language and a new design** (owner, 12 November 2026). Planned in [plans/leaderboards.md](plans/leaderboards.md), sections 10 and 11, as part of its phase 1.
+- [ ] **Contributions come through the contact forms, not GitHub** (owner's decision, 12 November 2026). The owner works with people through the site's contact forms and does not want contributions, issues or pull requests on GitHub. Replaces the decision of 8 November that invited help through the repository.
+  - Site: the lede on `/contact/` and the guide's "Anyone may help" line (src/guide.md, near line 55) point people to the contact forms instead of the source on GitHub; `/why-contribute/` and its site map entry say the same or are folded into the contact page. The words "public domain" can stay: anyone may still copy the code.
+  - Repository: `CONTRIBUTING.md` says in two lines that contributions come through the contact form at guerillatype.com/contact/ and that pull requests and issues are not taken; remove `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`; `SECURITY.md` points to the contact form's private report; `CODE_OF_CONDUCT.md` goes, since there is no community space on GitHub. README says the same in one line.
+  - Owner, in GitHub's settings: turn off Issues, Discussions, Wiki and Projects; if GitHub's settings offer a way to limit or turn off pull requests from people outside the repository, use it. Private vulnerability reporting is no longer needed.
+  - Gates: `check-voice` and `public-clean` on the changed pages; a link check that no page on the site invites GitHub contributions.
+- [ ] **Adaptive training, beside the scripted course** (owner, 12 November 2026). Planned in [plans/adaptive-training.md](plans/adaptive-training.md); its first phase is the letters mode on `task/letter-unlock`. Release order: releases 3, 24, 32 and 40 in section 00.
+- [ ] **Stats, profiles and site totals, best in class with nothing to moderate; best accuracy removed** (owner, 12 November 2026). Planned in [plans/stats-and-profiles.md](plans/stats-and-profiles.md). Release order: releases 2, 19, 20, 23, 30 and 36 in section 00.
+- [ ] **Monthly and yearly challenges, and a text of the year** (owner, 12 November 2026). Planned in [plans/challenges-drills.md](plans/challenges-drills.md), "Monthly and yearly challenges". Release 18.
+- [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
 

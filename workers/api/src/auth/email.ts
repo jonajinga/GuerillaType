@@ -180,6 +180,8 @@ async function deliver(env: Env, request: Request, email: string, link: string):
       subject: "Your GuerillaType sign-in link",
       text,
       html,
+      // Set only as a Worker secret, never written in the repository.
+      ...(env.REPLY_TO ? { reply_to: env.REPLY_TO } : {}),
     }),
   });
   if (!res.ok) {

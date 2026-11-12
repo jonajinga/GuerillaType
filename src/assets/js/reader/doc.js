@@ -165,9 +165,11 @@ function next(paras, i, j) {
    introduction) fits by that chapter's length. */
 export function placeInChapter(place, paras) {
   if (!place || !Array.isArray(paras) || !paras.length) return null;
-  const out = (i, char) => {
+  /* `view` says how the place was typed: "page", a whole page, or
+     "para", a paragraph alone, so Continue typing can open the same one. */
+  const out = (i, char, view = "page") => {
     const p = paras[i];
-    return { ch: place.ch, page: p.page, at: p.parts[0].start + char, para: i, char };
+    return { ch: place.ch, page: p.page, at: p.parts[0].start + char, para: i, char, view };
   };
   if (place.kind === "after") {
     const i = place.para + 1;
@@ -213,7 +215,7 @@ export function placeInChapter(place, paras) {
   const i = pm ? Number(pm[1]) : -1;
   if (i >= 0 && paras[i] && paras[i].parts[0].text.length === place.len) {
     const hit = find([{ idx: i, parts: [{ text: paras[i].parts[0].text, start: 0 }] }], place.offset);
-    return hit ? out(hit.i, hit.char) : null;
+    return hit ? out(hit.i, hit.char, "para") : null;
   }
   return null;
 }

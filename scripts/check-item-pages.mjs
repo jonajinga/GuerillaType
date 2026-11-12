@@ -184,7 +184,7 @@ chk(unmoved.length === 0, `src/_redirects sends each of the ${retired.length} ol
      from /data/quotes-list.json, which holds every quote. */
   const pages = [readFileSync(join(ROOT, "quotes", "index.html"), "utf8")];
   for (let n = 2; existsSync(join(ROOT, "quotes", "page", String(n), "index.html")); n++) pages.push(readFileSync(join(ROOT, "quotes", "page", String(n), "index.html"), "utf8"));
-  const perPage = pages.map((h) => (h.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?q-/g) || []).length);
+  const perPage = pages.map((h) => (h.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?[qp]-/g) || []).length);
   const html = pages.join("\n");
   const rows = perPage.reduce((a, b) => a + b, 0);
   chk(rows === quotes.length && perPage.slice(0, -1).every((n) => n === 200), "the quotes' pages have one row per quote, two hundred to a page", `${rows} rows on ${pages.length} pages, ${quotes.length} quotes`);

@@ -82,10 +82,14 @@ export function todayStamp(d = new Date()) {
    Two URL shapes reach the same private import: ?mode=custom&custom=<id>
    reads it a segment at a time, ?book=custom:<id>&ch=N&page=M reads it
    by chapter -- and the second sets state.mode = "book", so neither
-   test alone covers both. */
+   test alone covers both. A test on one of your word lists is the
+   third. */
 export function isOwnText(state) {
   const s = state || {};
-  return isCustomBookSlug(s.bookSlug) || s.mode === "custom";
+  return isCustomBookSlug(s.bookSlug) || s.mode === "custom"
+    /* A test on one of your word lists (engine/own-lists.js): its words
+       are yours, as a text of yours is. */
+    || (WORD_STREAM.has(s.mode) && /^own-/.test(String(s.language || "")));
 }
 
 /* Which public thing was typed, as "<prefix>:<id>", or null when

@@ -66,9 +66,9 @@
 .test-bar__modes .mode-bar__mods-word{display:none}
 /* The room the wand takes: the bar's choices and groups sit a pixel or
    two closer than test-bar.css sets them, so the whole test, rules and
-   wand included, stays on one line from 1024 px (check-mode-bar P,
+   wand included, stays on one line from 1024 px, Letters included (check-mode-bar P,
    check-modifiers P). Same selectors, later in the bundle. */
-.test-bar__modes .mode-bar__opt{padding:0 .34rem}
+.test-bar__modes .mode-bar__opt{padding:0 .3rem}
 .test-bar__modes .mode-bar > * + *{margin-left:4px;padding-left:4px}
 .test-bar__modes .mode-bar > .mode-bar__group--rules,
 .test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0}

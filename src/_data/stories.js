@@ -19,6 +19,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { pageStarts } from "../assets/js/engine/book-structure.js";
 import { opening } from "../../scripts/lib/book-parts.mjs";
+/* Reading and typing times (util/time-text.js) and the similar ones on
+   each page (scripts/lib/similar.mjs), as for a book (books.js). */
+import { countWords } from "../assets/js/util/time-text.js";
+import { pickSimilar, storyRule } from "../../scripts/lib/similar.mjs";
 
 const DIR = path.resolve("src/data/stories");
 
@@ -39,8 +43,14 @@ function loadAll() {
    page starts `pages`, and `first`, the opening pages. A story gets the
    same, beside its text, which the list and its card still read. */
 function withOutline(s) {
-  const chapters = s.chapters.map((c) => ({ ...c, n: c.paragraphs.length, pages: pageStarts(c.paragraphs.map((p) => p.text)) }));
+  const chapters = s.chapters.map((c) => ({ ...c, n: c.paragraphs.length, pages: pageStarts(c.paragraphs.map((p) => p.text)),
+    c: c.paragraphs.reduce((m, p) => m + p.text.length, 0), w: c.paragraphs.reduce((m, p) => m + countWords(p.text), 0) }));
   return { ...s, chapters, first: opening(s.chapters[0], chapters[0] ? chapters[0].pages : [0]) };
 }
 
-export default loadAll().map((s) => ({ ...withOutline(s), permalink: `/stories/${s.slug}/` }));
+const all = loadAll().map((s) => ({ ...withOutline(s), permalink: `/stories/${s.slug}/` }));
+const similar = pickSimilar(all, storyRule, { minPts: 1 });
+export default all.map((s) => ({
+  ...s,
+  similar: (similar.get(s.slug) || []).map(({ b: o, why }) => ({ slug: o.slug, title: o.title, author: o.author, year: o.year, permalink: o.permalink, why, sourceRef: o.sourceRef })),
+}));

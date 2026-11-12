@@ -28,7 +28,10 @@
    current word, flipped and colorful text, typed-letter effects and
    smooth lines; the on-screen keyboard in each mode at its smallest and
    largest; the Caps Lock warning; the pace cursor; the ticker; Hide UI
-   and Hide the mode bar, on and off; the hand guide.
+   and Hide the mode bar, on and off; and in every "everything", the
+   text layout at its widest (justify, the large indent, the most line
+   height, paragraph and letter spacing) with the typing font for long
+   texts.
 
    The busiest cases, and each failing one, are photographed into
    /tmp/combo-shots/ (the first sixty), for a person to look at.
@@ -70,14 +73,16 @@ const READOUTS = { showLiveAccuracy: true, showLiveBurst: true, timerStyle: "bot
 const NO_READOUTS = { showLiveAccuracy: false, showLiveBurst: false, timerStyle: "both", showAverage: "off" };
 const LOOKS = { smoothLines: true, highlightWord: true, flipColors: true, colorfulWords: true, typedEffect: "glow" };
 const NO_LOOKS = { smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false, typedEffect: "off", showAllLines: false };
-/* The hand guide (viz/hand-guide.js) is on in every combination with aids. */
-const AIDS = { showTicker: true, paceCaret: "custom", paceCaretWpm: 60, capsLockWarning: true, handGuide: "on" };
+/* Text layout (look.js applyTextLayout), at the far end of each slider,
+   and the typing font for long texts: on in every "everything". */
+const LAYOUT = { textJustify: true, textIndent: 3, lineHeight: 2.4, paraGap: 3, letterSpacing: 0.25, readingFont: "typing" };
+const AIDS = { showTicker: true, paceCaret: "custom", paceCaretWpm: 60, capsLockWarning: true };
 const NO_AIDS = { showTicker: false, paceCaret: "off", showVirtualKeyboard: false, capsLockWarning: true };
 const COMBOS = [
-  { name: "everything, text", speed: true, light: true, prefs: { ...READOUTS, liveStyle: "text", showAverage: "both", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "react", keyboardSize: 0.5, hideUI: true, hideToolbar: true } },
-  { name: "everything, bar", speed: true, prefs: { ...READOUTS, liveStyle: "bar", showAverage: "speed", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "next", keyboardSize: 1, hideUI: false, hideToolbar: true } },
-  { name: "everything, corner", speed: true, prefs: { ...READOUTS, liveStyle: "corner", showAverage: "acc", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "static", keyboardSize: 0.5, hideUI: false, hideToolbar: false } },
-  { name: "everything but tape", speed: true, light: true, prefs: { ...READOUTS, liveStyle: "text", showAverage: "both", ...LOOKS, showAllLines: true, tapeDisplay: false, ...AIDS, showVirtualKeyboard: true, keyboardMode: "next", keyboardSize: 1, hideUI: false, hideToolbar: false } },
+  { name: "everything, text", speed: true, light: true, prefs: { ...READOUTS, ...LAYOUT, liveStyle: "text", showAverage: "both", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "react", keyboardSize: 0.5, hideUI: true, hideToolbar: true } },
+  { name: "everything, bar", speed: true, prefs: { ...READOUTS, ...LAYOUT, liveStyle: "bar", showAverage: "speed", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "next", keyboardSize: 1, hideUI: false, hideToolbar: true } },
+  { name: "everything, corner", speed: true, prefs: { ...READOUTS, ...LAYOUT, liveStyle: "corner", showAverage: "acc", ...LOOKS, showAllLines: true, tapeDisplay: true, ...AIDS, showVirtualKeyboard: true, keyboardMode: "static", keyboardSize: 0.5, hideUI: false, hideToolbar: false } },
+  { name: "everything but tape", speed: true, light: true, prefs: { ...READOUTS, ...LAYOUT, liveStyle: "text", showAverage: "both", ...LOOKS, showAllLines: true, tapeDisplay: false, ...AIDS, showVirtualKeyboard: true, keyboardMode: "next", keyboardSize: 1, hideUI: false, hideToolbar: false } },
   { name: "readouts only", speed: true, prefs: { ...READOUTS, liveStyle: "bar", showAverage: "both", ...NO_LOOKS, tapeDisplay: false, ...NO_AIDS, hideUI: false, hideToolbar: false } },
   { name: "looks only", speed: false, prefs: { ...NO_READOUTS, liveStyle: "text", ...LOOKS, showAllLines: true, tapeDisplay: false, ...AIDS, showVirtualKeyboard: true, keyboardMode: "react", keyboardSize: 1, hideUI: false, hideToolbar: false } },
 ];

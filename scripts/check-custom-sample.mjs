@@ -5,6 +5,7 @@
 
    Usage: node scripts/check-custom-sample.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -167,7 +168,7 @@ const dTitle = (await p.textContent("dialog[open] [data-title]").catch(() => "")
 const dMsg = (await p.textContent("dialog[open] [data-message]").catch(() => "")) || "";
 chk(/sample/i.test(dTitle), "the confirm names it as the sample", JSON.stringify(dTitle.trim()));
 chk(/not come back/i.test(dMsg), "the confirm says it will not come back", JSON.stringify(dMsg.trim().slice(0, 70)));
-await p.click("dialog[open] [data-ok]").catch(() => {});
+await confirmOk(p, "dialog[open] [data-ok]").catch(() => {});
 await p.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0, null, { timeout: 30000 }).catch(() => {});
 chk(hadSample && (await saved()).length === 0, "deleting the sample removes it",
   hadSample ? "" : "nothing was seeded, so there was nothing to delete");

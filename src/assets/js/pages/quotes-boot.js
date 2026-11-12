@@ -21,6 +21,7 @@
    set. "Add quotes" on a collection turns each row's Type into Add or
    Remove until Done. */
 
+import { workAnchor } from "../util/work-links.js";
 import { mountListControls } from "../util/list-controls.js";
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
@@ -92,16 +93,22 @@ got.then(mount).catch((e) => {
 /* A row as the page's HTML has it (src/quotes.njk), hidden until the
    controls show it. */
 const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
-function rowHtml(q, authors) {
-  const [id, text, ai, source, part, year, era, from, y] = q;
-  const [author, by] = authors[ai] || ["", ""];
-  const n = text.length;
-  const work = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
-  const line = esc(author) + (work ? ` · ${work}` : "") + (year ? ` · ${year}` : "");
+function rowHtml(q, authors, works) {
+  /* The work's index (lib/authors.js) at 9, -1 for none; a passage's
+     whole length at 10, since its text is only its opening. */
+  const [id, text, ai, source, part, year, era, from, y, wi, whole] = q;
+  const [author, by, authorHtml] = authors[ai] || ["", ""];
+  const n = Number(whole) || text.length;
+  const cite = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
+  /* The author and the work link to their pages here, as the page's own
+     rows do (lib/authors.js). */
+  const w = cite && wi >= 0 && works[wi];
+  const work = w ? workAnchor(w[0], cite, w[1]) : cite;
+  const line = (authorHtml || esc(author)) + (work ? ` · ${work}` : "") + (year ? ` · ${year}` : "");
   const sy = y == null ? "" : ` data-s-year="${y}" data-s-newest="${y}"`;
   const e = esc(id);
-  return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : "long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
-    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}">${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
+  return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
+    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}"${whole ? ` data-passage="${n}"` : ""}>${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
     + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote" aria-describedby="t-${e}">Type</a></li>`;
 }
 
@@ -113,7 +120,7 @@ function mount(data) {
   let seenOwn = false;
   for (const q of data.rows || []) {
     if (own.has(q[0])) { seenOwn = true; continue; }
-    (seenOwn ? after : before).push(rowHtml(q, data.authors || []));
+    (seenOwn ? after : before).push(rowHtml(q, data.authors || [], data.works || []));
   }
   if (before.length) rowsEl.insertAdjacentHTML("afterbegin", before.join(""));
   if (after.length) rowsEl.insertAdjacentHTML("beforeend", after.join(""));
@@ -125,6 +132,31 @@ function mount(data) {
   forgetGoneMarks();
   /* Letters typed into the search before the list arrived. */
   if (typed && !searchEl.value) { searchEl.value = typed; searchEl.dispatchEvent(new Event("input")); }
+  if (searchEl.value.trim()) wholePassages();
+  searchEl.addEventListener("input", () => { if (searchEl.value.trim()) wholePassages(); });
+}
+
+/* A passage's row shows its opening; the search reads its whole words,
+   from /data/quotes-passages.json (src/quotes-passages-data.njk), which
+   comes with the first search typed. The words join the row's
+   data-more, and the list reads each row's text again. */
+let passagesAsked = false;
+function wholePassages() {
+  if (passagesAsked) return;
+  passagesAsked = true;
+  fetch("/data/quotes-passages.json", { cache: "default" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || typeof d !== "object") { passagesAsked = false; return; }
+      for (const lr of (list && list.rows) || []) {
+        const whole = d[lr.id];
+        if (typeof whole !== "string") continue;
+        lr.el.dataset.more = `${lr.el.dataset.more || ""} ${whole}`.trim();
+        lr.hay = null;
+      }
+      if (list) list.redraw();
+    })
+    .catch(() => { passagesAsked = false; });
 }
 
 function mountQuotes() { return mountListControls({
@@ -190,6 +222,7 @@ clearBtn.addEventListener("click", async () => {
     message: `This takes ${marks}. Your favorites and ratings stay. It cannot be undone.`,
     confirmLabel: "Clear marks",
     danger: true,
+    typed: "clear",
   });
   if (!ok) return;
   updateActive((p) => {
@@ -341,6 +374,7 @@ collsGrid.addEventListener("click", async (e) => {
       message: "The collection is deleted. The quotes in it are not.",
       confirmLabel: "Delete collection",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     deleteCollection(id);

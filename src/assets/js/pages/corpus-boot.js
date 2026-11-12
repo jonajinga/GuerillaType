@@ -87,6 +87,7 @@ if (host) {
       message: `This takes ${marks}, and forgets your place in each. It cannot be undone.`,
       confirmLabel: "Clear marks",
       danger: true,
+      typed: "clear",
     });
     if (!ok) return;
     updateActive((p) => {
