@@ -69,6 +69,9 @@
       <h1 id="u-handle" class="u-profile__handle"></h1>
       <p class="u-profile__sub" id="u-since"></p>
       <ul class="u-profile__badges" id="u-badges" aria-label="Badges" hidden></ul>
+      {#- Share (TODO 5a): only for the profile's owner, signed in on this
+          browser. Everyone else can copy the address bar. -#}
+      <p class="u-profile__share" id="u-share" hidden><button type="button" class="btn btn--small" id="u-share-btn" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}<span>Share your profile</span></button></p>
     </header>
 
     <div class="stats-grid u-profile__tiles">

@@ -3,7 +3,7 @@
    showed the code's ids, "custom" for one of your texts among them; one
    map, so they all say the same. */
 export const MODE_NAMES = {
-  time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive",
+  time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive", letters: "Letters",
   lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
   idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
   wikipedia: "Wikipedia", speech: "Speech", song: "Song",

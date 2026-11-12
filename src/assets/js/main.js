@@ -59,6 +59,18 @@ if (document.querySelector('meta[name="gt-api"]')) {
   import("./account.js").then((m) => m.bootAccount()).catch(() => {});
 }
 
+/* The background sound goes on from the last page (bg-sound-ui.js,
+   continueBg), on every page of the site. Only a tab that left a sound
+   playing has tt:bg-resume, so nobody else loads anything for it. A page
+   back from the back-forward cache asks again: the sound was stopped as
+   it left, and a later page may have moved it on since. */
+{
+  const left = () => { try { return !!sessionStorage.getItem("tt:bg-resume"); } catch { return false; } };
+  const goOn = () => import("./bg-sound-ui.js").then((m) => m.continueBg()).catch(() => {});
+  if (left()) goOn();
+  window.addEventListener("pageshow", (e) => { if (e.persisted && left()) goOn(); });
+}
+
 /* Share buttons, every page. The listener is delegated from the
    document, so a button rendered later (the results card is built when
    a run finishes) is wired without anyone remembering to call this

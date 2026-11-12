@@ -5,7 +5,7 @@
    best and achievement information so the results card can celebrate. */
 
 import { lessonPassed } from "./course.js";
-import { updateActive } from "../profiles.js";
+import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
@@ -280,6 +280,8 @@ export function recordSession(result, modelSerialized, link) {
     p.lifetime.chars += entry.chars;
     p.lifetime.correctChars += entry.correctChars;
     p.lifetime.totalMs += result.ms || 0;
+    if (!result.stopped) noteRun("runsFinished");
+    takePendingRuns(p.lifetime);
 
     /* Personal bests, one per setup (engine/test-rules.js, testKey).
        Only a test that counts sets one: never practice, an early end,

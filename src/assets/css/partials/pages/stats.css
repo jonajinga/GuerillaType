@@ -6,6 +6,8 @@
 .stats-tile__label{display:block;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-body);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-tile__sub{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+/* Two lines are kept for it, filled or empty, so a figure arriving moves nothing. */
+#accuracy-tiles .stats-tile__sub{min-height:calc(2 * 1.5em)}
 
 /* Print button slot in the page header. Hides during print so the
    button doesn't render on the saved PDF. */

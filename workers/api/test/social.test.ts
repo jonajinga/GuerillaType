@@ -19,7 +19,7 @@ describe("follows", () => {
     let mine = await (await call("GET", "/friends", a.h)).json<any>();
     expect(mine).toEqual({ following: [{ handle: b.u.handle, mutual: false, public: false }], followers: [] });
     const theirs = await (await call("GET", "/friends", b.h)).json<any>();
-    expect(theirs).toEqual({ following: [], followers: [a.u.handle] });
+    expect(theirs).toEqual({ following: [], followers: [{ handle: a.u.handle, public: false }] });
 
     expect((await (await call("POST", `/friends/${a.u.handle}`, b.h)).json<any>()).mutual).toBe(true);
     mine = await (await call("GET", "/friends", a.h)).json<any>();

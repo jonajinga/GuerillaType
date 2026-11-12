@@ -97,6 +97,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // People online (functions/api/online.js): the network only, never
+  // kept, so an old count is never shown as now.
+  if (url.pathname === "/api/online") {
+    return;
+  }
+
   // The background sound's recordings (/assets/audio/, part C of
   // notes/reading-features-plan.md): pass through, never cache. Music
   // streams in parts, and the answer to a part is a 206, which

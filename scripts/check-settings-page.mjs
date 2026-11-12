@@ -81,7 +81,7 @@ console.log("\nS. the source");
   const ids = new Set([...page.matchAll(/\bid="([^"]+)"/g)].flatMap((m) => expand(m[1])).filter((id) => !/[{}]/.test(id)));
   const defaults = js.slice(js.indexOf("const DEFAULTS = {"), js.indexOf("};", js.indexOf("const DEFAULTS = {")));
   const defaultIds = [...defaults.matchAll(/"((?:set|pref)-[^"]+)":/g)].map((m) => m[1]);
-  const autoKinds = ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"];
+  const autoKinds = ["time", "words", "quote", "adaptive", "letters", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"];
   const all = [...defaultIds, ...autoKinds.map((k) => `pref-autoAdvance-${k}`)];
   const missing = all.filter((id) => !ids.has(id));
   chk(defaultIds.length >= 50 && missing.length === 0, `every control with a default is on the page (${all.length})`, missing.join(", "));

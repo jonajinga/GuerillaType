@@ -161,6 +161,8 @@
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
   import { bookStructureSig, pageOf } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { bookPlace } from "/assets/js/engine/resume-spot.js?v={{ cssVersion }}";
+  import { chapterParas, placeInChapter } from "/assets/js/reader/doc.js?v={{ cssVersion }}";
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
@@ -501,10 +503,29 @@
   prevBtn.addEventListener("click", prevPage);
   typeBtn.addEventListener("click", typePage);
   if (resetPageBtn) resetPageBtn.addEventListener("click", resetCurrentPage);
-  resumeBtn.addEventListener("click", () => {
-    // Find the first un-typed paragraph and drop the user straight
-    // into a typing session for that page. If the book is finished,
-    // start a fresh pass from chapter 0 page 0.
+  /* Where typing stopped, as the practice page's address: the page, or
+     the paragraph when it was typed alone, so the run comes back to the
+     very character (engine/resume-spot.js keeps the spot, and the page
+     it opens reads it). Null when there is no place to go back to. */
+  async function placeHref() {
+    const place = bookPlace(getActive(), slug, BOOK_SIG);
+    if (!place || place.ch >= CHAPTERS.length) return null;
+    try { await loadChapter(place.ch); } catch { return null; }
+    const list = texts[place.ch];
+    if (!list) return null;
+    let got = placeInChapter(place, chapterParas(list.map((p) => p.text), slug));
+    if (!got) return null;
+    const base = `/practice/?book=${encodeURIComponent(slug)}`;
+    if (got.next) return CHAPTERS[got.ch] ? `${base}&ch=${got.ch}&page=0` : null;
+    if (got.view === "para" && list[got.para]) return `${base}&ch=${got.ch}&p=${encodeURIComponent(list[got.para].id)}`;
+    return `${base}&ch=${got.ch}&page=${got.page}`;
+  }
+  resumeBtn.addEventListener("click", async () => {
+    const back = await placeHref();
+    if (back) { window.location.href = back; return; }
+    // No place kept: find the first un-typed paragraph and drop the
+    // user straight into a typing session for that page. If the book
+    // is finished, start a fresh pass from chapter 0 page 0.
     let targetCh = 0, targetPage = 0;
     let found = false;
     for (let c = 0; c < CHAPTERS.length && !found; c++) {

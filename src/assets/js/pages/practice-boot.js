@@ -24,8 +24,8 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
-import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn, setFailRulesFor } from "../profiles.js";
+import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
@@ -42,6 +42,7 @@ import { prefsMask, prefsFromMask } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
+import * as Letters from "../engine/letters.js";
 import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
 import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton } from "./practice-mods.js";
 
@@ -118,7 +119,8 @@ function loadLate() {
    alphabet's), and the run's word list's, which may become it. */
 function skillLangs() {
   const out = new Set();
-  const listLang = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? skillMod.listLanguage(state.language) : null;
+  const listLang = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? skillMod.listLanguage(state.language)
+    : state.mode === "letters" ? skillMod.listLanguage(lettersListId()) : null;
   if (listLang) out.add(listLang);
   const script = skillMod.textScript(runPresses);
   const p = getActive();
@@ -747,7 +749,7 @@ const publicParam = (v, fallback = "other") => {
    words before this module loads (see writeFirstTest below); the two
    read it by the same rules. */
 const FIRST_TEST_KEY = "tt:first-test";
-const PLAIN_MODES = new Set(["time", "words", "quote", "zen", "adaptive"]);
+const PLAIN_MODES = new Set(["time", "words", "quote", "zen", "adaptive", "letters"]);
 let remembered = (() => {
   try {
     const v = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "null");
@@ -832,7 +834,7 @@ if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
     try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
   }
 }
-const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
+const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "letters", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
 if (state.mode === "tape-zen") state.mode = "zen";
@@ -1086,7 +1088,7 @@ function ruleScope() {
   if (state.drillId) return "drills";
   if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
   const m = barMode();
-  if (m === "zen" || m === "adaptive") return "zen";
+  if (m === "zen" || m === "adaptive" || m === "letters") return "zen";
   return TEST_MODES.has(m) ? "test" : null;
 }
 
@@ -1164,6 +1166,9 @@ let lastSpotKey = null;
    cut to match: the blocks dropped from the front are counted from the
    end, since resuming only ever drops blocks from the front. */
 function withLineJoins(target, joins) {
+  /* The whole text's marks, for the paragraphs a resumed run draws
+     ahead of it (spotBefore). */
+  state._spotJoins = joins;
   if (!Array.isArray(target) || !joins.some(Boolean)) return target;
   const cut = joins.slice(joins.length - target.length);
   Object.defineProperty(target, "joins", { value: cut, enumerable: false });
@@ -1208,6 +1213,7 @@ function resumeAt(key, full) {
   state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
+  state._spotResumed = false;
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
@@ -1219,6 +1225,7 @@ function resumeAt(key, full) {
   if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
+  state._spotResumed = true;
   dropParasBefore(cut.offset);
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
   /* Where typing stopped, found for an address that named no page
@@ -1234,6 +1241,19 @@ function resumeAt(key, full) {
     setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
   }
   return cut.target;
+}
+
+/* What a run resumed from a spot leaves behind: the text before the
+   spot, which the renderer draws as typed ahead of the run (the owner's
+   report of 9 November 2026: the words typed before were cut off the
+   page). Null for a run from the top, a restart and a repeat. The run
+   types the whole text from state._resumeFrom on, so this is all of it
+   before there. */
+function spotBefore() {
+  if (!state._spotResumed || !(state._resumeFrom > 0) || state._spotFull == null) return null;
+  const b = textBefore(state._spotFull, state._resumeFrom);
+  if (b && Array.isArray(state._spotJoins)) b.joins = state._spotJoins.slice(0, b.paras.length);
+  return b;
 }
 
 /* Save where the current run is, if it is a text with a place to come
@@ -1285,6 +1305,8 @@ async function buildText() {
   state._spotFullLen = 0;
   state._resumeFrom = 0;
   state._spotSaved = 0;
+  state._spotResumed = false;
+  state._spotJoins = null;
   /* "Repeat test": the identical text again, with everything that
      describes it (title, page, segment) left exactly as it is, which
      is why this sits above the resets below. One use only. */
@@ -2085,6 +2107,9 @@ async function buildText() {
     if (state.mode === "adaptive") return modText(60, modPicker());
     return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
   }
+  /* Letter practice draws from the open letters alone, and modifiers
+     have no say in it (engine/letters.js). */
+  if (state.mode === "letters") return lettersText(Letters.RUN_WORDS);
   const list = await testWords(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
@@ -2156,6 +2181,136 @@ function modPicker() {
   const pools = (modPools && modPools.pools) || [];
   const words = pools.length ? pools[0].words : [];
   return (n) => buildPicker(words, model).next(n).split(" ");
+}
+
+/* ── Letter practice (engine/letters.js) ───────────────────────────
+   A few letters to start, one more when every open letter is fast and
+   accurate enough, and the focus letter in every word. The words come
+   from the word list in the bar when it is a language's list, and from
+   English 1k otherwise; the letters open in the order the language's 1k
+   list and the layout give them; the progress is the profile's own, one
+   record per language and layout (profile.letters). */
+const lettersCtx = {};
+/* The list a letter run draws from. */
+function lettersListId() {
+  return Letters.letterLanguage(state.language) ? state.language : "en-1k";
+}
+/* The word filter in a language (engine/wordfilter-langs.js for any
+   but English), as a test of one word. */
+async function lettersBlocked(lang) {
+  if (lang === "en") return (w) => isBlocked(w);
+  if (!filterSets[lang]) {
+    try { filterSets[lang] = (await import("../engine/wordfilter-langs.js")).BLOCKED_BY_LANG[lang] || NO_WORDS; } catch (err) { console.warn("[letters] filter", err); }
+  }
+  const set = filterSets[lang] || NO_WORDS;
+  return (w) => isBlocked(w, set);
+}
+/* Everything a letter run needs: the order, the word model, the
+   progress record and the target, and from them the focus letter. */
+async function lettersSetup() {
+  const list = lettersListId();
+  const lang = Letters.letterLanguage(list) || "en";
+  const layout = state.layout || "qwerty";
+  const ck = `${list}|${layout}`;
+  let ctx = lettersCtx[ck];
+  if (!ctx) {
+    const orderId = Letters.orderListFor(lang);
+    const orderWords = await loadWordlist(orderId);
+    const words = list === orderId ? orderWords : await loadWordlist(list);
+    ctx = lettersCtx[ck] = { order: Letters.letterOrder(orderWords, layout), model: Letters.wordModel(words) };
+  }
+  const p = getActive() || profile;
+  const key = Letters.progressKey(lang, layout);
+  const rec = Letters.cleanProgress(p.letters && p.letters[key], ctx.order);
+  const target = Letters.lettersTarget(p.preferences);
+  return { list, lang, layout, key, order: ctx.order, model: ctx.model, rec, target, focus: Letters.focusLetter(rec, target), fellBack: list !== state.language };
+}
+async function lettersText(n) {
+  const L = await lettersSetup();
+  state._letters = L;
+  const blocked = await lettersBlocked(L.lang);
+  return Letters.makeWords(L.model, L.rec.open, L.focus, n, { blocked }).join(" ");
+}
+/* A finished letter run into the profile: its presses into each
+   letter's window, and the next letter opened when every open letter is
+   ready. What the card shows comes back. */
+function saveLettersRun() {
+  const L = state._letters;
+  if (!L || state.mode !== "letters") return null;
+  let out = null;
+  updateActive((p) => {
+    const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
+    const target = Letters.lettersTarget(p.preferences);
+    const rec = Letters.cleanProgress(all[L.key], L.order);
+    const { rec: next, added } = Letters.applyRun(rec, runPresses, L.order, target);
+    p.letters = { ...all, [L.key]: next };
+    out = { added, target, rows: Letters.letterRows(next, L.order, target), next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target) };
+    /* What the caption shows until the next run is drawn (a Repeat
+       types the same words again). */
+    Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target) });
+    return p;
+  });
+  return out;
+}
+/* A letter in words a screen reader says plainly: "e", "é", "ß". */
+const letterSaid = (ch) => spokenKey(ch);
+/* The strip of letters under the text and on the card: each letter,
+   open, the focus or still to come, with a bar for its confidence. The
+   strip is drawn for the eye; `said` is the same in words. */
+function lettersStrip(rows, { card = false } = {}) {
+  const items = rows.map((r) => {
+    const conf = r.conf == null ? 0 : r.conf;
+    const speed = r.wpm == null ? "" : sp(r.wpm);
+    const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
+    return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
+  }).join("");
+  return `<span class="letter-strip${card ? " letter-strip--card" : ""}" aria-hidden="true">${items}</span>`;
+}
+/* The letters in words: which are unlocked, the focus, how many are
+   still locked. */
+function lettersSaid(rows) {
+  const open = rows.filter((r) => r.state !== "locked").map((r) => letterSaid(r.ch));
+  const focus = rows.find((r) => r.state === "focus");
+  const left = rows.filter((r) => r.state === "locked").length;
+  return `Unlocked letters: ${open.join(", ")}.${focus ? ` Focus letter: ${letterSaid(focus.ch)}.` : ""} ${left ? `${left} ${left === 1 ? "letter" : "letters"} still locked.` : "Every letter is unlocked."}`;
+}
+/* The caption under the text of a letter run. */
+function lettersCaption() {
+  const L = state._letters;
+  if (!L) return [];
+  const rows = Letters.letterRows(L.rec, L.order, L.target);
+  const focus = rows.find((r) => r.state === "focus");
+  const next = Letters.nextLetter(L.rec, L.order);
+  const fs = focus ? (focus.conf == null ? `not enough presses yet` : `${sp(focus.wpm)}, ${Math.round(focus.acc)}%`) : "";
+  const rule = next
+    ? `The next letter unlocks when every unlocked letter reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
+    : `Every letter is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+  return [
+    ["tt-letters", `${lettersStrip(rows)}<span class="sr-only">${htmlEscape(lettersSaid(rows))}</span>`],
+    ["tt-letters-focus", focus ? `<span aria-hidden="true">Focus: <strong class="tt-letters__focus">${htmlEscape(focus.ch)}</strong> (${htmlEscape(fs)})</span>` : ""],
+    ["tt-letters-rule", htmlEscape(rule)],
+    ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k." : ""],
+  ];
+}
+/* The card's part for a letter run: what opened, what is next, every
+   letter with its confidence, and a table of the open ones. */
+function lettersCardHtml(out) {
+  if (!out) return "";
+  const focus = out.rows.find((r) => r.state === "focus");
+  const t = out.target;
+  let line;
+  if (out.added) line = `New letter unlocked: ${out.added}. It is the focus letter, in every word, until it is as fast as the rest.`;
+  else if (out.next) line = `Next letter: ${out.next}. It unlocks when every unlocked letter reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
+  else line = `Every letter is unlocked.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
+  const open = out.rows.filter((r) => r.state !== "locked");
+  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
+  const table = `<table class="letters-table"><caption class="sr-only">Each unlocked letter</caption><thead><tr><th scope="col">Letter</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
+  return `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
+      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? "A new letter" : "Your letters"}</h3>
+      <p class="results__note" id="tt-letters-line">${htmlEscape(line)}</p>
+      ${lettersStrip(out.rows, { card: true })}<p class="sr-only">${htmlEscape(lettersSaid(out.rows))}</p>
+      <details class="results__letters-more"><summary>Each letter</summary>${table}<p class="results__letters-hint">Confidence is how close a letter is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
+    </section>`;
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -2444,6 +2599,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
+    onBegin: () => noteRun("runsStarted"),
     onResume: () => paintPauseButton(engine),
     onRestart: () => boot(),
     onEscape: () => {
@@ -2502,7 +2658,7 @@ function startEngine(target) {
     barLast.time = barLast.wpm = barLast.acc = -1;
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
-  engine.start(target);
+  engine.start(target, { before: spotBefore() });
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
@@ -2691,7 +2847,7 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   if (srReader) srReader.finish(result);
-  result.lang = state.language;
+  result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
   result._meta = {};
   result._earnedAchievements = [];
@@ -2760,7 +2916,7 @@ function handleFinish(result) {
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
-  result.lang = state.language;
+  result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;
   if (modIds.includes("mixed") && state._modSet && state._modSet.lists.length) result.lang = state._modSet.lists[0];
@@ -3053,7 +3209,8 @@ function handleFinish(result) {
   /* The word list the run drew its words from, which says the language
      its XP may be read in; none for a text that is not from a list (a
      book, a quote, a lesson), whatever list the bar shows. */
-  result.skillList = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? state.language : null;
+  result.skillList = state.mode === "time" || state.mode === "words" || state.mode === "zen" || state.mode === "adaptive" ? state.language
+    : state.mode === "letters" ? lettersListId() : null;
   result.touch = isMobileLike();
   result.ime = !!result.ime && !result.touch;
   result.rule = state._runRule || "standard";
@@ -3100,6 +3257,11 @@ function handleFinish(result) {
      must cost somebody a replay and never the session that earned
      it. A run that was not saved has no session to file it under. */
   const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+  /* A letter run: its presses into each letter, and the next letter
+     opened when every open letter is ready (engine/letters.js). */
+  if (state.mode === "letters" && !result._notSaved) {
+    try { result._letters = saveLettersRun(); } catch (err) { console.warn("[letters]", err); }
+  }
   // Challenge: evaluate goal and update bests.
   let challengesForDate = null;
   if (activeChallenge) {
@@ -3287,7 +3449,7 @@ function setAutoAdvance(on) {
   });
 }
 const AUTO_ADVANCE_LABELS = {
-  time: "time tests", words: "word tests", quote: "quotes", adaptive: "adaptive runs",
+  time: "time tests", words: "word tests", quote: "quotes", adaptive: "adaptive runs", letters: "letter practice",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
   challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
 };
@@ -3760,6 +3922,7 @@ function sourceLine(meta, withCredit = false) {
    left out. */
 function captionParts() {
   const esc = htmlEscape;
+  if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
     const goal = [];
@@ -3869,6 +4032,7 @@ function testLabelPlain() {
   if (state.mode === "words") return [`Word count test, ${state.words || 25} words`, tape].filter(Boolean).join(", ");
   if (state.mode === "zen") return [tape ? "Zen on tape" : "Zen", "with no clock"].join(", ");
   if (state.mode === "adaptive") return "Adaptive practice";
+  if (state.mode === "letters") return "Letter practice";
   if (state.mode === "quote") return "A quote";
   if (state.mode === "idiom") return "An idiom";
   if (state.mode === "poem") return "A poem";
@@ -3880,8 +4044,8 @@ function testLabelPlain() {
    list ("es" for es-1k), so they can be marked for a screen reader;
    "" otherwise. */
 function listLang() {
-  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive"].includes(state.mode)) return "";
-  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode)) return "";
+  const m = /^([a-z]{2})-\d+k$/.exec((state.mode === "letters" ? lettersListId() : state.language) || "");
   return m && m[1] !== "en" ? m[1] : "";
 }
 
@@ -4114,7 +4278,7 @@ function sourceCreditLines() {
     const sel = document.getElementById("tt-wordlist");
     const tpl = document.getElementById("tt-list-credits");
     const mixed = (state._mods || []).includes("mixed") && state._modSet && Array.isArray(state._modSet.lists) && state._modSet.lists.length > 1;
-    const ids = [...new Set(mixed ? state._modSet.lists : [state.language])];
+    const ids = [...new Set(mixed ? state._modSet.lists : [state.mode === "letters" ? lettersListId() : state.language])];
     for (const id of sel && tpl ? ids : []) {
       let opt = null;
       try { opt = sel.querySelector(`option[value="${CSS.escape(id || "")}"]`); } catch {}
@@ -4468,6 +4632,7 @@ function renderResults(r) {
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
+    ${r._letters ? lettersCardHtml(r._letters) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
@@ -4758,6 +4923,7 @@ function setupLinePlain(r) {
   else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
+  else if (state.mode === "letters") what = `Letter practice · ${listName(lettersListId())}`;
   else if (state.mode === "custom") {
     const kind = state._customMeta && state._customMeta.kind;
     what = kind === "quote" || kind === "idiom" || kind === "poem" || kind === "parable" ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Your text";
@@ -4964,7 +5130,7 @@ function drawSessionChart(svg, wpms) {
    ignored, so there is nothing to disagree with. Both are decided HERE
    rather than per key press because reading the profile parses
    localStorage, and nothing on the keystroke path may do that. */
-const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "tape"]);
+const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "letters", "tape"]);
 /* The locale "ignore capitalization" folds case with, for this run.
    One function, because three things must agree on it: the engine
    that scores the keys, the character counts stored with the session
@@ -5123,6 +5289,7 @@ function summaryLabel() {
   if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote : "chosen")}`;
   if (m === "zen") return "Zen";
   if (m === "adaptive") return "Adaptive";
+  if (m === "letters") return "Letters";
   return "Test settings";
 }
 
@@ -5934,6 +6101,9 @@ async function openMods(opener, viaKeyboard = false) {
 modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
 
 async function boot() {
+  /* A run that has begun and is not over, put back at the top: a
+     restart, for Stats' totals (the Stats page says what counts). */
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") noteRun("restarts");
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();
@@ -6365,13 +6535,28 @@ function highlightText() {
   if (state.mode === "custom" && state.customId) return { text: `own-seg:${state.customId}`, ch: state.customSeg || 0, title: state._customTitle || "", by: meta.author || "", blocks, canonical: true };
   return null;
 }
+/* The characters drawn before a resumed run line up with the text from
+   its start (one per UTF-16 unit, which a letter outside the Basic
+   Multilingual Plane is not). */
+function hlBeforeFits(r) {
+  return Array.isArray(r.before) && r.before.length > 0 && r.before.length === (state._resumeFrom || 0);
+}
 function syncHighlights() {
   const next = highlightText();
   if (!next && !hlModule) return;
   const host = {
     textEl,
-    getChars: () => (engine && engine.renderer ? engine.renderer.chars : null),
-    resumeFrom: () => state._resumeFrom || 0,
+    /* With the text a resumed run leaves behind (renderer.before), which
+       is the whole text up to the spot, so a highlight there shows too. */
+    getChars: () => {
+      const r = engine && engine.renderer;
+      if (!r) return null;
+      return hlBeforeFits(r) ? r.before.concat(r.chars) : r.chars;
+    },
+    resumeFrom: () => {
+      const r = engine && engine.renderer;
+      return r && hlBeforeFits(r) ? 0 : state._resumeFrom || 0;
+    },
     focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
   };
   (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))

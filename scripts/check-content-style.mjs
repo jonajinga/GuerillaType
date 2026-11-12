@@ -472,12 +472,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     chk(!got.includes("Green keys"), "J1 the help line no longer says Green keys", got.slice(0, 90));
     chk(!got.includes("Red keys"), "J1 the help line no longer says Red keys", got.slice(0, 90));
     chk(!/Gray keys/.test(got), "J1 the help line no longer says Gray keys");
-    chk(got.includes("Pale keys are clean."),
-        "J1 it names the pale end of the ink ramp", got.slice(0, 60));
-    chk(got.includes("darker a key, the slower or more error-prone it was"),
-        "J1 it names the dark end of the ink ramp");
-    chk(got.includes("Keys with fewer than two samples are left unfilled"),
-        "J1 it says what a key with no data looks like");
+    /* The page keeps one line; the guide holds the whole account
+       (12 November 2026), and J4 checks it there. */
+    chk(got.includes("Darker keys are slower or miss more."),
+        "J1 it names the dark end of the ink ramp", got.slice(0, 60));
+    chk(/href="?\/guide\/#keyboard-heatmap/.test(await p.content()), "J1 and links to the guide's account of it");
     chk(!got.includes("—") && !got.includes("–"),
         "J1 the new sentence carries no em or en dash");
   }
@@ -647,15 +646,15 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(!/Red keys are weak/.test(got.page), "J4 the guide no longer says Red keys are weak");
   chk(!/Green\/muted keys are strong/.test(got.page), "J4 the guide no longer says Green/muted keys are strong");
   if (got.para !== null) {
-    chk(got.para.includes("Pale keys are clean."),
+    chk(got.para.includes("A pale key is clean."),
         "J4 the guide names the pale end of the ink ramp", got.para.slice(0, 70));
-    chk(got.para.includes("darker a key, the slower or more error-prone it was"),
+    chk(got.para.includes("A darker key is slower or less accurate"),
         "J4 the guide names the dark end of the ink ramp");
-    chk(got.para.includes("Keys with fewer than two samples are left unfilled"),
+    chk(got.para.includes("A key with fewer than two samples is left unfilled"),
         "J4 the guide says what a key with no data looks like");
     chk(!got.para.includes("—") && !got.para.includes("–"),
         "J4 the guide's new sentence carries no em or en dash");
-    chk(got.para.includes("Per-key error rate or speed (toggle), rendered on a layout matrix."),
+    chk(got.para.includes("Each key\u2019s error rate or speed, as you choose, drawn on your layout."),
         "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
   }
   await ctx.close();

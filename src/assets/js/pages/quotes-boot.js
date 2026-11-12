@@ -190,6 +190,7 @@ clearBtn.addEventListener("click", async () => {
     message: `This takes ${marks}. Your favorites and ratings stay. It cannot be undone.`,
     confirmLabel: "Clear marks",
     danger: true,
+    typed: "clear",
   });
   if (!ok) return;
   updateActive((p) => {
@@ -341,6 +342,7 @@ collsGrid.addEventListener("click", async (e) => {
       message: "The collection is deleted. The quotes in it are not.",
       confirmLabel: "Delete collection",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     deleteCollection(id);

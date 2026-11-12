@@ -197,7 +197,10 @@ const where = (p, pg, hash) => p.evaluate(([id, hash]) => {
   const bar = document.getElementById(`${id}-bar`);
   const sticky = getComputedStyle(bar).position === "sticky" && getComputedStyle(document.querySelector(`#${id}-bar .contents__toggle`)).display !== "none";
   return {
-    top: Math.round(el.getBoundingClientRect().top),
+    /* The heading is what the list puts under the header: a group of
+       Settings is a card with room above its heading, and its edge may
+       sit a little under the header. */
+    top: Math.round((/^H[1-6]$/.test(el.tagName) ? el : (el.querySelector("h2, h3") || el)).getBoundingClientRect().top),
     header: Math.round(document.getElementById("site-header").getBoundingClientRect().bottom),
     bar: sticky ? Math.round(bar.getBoundingClientRect().bottom) : null,
     focusInSection: el.contains(a) && /^H[23]$/.test(a.tagName),

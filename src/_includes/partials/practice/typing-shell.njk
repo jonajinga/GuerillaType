@@ -129,11 +129,13 @@
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">words</button>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">quote</button>
           {#- The three tests, then the two kinds of practice the bar also
-              starts (the owner's decision of 1 November 2026): zen and
-              adaptive set no test best, and their tooltips say so. -#}
+              starts (the owner's decision of 1 November 2026): zen,
+              adaptive and letters (9 November) set no test best, and
+              their tooltips say so. -#}
           <span class="mode-bar__divider" aria-hidden="true"></span>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-tip="<strong>Zen</strong><br>Practice: type with no clock, and press <kbd>Esc</kbd> to end. Zen sets no test best.">zen</button>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive" data-tip="<strong>Adaptive</strong><br>Practice: words chosen for the keys that slow you down. Adaptive sets no test best.">adaptive</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="letters" data-tip="<strong>Letters</strong><br>Practice: start with six letters, and unlock the next when they are all fast enough. The letter you are least sure of is in every word. Letters sets no test best.">letters</button>
         </div>
 
         <div class="mode-bar__cluster" data-for="time">
@@ -178,18 +180,18 @@
            because the registry carries some sixty language lists and a row
            of buttons cannot; a native select also brings type-ahead and
            the phone's own picker. Shown while the words come from a
-           list (time, words, zen, adaptive). #}
+           list (time, words, zen, adaptive, letters). #}
         {# Tape (decision 16): one line of words that slides past a
            still cursor, for any test but a ranked run. A way of
            showing the test, not a test of its own, so in the bar it
            lives in More; this group is the phone sheet's copy of it,
            and the bar hides it (test-bar.css). #}
-        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen quote adaptive">
+        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen quote adaptive letters">
           <span class="mode-bar__label" id="tt-mb-display">Display</span>
           <button type="button" class="mode-bar__opt" id="tt-tape-opt" aria-pressed="false" tabindex="0">tape</button>
         </div>
 
-        <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive">
+        <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive letters">
           <span class="mode-bar__label" id="tt-mb-list">Word list</span>
           <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
             {% for g in wordlistGroups %}
@@ -206,7 +208,7 @@
            test-rules.js: standard, assisted, expert or master), as a
            quiet button after the word list; pressed, it opens the Test
            rules dialog below (practice-boot.js, the rules section). #}
-        <div class="mode-bar__group mode-bar__group--rules" data-group="rules" data-for="time words quote zen adaptive">
+        <div class="mode-bar__group mode-bar__group--rules" data-group="rules" data-for="time words quote zen adaptive letters">
           <span class="mode-bar__label" id="tt-mb-rules">Rules</span>
           <button type="button" class="mode-bar__opt mode-bar__rules" id="tt-rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard" data-tip="<strong>Test rules</strong><br>How this test judges your keys. Each rule level keeps its own personal bests.">{% inlineSvg "scale" %}<span class="mode-bar__rules-word" id="tt-rules-word">standard</span></button>
         </div>
@@ -265,7 +267,7 @@
           part C): plays and pauses the sound chosen in Sound. Shown only
           while one is chosen, by html[data-bg-sound], which the head sets
           from tt:bg before anything is drawn, so it never arrives late. -#}
-      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" aria-label="Background sound" aria-pressed="false" data-tip="<strong>Background sound</strong><br>Press to play."><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" data-bg-control aria-label="Background sound" aria-pressed="false" data-tip="<strong>Background sound</strong><br>Press to play."><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
       <div class="test-bar__more">
         <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
         {# The rest of what a test can do (decision 17), as a menu:
@@ -415,7 +417,7 @@
         var mode = fromUrl ? q.get("mode") : (saved.m || "time");
         var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked"];
         for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
-        var shown = { time: "time", words: "words", quote: "quote", zen: "zen", adaptive: "adaptive", tape: "time", "tape-zen": "zen" }[mode];
+        var shown = { time: "time", words: "words", quote: "quote", zen: "zen", adaptive: "adaptive", letters: "letters", tape: "time", "tape-zen": "zen" }[mode];
         var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
         var wds = parseInt(fromUrl ? q.get("words") : saved.w, 10) || 25;
         var qlen = (fromUrl ? q.get("quote") : saved.q) || "medium";
@@ -443,12 +445,12 @@
         if (!pick("data-duration", dur)) mb.querySelector('[data-custom="duration"]').value = dur;
         if (!pick("data-words", wds)) mb.querySelector('[data-custom="words"]').value = wds;
         pick("data-quote", qlen);
-        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive" }[shown];
+        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
         d.getElementById("tt-mode-summary-text").textContent = label;
         /* The rule level, when it is not standard (practice-boot.js keeps
-           it in tt:first-test: u for a test, uz for zen and adaptive,
+           it in tt:first-test: u for a test, uz for zen, adaptive and letters,
            where difficulty and the minimums count only when added). */
-        var rule = shown === "zen" || shown === "adaptive" ? saved.uz : saved.u;
+        var rule = shown === "zen" || shown === "adaptive" || shown === "letters" ? saved.uz : saved.u;
         if (/^(assisted|expert|master|strict)$/.test(rule || "")) {
           var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
           if (rw && rb) { rw.textContent = rule; rb.setAttribute("aria-label", "Test rules: " + rule); }
@@ -843,7 +845,7 @@
            (draw, below), or by practice-boot.js, so it never shows and
            is then pushed down. */
         var kb = saved.k ? d.getElementById("tt-live-keyboard") : null;
-        var fixedBox = /^(time|zen|tape|tape-zen|adaptive)$/.test(set.mode) || (set.mode === "words" && !saved.a);
+        var fixedBox = /^(time|zen|tape|tape-zen|adaptive|letters)$/.test(set.mode) || (set.mode === "words" && !saved.a);
         var showKb = function () { if (kb) kb.hidden = false; };
         if (kb) {
           if (fixedBox) showKb();
@@ -909,20 +911,49 @@
             }
           }
         }
+        /* The text before a resumed run's spot (spotFrom, below): drawn
+           as typed ahead of it, as the renderer's setText draws it
+           (engine/resume-spot.js textBefore), so nothing moves when the
+           page's script takes over. */
+        var spotPrior = null;
         var draw = function (target, cls, kind, mode) {
-          var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
+          var inner = d.createElement("div"), prior = spotPrior, pp = prior ? prior.paras : [], list = Array.isArray(target) ? target : [target];
+          var blocks = Array.isArray(target) || pp.length > 0;
+          var lead = prior && prior.lead ? String(prior.lead) : "";
           inner.className = "tt-text__inner";
+          var paint = function (host, text, done) {
+            var ws = String(text).split(" "), pos = 0;
+            for (var w = 0; w < ws.length; w++) {
+              var we = d.createElement("span"), cs = Array.from(ws[w]), left = false;
+              we.className = "tt-word";
+              for (var c = 0; c < cs.length; c++) {
+                var ce = d.createElement("span");
+                ce.className = pos < done ? "tt-char tt-char--correct tt-char--before" : "tt-char";
+                if (pos >= done) left = true;
+                ce.textContent = cs[c]; we.appendChild(ce); pos += cs[c].length;
+              }
+              if (w < ws.length - 1) {
+                var sp = d.createElement("span");
+                sp.className = "tt-char tt-char--space" + (pos < done ? " tt-char--correct tt-char--before" : "");
+                if (pos >= done) left = true;
+                sp.innerHTML = "&nbsp;"; we.appendChild(sp); pos += 1;
+              }
+              if (done > 0 && !left) we.className += " tt-word--past tt-word--done tt-word--before";
+              host.appendChild(we);
+            }
+          };
+          for (var k = 0; k < pp.length; k++) {
+            var pe = d.createElement("div");
+            pe.className = "tt-paragraph" + (prior.joins && prior.joins[k] ? " tt-paragraph--joined" : "");
+            paint(pe, pp[k], Infinity);
+            inner.appendChild(pe);
+            var ps = d.createElement("span"); ps.className = "tt-char tt-char--space tt-char--paraspace tt-char--correct tt-char--before"; ps.innerHTML = "&nbsp;"; inner.appendChild(ps);
+          }
           for (var b = 0; b < list.length; b++) {
             var host = inner;
             if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph" + (target.joins && target.joins[b] ? " tt-paragraph--joined" : ""); }
-            var ws = String(list[b]).split(" ");
-            for (var w = 0; w < ws.length; w++) {
-              var we = d.createElement("span"), cs = Array.from(ws[w]);
-              we.className = "tt-word";
-              for (var c = 0; c < cs.length; c++) { var ce = d.createElement("span"); ce.className = "tt-char"; ce.textContent = cs[c]; we.appendChild(ce); }
-              if (w < ws.length - 1) { var sp = d.createElement("span"); sp.className = "tt-char tt-char--space"; sp.innerHTML = "&nbsp;"; we.appendChild(sp); }
-              host.appendChild(we);
-            }
+            if (b === 0 && lead) paint(host, lead + String(list[b]), lead.length);
+            else paint(host, list[b], 0);
             if (blocks) {
               inner.appendChild(host);
               if (b < list.length - 1) { var sep = d.createElement("span"); sep.className = "tt-char tt-char--space tt-char--paraspace"; sep.innerHTML = "&nbsp;"; inner.appendChild(sep); }
@@ -938,11 +969,11 @@
           tx.appendChild(caret);
           /* Highlight (data-look "word"): the first word is the current
              one, and the stylesheet bands the words after it. */
-          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word"); if (fw) fw.classList.add("tt-word--current"); }
+          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word:not(.tt-word--before)"); if (fw) fw.classList.add("tt-word--current"); }
           showKb();
           st.setAttribute("data-mode", mode);
           st.setAttribute("data-state", "ready");
-          var first = tx.querySelector(".tt-char");
+          var first = tx.querySelector(".tt-char:not(.tt-char--before)");
           if (first) {
             if (curLetter) first.classList.add("tt-char--cursor");
             var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
@@ -1098,11 +1129,26 @@
           return { target: t.slice(at), offset: at, skip: 0 };
         };
         window.__ttSpotSlice = spotCut;
+        /* textBefore in engine/resume-spot.js, by hand: what lies before
+           the spot, { paras, lead }. */
+        var spotBefore = function (t, off) {
+          if (Object.prototype.toString.call(t) === "[object Array]") {
+            var acc = 0;
+            for (var i = 0; i < t.length; i++) {
+              var s = String(t[i]), end = acc + s.length;
+              if (off <= end) { var pp = []; for (var j = 0; j < i; j++) pp.push(String(t[j])); return { paras: pp, lead: s.slice(0, off - acc) }; }
+              acc = end + 1;
+            }
+            return null;
+          }
+          return { paras: [], lead: String(t).slice(0, off) };
+        };
+        window.__ttSpotBefore = spotBefore;
         var spotFrom = function (key, t) {
           /* Type this book (the reader): the spot in the address wins,
              as practice-boot.js has it (resumeAt, startAt). */
           var at = parseInt(q.get("at"), 10);
-          if (at > 0) { var ca = spotCut(t, at); return ca ? ca.target : t; }
+          if (at > 0) { var ca = spotCut(t, at); if (!ca) return t; spotPrior = spotBefore(t, ca.offset); return ca.target; }
           try {
             var raw = localStorage.getItem("tt:profiles") || "";
             if (raw.indexOf('"' + key + '"') === -1) return t;
@@ -1114,7 +1160,9 @@
             var r = a && a.resume && a.resume[key];
             if (!r || !(Number(r.offset) > 0) || Number(r.offset) >= len || Number(r.len) !== len) return t;
             var c = spotCut(t, r.offset);
-            return c ? c.target : t;
+            if (!c) return t;
+            spotPrior = spotBefore(t, c.offset);
+            return c.target;
           } catch (e) { return t; }
         };
 
@@ -1238,6 +1286,7 @@
                 for (var s = 0; s < slice.length; s++) { var ls = String(slice[s].text).split("\n"); for (var k = 0; k < ls.length; k++) { target.push(ls[k]); joins.push(k < ls.length - 1); } }
                 target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
                 if (target && target.length && typeof target !== "string") target.joins = joins.slice(joins.length - target.length);
+                if (spotPrior) spotPrior.joins = joins.slice(0, spotPrior.paras.length);
                 counter = "Page " + (page + 1) + " of " + (starts ? starts.length : Math.max(1, Math.ceil(info.n / 6)));
               } else {
                 var at = 0;
@@ -1246,6 +1295,7 @@
                 var one = String(paras[at].text).split("\n");
                 target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, one.length > 1 ? one : paras[at].text);
                 if (one.length > 1 && typeof target !== "string") { var oj = []; for (var q = 0; q < one.length; q++) oj.push(q < one.length - 1); target.joins = oj.slice(oj.length - target.length); }
+                if (spotPrior && one.length > 1) { spotPrior.joins = []; for (var rj = 0; rj < spotPrior.paras.length; rj++) spotPrior.joins.push(true); }
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");

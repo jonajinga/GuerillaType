@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* Open and free: no payments anywhere, and the site's own work in the
+/* Free: no payments anywhere, and the site's own work in the
    public domain (the owner's decisions of 8 November 2026).
 
    It used to check the support page against its data file. The site now
    takes no payments of any kind, so that page, its wall of names and the
-   data behind them are gone, and the site's own code and words are
+   data behind them are gone, and the site's own words are
    dedicated to the public domain under CC0 1.0. This gate reads the
    source and the built site, and checks:
 
@@ -19,17 +19,17 @@
      C. The pages that say so say so: the terms, the guide's About this
         site, and the contact page, whose line says the best support is
         feedback.
-     D. The license: the license page dedicates the site's own code and
+     D. The license: the license page dedicates the site's own
         words to the public domain under CC0 1.0 and links the legal
         code; the repository's LICENSE is the CC0 1.0 legal code;
         package.json says CC0-1.0; THIRD-PARTY-NOTICES.md says what the
         dedication covers; and no built page claims a copyright for the
         site or speaks of a license it had before (the "license history"
         group of scripts/lib/public-clean-terms.json).
-     E. Contributions are invited (the owner's decision of 8 November
-        2026): the guide's About this site and the contact page say that
-        anyone may help improve the site, and link to the repository and
-        its CONTRIBUTING.md.
+     E. Help comes through the contact form, not GitHub (12 November
+        2026), and the site does not speak of open source (the owner's
+        request of 12 November 2026): no page says the code is public or
+        open, or links to the repository.
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
           npm run support-copy */
@@ -165,15 +165,31 @@ for (const f of all) {
 }
 chk(claims.length === 0, "no page claims a copyright for the site or speaks of an earlier license", claims.slice(0, 4).join(" | "));
 
-console.log("\nE. anyone may help");
-const REPO = "https://github.com/jonajinga/GuerillaType";
-for (const route of ["/guide/", "/contact/"]) {
-  say(route, "The code and the site's own words are in the public domain, so anyone may help improve them.");
-  const html = page(route) || "";
-  const linked = (u) => new RegExp(`href="?${u.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}["\\s>]`).test(html);
-  chk(linked(REPO) && linked(`${REPO}/blob/main/CONTRIBUTING.md`), `${route} links to the repository and its CONTRIBUTING.md`);
+console.log("\nE. help comes through the contact form; the site does not speak of open source");
+{
+  const OPEN = /open[- ]source|source code|anyone may help|code and (?:its|the site's) own words|own code and words|github\.com\/[^"\s]*guerillatype/i;
+  for (const route of ["/guide/", "/contact/", "/terms/", "/why-contribute/", "/sitemap/", "/"]) {
+    const html = page(route) || "";
+    const m = text(html).match(OPEN);
+    chk(!m, `${route} does not speak of open source or of the code as public`, m ? m[0] : "");
+  }
+  chk(/href="?\/contact\/["\s>]/.test(page("/guide/") || ""), "the guide sends feedback to the contact page");
 }
-chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "the repository has the CONTRIBUTING.md they link to");
+{
+  // No page invites GitHub contributions: no link into the repository.
+  const bad = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) {
+    const p = join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== "og") walk(p); }
+    else if (e.name.endsWith(".html") && /github\.com\/[^"\s]*guerillatype/i.test(readFileSync(p, "utf8"))) bad.push(p.slice(SITE.length));
+  } };
+  walk(SITE);
+  chk(bad.length === 0, "no page links to the repository on GitHub", bad.slice(0, 4).join(", "));
+}
+for (const gone of ["CODE_OF_CONDUCT.md", ".github/ISSUE_TEMPLATE", ".github/pull_request_template.md"]) {
+  chk(!existsSync(join(ROOT, gone)), `the repository no longer carries ${gone}`);
+}
+chk(existsSync(join(ROOT, "CONTRIBUTING.md")), "CONTRIBUTING.md says contributions come through the contact form");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -51,6 +51,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -378,7 +379,7 @@ try {
   chk((await cardState()).handle === secondHandle, "signing in again reaches the same account", (await cardState()).handle);
   await page.click("#signout-all");
   await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
-  await page.click("dialog[open] [data-ok]");
+  await confirmOk(page, "dialog[open] [data-ok]");
   await page.waitForTimeout(700);
   chk((await cardState()).signedOut, "Sign out everywhere signs this browser out");
   const otherStatus = await otherPage.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
@@ -400,7 +401,7 @@ try {
   await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
   const warning = await page.evaluate(() => document.querySelector("dialog[open]").textContent);
   chk(/cannot be undone/.test(warning) && /this browser is not touched/.test(warning), "Delete account warns that it is permanent and leaves the browser copy alone");
-  await page.click("dialog[open] [data-ok]");
+  await confirmOk(page, "dialog[open] [data-ok]");
   await page.waitForTimeout(900);
   st = await cardState();
   chk(st.signedOut && /has been deleted/.test(st.status) && (await sessionCache()) === null, "the account is deleted and the page says so", st.status);

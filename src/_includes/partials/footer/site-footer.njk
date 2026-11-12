@@ -6,6 +6,14 @@
     narrowest phones. check-menu-coverage counts these links as a first
     click: a page the footer reaches is one click from every page. -#}
 <footer class="site-footer" role="contentinfo">
+  {#- People online, on the home page only (TODO.md, section 5a): Umami's
+      count of visitors on the site now, from /api/online
+      (functions/api/online.js), filled in by assets/js/online.js. The
+      line keeps its height while empty and is only made visible, so it
+      never moves the page; below site.online.min it stays hidden. -#}
+  {%- if pageSlug == "home" %}
+  <p class="site-footer__online" id="site-online" data-min="{{ site.online.min }}"></p>
+  {%- endif %}
   <nav class="site-footer__nav" aria-label="More">
     <ul class="site-footer__links">
       {%- for i in navigation.footer %}

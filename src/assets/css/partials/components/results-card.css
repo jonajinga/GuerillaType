@@ -315,3 +315,22 @@
 .challenge-hud__name{font-family:var(--font-display);font-weight:var(--fw-semibold);color:var(--fg-0);font-size:var(--fs-500)}
 .challenge-hud__goal{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .challenge-hud__blurb{flex-basis:100%;margin-top:.2rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+
+/* Letter practice: what unlocked, the strip of letters, and a table of
+   each unlocked letter (practice-boot.js, lettersCardHtml). */
+.results__letters{margin:0 0 var(--space-3);padding:.65rem .8rem;background:var(--bg-1);border-radius:var(--radius-sm)}
+.results__letters-title{margin:0 0 .25rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.results__letters .results__note{margin-bottom:.5rem}
+.letter-strip--card{font-size:var(--fs-300)}
+.letter-strip--card .letter-strip__key{padding:.15rem .3rem;border:1px solid var(--rule-soft);border-radius:var(--radius-sm)}
+.letter-strip--card .letter-strip__key--focus{border-color:var(--accent)}
+.results__letters-more{margin-top:.5rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.results__letters-more > summary{cursor:pointer;color:var(--fg-2)}
+.letters-table{width:100%;max-width:28rem;margin:.4rem 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.letters-table th,.letters-table td{padding:.2rem .5rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-weight:normal}
+.letters-table thead th{color:var(--fg-2)}
+.letters-table tbody th{font-family:var(--font-typing);color:var(--fg-0)}
+.letters-table .r{text-align:right}
+.letters-table__focus th{color:var(--accent)}
+.letters-table__tag{font-family:var(--font-sans);font-size:.85em;color:var(--fg-2)}
+.results__letters-hint{margin:.25rem 0 0;color:var(--fg-2)}
