@@ -130,7 +130,7 @@ function mount() {
       box.value = l.raw;
       split.value = l.split;
       order.value = l.order;
-      title.textContent = `Change "${l.name}"`;
+      title.textContent = `Change “${l.name}”`;
       save.textContent = "Save changes";
       cancel.hidden = false;
       error.hidden = true;
