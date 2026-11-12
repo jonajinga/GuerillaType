@@ -46,6 +46,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -112,7 +113,7 @@ async function typeRun(page, url) {
 }
 async function confirmDialog(page) {
   await page.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
-  await page.click("dialog[open] [data-ok]");
+  await confirmOk(page, "dialog[open] [data-ok]");
 }
 
 /* ================================================================ local */

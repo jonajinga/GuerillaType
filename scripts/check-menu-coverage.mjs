@@ -339,8 +339,13 @@ const learnLinks = [
   ...learn.groups.flatMap((g) => g.items).filter((i) => i.id === "next-lesson").map((i) => [i.label, i.href]),
   ...learn.groups.map((g) => [g.label, (g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href)) || {}).href]),
 ];
+/* Compete, with accounts on, has a tab and a sheet of every link of its
+   section, as Library does (release 5, 12 November 2026). */
+const compete = nav.sections.find((s) => s.id === "compete");
+const competeLinks = compete ? compete.groups.flatMap((g) => g.items.map((i) => [i.label, i.href])) : [];
 const sheetOf = phoneSurf.sheetOf || {};
-chk((phoneSurf.tabs || []).length === 2 + libraryLinks.length + learnLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the Learn and Library tabs' sheets, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
+if (compete) chk(JSON.stringify(sheetOf.compete || []) === JSON.stringify(competeLinks), "H. the Compete tab's sheet holds the Compete menu's links, in order", JSON.stringify(sheetOf.compete || []));
+chk((phoneSurf.tabs || []).length === 2 + libraryLinks.length + learnLinks.length + competeLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the tabs' sheets, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
 chk(JSON.stringify(sheetOf.library || []) === JSON.stringify(libraryLinks), "H. the Library tab's sheet holds the Library menu's links, in order", JSON.stringify(sheetOf.library || []));
 chk(JSON.stringify(sheetOf.learn || []) === JSON.stringify(learnLinks) && learnLinks.map(([l]) => l).join() === "Next lesson,Lessons,Drills,Challenges,Games",
   "H. the Learn tab's sheet holds Next lesson, Lessons, Drills, Challenges and Games, each to its page in the Learn menu", JSON.stringify(sheetOf.learn || []));

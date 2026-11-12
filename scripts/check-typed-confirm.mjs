@@ -172,7 +172,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     console.log("\nC. Delete everything on /settings/");
     await p.evaluate(() => localStorage.setItem("tt:typed-confirm-probe", "1"));
     await p.click("#reset-all");
-    await p.waitForTimeout(150);
+    await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 }).catch(() => {});
     const real = await st();
     chk(real.open && real.label === "To confirm, type delete" && real.disabled, "it asks for the word", JSON.stringify({ o: real.open, l: real.label }));
     await p.click("#confirm-modal [data-cancel]");

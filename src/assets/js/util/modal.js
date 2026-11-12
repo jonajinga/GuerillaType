@@ -117,6 +117,7 @@ export function confirmModal({
   const word = String(typed || "");
   box.hidden = !word;
   input.value = "";
+  input.dataset.word = word;
   const matches = () => !word || input.value.trim() === word;
   const paintTyped = () => {
     const ok = matches();

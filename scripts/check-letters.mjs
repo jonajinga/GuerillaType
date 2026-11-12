@@ -42,6 +42,7 @@ import { isBlocked, BLOCKED_EN } from "../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../src/assets/js/engine/wordfilter-langs.js";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { SHOWN_LISTS } from "../lib/wordlist-registry.js";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => {
@@ -361,7 +362,7 @@ if (!B) {
   chk(pr.letters["en:qwerty"].open === order.join(""), "Unlock every letter unlocks them all");
   await p.click("#letters-reset");
   await p.waitForSelector(".info-modal button[data-ok]", { state: "visible", timeout: 5000 });
-  await p.click(".info-modal button[data-ok]");
+  await confirmOk(p, ".info-modal button[data-ok]");
   await p.waitForTimeout(400);
   pr = await prof();
   chk(!pr.letters["en:qwerty"] && !!pr.letters["en:dvorak"] && pr.resets && pr.resets["letters:en:qwerty"], "Reset letter progress clears this language and layout only, and leaves a note for sync", JSON.stringify(Object.keys(pr.letters)));

@@ -62,6 +62,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const TASK = "custom-chapters";
 const PORT = Number(process.env.PORT)
@@ -677,7 +678,7 @@ chk(beforeDelete.includes(`custom:${id}`), "L. its progress is in bookProgress b
   JSON.stringify(beforeDelete));
 await page.click(`.saved-item [data-action="delete"][data-id="${id}"]`);
 await need("dialog[open] [data-ok]", "L. the delete confirmation opened", 15000);
-await page.click("dialog[open] [data-ok]");
+await confirmOk(page, "dialog[open] [data-ok]");
 await page.waitForTimeout(800);
 const afterDelete = await progressKeys();
 chk(!afterDelete.includes(`custom:${id}`),
