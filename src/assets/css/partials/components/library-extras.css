@@ -5,6 +5,7 @@
 
 /* ── Reading and typing times (partials/time.njk) ─────────────────── */
 .time-est{font-variant-numeric:tabular-nums}
+.time-est__part{display:inline-block;max-width:100%}
 .book-header__time{margin-top:var(--space-1)}
 .corpus-page__time{margin:var(--space-1) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;max-width:none}
 .book-reader__time{margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);max-width:none}
@@ -54,7 +55,7 @@
 .results__goal[data-met]{color:var(--fg-0)}
 
 /* ── A picture, larger (util/picture-viewer.js) ───────────────────── */
-.item-cover__open{display:block;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
+.item-cover__open{display:block;width:fit-content;max-width:100%;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
 .item-cover__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .lib-item__cover[data-cover]{cursor:zoom-in}
 dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}

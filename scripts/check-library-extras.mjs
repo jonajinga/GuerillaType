@@ -178,7 +178,9 @@ const BOOK = "dracula";
 console.log("\nD. a book's page");
 {
   const html = await (await fetch(`${B}/library/${BOOK}/`)).text();
-  chk(/id="book-time" data-time-est data-time-chars="\d+" data-time-words="\d+">About [^<]+ to read · about [^<]+ to type at <span data-speed-wpm="40">40 wpm<\/span><\/p>/.test(html), "D. the HTML gives the time at 40 wpm, true for anyone");
+  /* The minifier may drop quotes and order attributes its own way. */
+  const tag = (html.match(/<p\b[^>]*\bid="?book-time"?[^>]*>/) || [""])[0];
+  chk(/data-time-est/.test(tag) && /data-time-chars="?\d+/.test(tag) && /data-time-words="?\d+/.test(tag) && /id="?book-time"?[^>]*><span class="?time-est__part"?>About [^<]+ to read<\/span> · <span class="?time-est__part"?>about [^<]+ to type at <span data-speed-wpm="?40"?>40 wpm<\/span><\/span>/.test(html), "D. the HTML gives the time at 40 wpm, true for anyone", tag);
   if (SIMILAR) chk(/<section class="similar" aria-labelledby="similar-title">\s*<h2 class="similar__title" id="similar-title">Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
   else chk(!/class="similar"/.test(html), "D. Similar books is held back: not in the HTML");
   const { ctx, page, errors } = await fresh();
@@ -231,8 +233,8 @@ console.log("\nE. the library");
   } else chk(await page.$("#library-rec") === null, "E. Recommended for you is held back: not on the page");
   const basis = await page.textContent("[data-time-basis]");
   chk(basis === "Typing times at 40 wpm.", "E. the line above the list names the speed", basis);
-  const rows = await page.$$eval("#library-list .library-row", (rs) => [rs.length, rs.filter((r) => / · about [\d,.]+ (hours|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)).length]);
-  chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", rows.join(" of "));
+  const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · about [\d,.]+ (hours?|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
+  chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", `${rows[1]} of ${rows[0]} ${rows[2]}`);
   await seed(page, RUNS + ` p.bookProgress = { '${BOOK}': { typed: { '0:p0': { at: new Date().toISOString() } } } };`, 50);
   await page.reload({ waitUntil: "networkidle" });
   if (SIMILAR) {
@@ -377,7 +379,7 @@ console.log("\nH. a cover, larger");
   chk(got.length === 0, "H. a page's own cover fetches nothing more");
   await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
   chk(got.length === 0, "H. a list loads no larger picture up front");
-  const thumb = page.locator('#library-list .lib-item__cover[data-cover]').first();
+  const thumb = page.locator('#library-list .lib-item:not([hidden]) .lib-item__cover[data-cover]').first();
   await thumb.click();
   await page.waitForSelector("dialog.pv[open]", { timeout: 5000 }).catch(() => {});
   const lv = await page.evaluate(() => { const d = document.querySelector("dialog.pv"); return d && d.open && d.querySelector(".pv__img").getAttribute("src"); });

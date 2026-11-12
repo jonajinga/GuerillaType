@@ -829,7 +829,12 @@ export default function (eleventyConfig) {
      paint puts into the person's unit (base.njk), and util/time-fill.js
      writes the person's own over it. */
   const SPEED_HTML = `<span data-speed-wpm="${DEFAULT_WPM}">${DEFAULT_WPM} wpm</span>`;
-  eleventyConfig.addFilter("timeLine", (chars, words) => timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML }));
+  /* Each half of the line kept whole where it fits (.time-est__part), so
+     the line breaks at its dot or not at all, the same in every font: a
+     font arriving late cannot move "40 wpm" to another line (check-covers,
+     a layout shift on a phone). util/time-fill.js writes the same. */
+  const timeParts = (t) => t.split(" · ").map((x) => `<span class="time-est__part">${x}</span>`).join(" · ");
+  eleventyConfig.addFilter("timeLine", (chars, words) => timeParts(timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML })));
   eleventyConfig.addFilter("scopedTime", (label, chars, words) => scopedLine({ label, chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM }));
   eleventyConfig.addFilter("typeTime", (chars) => typeTime(Number(chars) || 0, DEFAULT_WPM));
   eleventyConfig.addFilter("countWords", (text) => countWords(Array.isArray(text) ? text.join(" ") : text));

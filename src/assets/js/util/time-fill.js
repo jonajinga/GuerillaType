@@ -68,8 +68,19 @@ export function fillTimes(root, profile) {
   if (!r || !r.querySelectorAll) return;
   const s = speedNow(profile);
   const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  /* A whole line, each half in its own .time-est__part, as the HTML has
+     it (eleventy.config.js, timeLine). */
+  const putParts = (el, t) => {
+    if (el.textContent === t && el.querySelector(".time-est__part")) return;
+    el.replaceChildren(...t.split(" · ").flatMap((x, i) => {
+      const s = document.createElement("span");
+      s.className = "time-est__part";
+      s.textContent = x;
+      return i ? [" · ", s] : [s];
+    }));
+  };
   r.querySelectorAll("[data-time-est]").forEach((el) => {
-    put(el, timeLine({ chars: numAttr(el, "data-time-chars") || 0, words: numAttr(el, "data-time-words") || 0, left: numAttr(el, "data-time-left"), wpm: s.wpm, speed: s.speed, own: s.own }));
+    putParts(el, timeLine({ chars: numAttr(el, "data-time-chars") || 0, words: numAttr(el, "data-time-words") || 0, left: numAttr(el, "data-time-left"), wpm: s.wpm, speed: s.speed, own: s.own }));
   });
   r.querySelectorAll("[data-time-scoped]").forEach((el) => {
     put(el, scopedLine({ label: el.getAttribute("data-time-label") || "This part", chars: numAttr(el, "data-time-chars") || 0, words: numAttr(el, "data-time-words") || 0, wpm: s.wpm }));
