@@ -11,7 +11,7 @@
         wider (768x1024, 1024x768, 1440x900), in landscape (844x390,
         740x360, 667x375, 568x320) or at 400% zoom (320x256); below
         768 px without it, the header carries a Menu button instead.
-        From 768 px the header holds the four sections, and Settings and
+        From 768 px the header holds the four sections (five with accounts on: Compete), and Settings and
         You are icon buttons at its top right (the owner's request of 7
         November 2026), each 44 by 44 and named; below 768 px neither is
         in the header, which the bar and the phone menu stand in for.
@@ -116,8 +116,10 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   const TAGS = ACCOUNTS ? "A,BUTTON,BUTTON,BUTTON,A,BUTTON" : "A,BUTTON,BUTTON,A,BUTTON";
   chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "six" : "five"} tabs with their names`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56), `${w}x${h}: every tab is at least 56 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
-  const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
-  chk(clipped.length === 0, `${w}x${h}: every label fits on one line`, clipped.join(", "));
+  /* Measured in bold, as the current tab's label is drawn. */
+  const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
+  chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
+  await p.$$eval("#tab-bar .tab-bar__label", (els) => els.forEach((l) => { l.style.fontWeight = ""; }));
   chk(tabs.map((t) => t.tag).join() === TAGS, `${w}x${h}: two links and the rest buttons (Learn, Library${ACCOUNTS ? ", Compete" : ""} and Menu open a sheet)`, tabs.map((t) => t.tag).join());
   if (ACCOUNTS) {
     const sheet = await p.$$eval("#compete-sheet .tab-sheet__link", (els) => els.map((a) => a.textContent.trim()));
@@ -144,7 +146,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === 4, `${w}x${h}: the header holds the four sections`, sections);
+    chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();

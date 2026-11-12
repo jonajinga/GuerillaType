@@ -170,7 +170,10 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
 
   if (w === 1280) {
     console.log("\nC. Delete everything on /settings/");
-    await p.evaluate(() => localStorage.setItem("tt:typed-confirm-probe", "1"));
+    /* The dialogs above came from a second copy of modal.js (the site
+       loads it with a version query), so they made their own element
+       with the same id. It goes, leaving the site's own. */
+    await p.evaluate(() => { document.querySelectorAll("#confirm-modal").forEach((d) => d.remove()); localStorage.setItem("tt:typed-confirm-probe", "1"); });
     await p.click("#reset-all");
     await p.waitForSelector("#confirm-modal[open]", { timeout: 10000 }).catch(() => {});
     const real = await st();
