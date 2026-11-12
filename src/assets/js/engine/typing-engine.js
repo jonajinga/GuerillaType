@@ -881,13 +881,17 @@ export class TypingEngine {
     let c = this.cursor;
     while (c > to) {
       let n = c - 1;
-      if (byWord) {
+      /* A hard choice's jump back over the space is one plain backspace:
+         a word backspace from just after a space would take the word
+         before as well. */
+      const overSpace = byWord && t[c - 1] === " ";
+      if (byWord && !overSpace) {
         let i = c - 1;
         while (i >= 0 && t[i] === " ") i--;
         while (i >= 0 && t[i] !== " ") i--;
         n = Math.max(to, i + 1);
       }
-      this._klog(byWord ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
+      this._klog(byWord && !overSpace ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
       c = n;
     }
     this.renderer.setUntyped(at);

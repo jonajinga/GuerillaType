@@ -340,7 +340,9 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 .tt-text[data-typos="both"] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* Hide extra letters: nothing drawn under a space typed wrong; its tint
    still marks the mistake. */
-.tt-text[data-hide-extra] .tt-char--space.tt-char--incorrect::after{content:none}
+/* As specific as the rules above, which it must beat: a letter typed
+   where a space belongs is not drawn under the space. */
+.tt-text[data-hide-extra] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:none}
 /* Whitespace mark — driven by `data-whitespace` on <html>. The mark
    is rendered as a ::before overlay positioned absolutely so it doesn't
    add width — only the natural space character contributes layout
