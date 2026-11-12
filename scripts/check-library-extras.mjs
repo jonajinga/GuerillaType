@@ -49,6 +49,9 @@ process.on("unhandledRejection", (err) => { chk(false, "unhandled rejection", er
 const T = await mod("src/assets/js/util/time-text.js");
 const F = await mod("src/assets/js/util/time-fill.js");
 const G = await mod("src/assets/js/engine/daily-goal.js");
+/* Similar books and Recommended for you are held back for their own
+   release (src/_data/held.js): until then the pages must not show them. */
+const SIMILAR = (await mod("src/_data/held.js")).default.similar;
 
 /* ── A ── */
 console.log("A. reading and typing times");
@@ -176,7 +179,8 @@ console.log("\nD. a book's page");
 {
   const html = await (await fetch(`${B}/library/${BOOK}/`)).text();
   chk(/id="book-time" data-time-est data-time-chars="\d+" data-time-words="\d+">About [^<]+ to read · about [^<]+ to type at <span data-speed-wpm="40">40 wpm<\/span><\/p>/.test(html), "D. the HTML gives the time at 40 wpm, true for anyone");
-  chk(/<section class="similar" aria-labelledby="similar-title">\s*<h2 class="similar__title" id="similar-title">Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
+  if (SIMILAR) chk(/<section class="similar" aria-labelledby="similar-title">\s*<h2 class="similar__title" id="similar-title">Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
+  else chk(!/class="similar"/.test(html), "D. Similar books is held back: not in the HTML");
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
   const t0 = await page.textContent("#book-time");
@@ -201,12 +205,14 @@ console.log("\nD. a book's page");
   await page.reload({ waitUntil: "networkidle" });
   const t2 = await page.textContent("#book-time");
   chk(/left to type at 300 cpm, your recent speed$/.test(t2) && hours(t2) < hours(t1), "D. part typed: the time left from the place", t2);
+  if (SIMILAR) {
   const links = await page.$$eval(".similar .lib-item__title", (as) => as.map((a) => a.getAttribute("href")));
   chk(links.length >= 3 && links.length <= 6, "D. three to six similar books", links.length);
   const statuses = await Promise.all(links.map((h) => fetch(B + h).then((r) => r.status)));
   chk(statuses.every((s) => s === 200), "D. every similar book's link leads to its page", statuses.join(","));
   const why = await page.$$eval(".similar .lib-item__line", (ls) => ls.map((l) => l.textContent));
   chk(why.every((w) => / · (By the same author|Also .+|From the same years|Of a like length)$/.test(w)), "D. each says why", why.slice(0, 3).join(" | "));
+  }
   chk(errors.length === 0, "D. no page errors", errors.join(" "));
   await ctx.close();
 }
@@ -218,20 +224,24 @@ console.log("\nE. the library");
   const asked = [];
   page.on("request", (r) => { if (r.method() !== "GET" && new URL(r.url()).origin === new URL(B).origin) asked.push(r.method() + " " + r.url()); });
   await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
+  if (SIMILAR) {
   const head = await page.textContent("#library-rec-title");
   const items = await page.$$eval("#library-rec .rec__item", (li) => li.length);
   chk(head === "Short books to start with" && items >= 4, "E. a new visitor: short books to start with", `${head}, ${items}`);
+  } else chk(await page.$("#library-rec") === null, "E. Recommended for you is held back: not on the page");
   const basis = await page.textContent("[data-time-basis]");
   chk(basis === "Typing times at 40 wpm.", "E. the line above the list names the speed", basis);
   const rows = await page.$$eval("#library-list .library-row", (rs) => [rs.length, rs.filter((r) => / · about [\d,.]+ (hours|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)).length]);
   chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", rows.join(" of "));
   await seed(page, RUNS + ` p.bookProgress = { '${BOOK}': { typed: { '0:p0': { at: new Date().toISOString() } } } };`, 50);
   await page.reload({ waitUntil: "networkidle" });
+  if (SIMILAR) {
   await page.waitForFunction(() => document.getElementById("library-rec").dataset.personal === "true", null, { timeout: 8000 }).catch(() => {});
   const rec = await page.evaluate(() => ({ head: document.getElementById("library-rec-title").textContent, ids: [...document.querySelectorAll("#library-rec .rec__item")].map((li) => li.dataset.id), why: [...document.querySelectorAll("#library-rec .rec__why")].map((w) => w.textContent) }));
   chk(rec.head === "Recommended for you" && rec.ids.length >= 3, "E. with a book started: Recommended for you", `${rec.head}: ${rec.ids.join(", ")}`);
   chk(!rec.ids.includes(BOOK), "E. what has been started is left out");
   chk(rec.why.length && rec.why.every((w) => /^Like Dracula, which you started$/.test(w)), "E. each says which book it is like", rec.why[0]);
+  }
   const basis2 = await page.textContent("[data-time-basis]");
   chk(basis2 === "Typing times at 50 wpm, your recent speed.", "E. and the times are at the recent speed", basis2);
   const left = await page.textContent(`#library-list .library-row[data-id="${BOOK}"] [data-time-type]`);
@@ -275,7 +285,8 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
   }
   const story = await page.goto(`${B}/stories/`, { waitUntil: "domcontentloaded" }).then(() => page.$eval(".story-row .lib-item__title", (a) => a.getAttribute("href")));
   await page.goto(B + story, { waitUntil: "networkidle" });
-  chk(await page.textContent("#similar-title").catch(() => "") === "Similar stories", "F. a story lists similar stories");
+  if (SIMILAR) chk(await page.textContent("#similar-title").catch(() => "") === "Similar stories", "F. a story lists similar stories");
+  else chk(await page.$("#similar-title") === null, "F. similar stories are held back");
   chk(errors.length === 0, "F. no page errors", errors.join(" "));
   await ctx.close();
 }

@@ -135,7 +135,7 @@
    author, subjects, genre, years and length), never from what anyone
    reads. Each row says the reason that counted most. A cover opens
    larger on a click (util/picture-viewer.js). #}
-{% if book.similar and book.similar.length %}
+{% if held.similar and book.similar and book.similar.length %}
 {%- set simList = "stories" if book.kind == "story" else ("" if book.kind == "speech" else "library") %}
 <section class="similar" aria-labelledby="similar-title">
   <h2 class="similar__title" id="similar-title">Similar {{ "speeches" if book.kind == "speech" else ("stories" if book.kind == "story" else "books") }}</h2>

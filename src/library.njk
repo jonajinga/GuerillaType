@@ -52,7 +52,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    true for anyone; once this browser's profile has typed or read a book,
    the books most like those, worked out here in the browser from each
    book's similar books (/data/library-similar.json). Nothing is sent. #}
-{% if pagination.pageNumber == 0 %}
+{% if held.similar and pagination.pageNumber == 0 %}
 {%- set starters = [] %}{% for b in books %}{% if b.slug in libraryStarters %}{% set starters = (starters.push(b), starters) %}{% endif %}{% endfor %}
 <section class="rec" id="library-rec" aria-labelledby="library-rec-title">
   <h2 class="rec__title" id="library-rec-title">Short books to start with</h2>
