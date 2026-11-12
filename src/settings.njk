@@ -170,6 +170,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
           <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
           <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
+          {#- Share (TODO 5a): the site's share sheet (share/share.js), with
+              the profile's address and nothing else. Shown with the link,
+              only while the profile is public. -#}
+          <div class="settings-card__actions" id="account-public-share-row" hidden>
+            <button type="button" class="btn btn--small" id="account-public-share" data-share data-share-kind="profile" data-share-surface="account">{% inlineSvg "share-2" %}<span>Share your profile</span></button>
+          </div>
           <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
             <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
           </div>

@@ -24,6 +24,12 @@ function ensureConfirmEl() {
     </div>
     <div class="info-modal__body">
       <p class="info-modal__message" data-message></p>
+      <div class="field info-modal__typed" data-typed hidden>
+        <label class="info-modal__label" for="confirm-modal-typed" data-typed-label></label>
+        <input type="text" id="confirm-modal-typed" class="info-modal__input" data-typed-input
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80">
+        <p class="info-modal__hint" id="confirm-modal-typed-why" data-typed-why aria-live="polite"></p>
+      </div>
       <div class="info-modal__actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
         <button type="button" class="btn btn--primary" data-ok>OK</button>
@@ -79,12 +85,21 @@ function awaitClose(el, getResult) {
   });
 }
 
+/* `typed`: for anything deleted for good (TODO 5a, typed confirmation).
+   The person types this word, or their handle, into a labeled box, and
+   the confirm button does nothing until the box matches it exactly
+   (spaces at either end aside). The button is aria-disabled rather than
+   disabled, so Tab still reaches it and a screen reader reads why it
+   does not work yet; the line under the box says the same, and says
+   again, once, when it is ready. check-typed-confirm holds every
+   permanent delete to this. */
 export function confirmModal({
   title = "Are you sure?",
   message = "",
   confirmLabel = "OK",
   cancelLabel = "Cancel",
   danger = false,
+  typed = "",
 } = {}) {
   const el = ensureConfirmEl();
   el.querySelector("[data-title]").textContent = title;
@@ -96,14 +111,47 @@ export function confirmModal({
   okBtn.classList.toggle("btn--danger", !!danger);
   okBtn.classList.toggle("btn--primary", !danger);
 
+  const box = el.querySelector("[data-typed]");
+  const input = el.querySelector("[data-typed-input]");
+  const why = el.querySelector("[data-typed-why]");
+  const word = String(typed || "");
+  box.hidden = !word;
+  input.value = "";
+  const matches = () => !word || input.value.trim() === word;
+  const paintTyped = () => {
+    const ok = matches();
+    if (ok) okBtn.removeAttribute("aria-disabled");
+    else okBtn.setAttribute("aria-disabled", "true");
+    if (!word) return;
+    const say = ok ? `${confirmLabel} is ready.` : `${confirmLabel} works once the box says ${word}.`;
+    if (why.textContent !== say) why.textContent = say;
+  };
+  if (word) {
+    el.querySelector("[data-typed-label]").textContent = `To confirm, type ${word}`;
+    okBtn.setAttribute("aria-describedby", "confirm-modal-typed-why");
+  } else {
+    okBtn.removeAttribute("aria-describedby");
+    why.textContent = "";
+  }
+  paintTyped();
+
   let result = false;
 
   // Re-bind handlers per open so closures capture the right resolver.
-  const onOk = () => { result = true; el.close(); };
+  const onOk = () => {
+    if (!matches()) { input.focus(); return; }
+    result = true; el.close();
+  };
   const onCancel = () => { result = false; el.close(); };
   const onBackdrop = (e) => { if (e.target === el) { result = false; el.close(); } };
+  const onInput = () => paintTyped();
+  const onKey = (e) => { if (e.key === "Enter") { e.preventDefault(); onOk(); } };
 
-  okBtn.addEventListener("click", onOk, { once: true });
+  /* Not { once }: a press while the box does not match must leave the
+     button working for the press after it. Removed on close. */
+  okBtn.addEventListener("click", onOk);
+  input.addEventListener("input", onInput);
+  input.addEventListener("keydown", onKey);
   cancelBtn.addEventListener("click", onCancel, { once: true });
   el.querySelector("[data-close]").addEventListener("click", onCancel, { once: true });
   // Not { once }: a click inside the dialog is not a click on its
@@ -112,12 +160,16 @@ export function confirmModal({
 
   if (!el.open) el.showModal();
   // Focus the cancel button by default so an accidental Enter doesn't
-  // confirm a destructive action. The user must move focus to OK.
-  setTimeout(() => cancelBtn.focus(), 30);
+  // confirm a destructive action. The user must move focus to OK. With
+  // a box to type in, the box: nothing can be deleted until it matches.
+  if (word) input.focus();
+  else setTimeout(() => cancelBtn.focus(), 30);
 
   return awaitClose(el, () => result).finally(() => {
     // Clean up any handlers that didn't fire (e.g. ESC bypassed clicks).
     okBtn.removeEventListener("click", onOk);
+    input.removeEventListener("input", onInput);
+    input.removeEventListener("keydown", onKey);
     cancelBtn.removeEventListener("click", onCancel);
     el.removeEventListener("click", onBackdrop);
   });

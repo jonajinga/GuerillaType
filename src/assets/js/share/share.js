@@ -53,7 +53,7 @@
    Either way the sheet opens small, behind the system menu on a phone,
    with one button, "More ways to share", which unfolds everything else:
    the system menu again, the picture, a short video of the run
-   (share/run-video.js, made on this device), the ten destinations and
+   (share/run-video.js, made on this device), the eleven destinations and
    Copy link. Every other kind of share (a quote, a poem, a book) opens
    the whole sheet as it always has.
 */
@@ -150,6 +150,12 @@ const INTENTS = [
   {
     id: "whatsapp", label: "WhatsApp", variant: "short",
     href: (c) => `https://wa.me/?text=${enc(c.text + " " + c.shortUrl)}`,
+  },
+  {
+    /* A text message goes to a person: full URL. "sms:?&body=" is the
+       form both phone systems read; no number is filled in. */
+    id: "sms", label: "Text message", variant: "full",
+    href: (c) => `sms:?&body=${enc(c.text + " " + c.fullUrl)}`,
   },
   {
     /* Goes to a person in a chat, not to a crawler: full URL. */
@@ -323,9 +329,12 @@ async function onDeleteShort() {
       message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. This cannot be undone.",
       confirmLabel: "Delete link",
       danger: true,
+      typed: "delete",
     });
   } catch {
-    try { ok = window.confirm("Delete this link? The run is deleted from this site and the link stops working."); } catch { ok = false; }
+    /* No plain confirm() in its place: nothing is deleted for good
+       without the typed confirmation, so the link stays. */
+    ok = false;
   }
   const del = sheetEl.querySelector("[data-share-delete]");
   /* Kept, or the sheet moved on: focus goes back to the button, not to

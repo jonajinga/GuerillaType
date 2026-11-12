@@ -64,10 +64,12 @@ export async function unfollow(request: Request, env: Env, ctx: ExecutionContext
   return json({ ok: true }, request, env);
 }
 
-/* GET /friends -> { following: [{ handle, mutual, public }], followers: [handle] }
+/* GET /friends -> { following: [{ handle, mutual, public }], followers: [{ handle, public }] }
    `following` is everyone I follow, with whether they follow me back (a
    friend) and whether they have a public profile. `followers` is people
-   who follow me whom I do not follow, so I can follow back. */
+   who follow me whom I do not follow, so I can follow back. `public`
+   is whether they have a public profile, so the handle can link to it
+   (and only then: a profile that is off is never hinted at). */
 export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -80,7 +82,9 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
         WHERE f.user_id = ? ORDER BY f.at`,
     ).bind(user.id),
     env.DB.prepare(
-      `SELECT u.handle FROM follows f JOIN users u ON u.id = f.user_id
+      `SELECT u.handle,
+              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.user_id) AS pub
+         FROM follows f JOIN users u ON u.id = f.user_id
         WHERE f.follows_id = ?
           AND NOT EXISTS (SELECT 1 FROM follows b WHERE b.user_id = f.follows_id AND b.follows_id = f.user_id)
           AND NOT EXISTS (SELECT 1 FROM blocks k WHERE k.user_id = f.follows_id AND k.blocked_id = f.user_id)
@@ -89,7 +93,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ]);
   return json({
     following: (following?.results ?? []).map((r: any) => ({ handle: r.handle, mutual: !!r.mutual, public: !!r.pub })),
-    followers: (followers?.results ?? []).map((r: any) => r.handle),
+    followers: (followers?.results ?? []).map((r: any) => ({ handle: r.handle, public: !!r.pub })),
   }, request, env);
 }
 

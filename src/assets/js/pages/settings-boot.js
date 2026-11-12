@@ -120,6 +120,7 @@ export async function mountSettings({ signal } = {}) {
         : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
       confirmLabel: "Delete profile",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const before = themeOf();
@@ -885,6 +886,7 @@ export async function mountSettings({ signal } = {}) {
         message: "It is deleted from this browser. The file on your device stays where it is.",
         confirmLabel: "Delete it",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       const m = await ownModule();
@@ -991,6 +993,7 @@ export async function mountSettings({ signal } = {}) {
       message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
       confirmLabel: "Forget them",
       danger: true,
+      typed: "forget",
     });
     if (!ok) return;
     // In profiles.js because a reset has to be remembered, not just done:
@@ -1026,6 +1029,7 @@ export async function mountSettings({ signal } = {}) {
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
       confirmLabel: "Delete everything",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }] = await loadWipeStores();

@@ -36,6 +36,8 @@ import { trackLabel } from "../stats/xp-view.js";
 import { trackId } from "../engine/skill-summary.js";
 import { localDayIso } from "../util/format.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
+import { readSession } from "../auth/session.js";
+import { setProfileShare } from "../share/profile-share.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -260,7 +262,19 @@ async function boot() {
     return;
   }
   paint(data);
+  paintShare(data.handle);
   show("u-card");
+}
+
+/* Share, for the owner only: the handle signed in on this browser is
+   this page's. The page is public, so the button gives nothing away,
+   but a stranger has no use for "Share your profile". */
+function paintShare(handle) {
+  const s = readSession();
+  const mine = !!(s && s.user && s.user.handle === handle);
+  const row = $("u-share");
+  if (mine) setProfileShare($("u-share-btn"), handle, location.origin + "/u/" + encodeURIComponent(handle));
+  row.hidden = !mine;
 }
 
 boot();

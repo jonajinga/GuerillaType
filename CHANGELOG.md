@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 5 (2026-11-12)
+
+- Anything deleted for good asks you to type a word first: delete, clear, remove, reset or forget, matching the button. Delete account asks for your handle. The button does nothing until the box matches exactly, and the line under the box says why; a screen reader reads the same line. This covers deleting a profile, a text, a collection, a preset, a saved theme, a Wikipedia article, your picture, a short link and everything in this browser; clearing marks and missed words; resetting letter progress; forgetting weak keys; and removing your leaderboard entries.
+- Deleting a filter preset in the run history now asks first; it used to go at once.
+- Reset letter progress showed no explanation; it now says what starts again.
+- With a public profile, your handle on the Account card links to it, and so do the handles of the people who follow you, when their profiles are public. A handle whose profile is off stays plain text.
+- Share your profile: a button on the Account card and on your own profile page opens the share sheet, with your device's share menu, Copy link and the usual destinations. It is shown only to you, and only while your profile is public. The link carries the profile's address and nothing else.
+- The share sheet has a Text message destination.
+- With accounts on, the phone's bottom bar has a Compete tab after Library. It opens a sheet of Leaderboards, Ranked run and Daily ranked run.
+
 ## Release 4 (2026-11-12)
 
 - With accounts on, a sign-in icon sits at the top right of the header, on a phone too. It goes to the Account card. Once you are signed in the same button shows an account icon and reads "Account", and it does not move.

@@ -437,7 +437,7 @@ async function signIn(p, email) {
 /* The card's lists, once the server has answered. */
 const lists = (p) => p.evaluate(() => {
   const rows = (id) => [...document.querySelectorAll(`#${id} .friends__row`)].map((li) => ({
-    handle: li.dataset.handle, mutual: !!li.querySelector(".friends__mutual"),
+    handle: li.dataset.handle, mutual: !!li.querySelector(".friends__mutual"), link: !!li.querySelector("a.friends__handle"),
     actions: [...li.querySelectorAll("button")].map((b) => b.textContent),
   }));
   return { following: rows("friends-following"), followers: rows("friends-followers"), blocked: rows("friends-blocked"), status: document.getElementById("friends-status").textContent };
@@ -494,6 +494,7 @@ try {
   await openCard(pb);
   let lb = await lists(pb);
   chk(lb.followers.length === 1 && lb.followers[0].handle === userA.handle && lb.followers[0].actions.includes("Follow back"), "B sees A under Follow you, with Follow back", JSON.stringify(lb.followers));
+  chk(!lb.followers[0].link, "A has no public profile, so A's handle is plain text, not a link", JSON.stringify(lb.followers));
   await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${userA.handle}` && r.request().method() === "POST"), pb.click(`#friends-followers [data-handle="${userA.handle}"] [data-action="follow-back"]`)]);
   await pb.waitForFunction((h) => !!document.querySelector(`#friends-following [data-handle="${h}"] .friends__mutual`), userA.handle, { timeout: 10000 });
   lb = await lists(pb);

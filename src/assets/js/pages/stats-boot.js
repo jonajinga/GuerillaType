@@ -566,10 +566,11 @@ if (resetMissedBtn) {
         message: "The list starts again with the next word you miss.",
         confirmLabel: "Clear the list",
         danger: true,
+        typed: "clear",
       });
       if (!ok) return;
     } catch {
-      if (!window.confirm("Clear your missed-words history?")) return;
+      return;
     }
     updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
     profile.missedWords = {};
@@ -983,6 +984,7 @@ document.addEventListener("click", async (e) => {
     message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. The run stays in your stats. This cannot be undone.",
     confirmLabel: "Delete link",
     danger: true,
+    typed: "delete",
   });
   if (!ok) { try { btn.focus(); } catch {} return; }
   btn.disabled = true;

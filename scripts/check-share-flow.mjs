@@ -7,7 +7,7 @@
         text and the replay included) and says so in the sheet. The sheet
         opens small: one "More ways to share" button, folded, with focus
         on it. Unfolded, it holds Copy link, Save the image, the video
-        and the ten destinations.
+        and the eleven destinations.
      B. On a phone (a touch screen and navigator.share), the same press
         opens the system share menu at once, with the whole link and,
         where the browser takes files and the picture exists, the card
@@ -215,8 +215,8 @@ chk(sA.focus === "more", "A. with focus on More ways to share", sA.focus);
 await pageA.keyboard.press("Enter");
 await pageA.waitForTimeout(200);
 sA = await sheet(pageA);
-chk(sA.expanded === "true" && sA.copyVisible && sA.imageVisible && sA.gridVisible && sA.targets === 10,
-  "A. unfolded: Copy link, Save the image and the ten destinations", JSON.stringify({ e: sA.expanded, c: sA.copyVisible, i: sA.imageVisible, t: sA.targets }));
+chk(sA.expanded === "true" && sA.copyVisible && sA.imageVisible && sA.gridVisible && sA.targets === 11,
+  "A. unfolded: Copy link, Save the image and the eleven destinations", JSON.stringify({ e: sA.expanded, c: sA.copyVisible, i: sA.imageVisible, t: sA.targets }));
 chk(sA.videoVisible && sA.video === "ready", "A. and Make a video", `${sA.video}`);
 const copiedEv = (await pageA.evaluate(() => window.__ttEvents.slice())).find((e) => e.name === "share_copied");
 chk(!!copiedEv && copiedEv.props.kind === "result", "A. share_copied is recorded for the run", JSON.stringify(copiedEv && copiedEv.props));

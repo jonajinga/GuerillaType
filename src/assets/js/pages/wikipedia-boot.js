@@ -159,6 +159,7 @@ if (recentList) recentList.addEventListener("click", async (e) => {
     message: `“${title}” goes from Recent articles, with your place in it, its read mark and what you typed of it. You can open it again from Wikipedia.`,
     confirmLabel: "Delete",
     danger: true,
+    typed: "delete",
   });
   if (!ok) return;
   await forgetArticle(lang, Number(id));

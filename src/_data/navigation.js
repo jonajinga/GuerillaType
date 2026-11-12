@@ -195,15 +195,16 @@ const sections = [
   },
   /* Compete: the ranked runs and their boards, in builds with accounts
      (the owner's request of 12 November 2026: Leaderboards and Ranked
-     runs as items of their own in the bar, no longer inside You). It has
-     no tab in the phone's bottom bar, which keeps its five; the phone
-     menu lists it. */
+     runs as items of their own in the bar, no longer inside You). On a
+     phone its tab opens a sheet of its three links, as Library's does
+     (the owner's request of 12 November 2026, release 5): the bar has
+     six tabs with accounts on and five without. */
   ...(ACCOUNTS ? [{
     id: "compete",
     label: "Compete",
     icon: "trophy",
     href: "/leaderboards/",
-    noTab: true,
+    sheet: true,
     groups: [
       {
         id: "compete",

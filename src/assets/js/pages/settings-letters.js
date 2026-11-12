@@ -114,8 +114,10 @@ export function mountLettersSettings() {
     const w = where();
     const ok = await confirmModal({
       title: "Reset letter progress?",
-      body: `Letter practice for ${w.fellBack ? "English" : languageName(w.lang)} on ${w.layoutName} starts again from ${Letters.START} letters, and each letter's speed and accuracy start again. Your runs, stats and XP stay as they are.`,
+      message: `Letter practice for ${w.fellBack ? "English" : languageName(w.lang)} on ${w.layoutName} starts again from ${Letters.START} letters, and each letter's speed and accuracy start again. Your runs, stats and XP stay as they are.`,
       confirmLabel: "Reset",
+      danger: true,
+      typed: "reset",
     });
     if (!ok) return;
     const saved = updateActive((p) => {

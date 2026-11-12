@@ -72,7 +72,7 @@ if (!ON) {
   });
   chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked run", "Daily ranked run"]), "Compete is in the bar with its three links", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
-  chk(c.tabs.join() === "practice,learn,library,you,menu", "the bottom bar keeps its five tabs", c.tabs.join());
+  chk(c.tabs.join() === "practice,learn,library,compete,you,menu", "the bottom bar has a Compete tab after Library", c.tabs.join());
   await ctx.close();
 
   console.log("\nD. the section a page belongs to");
