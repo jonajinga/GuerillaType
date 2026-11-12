@@ -19,6 +19,7 @@
 import { typedOk } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -177,11 +178,17 @@ for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length; j++) if (i !== 
 chk(inside.length === 0, "no quote is a part of another", inside.slice(0, 3).join("; "));
 
 console.log("\n## Passages (notes/quotes.md, Passages)");
-const passages = a.filter(isPassage);
+/* Until their release (src/_data/held.js) the passages wait in
+   src/data/held/passages.json, and the quotes hold none. */
+const SHOWN = (await import(pathToFileURL(resolve("src/_data/held.js")).href)).default.passages;
+const heldFile = JSON.parse(readFileSync(resolve("src/data/held/passages.json"), "utf8"));
+const passages = SHOWN ? a.filter(isPassage) : heldFile.quotes;
+const psrc = SHOWN ? sources : heldFile.sources;
+if (!SHOWN) chk(!a.some(isPassage) && heldFile.quotes.length === Object.keys(heldFile.sources).length, "the passages are held back: none among the quotes, each held one with its source");
 chk(passages.length >= 300, "there are passages, the very long quotes", `${passages.length}`);
-const badBand = a.filter((q) => isPassage(q) !== (q.text.length >= 400) || (isPassage(q) && q.text.length > 2000));
+const badBand = [...a, ...(SHOWN ? [] : passages)].filter((q) => isPassage(q) !== (q.text.length >= 400) || (isPassage(q) && q.text.length > 2000));
 chk(badBand.length === 0, "every passage is 400 to 2,000 characters, and every quote of 400 or more is a passage", badBand.slice(0, 3).map((q) => `${q.id} (${q.text.length})`).join(", "));
-const unsourced = passages.filter((q) => { const s = sources[q.id] || {}; return s.from !== "library" || !/^\/read\/\?book=[a-z0-9-]+&ch=\d+&p=\d+$/.test(s.link || "") || !s.ed || !String(s.ed.name || "").trim() || !String(q.source || "").trim(); });
+const unsourced = passages.filter((q) => { const s = psrc[q.id] || {}; return s.from !== "library" || !/^\/read\/\?book=[a-z0-9-]+&ch=\d+&p=\d+$/.test(s.link || "") || !s.ed || !String(s.ed.name || "").trim() || !String(q.source || "").trim(); });
 chk(unsourced.length === 0, "every passage is from a text on this site: its work, its place there and the edition it is typed from", unsourced.slice(0, 3).map((q) => q.id).join(", "));
 const lineBreaks = passages.filter((q) => /\n/.test(q.text));
 chk(lineBreaks.length === 0, "every passage is prose, one paragraph to type", lineBreaks.slice(0, 3).map((q) => q.id).join(", "));

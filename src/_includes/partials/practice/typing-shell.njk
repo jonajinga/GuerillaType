@@ -164,7 +164,7 @@
             {#- "very long" is a passage of 400 characters or more from a
                 book, a story or a speech on the site (engine/quotes.js,
                 bucket); "any" is any of the other three. -#}
-            {% for q in ["short", "medium", "long", "very-long", "any"] %}
+            {% for q in (["short", "medium", "long", "very-long", "any"] if held.passages else ["short", "medium", "long", "any"]) %}
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}"{% if q == "very-long" %} data-tip="<strong>Very long</strong><br>A passage of 400 to 2,000 characters from a book, a story or a speech on this site."{% elif q == "any" %} data-tip="<strong>Any</strong><br>A short, medium or long quote."{% endif %}>{{ q | replace("-", " ") }}</button>
             {% endfor %}
           </div>

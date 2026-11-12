@@ -43,7 +43,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
     { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
     { key: "by", label: "Author", all: "Every author", options: authorOpts },
     { key: "from", label: "Found in", all: "Anywhere", options: quoteFacets.froms },
-    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"], ["very-long", "Very long (passages)"]] },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]].concat([["very-long", "Very long (passages)"]] if held.passages else []) },
     { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Author, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],

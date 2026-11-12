@@ -25,7 +25,9 @@ import { favoriteIds } from "../engine/social.js";
 import { PASSAGE_MIN } from "../engine/quotes.js";
 
 const PAGE = 50;
-const LENGTHS = [["", "Any length"], ["short", "Short"], ["medium", "Medium"], ["long", "Long"], ["very-long", "Very long (passages)"]];
+/* "Very long" only where the mode bar offers it (src/_data/held.js). */
+const LENGTHS = [["", "Any length"], ["short", "Short"], ["medium", "Medium"], ["long", "Long"], ["very-long", "Very long (passages)"]]
+  .filter(([v]) => v !== "very-long" || document.querySelector('[data-quote="very-long"]'));
 const lengthOf = (n) => (n < 80 ? "short" : n < 200 ? "medium" : n < PASSAGE_MIN ? "long" : "very-long");
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
