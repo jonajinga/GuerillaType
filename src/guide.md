@@ -334,6 +334,25 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+### How long a text takes
+
+A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the reader, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.
+
+The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so. Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings. On the lists of books, stories, speeches, poems, parables, songs and rhymes, **Shortest first** and **Longest first** sort by length, which is the same as sorting by time.
+
+{% if held.similar %}
+### Similar books and recommendations
+
+Under a book's page, **Similar books** lists up to six others like it: by the same author, on the same subjects (from the Standard Ebooks edition's own subject tags), of the same genre, from the same years, or of a like length. Each row says the reason that counted most. They are worked out when the site is built, from the books alone, so they are the same for everyone. Stories and speeches have the same list of stories and speeches.
+
+At the top of the [library](/library/), **Recommended for you** starts with a few short, well-known books. Once you have typed part of a book or read one to its end in the reader, it lists books like those instead, the most recent counting most, and leaves out any you have started or read. Your browser works this out from your profile; nothing about what you read or type is sent anywhere.
+
+{% endif %}
+
+### Covers, larger
+
+Click a book's or a story's cover, or a fable's picture, to see it larger, with its title, the artist, and why it may be shown here. On the item's own page the cover is a button, so `Enter` opens it too. Close it with the X, `Esc`, a click outside the picture, or a swipe down on a touch screen.
+
 ### Restart and skip in a long text
 
 In a book, a poem, a parable, an idiom, or one of your texts, three actions help with a long text. Each has a key, and each is a button beside Restart (on a phone, in a row over the text):
@@ -503,6 +522,10 @@ A flagged run enters none of these.
 
 Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
+### Daily goal
+
+Today's count against your daily goal, with a thin bar, when you have set one under Settings → After a run → Daily goal.
+
 ### Daily activity grid
 
 A heatmap of the days you typed. The darker the square, the more you typed. Buttons show a year, 12 weeks or 2 weeks. Choose a day to see its runs and an hourly strip of when you typed.
@@ -652,7 +675,8 @@ Settings → Look → Theme shows all {{ themes.length }} color themes as a grid
 
 A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
 
-- **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
+- **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}, each free to use and share: monospace fonts, fonts made to be easy to read (Atkinson Hyperlegible, Lexend, OpenDyslexic, Andika and more), sans serif and serif fonts, and a few that look handwritten. They are listed under those headings, and the box above the list narrows it as you type a name or a kind, such as serif or Cyrillic. Only the one you pick is downloaded, and System mono downloads nothing. While it downloads, the text is drawn in a font on your device made as wide as the one you picked, so it does not move when the font arrives. A font that has no letters for your word list's language is replaced by one that has, for that list, and the practice page says so. **Your font file** is a font of your own: choose a WOFF2, WOFF, TTF or OTF file of up to 10 MB, and your browser keeps it for this profile. It is never uploaded or synced, and backups and the settings file leave it out. **Delete your font file** deletes it from the browser; the file on your device stays. Under More settings, **Local font** uses a font installed on your computer, by its name.
+- **Text layout**, for the text you type and the text you read in the reader, each starting as the page has it: **Justify** makes both edges of each line straight, as in a printed book; **Paragraph indent** starts the first line of each paragraph of a long text in from the edge; **Line height**, **Paragraph spacing** and **Letter spacing** are sliders, with **Automatic** to go back to the page's own. Poems, songs, rhymes, tongue twisters, quotes and a fable's moral keep their own shape. None of them changes what you type, and the cursor stays on its letter, in a word test, a book, the tape and the reader alike.
 - **Whitespace mark** shows each space as a small bar or a dot.
 - **How the text looks**, seven choices that each start off, and none of which moves the text (a system set to reduce motion gets no sliding, fading or glow): **Smooth line scrolling** slides the lines up at a new line instead of jumping; **Highlight** puts the word you are typing on a soft band, and, if you choose, the next one, two or three words with it; **Flip the colors** makes the text still to type bright and the typed text dim; **Colorful words** gives the bright text the theme's accent color, or the nearest color that is still easy to read; **Typed letters** fades each letter into its typed color or makes each right letter glow for a moment; **Show all lines in word tests** shows every line of a word test at once, as a quote does; **Finished words** does something to each word once you type the space after it: *Fade* dims it, *Hide* clears it and keeps its place, *Dots* turns each letter into a dot, *Burn* makes it glow like an ember and burn away, *Explode* bursts it into letters that fly apart, *Float away* lets it drift up and fade, and *Shrink* shrinks it to nothing. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view; Backspace brings a word back. A system set to reduce motion gets Fade, without its easing, in place of the four that move, and a high contrast mode keeps every word readable but those you chose to hide. Quick settings, in the test's More menu, has it too. The replay of a shared run shows the words as they were typed.
 - **Cursor style:** bars (Line, Hairline, Thick, I-beam, Double bar), shapes around the character (Block, Half block, Outline, Box, Brackets, Soft glow), marks under it (Underline, Dot, Wedge, Spark), or None, where the colors of the text alone show where you are.
@@ -665,6 +689,8 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 ### Reading
 
 - **Text size in the reader**, from Smallest to Largest, kept on this device.
+- **Font for books and long texts**: the site's own (EB Garamond in the reader, Inter for a book, a quote or a poem on the practice page), or your typing font in both.
+- **Text width in the reader**, from Narrow to Wider, kept on this device. The line height, paragraph spacing, justify and indent are under Text and cursor, in Text layout.
 - **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
 - **Swipe to turn pages**, on at first: on a touch screen, a swipe left or right goes to the next or previous page, paragraph or text wherever you read.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
@@ -701,6 +727,8 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 ### After a run
 
 **Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice. **Result tags**, chosen here too, are described under Tags, presets and favorites, above.
+
+**Daily goal** is off until you choose one: minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. With one set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." Everything you type counts: tests, lessons, drills, challenges, books, stories, speeches, Wikipedia, your texts, and the rounds of the games. A run that fails a rule is not saved and does not count. The day starts at midnight by your device's clock. There is no streak to keep and nothing is said about a day you miss.
 
 **Show decimals on the results card** shows speed, raw speed, accuracy and consistency with the one decimal each run is saved with, such as 71.5 wpm; the stats page rounds the same number to 72. **Speed charts start at zero**, on at first, starts the scale of the speed charts on the results card and on the stats page at 0 wpm; turned off, each chart starts a little under its slowest speed.
 

@@ -48,6 +48,8 @@ import { readPlace, readRecord, saveReadPlace, markRead, isRead } from "../engin
 import { bookPlace, readSpot, spotKey, targetLength, SPOT_KINDS } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter, locate } from "./doc.js";
 import { swipePages } from "../util/page-swipe.js";
+import { fillTimes } from "../util/time-fill.js";
+import { countWords } from "../util/time-text.js";
 
 export const READER_SIZES = 5;
 export const READER_SIZE_DEFAULT = 3;
@@ -70,6 +72,10 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
+/* The kinds whose reader page says how long the text takes to read and
+   to type: the short ones (a quote, an idiom, a tongue twister, a line
+   of self-talk, a fact) take under a minute and are left out. */
+const TIMED_KINDS = new Set(["book", "poem", "parable", "wiki", "song", "rhyme"]);
 const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
@@ -269,12 +275,45 @@ export function mountReader(host, opts) {
      its title is in the way back; the reader starts at the chapter. */
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
   head.innerHTML = headHtml;
-  if (headHtml) article.appendChild(head);
+  /* How long it takes to read and to type (util/time-fill.js; the
+     owner's request of 9 November 2026), on the reader page, for the
+     texts long enough to ask: a poem, a parable, a song, a rhyme, a
+     Wikipedia article, a book, a story or a speech. A text in one part
+     gets one line for the whole; a text in chapters or pages gets one
+     for the chapter shown, and one for the whole when its size is known
+     (o.book.total). */
+  const timed = o.heading === 1 && TIMED_KINDS.has(kind);
+  const timeEl = timed && (!several || (o.book && o.book.total)) ? document.createElement("p") : null;
+  if (timeEl) {
+    timeEl.className = "reader__time";
+    timeEl.setAttribute("data-time-est", "");
+    if (several) { timeEl.setAttribute("data-time-chars", String(o.book.total.chars)); timeEl.setAttribute("data-time-words", String(o.book.total.words)); }
+    head.appendChild(timeEl);
+  }
+  if (headHtml || timeEl) article.appendChild(head);
   if (o.lead) { o.lead.classList.add("reader__lead"); article.appendChild(o.lead); }
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
   if (several) article.appendChild(chapterHead);
+  const chapTime = timed && several ? document.createElement("p") : null;
+  if (chapTime) {
+    chapTime.className = "reader__time reader__time--part";
+    chapTime.setAttribute("data-time-scoped", "");
+    chapTime.setAttribute("data-time-label", `This ${chap}`);
+    article.appendChild(chapTime);
+  }
+  /* The times of what is shown, from its paragraphs. */
+  function paintTime(list) {
+    if (!timed) return;
+    let chars = 0, words = 0;
+    for (const p of list) { const t = p.parts.join("\n"); chars += t.length; words += countWords(t); }
+    const el = several ? chapTime : timeEl;
+    if (!el) return;
+    el.setAttribute("data-time-chars", String(chars));
+    el.setAttribute("data-time-words", String(words));
+    fillTimes(article);
+  }
 
   /* One paragraph alone: above it only a thin line, how far through the
      chapter (or the text) this paragraph is, between Previous and Next,
@@ -385,6 +424,7 @@ export function mountReader(host, opts) {
   }
   function paint(list, cursor) {
     paras = list;
+    paintTime(list);
     const pick = choosable();
     body.innerHTML = list.map((p, i) => {
       const inner = p.parts.length > 1 || kind === "poem"

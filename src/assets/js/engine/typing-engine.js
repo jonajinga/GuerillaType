@@ -133,6 +133,8 @@ export class TypingEngine {
       /* Settings > How the text looks > Finished words
          (engine/word-effects.js). Display only. */
       wordEffect: opts.wordEffect || "keep",
+      /* Settings > Text and cursor > Text layout > Justify. Display only. */
+      justify: !!opts.justify,
     });
 
     this.target = "";       // chars (string)

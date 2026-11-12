@@ -42,6 +42,17 @@ export class Renderer {
        nothing is written. */
     this.markWord = !!options.markWord;
     this._curWord = null;
+    /* Settings > Text and cursor > Text layout > Justify (look.js puts
+       data-text-justify on <html>; typing-surface.css stretches the
+       lines). Each word is an inline-block with its space inside it, and
+       a line holds no space of its own between two inline-blocks, so a
+       justified line had nowhere to put its extra room. With this on, a
+       space of no width (.tt-gap, font-size 0) sits between each word
+       and the next: the browser stretches it, the line ends flush, and
+       the characters keep their own boxes, so the cursor and the
+       position cache below measure them as before. Off, nothing is
+       added. The gap is not a character: the engine never sees it. */
+    this.justify = !!options.justify;
     /* Settings > Text and cursor > Cursor (util/cursor-look.js rendererCursor): the
        parts of the cursor's look that act on a key. Each is off unless
        chosen, and each costs a comparison per key when off.
@@ -162,9 +173,17 @@ export class Renderer {
     this._reflowHandle = requestAnimationFrame(() => {
       this._reflowHandle = null;
       /* A reflow is not a key: it moves the cursor without stopping its
-         blink or leaving a trail. */
+         blink or leaving a trail, and without its glide, as the first
+         placement does: the text moved under it, so it goes straight to
+         its letter (a font or a size settling after load on the tape
+         otherwise slid it there, a loading shift; check-combinations). */
       this._quietMove = true;
-      if (this.chars.length) this.moveCaretTo(this.cursor);
+      if (this.chars.length) {
+        this.caret.style.transition = "none";
+        this.moveCaretTo(this.cursor);
+        void this.caret.offsetLeft;
+        this.caret.style.transition = "";
+      }
       this._quietMove = false;
     });
   }
@@ -623,6 +642,7 @@ export class Renderer {
          as on any word typed (typing-surface.css keeps it in view). */
       if (done > 0 && !left) wordEl.classList.add("tt-word--past", "tt-word--done", "tt-word--before");
       host.appendChild(wordEl);
+      if (this.justify && wi < words.length - 1) host.appendChild(this._gap());
     });
   }
 
@@ -650,8 +670,17 @@ export class Renderer {
         wordEl.appendChild(sp);
         this.chars.push({ el: sp, ch, isSpace: false });
       }
+      if (this.justify && this.inner.lastElementChild && this.inner.lastElementChild.classList.contains("tt-word")) this.inner.appendChild(this._gap());
       this.inner.appendChild(wordEl);
     });
+  }
+  /* The stretchable space between two words of a justified text. */
+  _gap() {
+    const g = document.createElement("span");
+    g.className = "tt-gap";
+    g.setAttribute("aria-hidden", "true");
+    g.textContent = " ";
+    return g;
   }
   _lastIsSpace() { return this.chars.length && this.chars[this.chars.length - 1].isSpace; }
 
@@ -683,6 +712,19 @@ export class Renderer {
     if (this._monospace !== false && !this._zeroWidth) return;
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    /* A justified line spreads its room over all its gaps, so a wider or
+       narrower word moves every word on its line, and can pull a word up
+       from the line below or push one down to it: re-measure from the
+       start of the line before. */
+    if (this.justify && this._pos && w < this._posCount) {
+      const p = this._pos;
+      for (let lines = 0; w > 0 && lines < 2; lines++) {
+        const y = p[w * 4 + 1];
+        while (w > 0 && p[(w - 1) * 4 + 1] === y) w--;
+        if (lines === 0 && w > 0) w--;
+      }
+      while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+    }
     if (w < this._posCount) this._posCount = w;
   }
 
@@ -806,6 +848,14 @@ export class Renderer {
       this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
+      /* A placement that is not a key (the first one, a reflow) puts the
+         cursor on its letter now, while its glide is off (see reset and
+         _onReflow); left to the next frame's step, it glided there from
+         the corner, a loading shift (check-combinations). */
+      if (this._quietMove) {
+        this.caret.style.left = (contX - (this._tapeShift || 0)) + "px";
+        this.caret.style.top = contY + "px";
+      }
       this._startTapeAnim();
       return;
     }

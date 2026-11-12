@@ -172,7 +172,9 @@ function entry(e) {
 
 const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity",
   /* The reader's text size, 1 to 5 (reader/reader.js). */
-  "readerSize"]);
+  "readerSize",
+  /* The paragraph indent in em (look.js applyTextLayout). */
+  "textIndent"]);
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */

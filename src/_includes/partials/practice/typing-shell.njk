@@ -757,6 +757,28 @@
      lacks the letters of the active word list. Under the text, so it
      moves nothing when it appears. #}
   <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
+  {# The daily goal (engine/daily-goal.js), when one is set in Settings:
+     one quiet line, how far today has come, under the text and out of
+     sight while a test runs. Off by default, so nothing shows. The
+     script under it writes the line in the first paint, from the stored
+     profile, so it never arrives late and moves the keyboard under it;
+     practice-boot.js keeps it up to date after each run. #}
+  <p class="tt-goal" id="tt-goal" hidden><span class="tt-goal__text" data-goal-text></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+  <script>{% minscript %}
+  (function(){try{
+    var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null,i;
+    for(i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];
+    var pr=(p&&p.preferences)||{},k=pr.dailyGoal;if(k!=="minutes"&&k!=="words"&&k!=="runs")return;
+    var dflt={minutes:10,words:500,runs:5},n=Number(pr[{minutes:"dailyGoalMinutes",words:"dailyGoalWords",runs:"dailyGoalRuns"}[k]]),a=n>0&&n<=100000?Math.round(n):dflt[k];
+    var t=new Date(),day=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+    var d=(p.daily&&p.daily[day])||{},v=function(x){x=Number(x);return x>0?x:0;};
+    var done=k==="minutes"?(v(d.timeMs)+v(d.gameMs))/60000:k==="words"?(v(d.chars)+v(d.gameChars))/5:v(d.sessions)+v(d.games);
+    var u={minutes:["minute","minutes"],words:["word","words"],runs:["run","runs"]}[k],f=function(x){return Math.floor(x).toLocaleString("en-US");},w=function(x){return u[Math.floor(x)===1?0:1];};
+    var el=document.getElementById("tt-goal"),met=done>=a;
+    el.firstChild.textContent=met?"Daily goal met: "+f(done)+" "+w(done)+" today.":"Daily goal: "+f(done)+" of "+f(a)+" "+w(a)+" today.";
+    el.style.setProperty("--goal-share",String(Math.min(1,done/a)));if(met)el.setAttribute("data-met","");el.hidden=false;
+  }catch(e){}})();
+  {% endminscript %}</script>
   {% include "partials/practice/live-keyboard.njk" %}
 
   {# The text, before any module loads (plans/app.md, 4a: "ready at
@@ -900,6 +922,9 @@
            page's script takes over. */
         var spotPrior = null;
         var draw = function (target, cls, kind, mode) {
+          /* Justify (look.js, put on <html> by base.njk's early script):
+             a stretchable gap between words, as the renderer draws it. */
+          var justify = d.documentElement.getAttribute("data-text-justify") === "on";
           var inner = d.createElement("div"), prior = spotPrior, pp = prior ? prior.paras : [], list = Array.isArray(target) ? target : [target];
           var blocks = Array.isArray(target) || pp.length > 0;
           var lead = prior && prior.lead ? String(prior.lead) : "";
@@ -923,6 +948,7 @@
               }
               if (done > 0 && !left) we.className += " tt-word--past tt-word--done tt-word--before";
               host.appendChild(we);
+              if (justify && w < ws.length - 1) { var gp = d.createElement("span"); gp.className = "tt-gap"; gp.setAttribute("aria-hidden", "true"); gp.textContent = " "; host.appendChild(gp); }
             }
           };
           for (var k = 0; k < pp.length; k++) {

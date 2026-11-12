@@ -1193,6 +1193,28 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     <div class="settings__row">
+      <div class="field">
+        <label for="pref-readingFont">Font for books and long texts</label>
+        <select id="pref-readingFont" aria-describedby="pref-readingFont-hint">
+          <option value="site" selected>The site's: EB Garamond in the reader, Inter on the practice page</option>
+          <option value="typing">Your typing font, in both</option>
+        </select>
+        <span class="field__hint" id="pref-readingFont-hint">The font of the reader, and of a book, a quote or a poem as you type it. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-readerWidth">Text width in the reader</label>
+        <select id="pref-readerWidth" aria-describedby="pref-readerWidth-hint">
+          <option value="narrow">Narrow</option>
+          <option value="medium" selected>Medium</option>
+          <option value="wide">Wide</option>
+          <option value="wider">Wider</option>
+        </select>
+        <span class="field__hint" id="pref-readerWidth-hint">How wide a line of the reader may run, at any text size. Kept on this device, since a width suits a screen. Line height, paragraph spacing, justify and indent are under <a href="#text-layout">Text layout</a>.</span>
+      </div>
+    </div>
+    <div class="settings__row">
       <span><span id="pref-readerZen-name">Open the reader in Zen</span><span class="field__hint" id="pref-readerZen-hint">Only the text, full screen where the browser allows it. The reader's Zen button and the Z key switch it too, and the reader remembers the last choice on this device.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-readerZen" aria-labelledby="pref-readerZen-name" aria-describedby="pref-readerZen-hint"><span class="toggle__track"></span></label>
     </div>
@@ -1251,16 +1273,41 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <div class="field">
         <label for="pref-typingFont">Typing font</label>
+        {#- A box that narrows the list as you type (settings-text-layout.js):
+            {{ typingFonts.length - 1 }} fonts is a long list to scroll. #}
+        <input type="search" class="font-find" id="font-find" placeholder="Find a font, or a kind: serif, Cyrillic" autocomplete="off" spellcheck="false" aria-label="Find a font" aria-controls="pref-typingFont" aria-describedby="font-find-count">
         {# Generated from assets/js/engine/typing-fonts.js via
-           src/_data/typingFonts.js. The script tags tell a typist in
+           src/_data/typingFonts.js, under the groups of
+           src/_data/typingFontGroups.js. The script tags tell a typist in
            a Cyrillic, Greek or Vietnamese list which families will
            draw their letters. #}
         <select id="pref-typingFont">
-          {% for f in typingFonts %}
-          <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
+          {% for g in typingFontGroups %}
+          <optgroup label="{{ g.label }}">
+          {% for f in typingFonts %}{% if f.group == g.id %}
+          <option value="{{ f.id }}" data-find="{{ g.label }}{% if f.proportional %} proportional{% else %} monospace{% endif %}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
+          {% endif %}{% endfor %}
+          </optgroup>
           {% endfor %}
+          <optgroup label="Your own">
+          <option value="file" data-find="your own file upload">Your font file, kept in this browser</option>
+          </optgroup>
         </select>
-        <span class="field__hint">The font of the text you type, and of its replays. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
+        <span class="field__hint font-find__count" id="font-find-count" role="status"></span>
+        <span class="field__hint">The font of the text you type, and of its replays. {{ typingFonts.length - 1 }} fonts, each free to use and share. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the font you pick is downloaded.</span>
+      </div>
+    </div>
+    {#- Your font file (own-font.js): kept in this browser, like your
+        background picture. #}
+    <div class="settings__row settings__row--block" id="own-font">
+      <div class="own-font">
+        <p class="field__hint" id="own-font-hint">Your font file: a WOFF2, WOFF, TTF or OTF file of up to 10 MB from this device, for the text you type. It is kept in this browser only, for this profile: it is never uploaded or synced, and it is left out of backups and of the settings file. On another device this profile shows the default font until you choose the file there.</p>
+        <div class="own-picture__actions">
+          <button type="button" class="btn btn--small" id="own-font-choose" aria-describedby="own-font-hint">Choose a font file</button>
+          <button type="button" class="btn btn--small" id="own-font-delete" hidden>Delete your font file</button>
+          <input type="file" id="own-font-file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" hidden>
+        </div>
+        <p class="field__hint" id="own-font-status" role="status"></p>
       </div>
     </div>
     <div class="settings__row">
@@ -1300,6 +1347,55 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
   </details>
+  </div>
+
+  {# Text layout (look.js applyTextLayout; the owner's request of 9
+     November 2026): the text you type and the text you read in the
+     reader. Each is the page's own value until chosen. #}
+  <div class="settings__group settings-group" id="text-layout" data-contents-level="2" data-keywords="typography justify justified indent indentation line height leading paragraph spacing letter spacing tracking">
+    <h3 class="settings-group__title">Text layout</h3>
+    <div class="settings__row settings__row--block">
+      <p class="field__hint">For the text you type and the text you read in the reader.</p>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-textJustify-name">Justify</span><span class="field__hint" id="pref-textJustify-hint">Both edges of each line straight, with the room spread between the words, as in a printed book. The last line of a paragraph, and verse, keep their own shape.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-textJustify" aria-labelledby="pref-textJustify-name" aria-describedby="pref-textJustify-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-textIndent">Paragraph indent</label>
+        <select id="pref-textIndent" aria-describedby="pref-textIndent-hint">
+          <option value="0" selected>None</option>
+          <option value="1.5">Small</option>
+          <option value="3">Large</option>
+        </select>
+        <span class="field__hint" id="pref-textIndent-hint">The first line of each paragraph of a long text starts in from the edge. Poems, quotes and the moral of a fable keep their own shape.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lineHeight">Line height <output id="pref-lineHeight-out" class="field__out"></output></label>
+        <input type="range" id="pref-lineHeight" min="1.2" max="2.4" step="0.05" value="1.55">
+        <button type="button" class="btn btn--small" data-pref-auto="lineHeight">Automatic</button>
+        <span class="field__hint">The room from one line to the next, as a multiple of the text's size. Automatic is the page's own: 1.55 for the text you type, 1.65 for a book.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-paraGap">Paragraph spacing <output id="pref-paraGap-out" class="field__out"></output></label>
+        <input type="range" id="pref-paraGap" min="0" max="3" step="0.25" value="1">
+        <button type="button" class="btn btn--small" data-pref-auto="paraGap">Automatic</button>
+        <span class="field__hint">The room after each paragraph of a long text, in em, the text's own size.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-letterSpacing">Letter spacing <output id="pref-letterSpacing-out" class="field__out"></output></label>
+        <input type="range" id="pref-letterSpacing" min="-0.05" max="0.25" step="0.01" value="0">
+        <button type="button" class="btn btn--small" data-pref-auto="letterSpacing">Automatic</button>
+        <span class="field__hint">More or less room between letters, in em. Some readers find a little more room easier to read.</span>
+      </div>
+    </div>
   </div>
 
   {# How the text looks (plans/parity.md, section 1, group 3). Tokens
@@ -1971,6 +2067,36 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-graphsFromZero-name">Speed charts start at zero</span><span class="field__hint" id="pref-graphsFromZero-hint">The speed charts on the results card and on the stats page start their scale at 0 wpm. Off, each chart starts a little under its slowest speed, so small changes look larger. On by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-graphsFromZero" aria-labelledby="pref-graphsFromZero-name" aria-describedby="pref-graphsFromZero-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  {# The daily goal (engine/daily-goal.js; the owner's request of 9
+     November 2026): off until chosen. pages/settings-goal.js saves both
+     lists and fills the second with the amounts for the kind chosen. #}
+  <div class="settings__group settings-group" id="daily-goal" data-contents-level="2" data-keywords="daily goal target aim minutes words runs per day today habit practice time">
+    <h3 class="settings-group__title">Daily goal</h3>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-dailyGoal">Daily goal</label>
+        <select id="pref-dailyGoal" aria-describedby="pref-dailyGoal-hint">
+          <option value="off" selected>Off</option>
+          <option value="minutes">Minutes of typing</option>
+          <option value="words">Words typed</option>
+          <option value="runs">Runs finished</option>
+        </select>
+        <span class="field__hint" id="pref-dailyGoal-hint">A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="goal-amount">Goal for each day</label>
+        <select id="goal-amount" aria-describedby="goal-amount-hint" disabled>
+          {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
+          <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
+          {%- endfor %}
+        </select>
+        <span class="field__hint" id="goal-amount-hint">How much of it makes a day's goal. A new day starts at midnight, by this device's clock.</span>
+      </div>
     </div>
   </div>
 

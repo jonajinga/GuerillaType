@@ -12,17 +12,27 @@
    one picture for the whole page, drawn as a background at half its
    pixels, so it is sharp at 2x. It is decorative (the title beside it
    names the item), so it is hidden from screen readers; an item
-   without a picture keeps the space empty, so the titles stay in line. #}
+   without a picture keeps the space empty, so the titles stay in line.
+   `view` ("book:<slug>", "story:<slug>", "parable:<id>") lets a click on
+   the thumbnail open the whole picture (util/picture-viewer.js reads it
+   from /data/covers.json, asked for on the first click only). The
+   thumbnail stays out of the keyboard's way, one stop per row being too
+   many in a list of 1,500; the item's own page has the picture as a
+   button. #}
 {% macro page(cv, of) %}
 {%- if cv %}
 <figure class="item-cover item-cover--{{ "art" if cv.art else "book" }}">
+  {#- A click or Enter opens the picture larger (util/picture-viewer.js,
+      loaded by main.js on the first one), with its credit and license. -#}
+  <button type="button" class="item-cover__open" data-picture data-picture-src="{{ cv.avif }}" data-picture-w="{{ cv.width }}" data-picture-h="{{ cv.height }}" data-picture-alt="{{ cv.alt }}" data-picture-title="{{ cv.picture.title or cv.work }}" data-picture-credit="{{ cv.credit }}" data-picture-license="{{ cv.license }}" data-tip="View larger"><span class="visually-hidden">View larger: </span>
   <img src="{{ cv.avif }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
+  </button>
   <figcaption class="item-cover__credit">{{ cv.picture.artist or "Artist unknown" }}{% if cv.picture.year %}, {{ cv.picture.year }}{% endif %}{% if of %}, {{ of }}{% endif %}</figcaption>
 </figure>
 {%- endif %}
 {% endmacro %}
 
-{% macro thumb(at, art) %}
-{%- if at %}<span class="lib-item__cover{% if art %} lib-item__cover--art{% endif %}" style="background-image:url({{ at.url }});background-size:{{ at.size[0] }}px {{ at.size[1] }}px;background-position:{{ at.pos[0] }}px {{ at.pos[1] }}px" aria-hidden="true"></span>
+{% macro thumb(at, art, view) %}
+{%- if at %}<span class="lib-item__cover{% if art %} lib-item__cover--art{% endif %}"{% if view %} data-cover="{{ view }}"{% endif %} style="background-image:url({{ at.url }});background-size:{{ at.size[0] }}px {{ at.size[1] }}px;background-position:{{ at.pos[0] }}px {{ at.pos[1] }}px" aria-hidden="true"></span>
 {%- else %}<span class="lib-item__cover lib-item__cover--none{% if art %} lib-item__cover--art{% endif %}" aria-hidden="true"></span>{% endif %}
 {%- endmacro %}

@@ -39,6 +39,7 @@ import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { mountGoalLine } from "../engine/daily-goal.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -226,6 +227,16 @@ if (sessionCount === 0) {
 // If empty profile, dim/hide the heavy viz and show a friendly empty hero.
 if (sessionCount === 0) {
   root.classList.add("stats-empty-mode");
+}
+
+/* The daily goal (engine/daily-goal.js): today's count against it, or
+   where to set one. */
+{
+  const off = document.getElementById("stats-goal-off");
+  try { mountGoalLine(document.getElementById("stats-goal"), {}); } catch (e) { console.warn("[daily goal]", e); }
+  const syncOff = () => { const on = document.getElementById("stats-goal"); if (off && on) off.hidden = !on.hidden; };
+  syncOff();
+  addEventListener("gt:profiles-saved", () => requestAnimationFrame(syncOff));
 }
 
 // Contribution grid — interactive: cells open a drill-down panel

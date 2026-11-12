@@ -78,12 +78,15 @@ export const max = (a, b) => (num(a) >= num(b) ? num(a) : num(b));
 
    `sparse` lists sum fields that are left out of a bucket while they
    are zero, so a field added long after the buckets were does not
-   grow a zero on every day of every profile. None at the moment: the
-   one there was, the old XP, was removed in schema 8 (storage.js
-   migrateV7ToV8), and a bucket folded here keeps only the fields
-   listed, so an old device's `xp` cannot come back through it. */
+   grow a zero on every day of every profile: a day's games (the old
+   XP, the one there was before them, was removed in schema 8,
+   storage.js migrateV7ToV8, and a bucket folded here keeps only the
+   fields listed, so an old device's `xp` cannot come back through it). */
 export const ADDITIVE = {
-  daily:         { sum: ["sessions", "timeMs", "chars"], max: [] },
+  /* games, gameMs and gameChars: a game's rounds, for the daily goal
+     (engine/daily-goal.js, games/shell.js), sparse, so a day without
+     games has none of them. */
+  daily:         { sum: ["sessions", "timeMs", "chars", "games", "gameMs", "gameChars"], max: [], sparse: ["games", "gameMs", "gameChars"] },
   hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
@@ -115,8 +118,9 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
      that holds them still carries them anywhere, because applying one
      is a choice made on that device. */
   "fontSize", "maxLineWidth",
-  /* The reader's text size (reader/reader.js), for the same reason. */
-  "readerSize",
+  /* The reader's text size (reader/reader.js), and its width
+     (look.js), for the same reason. */
+  "readerSize", "readerWidth",
   /* The on-screen keyboard's size, for the same reason: chosen for
      this screen (plans/parity.md, section 1). */
   "keyboardSize"];
@@ -1016,6 +1020,8 @@ const cleanWiki = (r) => {
   /* The paragraph count of each page, for the progress figure: whole
      numbers only, at most 500 pages. */
   if (Array.isArray(r.paras) && r.paras.length && r.paras.length <= 500 && r.paras.every((n) => Number.isInteger(n) && n >= 0 && n <= 100000)) out.paras = r.paras.slice();
+  /* Its length in characters, for its typing time on /wikipedia/. */
+  if (Number.isInteger(r.chars) && r.chars > 0 && r.chars <= 50000000) out.chars = r.chars;
   return out;
 };
 function mergeWiki(a, b) {

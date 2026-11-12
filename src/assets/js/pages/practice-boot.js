@@ -351,6 +351,7 @@ import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
+import { goalToday, mountGoalLine } from "../engine/daily-goal.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -1846,7 +1847,7 @@ async function buildText() {
           return "Wikipedia cannot be reached through this site right now. Try again later.";
         }
         const a = got.article;
-        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((c) => c.paragraphs.length) });
+        w.store.noteOpened({ lang, id: a.id || Number(id), title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((c) => c.paragraphs.length), chars: a.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + String(p.text || "").length, 0), 0) });
         state._wiki = a;
         state._book = { title: a.title, author: "Wikipedia", chapters: a.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
         state._wikiCredit = w.credit.creditHtml(a).line;
@@ -2579,6 +2580,9 @@ function startEngine(target) {
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
     markWord: highlightOf((profile.preferences || {}).highlightWord) !== "off" || needsWordMarks(modIds),
+    /* Settings > Text and cursor > Text layout > Justify: the renderer
+       puts a stretchable gap between words (renderer.js). Display only. */
+    justify: ((getActive() || profile).preferences || {}).textJustify === true,
     /* Settings > Live numbers > Update speed and accuracy every: word,
        line or page. Read fresh, as each run starts. */
     reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
@@ -4458,6 +4462,10 @@ function renderResults(r) {
      those judged (typing-engine.js). Nothing when the rule was off or
      the run had no capital to judge. */
   const shiftLine = shiftLineFor(r);
+  /* The daily goal, one quiet line, when one is set and this run was
+     saved (engine/daily-goal.js): the card is drawn after the save, so
+     today's count already holds this run. */
+  const goal = r.failed || r._notSaved ? null : goalToday();
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -4657,6 +4665,7 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
+    ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
@@ -5712,6 +5721,10 @@ const quick = moreMenu ? mountQuickSettings({ menu: moreMenu, change: (key) => q
 /* The background sound's button beside More, and "Start with my first
    key" (bg-sound-ui.js; notes/reading-features-plan.md, part C). */
 try { mountPracticeBg(); } catch (e) { console.warn("[background sound]", e); }
+/* The daily goal's line under the text (engine/daily-goal.js), when one
+   is set; the first paint wrote it already (typing-shell.njk), and this
+   keeps it in step with each run and with Settings. */
+try { mountGoalLine(document.getElementById("tt-goal")); } catch (e) { console.warn("[daily goal]", e); }
 /* While the menu is open the page does not scroll (the owner's request
    of 1 November 2026: a thumb resting on the screen, or a wheel, moved
    the page under the menu). A wheel or a touch drag is let through only
@@ -5834,7 +5847,9 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard",
+  /* Justify puts gaps between the words as they are drawn (renderer.js). */
+  "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
