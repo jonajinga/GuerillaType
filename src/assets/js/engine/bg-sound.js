@@ -30,14 +30,19 @@
    plays and the key sounds are off, the context is suspended so the
    audio hardware can rest.
 
-   Leaving the page stops the sound; the next typing page offers it again
-   with one press (bg-sound-ui.js keeps that in sessionStorage). A tab in
-   the background keeps playing: the person chose it. No analytics event
-   is sent, ever (question 37). */
+   Leaving the page stops the sound, since the browser throws the page
+   away. bgPlace() says where it was (the track, the second, the shuffled
+   order still to come), and the next page goes on from there with a
+   short fade where the browser lets it (bg-sound-ui.js, continueBg). A
+   tab in the background keeps playing: the person chose it. No analytics
+   event is sent, ever (question 37). */
 import { liveContext, existingContext, bgOutput, keySoundsOn } from "./audio-context.js";
 import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName } from "./bg-catalog.js";
 
 const FADE_IN = 1.0;
+/* Going on from the last page: short, so the change of page is barely
+   heard. */
+export const FADE_ON = 0.3;
 const FADE_OUT = 0.5;
 /* The encoder's priming, in samples, when a decoder keeps it
    (ffmpeg's AAC encoder, 1024 samples). */
@@ -124,20 +129,26 @@ export function loopPoints(duration, row) {
 }
 
 /* A Web Audio player: a looping buffer through a fade into the
-   background's gain. */
-function bufferPlayer(c, buf, points) {
+   background's gain, from `offset` seconds into the loop (where the last
+   page left it). */
+function bufferPlayer(c, buf, points, { offset = 0, fadeIn = FADE_IN } = {}) {
   const src = c.createBufferSource();
   src.buffer = buf;
   src.loop = true;
   if (points) { src.loopStart = points.start; src.loopEnd = points.end; }
+  const base = points ? points.start : 0;
+  const span = Math.max(0.001, (points ? points.end : buf.duration) - base);
+  const off = Number.isFinite(offset) && offset > 0 ? offset % span : 0;
   const fade = c.createGain();
   const now = c.currentTime;
   fade.gain.setValueAtTime(0.0001, now);
-  fade.gain.exponentialRampToValueAtTime(1, now + FADE_IN);
+  fade.gain.exponentialRampToValueAtTime(1, now + fadeIn);
   src.connect(fade);
   fade.connect(bgOutput(c));
-  src.start(now, points ? points.start : 0);
+  src.start(now, base + off);
   return {
+    /* Where in the loop it is now. */
+    time: () => (off + Math.max(0, c.currentTime - now)) % span,
     stop(quick) {
       const t = c.currentTime;
       try {
@@ -170,7 +181,21 @@ function restSoon() {
 
 /* ── music ── */
 let audioEl = null;
-function media() {
+/* The music the page's head started, going on from the last page
+   (layouts/base.njk): taken over when it is the file wanted, stopped
+   otherwise. */
+function takeEarly(file) {
+  const early = typeof window !== "undefined" ? window.__gtBgEarly : null;
+  if (!early) return null;
+  window.__gtBgEarly = null;
+  try { early.stop(); } catch {}
+  if (!audioEl && file && early.file === file && early.el) return early.el;
+  try { early.el.pause(); } catch {}
+  return null;
+}
+function media(file) {
+  const early = takeEarly(file);
+  if (early) audioEl = early;
   if (!audioEl) {
     audioEl = new Audio();
     audioEl.preload = "none";
@@ -205,15 +230,44 @@ function setMediaSession(track) {
     }) : null;
   } catch {}
 }
-function musicPlayer(id, { startTrack, startTime } = {}) {
-  const el = media();
+/* The shuffled order the last page left, the track it played first: the
+   tracks still to come are heard before any comes round again. */
+function keptOrder(ids, firstId) {
+  if (!Array.isArray(ids)) return null;
+  const rows = ids.map((x) => BG_MUSIC.find((t) => t.id === x)).filter(Boolean);
+  if (!rows.length || (firstId && rows[0].id !== firstId)) return null;
+  return rows;
+}
+function musicPlayer(id, { startTrack, startTime, startOrder } = {}) {
   const one = id !== "music";
-  let order = one ? [bgById(id)] : shuffled(BG_MUSIC, startTrack);
+  let order = one ? [bgById(id)] : keptOrder(startOrder, startTrack) || shuffled(BG_MUSIC, startTrack);
   let at = 0;
+  const before = audioEl;
+  const el = media(order[0].file);
+  /* Already playing from the head: no seek back, no fade from silence. */
+  let early = el !== before && !el.paused;
+  const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+  /* The lock screen's and the notification's progress bar. */
+  const position = () => {
+    try {
+      if (ms && ms.setPositionState && Number.isFinite(el.duration) && el.duration > 0) {
+        ms.setPositionState({ duration: el.duration, playbackRate: el.playbackRate || 1, position: Math.min(el.currentTime || 0, el.duration) });
+      }
+    } catch {}
+  };
   const load = (t, time) => {
     el.loop = one;
     if (!el.src || !el.src.endsWith(t.file)) el.src = t.file;
-    if (time) { try { el.currentTime = time; } catch {} }
+    if (time > 0 && !early) {
+      try { el.currentTime = time; } catch {}
+      /* A browser that drops a seek asked for before the file's length
+         is known gets it again once it is. */
+      if (el.readyState < 1) {
+        el.addEventListener("loadedmetadata", () => {
+          if (order[at] === t && Math.abs((el.currentTime || 0) - time) > 1) { try { el.currentTime = time; } catch {} }
+        }, { once: true });
+      }
+    }
     setMediaSession(t);
   };
   load(order[0], startTime);
@@ -226,33 +280,47 @@ function musicPlayer(id, { startTrack, startTime } = {}) {
     emit();
   };
   el.addEventListener("ended", onEnded);
-  const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
-  if (ms) {
-    try {
-      ms.setActionHandler("play", () => bgResume());
-      ms.setActionHandler("pause", () => bgPause());
-      ms.setActionHandler("nexttrack", one ? null : () => bgNext());
-    } catch {}
-  }
+  for (const ev of ["loadedmetadata", "seeked", "play"]) el.addEventListener(ev, position);
+  const handlers = {
+    play: () => bgResume(),
+    pause: () => bgPause(),
+    nexttrack: one ? null : () => bgNext(),
+    seekto: (d) => { if (d && Number.isFinite(d.seekTime)) { try { el.currentTime = d.seekTime; } catch {} position(); } },
+  };
+  if (ms) for (const [k, fn] of Object.entries(handlers)) { try { ms.setActionHandler(k, fn); } catch {} }
+  const playing = (on) => { if (ms) { try { ms.playbackState = on ? "playing" : "paused"; } catch {} } };
   return {
     id, kind: "music", row: bgById(id),
     track: () => order[at],
     time: () => el.currentTime || 0,
+    /* The track playing and the ones still to come, for the next page. */
+    order: () => (one ? null : order.slice(at).map((t) => t.id)),
     next,
-    async play() {
+    async play(fadeIn = FADE_IN) {
+      if (early) {
+        early = false;
+        await el.play();
+        playing(true);
+        position();
+        fadeElement(el, volume, Math.max(0.05, fadeIn * (1 - Math.min(1, (el.volume || 0) / (volume || 1)))));
+        return;
+      }
       el.volume = 0;
       await el.play();
-      fadeElement(el, volume, FADE_IN);
+      playing(true);
+      fadeElement(el, volume, fadeIn);
     },
     setVolume() { clearInterval(fadeTimer); try { el.volume = volume; } catch {} },
     pause(quick) {
+      playing(false);
       if (quick) { clearInterval(fadeTimer); el.pause(); return; }
       fadeElement(el, 0, FADE_OUT, () => el.pause());
     },
     stop(quick) {
       this.pause(quick);
       el.removeEventListener("ended", onEnded);
-      if (ms) { try { ms.setActionHandler("play", null); ms.setActionHandler("pause", null); ms.setActionHandler("nexttrack", null); } catch {} }
+      for (const ev of ["loadedmetadata", "seeked", "play"]) el.removeEventListener(ev, position);
+      if (ms) { for (const k of Object.keys(handlers)) { try { ms.setActionHandler(k, null); } catch {} } try { ms.playbackState = "none"; } catch {} }
       setMediaSession(null);
     },
   };
@@ -260,10 +328,14 @@ function musicPlayer(id, { startTrack, startTime } = {}) {
 
 /* ── the one public way in ── */
 
-/* Play a sound: from a press, or the first key. `from` resumes music
-   where it was: { track, time }. Resolves once it plays or fails; never
-   rejects. */
-export async function bgPlay(id, { from } = {}) {
+/* Play a sound: from a press, the first key, or going on from the last
+   page. `from` is where the last page left it: { time } in a loop or a
+   noise, and for music { track, time, order }. `fadeIn` is the fade's
+   length in seconds. With `quiet`, a browser that wants a press first is
+   not a failure: nothing is said, the status is stopped, and the answer
+   carries blocked: true, so the page can wait for a press. Resolves once
+   it plays or fails; never rejects. */
+export async function bgPlay(id, { from, fadeIn = FADE_IN, quiet = false } = {}) {
   const row = bgById(id);
   if (!row || row.kind === "off") { bgStop(); return bgState(); }
   /* The same sound, paused: go on from where it was. */
@@ -276,9 +348,9 @@ export async function bgPlay(id, { from } = {}) {
   emit();
   try {
     if (row.kind === "shuffle" || row.kind === "music") {
-      const p = musicPlayer(id, { startTrack: from && from.track, startTime: from && from.time });
+      const p = musicPlayer(id, { startTrack: from && from.track, startTime: from && from.time, startOrder: from && from.order });
       player = p;
-      await p.play();
+      await p.play(fadeIn);
       if (mine !== ticket) return bgState();
     } else {
       /* Inside the press: the context is made or woken now. */
@@ -289,14 +361,20 @@ export async function bgPlay(id, { from } = {}) {
       if (mine !== ticket) return bgState();
       if (c.state === "suspended") { try { await c.resume(); } catch {} }
       const points = row.kind === "loop" ? loopPoints(buf.duration, row) : null;
-      const bp = bufferPlayer(c, buf, points);
-      player = { id, kind: row.kind, row, track: () => null, stop: (q) => bp.stop(q), buffer: buf };
+      const bp = bufferPlayer(c, buf, points, { offset: from && from.time, fadeIn });
+      player = { id, kind: row.kind, row, track: () => null, time: bp.time, stop: (q) => bp.stop(q), buffer: buf };
     }
     status = "playing";
   } catch (e) {
     if (mine !== ticket) return bgState();
     if (player && player.stop) { try { player.stop(true); } catch {} }
     player = null;
+    if (quiet && e && e.name === "NotAllowedError") {
+      status = "stopped";
+      error = "";
+      emit();
+      return { ...bgState(), blocked: true };
+    }
     status = "failed";
     error = e && e.name === "NotAllowedError"
       ? "The browser kept the sound from starting. Press play again."
@@ -367,11 +445,17 @@ export function bgNext() {
   return bgState();
 }
 
-/* Where music is, so the next page can go on from there. */
+/* Where the sound is, so the next page can go on from there: the second
+   (to the millisecond), and for music the track and the shuffled order
+   still to come. */
 export function bgPlace() {
-  if (!player || player.kind !== "music") return null;
+  if (!player || !player.time) return null;
+  const time = Math.round((player.time() || 0) * 1000) / 1000;
+  if (player.kind !== "music") return { time };
   const t = player.track();
-  return t ? { track: t.id, time: Math.floor(player.time ? player.time() : 0) } : null;
+  if (!t) return null;
+  const order = player.order ? player.order() : null;
+  return order ? { track: t.id, file: t.file, time, order } : { track: t.id, file: t.file, time };
 }
 
 export function bgSetVolume(v) {

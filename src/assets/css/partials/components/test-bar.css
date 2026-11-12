@@ -313,7 +313,7 @@ html[data-read-text] .test-bar__read{display:inline-flex}
    (html[data-bg-sound], set in the head). Its icon says whether it
    plays; the accent while it plays (aria-pressed, above), and the accent
    alone when the last page left it playing and one press plays it again.
-   Its icons' rules are in pages/reader.css, which the reader shares. */
+   Its icons' rules are in components/bg-sound.css. */
 .test-bar__bg{display:none}
 html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .test-bar__bg[data-bg-offer]{color:var(--accent)}

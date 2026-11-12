@@ -1298,10 +1298,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           </optgroup>
           {%- endif %}
         </select>
-        <span class="field__hint" id="pref-bgSound-hint">A steady sound under your typing, on the typing pages and in the reader. It never starts by itself: press Play here, or the sound button beside the text. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it. Leaving a page stops the sound, and the next typing page plays it again with one press.</span>
+        <span class="field__hint" id="pref-bgSound-hint">A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.</span>
         {# What plays and who made it, with a link to the source. Filled by bg-sound-ui.js. #}
         <p class="field__hint sound-credit" id="bg-now" hidden></p>
-        <p class="bg-controls"><button type="button" class="btn btn--small" id="bg-play" aria-pressed="false" disabled>{% inlineSvg "play" %}Play</button> <button type="button" class="btn btn--small btn--ghost" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button></p>
+        <p class="bg-controls" data-bg-control><button type="button" class="btn btn--small" id="bg-play" aria-pressed="false" disabled>{% inlineSvg "play" %}Play</button> <button type="button" class="btn btn--small btn--ghost" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button></p>
       </div>
     </div>
     <div class="settings__row">
@@ -1312,7 +1312,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-bgFirstKey-name">Start with my first key</span><span class="field__hint" id="pref-bgFirstKey-hint">The first key of a test starts the background sound, so it goes on from page to page with no press. Pausing it in a tab keeps it paused there.</span></span>
+      <span><span id="pref-bgFirstKey-name">Start with my first key</span><span class="field__hint" id="pref-bgFirstKey-hint">The first key of a test starts the background sound, with no press of Play. Pausing it in a tab keeps it paused there.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-bgFirstKey" aria-labelledby="pref-bgFirstKey-name" aria-describedby="pref-bgFirstKey-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
