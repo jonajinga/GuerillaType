@@ -72,6 +72,7 @@ const sections = [
           { label: "Start typing", href: "/", phoneTop: true, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
+          { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
       },

@@ -57,6 +57,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP } from "../engine/social.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
+import { mergeLetters } from "../engine/letters.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -460,6 +461,9 @@ export function toBlob(profile, deviceId, nowIso) {
        (wikipedia/store.js). Their text stays on the device. */
     wikipedia: obj(p.wikipedia),
     gameStats: obj(p.gameStats),
+    /* Letter practice (engine/letters.js): per language and layout, the
+       letters unlocked and each letter's recent presses. */
+    letters: obj(p.letters),
 
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
@@ -757,6 +761,15 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   if (Object.keys(reading).length) P.reading = reading; else delete P.reading;
   wiki = capWiki(wiki);
   if (Object.keys(wiki).length) P.wikipedia = wiki; else delete P.wikipedia;
+  /* Letter practice (engine/letters.js, mergeLetters): per language and
+     layout, the whole record with more letters unlocked, then the one
+     changed last; a reset ("letters:<language>:<layout>") drops every
+     record from before it. Optional, like `reading`. */
+  {
+    let letters = mergeLetters(obj(L.letters), {}, resets);
+    for (const r of remotes) letters = mergeLetters(letters, obj(r.letters), resets);
+    if (Object.keys(letters).length) P.letters = letters; else delete P.letters;
+  }
   P.gameStats = games;
   // The account is as old as its oldest device.
   if (createdAt) P.createdAt = createdAt;

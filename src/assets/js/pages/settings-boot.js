@@ -27,6 +27,7 @@ import { mountReadingSettings } from "./settings-reading.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountLettersSettings } from "./settings-letters.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -351,6 +352,13 @@ export async function mountSettings({ signal } = {}) {
       setSpeedInput(pace, unit, 5, 300);
       if (document.activeElement !== pace) pace.value = inputValue((p.preferences || {}).paceCaretWpm || 60, unit);
     }
+    /* Letter practice's target speed (settings-letters.js), the same way. */
+    const letters = document.getElementById("pref-lettersWpm");
+    if (letters) {
+      setSpeedInput(letters, unit, 10, 150);
+      const v = Number((p.preferences || {}).lettersWpm);
+      if (document.activeElement !== letters) letters.value = inputValue(v >= 10 && v <= 150 ? v : 35, unit);
+    }
   }
 
   /* The pace cursor's tag choices are the result tags, in their own
@@ -562,7 +570,7 @@ export async function mountSettings({ signal } = {}) {
      the mode I am in" with a single key. Same event wiring as
      bindPreference (change + input + deferred label click). */
   const AUTO_ADVANCE_KEYS = [
-    "time", "words", "quote", "adaptive", "custom", "book",
+    "time", "words", "quote", "adaptive", "letters", "custom", "book",
     "lesson", "drill", "challenge", "idiom", "poem", "parable",
   ];
   function syncAutoAdvance() {
@@ -1083,6 +1091,8 @@ export async function mountSettings({ signal } = {}) {
   /* The on-screen keyboard's shape, labels and keys, and its first-paint
      box (settings-keyboard.js). */
   const keyboardSettings = mountKeyboardSettings();
+  /* Letter practice: its targets and progress (settings-letters.js). */
+  const lettersSettings = mountLettersSettings() || { sync() {} };
   await nextTask();
   if (gone()) return null;
 
@@ -1103,6 +1113,7 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    lettersSettings.sync();
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();

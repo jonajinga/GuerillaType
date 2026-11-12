@@ -69,6 +69,7 @@
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",
+    "letters": "node scripts/check-letters.mjs",
     "lesson-caps": "node scripts/check-lesson-caps.mjs",
     "profile-null": "node scripts/check-profile-null.mjs",
     "custom-lesson-progress": "node scripts/check-custom-lesson-progress.mjs",

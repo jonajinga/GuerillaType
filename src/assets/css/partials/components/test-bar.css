@@ -136,6 +136,7 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .mode-bar[data-mode="quote"] [data-for]:not([data-for~="quote"]),
 .mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
+.mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
 .mode-bar [hidden]{display:none}
 /* Tape is in More on a computer; this copy of it is for the phone sheet. */
 .test-bar__modes .mode-bar__group--display{display:none}

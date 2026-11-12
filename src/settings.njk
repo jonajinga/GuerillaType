@@ -121,7 +121,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
+        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, <strong>adaptive</strong> and <strong>letters</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
       </div>
     </div>
     {# British spelling (plans/parity.md, sections 6 and 12): the map is
@@ -129,6 +129,44 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-britishSpelling-name">British spelling</span><span class="field__hint" id="pref-britishSpelling-hint">An English list's words in British spelling, in timed, word, zen and adaptive tests: <code>colour</code>, <code>organise</code>, <code>centre</code>, <code>travelled</code>. A word whose spelling depends on its meaning, like <code>practice</code> or <code>check</code>, stays as it is. A test in British spelling keeps personal bests of its own. Lessons, drills, challenges and texts keep their own spelling.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-britishSpelling" aria-labelledby="pref-britishSpelling-name" aria-describedby="pref-britishSpelling-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  {#- Letter practice (engine/letters.js; pages/settings-letters.js): the
+      target every unlocked letter must reach, and the progress of the
+      word list's language on the layout chosen under Keyboard. -#}
+  <div class="settings__group settings-group" id="letters" data-contents-level="2">
+    <h3 class="settings-group__title">Letter practice</h3>
+    <p class="settings-group__sub"><strong>Letters</strong>, in the mode bar, starts you on six letters and unlocks the next when every unlocked letter is fast and accurate enough. The letter you are least sure of is in every word. Each profile keeps its progress for each language and layout.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersWpm">Target speed for each letter (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-lettersWpm" min="10" max="150" step="1" value="35" inputmode="numeric" data-speed-input aria-describedby="pref-lettersWpm-hint">
+        <span class="field__hint" id="pref-lettersWpm-hint">How fast every unlocked letter must be before the next one unlocks. A letter's speed is the average time you take to press it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersAcc">Target accuracy for each letter</label>
+        <select id="pref-lettersAcc" aria-describedby="pref-lettersAcc-hint">
+          <option value="90">90%</option>
+          <option value="95" selected>95%</option>
+          <option value="97">97%</option>
+          <option value="98">98%</option>
+          <option value="100">100%</option>
+        </select>
+        <span class="field__hint" id="pref-lettersAcc-hint">How often every unlocked letter must be right before the next one unlocks.</span>
+      </div>
+    </div>
+    <div class="settings__row settings__row--letters" id="letters-progress-row">
+      <div class="field">
+        <span class="settings-letters__status" id="letters-status" role="status">Your letter progress shows here.</span>
+        <span class="field__hint" id="letters-progress-hint">For the word list and layout chosen on this page. Unlock every letter to practice with all of them now; reset to start again from six.</span>
+        <span class="settings-letters__actions">
+          <button type="button" class="btn btn--small" id="letters-unlock-all" aria-describedby="letters-progress-hint">Unlock every letter</button>
+          <button type="button" class="btn btn--small" id="letters-reset" aria-describedby="letters-progress-hint">Reset letter progress</button>
+        </span>
+      </div>
     </div>
   </div>
 
@@ -1622,6 +1660,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-autoAdvance-adaptive-name">Adaptive</span><span class="field__hint" id="pref-autoAdvance-adaptive-hint">A fresh weak-key set each run.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-autoAdvance-adaptive" aria-labelledby="pref-autoAdvance-adaptive-name" aria-describedby="pref-autoAdvance-adaptive-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-autoAdvance-letters-name">Letters</span><span class="field__hint" id="pref-autoAdvance-letters-hint">The next run, with a new letter in it when one unlocks.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-letters" aria-labelledby="pref-autoAdvance-letters-name" aria-describedby="pref-autoAdvance-letters-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <span><span id="pref-autoAdvance-custom-name">Your texts</span><span class="field__hint" id="pref-autoAdvance-custom-hint">Next segment of the text. The results card still shows on the last segment.</span></span>

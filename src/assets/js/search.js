@@ -36,6 +36,7 @@ const PAGES = [
   { title: "Quote mode", url: "/practice/?mode=quote", section: "Practice" },
   { title: "Zen mode", url: "/practice/?mode=zen", section: "Practice" },
   { title: "Adaptive practice", url: "/practice/?mode=adaptive", section: "Practice" },
+  { title: "Letter practice", url: "/practice/?mode=letters", section: "Practice", keywords: "letters unlock new letter focus letter one at a time beginner learn keybr guided lessons" },
   { title: "Your texts", url: "/custom/", section: "Practice" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
