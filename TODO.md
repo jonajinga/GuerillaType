@@ -36,65 +36,74 @@ The owner wants features live as soon as each is ready, to test them on the site
 
 How each release goes: one branch, its own gates plus `npm run upgrade` if it stores data, a build with accounts on and off, push to main, confirm it live, then a short note to the owner of what to try. Three or four agents at most at once (the disk). The owner should set Cloudflare's preview branches to None, so each release is built at once instead of waiting behind branch previews.
 
-**Wave A: finish the paused work (TODO 0a)**
+**Wave A: finish the paused work (TODO 0a), plus one quick fix**
 1. Typed text stays on screen when resuming (`task/resume-typed`).
 2. The letters mode (`task/letter-unlock`), first phase of [adaptive training](plans/adaptive-training.md).
 3. Contributions through the contact forms, not GitHub (5a).
-4. Fonts and text layout (`task/fonts-layout`).
-5. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
-6. Similar books and Recommended for you (`task/library-extras`, second half).
-7. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
-8. Book passages as very long quotes (`task/texts-extras`, second half).
-9. Source and author links, the Authors page (`task/source-links`).
-10. The Privacy switch, the remaining settings (`task/settings-parity`, first half).
-11. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
-12. Music that plays on across pages (`task/music-continuity`).
-13. Spoken words (`task/speech-hands`, first half).
-14. The animated hand guide (`task/speech-hands`, second half).
-15. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
-16. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
+4. Best accuracy removed; average accuracy, clean runs, errors per 1,000 keys and accuracy at speed in its place ([stats plan](plans/stats-and-profiles.md), phase 1).
+5. Fonts and text layout (`task/fonts-layout`).
+6. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
+7. Similar books and Recommended for you (`task/library-extras`, second half).
+8. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
+9. Book passages as very long quotes (`task/texts-extras`, second half).
+10. Source and author links, the Authors page (`task/source-links`).
+11. The Privacy switch, the remaining settings (`task/settings-parity`, first half).
+12. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half).
+13. Music that plays on across pages (`task/music-continuity`).
+14. Spoken words (`task/speech-hands`, first half).
+15. The animated hand guide (`task/speech-hands`, second half).
+16. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
+17. Arabic, Hebrew, Persian and Urdu, right to left (`task/languages-layouts`, second half).
 
 **Wave B: accounts, now that they are on (5a)**
-17. The sign-in icon in the header; Account and Profile at the top of Settings.
-18. Leaderboards and Ranked runs in the navigation bar.
-19. Typed confirmation before anything is deleted for good.
-20. Handles link to public profiles; sharing a profile.
-21. People online (Umami's count).
-22. The reply address for sign-in mail.
-23. Passkeys.
+18. The sign-in icon in the header; Account and Profile at the top of Settings.
+19. Leaderboards and Ranked runs in the navigation bar.
+20. Typed confirmation before anything is deleted for good.
+21. Handles link to public profiles; sharing a profile.
+22. People online (Umami's count).
+23. The reply address for sign-in mail.
+24. Passkeys.
 
 **Wave C: leaderboards ([plan](plans/leaderboards.md))**
-24. The new board design, with the reset countdown for each language (sections 10 and 11).
-25. Weekly, monthly and seasonal windows; a board for each language and layout (section 1).
-26. Near me, and "faster than N%" on the results card (sections 5 and 9).
-27. A board for every quote; racing the board (sections 2 and 4).
-28. The rating; seasons and tiers (sections 3 and 7).
+25. The new board design, with the reset countdown for each language (sections 10 and 11).
+26. Weekly, monthly and seasonal windows; a board for each language and layout (section 1).
+27. Near me, and "faster than N%" on the results card (sections 5 and 9).
+28. A board for every quote; racing the board (sections 2 and 4).
+29. The rating; seasons and tiers (sections 3 and 7).
 
-**Wave D: adaptive training ([plan](plans/adaptive-training.md))**
-29. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson.
-30. Letter order for every language and layout; real words mixed in.
-31. Capitals, punctuation, numbers and symbols.
-32. Progress charts and unlock estimates.
+**Wave D: stats, profiles, site totals and long challenges ([stats plan](plans/stats-and-profiles.md), [challenges plan](plans/challenges-drills.md))**
+30. Stats: the numbers that matter now, a plain-words summary, progress over time, the timeline of records.
+31. Stats: kinds of error, habits, typing by mode, text kind, language and layout, the library.
+32. Profiles: sections the owner chooses, the avatar header, records with Watch, the library, achievements.
+33. Monthly and yearly challenges, and the text of the year.
+34. Site totals from accounts that sync.
+35. Site totals from people without accounts (the anonymous end-of-run record).
+36. Profiles: ranks and the speed-duration curve, matched against the competitive quote site's.
 
-**Wave E: endurance ([plan](plans/endurance.md))**
-33. The mode itself: lengths, splits, saving and resuming.
-34. The results: fatigue and keys that tire first.
-35. The speed-duration curve and endurance records.
-36. Breaks, then training plans.
+**Wave E: adaptive training ([plan](plans/adaptive-training.md))**
+37. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson.
+38. Letter order for every language and layout; real words mixed in.
+39. Capitals, punctuation, numbers and symbols.
+40. Progress charts and unlock estimates.
 
-**Wave F: look, mascot and social**
-37. The header's sound panel and theme panel (0b).
-38. Avatars from the mark, with expressions and bandana colors (5a), once the clean vector redraw is done.
-39. The mascot on the results card, empty pages and badges ([social plan](plans/social.md), phase 1), after the owner's decision on the color rule.
-40. Reactions, "beat my run" links and duels (social, phase 2).
-41. Preset phrases, the friends feed and the profile showcase (social, phase 3).
-42. A profile as good as the competitive quote site's (5a).
+**Wave F: endurance ([plan](plans/endurance.md))**
+41. The mode itself: lengths, splits, saving and resuming.
+42. The results: fatigue and keys that tire first.
+43. The speed-duration curve and endurance records.
+44. Breaks, then training plans.
 
-**Wave G: content ([plan](plans/content-modes.md)), one collection or mode per release**
-43. Dictation.
-44. Daily picks and first and last lines.
-45. Themed shelves.
-46. Then plays, letters and diaries, founding documents, myths and fairy tales, recipes and science writing, one per release.
+**Wave G: look, mascot and social**
+45. The header's sound panel and theme panel (0b).
+46. Avatars from the mark, with expressions and bandana colors (5a), once the clean vector redraw is done.
+47. The mascot on the results card, empty pages and badges ([social plan](plans/social.md), phase 1), after the owner's decision on the color rule.
+48. Reactions, "beat my run" links and duels (social, phase 2).
+49. Preset phrases, the friends feed and the profile showcase (social, phase 3).
+
+**Wave H: content ([plan](plans/content-modes.md)), one collection or mode per release**
+50. Dictation.
+51. Daily picks and first and last lines.
+52. Themed shelves.
+53. Then plays, letters and diaries, founding documents, myths and fairy tales, recipes and science writing, one per release.
 
 The order can change at any time; the owner says which release comes next.
 
@@ -452,6 +461,8 @@ The owner switched accounts on on 9 November 2026. The Pages build needs a redep
   - Owner, in GitHub's settings: turn off Issues, Discussions, Wiki and Projects; if GitHub's settings offer a way to limit or turn off pull requests from people outside the repository, use it. Private vulnerability reporting is no longer needed.
   - Gates: `check-voice` and `public-clean` on the changed pages; a link check that no page on the site invites GitHub contributions.
 - [ ] **Adaptive training, beside the scripted course** (owner, 12 November 2026). Planned in [plans/adaptive-training.md](plans/adaptive-training.md); its first phase is the letters mode on `task/letter-unlock`. Release order: wave D in section 00.
+- [ ] **Stats, profiles and site totals, best in class with nothing to moderate; best accuracy removed** (owner, 12 November 2026). Planned in [plans/stats-and-profiles.md](plans/stats-and-profiles.md). Release order: release 4 and wave D in section 00.
+- [ ] **Monthly and yearly challenges, and a text of the year** (owner, 12 November 2026). Planned in [plans/challenges-drills.md](plans/challenges-drills.md), "Monthly and yearly challenges". Release 33.
 - [ ] Rerun the account gates against the live service: sync-e2e, public-profile, social, leaderboards.
 
 ## 6. Deferred on 31 October (for later)
