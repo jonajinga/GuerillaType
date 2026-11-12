@@ -171,7 +171,7 @@ export const RULE_GROUPS = [
   { id: "lessons", label: "Lessons", noun: "lessons" },
   { id: "drills", label: "Drills", noun: "drills" },
   { id: "texts", label: "Books, poems, idioms, parables and your texts", noun: "books, poems, idioms, parables and your texts" },
-  { id: "zen", label: "Zen and adaptive", noun: "zen and adaptive practice" },
+  { id: "zen", label: "Zen, adaptive and letters", noun: "zen, adaptive and letter practice" },
   { id: "mistakes", label: "Practice my mistakes and slow words", noun: "Practice my mistakes and slow words" },
   { id: "shared", label: "Type this test, on a shared run's page", noun: "Type this test" },
 ];
@@ -202,7 +202,7 @@ export function scopeRules(cfg, scope, also) {
 }
 
 /* The group in a sentence, for a run failed under rules it was added
-   to: "lessons", "zen and adaptive practice". */
+   to: "lessons", "zen, adaptive and letter practice". */
 export function ruleGroupNoun(scope) {
   const g = RULE_GROUPS.find((x) => x.id === scope);
   return g ? g.noun : "";

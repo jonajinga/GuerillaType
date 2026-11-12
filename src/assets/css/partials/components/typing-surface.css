@@ -421,6 +421,16 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 [data-word-fx="float"] .tt-word--done,
 [data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
 [data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* The words a resumed run left behind (renderer.js setText) are drawn
+   as typed, and Fade and Dots show on them as on any finished word. The
+   effects that clear a word leave these faint instead: they are on the
+   page so you can see what you typed before. */
+[data-word-fx="hide"] .tt-word--done.tt-word--before,
+[data-word-fx="burn"] .tt-word--done.tt-word--before,
+[data-word-fx="explode"] .tt-word--done.tt-word--before,
+[data-word-fx="float"] .tt-word--done.tt-word--before,
+[data-word-fx="shrink"] .tt-word--done.tt-word--before{opacity:.35}
+.tt-text .tt-char.tt-char--before{transition:none;animation:none !important}
 /* Dots: each letter see-through, over a dot of its own color. A wrong
    letter's dot is the error color, and its underline stays. */
 [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
@@ -454,7 +464,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    chosen; the rest keep their letters at full strength. */
 @media (forced-colors:active){
   [data-word-fx] .tt-word--done{opacity:1}
-  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong){opacity:0}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong):not(.tt-word--before){opacity:0}
   [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
   .tt-fx{display:none}
 }
@@ -748,3 +758,24 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */
 .tt-last-run,.tt-stage__hint{text-transform:none;letter-spacing:normal}
+
+/* Letter practice (engine/letters.js): the strip of letters under the
+   text and on the results card. Each letter is unlocked, the focus, or
+   still locked, with a bar under it for its confidence. The strip is
+   for the eye; the words beside it say the same for a screen reader. */
+.letter-strip{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:.25rem .35rem;font-family:var(--font-typing);line-height:1.2}
+.letter-strip__key{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:1.1em;color:var(--fg-0)}
+.letter-strip__ch{display:block;text-align:center}
+.letter-strip__bar{display:block;width:100%;min-width:.9em;height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) calc(var(--conf,0) * 100%),var(--rule-soft) 0)}
+.letter-strip__key--ready .letter-strip__bar{background:var(--good)}
+.letter-strip__key--locked{color:var(--fg-3)}
+.letter-strip__key--locked .letter-strip__bar{background:none}
+.letter-strip__key--focus .letter-strip__ch{color:var(--accent);font-weight:var(--fw-semibold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
+.tt-letters{flex-basis:100%}
+.tt-letters__focus{font-family:var(--font-typing);color:var(--accent)}
+@media (forced-colors:active){
+  .letter-strip__bar{forced-color-adjust:none;background:linear-gradient(to right,Highlight calc(var(--conf,0) * 100%),GrayText 0)}
+  .letter-strip__key--ready .letter-strip__bar{background:Highlight}
+  .letter-strip__key--locked{color:GrayText}
+  .letter-strip__key--focus .letter-strip__ch{color:Highlight}
+}

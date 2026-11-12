@@ -28,6 +28,7 @@ import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountLettersSettings } from "./settings-letters.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -120,6 +121,7 @@ export async function mountSettings({ signal } = {}) {
         : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
       confirmLabel: "Delete profile",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const before = themeOf();
@@ -354,6 +356,13 @@ export async function mountSettings({ signal } = {}) {
       setSpeedInput(pace, unit, 5, 300);
       if (document.activeElement !== pace) pace.value = inputValue((p.preferences || {}).paceCaretWpm || 60, unit);
     }
+    /* Letter practice's target speed (settings-letters.js), the same way. */
+    const letters = document.getElementById("pref-lettersWpm");
+    if (letters) {
+      setSpeedInput(letters, unit, 10, 150);
+      const v = Number((p.preferences || {}).lettersWpm);
+      if (document.activeElement !== letters) letters.value = inputValue(v >= 10 && v <= 150 ? v : 35, unit);
+    }
   }
 
   /* The pace cursor's tag choices are the result tags, in their own
@@ -568,7 +577,7 @@ export async function mountSettings({ signal } = {}) {
      the mode I am in" with a single key. Same event wiring as
      bindPreference (change + input + deferred label click). */
   const AUTO_ADVANCE_KEYS = [
-    "time", "words", "quote", "adaptive", "custom", "book",
+    "time", "words", "quote", "adaptive", "letters", "custom", "book",
     "lesson", "drill", "challenge", "idiom", "poem", "parable",
   ];
   function syncAutoAdvance() {
@@ -883,6 +892,7 @@ export async function mountSettings({ signal } = {}) {
         message: "It is deleted from this browser. The file on your device stays where it is.",
         confirmLabel: "Delete it",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       const m = await ownModule();
@@ -989,6 +999,7 @@ export async function mountSettings({ signal } = {}) {
       message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
       confirmLabel: "Forget them",
       danger: true,
+      typed: "forget",
     });
     if (!ok) return;
     // In profiles.js because a reset has to be remembered, not just done:
@@ -1024,6 +1035,7 @@ export async function mountSettings({ signal } = {}) {
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
       confirmLabel: "Delete everything",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
@@ -1091,6 +1103,8 @@ export async function mountSettings({ signal } = {}) {
   /* The on-screen keyboard's shape, labels and keys, and its first-paint
      box (settings-keyboard.js). */
   const keyboardSettings = mountKeyboardSettings();
+  /* Letter practice: its targets and progress (settings-letters.js). */
+  const lettersSettings = mountLettersSettings() || { sync() {} };
   await nextTask();
   if (gone()) return null;
 
@@ -1111,6 +1125,7 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    lettersSettings.sync();
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();

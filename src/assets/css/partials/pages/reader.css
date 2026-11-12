@@ -188,10 +188,8 @@ html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);ou
    A button in the reader's bar, and the same in a corner while Zen
    reading hides the bar (on this page and in Read on the practice page),
    shown like the way out, on a hover, a focus or a tap. Only while a
-   sound is chosen (html[data-bg-sound], set in the head). The icon says
-   whether it plays. */
-.bg-btn__icon{display:inline-flex}
-[aria-pressed="false"] > .bg-btn__icon--on,[aria-pressed="true"] > .bg-btn__icon--off{display:none}
+   sound is chosen (html[data-bg-sound], set in the head). */
+/* The icons' rules are in components/bg-sound.css, for every page. */
 .reader__bg,.bg-corner{display:none}
 html[data-bg-sound] .reader__bg{display:inline-flex}
 .reader__bg[aria-pressed="true"],.reader__bg[data-bg-offer]{color:var(--accent)}

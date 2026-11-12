@@ -46,13 +46,12 @@ Anyone who types and wants to type better: a beginner learning the home row, a t
 
 Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share or look up a Wikipedia article.
 
-<h3 id="free-and-open">Free and open</h3>
+<h3 id="free">Free</h3>
 
 - **Free, with no payments of any kind.** Every feature is there for every visitor, and there is no advertising.{% if site.accounts.enabled %} An account is optional and locks nothing.{% endif %}
-- **In the public domain.** The site's code and its own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
+- **In the public domain.** The site's own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
 - **Nothing hidden.** The [privacy page](/privacy/) says exactly what is recorded, every text names its source, and your profile exports as plain JSON whenever you like.
 - **The best support is feedback.** Tell the site what works and what does not, through the [contact page](/contact/).
-- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. The source is on [GitHub](https://github.com/jonajinga/GuerillaType), and [CONTRIBUTING.md](https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md) says how to start.
 
 <h3 id="site-accessibility">Accessibility</h3>
 
@@ -94,7 +93,7 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, strict, expert, or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide, and feedback.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen, adaptive and letters, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, strict, expert, or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide, and feedback.
 
 More also holds **Quick settings**: the theme, the background picture, the sound (the key sound and the background sound, each with its volume), the typing font and size, the live readouts, the on-screen keyboard, how the text looks, and the pace cursor. Each opens a short list in its place, with the common choices; Settings has all of them. A choice there is the same setting as in Settings, saved and shown at once. Quick settings is in the menu before and after a run, not during one, so nothing moves under your fingers. With the keyboard, the right arrow opens a list, Escape closes it, and Escape again closes the menu.
 
@@ -104,7 +103,7 @@ While you type, the bar fades and only the time or the words left stay above the
 
 ### Tests and practice
 
-A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
+A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
 
 A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
 
@@ -152,9 +151,21 @@ Use this once you've done a few runs in any other mode and want to drill your we
 
 The model keeps a rolling average of your speed and errors for every character and every pair of letters, and a key with few samples is smoothed toward the average so one slip does not dominate. After a few runs the heatmap on the [stats page](/stats/) shows the keys you struggle with, and adaptive words lean on those keys.
 
+### Letters
+
+[Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words. The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run is 25 words. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
+
+- **The order.** The letters unlock in the order your language uses them most, read from its word list. The first six are the common letters that make the most real words together, with a little preference for the home row of your keyboard layout, so the order differs between QWERTY, Dvorak and Colemak.
+- **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.
+- **Confidence.** Under the text, each unlocked letter has a bar for its confidence: its speed as a share of your target speed, held back when its accuracy is under your target accuracy. A full bar means the letter is ready. A letter needs 25 presses before it is judged, and the last 60 presses of each letter count, the newest most. The focus letter is underlined; the locked letters are faint.
+- **The target.** 35 wpm and 95% accuracy for every letter at first. Change them in [Settings](/settings/#letters), in your own speed unit. There too, **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six.
+- **Language and layout.** Progress is kept for each language and each layout in each profile, and syncs with your account if you have one. The word list in the mode bar picks the language; a list that is not a language, such as code or numbers, uses English.
+
+The results card says when a letter unlocks, which letter is next, and lists each unlocked letter's speed, accuracy and confidence under **Each letter**.
+
 ### Tape
 
-A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
+A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
 
 ### Idioms and poems
 
@@ -169,7 +180,7 @@ The [games page](/games/) holds the site's four typing games, and each keeps you
 - **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
 - **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
 
-In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played.
+In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
 Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
 
@@ -423,7 +434,19 @@ On a results card, open Details and press a tag to put it on that run and press 
 
 ## XP and levels
 
-XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you fall under it by more than 2 wpm or 3% of your speed, whichever is larger, so a level does not flip from run to run. Every word list counts, in every language, and so do code, books, quotes, lessons and your texts; your level is measured in the language you type most on the layout. Each keyboard layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed, which keys are solid and how many words of each list you type are mastered at the speed of your next level: as fast as that level's floor, counting the spaces between words as a run's speed does, at 95% accuracy or better. Those counts grow as you near the next level and start lower again once you reach it.
+Your level measures skill, not time spent. It is your effective speed: how fast you would type everyday text in your language. It comes from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix.
+
+Each level is 5 wpm wide. Level 13 is 60 to 65 wpm. You keep a level until you fall below it by more than 2 wpm or 3 percent of your speed, whichever is larger, so one run does not change it.
+
+**What counts.** Every word list, in every language, and also code, books, quotes, lessons and your texts. Your level is measured in the language you type most on a layout. Each keyboard layout has its own level, as do typing on a touch screen and typing in Cyrillic or Greek.
+
+**What does not.** Runs with assists or modifiers, flagged runs, failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek. Only runs of 30 seconds or longer set your speed.
+
+**XP.** XP adds three things: your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). It rises when you improve and falls when you slip. One bad run moves it a little. Time away changes nothing.
+
+**Solid keys and mastered words.** A key is solid, and a word mastered, when it is as fast as the floor of your next level, at 95 percent accuracy or better. Spaces between words count, as they do in a run's speed. A word's speed comes from the pairs of letters in it, so a word you have not typed can count once its pairs are fast. These counts grow as you near the next level and start lower again when you reach it.
+
+Stats, under Level and XP, shows what changed in your last run, which keys are solid, and how many words of each list you have mastered.
 
 {% if site.accounts.enabled %}## Accounts, leaderboards and public profiles
 
@@ -435,57 +458,98 @@ XP and levels measure skill, not time spent. Your level is your effective speed:
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
-**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
+**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed for timed and word-count tests, each with the accuracy of that run, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
 
 **Friends.** Type someone's handle exactly under Settings → Account → Friends to follow them. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
 
 {% endif %}## Stats
 
-The [stats page](/stats/) summarizes everything you've typed, in seven parts: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+The [stats page](/stats/) shows everything you have typed, in nine parts: Level and XP, Accuracy, Totals, Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. On a wide screen the parts are listed on the left, and the one you are reading is marked. On a phone or tablet, **Sections**, in the bar under the header, names the part you are in and opens the list.
 
-Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
+Choose Stats from the You menu, the phone's menu, a results card, or with `Alt + S`. It opens over the page you are on. A test you were typing is paused, not ended, and goes on with your next key. Close, Escape or Back returns you to it. The address /stats/ opens the page on its own, and so does a middle click or a Ctrl click.
 
 ### Lifetime tiles
 
-Total runs completed, best speed and best accuracy (of tests that could set a personal best), current daily streak.
+Four numbers: runs completed, best speed, average accuracy and your streak. Best speed counts only tests that could set a personal best.
+
+### Accuracy
+
+A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
+
+- **Average accuracy** is the mean of your last 30 counted runs, with its change from the 30 before.
+- **Clean runs** is the share of those runs with no error left in the text.
+- **Errors per 1,000 keys** counts every mistake, corrected or not, over those runs and over every run kept.
+- **Accuracy at speed** compares your runs at or above your median speed with the slower ones. It shows whether going faster costs you accuracy.
+
+A flagged run enters none of these.
+
+### Totals
+
+Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
 ### Daily activity grid
 
-GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (up and down) or a week (left and right) at a time, as the squares are drawn, Home and End go to the first and last day, and Enter opens the day.
+A heatmap of the days you typed. The darker the square, the more you typed. Buttons show a year, 12 weeks or 2 weeks. Choose a day to see its runs and an hourly strip of when you typed.
+
+From the keyboard, Tab reaches the grid once. The arrow keys move a day (up and down) or a week (left and right). Home and End go to the first and last day. Enter opens the day.
 
 ### Speed trend
 
-Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were, and how many runs the chart has until it has {{ site.trendRuns }}.
+Your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note by the heading says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+
+### Lesson trends
+
+Speed and accuracy for each lesson you have practiced, one panel each, for your 24 most recent. Every panel uses the same speed scale, so the panels compare.
 
 ### Keyboard heatmap
 
-Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.
+Each key's error rate or speed, as you choose, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Point at a key to read its sample count.
 
 ### Slowest keys
 
-Up to 30 keys as horizontal bars, slowest first by average press time: the keys to focus on next.
+Up to 30 keys as bars, slowest first, by average press time. These are the keys to work on next.
 
-### More on the page
+### Keys at a glance and per-finger errors
 
-- **Keys at a glance:** point at, tap or focus a letter for its average speed, samples, and error rate.
-- **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
-- **Character report:** every character you have typed, with its samples, error rate, and average time, sortable by each.
-- **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
-- **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
-- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
-- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests, and quotes, and ordered by length, then a best for each quote you have typed.
+Point at, tap or focus a letter for its average speed, samples and error rate. The per-finger chart gives each finger's error rate and average key time, so you can see which one needs work.
+
+### Character report
+
+Every character you have typed, with its samples, errors, error rate and average time. Sort by any column.
+
+### Bigram chord
+
+Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
+
+The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
+
+### Missed words
+
+The words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
+
+### Personal bests
+
+One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own. A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
 ### Run detail
 
-Under the numbers, the results card draws your speed second by second. The solid line is net speed so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, touch, or focus the chart and use the arrow keys to read a second. Under Details, a chart of each word's speed, and then each word tinted by its speed; a wavy underline means a wrong key landed in it, and the line beneath says what you typed. The character line, also under Details, counts correct, incorrect, extra, and missed characters as the text stood when the run ended, so a letter you backspaced and fixed counts once, as correct; accuracy is where the wrong key shows.
+The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
+
+Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
 
 ### History
 
-Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. The Setup column says a run's extras and its rules, such as **punctuation · assisted**, or **standard** when there is nothing more to say; a run from before these were kept says **not kept**. Failed runs are never saved, so they are not in History.
+Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters. A histogram shows your speeds. Export the rows that match as CSV.
+
+The Setup column gives a run's extras and rules, such as **punctuation · assisted**, or **standard** when there is nothing to add. A run from before these were kept says **not kept**. Failed runs are never saved, so they are not here.
 
 ### Recent runs
 
-Your last 60 runs, each with its mode, its length (the time you chose, for a timed test, and the time it took, for any other), its speed and accuracy, and Share. Sort them by date, speed, accuracy or duration.
+Your last 60 runs, each with its mode, length, speed, accuracy and Share. For a timed test the length is the time you chose; for any other, the time it took. Sort by date, speed, accuracy or duration.
+
+### Games and achievements
+
+For each game and mode: your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP. Achievements shows a tile for each one.
 
 ## Settings
 
@@ -506,7 +570,7 @@ What you type and how strict a test is. Stop on error, difficulty, the minimums,
 
 #### Word list
 
-The pool the engine pulls from in **time**, **words**, and **adaptive** modes. Each option is a different vocabulary:
+The pool the engine pulls from in **time**, **words**, **zen**, **adaptive** and **letters** modes (letters takes the language from it). Each option is a different vocabulary:
 
 - **English 1k:** the most common English words, counted from everyday sentences. The default. Best for warm-ups and pure speed.
 - **English 5k and 10k:** more of the same everyday words, for variety and longer runs.
@@ -526,7 +590,11 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, and facts. The books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+#### Letter practice
+
+The target every unlocked letter must reach before the next one unlocks in [letters](#letters): 35 wpm and 95% accuracy at first, the speed in your own unit. Under them, the progress for the word list's language on your keyboard layout, with **Unlock every letter** and **Reset letter progress**. A reset asks first, and keeps your runs, stats and XP.
+
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, letter practice, and facts. The books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -591,7 +659,8 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 ### Sound
 
 - **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
-- **Background sound** plays a steady sound under your typing, on the typing pages and in the reader: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. It has its own volume, 30% at first, apart from the key sounds'. It never starts by itself: press **Play** in Settings, choose it in More's Sound list, or press the sound button beside More, which shows while a sound is chosen. The sounds made in your browser download nothing and work offline; a recording downloads from this site the first time you play it. Leaving a page stops the sound, and the next typing page offers it again with one press. With **Start with my first key** on, the first key of a test starts it instead; that switch starts off. In Zen reading the button sits in the top left corner.
+- **Background sound** plays a steady sound under your typing and reading: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. It has its own volume, 30% at first, apart from the key sounds'. It never starts by itself: press **Play** in Settings, choose it in More's Sound list, or press the sound button beside More, which shows while a sound is chosen. With **Start with my first key** on, the first key of a test starts it instead; that switch starts off. The sounds made in your browser download nothing and work offline; a recording downloads from this site the first time you play it.
+- **From page to page**, the sound goes on from where it was. Chrome and Edge let it go on by itself when you follow a link. Firefox and Safari wait for your first key, click or tap on each new page, as any browser may after an address you typed; then it goes on from the same spot. On a page with no sound button of its own, a small one sits in the bottom left corner while the sound plays, so you can pause it anywhere. Paused, it stays paused from page to page. In Zen reading the button sits in the top left corner.
 - **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Keyboard

@@ -42,6 +42,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -462,7 +463,7 @@ try {
   await phone.page.waitForSelector("[data-ok]:visible");
   const warning = await phone.page.evaluate(() => document.querySelector("[data-message]").textContent);
   chk(/in your account/.test(warning) && /every device/.test(warning), "the confirmation says it is in the account and goes everywhere", warning.slice(0, 120));
-  await phone.page.click("[data-ok]:visible");
+  await confirmOk(phone.page, "[data-ok]:visible");
   const delRes = await deleted;
   chk(!!delRes && delRes.status() === 200, "the deletion reaches the account", delRes ? delRes.status() : "no DELETE request");
   m = await manifest(phone);
@@ -512,7 +513,7 @@ try {
   await laptop.page.waitForSelector("[data-ok]:visible");
   const wipeWarning = await laptop.page.evaluate(() => document.querySelector("[data-message]").textContent);
   chk(/signs you out/.test(wipeWarning), "the wipe dialog says it signs you out", wipeWarning.slice(0, 160));
-  await Promise.all([laptop.page.waitForEvent("load", { timeout: 20000 }).catch(() => null), laptop.page.click("[data-ok]:visible")]);
+  await Promise.all([laptop.page.waitForEvent("load", { timeout: 20000 }).catch(() => null), confirmOk(laptop.page, "[data-ok]:visible")]);
   await settle(800);
   const meAfterWipe = await laptop.page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterWipe === 401, "the server no longer knows the laptop's session", String(meAfterWipe));
@@ -527,7 +528,7 @@ try {
   const phoneCount = P.length;
   await phone.page.click("#account-delete");
   await phone.page.waitForSelector("[data-ok]:visible");
-  await phone.page.click("[data-ok]:visible");
+  await confirmOk(phone.page, "[data-ok]:visible");
   await settle(1200);
   st = await cardState(phone);
   chk(!st.signedIn, "the phone is signed out");

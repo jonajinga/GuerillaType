@@ -122,6 +122,13 @@ export function forgetLocally() {
    in. The markup is only in builds with accounts, and stays hidden
    until there is something to say. */
 function paintNav() {
+  /* The header's sign-in button is the account button once signed in. */
+  document.documentElement.toggleAttribute("data-signed-in", !!current);
+  document.querySelectorAll("[data-header-signin]").forEach((a) => {
+    const label = current ? "Account" : "Sign in";
+    a.setAttribute("aria-label", label);
+    a.setAttribute("data-tip", current && current.user.handle ? `Account: ${current.user.handle}` : label);
+  });
   document.querySelectorAll("[data-account-line]").forEach((line) => {
     const name = line.querySelector("[data-account-handle]");
     if (current && name) {

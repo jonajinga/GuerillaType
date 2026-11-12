@@ -21,6 +21,7 @@ import {
 } from "../net/api.js";
 import { $, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
+import { setProfileShare } from "../share/profile-share.js";
 
 /* Called by settings-boot.js each time the settings markup is wired:
    once on /settings/, and each time the Settings dialog opens; `signal`
@@ -51,7 +52,7 @@ if (card) {
     signedIn.hidden = !on;
     signedOut.hidden = on;
     if (!on) return;
-    $("#account-handle").textContent = session.user.handle || "";
+    paintHandle(session);
     $("#account-email").textContent = session.user.email || "";
     $("#account-providers").textContent = providersText(session.user.providers);
     // Be honest when this is a cached session the server has not just
@@ -259,6 +260,8 @@ if (card) {
     href: $("#account-public-href"),
     actions: $("#account-public-actions"),
     switchBtn: $("#account-public-switch"),
+    shareRow: $("#account-public-share-row"),
+    share: $("#account-public-share"),
   };
   let pubServer = null;      // the last answer from GET /me/public, or null
   let pubFor = null;         // the session that answer belongs to
@@ -269,8 +272,25 @@ if (card) {
     return p ? (p.name || "Default") : null;
   };
 
+  /* The handle on the card links to the public profile only while it
+     is on (TODO 5a); off, it is plain text. Built with DOM calls. */
+  function paintHandle(session) {
+    const el = $("#account-handle");
+    const handle = (session && session.user && session.user.handle) || "";
+    el.textContent = "";
+    if (handle && pubServer && pubServer.public) {
+      const a = document.createElement("a");
+      a.href = "/u/" + encodeURIComponent(handle);
+      a.textContent = handle;
+      el.append(a);
+    } else {
+      el.textContent = handle;
+    }
+  }
+
   function paintPublic(session) {
     const on = !!(pubServer && pubServer.public);
+    paintHandle(session);
     pub.toggle.checked = on;
     pub.toggle.disabled = !session || !pubServer;
     const handle = (session && session.user && session.user.handle) || (pubServer && pubServer.handle) || "";
@@ -279,8 +299,11 @@ if (card) {
       pub.href.href = path;
       pub.href.textContent = location.origin + path;
       pub.link.hidden = false;
+      setProfileShare(pub.share, handle, location.origin + path);
+      pub.shareRow.hidden = false;
     } else {
       pub.link.hidden = true;
+      pub.shareRow.hidden = true;
     }
     const active = getActiveId();
     const shown = on ? pubServer.profileId : null;
@@ -521,8 +544,12 @@ if (card) {
         ["Block", () => block(f.handle), "btn--ghost"],
       ]));
     }
-    for (const h of followers) {
-      fr.followers.append(frRow(h, {}, [
+    /* A follower is { handle, public }; a Worker from before release 5
+       sent the handle alone, which stays plain text. */
+    for (const f of followers) {
+      const h = typeof f === "string" ? f : (f && f.handle) || "";
+      if (!h) continue;
+      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public }, [
         ["Follow back", () => follow(h)],
         ["Block", () => block(h), "btn--ghost"],
       ]));
@@ -688,11 +715,15 @@ if (card) {
   });
 
   $("#account-delete").addEventListener("click", async () => {
+    /* The handle is the word to type: it names the account that goes. */
+    const s = getAccount();
+    const handle = (s && s.user && s.user.handle) || "delete";
     const ok = await confirmModal({
       title: "Delete your account?",
       message: "Erases your account and everything stored for it on the server, on every device. This is immediate and cannot be undone. The copy of your progress in this browser is not touched.",
       confirmLabel: "Delete account",
       danger: true,
+      typed: handle,
     });
     if (!ok) return;
     try {

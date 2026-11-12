@@ -53,6 +53,10 @@ html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
 .presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}
 .presets__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .presets__field select{min-height:44px}
+/* Fixed widths: a select sized by its text moves when the font arrives, and the presets are high on the Settings page now. */
+#preset-slot{width:4.5rem}
+#preset-practice{width:9.5rem}
+#preset-naming{width:16rem;max-width:100%}
 .presets__save .btn{min-height:44px}
 .presets__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
 .presets__item{

@@ -10,8 +10,7 @@ project's to dedicate, and keeps its own licence: among others satori
 Tatoeba word lists (CC BY 2.0 FR), the word lists built from wordfreq,
 FrequencyWords and Wikipedia (CC BY-SA 4.0), the one CC BY 3.0 key sound set,
 the Wikipedia articles and the Wikipedia test fixtures in
-`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), the code of conduct
-(CC BY 4.0), and the books, stories, pictures and covers credited below.
+`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), and the books, stories, pictures and covers credited below.
 None of them is copyleft in a way that reaches the rest of this code: the
 MPL-2.0 files are shipped unmodified, file by file, with their licence text
 alongside, and the LGPL dependency is build-time only.
@@ -2578,10 +2577,6 @@ Every picture, by the key its files are named with:
 `scripts/fixtures/wikipedia/` holds answers Wikipedia's API gave, kept so the Wikipedia gates run without the network (`scripts/wikipedia-dev.mjs` records them). The article text in them is by Wikipedia's contributors, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The one picture, a thumbnail of `MEK_II-371.jpg` from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg), is by GodeNehler, under CC BY-SA 4.0. They are stored compressed and are not changed.
 
 `scripts/fixtures/*lejournal*.txt` are pages of Octave Mirbeau's novel Le Journal d'une femme de chambre (1900), in the public domain, as the site's PDF import read them from a scanned edition.
-
-## Code of conduct
-
-`CODE_OF_CONDUCT.md` is the Contributor Covenant, version 2.1 (https://www.contributor-covenant.org/version/2/1/code_of_conduct/), under the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). The only change is the contact method filled in under Enforcement. The file credits it and names the license at its end.
 
 ## Rules for adding more
 

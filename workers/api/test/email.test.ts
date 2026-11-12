@@ -10,7 +10,7 @@ import worker from "../src/index.js";
 const APP = "https://guerillatype.com";
 const API = "https://api.test";
 
-interface Mail { to: string; link: string; subject: string; auth: string | null }
+interface Mail { to: string; link: string; subject: string; auth: string | null; replyTo?: string }
 let outbox: Mail[] = [];
 let mailStatus = 200;
 
@@ -38,7 +38,7 @@ beforeEach(async () => {
     if (mailStatus !== 200) return new Response("no", { status: mailStatus });
     const body = JSON.parse(String(init!.body));
     const link = /https?:\/\/[^\s/]+\/auth\/callback\/email\?token=[A-Za-z0-9_%-]+/.exec(body.text)![0];
-    outbox.push({ to: body.to[0], link, subject: body.subject, auth: new Headers(init!.headers).get("Authorization") });
+    outbox.push({ to: body.to[0], link, subject: body.subject, auth: new Headers(init!.headers).get("Authorization"), replyTo: body.reply_to });
     return Response.json({ id: "mail_1" });
   });
 });
@@ -71,6 +71,8 @@ describe("asking for a link", () => {
     expect(outbox).toHaveLength(1);
     expect(outbox[0]!.to).toBe("writer@example.com");
     expect(outbox[0]!.auth).toBe("Bearer test-resend-key");
+    // No REPLY_TO secret is bound in tests, so the mail carries no Reply-To.
+    expect(outbox[0]!.replyTo).toBeUndefined();
 
     const token = new URL(outbox[0]!.link).searchParams.get("token")!;
     const row = await env.DB.prepare("SELECT * FROM magic_links").first<any>();
