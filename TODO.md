@@ -52,7 +52,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half). **Built 12 November.** The 983 passages wait in `src/data/held/passages.json` for release 15.
 10. Source and author links, the Authors page (`task/source-links`). **Built 12 November.**
 11. The Privacy switch and the remaining settings (`task/settings-parity`, first half).
-12. Spoken words (`task/speech-hands`, first half).
+12. Spoken words (`task/speech-hands`, first half). **Built 12 November.** The hand guide waits behind `src/_data/held.js` for release 17.
 13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
 14. Similar books and Recommended for you (`task/library-extras`, second half).
 15. Book passages as very long quotes (`task/texts-extras`, second half).

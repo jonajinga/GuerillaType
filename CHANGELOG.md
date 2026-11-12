@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 12 (2026-11-12): spoken words
+
+- Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. Choose each word as you reach it, each key and the finger that types it ("f, left index") in lessons and drills or in every test, or each sentence before you type it. Pick the voice for your word list's language, how fast it speaks and how loud, and hear a sample. Only voices that run on the device are used, so nothing you type leaves it, and a language with no voice is named rather than read wrongly. It is off until you turn it on.
+- With Spoken words on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test, opening Settings or Stats, and leaving the page stop the voice.
+
 ## Release 10 (2026-11-12): source and author links, and the Authors page
 
 - A new page, [Authors](/authors/), lists everyone with two texts or more here, with a search and a filter for what they wrote. Choose a name to see their books, short stories, poems and speeches, each linked to its page, and links to their quotes, songs, rhymes, fables and self-talk lines in those lists. The library page links it (Browse by author), and so do the site map and the search, which finds authors by name.
