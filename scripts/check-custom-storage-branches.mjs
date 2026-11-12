@@ -5,6 +5,7 @@
 
    Usage: node scripts/check-custom-storage-branches.mjs  (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -315,7 +316,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   // swallowed a failed click — so a wipe that never got confirmed would
   // have looked like a wipe that did not work.
   await p.waitForSelector("dialog[open] [data-ok]", { timeout: 15000 });
-  await p.click("dialog[open] [data-ok]");
+  await confirmOk(p, "dialog[open] [data-ok]");
   await p.waitForTimeout(2500);
   const after = await p.evaluate(() => new Promise((res) => {
     const q = indexedDB.open("tt-custom");

@@ -71,6 +71,7 @@ const sections = [
         items: [
           { label: "Start typing", href: "/", phoneTop: true, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
+          { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
@@ -192,6 +193,30 @@ const sections = [
       },
     ],
   },
+  /* Compete: the ranked runs and their boards, in builds with accounts
+     (the owner's request of 12 November 2026: Leaderboards and Ranked
+     runs as items of their own in the bar, no longer inside You). On a
+     phone its tab opens a sheet of its three links, as Library's does
+     (the owner's request of 12 November 2026, release 5): the bar has
+     six tabs with accounts on and five without. */
+  ...(ACCOUNTS ? [{
+    id: "compete",
+    label: "Compete",
+    icon: "trophy",
+    href: "/leaderboards/",
+    sheet: true,
+    groups: [
+      {
+        id: "compete",
+        label: null,
+        items: [
+          { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
+          { label: "Ranked run", href: "/practice/?ranked=time-15", keywords: "ranked run play ranked 15 seconds submit leaderboard" },
+          { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
+        ],
+      },
+    ],
+  }] : []),
   {
     id: "you",
     label: "You",
@@ -211,10 +236,6 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          ...(ACCOUNTS ? [
-            { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard" },
-            { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
-          ] : []),
           { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },

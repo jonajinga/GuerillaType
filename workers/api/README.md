@@ -197,7 +197,10 @@ npx wrangler deploy
   `https://api.guerillatype.com/auth/callback/github`.
 - **Resend** — verify `guerillatype.com` as a sending domain (SPF and DKIM
   records in Cloudflare DNS), then create an API key. The sender is the
-  `EMAIL_FROM` var in `wrangler.jsonc`. Without the key, email sign-in
+  `EMAIL_FROM` var in `wrangler.jsonc`. Replies go nowhere unless you set
+  the secret `REPLY_TO` (`wrangler secret put REPLY_TO`); it is sent as the
+  mail's Reply-To and is never written in the repository or on the site.
+  Without the key, email sign-in
   answers 503 and the two providers still work.
 
 The `routes` block in `wrangler.jsonc` makes `api.guerillatype.com` a

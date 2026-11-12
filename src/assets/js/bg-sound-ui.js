@@ -1,7 +1,26 @@
 /* The background sound's controls (notes/reading-features-plan.md,
    part C): the button beside the text on the typing pages and in the
    reader's bar, the controls in Settings and in Quick settings, the
-   one-press resume on the next page, and "Start with my first key".
+   sound going on from page to page, and "Start with my first key".
+
+   From page to page (the owner, 9 November 2026: "make it so the music
+   doesn't stop whenever someone changes pages"). The site is real pages,
+   and the browser throws a page away with its sound, so the page that
+   is left writes down where the sound was (the track, the second, the
+   shuffled order still to come) and the next page, any page of the site
+   (main.js calls continueBg), plays on from exactly there with a short
+   fade. Music is started by the page's head itself (layouts/base.njk),
+   before any module has loaded, and the player takes that element over.
+   Where the browser does not let a page start sound before a press
+   (Firefox and Safari on every page; Chrome after an address typed, or
+   Back to a page it loads again), nothing is tried that would fail
+   aloud: the page waits, and the first key, click or tap anywhere plays
+   it on from the same place. A page with no sound button of its own (only the
+   typing pages and the reader have one) shows a small one in the corner
+   while the sound plays or waits, so it can always be paused.
+   Swapping pages in place, so the sound never stops, was weighed and
+   left: every page's scripts run once, and the offline and upgrade
+   promises depend on real pages.
 
    Small on purpose. The player itself (engine/bg-sound.js) is loaded
    once a sound is chosen, when the browser is idle, so that a press
@@ -10,9 +29,9 @@
    file until a sound is played.
 
    What a tab remembers (sessionStorage, read inside try):
-     tt:bg-resume  the sound playing when the last page was left, and for
-                   music the track and the second, so the next typing page
-                   offers it again with one press, and goes on from there;
+     tt:bg-resume  the sound playing when the last page was left, where it
+                   was, and when it was left, so the next page goes on
+                   from there (or offers it, after GO_ON_FOR);
      tt:bg-paused  "1" once the person paused it in this tab, so the first
                    key does not start it again.
    And this browser (localStorage): tt:bg, the sound chosen, which the
@@ -22,10 +41,16 @@
    saved like every setting (util/pref-write.js), quietly: no analytics. */
 import { getActive } from "./profiles.js";
 import { bgById, bgName, bgPrefsOf, bgCreditParts } from "./engine/bg-catalog.js";
-import { liveContext } from "./engine/audio-context.js";
+import { liveContext, activated } from "./engine/audio-context.js";
 import { icon } from "./util/icons.js";
 
 const RESUME_KEY = "tt:bg-resume";
+/* A page left longer ago than this (a tab restored the next day) offers
+   the sound rather than starting it. */
+const GO_ON_FOR = 30 * 60 * 1000;
+/* The fade going on from the last page, as engine/bg-sound.js FADE_ON;
+   here so this file need not wait for the player to know it. */
+const FADE_ON = 0.3;
 const PAUSED_KEY = "tt:bg-paused";
 export const BG_MIRROR_KEY = "tt:bg";
 
@@ -120,15 +145,17 @@ export function playBg(id) {
   if (!row || row.kind === "off") return Promise.resolve(null);
   if (row.kind === "noise" || row.kind === "loop") liveContext();
   ss.del(PAUSED_KEY);
+  disarm();
   const offer = resumeOffer();
-  const from = offer && offer.id === sound ? { track: offer.track, time: offer.time } : null;
+  const from = offer && offer.id === sound ? { track: offer.track, time: offer.time, order: offer.order } : null;
   ss.del(RESUME_KEY);
-  const go = (m) => { m.bgSetVolume(prefs().volume); return m.bgPlay(sound, { from }); };
+  const go = (m) => { m.bgSetVolume(prefs().volume); return m.bgPlay(sound, from ? { from, fadeIn: FADE_ON } : {}); };
   return engine ? go(engine) : loadEngine().then(go).catch(() => null);
 }
 export function pauseBg() {
   ss.set(PAUSED_KEY, "1");
   ss.del(RESUME_KEY);
+  disarm();
   if (engine) engine.bgPause();
   paintAll();
   return Promise.resolve(engine ? engine.bgState() : null);
@@ -147,7 +174,7 @@ export function applyBgPrefs(key, opts = {}) {
   if (key === "bgSound") {
     const st = engine ? engine.bgState() : null;
     const busy = st && (st.status === "playing" || st.status === "loading");
-    if (p.sound === "off") { if (engine) engine.bgStop(); ss.del(RESUME_KEY); }
+    if (p.sound === "off") { if (engine) engine.bgStop(); ss.del(RESUME_KEY); disarm(); }
     else if (opts.play || (busy && st.id !== p.sound)) started = playBg(p.sound);
     if (p.sound !== "off") warmSoon();
   }
@@ -164,12 +191,13 @@ function wirePage() {
     if (!engine) return;
     const st = engine.bgState();
     if (st.status === "playing" || st.status === "loading") {
-      ss.set(RESUME_KEY, JSON.stringify({ id: st.id, ...(engine.bgPlace() || {}) }));
+      ss.set(RESUME_KEY, JSON.stringify({ id: st.id, ...(engine.bgPlace() || {}), vol: st.volume, at: Date.now() }));
     }
     engine.bgStop({ quick: true });
   });
   /* Back from the browser's back-forward cache: the sound was stopped
-     as the page left, and the button offers it again. */
+     as the page left; it goes on from where the later page left it
+     (main.js calls continueBg), or the button offers it. */
   window.addEventListener("pageshow", (e) => { if (e.persisted) paintAll(); });
   /* Another tab, or the account's sync, changed the choice. */
   window.addEventListener("storage", (e) => { if (e.key === "tt:profiles" || e.key === "tt:active-profile") applyBgPrefs("bgSound"); });
@@ -190,6 +218,91 @@ function wireFirstKey(input) {
   };
   input.addEventListener("keydown", maybe, true);
   input.addEventListener("beforeinput", maybe, true);
+}
+
+/* ── going on from the last page ── */
+
+/* Whether this page may start sound before a press. Firefox says so
+   (navigator.getAutoplayPolicy); elsewhere a sound made with Web Audio
+   waits for the page's activation (navigator.userActivation, which
+   Chrome carries over a link followed on this site), so no AudioContext
+   is made that the browser would refuse with a warning. Music is simply
+   tried: a refused play() is quiet, and Chrome may allow it on a site
+   the person often plays sound on. */
+function mayStart(row) {
+  const web = row.kind === "noise" || row.kind === "loop";
+  try {
+    if (typeof navigator.getAutoplayPolicy === "function") return navigator.getAutoplayPolicy(web ? "audiocontext" : "mediaelement") === "allowed";
+  } catch {}
+  return web ? activated() : true;
+}
+
+/* Waiting for a press: the first key, click or tap anywhere on the page
+   plays the sound on from where it was. A press on a sound button is
+   left to the button. */
+let armed = null;
+function arm() {
+  if (armed) return;
+  const types = ["keydown", "mousedown", "pointerup", "touchend"];
+  const onPress = (e) => {
+    if (!e.isTrusted || (e.type === "keydown" && e.key === "Escape")) return;
+    /* Only a press the browser counts as one (a tap, not a scroll). */
+    const ua = navigator.userActivation;
+    if (ua && ua.isActive === false) return;
+    if (e.target && e.target.closest && e.target.closest("[data-bg-control]")) return;
+    disarm();
+    const r = resumeOffer();
+    const p = prefs();
+    if (!r || r.id !== p.sound || ss.get(PAUSED_KEY) === "1") return;
+    playBg();
+  };
+  for (const t of types) document.addEventListener(t, onPress, true);
+  armed = () => { for (const t of types) document.removeEventListener(t, onPress, true); armed = null; };
+  /* The player is fetched now, so the press can start it within itself
+     (Safari asks for that). */
+  loadEngine().catch(() => {});
+}
+function disarm() { if (armed) armed(); }
+
+/* Music the page's head started (layouts/base.njk), when this page will
+   not go on with it. */
+function dropEarly() {
+  const early = window.__gtBgEarly;
+  if (!early) return;
+  window.__gtBgEarly = null;
+  try { early.stop(); early.el.pause(); } catch {}
+}
+
+/* Called on every page whose tab holds a sound left playing (main.js),
+   and again when a page comes back from the back-forward cache. */
+export function continueBg() {
+  wirePage();
+  mountFloat();
+  const r = resumeOffer();
+  const p = prefs();
+  if (!r) { dropEarly(); paintAll(); return Promise.resolve(null); }
+  /* Turned off or changed in another tab, or paused in this one. */
+  if (p.sound === "off" || r.id !== p.sound || ss.get(PAUSED_KEY) === "1") { dropEarly(); ss.del(RESUME_KEY); paintAll(); return Promise.resolve(null); }
+  if (engine) {
+    const st = engine.bgState();
+    if (st.status === "playing" || st.status === "loading") { paintAll(); return Promise.resolve(st); }
+  }
+  /* Left long ago: offered, as a page of its own would be. */
+  if (!(Date.now() - (Number(r.at) || 0) < GO_ON_FOR)) { dropEarly(); paintAll(); return Promise.resolve(null); }
+  const row = bgById(r.id);
+  if (!mayStart(row)) { dropEarly(); arm(); paintAll(); return Promise.resolve(null); }
+  return loadEngine().then((m) => {
+    const now = resumeOffer();
+    if (!now || now.id !== prefs().sound || ss.get(PAUSED_KEY) === "1") return null;
+    if (row.kind === "noise" || row.kind === "loop") liveContext();
+    m.bgSetVolume(prefs().volume);
+    return m.bgPlay(now.id, { from: { track: now.track, time: now.time, order: now.order }, fadeIn: FADE_ON, quiet: true }).then((st) => {
+      if (st && st.blocked) arm();
+      else if (st && st.status === "playing") ss.del(RESUME_KEY);
+      paintAll();
+      return st;
+    });
+  }).catch(() => { dropEarly(); arm(); paintAll(); return null; });
 }
 
 /* ── the button beside the text ── */
@@ -220,6 +333,7 @@ export function makeBgButton(className) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = className;
+  btn.setAttribute("data-bg-control", "");
   btn.setAttribute("aria-label", "Background sound");
   btn.setAttribute("aria-pressed", "false");
   btn.innerHTML = `<span class="bg-btn__icon bg-btn__icon--on">${icon("volume-2")}</span><span class="bg-btn__icon bg-btn__icon--off">${icon("volume-x")}</span>`;
@@ -235,6 +349,30 @@ function mountZenCorner() {
   btn.addEventListener("click", (e) => { e.preventDefault(); toggleBg(); });
   document.body.appendChild(btn);
   controls.add((s) => paintButton(btn, s));
+}
+
+/* Every other page: the same button in the bottom corner, shown while
+   the sound plays or waits for a press, and kept once shown, so a sound
+   paused here can be played again. Not on the typing pages and the
+   reader, which have their own. */
+let floatBtn = null;
+function hasOwnButton() {
+  return !!document.getElementById("tt-bg-btn") || document.body.dataset.page === "read" || !!document.querySelector(".reader__bg");
+}
+function mountFloat() {
+  if (floatBtn || !document.body || hasOwnButton()) return;
+  const btn = makeBgButton("bg-float");
+  btn.hidden = true;
+  btn.addEventListener("click", (e) => { e.preventDefault(); toggleBg(); });
+  document.body.appendChild(btn);
+  floatBtn = btn;
+  let shown = false;
+  controls.add((s) => {
+    paintButton(btn, s);
+    if (s.p.sound === "off" || !s.row) shown = false;
+    else if (s.playing || s.offer) shown = true;
+    if (btn.hidden === shown) btn.hidden = !shown;
+  });
 }
 
 /* The practice page: the button the page drew (#tt-bg-btn), the first

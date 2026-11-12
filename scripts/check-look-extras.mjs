@@ -50,6 +50,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL || "";
@@ -553,7 +554,7 @@ const backdropState = (page) => page.evaluate(() => {
   await page.waitForFunction(() => !document.getElementById("own-picture-delete").hidden, null, { timeout: 5000 }).catch(() => {});
   await page.click("#own-picture-delete");
   await page.waitForSelector("dialog[open] [data-ok]");
-  await page.click("dialog[open] [data-ok]");
+  await confirmOk(page, "dialog[open] [data-ok]");
   await page.waitForTimeout(500);
   rec = await ownRecord(page);
   pr = (await profile(page)).preferences;

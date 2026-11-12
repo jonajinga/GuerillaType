@@ -71,6 +71,7 @@ import * as api from "../lib/wikipedia/api.js";
 import { mergeRemote, toBlob, comparable } from "../src/assets/js/sync/merge.js";
 import { texText, typeable, typeableChar, spellOut } from "../src/assets/js/wikipedia/clean.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FX = join(ROOT, "scripts", "fixtures", "wikipedia");
@@ -651,7 +652,7 @@ async function browserHalf() {
   await page.waitForSelector("#wiki-recent .wiki-row");
   const before = await page.$$eval("#wiki-recent .wiki-row", (r) => r.length);
   await page.click(`#wiki-recent [data-delete="en:${tt.id}"]`);
-  await page.click("dialog[open] [data-ok]");
+  await confirmOk(page, "dialog[open] [data-ok]");
   await page.waitForFunction((n) => document.querySelectorAll("#wiki-recent .wiki-row").length === n - 1, before, { timeout: 10000 });
   const after = await page.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); const p = m.getActive(); return { w: (p.wikipedia || {})[`en:${id}`], r: (p.reading || {})[`wiki:en:${id}`], bp: (p.bookProgress || {})[`wiki:en:${id}`], resets: Object.keys(p.resets || {}) }; }, tt.id);
   chk(!after.w && !after.r && !after.bp, "Delete takes the article, its place and what was typed of it");

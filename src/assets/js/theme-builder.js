@@ -115,8 +115,16 @@ if (builder) {
     });
     toast(`"${t.name}" is now your theme.`);
   }
-  function deleteTheme(id) {
-    if (!confirm("Delete this saved theme?")) return;
+  async function deleteTheme(id) {
+    const { confirmModal } = await import("./util/modal.js");
+    const ok = await confirmModal({
+      title: "Delete this saved theme?",
+      message: "It is deleted from this profile. The theme you are using now stays unless it is this one.",
+      confirmLabel: "Delete theme",
+      danger: true,
+      typed: "delete",
+    });
+    if (!ok) return;
     updateActive((p) => {
       if (p.preferences && Array.isArray(p.preferences.customThemes)) {
         p.preferences.customThemes = p.preferences.customThemes.filter((t) => t.id !== id);

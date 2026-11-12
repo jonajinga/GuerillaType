@@ -27,6 +27,8 @@ export interface Env {
      and a local http:// origin logs the link instead of sending it. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  /** Where replies to sign-in mail go. A Worker secret; unset means no Reply-To. */
+  REPLY_TO?: string;
   /* How many sign-in mails may go out in one UTC day, across everyone.
      Kept below the mail provider's own daily quota; see auth/email.ts. */
   MAIL_DAILY_LIMIT?: string;

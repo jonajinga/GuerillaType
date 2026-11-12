@@ -542,9 +542,18 @@ export function mountHistory(root, sessions, opts = {}) {
     pick.value = i >= 0 ? String(i) : "";
     delBtn.disabled = i < 0;
   });
-  delBtn.addEventListener("click", () => {
+  delBtn.addEventListener("click", async () => {
     const p = picked();
     if (!p) return;
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Delete the filter preset "${p.name}"?`,
+      message: "The runs it shows stay in your stats.",
+      confirmLabel: "Delete preset",
+      danger: true,
+      typed: "delete",
+    });
+    if (!ok || picked() !== p) return;
     if (!apply({ type: "delete", name: p.name })) { note.textContent = "Not deleted: this browser has no room left to save the change."; return; }
     paintPresets();
     pick.value = "";

@@ -70,6 +70,7 @@ import { readFile, stat, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const PORT = Number(process.env.PORT) || 8782;
 const ROOT = resolve("_site");
@@ -462,7 +463,7 @@ const SHARE_STUB = () => {
    real button in the real modal below. */
 async function confirmYes(page) {
   await page.waitForSelector("#confirm-modal[open] [data-ok]", { timeout: 5000 });
-  await page.click("#confirm-modal[open] [data-ok]");
+  await confirmOk(page, "#confirm-modal[open] [data-ok]");
 }
 
 async function typeRun(page, url = `${B}/practice/?mode=words&words=12`) {

@@ -888,6 +888,7 @@ saveBtn.addEventListener("click", async () => {
         message: `This browser keeps up to ${nf.format(LIMITS.total)} characters of your texts. To save this one, ${evict.length === 1 ? "the oldest text" : `the ${nf.format(evict.length)} oldest texts`} would be deleted: ${evict.join(", ")}.`,
         confirmLabel: evict.length === 1 ? "Delete it and save" : "Delete them and save",
         danger: true,
+        typed: "delete",
       });
       if (!ok) { setStatus("Nothing was saved, and nothing was deleted. Delete a saved text you no longer need, then save again.", { kind: "warn" }); return; }
     }
@@ -1410,6 +1411,7 @@ function render() {
           : "The text is deleted from this browser.",
         confirmLabel: "Delete text",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       deleteSaved(b.dataset.id);
