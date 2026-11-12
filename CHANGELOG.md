@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 6 (2026-11-12)
+
+- The home page says how many people are on the site, in one quiet line under the test: "12 people online". The number is Umami's count of visitors seen in the last few minutes, asked by the site's own server about once a minute and never by your browser. Below 5 the line stays hidden, and it shows nothing until the Umami key is set on the server. Its room is kept from the start, so it never moves the page.
+
 ## Release 5 (2026-11-12)
 
 - Anything deleted for good asks you to type a word first: delete, clear, remove, reset or forget, matching the button. Delete account asks for your handle. The button does nothing until the box matches exactly, and the line under the box says why; a screen reader reads the same line. This covers deleting a profile, a text, a collection, a preset, a saved theme, a Wikipedia article, your picture, a short link and everything in this browser; clearing marks and missed words; resetting letter progress; forgetting weak keys; and removing your leaderboard entries.

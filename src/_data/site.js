@@ -18,6 +18,10 @@ export default {
   // Analytics — fill these in to enable. Both are optional; both are
   // privacy-friendly and require no cookie banner.
   umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "7627d387-9e08-4f42-92cd-a36f19785920" },
+  /* People online (functions/api/online.js, lib/online/count.js): the
+     home page shows "12 people online" under the test, from Umami's count
+     of visitors on the site now, and hides the line below `min`. */
+  online: { min: 5 },
   cloudflare: { enabled: false, token: "" },
   /* How many runs the stats page's speed trend draws. Its heading, the
      site map and the guide name this number, and the chart reads it

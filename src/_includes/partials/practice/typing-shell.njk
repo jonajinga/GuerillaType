@@ -1349,5 +1349,11 @@
       <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
       <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best."><kbd>Esc</kbd> end the test</span>
     </p>
+    {# People online, on the home page only (TODO.md, section 5a): Umami's
+       count of visitors on the site now, from /api/online
+       (functions/api/online.js), filled in by assets/js/online.js. The
+       line keeps its height while empty and is only made visible, so it
+       never moves the page; below site.online.min it stays hidden. #}
+    {% if pageSlug == "home" %}<p class="tt-online" id="tt-online" data-min="{{ site.online.min }}"></p>{% endif %}
   </div>
 </div>
