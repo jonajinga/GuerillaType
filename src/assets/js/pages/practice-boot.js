@@ -2550,6 +2550,9 @@ function startEngine(target) {
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
     markWord: highlightOf((profile.preferences || {}).highlightWord) !== "off" || needsWordMarks(modIds),
+    /* Settings > Text and cursor > Text layout > Justify: the renderer
+       puts a stretchable gap between words (renderer.js). Display only. */
+    justify: ((getActive() || profile).preferences || {}).textJustify === true,
     /* Settings > Live numbers > Update speed and accuracy every: word,
        line or page. Read fresh, as each run starts. */
     reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
@@ -5787,7 +5790,9 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard",
+  /* Justify puts gaps between the words as they are drawn (renderer.js). */
+  "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;

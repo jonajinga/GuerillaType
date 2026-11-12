@@ -118,8 +118,9 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
      that holds them still carries them anywhere, because applying one
      is a choice made on that device. */
   "fontSize", "maxLineWidth",
-  /* The reader's text size (reader/reader.js), for the same reason. */
-  "readerSize",
+  /* The reader's text size (reader/reader.js), and its width
+     (look.js), for the same reason. */
+  "readerSize", "readerWidth",
   /* The on-screen keyboard's size, for the same reason: chosen for
      this screen (plans/parity.md, section 1). */
   "keyboardSize"];

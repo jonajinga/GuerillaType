@@ -47,7 +47,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 6. **Bundle 6 (S), built 12 November:** people online (Umami's count, hidden under 5). Owner, by hand: set the `UMAMI_API_KEY` secret on the Pages project; until then the line stays hidden.
 
 ### Tier 2: finish the paused branches (S to M; written, needs building and gates)
-7. Fonts and text layout (`task/fonts-layout`).
+7. Fonts and text layout (`task/fonts-layout`). **Built 12 November.**
 8. Reading and typing times, the daily goal shown, the cover viewer (`task/library-extras`, first half).
 9. Quote search in the test, Repeat quotes, your own word lists typed at random (`task/texts-extras`, first half).
 10. Source and author links, the Authors page (`task/source-links`).
@@ -96,7 +96,7 @@ The order can change at any time; the owner says which release comes next.
 Ten branches were paused part-way when the owner ran out of usage. Each is pushed to GitHub, none is on main, and each branch's last commit message is a handoff: what is done, which gates ran, and the next steps (`git log -1 origin/task/<name>`). Most were never built, because ten builds at once filled the disk: run three or four at a time. Accounts are now on, so run each branch's gates on an accounts-on build too (`npm run release-check` builds both) and `npm run upgrade` for any branch that stores new data.
 
 - [ ] `task/resume-typed`: the text typed before a resumed place stays on screen, dulled. Works in a browser; rerun typing-perf (failed once at 0.54 against 0.50; if it fails again, revert the two tape hunks in renderer.js) and read-mode, then release. Do this first.
-- [ ] `task/fonts-layout`: 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
+- [x] `task/fonts-layout` (release 7): 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
 - [ ] `task/languages-layouts`: 7 more languages (Slovenian, Albanian, Bosnian, and right to left Arabic, Hebrew, Persian, Urdu), 38 more layouts, a separate layout for the drawn keyboard, Alice and steno shapes. Right-to-left typing has not been seen in a browser yet. Chinese, Japanese, Korean, Indic and Thai are not started.
 - [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
 - [ ] `task/library-extras`: reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
@@ -106,7 +106,7 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 - [x] `task/letter-unlock`: the letters mode (start with six letters, add one when all are fast, the slowest in every word).
 - [ ] `task/source-links`: an Authors page (478 authors) and links from source lines and author names to their pages.
 
-Owner questions left open: whether Delete on error's Letter should now also erase the letter before the wrong one (a change for anyone who uses it); whether the bépo layout's CC BY-SA licence asks more than a credit; whether shared links for the letters mode should carry the mode.
+Owner answers of 12 November: Delete on error's Letter stays as it is, and erasing the letter before as well becomes a choice of its own; bépo ships with a credit on the license page and in THIRD-PARTY-NOTICES. Still open: whether shared links for the letters mode should carry the mode.
 
 ## 0b. Header sound and theme buttons (added 2026-11-09, not started)
 
