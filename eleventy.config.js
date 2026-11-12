@@ -27,6 +27,8 @@ import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
 import { soundLabel } from "./lib/rhyme-list.js";
+import { buildAuthorIndex } from "./lib/authors.js";
+import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -241,7 +243,7 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|authors)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
@@ -772,6 +774,19 @@ export default function (eleventyConfig) {
     const t = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     return kind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
   });
+
+  /* A name and a source that lead to their pages here (lib/authors.js;
+     the owner's request of 9 November 2026), as util/work-links.js
+     links them in the browser. authorLinks: a credit, escaped, each
+     person in it with an entry on /authors/ a quiet link there; anyone
+     else plain. sourceHref: the page of the work a source names, by
+     the item's id ("quote:<id>") or its title and author as matched at
+     build time, or "" (then the source stays plain). workLink: a work's
+     title (workTitle's markup) wrapped in that link. */
+  const AUTHORS = buildAuthorIndex();
+  eleventyConfig.addFilter("authorLinks", (name) => authorLinksHtml(AUTHORS.links, name));
+  eleventyConfig.addFilter("sourceHref", (title, author, id) => linkHref(AUTHORS.links, title, author, id));
+  eleventyConfig.addFilter("workLink", (html, title, author, id) => workLinkHtml(AUTHORS.links, html, title, author, id));
 
   /* Verse in a quote keeps its lines (plans/copy.md, Typography): on
      its own page as lines (verseBr), and run into a line of a list with

@@ -50,7 +50,7 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-era="{{ era }}" data-f-country="{{ s.country | slugify }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 200 else ('medium' if w < 500 else ('long' if w < 1000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ [s.music or '', s.work or '', s.country, s.source] | join(' ') }}">
     <div class="lib-item__main">
       <a class="lib-item__title" id="s-{{ s.id }}" href="/read/?song={{ s.id }}">{{ s.title }}</a>
-      <p class="lib-item__line">{{ s.writer }}{% if s.work %} · {{ s.work }}{% endif %} · {{ when }} · {{ w | num }} words</p>
+      <p class="lib-item__line">{{ s.writer | authorLinks | safe }}{% if s.work %} · {{ s.work }}{% endif %} · {{ when }} · {{ w | num }} words</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="song:{{ s.id }}" data-total="{{ s.paras }}"></span>

@@ -1,0 +1,11 @@
+---
+permalink: /data/links.json
+eleventyExcludeFromCollections: true
+---
+{#- The names and sources the browser links (util/work-links.js), as
+    lib/authors.js matched them at build time: `a` each way a name of
+    someone with an entry on /authors/ is written, to their slug; `w` a
+    source's title and author, joined by a line break, to the page of
+    the work; `i` the few quotes ("quote:<id>") whose title and author
+    are not enough, by their id. -#}
+{{ authorIndex.links | dump | safe }}

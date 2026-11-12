@@ -188,3 +188,26 @@
 .lib-more[hidden]{display:none}
 .lib-gone{max-width:var(--col-list);margin:0 auto var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .lib-gone[hidden]{display:none}
+
+/* /authors/ (src/authors.njk, pages/authors-boot.js): with ?a= the
+   list waits hidden, from the first paint, while one author's entry is
+   drawn in its place; each kind of text is a short list of titles with
+   their years, and the lists of the rest are links in a row. */
+html[data-author-view] #author-index{display:none}
+.author-view__back{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+.author-view__summary{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.author-view__summary[hidden]{display:none}
+.author-works{margin:0 0 var(--space-5)}
+.author-works__head{margin:0 0 var(--space-2);font-size:var(--fs-400)}
+.author-works__count{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.author-works__list{list-style:none;margin:0;padding:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5}
+.author-works__list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;padding:.3rem 0;border-bottom:1px solid var(--rule-soft)}
+.author-works__list li[hidden]{display:none}
+.author-works__list a{color:var(--fg-0);text-decoration:none}
+.author-works__list a:hover{text-decoration:underline;text-underline-offset:3px}
+.author-works__year{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.author-works__list--lists{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+.author-works__list--lists li{border:0;padding:0}
+.author-works__list--lists a{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+.author-works__more{margin-top:var(--space-2)}
+.author-row.lib-item{grid-template-columns:minmax(0, 1fr)}

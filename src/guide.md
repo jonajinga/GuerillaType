@@ -336,6 +336,12 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+### Authors and sources
+
+An author's name is a link wherever it shows, when they have two texts or more here: under the title of a book, a story, a speech or a poem, under a quote or a book on the practice page and in the reader, and in the lists of quotes, poems, stories, speeches, songs, rhymes and self-talk. It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; Browse by author on the library page opens it too.
+
+Where a quote, a poem or a self-talk line names the work it is from, and that work is here, the work's title is a link to its page. A source that is not here stays plain. Following one in the middle of a run pauses the run first.
+
 ### How long a text takes
 
 A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the reader, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.

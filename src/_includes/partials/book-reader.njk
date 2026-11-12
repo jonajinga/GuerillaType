@@ -27,13 +27,13 @@
   {# Who gave it and when, the place and the occasion, its length, and
      the edition it is typed from with why it may be published
      (scripts/lib/speeches.json). #}
-  <p class="book-header__byline">{{ book.author }} · {{ book.dateText }}</p>
+  <p class="book-header__byline">{{ book.author | authorLinks | safe }} · {{ book.dateText }}</p>
   {% if book.occasion %}<p class="book-header__meta">{{ book.occasion }}.</p>{% endif %}
   <p class="book-header__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} parts{% endif %} · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this speech from the top again.">{% inlineSvg "eraser" %}</button></span></p>
-  <p class="book-header__meta book-header__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
+  <p class="book-header__meta book-header__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
   {% else %}
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
-  <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
+  <p class="book-header__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% endif %}
   {% if book.kind == "story" %}
   {# A story's length in words, counted from its text by the import
@@ -53,7 +53,7 @@
      the edition, and for a work taken out of one of their collections,
      that collection's title. The rest are Project Gutenberg texts. #}
   {% if book.source and book.source.name == "Standard Ebooks" %}
-  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
+  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
   {% else %}
   <p class="book-header__meta book-header__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
   {% endif %}
