@@ -4,5 +4,7 @@
      data is worked out but not shown.
    - passages: book passages as very long quotes (release 15). They wait
      in src/data/held/passages.json; releasing them means moving them back
-     into src/data/quotes.json and quote-sources.json. */
-export default { similar: false, passages: false };
+     into src/data/quotes.json and quote-sources.json.
+   - handGuide: the animated hand guide (release 17). Without it the
+     practice page has no #tt-hands box, so nothing shows or keeps room. */
+export default { similar: false, passages: false, handGuide: false };

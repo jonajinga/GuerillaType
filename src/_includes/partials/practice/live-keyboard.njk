@@ -24,9 +24,11 @@
    paint (typing-shell.njk) can keep its room before the hands are
    drawn in it. Hidden from screen readers: the lesson's header names
    the keys and their fingers, and Spoken words can say each one. #}
-<div class="hands" id="tt-hands" hidden aria-hidden="true">
+{#- Held for release 17 (src/_data/held.js): without the box, nothing
+    keeps room for it and nothing draws it. -#}
+{% if held.handGuide %}<div class="hands" id="tt-hands" hidden aria-hidden="true">
   <svg id="tt-hands-svg" class="hands__svg" viewBox="-30 -44 460 190" focusable="false"></svg>
-</div>
+</div>{% endif %}
 
 {# Ticker — keystroke-by-keystroke pulse strip + per-keystroke WPM
    ribbon. Hidden by default. The single explanatory tooltip lives

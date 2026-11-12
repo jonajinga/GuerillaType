@@ -1815,6 +1815,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
+{% if held.handGuide %}
     {# The hand guide (viz/hand-guide.js; the owner's request of 9
        November 2026). Saved by settings-boot.js with the other lists. #}
     <div class="settings__row">
@@ -1827,6 +1828,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         </select>
         <span class="field__hint" id="pref-handGuide-hint">Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.</span>
       </div>
+{% endif %}
     </div>
   </div>
 

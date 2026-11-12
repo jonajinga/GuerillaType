@@ -129,6 +129,25 @@ if (!BASE) {
 
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
+/* Held for release 17 (src/_data/held.js): until then, a first lesson
+   has no hands, no room kept for them, and Quick settings no row. */
+{
+  const { pathToFileURL: toUrl } = await import("node:url");
+  const held = (await import(toUrl(new URL("../src/_data/held.js", import.meta.url).pathname).href)).default;
+  if (!held.handGuide) {
+    const p = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(e.message));
+    await p.goto(BASE + "/practice/?mode=lesson&lesson=1", { waitUntil: "networkidle" });
+    chk(await p.evaluate(() => !document.getElementById("tt-hands")), "held: a first lesson has no hand guide box");
+    const setHtml = await (await fetch(BASE + "/settings/")).text();
+    chk(!/pref-handGuide/.test(setHtml), "held: Settings offers no Hand guide");
+    chk(errs.length === 0, "held: no page errors", errs.join(" "));
+    await browser.close();
+    console.log(`\n${pass} passed, ${fail} failed (the hand guide is held back; its browser checks wait for release 17)`);
+    process.exit(fail ? 1 : 0);
+  }
+}
 const errors = [];
 async function newPage(ctx) {
   const p = await ctx.newPage();
