@@ -17,6 +17,7 @@ import { localDayIso } from "../util/format.js";
 import { graphsFromZero } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
+import { accuracySummary, totalsOf, fmtPct, fmtShare, fmtRate, timeText } from "../stats/accuracy-view.js";
 import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
 import { confirmModal } from "../util/modal.js";
 import { partFailed } from "../stats/part-error.js";
@@ -139,6 +140,36 @@ export async function mountStats(opts = {}) {
   return draw(opts);
 }
 
+/* Accuracy and totals (stats/accuracy-view.js). Both sections stay
+   hidden until there is a counted run. */
+function paintAccuracy(a, unit, any) {
+  const sec = document.getElementById("accuracy");
+  if (!sec) return;
+  const set = (k, v) => { const el = sec.querySelector(`[data-acc="${k}"]`); if (el) el.textContent = v; };
+  sec.hidden = !(a.runs || any);
+  if (!a.runs) { set("lede", "Your accuracy appears here once you finish a run that counts."); return; }
+  const n = a.runs;
+  set("lede", `Worked out from your last ${n} ${n === 1 ? "run" : "runs"} that counted. A best accuracy says little once one run is perfect, so these show how you type from run to run.`);
+  set("average", fmtPct(a.average));
+  set("averageSub", a.change == null ? "Over your last 30 runs." : `${a.change >= 0 ? "Up" : "Down"} ${Math.abs(a.change).toFixed(1)} points on the 30 runs before.`);
+  set("clean", fmtShare(a.clean));
+  set("errors", fmtRate(a.errorsRecent));
+  set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} in all ${a.kept.toLocaleString()} runs kept.`);
+  set("fast", fmtPct(a.fast));
+  set("fastSub", a.fast == null ? "Needs six runs." : `On runs at or above your median speed of ${speedText(a.medianWpm, unit)}; ${fmtPct(a.slow)} on the rest.`);
+}
+function paintTotals(t, any) {
+  const sec = document.getElementById("totals");
+  if (!sec) return;
+  sec.hidden = !(t.started || t.chars || any);
+  const set = (k, v) => { const el = sec.querySelector(`[data-total="${k}"]`); if (el) el.textContent = v; };
+  set("chars", t.chars.toLocaleString());
+  set("time", timeText(t.ms));
+  set("started", t.started.toLocaleString());
+  set("finished", t.finished.toLocaleString());
+  set("restarts", t.restarts.toLocaleString());
+}
+
 function draw({ root = document.body, signal } = {}) {
 Analytics.statsViewed({});
 const profile = getActive();
@@ -172,7 +203,10 @@ const spv = (wpm) => speedValue(wpm, UNIT);
 const sp = (wpm) => speedText(wpm, UNIT);
 fillUnitLabels(document, UNIT);
 $('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
-$('[data-tile="bestAcc"]').textContent = Math.round(lifetimeBest(profile).acc) + "%";
+const acc = accuracySummary(profile.sessions);
+$('[data-tile="avgAcc"]').textContent = acc.average == null ? "None yet" : Math.round(acc.average) + "%";
+paintAccuracy(acc, UNIT, sessionCount > 0);
+paintTotals(totalsOf(lt), sessionCount > 0);
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";

@@ -92,10 +92,12 @@ export const ADDITIVE = {
 export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
 /* The old XP was a lifetime sum here until schema 8 removed it; XP now
    comes from skill (engine/skill.js), which is folded by rule 2. */
-export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs"];
+/* runsStarted, runsFinished and restarts are the per-person totals of
+   Stats (stats/accuracy-view.js); a profile from before has none of them. */
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "runsStarted", "runsFinished", "restarts"];
 /* Lifetime sums left out while zero, for the reason `sparse` gives in
    ADDITIVE. None at the moment. */
-export const LIFETIME_SPARSE = [];
+export const LIFETIME_SPARSE = ["runsStarted", "runsFinished", "restarts"];
 const sparseLifetime = (lt) => { for (const k of LIFETIME_SPARSE) if (lt[k] === 0) delete lt[k]; return lt; };
 export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
 

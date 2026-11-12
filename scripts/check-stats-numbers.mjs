@@ -367,7 +367,7 @@ console.log("\n## F. Keys at a glance shows the average speed and no made-up top
 }
 
 /* ── G. a flagged run counts toward nothing ───────────────────────── */
-console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the hours");
+console.log("\n## G. A flagged run enters no accuracy figure and adds nothing to the hours");
 {
   await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
@@ -387,8 +387,8 @@ console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the
   chk(g.bestAcc === 95 && g.bestWpm === 60, "best accuracy stays at the clean run's 95%, as best speed stays at 60", JSON.stringify(g));
   chk(g.hoursBefore === 1 && g.hoursAfter === 1, "and the hours hold the clean run only, as the days do", JSON.stringify(g));
   await p.reload({ waitUntil: "networkidle" });
-  const tile = await p.evaluate(() => document.querySelector('[data-tile="bestAcc"]').textContent);
-  chk(tile === "95%", "the best accuracy tile says 95%", tile);
+  const tile = await p.evaluate(() => document.querySelector('[data-tile="avgAcc"]').textContent);
+  chk(tile === "95%", "the accuracy tile says 95%: the flagged run's 100% is not in the average", tile);
 }
 
 /* ── H. the smaller fixes ─────────────────────────────────────────── */
@@ -425,7 +425,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(JSON.stringify(h.labels) === JSON.stringify(["30 seconds · English 1k", "25 words · English 5k · punctuation · assisted", "Short quote"]) && !h.labels.some((l) => /total|\||:/.test(l)),
     "every best is named in words, with no code ids", h.labels.join(" | "));
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
-  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Progress" && h.toc[2] === "Daily activity", "the page contents start at Level and XP, then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 3).join(" | "));
+  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Accuracy" && h.toc[2] === "Totals" && h.toc[3] === "Progress" && h.toc[4] === "Daily activity", "the page contents start at Level and XP, Accuracy and Totals, then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 5).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
@@ -515,7 +515,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     return {
       text: blocks.map((e) => e.innerText).join("\n") + "\n" + attrs.join("\n"),
       summary: document.getElementById("stats-summary").textContent,
-      tile: document.querySelector('[data-tile="bestAcc"]').previousElementSibling.textContent,
+      tile: document.querySelector('[data-tile="avgAcc"]').previousElementSibling.textContent,
       clear: document.getElementById("missed-words-reset").textContent.trim(),
       histHead: [...document.querySelectorAll("#history-root th[data-col]")].map((t) => t.textContent.trim()),
       histModes: [...document.querySelectorAll("#history-root tbody tr")].map((r) => r.children[1].textContent.trim()),
@@ -545,7 +545,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     chk(banned(w.text).length === 0, `nothing on the page says session, --, @, hits or acc, or prints a mode id${how}`, banned(w.text).join(" | "));
     if (withD3) {
       chk(/under a minute in all\.$/.test(w.summary), "five runs of five seconds are under a minute in all, not 0 minutes", w.summary);
-      chk(w.tile === "Best accuracy", "the tile says Best accuracy", w.tile);
+      chk(w.tile === "Accuracy", "the tile says Accuracy", w.tile);
       chk(w.clear === "Clear", "the missed words button says Clear, as its tooltip does", w.clear);
       chk(w.histHead.includes("accuracy") && !w.histHead.includes("acc"), "History's column says accuracy", w.histHead.join(" "));
       chk(w.histModes.includes("Your text") && w.histModes.includes("Poem") && w.modeOpts.includes("Your text"), "History names the modes, in the rows and the filter", w.histModes.join(" "));
@@ -656,10 +656,10 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   const g = (id) => v.games.find((x) => x.id === id) || { cols: [], rows: [] };
   chk(v.games.map((x) => x.id).join() === "catch,race,boss", "the games played are shown, in the games' order; Punctuation Storm, never played, and Hangman, retired, are not", v.games.map((x) => x.id).join());
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
-  chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Best accuracy|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Best accuracy|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
-  chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", "96%", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
-  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72 wpm", "3", "2", "98%", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", "91%", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
-  chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", "Not recorded", day]]), "Boss Battle: a round from before accuracy was kept says Not recorded", JSON.stringify(g("boss").rows));
+  chk(g("catch").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
+  chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic", "4,210", "7", day]]), "Catch the Word's Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
+  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
+  chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("game-stats");
   chk(i > 0 && v.order[i - 1] === "runs-and-bests" && v.order[i + 1] === "achievements", "Games comes after Runs and bests and before Achievements", v.order.join(","));
   chk(v.contents.includes("#game-stats=Games") && v.contents.indexOf("#game-stats=Games") === v.contents.indexOf("#achievements=Achievements") - 1, "and the contents list it there", v.contents.join(" | "));

@@ -457,6 +457,28 @@ export function setActiveId(id) { write(KEY_ACTIVE, id); }
    while the run goes on; a closed tab's mark stops counting after a few
    seconds, so it cannot hold a profile forever. */
 const RUN_FRESH_MS = 8000;
+/* Per-person totals of runs (Stats): runs started (a first key),
+   runs finished (recorded, not ended early) and restarts (a run begun
+   again before its end). Counted in memory, since the first key must not
+   wait on a write of the whole profile, and added to the profile when a
+   run is recorded and when the page is hidden. */
+const pendingRuns = { runsStarted: 0, runsFinished: 0, restarts: 0 };
+export function noteRun(kind) {
+  if (kind in pendingRuns) pendingRuns[kind] += 1;
+}
+export function takePendingRuns(lifetime) {
+  for (const k of Object.keys(pendingRuns)) {
+    if (pendingRuns[k]) { lifetime[k] = (Number(lifetime[k]) || 0) + pendingRuns[k]; pendingRuns[k] = 0; }
+  }
+}
+export function flushPendingRuns() {
+  if (!Object.values(pendingRuns).some((n) => n > 0)) return;
+  try { updateActive((p) => { p.lifetime = p.lifetime || {}; takePendingRuns(p.lifetime); return p; }); } catch {}
+}
+if (typeof addEventListener === "function") {
+  addEventListener("pagehide", flushPendingRuns);
+}
+
 export function markRunning(on) {
   try {
     if (!on) { localStorage.removeItem(KEY_RUNNING); return; }

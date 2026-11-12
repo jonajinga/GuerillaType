@@ -66,7 +66,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <div class="stats-grid" id="stats-tiles">
   <div class="stats-tile"><span class="stats-tile__label">Runs</span><span class="stats-tile__value" data-tile="sessions">0</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Best <span data-speed-unit>wpm</span></span><span class="stats-tile__value" data-tile="bestWpm">0</span></div>
-  <div class="stats-tile"><span class="stats-tile__label">Best accuracy</span><span class="stats-tile__value" data-tile="bestAcc">0%</span></div>
+  <div class="stats-tile"><span class="stats-tile__label">Accuracy</span><span class="stats-tile__value" data-tile="avgAcc">0%</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
 </div>
 
@@ -85,6 +85,32 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   </div>
   <div class="stats-level__detail" data-xp="detail"></div>
   <p class="muted stats-level__how">Your level is your effective speed: how fast you would type everyday text in your language on one keyboard layout, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix. Each level is <span data-speed-wpm="5">5 wpm</span> wide. It goes up when you get faster and down when you get slower, and it does not change while you are away. Every word list counts toward it, in every language, and so do code, books, quotes, lessons and your texts; it is measured in the language you type most on the layout. Each layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. Runs with assists or modifiers, runs under 10 seconds, and runs in any other alphabet do not count toward it, and only runs of 30 seconds or more set its speed. A key is solid, and a word mastered, when it is as fast as the floor of your next level, counting the spaces between words as a run&rsquo;s speed does, at 95% accuracy or better. A word&rsquo;s speed comes from the pairs of letters in it, so a word you have not typed yet can count once its pairs are fast. The counts grow as you near your next level and start lower again once you reach it, because the bar rises as you do. XP adds up your speed, the speed of each key and of each word in your language&rsquo;s 1k list, and your consistency, so it rises when you improve and falls when you slip.</p>
+</section>
+
+{# Accuracy that means something, and the person's totals
+   (stats/accuracy-view.js; plans/stats-and-profiles.md, section 1).
+   Filled by stats-boot.js; hidden until there is a run. #}
+<section class="stats-section" id="accuracy" hidden data-contents-level="1">
+  <div class="stats-section__title"><h2 id="accuracy-title" tabindex="-1">Accuracy</h2></div>
+  <p class="stats-section__lede" data-acc="lede"></p>
+  <div class="stats-grid" id="accuracy-tiles">
+    <div class="stats-tile"><span class="stats-tile__label">Average accuracy</span><span class="stats-tile__value" data-acc="average">None yet</span><span class="stats-tile__sub muted" data-acc="averageSub"></span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Clean runs</span><span class="stats-tile__value" data-acc="clean">None yet</span><span class="stats-tile__sub muted">Runs with no error left in the text.</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Errors per 1,000 keys</span><span class="stats-tile__value" data-acc="errors">None yet</span><span class="stats-tile__sub muted" data-acc="errorsSub"></span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Accuracy at speed</span><span class="stats-tile__value" data-acc="fast">None yet</span><span class="stats-tile__sub muted" data-acc="fastSub"></span></div>
+  </div>
+</section>
+
+<section class="stats-section" id="totals" hidden data-contents-level="1">
+  <div class="stats-section__title"><h2 id="totals-title" tabindex="-1">Totals</h2></div>
+  <p class="stats-section__lede">Everything you have typed on this profile. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end.</p>
+  <div class="stats-grid" id="totals-tiles">
+    <div class="stats-tile"><span class="stats-tile__label">Characters typed</span><span class="stats-tile__value" data-total="chars">0</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Time typed</span><span class="stats-tile__value" data-total="time">None yet</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Runs started</span><span class="stats-tile__value" data-total="started">0</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Runs finished</span><span class="stats-tile__value" data-total="finished">0</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Restarts</span><span class="stats-tile__value" data-total="restarts">0</span></div>
+  </div>
 </section>
 
 <section class="stats-category" id="progress" aria-labelledby="progress-title" data-contents-level="1">
@@ -269,7 +295,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
    names and modes come from src/_data/games.js. #}
 <section class="stats-section" id="game-stats" data-contents-level="1">
   <div class="stats-section__title"><h2 id="games-title" tabindex="-1">Games</h2></div>
-  <p class="stats-section__lede">For each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played. Games keep their own bests and add nothing to your level or XP.</p>
+  <p class="stats-section__lede">For each game and mode: your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP.</p>
   <div id="game-stats-root" class="game-stats"></div>
   <script type="application/json" id="game-stats-names">[
     {%- for g in games -%}

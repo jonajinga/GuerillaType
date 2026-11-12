@@ -82,6 +82,8 @@ export class TypingEngine {
     this.onFinish = opts.onFinish || (() => {});
     // Told when a run starts (true, and again while it goes on) and ends (false).
     this.onRunning = opts.onRunning || (() => {});
+    /* The first key of a run that types something (not a replay). */
+    this.onBegin = opts.onBegin || (() => {});
     this.runMarkAt = 0;
     this.onTick = opts.onTick || (() => {});
     this.onError = opts.onError || (() => {});
@@ -1123,7 +1125,7 @@ export class TypingEngine {
     this.host.dataset.state = "running";
     /* The page's one mark of a run in progress, for the navigation
        (util/run-state.js). Not for a replay, which types nothing. */
-    if (this.capturing) setRunning(true);
+    if (this.capturing) { setRunning(true); try { this.onBegin(); } catch {} }
     this.setHint("");
     this.markRun(true);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);

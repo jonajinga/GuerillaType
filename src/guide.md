@@ -169,7 +169,7 @@ The [games page](/games/) holds the site's four typing games, and each keeps you
 - **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
 - **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
 
-In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins, your best accuracy and when you last played.
+In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
 Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
 
@@ -441,13 +441,21 @@ XP and levels measure skill, not time spent. Your level is your effective speed:
 
 {% endif %}## Stats
 
-The [stats page](/stats/) summarizes everything you've typed, in seven parts: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+The [stats page](/stats/) summarizes everything you've typed, in nine parts: Level and XP, Accuracy, Totals, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
 
 Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
 
 ### Lifetime tiles
 
-Total runs completed, best speed and best accuracy (of tests that could set a personal best), current daily streak.
+Total runs completed, best speed (of tests that could set a personal best), your average accuracy, and your current daily streak.
+
+### Accuracy
+
+A best accuracy says little once one run is perfect, so Stats shows how you type from run to run. Average accuracy is the mean of your last 30 counted runs, with its change from the 30 counted runs before. Clean runs is the share of those runs with no error left in the text. Errors per 1,000 keys counts the mistakes you made, corrected or not, over those runs and over every run kept. Accuracy at speed compares your runs at or above your own median speed with the slower ones, so you can see whether going faster costs you accuracy.
+
+### Totals
+
+Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key. It finishes when it ends without being stopped early, and a restart is a run you began again before its end. A profile counts them from the day it first saw this version.
 
 ### Daily activity grid
 

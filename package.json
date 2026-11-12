@@ -143,6 +143,7 @@
     "overlay-panels": "node scripts/check-overlay-panels.mjs",
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
+    "accuracy": "node scripts/check-accuracy.mjs",
     "voice": "node scripts/check-voice.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",

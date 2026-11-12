@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 2 (2026-11-12)
+
+- Best accuracy is gone from Stats and from the Games table: once one run was perfect it said 100% for good. The Accuracy tile now shows your average over the last 30 counted runs, and a new Accuracy section shows average accuracy with its change from the 30 runs before, clean runs (no error left in the text), errors per 1,000 keys over the last 30 runs and over every run kept, and accuracy at speed (runs at or above your own median speed against the rest). A flagged run enters none of them.
+- A new Totals section: characters typed, time typed, runs started, runs finished and restarts. A run starts with its first key, finishes when it is not stopped early, and a restart is a run begun again before its end. They add up across devices with the rest of the profile and begin counting from this version.
+- The guide describes both.
+
 ## Release 1 (2026-11-12)
 
 - Help with the site comes through the contact form, not GitHub. The contact page and the guide say so and no longer link to the source; the repository takes no issues or pull requests, and its code of conduct and templates are gone.
