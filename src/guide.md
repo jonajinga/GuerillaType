@@ -46,13 +46,12 @@ Anyone who types and wants to type better: a beginner learning the home row, a t
 
 Typing is one of the most used skills there is and one of the least taught. Most free typing tutors are either dated or tied to platforms that collect data they do not need. GuerillaType is meant to be the one worth using: a test that starts with your first key, lessons in order, practice that adapts to your weakest keys, and any text you bring to type. It is calm and fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves your device unless you press Share or look up a Wikipedia article.
 
-<h3 id="free-and-open">Free and open</h3>
+<h3 id="free">Free</h3>
 
 - **Free, with no payments of any kind.** Every feature is there for every visitor, and there is no advertising.{% if site.accounts.enabled %} An account is optional and locks nothing.{% endif %}
-- **In the public domain.** The site's code and its own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
+- **In the public domain.** The site's own words (this guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, so you may copy, change and use them for anything. The books, word lists, fonts, recordings and pictures keep their own licenses, listed on the [license page](/license/).
 - **Nothing hidden.** The [privacy page](/privacy/) says exactly what is recorded, every text names its source, and your profile exports as plain JSON whenever you like.
 - **The best support is feedback.** Tell the site what works and what does not, through the [contact page](/contact/).
-- **Anyone may help.** The code and the site's own words are in the public domain, so anyone may help improve them. I take that help through the [contact page](/contact/): tell me what you would fix, add or type.
 
 <h3 id="site-accessibility">Accessibility</h3>
 
@@ -435,7 +434,19 @@ On a results card, open Details and press a tag to put it on that run and press 
 
 ## XP and levels
 
-XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you fall under it by more than 2 wpm or 3% of your speed, whichever is larger, so a level does not flip from run to run. Every word list counts, in every language, and so do code, books, quotes, lessons and your texts; your level is measured in the language you type most on the layout. Each keyboard layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed, which keys are solid and how many words of each list you type are mastered at the speed of your next level: as fast as that level's floor, counting the spaces between words as a run's speed does, at 95% accuracy or better. Those counts grow as you near the next level and start lower again once you reach it.
+Your level measures skill, not time spent. It is your effective speed: how fast you would type everyday text in your language. It comes from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix.
+
+Each level is 5 wpm wide. Level 13 is 60 to 65 wpm. You keep a level until you fall below it by more than 2 wpm or 3 percent of your speed, whichever is larger, so one run does not change it.
+
+**What counts.** Every word list, in every language, and also code, books, quotes, lessons and your texts. Your level is measured in the language you type most on a layout. Each keyboard layout has its own level, as do typing on a touch screen and typing in Cyrillic or Greek.
+
+**What does not.** Runs with assists or modifiers, flagged runs, failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek. Only runs of 30 seconds or longer set your speed.
+
+**XP.** XP adds three things: your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). It rises when you improve and falls when you slip. One bad run moves it a little. Time away changes nothing.
+
+**Solid keys and mastered words.** A key is solid, and a word mastered, when it is as fast as the floor of your next level, at 95 percent accuracy or better. Spaces between words count, as they do in a run's speed. A word's speed comes from the pairs of letters in it, so a word you have not typed can count once its pairs are fast. These counts grow as you near the next level and start lower again when you reach it.
+
+Stats, under Level and XP, shows what changed in your last run, which keys are solid, and how many words of each list you have mastered.
 
 {% if site.accounts.enabled %}## Accounts, leaderboards and public profiles
 
@@ -447,65 +458,98 @@ XP and levels measure skill, not time spent. Your level is your effective speed:
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
-**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
+**Public profile.** Settings → Account → Show a public profile. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed for timed and word-count tests, each with the accuracy of that run, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
 
 **Friends.** Type someone's handle exactly under Settings → Account → Friends to follow them. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
 
 {% endif %}## Stats
 
-The [stats page](/stats/) summarizes everything you've typed, in nine parts: Level and XP, Accuracy, Totals, Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a wide screen they are listed on the left, each with its reports under it, and the one you are reading is marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+The [stats page](/stats/) shows everything you have typed, in nine parts: Level and XP, Accuracy, Totals, Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. On a wide screen the parts are listed on the left, and the one you are reading is marked. On a phone or tablet, **Sections**, in the bar under the header, names the part you are in and opens the list.
 
-Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
+Choose Stats from the You menu, the phone's menu, a results card, or with `Alt + S`. It opens over the page you are on. A test you were typing is paused, not ended, and goes on with your next key. Close, Escape or Back returns you to it. The address /stats/ opens the page on its own, and so does a middle click or a Ctrl click.
 
 ### Lifetime tiles
 
-Total runs completed, best speed (of tests that could set a personal best), your average accuracy, and your current daily streak.
+Four numbers: runs completed, best speed, average accuracy and your streak. Best speed counts only tests that could set a personal best.
 
 ### Accuracy
 
-A best accuracy says little once one run is perfect, so Stats shows how you type from run to run. Average accuracy is the mean of your last 30 counted runs, with its change from the 30 counted runs before. Clean runs is the share of those runs with no error left in the text. Errors per 1,000 keys counts the mistakes you made, corrected or not, over those runs and over every run kept. Accuracy at speed compares your runs at or above your own median speed with the slower ones, so you can see whether going faster costs you accuracy.
+A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
+
+- **Average accuracy** is the mean of your last 30 counted runs, with its change from the 30 before.
+- **Clean runs** is the share of those runs with no error left in the text.
+- **Errors per 1,000 keys** counts every mistake, corrected or not, over those runs and over every run kept.
+- **Accuracy at speed** compares your runs at or above your median speed with the slower ones. It shows whether going faster costs you accuracy.
+
+A flagged run enters none of these.
 
 ### Totals
 
-Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key. It finishes when it ends without being stopped early, and a restart is a run you began again before its end. A profile counts them from the day it first saw this version.
+Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
 ### Daily activity grid
 
-GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (up and down) or a week (left and right) at a time, as the squares are drawn, Home and End go to the first and last day, and Enter opens the day.
+A heatmap of the days you typed. The darker the square, the more you typed. Buttons show a year, 12 weeks or 2 weeks. Choose a day to see its runs and an hourly strip of when you typed.
+
+From the keyboard, Tab reaches the grid once. The arrow keys move a day (up and down) or a week (left and right). Home and End go to the first and last day. Enter opens the day.
 
 ### Speed trend
 
-Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were, and how many runs the chart has until it has {{ site.trendRuns }}.
+Your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note by the heading says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+
+### Lesson trends
+
+Speed and accuracy for each lesson you have practiced, one panel each, for your 24 most recent. Every panel uses the same speed scale, so the panels compare.
 
 ### Keyboard heatmap
 
-Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.
+Each key's error rate or speed, as you choose, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Point at a key to read its sample count.
 
 ### Slowest keys
 
-Up to 30 keys as horizontal bars, slowest first by average press time: the keys to focus on next.
+Up to 30 keys as bars, slowest first, by average press time. These are the keys to work on next.
 
-### More on the page
+### Keys at a glance and per-finger errors
 
-- **Keys at a glance:** point at, tap or focus a letter for its average speed, samples, and error rate.
-- **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
-- **Character report:** every character you have typed, with its samples, error rate, and average time, sortable by each.
-- **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
-- **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
-- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
-- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests, and quotes, and ordered by length, then a best for each quote you have typed.
+Point at, tap or focus a letter for its average speed, samples and error rate. The per-finger chart gives each finger's error rate and average key time, so you can see which one needs work.
+
+### Character report
+
+Every character you have typed, with its samples, errors, error rate and average time. Sort by any column.
+
+### Bigram chord
+
+Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
+
+The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
+
+### Missed words
+
+The words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
+
+### Personal bests
+
+One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own. A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
 ### Run detail
 
-Under the numbers, the results card draws your speed second by second. The solid line is net speed so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, touch, or focus the chart and use the arrow keys to read a second. Under Details, a chart of each word's speed, and then each word tinted by its speed; a wavy underline means a wrong key landed in it, and the line beneath says what you typed. The character line, also under Details, counts correct, incorrect, extra, and missed characters as the text stood when the run ended, so a letter you backspaced and fixed counts once, as correct; accuracy is where the wrong key shows.
+The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
+
+Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
 
 ### History
 
-Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. The Setup column says a run's extras and its rules, such as **punctuation · assisted**, or **standard** when there is nothing more to say; a run from before these were kept says **not kept**. Failed runs are never saved, so they are not in History.
+Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters. A histogram shows your speeds. Export the rows that match as CSV.
+
+The Setup column gives a run's extras and rules, such as **punctuation · assisted**, or **standard** when there is nothing to add. A run from before these were kept says **not kept**. Failed runs are never saved, so they are not here.
 
 ### Recent runs
 
-Your last 60 runs, each with its mode, its length (the time you chose, for a timed test, and the time it took, for any other), its speed and accuracy, and Share. Sort them by date, speed, accuracy or duration.
+Your last 60 runs, each with its mode, length, speed, accuracy and Share. For a timed test the length is the time you chose; for any other, the time it took. Sort by date, speed, accuracy or duration.
+
+### Games and achievements
+
+For each game and mode: your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP. Achievements shows a tile for each one.
 
 ## Settings
 

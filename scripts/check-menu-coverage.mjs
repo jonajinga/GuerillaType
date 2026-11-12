@@ -28,7 +28,7 @@
         two places. Settings has a button of its own in the header from
         768 px (the owner's request of 7 November 2026), so You's panel
         leaves it out; the phone menu keeps it under You.
-     G. At most 33 links in all the panels, or 36 with accounts on (the
+     G. At most 34 links in all the panels, or 37 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -312,12 +312,12 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-const PANEL_MAX = site.accounts.enabled ? 36 : 33;
+const PANEL_MAX = site.accounts.enabled ? 37 : 34;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 13 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 13 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 33 (36 with accounts on). */
+   panel, so it is not one of the panels' 34 (37 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];

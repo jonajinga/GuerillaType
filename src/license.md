@@ -1,7 +1,7 @@
 ---
 layout: layouts/article.njk
 title: "License"
-description: "GuerillaType's own code and words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
+description: "GuerillaType's own words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
 cta:
   title: "Questions about the license?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -12,12 +12,9 @@ cta:
 
 ## Public domain
 
-GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers:
+GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
 
-- **The code:** the site's source code, its design and its build.
-- **The site's own words:** the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
-
-You may copy, change, share and use all of it, for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does, and the same text is in the `LICENSE` file that comes with the source.
+You may copy, change, share and use them for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does.
 
 The dedication covers only what is the site's own. Everything the site uses from others keeps its own license or public-domain status: for example satori (MPL-2.0), pdf.js (Apache-2.0), the fonts (SIL Open Font License), the word lists from Tatoeba (CC BY 2.0 FR) and from wordfreq, FrequencyWords and Wikipedia (CC BY-SA 4.0), the recorded sounds (each under the license its maker chose, named beside it below), and Wikipedia's articles (CC BY-SA 4.0). The books, stories, songs, rhymes, tongue twisters, self-talk lines, poems, quotes, idioms and parables, and the pictures and covers, are in the public domain. Every one is listed below, under Third-party assets, with its license.
 

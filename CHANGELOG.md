@@ -19,6 +19,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 3 (2026-11-12)
 
+- Continue typing on a book's page comes back to where typing stopped, in the view it was left in: a paragraph typed alone reopens as that paragraph, a page as that page, at the same character. It used to open the page of the first paragraph not yet typed.
+- The Read button in the practice toolbar is an icon, like its neighbors; its name and tooltip are unchanged.
+- The user guide's contents stay in view on every screen. Wide screens keep the side list. Below 1024 px a bar under the header names the section you are reading and opens the list.
+- Stats says less. The long explanations of Level and XP, the bigram chord, the heatmap, personal bests and the totals are in the guide, each behind a short link, and the guide's Stats and XP sections are rewritten in shorter sentences.
+- The site no longer speaks of its code as open: the guide, contact page, terms, license page and site map say only that the site's own words are in the public domain. The license page still credits every outside work.
+- The menu may hold one more link (34, or 37 with accounts), and Letter practice has its link in Practice.
 - Background sound goes on from page to page. Change pages and the music or noise you had on starts again within a fraction of a second, from the same second, with a short fade. Where the browser wants a press first, the first key, click or tap anywhere plays it on, and pages with no sound button of their own show a small one in the bottom left corner. A sound left more than 30 minutes ago is only offered, not started.
 
 ### Letter practice (2026-11-09)

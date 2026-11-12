@@ -319,7 +319,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   const sitemap = await (await fetch(B + "/sitemap/")).text();
   const guide = await (await fetch(B + "/guide/")).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
-  chk(/Your last 100 runs plotted/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/Your last \d+ runs[^<]*/) || [""])[0]);
+  chk(/Your last 100 runs as a line/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/Your last \d+ runs[^<]*/) || [""])[0]);
 }
 
 /* ── E. Recent runs: a run's real length ──────────────────────────── */
@@ -621,7 +621,8 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
-  chk(/because the bar rises as you do/.test(v.how) && /does not change while you are away/.test(v.how) && /Every word list counts toward it/.test(v.how) && /counting the spaces between words/.test(v.how), "and the page says how it works: every list counts, spaces count, and why the counts start lower after a new level");
+  const guideText = (await (await fetch(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
+  chk(/How it works/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
   chk(v.contents >= 1, "the section is in the page's contents");
   chk(![v.line, v.sub, v.how, ...v.items].join(" ").match(/[\u2013\u2014]|\bsessions?\b/), "no dashes, and run not session");
 

@@ -86,7 +86,7 @@ const flat = (s) => String(s).replace(/\s+/g, " ");
 /* What a resumed run shows before its spot: the whole text up to the
    spot, drawn as typed (the class and the color of a typed letter), and
    the cursor on the spot's character. */
-const priorShown = (label, full, at) => p.evaluate(() => {
+const priorShown = (label, full, at) => p.waitForTimeout(500).then(() => p.evaluate(() => {
   const r = window.__tt.renderer;
   const bs = [...document.querySelectorAll("#tt-text .tt-char--before")];
   const letter = bs.find((e) => !e.classList.contains("tt-char--space"));
@@ -105,7 +105,7 @@ const priorShown = (label, full, at) => p.evaluate(() => {
     caretOn: Math.abs(caret.left - first.left) < 3 && Math.abs(caret.top - first.top) < first.height,
     cursor: window.__tt.cursor,
   };
-}).then(async (got) => {
+})).then(async (got) => {
   const shown = await drawnText(true);
   chk(got.n === at && flat(shown) === flat(full.slice(0, at)) && got.typed && got.color, `${label}: the text before the spot is still on the page, drawn as typed`, JSON.stringify({ want: full.slice(Math.max(0, at - 30), at), got: shown.slice(-30), n: got.n, at, typed: got.typed, color: got.color }));
   chk(got.caretOn && got.cursor === 0, `${label}: the cursor is on the kept character`, JSON.stringify(got));
@@ -366,6 +366,29 @@ console.log("\nI. a library book in the reader");
   await ready();
   chk(await target() === bfull.slice(bat), "I. and does", JSON.stringify((await target()).slice(0, 20)));
   await priorShown("I", bfull, bat);
+}
+
+/* ---------------------------------------------------------------- J */
+console.log("\nJ. Continue typing on the book's page comes back to the same view and character");
+{
+  const slug = readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name;
+  for (const [label, url, n, want] of [["a paragraph", `/practice/?book=${slug}&ch=0&p=p2`, 37, (u) => u.searchParams.get("p") === "p2" && !u.searchParams.has("page")], ["a page", `/practice/?book=${slug}&ch=0&page=0`, 61, (u) => u.searchParams.get("page") === "0" && !u.searchParams.has("p")]]) {
+    await p.evaluate(() => localStorage.clear());
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready();
+    const t = await typeN(n);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(1200);
+    await p.goto(`${B}/library/${slug}/`, { waitUntil: "load" });
+    await p.waitForSelector("#book-resume");
+    await p.click("#book-resume");
+    await p.waitForURL(/\/practice\//);
+    await ready();
+    await p.waitForTimeout(600);
+    const got = await p.evaluate(() => ({ before: document.querySelectorAll(".tt-char--before").length, cursor: window.__tt.cursor }));
+    chk(want(new URL(p.url())), `J. ${label}: Continue typing opens the view it was left in`, p.url());
+    chk(got.before === n && got.cursor === 0, `J. ${label}: and the cursor is on the character where typing stopped`, JSON.stringify({ ...got, n }));
+  }
 }
 
 chk(errs.length === 0, "no page errors", errs.join(" | "));

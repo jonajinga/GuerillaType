@@ -84,26 +84,26 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     </span>
   </div>
   <div class="stats-level__detail" data-xp="detail"></div>
-  <p class="muted stats-level__how">Your level is your effective speed: how fast you would type everyday text in your language on one keyboard layout, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix. Each level is <span data-speed-wpm="5">5 wpm</span> wide. It goes up when you get faster and down when you get slower, and it does not change while you are away. Every word list counts toward it, in every language, and so do code, books, quotes, lessons and your texts; it is measured in the language you type most on the layout. Each layout has its own level, and so do typing on a touch screen and typing in Cyrillic or Greek letters. Runs with assists or modifiers, runs under 10 seconds, and runs in any other alphabet do not count toward it, and only runs of 30 seconds or more set its speed. A key is solid, and a word mastered, when it is as fast as the floor of your next level, counting the spaces between words as a run&rsquo;s speed does, at 95% accuracy or better. A word&rsquo;s speed comes from the pairs of letters in it, so a word you have not typed yet can count once its pairs are fast. The counts grow as you near your next level and start lower again once you reach it, because the bar rises as you do. XP adds up your speed, the speed of each key and of each word in your language&rsquo;s 1k list, and your consistency, so it rises when you improve and falls when you slip.</p>
+  <p class="muted stats-level__how">Your effective speed, in steps of <span data-speed-wpm="5">5 wpm</span>. <a href="/guide/#xp-and-levels">How it works</a>.</p>
 </section>
 
 {# Accuracy that means something, and the person's totals
    (stats/accuracy-view.js; plans/stats-and-profiles.md, section 1).
-   Filled by stats-boot.js; hidden until there is a run. #}
-<section class="stats-section" id="accuracy" hidden data-contents-level="1">
+   Filled by stats-boot.js; always shown, so nothing moves when a figure arrives. #}
+<section class="stats-section" id="accuracy" data-contents-level="1">
   <div class="stats-section__title"><h2 id="accuracy-title" tabindex="-1">Accuracy</h2></div>
-  <p class="stats-section__lede" data-acc="lede"></p>
+  <p class="stats-section__lede" data-acc="lede">From your recent runs that counted. <a href="/guide/#accuracy">How they are worked out</a>.</p>
   <div class="stats-grid" id="accuracy-tiles">
     <div class="stats-tile"><span class="stats-tile__label">Average accuracy</span><span class="stats-tile__value" data-acc="average">None yet</span><span class="stats-tile__sub muted" data-acc="averageSub"></span></div>
-    <div class="stats-tile"><span class="stats-tile__label">Clean runs</span><span class="stats-tile__value" data-acc="clean">None yet</span><span class="stats-tile__sub muted">Runs with no error left in the text.</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Clean runs</span><span class="stats-tile__value" data-acc="clean">None yet</span><span class="stats-tile__sub muted">No error left in the text.</span></div>
     <div class="stats-tile"><span class="stats-tile__label">Errors per 1,000 keys</span><span class="stats-tile__value" data-acc="errors">None yet</span><span class="stats-tile__sub muted" data-acc="errorsSub"></span></div>
     <div class="stats-tile"><span class="stats-tile__label">Accuracy at speed</span><span class="stats-tile__value" data-acc="fast">None yet</span><span class="stats-tile__sub muted" data-acc="fastSub"></span></div>
   </div>
 </section>
 
-<section class="stats-section" id="totals" hidden data-contents-level="1">
+<section class="stats-section" id="totals" data-contents-level="1">
   <div class="stats-section__title"><h2 id="totals-title" tabindex="-1">Totals</h2></div>
-  <p class="stats-section__lede">Everything you have typed on this profile. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end.</p>
+  <p class="stats-section__lede">What you have typed on this profile. <a href="/guide/#totals">What counts</a>.</p>
   <div class="stats-grid" id="totals-tiles">
     <div class="stats-tile"><span class="stats-tile__label">Characters typed</span><span class="stats-tile__value" data-total="chars">0</span></div>
     <div class="stats-tile"><span class="stats-tile__label">Time typed</span><span class="stats-tile__value" data-total="time">None yet</span></div>
@@ -152,7 +152,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <section class="stats-section" id="lesson-trends" data-contents-level="2">
     <div class="stats-section__title">
       <h3 tabindex="-1">Lesson trends</h3>
-      <span class="muted">Speed and accuracy across attempts, one panel per lesson you've practiced: your 24 most recent, if you've done more. Every panel uses the same speed scale, so they compare directly.</span>
+      <span class="muted">Speed and accuracy for each lesson you have practiced.</span>
     </div>
     <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
   </section>
@@ -172,7 +172,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
         <button class="kb-toggle__btn" data-metric="avgMs" aria-pressed="false" title="Color by avg key-down time">speed</button>
       </span>
     </div>
-    <p class="kb-help muted">Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.</p>
+    <p class="kb-help muted">Darker keys are slower or miss more. <a href="/guide/#keyboard-heatmap">Details</a>.</p>
     <div class="kb"><svg id="kb-svg" aria-label="Keyboard heatmap"></svg></div>
     <div class="kb-footer">
       <div class="kb-legend"><span class="kb-legend__lbl">good</span><span class="kb-legend__bar"></span><span class="kb-legend__lbl">poor</span></div>
@@ -188,7 +188,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <section class="stats-section" id="keys-at-a-glance" data-contents-level="2">
     <div class="stats-section__title">
       <h3 tabindex="-1">Keys at a glance</h3>
-      <span class="muted">Point at, tap or focus a letter for its average speed, samples, error rate, and status.</span>
+      <span class="muted">Point at a letter for its speed and errors.</span>
     </div>
     <div id="key-strip-host"></div>
   </section>
@@ -212,7 +212,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <section class="stats-section" id="character-report" data-contents-level="2">
     <div class="stats-section__title">
       <h3 tabindex="-1">Character report</h3>
-      <span class="muted">Every character you have typed: its samples, errors, error rate, and average press time, sortable by each.</span>
+      <span class="muted">Every character you have typed, sortable.</span>
     </div>
     <div id="char-table-host"></div>
   </section>
@@ -226,12 +226,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
       <h3 id="bigram-chord" tabindex="-1">Bigram chord</h3>
       <span class="muted">Which letter runs into which, and which trigrams those runs chain into.</span>
     </div>
-    <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
-      pressed first and lands on the key you pressed next, its width is how many samples the adaptive model
-      holds for it, and its color is how often you got that transition wrong. Click a ribbon to see the
-      trigrams it chains into. The counts and colors are recent, not lifetime totals: the model keeps
-      about the last 100 samples of each pair, so they show how you type now. The space bar is left out;
-      every word boundary runs through it and one node would swallow the diagram.</p>
+    <p class="stats-section__lede">Pairs of letters you type, and how often you miss them. <a href="/guide/#bigram-chord">How to read it</a>.</p>
     <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
     <div class="chord-legend" aria-hidden="true">
       <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
@@ -251,7 +246,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
         <button type="button" class="btn btn--small btn--ghost" id="missed-words-reset" data-tip="Clear your missed words. The list starts again with the next word you miss.">Clear</button>
       </div>
     </div>
-    <p class="muted" style="max-width:62ch">Words you've typed wrong in recent runs, weighted by how often and how recently you missed them. The "My missed words" word list draws from these.</p>
+    <p class="muted" style="max-width:62ch">Words you miss most, newest first.</p>
     <ol class="missed-words" id="missed-words-list"></ol>
   </section>
 </section>
@@ -266,7 +261,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
      had, so links made before the test mode still land here. #}
   <section class="stats-section" id="personal-bests" data-contents-level="2">
     <div class="stats-section__title"><h3 id="personal-bests-by-mode" tabindex="-1">Personal bests</h3></div>
-    <p class="stats-section__lede">One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules, and keyboard layout. Each quote keeps one of its own too. The guide says <a href="/guide/#tests-and-practice">which runs set a best</a>.</p>
+    <p class="stats-section__lede">One for each setup of a test. <a href="/guide/#personal-bests">Which runs count</a>.<a href="/guide/#tests-and-practice">which runs set a best</a>.</p>
     <div id="mode-bests" class="mode-bests"></div>
     {#- The names of the word lists (held-back ones too, whose bests are
         kept) and keyboard layouts, so a best can be
@@ -279,7 +274,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
      (the trap the note on the bigram chord's section describes). #}
   <section class="stats-section" id="history-section" data-contents-level="2">
     <div class="stats-section__title"><h3 id="history" tabindex="-1">History</h3></div>
-    <p class="stats-section__lede">Every run this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
+    <p class="stats-section__lede">Every run kept, up to a thousand.</p>
     <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
   </section>
 
@@ -295,7 +290,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
    names and modes come from src/_data/games.js. #}
 <section class="stats-section" id="game-stats" data-contents-level="1">
   <div class="stats-section__title"><h2 id="games-title" tabindex="-1">Games</h2></div>
-  <p class="stats-section__lede">For each game and mode: your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP.</p>
+  <p class="stats-section__lede">Your best score, rounds and wins in each game.</p>
   <div id="game-stats-root" class="game-stats"></div>
   <script type="application/json" id="game-stats-names">[
     {%- for g in games -%}
