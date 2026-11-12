@@ -73,13 +73,53 @@ A person makes a group and gets a join code to pass on. Only members see the gro
 - **Rank over time:** a graph on the profile, for the boards they choose.
 - **Friends only:** the existing filter, on every board.
 
+## 10. When the daily board resets, for every language
+
+Added 12 November 2026, at the owner's request.
+
+- **Each language has its own daily board** and its own daily text, so a person typing Polish sees the Polish board and the Polish reset.
+- **A countdown on every daily board:** "Resets in 4 h 12 min", with the moment it resets in the person's own time ("at 7:00 pm your time"). The same for the weekly and monthly boards ("Resets Monday at 7:00 pm"). It ticks each minute, not each second, and it sits in the board's header, never over the list.
+- **When a board resets:** by default every language's daily board resets at 00:00 UTC, so one clock serves the whole site and no board is ever shorter than a day. The other choice is midnight in each language's main time zone (decision 5).
+- **At the moment of reset** the board turns over without a reload: the closed day moves to "Yesterday", which stays one tap away with its winners and replays, and the new day starts empty with a plain line saying so.
+- **Honest across time zones:** the countdown is worked out from the server's reset time, not the visitor's clock, so a wrong clock on the device cannot show a wrong countdown. Daylight saving changes the "your time" line, never the reset itself.
+- **Screen readers:** the countdown is read when the person reaches it, not announced every minute.
+
+## 11. A design for the boards that leads the field
+
+Added 12 November 2026. The boards must be the best laid out and the easiest to read of any typing site.
+
+**The page**
+- **One header for every board:** the board's name, its countdown, and its filters as plain segmented controls (test, time window, language with a search, layout). The address carries every filter, so any board can be shared or bookmarked, and Back works.
+- **The top three** on a small podium with their avatars, bandana tier colors and speeds; everyone from fourth down in a clean list.
+- **Each row:** rank, avatar, handle (a link only when that person's profile is public), speed in the person's chosen unit, accuracy, how steady the run was, when it was set, a "verified" mark with its meaning one tap away, and a Watch button for the replay.
+- **Your own place:** your row is always visible. When it is off screen it stays pinned at the bottom of the list, with a "Show me" jump. Above it, plainly: your best on this board, how far it is to the next place ("3.2 wpm to 13th"), and your percentile.
+- **Movement since yesterday:** a small up or down mark and the number of places, never color alone.
+- **"How ranking works"** in a short note under the header: which runs count, how they are checked, when the board resets.
+
+**Phones**
+- The list becomes compact rows that keep rank, avatar, handle and speed; accuracy, date and Watch open under a tap.
+- The filter bar stays at the top while scrolling; swiping left or right moves between day, week, month and all time.
+
+**Quality that shows**
+- Numbers in tabular figures, right-aligned, one decimal where the unit needs it, the same rounding as the results card.
+- No layout shift: the list's space is held while it loads, and an hourly update changes numbers in place.
+- Fast: the first 50 rows come with the page; more load as the person scrolls or presses Show more.
+- Every theme, light and dark, and reduced motion; the podium and the reset never animate for people who asked for less motion.
+- Empty and quiet states use the mascot (see [the social plan](social.md)): a calm face on a board nobody has entered yet, a sleepy one just after the reset.
+- **Share your place:** a card with your rank, the board, your avatar and the date, like the results card's share.
+
+**Accessible by design**
+- A real table, with row and column headers, read in order; a one-line summary first ("You are 14th of 230 on today's English board").
+- Every control works from the keyboard, with visible focus; the pinned "you" row is reachable without scrolling.
+- Contrast passes on every theme; ranks, tiers and movement never rely on color alone.
+
 ## Cost and load
 
 The free Cloudflare plan should carry sections 1, 2, 4, 5 and 9 if every board is computed by the existing hourly job into a small table and the pages read that table through the edge cache. Per-quote boards across many languages, seasons and groups may need Workers Paid ($5 a month). Measure before deciding: the account service's usage page shows reads and writes per day.
 
 ## Phases
 
-1. Time windows, language boards, near me, and the percentile on the results card (sections 1, 5 and 9).
+1. Time windows, language boards with their reset countdowns, the new design for the boards, near me, and the percentile on the results card (sections 1, 5, 9, 10 and 11).
 2. Per-quote boards and racing the board (sections 2 and 4).
 3. The rating, then seasons and tiers (sections 3 and 7).
 4. Groups; accuracy, consistency, volume and book boards; community totals (sections 6 and 8).
@@ -89,6 +129,8 @@ The free Cloudflare plan should carry sections 1, 2, 4, 5 and 9 if every board i
 - `check-leaderboards` grows with each phase: every new board ranks only server-replayed runs; a closed window never changes; filters in a board's link reproduce the board.
 - A new `check-rating` holds the browser's and the server's points equal on a fixed set of runs, and holds each text's difficulty to the published number.
 - `check-percentiles` checks the daily file holds counts only, no handles, and that the results card reads it without a network call beyond that file.
+- A new `check-board-reset`: every daily board resets at its stated time for each language, the countdown matches the server's time whatever the device's clock or time zone says, daylight saving moves only the "your time" line, and a closed day is kept unchanged under "Yesterday".
+- A new `check-board-design`: the board page at 320, 390, 768 and 1280 px has no layout shift while loading or updating, the table reads in order to a screen reader with its summary first, every control works from the keyboard, the pinned "you" row appears when your row is off screen, and contrast passes on every theme.
 - `check-voice` covers every new sentence; `check-menu-coverage` keeps the navigation within its caps when Leaderboards gets its own item (TODO 5a).
 
 ## Decisions open
@@ -97,3 +139,4 @@ The free Cloudflare plan should carry sections 1, 2, 4, 5 and 9 if every board i
 2. Whether the rating counts only quote and passage runs, or the timed tests too.
 3. How long a person's runs stay on a closed seasonal board after they delete their account (today, deleting the account removes everything at once; keeping that is the default).
 4. Whether group boards come before or after the school features in the lessons plan.
+5. When each language's daily board resets: all at 00:00 UTC (one clock for the site), or at midnight in each language's main time zone.
