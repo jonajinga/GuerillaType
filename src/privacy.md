@@ -15,7 +15,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 
 All of it:
 
-- Profiles, settings, runs, daily activity, your texts.
+- Profiles, settings, runs, daily activity, your texts and your word lists.
 - Per-key and per-bigram timing data used by the adaptive engine.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - Theme preference, keyboard layout selection.
@@ -27,6 +27,8 @@ All of it:
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
 
 **Your background picture.** A picture you choose from your device in Settings → Look → Background is made smaller in your browser and kept in its IndexedDB storage, in a database named `gt-own-picture`, one per profile. Your browser shows it from there; it is never uploaded{% if site.accounts.enabled %}, never synced to your account{% endif %}, and never in a backup, a settings file, a preset or a share link. Its file name and any data the file carried, such as where a photo was taken, are not kept. Delete your picture, deleting the profile, or Delete everything in Settings deletes it.
+
+**Your word lists.** The words you put in a list under Your texts are kept in this browser's `localStorage` and nowhere else{% if site.accounts.enabled %}: they are never synced to your account{% endif %}. A saved run on one keeps only the list's random id, never its words, and the analytics hear only that a run was on a list of your own. A run you choose to share carries the words in its link, after the `#`, which your browser does not send to this site.
 
 **Highlights and notes.** The passages you highlight and the notes you write are kept in this browser's IndexedDB storage, in a database named `gt-highlights`, one set per profile. {% if site.accounts.enabled %}Signed in, those on texts from the library and on Wikipedia articles also go to your own account with the rest of the profile, so your other devices have them; those on your own texts never leave this device. {% endif %}Nobody else can see them. They are never in a share link, a link preview, a public profile or the analytics. They are in the backup file Export JSON saves, and deleting the profile, or Delete everything, deletes them.
 

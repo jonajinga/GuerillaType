@@ -93,15 +93,16 @@ got.then(mount).catch((e) => {
    controls show it. */
 const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
 function rowHtml(q, authors) {
-  const [id, text, ai, source, part, year, era, from, y] = q;
+  const [id, text, ai, source, part, year, era, from, y, whole] = q;
   const [author, by] = authors[ai] || ["", ""];
-  const n = text.length;
+  /* A passage comes as its opening and its whole length. */
+  const n = Number(whole) || text.length;
   const work = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
   const line = esc(author) + (work ? ` · ${work}` : "") + (year ? ` · ${year}` : "");
   const sy = y == null ? "" : ` data-s-year="${y}" data-s-newest="${y}"`;
   const e = esc(id);
-  return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : "long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
-    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}">${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
+  return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
+    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}"${whole ? ` data-passage="${n}"` : ""}>${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
     + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote" aria-describedby="t-${e}">Type</a></li>`;
 }
 
@@ -125,6 +126,31 @@ function mount(data) {
   forgetGoneMarks();
   /* Letters typed into the search before the list arrived. */
   if (typed && !searchEl.value) { searchEl.value = typed; searchEl.dispatchEvent(new Event("input")); }
+  if (searchEl.value.trim()) wholePassages();
+  searchEl.addEventListener("input", () => { if (searchEl.value.trim()) wholePassages(); });
+}
+
+/* A passage's row shows its opening; the search reads its whole words,
+   from /data/quotes-passages.json (src/quotes-passages-data.njk), which
+   comes with the first search typed. The words join the row's
+   data-more, and the list reads each row's text again. */
+let passagesAsked = false;
+function wholePassages() {
+  if (passagesAsked) return;
+  passagesAsked = true;
+  fetch("/data/quotes-passages.json", { cache: "default" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || typeof d !== "object") { passagesAsked = false; return; }
+      for (const lr of (list && list.rows) || []) {
+        const whole = d[lr.id];
+        if (typeof whole !== "string") continue;
+        lr.el.dataset.more = `${lr.el.dataset.more || ""} ${whole}`.trim();
+        lr.hay = null;
+      }
+      if (list) list.redraw();
+    })
+    .catch(() => { passagesAsked = false; });
 }
 
 function mountQuotes() { return mountListControls({

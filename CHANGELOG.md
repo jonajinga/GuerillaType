@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 9 (2026-11-12): search quotes in the test, Repeat quotes, and your own word lists
+
+- **Search quotes**, the magnifying glass in a quote test (or "search quotes" in Search), finds a quote by its words, its author, its work or its year, with a length filter and Only my favorites. Choose one and it starts at once. Down moves into the list, Enter types the quote, Esc closes.
+- **Repeat quotes**, in Settings, Restart, off by default: a restart in the middle of a quote brings the same quote back as a fresh try. Before the first key, or once the quote is finished, a restart still moves on.
+- **Your word lists**, under Your texts: your own words or phrases, typed in a time or word test like any word list. Keep each word alone, each line together, or the words between `|` signs, and choose shuffled, random or in order. A list stays in this browser and is never synced; the word filter never reads it. Each list keeps its own personal bests.
+- The quote list and the quote search load lighter: the quotes are now in 64 files rather than 32.
+
 ## Release 8 (2026-11-12): reading and typing times, a daily goal, and larger covers
 
 - Every text with a length says how long it takes to read and to type: a book's page (and, under the page, that page and its chapter), a story, a speech, a poem, a parable, the reader (songs, rhymes and Wikipedia articles too), the lists of books, stories and speeches, your texts, and the Wikipedia articles you opened. Reading is at 240 words a minute. Typing is at your recent speed, the middle of your last 20 runs, in the unit you chose, and at 40 wpm until you have 3 runs, which the page says. Part typed, a text shows the time left from your place. The lists of stories, speeches, poems, idioms, parables, songs and rhymes gain **Longest first**.

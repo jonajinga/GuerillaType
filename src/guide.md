@@ -125,9 +125,13 @@ Use this mode when you want a defined finish line rather than a clock.
 
 ### Quote
 
-Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote a day is the same for everyone: Today's quote, in the Practice menu.
+{% if held.passages %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), very long, or any. **Very long** is a passage of 400 to about 2,000 characters from a book, a story or a speech on this site, chosen to read well on its own; **any** is a short, medium or long quote.{% else %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), or any.{% endif %} One quote a day is the same for everyone: Today's quote, in the Practice menu.
 
 **Previous quote** and **Next quote** sit beside Restart, and on a phone in a row over the quote. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
+
+**Search quotes**, the magnifying glass beside them (or "search quotes" in Search), finds a quote by its words, its author, its work or its year, with a length filter and **Only my favorites**. Choose one and it starts at once. From the box, Down moves into the list, Up and Down move along it, Enter types the quote, and Esc closes.
+
+A restart picks another quote of your length. With Settings → Restart → **Repeat quotes** on, a restart in the middle of a quote brings the same quote back instead, as a fresh try that can set a best; before the first key, or once the quote is finished, a restart still moves on.
 
 Use this mode when you want a more rewarding text than random words.
 
@@ -198,6 +202,7 @@ Catch the Word, Typing Race and Boss Battle use the common words of your word li
 - **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong coloring until the results card.
 - **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
 - **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
+- **Repeat quotes.** Off by default. On, a restart in the middle of a quote brings the same quote back.
 - **Restart paragraph.** In a book, a poem, or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it; Tab then Enter still restarts the whole text. Choose Off to have Tab work there as Quick restart says. See [Restart and skip in a long text](#restart-and-skip-in-a-long-text).
 
 A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson, and cannot be shared. A lesson, drill, or other practice that fails also says that you chose to have your difficulty and minimums apply to it.
@@ -206,7 +211,7 @@ On time and words tests the practice bar has **Punctuation** and **Numbers** tog
 
 **Share** copies a link to the run on a computer, and opens your phone's share menu on a phone. A run of a public text, such as a word list, a quote, or a lesson, may get a short link, which keeps the run on this site for a year; **Delete this link**, in the share sheet or beside the run on your stats page, deletes it sooner. A run of one of your texts keeps the long link, with its words after the #.
 
-On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
+On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device. To type a list of your own words in an ordinary time or word test, make one under [Your word lists](#your-word-lists).
 
 ## Test modifiers
 
@@ -307,6 +312,17 @@ Each saved text can be typed two ways, and its card always offers both:
 A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save. A scanned PDF with no text in it cannot be read: run it through a text-recognition (OCR) app first and add the result.
 
 The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry. The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
+
+### Your word lists
+
+Under the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists. Type or paste the words, or add a plain text file, and choose:
+
+- **What stays together:** nothing (each word on its own), each line, or the words between `|` signs, as in `good morning | thank you | see you soon`. A phrase kept together counts as one in a word test.
+- **Order in a test:** shuffled (each once, then shuffled again), random (any of them at any time), or in order (as written, from the start).
+
+Each list's card has **Type for 30 seconds** and **Type 25 words**; after that, the list is under **Word list** on the practice page, in **Your word lists**, with every length, punctuation and numbers, the rules and the modifiers. Each list keeps its own personal bests, setup by setup, and its runs count toward your stats. **Edit** changes a list and **Delete** deletes it. A list holds up to 10,000 words or phrases, and this browser keeps up to 50 lists.
+
+Your word lists stay in this browser. A run you share on one keeps the long link, with its words after the #, as a run of one of your texts does. The word filter never reads them: your words are your own.
 
 ## Library
 
