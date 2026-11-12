@@ -1,8 +1,7 @@
 /* Letter practice: start with a few letters, add one when they are all
    fast enough, and put the slowest letter in every word (the owner's
-   request of 9 November 2026, for parity with keybr's guided lessons).
-   keybr is AGPL, so only its idea was learned, from its public help
-   page; nothing here is taken from its code. Every line is this site's.
+   request of 9 November 2026). Written from the idea alone; every line
+   is this site's.
 
    Pure: plain data in and out, no storage, no DOM, no fetch, and no
    clock but the times handed in, so scripts/check-letters.mjs can hold

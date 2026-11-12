@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 3 (2026-11-12)
+
+- Background sound goes on from page to page. Change pages and the music or noise you had on starts again within a fraction of a second, from the same second, with a short fade. Where the browser wants a press first, the first key, click or tap anywhere plays it on, and pages with no sound button of their own show a small one in the bottom left corner. A sound left more than 30 minutes ago is only offered, not started.
+
+### Letter practice (2026-11-09)
+
+- A new kind of practice, **letters**, in the mode bar after adaptive. It starts you on six letters and types words made of those letters alone. When every unlocked letter reaches your target speed and accuracy, the next letter unlocks and joins the words. The letter you are least sure of is the focus letter and is in every word. A run is 25 words.
+- The letters unlock in the order your language uses them most, read from its 1k word list; the first six are common letters that make many real words together, with a little preference for the home row of your keyboard layout. Every language with a word list has its own order.
+- The words are made up from the language's own letter patterns, so they sound like it, and real words join them once enough use only your unlocked letters. Every word goes through the word filter.
+- Under the text, each letter shows as unlocked, the focus or locked, with a bar for its confidence: its speed as a share of the target, held back when its accuracy is under the target. A screen reader hears the unlocked letters, the focus letter and how many are left. The results card says when a letter unlocks and lists each letter's speed, accuracy and confidence.
+- Settings, Typing test, Letter practice sets the target (35 wpm and 95% accuracy at first, the speed in your own unit), and has Unlock every letter and Reset letter progress. Progress is kept for each language and layout in each profile, and syncs with your account.
+- Letter runs are saved like other practice, set no personal best, count toward your stats, streak and XP, and show in Stats as Letters. Auto-advance has a switch for them.
+
 ## Release 2 (2026-11-12)
 
 - Best accuracy is gone from Stats and from the Games table: once one run was perfect it said 100% for good. The Accuracy tile now shows your average over the last 30 counted runs, and a new Accuracy section shows average accuracy with its change from the 30 runs before, clean runs (no error left in the text), errors per 1,000 keys over the last 30 runs and over every run kept, and accuracy at speed (runs at or above your own median speed against the rest). A flagged run enters none of them.
@@ -27,14 +40,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Help with the site comes through the contact form, not GitHub. The contact page and the guide say so and no longer link to the source; the repository takes no issues or pull requests, and its code of conduct and templates are gone.
 - Sign-in mail can carry a Reply-To. It is sent only when the Worker secret `REPLY_TO` is set, so no address is written in the repository or on the site.
-## Letter practice (2026-11-09)
-
-- A new kind of practice, **letters**, in the mode bar after adaptive. It starts you on six letters and types words made of those letters alone. When every unlocked letter reaches your target speed and accuracy, the next letter unlocks and joins the words. The letter you are least sure of is the focus letter and is in every word. A run is 25 words.
-- The letters unlock in the order your language uses them most, read from its 1k word list; the first six are common letters that make many real words together, with a little preference for the home row of your keyboard layout. Every language with a word list has its own order.
-- The words are made up from the language's own letter patterns, so they sound like it, and real words join them once enough use only your unlocked letters. Every word goes through the word filter.
-- Under the text, each letter shows as unlocked, the focus or locked, with a bar for its confidence: its speed as a share of the target, held back when its accuracy is under the target. A screen reader hears the unlocked letters, the focus letter and how many are left. The results card says when a letter unlocks and lists each letter's speed, accuracy and confidence.
-- Settings, Typing test, Letter practice sets the target (35 wpm and 95% accuracy at first, the speed in your own unit), and has Unlock every letter and Reset letter progress. Progress is kept for each language and layout in each profile, and syncs with your account.
-- Letter runs are saved like other practice, set no personal best, count toward your stats, streak and XP, and show in Stats as Letters. Auto-advance has a switch for them.
 
 ## Fixes after the release (2026-11-09)
 
