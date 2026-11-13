@@ -4,6 +4,8 @@
    which loads every one of them (release 22: a daily board for each
    language; plans/leaderboards.md, section 10).
 
+   Every word passes the word filter in its language first.
+
    FROZEN, like ranked-words.js (scripts/build-ranked-words.mjs): a daily
    board's proofs replay against text built from these copies, so a
    copy is never written again once it exists. A word list that changes
@@ -17,6 +19,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
+const { isBlocked } = await import(resolve(ROOT, "src/assets/js/engine/wordfilter.js"));
+const { BLOCKED_BY_LANG } = await import(resolve(ROOT, "src/assets/js/engine/wordfilter-langs.js"));
 const OUT = resolve(ROOT, "src/assets/js/engine/ranked-words");
 await mkdir(OUT, { recursive: true });
 const shown = (await import(resolve(ROOT, "src/_data/languagesShown.js"))).default;
@@ -27,7 +31,10 @@ for (const code of langs) {
   try { await access(file); continue; } catch {}
   const json = JSON.parse(await readFile(resolve(ROOT, `src/data/words/${code}-1k.json`), "utf8"));
   const raw = Array.isArray(json) ? json : json.words || [];
-  const words = [...new Set(raw.filter((w) => typeof w === "string" && /^\S+$/.test(w)))];
+  /* Through the word filter, in the list's language, as every word
+     list on the site is (engine/wordfilter.js). */
+  const blocked = BLOCKED_BY_LANG[code] || new Set();
+  const words = [...new Set(raw.filter((w) => typeof w === "string" && /^\S+$/.test(w) && !isBlocked(w, blocked)))];
   if (words.length < 200) throw new Error(`${code}-1k has only ${words.length} words`);
   const lines = [];
   for (let i = 0; i < words.length; i += 12) lines.push("  " + words.slice(i, i + 12).map((w) => JSON.stringify(w)).join(", ") + ",");
