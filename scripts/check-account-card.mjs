@@ -373,7 +373,7 @@ try {
     let k = await pk();
     chk(k.status === "No passkeys yet." && k.rows.length === 0 && k.add, "signed in, the card says there are no passkeys and offers Add a passkey", JSON.stringify(k).slice(0, 200));
     const workerMax = Number((readFileSync(join(ROOT, "workers", "api", "src", "auth", "passkey.ts"), "utf8").match(/MAX_PASSKEYS = (\d+)/) || [])[1]);
-    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /keeps only its public key, a name taken from your browser, and the dates it was added and last used/.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
+    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /keeps only its id and public key, a name taken from your browser, and the dates it was added and last used/.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
     await page.click("#passkey-add");
     await page.waitForFunction(() => document.querySelectorAll("#passkeys-list li").length === 1, null, { timeout: 15000 }).catch(() => {});
     k = await pk();

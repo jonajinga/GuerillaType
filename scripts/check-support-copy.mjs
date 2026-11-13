@@ -98,7 +98,7 @@ chk(all.length > 200, "the built site was read", `${all.length} pages`);
 /* A library text is a third party's words (a book, story, speech, song,
    rhyme, quote, fact or article): it may speak of money, and that is its
    author's business, not the site's. */
-const CORPUS = /^\/(library|stories|quotes|poetry|idioms|parables|wordlists|speeches|songs|rhymes|self-talk|facts|tongue-twisters|wikipedia|read|r|s|u)\//;
+const CORPUS = /^\/(library|stories|quotes|poetry|idioms|parables|wordlists|speeches|songs|rhymes|self-talk|facts|tongue-twisters|first-lines|last-lines|wikipedia|read|r|s|u)\//;
 /* The money words, as check-public-clean.mjs reads them: a space in a
    term is an optional separator, and * any letters. */
 const TERMS = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "public-clean-terms.json"), "utf8"));
