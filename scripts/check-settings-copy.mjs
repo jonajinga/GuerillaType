@@ -189,7 +189,9 @@ console.log("\nD. the Settings parts");
   for (const f of parts) {
     const src = read(f).replace(/\{#[\s\S]*?#\}/g, (c) => c.replace(/[^\n]/g, " "));
     const at = (i) => `${f.split("/").pop()}:${src.slice(0, i).split("\n").length}`;
-    calls += (src.match(/settingsCopy\.\w+\(/g) || []).length;
+    /* A part asks for a setting's words itself, or hands its id to a
+       macro of partials/settings/row.njk, which asks for them. */
+    calls += (src.match(/settingsCopy\.\w+\(|\brow\.(?:group|toggle|select|range|number|text|opens|action|custom)\(|\{\{ part\(/g) || []).length;
     /* a label, a name, a hint with its control's id */
     for (const m of src.matchAll(/<label(?: id="[^"]*")? for="([^"]+)"[^>]*>(?!\{\{ settingsCopy\.label\()/g)) if (entry(m[1])) byHand.push(`${at(m.index)} label of ${m[1]}`);
     for (const m of src.matchAll(/\bid="([^"]+)-name">(?!\{\{ settingsCopy\.label\()/g)) if (entry(m[1])) byHand.push(`${at(m.index)} name of ${m[1]}`);

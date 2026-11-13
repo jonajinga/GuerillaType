@@ -30,7 +30,7 @@
      The dimming and blur rows show only once a picture is chosen. #}
   {{ row.group("background-settings") }}
     {% call row.opens("pref-background-open", { label: settingsCopy.label("pref-background"), labelId: "pref-background-label", sub: "background-picker", value: "pref-background-value", row: 'id="pref-background-row"' }) %}
-        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
+        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="{{ settingsCopy.label("pref-background", "plain") | safe }}">
           {#- None first: a new profile's select shows it before any script. -#}
           <option value="">{{ settingsCopy.choice("pref-background", "") | safe }}</option>
           <option value="own">{{ settingsCopy.choice("pref-background", "own") | safe }}</option>

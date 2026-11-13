@@ -117,7 +117,7 @@ export function quietThirdParty(context) {
    off as soon as the page sets it.
 
    A gate that tests Settings as a visitor has it (check-settings-page,
-   check-calm, check-overlay-panels, check-small-settings, check-contents)
+   check-calm, check-overlay-panels)
    calls settingsAsBuilt() before it opens a browser; SETTINGS_AS_BUILT=1
    in the environment does the same for a run by hand. */
 let AS_BUILT = process.env.SETTINGS_AS_BUILT === "1";

@@ -51,7 +51,7 @@
      J. Reduced motion: no animation.
      K. Nothing on the page underneath moves: the same boxes before,
         during and after, and the page keeps its scroll.
-     L. Inside: the contents follow the dialog's own scrolling, the
+     L. Inside: Settings is its list of groups and one group; the
         settings search works, Stats draws its charts to the width of
         their boxes.
      M. A book page underneath keeps its page: the arrow keys in the
@@ -514,7 +514,26 @@ for (const vw of [{ width: 320, height: 640 }, { width: 390, height: 844 }]) {
       };
     });
     chk(m.fills && m.overflow <= 0 && m.barHidden && m.covered, `${vw.width} px, ${kind}: fills the screen, nothing off the side, the bottom bar out of sight`, JSON.stringify(m));
-    /* The Sections sheet, over the dialog. */
+    /* Settings in the dialog is its list of groups (plans/quiet.md, S1):
+       a group opens in the list's place and the back row returns. No
+       sheet opens over the dialog, so nothing is deeper than two levels. */
+    if (kind === "settings") {
+      const list = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, sheet: !!document.getElementById("settings-sheet"), toggle: !!document.getElementById("settings-sections-toggle"), rows: document.querySelectorAll("#gt-panel #start-here [data-settings-group]").length }));
+      await p.click("#gt-panel #start-here [data-settings-group='sound']");
+      await p.waitForTimeout(400);
+      const g = await p.evaluate(() => ({
+        view: document.getElementById("settings-shell").dataset.view, url: location.pathname + location.hash,
+        shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(),
+        focus: document.activeElement && document.activeElement.id, dialogs: document.querySelectorAll("dialog[open]").length,
+      }));
+      await p.click("#settings-back");
+      await p.waitForTimeout(300);
+      const b = await p.evaluate(() => ({ view: document.getElementById("settings-shell").dataset.view, open: document.getElementById("gt-panel").open }));
+      chk(list.view === "list" && !list.sheet && !list.toggle && list.rows >= 9, `${vw.width} px, settings: the dialog shows the list of groups, with no Sections sheet`, JSON.stringify(list));
+      chk(g.view === "group" && g.shown === "sound" && g.url === "/settings/#sound" && g.focus === "sound-title" && g.dialogs === 1, `${vw.width} px, settings: a group opens in the list's place, in the same dialog`, JSON.stringify(g));
+      chk(b.view === "list" && b.open, `${vw.width} px, settings: the back row returns to the list, and the dialog stays open`, JSON.stringify(b));
+    }
+    /* The Sections sheet of Stats, over the dialog. */
     const toggle = `#${kind}-sections-toggle`;
     if (await p.$(toggle)) {
       await p.click(toggle);
@@ -587,17 +606,15 @@ console.log("\nL. inside the dialog");
   const { ctx, p } = await open("/practice/");
   await WAYS.headerSettings(p);
   await ready(p, "settings");
-  const before = await p.$eval('#settings-bar .contents__link[aria-current="true"]', (a) => a.textContent.trim());
-  await p.evaluate(() => { const sc = document.querySelector("#gt-panel [data-panel-scroll]"); const s = document.getElementById("sound"); sc.scrollTop += s.getBoundingClientRect().top - sc.getBoundingClientRect().top - 20; });
-  await p.waitForTimeout(400);
-  const after = await p.$eval('#settings-bar .contents__link[aria-current="true"]', (a) => a.textContent.trim());
-  const side = await p.evaluate(() => { const r = document.getElementById("settings-bar").getBoundingClientRect(); const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect(); return Math.round(r.top - sc.top); });
-  /* Start here leads the list since 7 November 2026 (notes/settings-stats-sections.md). */
-  chk(/^(Account|Profiles|Start here)$/.test(before) && after === "Sound" && side >= 0 && side < 40, "the contents follow the dialog's own scrolling, the sidebar staying in view", `${before} -> ${after}, sidebar ${side} px from the top`);
-  await p.click('#settings-bar .contents__link[href="#keyboard"]');
-  await p.waitForTimeout(600);
-  const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, len: history.length, focus: document.activeElement && document.activeElement.id, top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top) }));
-  chk(go.path === "/settings/" && go.hash === "#keyboard" && go.focus === "keyboard-title" && go.top >= 0 && go.top < 60, "a link in the contents goes to its section in the dialog, without a new history entry", JSON.stringify(go));
+  const current = () => p.$eval('#settings-bar [data-settings-group][aria-current="true"]', (a) => a.dataset.settingsGroup);
+  const before = await current();
+  await p.click('#settings-bar [data-settings-group="keyboard"]');
+  await p.waitForTimeout(500);
+  const after = await current();
+  const side = await p.evaluate(() => { const r = document.getElementById("settings-bar").getBoundingClientRect(); const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect(); return { top: Math.round(r.top - sc.top), beside: r.right <= document.getElementById("settings-main").getBoundingClientRect().left }; });
+  chk(before === "typing-test" && after === "keyboard" && side.beside && side.top >= 0 && side.top < 80, "the list of groups is a sidebar in the dialog, and marks the group that shows", `${before} -> ${after}, ${JSON.stringify(side)}`);
+  const go = await p.evaluate(() => ({ hash: location.hash, path: location.pathname, shown: [...document.querySelectorAll("#gt-panel [data-settings-pane]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.settingsPane).join(), top: Math.round(document.getElementById("keyboard").getBoundingClientRect().top - document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect().top) }));
+  chk(go.path === "/settings/" && go.hash === "#keyboard" && go.shown === "keyboard" && go.top >= 0 && go.top < 120, "a row of the list shows its group in the dialog, without a new history entry", JSON.stringify(go));
   await p.keyboard.press("/");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
   await p.keyboard.type("colemak");

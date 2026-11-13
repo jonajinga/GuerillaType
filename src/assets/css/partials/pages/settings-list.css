@@ -83,7 +83,7 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
   font-size:var(--fs-150);
 }
 .settings__row.glist__row > .settings-reset::after{content:"";position:absolute;inset:-7px 0}
-.settings:not([data-changed-only]) .settings__row.glist__row > .settings-reset{display:none}
+.settings-shell[data-ready] .settings:not([data-changed-only]) .settings__row.glist__row > .settings-reset{display:none}
 
 /* ---- One level down: a sub-page of a category ---- */
 .settings-sub__title{margin:var(--space-6) 0 var(--space-3);padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
@@ -197,7 +197,7 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 /* The picker is the page, so its grid needs no box of its own to scroll in. */
 .settings-sub .theme-grid__scroll{max-height:none;height:auto;overflow:visible;padding-right:0;border:0;content-visibility:visible}
 /* The pictures and the covers are thousands: their box keeps its own scroll. */
-.settings-sub .bg-grid__scroll{height:min(70vh,40rem);max-height:none}
+.settings-sub .bg-grid__scroll{height:min(70vh,40rem);max-height:none;overflow-y:auto}
 .settings-sub .theme-grid,.settings-sub .bg-grid{padding:0;gap:var(--space-3)}
 .settings-sub .theme-grid__heading{position:static;background:none}
 .settings-sub .bg-grid__heading{background:var(--bg-0)}
@@ -230,3 +230,6 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 /* What settings.css gave every span of the older row. */
 .settings__row.glist__row > .glist__chevron{flex:none}
 .settings-section__head h2:focus-visible{outline:none}
+/* A status line goes with its row when a search hides the row. */
+[data-settings-hidden] + .settings-note{display:none}
+.settings-changed.glist__row{gap:var(--space-3)}

@@ -65,6 +65,9 @@ const ALIASES = {
   "settings-sheet": "start-here",
   "settings-sheet-title": "start-here",
   "theme-grid-hint": "theme-grid",
+  "bg-grid-hint": "bg-grid",
+  "own-picture-hint": "own-picture",
+  "card-parts-hint": "card-parts",
 };
 
 /* Text an element shows, without what its lists and readouts hold. */
@@ -104,6 +107,9 @@ const CUSTOM = {
       if (pick) pick.click();
       return document.getElementById("settings-theme-open");
     },
+    /* Every theme's name, so a search for one finds the row that opens
+       the picker. */
+    words: () => [...document.querySelectorAll("#theme-grid .theme-card__name")].map((n) => n.textContent).join(" "),
   },
 };
 
@@ -194,7 +200,8 @@ export function mountSettingsPage({ signal } = {}) {
   }
   function keywordsOf(it) {
     const ids = [it.el.id, it.group.id].concat([...it.el.querySelectorAll("input, select, button, a")].map((c) => c.id)).filter(Boolean);
-    return [it.el.dataset.keywords || "", it.group.dataset ? it.group.dataset.keywords || "" : ""]
+    if (it.custom && it.custom.words && it.words == null) it.words = it.custom.words();
+    return [it.el.dataset.keywords || "", it.group.dataset ? it.group.dataset.keywords || "" : "", it.words || ""]
       .concat(ids.map((id) => KEYWORDS[id] || ""))
       .concat(copyWords ? ids.filter((id) => id !== it.group.id || groupsOf.get(it.group).length === 1).map((id) => copyWords[id] || "") : []).join(" ");
   }
@@ -675,8 +682,10 @@ export function mountSettingsPage({ signal } = {}) {
   const follow = (opts) => {
     const el = byHash(location.hash);
     if (ours(el)) { reveal(el, opts); return; }
-    /* No part named: the list on a phone, the group as it was on a computer. */
-    if (!location.hash && !wide.matches && !filtering) { viewBefore = "list"; paintView(); }
+    /* No part named: the list on a phone, the first group on a computer. */
+    if (location.hash.length > 1 || filtering) return;
+    if (wide.matches) show(paneOf("typing-test") || panes[0]);
+    else { viewBefore = "list"; paintView(); }
   };
   on(window, "hashchange", () => follow({}));
   on(window, "popstate", () => follow({ flash: false }));
