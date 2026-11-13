@@ -221,7 +221,7 @@ if (B) {
     await ready(p);
     await p.waitForFunction(() => document.getElementById("tt-dictation-status").textContent.length > 0, null, { timeout: 8000 });
     const w = await p.evaluate(() => ({ status: document.getElementById("tt-dictation-status").textContent, said: window.__said.length }));
-    chk(w.status === "Press any key to hear the first part." && w.said === 0, "it asks for a key", JSON.stringify(w));
+    chk(w.status === "Press any key, or tap the text, to hear the first part." && w.said === 0, "it asks for a key", JSON.stringify(w));
     await p.keyboard.press("q");
     await p.waitForFunction(() => window.__said.length === 1, null, { timeout: 5000 });
     const k = await p.evaluate(() => ({ cursor: window.__tt.cursor, running: !!window.__tt.startTs, status: document.getElementById("tt-dictation-status").textContent, errors: window.__tt.errors }));

@@ -138,7 +138,7 @@ export function createDictation({ params, state, blocked, esc }) {
   function say(i) {
     const t = partText(i);
     if (!t || !speaker) return;
-    if (!active()) { waitingKey = true; status("Press any key to hear the first part."); return; }
+    if (!active()) { waitingKey = true; status("Press any key, or tap the text, to hear the first part."); return; }
     waitingKey = false;
     speaker.say(t);
     status(by === "words" ? "Type the words you hear." : "Type the sentence you hear.");
@@ -254,6 +254,8 @@ export function createDictation({ params, state, blocked, esc }) {
       b.addEventListener("pointerdown", (e) => e.preventDefault());
       b.addEventListener("click", fn);
     }
+    /* A tap or a click lets the browser speak, as a key does. */
+    window.addEventListener("pointerdown", () => { if (waitingKey && api.hiding) setTimeout(() => { if (waitingKey) say(said); }, 0); }, true);
     window.addEventListener("keydown", (e) => {
       if (api.key(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
