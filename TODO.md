@@ -54,7 +54,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 11. The Privacy switch and the remaining settings (`task/settings-parity`, first half). **Built 12 November.** The thirty modifiers and teasing remarks wait behind `HELD_MODIFIERS` and `src/_data/held.js` for release 16; Letter in Delete on error is unchanged, with Letter and the one before as a new choice.
 12. Spoken words (`task/speech-hands`, first half). **Built 12 November.** The hand guide waits behind `src/_data/held.js` for release 17.
 13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half). **Built 12 November.** Arabic, Hebrew, Persian and Urdu and their four layouts wait for release 29: the lists are `hidden` in `src/_data/languages.js`, the layouts in `HELD_LAYOUTS`, the guide behind `held.rtl`.
-14. Similar books and Recommended for you (`task/library-extras`, second half).
+14. Similar books and Recommended for you (`task/library-extras`, second half). **Built 13 November.**
 15. Book passages as very long quotes (`task/texts-extras`, second half).
 16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first.
 17. The animated hand guide (`task/speech-hands`, second half).
@@ -99,7 +99,7 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 - [x] `task/fonts-layout` (release 7): 71 more typing fonts (99 in all), a font file from the device, and text layout settings (justify, indent, line height, paragraph and letter spacing).
 - [ ] `task/languages-layouts`: 7 more languages (Slovenian, Albanian, Bosnian, and right to left Arabic, Hebrew, Persian, Urdu), 38 more layouts, a separate layout for the drawn keyboard, Alice and steno shapes. Right-to-left typing has not been seen in a browser yet. Chinese, Japanese, Korean, Indic and Thai are not started.
 - [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
-- [~] `task/library-extras` (first half is release 8; Similar books and Recommended for you wait behind `src/_data/held.js` for release 14): reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
+- [x] `task/library-extras` (releases 8 and 14): reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
 - [ ] `task/music-continuity`: background sound plays on from the same second on the next page, with a short fade.
 - [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
 - [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.

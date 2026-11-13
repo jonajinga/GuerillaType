@@ -56,7 +56,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {%- set starters = [] %}{% for b in books %}{% if b.slug in libraryStarters %}{% set starters = (starters.push(b), starters) %}{% endif %}{% endfor %}
 <section class="rec" id="library-rec" aria-labelledby="library-rec-title">
   <h2 class="rec__title" id="library-rec-title">Short books to start with</h2>
-  <p class="rec__sub" id="library-rec-sub">Well-known books you can type in an evening or two. Once you have typed or read a book here, this shows books like it, worked out in your browser.</p>
+  <p class="rec__sub" id="library-rec-sub">Short, well-known books, with the time each takes to type. Once you have typed or read a book here, this shows books like it, worked out in your browser.</p>
   <ul class="rec__list" id="library-rec-list">
     {%- for b in starters %}
     <li class="rec__item" data-id="{{ b.slug }}"><a class="rec__link" href="{{ b.permalink }}">{{ b.title }}</a><span class="rec__line">{{ b.author }} · {{ time.type(b.charCount) }}</span></li>

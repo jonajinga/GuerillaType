@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 14 (2026-11-13): similar books, and Recommended for you
+
+- **Similar books** under each book's page: up to six, by the same author, on the same subjects (the Standard Ebooks edition's tags), of the same genre, from the same years or of a like length, each with the reason that counted most. Worked out when the site is built, the same for everyone. Stories and speeches list similar stories and speeches.
+- **Recommended for you** at the top of the library: six short, well-known books at first; once you have typed part of a book or read one to its end, books like those, worked out in your browser. Nothing about what you read is sent.
+
 ## Release 13 (2026-11-12): Slovenian, Albanian and Bosnian, and 34 more layouts
 
 - Three more languages: Slovenian (1,000 and 5,000 words), Albanian and Bosnian (1,000 words each). Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter covers all three.
