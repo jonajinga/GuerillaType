@@ -28,6 +28,7 @@ pageSlug: leaderboards
       <button type="button" class="tabs__btn" data-board="time-60" aria-pressed="false">60 seconds</button>
       <button type="button" class="tabs__btn" data-board="words-50" aria-pressed="false">50 words</button>
       <button type="button" class="tabs__btn" data-board="daily" aria-pressed="false">Daily</button>
+      <button type="button" class="tabs__btn" data-board="year" aria-pressed="false">Text of the year</button>
     </div>
     <a class="btn btn--primary" id="lb-play" href="/practice/?ranked=time-15">Play ranked</a>
   </div>
@@ -35,7 +36,10 @@ pageSlug: leaderboards
   {# The daily board's day. Today is the UTC day: everyone types the
      same daily text for the same 24 hours. #}
   <div class="lb__day" id="lb-day" hidden>
+    {#- Each language has its own daily board and text (release 22). -#}
+    <label class="lb__lang">Language <select id="lb-lang">{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select></label>
     <button type="button" class="btn btn--small" id="lb-today">Today (UTC)</button>
+    <button type="button" class="btn btn--small" id="lb-yesterday">Yesterday</button>
     <label class="lb__day-pick">Or pick a day <input type="date" id="lb-date" min="2026-01-01"></label>
   </div>
 
@@ -51,8 +55,19 @@ pageSlug: leaderboards
   <p class="lb__status" id="lb-status" role="status" hidden></p>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
-    <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
+    <div class="lb__head">
+      <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
+      {#- The reset, by the service's clock, in the reader's own time; it
+          ticks each minute and is read when reached, never announced. -#}
+      <p class="lb__reset" id="lb-reset" hidden></p>
+    </div>
+    <p class="lb__summary" id="lb-summary"></p>
+    <details class="lb__how">
+      <summary>How ranking works</summary>
+      <p>A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Your best run on a board is your entry; a faster one replaces it. The daily boards and the text of the year's board start empty at 00:00 UTC, the daily boards each day and the year's on January 1. An earlier day stays readable under Yesterday or a date you pick.</p>
+    </details>
     <p class="lb__me" id="lb-me" hidden></p>
+    <ol class="lb__podium" id="lb-podium" aria-label="The first three"></ol>
     <div class="lb__scroll">
       <table class="lb__table" id="lb-table">
         <thead>
@@ -61,7 +76,7 @@ pageSlug: leaderboards
             <th scope="col">Typist</th>
             <th scope="col" class="lb__num" data-speed-unit>wpm</th>
             <th scope="col" class="lb__num">Accuracy</th>
-            <th scope="col" class="lb__num lb__wide">Raw</th>
+            <th scope="col" class="lb__num lb__wide">Consistency</th>
             <th scope="col" class="lb__wide">Date</th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
@@ -70,6 +85,9 @@ pageSlug: leaderboards
       </table>
     </div>
     <p class="lb__empty" id="lb-empty" hidden></p>
+    {#- Your row, pinned to the bottom of the window while it is off
+        screen, with a jump to it. -#}
+    <div class="lb__pin" id="lb-pin" hidden><span id="lb-pin-text"></span> <button type="button" class="btn btn--small" id="lb-pin-show">Show me</button></div>
   </section>
 
   <section class="lb__mine" id="lb-mine" hidden aria-labelledby="lb-mine-heading">

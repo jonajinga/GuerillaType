@@ -53,7 +53,9 @@ import { confirmOk } from "./lib/confirm-ok.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 
-const { rankedText } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+const { rankedText, useRankedWords } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+/* Release 22: a daily board per language; Polish stands for them all. */
+useRankedWords("pl", (await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked-words/pl.js")).href)).default);
 const { trimToRun } = await import(pathToFileURL(join(ROOT, "src/assets/js/lb/boards.js")).href);
 const codec = await import(pathToFileURL(join(ROOT, "src/assets/js/share/codec.js")).href);
 
@@ -351,7 +353,32 @@ try {
   chk(rowA.rank === "1" && rowA.wpm === fmt1(best50.wpm), "my entry is at rank 1 with the server's wpm", JSON.stringify(rowA));
   chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
   chk(rowA.mine && !rowA.report && rowA.watch, "marked as mine, with Watch and without Report");
-  chk(/rank 1/.test(await pa.textContent("#lb-me")), "the page says where I am", await pa.textContent("#lb-me"));
+  chk(/1st/.test(await pa.textContent("#lb-me")), "the page says where I am", await pa.textContent("#lb-me"));
+  chk(/^You are 1st of 1 on the 50-word test board\.$/.test((await pa.textContent("#lb-summary")).trim()), "a one-line summary comes first", await pa.textContent("#lb-summary"));
+  chk(await pa.evaluate(() => document.getElementById("lb-podium").hidden), "no podium with fewer than three on the board");
+
+  /* Release 22: a language's daily board, its text and its reset. */
+  const tpl = await startRanked(pa, "daily-pl");
+  const plText = rankedText("daily-pl", tpl.seed);
+  const onPl = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
+  chk(tpl.board === "daily-pl" && onPl === plText && plText !== rankedText("daily", tpl.seed), "the Polish daily run types the Polish daily text", onPl.slice(0, 50));
+  await typeHonestly(pa, plText, { seed: 13 });
+  await pa.waitForSelector("#tt-ranked-submit", { timeout: 15000 });
+  const [plRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-ranked-submit")]);
+  const plSub = await plRes.json();
+  chk(plSub.accepted === true && plSub.board === "daily-pl", "the service replays it against the same Polish words and takes it", JSON.stringify(plSub).slice(0, 160));
+  await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, pressed: document.querySelector('.lb__tabs [data-board="daily"]').getAttribute("aria-pressed") }));
+  chk(/^Daily 50 words, Polish, \d{4}-\d{2}-\d{2} \(today\)$/.test(pl.h) && pl.lang === "pl" && pl.pressed === "true", "the Polish daily board, named, with Daily pressed and Polish chosen", JSON.stringify(pl));
+  chk(/^Resets in (\d+ h )?\d+ min, at .+ your time\.$/.test(pl.reset), "it says when it resets, in my own time", pl.reset);
+  await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
+  await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
+  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: document.getElementById("lb-play").getAttribute("href") }));
+  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?, on January 1 at .+ your time\.$/.test(yr.reset) && yr.play === "/practice/?ranked=year", "the text of the year's board, with its reset on January 1", JSON.stringify(yr));
+  /* Back to the 50-word board, where my row's Watch is (F). */
+  await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   chk(await pa.evaluate(() => !document.getElementById("lb-filters").hidden && !document.getElementById("lb-mine").hidden), "signed in: the friends filter and Remove my entries are there");
 
   /* ---- F ---- */
@@ -468,9 +495,9 @@ try {
   await pa.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
   const [delRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/me`), confirmOk(pa, "dialog[open] [data-ok]")]);
   const del = await delRes.json();
-  chk(delRes.request().method() === "DELETE" && del.removed === 2, "Remove my entries removed both entries", JSON.stringify(del));
-  await pa.waitForFunction(() => /Removed 2 entries/.test(document.getElementById("lb-status").textContent), null, { timeout: 10000 }).catch(() => {});
-  chk(/Removed 2 entries/.test(await pa.textContent("#lb-status")), "the page says so", await pa.textContent("#lb-status"));
+  chk(delRes.request().method() === "DELETE" && del.removed === 3, "Remove my entries removed all three (50 words, 15 seconds, the Polish daily)", JSON.stringify(del));
+  await pa.waitForFunction(() => /Removed 3 entries/.test(document.getElementById("lb-status").textContent), null, { timeout: 10000 }).catch(() => {});
+  chk(/Removed 3 entries/.test(await pa.textContent("#lb-status")), "the page says so", await pa.textContent("#lb-status"));
   chk(await pa.evaluate((h) => !document.querySelector(`#lb-rows tr[data-handle="${h}"]`), handleA), "and the board no longer lists me");
   /* no-store: the proof route is public and cached for a minute, and
      this browser fetched the same proof in H. The question is what the

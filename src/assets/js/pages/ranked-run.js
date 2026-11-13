@@ -37,7 +37,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers the ordinary test. */
 
-import { boardSpec, rankedText } from "../engine/ranked.js";
+import { boardSpec, rankedText, useRankedWords, hasRankedWords, yearText } from "../engine/ranked.js";
 import { boardName, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
@@ -46,6 +46,7 @@ const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
 /* The ordinary test closest to a board, for "take the ordinary test". */
 function ordinaryUrl(spec) {
+  if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
   return spec.mode === "time"
     ? `/practice/?mode=time&duration=${spec.duration}`
     : `/practice/?mode=words&words=${spec.words}`;
@@ -176,6 +177,11 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         const t = await lb.getTicket(board);
         if (!t || t.board !== board) throw new Error("The server answered for another board.");
         ticket = t;
+        /* A language's daily board: its frozen words, loaded once. */
+        if (spec.lang && !hasRankedWords(spec.lang)) {
+          const m = await import(`../engine/ranked-words/${spec.lang}.js`);
+          useRankedWords(spec.lang, m.default);
+        }
         text = rankedText(board, t.seed);
         hidePanel();
         return text;
@@ -202,8 +208,8 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
   function applyState(state) {
     state.mode = spec.mode;
     state.duration = spec.duration || 30;
-    state.words = spec.words;
-    state.language = "en-1k";
+    state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(" ").length || 50) : spec.words;
+    state.language = spec.lang ? `${spec.lang}-1k` : "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;
     state.ignoreCapitalization = false;

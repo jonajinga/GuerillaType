@@ -1,7 +1,7 @@
 import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } from "../crypto.js";
 import { HttpError } from "../http.js";
 import { secretOf } from "../auth/state.js";
-import { boardSpec, dailySeed, periodFor } from "../../../../src/assets/js/engine/ranked.js";
+import { boardSpec, dailySeed, periodFor, yearSeed } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
 /* Leaderboard tickets.
@@ -51,7 +51,8 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
     n: randomToken(16),
     u: userId,
     b: board,
-    s: spec.daily ? dailySeed(period) : randomSeed(),
+    /* The year's board types the year's passage: its seed is the year. */
+    s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : randomSeed(),
     i: nowMs,
   };
   const body = b64urlText(JSON.stringify(payload));

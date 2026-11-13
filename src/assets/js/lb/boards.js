@@ -16,7 +16,8 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay } from "../engine/ranked.js";
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS } from "../engine/ranked.js";
+import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
@@ -24,7 +25,9 @@ import {
 } from "../share/codec.js";
 
 /* The order the tabs and the menus list the boards in. */
-export const BOARD_ORDER = ["time-15", "time-60", "words-50", "daily"];
+export const BOARD_ORDER = ["time-15", "time-60", "words-50", "daily", "year"];
+/* The daily boards, English first, then each language by its name. */
+export const DAILY_BOARDS = ["daily", ...RANKED_LANGS.map((c) => `daily-${c}`)];
 
 /* Names a person reads. Short ones for tabs, long ones for headings. */
 const NAMES = {
@@ -32,9 +35,13 @@ const NAMES = {
   "time-60": { short: "60 seconds", long: "60-second test" },
   "words-50": { short: "50 words", long: "50-word test" },
   "daily": { short: "Daily", long: "Daily 50 words" },
+  "year": { short: "Text of the year", long: "Text of the year" },
 };
+/* "English", "Polish": the language of a daily board. */
+export const dailyLanguage = (board) => (board === "daily" ? "English" : RANKED_LANG_NAMES[String(board).replace(/^daily-/, "")] || "");
 
 export function boardName(board, form = "long") {
+  if (/^daily-/.test(String(board)) && boardSpec(board)) return form === "short" ? "Daily" : `Daily 50 words, ${dailyLanguage(board)}`;
   const n = NAMES[board];
   return n ? n[form] || n.long : String(board || "");
 }
@@ -247,7 +254,7 @@ export async function watchUrl(proof, origin = "") {
   q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
   q.set("mode", spec.mode);
-  q.set("lang", "en-1k");
+  q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");
   const day = localDay(p.at);
   if (day) q.set("d", day);
   const frag = await buildFragment({ keylog: entries, text, prefs: 0 });

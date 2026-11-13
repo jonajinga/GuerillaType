@@ -210,6 +210,8 @@ const CSS_ORDER = [
    carry it. */
 const PAGE_BUNDLES = {
   totals: ["pages/totals.css"],
+  /* /leaderboards/ (release 22 gave it a sheet of its own). */
+  leaderboards: ["pages/leaderboards.css"],
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
@@ -266,6 +268,7 @@ const PAGE_CSS_RULES = [
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
+  [/^\/leaderboards\/$/, "leaderboards"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],

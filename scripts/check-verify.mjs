@@ -20,7 +20,10 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, periodFor, isSeed, boardSpec } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, periodFor, isSeed, boardSpec, useRankedWords } from "../src/assets/js/engine/ranked.js";
+import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
+/* Every language's daily board (release 22), as the account service has them. */
+for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
@@ -51,7 +54,8 @@ console.log("\n## The frozen word list");
 
 console.log("\n## ranked.js is deterministic per seed");
 {
-  for (const board of BOARD_IDS) {
+  /* The year's board's seed is its year (release 22), checked below. */
+  for (const board of BOARD_IDS.filter((b) => !boardSpec(b).yearly)) {
     const a = rankedText(board, 123456789);
     const b = rankedText(board, 123456789);
     const c = rankedText(board, 123456790);
@@ -127,7 +131,10 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
 {
   const PER_BOARD = 40;
   let runs = 0, bad = 0, flagged = 0, first = null, firstFlag = null, consMax = 0;
-  for (const board of BOARD_IDS) {
+  /* The year's board's seed is its year; of the forty language boards,
+     Polish stands for all (they differ only in their words). */
+  const DRIVEN = BOARD_IDS.filter((b) => !boardSpec(b).yearly && (!boardSpec(b).lang || b === "daily-pl"));
+  for (const board of DRIVEN) {
     for (let i = 0; i < PER_BOARD; i++) {
       const textSeed = Math.floor(rnd() * 2 ** 32);
       const r = drive(board, textSeed, 0.01 + rnd() * 0.06);
@@ -149,7 +156,7 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
       if (v.flags.length) { flagged++; if (!firstFlag) firstFlag = { board, flags: v.flags }; }
     }
   }
-  chk(runs === PER_BOARD * BOARD_IDS.length, `${runs} honest runs driven through the real engine`);
+  chk(runs === PER_BOARD * DRIVEN.length, `${runs} honest runs driven through the real engine`);
   chk(bad === 0, "verifyRun reads back the engine's wpm, raw, accuracy, keystrokes and time on every one", first ? JSON.stringify(first).slice(0, 400) : "");
   chk(flagged === 0, "and flags none of them", firstFlag ? JSON.stringify(firstFlag) : "");
   chk(consMax <= 0.05, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
