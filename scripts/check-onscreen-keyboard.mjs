@@ -303,6 +303,9 @@ console.log("C. Shape, labels and key count");
     if (d.vb !== G.viewBoxFor("qwerty", look)) bad.push(`${shape}/${keys} box ${d.vb}`);
     if (chars.length !== want.filter((c) => c.kind === "char").length) bad.push(`${shape}/${keys} ${chars.length} caps`);
     if (d.shape !== shape || d.n !== keys) bad.push(`${shape}/${keys} marked ${d.shape}/${d.n}`);
+    /* Alice turns each half, and steno draws the stenotype's own keys
+       (release 13): the rows below are for the flat shapes only. */
+    if (/^(alice|steno)/.test(shape)) { if (!d.keys.length) bad.push(`${shape}/${keys} draws no keys`); continue; }
     const at = (code) => chars.find((k) => k.code === code);
     const spaces = d.keys.filter((k) => k.key === "_space");
     if (shape.startsWith("split")) {

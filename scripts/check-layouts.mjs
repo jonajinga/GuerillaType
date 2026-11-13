@@ -56,6 +56,12 @@ const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian
   "icelandic", "estonian", "lithuanian", "slovak", "croatian", "romanian", "turkish-f", "albanian", "esperanto",
   "belarusian", "bulgarian", "bulgarian-phonetic", "serbian", "macedonian", "greek", "arabic", "persian", "urdu", "hebrew",
   "dvorak-uk", "dvorak-es", "svorak", "dvorak-no", "colemak-dh-iso", "bepo", "neo", "bone", "qgmlwy", "qgmlwb"];
+/* The four right-to-left layouts wait for release 29 (HELD_LAYOUTS in
+   layout-registry.js); until then they are not expected. */
+{
+  const { HELD_LAYOUTS } = await import(new URL("../src/assets/js/engine/layout-registry.js", import.meta.url).href);
+  if (HELD_LAYOUTS) for (const id of HELD_LAYOUTS) { const k = EXPECTED.indexOf(id); if (k >= 0) EXPECTED.splice(k, 1); }
+}
 const WIDTHS = [13, 13, 11, 10];
 
 console.log("## A. The registry");
@@ -555,7 +561,7 @@ try {
     const li = a && a.closest("li");
     const tail = li ? li.textContent.replace(/\s+/g, " ").split("--").slice(1).join("--").trim().replace(/\.$/, "") : "";
     const links = Array.from(document.querySelectorAll("main a[href^='/wordlists/']")).map((x) => x.getAttribute("href"));
-    return { names: tail ? tail.split(", ").map((n) => n.trim()) : [], links };
+    return { names: tail ? tail.split(/, (?![^(]*\))/).map((n) => n.trim()) : [], links };
   });
   const smNames = new Set(sm.names);
   const sitemapMissing = L.LAYOUT_LIST.filter((l) => !smNames.has(l.name)).map((l) => l.id);
