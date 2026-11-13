@@ -42,6 +42,8 @@ import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { mountGoalLine } from "../engine/daily-goal.js";
+import { mountViews } from "../stats/views.js";
+import { statsIcon } from "../stats/icons.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -60,8 +62,10 @@ const PARTS = {
   "../stats/viz-keyboard.js": ["renderKeyboard"],
   "../stats/viz-trend-d3.js": ["renderTrendD3"],
   "../stats/viz-contribution.js": ["renderDayStrip"],
-  "../stats/viz-contribution-d3.js": ["renderContributionD3"],
-  "../stats/viz-per-key-d3.js": ["renderPerKeyD3"],
+  "../stats/viz-month.js": ["renderMonth"],
+  "../stats/line-chart.js": ["lineChart"],
+  "../stats/summary-view.js": ["rangeSummary", "rangeWords", "longestStreak", "slowestKeys", "gameRounds"],
+  "../stats/achievements-view.js": ["renderAchievements"],
   "../stats/viz-per-finger.js": ["summarizePerFinger"],
   "../stats/viz-per-finger-d3.js": ["renderPerFingerD3"],
   "../stats/viz-character-table.js": ["renderCharacterTable"],
@@ -99,8 +103,14 @@ const lazy = (path, name) => (...args) => {
 const renderKeyboard = lazy("../stats/viz-keyboard.js", "renderKeyboard");
 const renderTrendD3 = lazy("../stats/viz-trend-d3.js", "renderTrendD3");
 const renderDayStrip = lazy("../stats/viz-contribution.js", "renderDayStrip");
-const renderContributionD3 = lazy("../stats/viz-contribution-d3.js", "renderContributionD3");
-const renderPerKeyD3 = lazy("../stats/viz-per-key-d3.js", "renderPerKeyD3");
+const renderMonth = lazy("../stats/viz-month.js", "renderMonth");
+const lineChart = lazy("../stats/line-chart.js", "lineChart");
+const rangeSummary = lazy("../stats/summary-view.js", "rangeSummary");
+const rangeWords = lazy("../stats/summary-view.js", "rangeWords");
+const longestStreak = lazy("../stats/summary-view.js", "longestStreak");
+const slowestKeys = lazy("../stats/summary-view.js", "slowestKeys");
+const gameRounds = lazy("../stats/summary-view.js", "gameRounds");
+const renderAchievements = lazy("../stats/achievements-view.js", "renderAchievements");
 const summarizePerFinger = lazy("../stats/viz-per-finger.js", "summarizePerFinger");
 const renderPerFingerD3 = lazy("../stats/viz-per-finger-d3.js", "renderPerFingerD3");
 const renderCharacterTable = lazy("../stats/viz-character-table.js", "renderCharacterTable");
@@ -188,36 +198,27 @@ function paintNow(p, UNIT) {
   }
 }
 
-/* Progress over time (stats/now-view.js): a line of the average speed of
-   each period, a ring where a test set a new best, and the same as a
-   table. */
+/* Speed in Progress: by run (the last runs, stats/viz-trend-d3.js), or
+   the average of each day, week or month (stats/now-view.js) as a line
+   with a ring where a test set a new best, and the same as a table. The
+   choice is this report's own (plans/quiet.md, T5). */
 let progressUnit = "week";
 function paintProgress(p, UNIT) {
   const svg = document.getElementById("progress-svg");
   const rows = document.getElementById("progress-rows");
   if (!svg || !rows) return;
+  const byRun = progressUnit === "run";
+  document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === progressUnit)));
+  const runBox = document.getElementById("speed-run"), timeBox = document.getElementById("progress-time");
+  if (runBox) runBox.hidden = !byRun;
+  if (timeBox) timeBox.hidden = byRun;
+  const note = document.getElementById("speed-note");
+  if (byRun) { if (note) note.textContent = ""; return; }
   const series = progressSeries(p, progressUnit, progressUnit === "day" ? 30 : progressUnit === "week" ? 26 : 24);
-  document.querySelectorAll("#progress-time [data-unit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === progressUnit)));
   const sp = (w) => speedText(w, UNIT);
-  /* Drawn at the box's own width, so its words keep their size on a phone. */
-  const W = Math.round(Math.max(280, Math.min(900, svg.clientWidth || 640))), H = 220, L = 40, R = 10, T = 12, Bm = 26;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  if (!series.length) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No runs yet.</text>`;
-    rows.innerHTML = "";
-    return;
-  }
-  const vals = series.map((x) => speedValue(x.wpm, UNIT));
-  const top = Math.max(...vals) * 1.1 || 1;
-  const bottom = graphsFromZero(p.preferences) ? 0 : Math.max(0, Math.min(...vals) * 0.85);
-  const x = (i) => (series.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (series.length - 1));
-  const y = (v) => T + (1 - (v - bottom) / (top - bottom || 1)) * (H - T - Bm);
-  const path = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-  const ticks = [bottom, (bottom + top) / 2, top].map((v) => `<line class="pg-axis" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v)}</text>`).join("");
+  if (note) note.textContent = series.length ? `Last ${series.length} ${progressUnit}${series.length === 1 ? "" : "s"}` : "";
   const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return progressUnit === "month" ? new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" }) : new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-  const labels = [0, series.length - 1].filter((v, i, a) => a.indexOf(v) === i).map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}">${short(series[i].key)}</text>`).join("");
-  const dots = series.map((s, i) => `<circle class="pg-dot" cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3"/>${s.best ? `<circle class="pg-best" cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="7"/>` : ""}`).join("");
-  svg.innerHTML = `${ticks}<path class="pg-line" d="${path}"/>${dots}${labels}`;
+  lineChart(svg, series.map((x) => ({ v: speedValue(x.wpm, UNIT), label: short(x.key), best: x.best })), { fromZero: graphsFromZero(p.preferences), rings: true });
   rows.innerHTML = series.slice().reverse().map((s) => `<tr><td>${htmlEscape(periodLabel(s.key, progressUnit))}</td><td>${s.runs.toLocaleString("en-US")}</td><td>${htmlEscape(sp(s.wpm))}</td><td>${s.acc.toFixed(1)}%</td><td>${s.best ? "Yes" : ""}</td></tr>`).join("");
 }
 
@@ -268,6 +269,9 @@ function paintTotals(t) {
 function draw({ root = document.body, signal } = {}) {
 Analytics.statsViewed({});
 const profile = getActive();
+/* The summary or one report at a time (stats/views.js). First, so that
+   moving about works even if a part below fails. */
+const views = mountViews(root, { signal });
 /* The speed charts start at zero unless Settings > After a run > Charts
    start at zero is off (util/number-look.js). */
 const fromZero = graphsFromZero(profile.preferences);
@@ -304,12 +308,15 @@ paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
 paintNow(profile, UNIT);
-paintProgress(profile, UNIT);
+part("#progress-svg", () => paintProgress(profile, UNIT));
 paintRecords(profile, UNIT);
-document.querySelectorAll("#progress-time [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; paintProgress(getActive(), UNIT); }, { signal }));
+document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; part("#progress-svg", () => paintProgress(getActive(), UNIT)); }, { signal }));
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
-$('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
+{
+  const st = currentStreak(profile);
+  $('[data-tile="streak"]').textContent = `${st} ${st === 1 ? "day" : "days"}`;
+}
 
 /* Level and XP (engine/skill.js): a measure of skill, not of practice.
    Shown once there is a run; the section says what a level needs when
@@ -318,19 +325,19 @@ if (sessionCount > 0) {
   part("#level [data-xp=detail]", () => paintSkill(document.getElementById("level"), profile));
 }
 
+/* The line over the totals. With no runs it is empty: the summary says
+   what to do (stats.njk, .stats-first). */
 const summary = $("#stats-summary");
 if (sessionCount === 0) {
-  summary.innerHTML = `Type your first test and your stats will appear here. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
+  summary.textContent = "";
 } else {
   const totalMin = Math.floor((lt.totalMs || 0) / 60_000);
   const time = totalMin < 1 ? "under a minute" : `${totalMin.toLocaleString()} ${totalMin === 1 ? "minute" : "minutes"}`;
   summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${time} in all.`;
 }
 
-// If empty profile, dim/hide the heavy viz and show a friendly empty hero.
-if (sessionCount === 0) {
-  root.classList.add("stats-empty-mode");
-}
+/* With no runs yet the summary is one line and one button. */
+root.classList.toggle("stats-empty-mode", sessionCount === 0);
 
 /* The daily goal (engine/daily-goal.js): today's count against it, or
    where to set one. */
@@ -342,23 +349,18 @@ if (sessionCount === 0) {
   addEventListener("gt:profiles-saved", () => requestAnimationFrame(syncOff));
 }
 
-// Contribution grid — interactive: cells open a drill-down panel
-// showing that day's hourly heatmap and session list.
-const contribSvg = document.getElementById("contrib-svg");
+// Activity: a month of days; a day opens a panel with its hourly strip
+// and its runs.
+const contribHost = document.getElementById("contrib-month");
 const detailPanel = document.getElementById("contrib-detail");
 const detailTitle = document.getElementById("contrib-detail-title");
 const detailSessions = document.getElementById("contrib-detail-sessions");
 const daySvg = document.getElementById("contrib-day-svg");
-let contribView = "year";
 
 function paintContrib() {
-  // Expose sessions on window for the D3 day-panel click handler
-  // to filter against without re-importing the profile.
-  try { window.__profileSessions = profile.sessions || []; } catch {}
-  renderContributionD3(contribSvg, profile.daily || {}, detailPanel, {
-    view: contribView,
-    onDay: openDay,
-  });
+  const m = renderMonth(contribHost, profile.daily || {}, { onDay: openDay });
+  const sum = document.getElementById("contrib-summary");
+  if (sum && m) sum.textContent = m.days ? `${m.days.toLocaleString("en-US")} ${m.days === 1 ? "day" : "days"} practiced` : "";
 }
 
 /* A day of the calendar (the owner's request of 1 November 2026): the
@@ -482,17 +484,9 @@ async function mountDayRun(li) {
   host.innerHTML = `<p class="muted day-run__gone">The chart of each second and the speed of each word need the run's keystrokes, which this browser keeps for its last ${REPLAYS_KEPT} runs.</p>`;
 }
 
-document.querySelectorAll(".contrib-toggle__btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".contrib-toggle__btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    contribView = btn.dataset.view || "year";
-    Analytics.statsTabSwitched({ tab: "contribution", view: contribView });
-    paintContrib();
-  });
-});
 const closeBtn = document.getElementById("contrib-detail-close");
 if (closeBtn) closeBtn.addEventListener("click", () => { detailPanel.hidden = true; });
-part("#contrib-svg", paintContrib);
+part("#contrib-month", paintContrib);
 
 function humanDate(iso) {
   // Parse as a LOCAL midnight, not UTC midnight, so the displayed
@@ -511,7 +505,7 @@ function escapeText(s) {
 // per-point hover). Lazy-loads d3 (served from this site) on first call. The
 // legacy renderTrend fallback fires inside renderTrendD3 if D3
 // fails to load (offline, blocked CDN, etc.).
-part("#trend-svg", () => {
+const paintTrend = () => {
   /* As many runs as the heading names (site.trendRuns, put on the svg by
      the template), and a line saying which runs were left out. */
   const trendSvg = document.getElementById("trend-svg");
@@ -520,7 +514,10 @@ part("#trend-svg", () => {
     noteEl: document.getElementById("trend-note"),
     fromZero,
   });
-});
+};
+part("#trend-svg", paintTrend);
+/* By run: drawn again once its box is shown, at the box's width. */
+document.querySelectorAll('#speed-by [data-unit="run"]').forEach((b) => b.addEventListener("click", () => part("#trend-svg", paintTrend), { signal }));
 
 /* Samples, errors and press time for each key, from the lifetime sums
    (stats/key-numbers.js). The heatmap, Slowest keys, the character
@@ -529,12 +526,36 @@ part("#trend-svg", () => {
 let keyStatsMemo = null;
 const keyStats = () => (keyStatsMemo || (keyStatsMemo = keyNumbers(profile.perCharDetail, profile.perKey)));
 
-// Keyboard heatmap
+// Keyboard heatmap: the keys colored by errors or by speed, one layer
+// at a time on a phone (stats/viz-keyboard.js), and the figures of the
+// key pressed or pointed at in a card under it.
 const kbSvg = document.getElementById("kb-svg");
 const kbSum = document.getElementById("kb-summary");
+const kbDetail = document.getElementById("kb-detail");
+const kbLayerBox = document.getElementById("kb-layer");
 let kbMetric = "errorRate";
+let kbLayer = "abc";
+let kbKey = null;
+const keySpeed = (k) => (k && k.avgMs > 0 ? sp(12000 / k.avgMs) : "None yet");
+function paintKbDetail() {
+  if (!kbDetail) return;
+  const keys = keyStats();
+  if (kbKey == null || !keys[kbKey]) {
+    /* The key to look at first: the worst by the measure chosen. */
+    kbKey = Object.keys(keys).filter((ch) => ch !== " " && keys[ch].n >= 5).sort((a, b) => (kbMetric === "errorRate" ? keys[b].errorRate - keys[a].errorRate : keys[b].avgMs - keys[a].avgMs))[0] || null;
+  }
+  const k = kbKey != null ? keys[kbKey] : null;
+  kbDetail.hidden = !k;
+  kbSvg.querySelectorAll(".kb__key--on").forEach((r) => r.classList.remove("kb__key--on"));
+  if (!k) return;
+  const on = [...kbSvg.querySelectorAll("rect[data-ch]")].find((r) => r.getAttribute("data-ch") === kbKey);
+  if (on) on.classList.add("kb__key--on");
+  kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(kbKey === " " ? "space" : kbKey)}</kbd>
+    <dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`;
+}
 function paintKb() {
-  renderKeyboard(kbSvg, keyStats(), { layout: profile.settings.layout, metric: kbMetric });
+  renderKeyboard(kbSvg, keyStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer });
+  if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
@@ -546,6 +567,7 @@ function paintKb() {
       kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
     }
   }
+  paintKbDetail();
 }
 part("#kb-svg", paintKb);
 document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
@@ -553,12 +575,61 @@ document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
     document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", "false"));
     b.setAttribute("aria-pressed", "true");
     kbMetric = b.dataset.metric;
+    kbKey = null;
     part("#kb-svg", paintKb);
   });
 });
+if (kbLayerBox) kbLayerBox.querySelectorAll("[data-layer]").forEach((b) => {
+  b.addEventListener("click", () => {
+    kbLayerBox.querySelectorAll("[data-layer]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    kbLayer = b.dataset.layer;
+    part("#kb-svg", paintKb);
+  });
+});
+if (kbSvg) {
+  const pick = (e) => {
+    const g = e.target.closest && e.target.closest("g, rect[data-ch]");
+    const r = g && (g.matches("rect") ? g : g.querySelector("rect[data-ch]"));
+    if (!r || !keyStats()[r.getAttribute("data-ch")]) return;
+    kbKey = r.getAttribute("data-ch");
+    paintKbDetail();
+  };
+  kbSvg.addEventListener("click", pick);
+  kbSvg.addEventListener("pointerover", pick);
+}
 
-// Per-key bars
-part("#perkey-svg", () => renderPerKeyD3(document.getElementById("perkey-svg"), keyStats()));
+// Slowest keys: a ranked list, each key's speed as a bar against the
+// slowest and the fastest of them, with a mark at the average.
+part("#perkey-list", () => {
+  const host = document.getElementById("perkey-list");
+  const sec = document.getElementById("slowest-keys");
+  const note = document.getElementById("perkey-note");
+  const { rows, total, average } = slowestKeys(keyStats());
+  if (note) note.textContent = average ? `Average: ${sp(average)}` : "";
+  const go = sec && sec.querySelector(".slow-keys__go");
+  if (go) go.hidden = !rows.length;
+  if (!rows.length) {
+    host.classList.add("stats-empty");
+    host.textContent = "Type a few tests and the stats for each key appear here.";
+    return;
+  }
+  host.classList.remove("stats-empty");
+  const top = Math.max(...rows.map((r) => r.wpm), average || 0) * 1.05;
+  const FIRST = 6;
+  const keys = keyStats();
+  const tip = (r) => { const k = keys[r.ch]; return `${k.n.toLocaleString("en-US")} ${k.n === 1 ? "sample" : "samples"} · ${(k.errorRate * 100).toFixed(1)}% errors · ${k.avgMs} ms on average`; };
+  const row = (r, i) => `<li class="slow-keys__row" data-ch="${htmlEscape(r.ch)}" data-tip="${htmlEscape(tip(r))}"${i >= FIRST ? " data-more hidden" : ""}><span class="slow-keys__rank">${i + 1}</span><kbd class="key-cap">${htmlEscape(r.ch)}</kbd><span class="slow-keys__bar" aria-hidden="true"><span style="width:${((r.wpm / top) * 100).toFixed(1)}%"></span>${average ? `<i style="left:${((average / top) * 100).toFixed(1)}%"></i>` : ""}</span><span class="slow-keys__value">${htmlEscape(sp(r.wpm))}</span></li>`;
+  host.innerHTML = `<ol class="slow-keys__list">${rows.map(row).join("")}</ol>`
+    + (rows.length > FIRST ? `<button type="button" class="glist__row slow-keys__all" aria-expanded="false"><span class="glist__label">Show all ${rows.length}</span><span class="glist__chevron">${statsIcon("chevron-down")}</span></button>` : "");
+  const all = host.querySelector(".slow-keys__all");
+  if (all) all.addEventListener("click", () => {
+    host.querySelectorAll("[data-more]").forEach((li) => { li.hidden = false; });
+    all.remove();
+    const first = host.querySelector("[data-more]");
+    if (first) { first.tabIndex = -1; first.focus(); }
+  });
+  host.dataset.total = String(total);
+});
 
 // New v2 reports — per-finger errors, character table, lesson trends.
 part("#key-strip-host", () => renderKeyStrip(document.getElementById("key-strip-host"), keyStats()));
@@ -693,30 +764,21 @@ if (resetMissedBtn) {
   });
 }
 
-// ── Achievements grid ────────────────────────────────────────────
+// ── Achievements (stats/achievements-view.js) ────────────────────
+/* One entry for each id of the catalog. Each id is defined once (check-
+   achievements G); the dedupe stays as a guard. A profile may hold ids
+   the catalog has since dropped or folded into another (ALIASES), which
+   are kept but not shown. */
+const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).values()];
+let achCount = null;
 part("#achievements-grid", () => {
-const grid = $("#achievements-grid");
-const earnedSet = new Set(profile.achievements || []);
-/* One tile per achievement. Each id is defined once in the catalog
-   (check-achievements G); the dedupe below stays as a guard. A profile
-   may hold ids the catalog has since dropped or folded into another
-   (ALIASES), which are kept but not shown. */
-const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).keys()].map((id) => ACHIEVEMENTS.find((a) => a.id === id));
-const earnedShown = catalog.filter((a) => earnedSet.has(a.id)).length;
-$("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlocked`;
-grid.innerHTML = catalog.map((a) => {
-  const earned = earnedSet.has(a.id);
-  return `
-    <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(inUnit(a.desc, UNIT))}">
-      <span class="ach__icon" aria-hidden="true">${earned ? "★" : "·"}</span>
-      <div class="ach__body">
-        <div class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</div>
-        <div class="ach__desc">${htmlEscape(inUnit(a.desc, UNIT))}</div>
-        <div class="ach__group">${htmlEscape(a.group)}</div>
-      </div>
-    </div>
-  `;
-}).join("");
+  achCount = renderAchievements({
+    grid: $("#achievements-grid"),
+    count: $("#achievements-count"),
+    bar: document.getElementById("achievements-bar"),
+    next: document.getElementById("achievements-next"),
+    groups: document.getElementById("achievements-groups"),
+  }, catalog, profile, UNIT);
 });
 
 // ── Personal bests ──────────────────────────────────────────────
@@ -1118,6 +1180,57 @@ document.addEventListener("click", async (e) => {
   }
 }, { signal });
 
+// ── The summary (stats/summary-view.js; plans/quiet.md, T1) ─────────
+/* A few figures for the range chosen, one speed chart, and the keys to
+   work on. The range is the summary's own; each report keeps its own. */
+let sumRange = "30";
+const sumEl = (k) => root.querySelector(`[data-sum="${k}"]`);
+const delta = (d, text) => `<span class="stats-delta stats-delta--${d > 0 ? "up" : "down"}">${statsIcon(d > 0 ? "arrow-up" : "arrow-down")}<span class="visually-hidden">${d > 0 ? "Up" : "Down"} </span>${htmlEscape(text)}</span>`;
+function paintSummary() {
+  const s = rangeSummary(profile, sumRange);
+  const words = rangeWords(sumRange);
+  root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === sumRange)));
+  sumEl("speed").textContent = s.speed == null ? "0" : String(spv(s.speed));
+  sumEl("speedChange").innerHTML = s.speed == null ? "No runs in this time."
+    : s.speedChange == null ? "&nbsp;"
+    : Math.abs(s.speedChange) < 0.5 ? `The same as the ${words} before`
+    : `${delta(s.speedChange, sp(Math.abs(s.speedChange)))} against the ${words} before`;
+  sumEl("acc").textContent = s.acc == null ? "None yet" : `${s.acc.toFixed(1)}%`;
+  sumEl("accChange").innerHTML = s.accChange == null || Math.abs(s.accChange) < 0.05 ? "&nbsp;" : delta(s.accChange, Math.abs(s.accChange).toFixed(1));
+  sumEl("time").textContent = timeText(s.ms);
+  sumEl("runs").textContent = `${s.runs.toLocaleString("en-US")} ${s.runs === 1 ? "run" : "runs"}`;
+  lineChart(document.getElementById("summary-svg"), s.series.map((x) => ({ v: spv(x.wpm), label: x.label })), { fromZero, empty: "No runs in this time." });
+}
+part("#summary-svg", () => {
+  paintSummary();
+  const longest = longestStreak(profile);
+  sumEl("longest").textContent = `Longest: ${longest.toLocaleString("en-US")}`;
+  const slow = slowestKeys(keyStats()).rows.slice(0, 3);
+  const next = root.querySelector(".stats-next");
+  if (next) next.hidden = !slow.length;
+  sumEl("keys").innerHTML = slow.map((r) => `<kbd class="key-cap">${htmlEscape(r.ch)}</kbd>`).join("");
+  const nextRow = root.querySelector(".stats-next__row");
+  if (nextRow && slow.length) nextRow.setAttribute("aria-label", `Work on next: the keys ${slow.map((r) => r.ch).join(", ")}`);
+
+  /* The one figure on each report's row. */
+  const pv = (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
+  const m = rangeSummary(profile, "30");
+  pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
+  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => r.ch).join(", ")}` : "");
+  const missed = Object.keys(profile.missedWords || {}).length;
+  pv("letters-and-words", missed ? `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}` : "");
+  const best = Number(lifetimeBest(profile).wpm) || 0;
+  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
+  const rounds = gameRounds(profile);
+  pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
+  pv("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
+});
+root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {
+  sumRange = b.dataset.range;
+  Analytics.statsTabSwitched({ tab: "summary", view: sumRange });
+  part("#summary-svg", paintSummary);
+}, { signal }));
+
 if (sessions.length) {
   sl.classList.remove("stats-empty");
   part("#sessions-list", async () => {
@@ -1137,4 +1250,6 @@ if (sessions.length) {
     }
   });
 }
+/* What panels.js asks, to go to the part an address names. */
+return { page: { reveal: (el) => { if (views) views.reveal(el); } } };
 }

@@ -4,6 +4,12 @@
    plans/parity.md, section 11, item 1, the owner's decision of 1
    November 2026).
 
+   Stats left the component on 13 November 2026 (plans/quiet.md, T1 and
+   T6): it is a summary and six reports, one shown at a time, and its
+   list of reports is its own (stats.njk, stats/views.js). This gate
+   still holds what the component gave Stats: every older address lands
+   on its part (M, below).
+
    Node half (always):
      S. The source: both pages include the one partial and neither keeps
         another contents list, or a list of its own sections: the list is
@@ -78,7 +84,9 @@ console.log("\nS. the source");
 {
   const stats = read("src/stats.njk");
   const settings = pageSource("src/settings.njk");
-  for (const [name, src] of [["Stats", stats], ["Settings", settings]]) {
+  chk(!/partials\/contents\.njk"\s*%\}|data-contents-level/.test(stats), "Stats no longer uses the component: its reports are its own list (plans/quiet.md, T1)");
+  chk((stats.match(/data-stats-view/g) || []).length >= 7 && /class="stats-nav"/.test(stats) && ["progress", "keys-and-fingers", "letters-and-words", "runs-and-bests", "games", "achievements"].every((id) => new RegExp(`id: "${id}"`).test(stats) && new RegExp(`<section class="stats-view[^"]*" id="${id}"`).test(stats)), "Stats is a summary and six reports, each a view, listed in one navigation");
+  for (const [name, src] of [["Settings", settings]]) {
     chk(/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(src), `${name} includes the shared contents`);
     chk(!/page-toc\.njk|data-toc-root|settings-nav__|settings-bar__panel/.test(src), `${name} keeps no other contents list`);
     chk(!/\bitems:\s*\[|contents\.items/.test(src) && /data-contents-level="1"/.test(src) && /data-contents-level="2"/.test(src), `${name} lists no sections by hand, and marks its categories and their parts`);
@@ -144,7 +152,6 @@ const SEED = runs(240);
    of the page's own column (a category, and Settings' Start here), and
    the h3 of every part of one (a report on Stats, a group on Settings). */
 const PAGES = [
-  { name: "Stats", path: "/stats/", id: "stats", label: "Stats sections", heads: "#stats-main h2, #stats-main .stats-section__title h3", skip: null, seed: true },
   { name: "Settings", path: "/settings/", id: "settings", label: "Settings sections", heads: "#settings-main h2, #settings-main h3.settings-group__title", skip: null },
 ];
 
@@ -617,28 +624,76 @@ try {
       await ctx.close();
     }
 
-    /* ── L. a section named in the address ────────────────────────── */
-    if (pg.name === "Stats") {
-      console.log("\nL. a section named in the address");
-      {
-        const { ctx, p } = await open(pg, { path: "/stats/#achievements" });
-        await p.waitForTimeout(1200);
-        const w = await where(p, pg, "#achievements");
-        chk(w.top >= w.header && w.top < w.header + 80, "it lands just under the header once the page has filled in", JSON.stringify(w));
-        chk(JSON.stringify(await marked(p, pg.id)) === JSON.stringify(["#achievements=true"]), "and it is the one marked", JSON.stringify(await marked(p, pg.id)));
-        await p.evaluate(() => { location.hash = "#trend"; });
-        await p.waitForTimeout(300);
-        const t = await where(p, pg, "#trend");
-        chk(t.focusInSection && t.top >= t.header && t.top < t.header + 80, "a later change of address goes there, with focus on its heading", JSON.stringify(t));
-        await ctx.close();
-      }
-      {
-        const { ctx, p } = await open(pg, { path: "/stats/#mode-bests", viewport: PHONE, mobile: true });
-        await p.waitForTimeout(1200);
-        const r = await p.evaluate(() => ({ top: Math.round(document.getElementById("mode-bests").getBoundingClientRect().top), bar: Math.round(document.getElementById("stats-bar").getBoundingClientRect().bottom) }));
-        chk(r.top >= r.bar && r.top < r.bar + 120, "on a phone, a part of a section (the You menu's Personal bests) lands clear of the bar", JSON.stringify(r));
-        await ctx.close();
-      }
+  }
+
+  /* ── M. Stats: the address names the report ───────────────────── */
+  console.log("\nM. Stats: the address names what is shown, and every older address lands");
+  {
+    const pg = { name: "Stats", path: "/stats/", seed: true };
+    const state = (p, id) => p.evaluate((id) => {
+      const app = document.getElementById("stats-main");
+      const el = id ? document.getElementById(id) : null;
+      const shown = [...app.querySelectorAll("[data-stats-view]")].filter((v) => !v.hasAttribute("data-off") && getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 0).map((v) => v.id);
+      const nav = document.getElementById("stats-nav");
+      return {
+        view: app.dataset.view, shown,
+        current: [...nav.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute("href")),
+        nav: getComputedStyle(nav).display !== "none", sticky: getComputedStyle(nav).position === "sticky",
+        top: el ? Math.round((el.closest(".stats-section") || el).getBoundingClientRect().top) : null,
+        header: Math.round(document.getElementById("site-header").getBoundingClientRect().bottom),
+        focusIn: !!(el && (el.closest(".stats-section") || el).contains(document.activeElement)),
+        sideways: document.documentElement.scrollWidth - innerWidth,
+      };
+    }, id);
+    {
+      const { ctx, p } = await open(pg);
+      await p.waitForTimeout(800);
+      let r = await state(p);
+      chk(r.view === "summary" && r.shown.join() === "summary" && r.current.join() === "#summary", "/stats/ opens on the summary, and nothing else is shown", JSON.stringify(r));
+      chk(r.nav && r.sticky, "on a wide screen the reports are a sidebar that stays in view");
+      const rows = await p.evaluate(() => [...document.querySelectorAll("#stats-nav a.glist__row")].map((a) => a.getAttribute("href") + "=" + (a.querySelector(".glist__value") || { textContent: "" }).textContent.trim()));
+      chk(rows.length === 7 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the six reports are listed after the summary, with a figure where there is one", rows.join(" | "));
+      await p.click('#stats-nav a[href="#progress"]');
+      await p.waitForTimeout(300);
+      r = await state(p);
+      chk(r.view === "progress" && r.shown.join() === "progress" && r.current.join() === "#progress" && (await p.evaluate(() => location.hash)) === "#progress", "a report's row shows the report alone, marks it and puts it in the address", JSON.stringify(r));
+      chk(await p.evaluate(() => document.activeElement && document.activeElement.id === "progress-title"), "and focus goes to the report's heading");
+      await p.goBack();
+      await p.waitForTimeout(300);
+      r = await state(p);
+      chk(r.view === "summary" && r.shown.join() === "summary", "Back returns to the summary", JSON.stringify(r));
+      await ctx.close();
+    }
+    for (const [hash, view] of [["#achievements-grid", "achievements"], ["#mode-bests", "runs-and-bests"], ["#contribution", "progress"], ["#trend", "progress"], ["#level", "progress"], ["#heatmap", "keys-and-fingers"], ["#perfinger-svg", "keys-and-fingers"], ["#char-table-host", "letters-and-words"], ["#bigram-chord-svg", "letters-and-words"], ["#missed-words-section", "letters-and-words"], ["#lesson-trends-svg", "progress"], ["#keys-and-fingers", "keys-and-fingers"], ["#letters-and-words", "letters-and-words"], ["#runs-and-bests", "runs-and-bests"], ["#progress", "progress"], ["#game-stats", "games"], ["#totals", "runs-and-bests"], ["#accuracy", "progress"]]) {
+      const { ctx, p } = await open(pg, { path: "/stats/" + hash });
+      await p.waitForTimeout(3000);
+      const r = await state(p, hash.slice(1));
+      const part = hash.slice(1) !== view;
+      chk(r.view === view && r.shown.join() === view && (!part || (r.top >= r.header - 2 && r.top < r.header + 140)) && r.sideways <= 0, `/stats/${hash} shows ${view}${part ? ", at that part" : ""}`, JSON.stringify(r));
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open(pg, { path: "/stats/#achievements" });
+      await p.waitForTimeout(800);
+      await p.evaluate(() => { location.hash = "#trend"; });
+      await p.waitForTimeout(400);
+      const t = await state(p, "trend");
+      chk(t.view === "progress" && t.top >= t.header - 2 && t.top < t.header + 140, "a later change of address goes there", JSON.stringify(t));
+      await p.emulateMedia({ media: "print" });
+      const printed = await p.evaluate(() => [...document.querySelectorAll("[data-stats-view]")].filter((v) => getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 40).length + ":" + getComputedStyle(document.getElementById("stats-nav")).display);
+      chk(printed === "7:none", "on paper every report is printed, and the list of reports is not", printed);
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open(pg, { path: "/stats/#mode-bests", viewport: PHONE, mobile: true });
+      await p.waitForTimeout(1200);
+      let r = await state(p, "mode-bests");
+      chk(r.view === "runs-and-bests" && r.top >= r.header - 2 && r.top < r.header + 140 && !r.nav && r.sideways <= 0, "on a phone, a part of a report (the You menu's Personal bests) lands under the header, and the list of reports is not shown in a report", JSON.stringify(r));
+      await p.click("#runs-and-bests .page-title__back");
+      await p.waitForTimeout(300);
+      r = await state(p);
+      chk(r.view === "summary" && r.nav && !r.sticky && r.sideways <= 0, "Stats, at the top of a report, goes back to the summary, where the reports are listed under it", JSON.stringify(r));
+      await ctx.close();
     }
   }
 

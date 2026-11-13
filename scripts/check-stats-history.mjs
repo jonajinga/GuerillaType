@@ -527,7 +527,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
 {
   await p.goto(B + "/stats/", { waitUntil: "networkidle" });
   const today = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
-  const cell = await p.waitForSelector(`#contrib-svg [data-day="${today}"]`, { timeout: 15000 }).catch(() => null);
+  const cell = await p.waitForSelector(`#contrib-month [data-day="${today}"]`, { timeout: 15000 }).catch(() => null);
   chk(!!cell, "the calendar has a square for today, by the local date", today);
   if (cell) {
     await cell.click();
@@ -571,7 +571,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
     return iso;
   });
   await tp.reload({ waitUntil: "networkidle" });
-  const tcell = await tp.waitForSelector(`#contrib-svg [data-day="${seeded}"]`, { timeout: 15000 }).catch(() => null);
+  const tcell = await tp.waitForSelector(`#contrib-month [data-day="${seeded}"]`, { timeout: 15000 }).catch(() => null);
   const filled = tcell ? await tcell.evaluate((el) => el.getAttribute("fill") !== "var(--bg-2)") : false;
   chk(!!tcell && filled, "in Tokyo, today's square is today and is filled", seeded);
   if (tcell) {
