@@ -143,6 +143,16 @@ const DEFAULT_PREFERENCES = {
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
+  /* The hand guide (viz/hand-guide.js): in the lessons that teach the
+     keys, unless chosen always or never. */
+  handGuide: "lessons",       // lessons | on | off
+  /* Spoken words (a11y/speech.js): off until chosen, at the voice's own
+     rate and full volume. The voice chosen for each language,
+     speechVoices, is left out until one is chosen; it stays on the
+     device (DEVICE_PREFERENCES in sync/merge.js). */
+  speech: "off",              // off | words | lesson-keys | keys | sentences
+  speechRate: 1,              // 0.5 to 2
+  speechVolume: 1,            // 0 to 1
   /* The cursor (Settings > Text and cursor > Cursor; util/cursor-look.js, the
      owner's request of 2 November 2026). Each default is the cursor as
      it was before the setting existed: the accent color, the blink it

@@ -18,6 +18,7 @@ import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
+import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
@@ -35,6 +36,7 @@ import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-tex
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
@@ -1133,6 +1135,34 @@ let adoptedFirst = false;
 /* What a screen reader hears during the run (a11y/test-reader.js);
    attached to each engine as it starts, detached from the last. */
 let srReader = null;
+/* Spoken words (a11y/speech.js): the browser's own voice reading the
+   run's words, keys or sentences, made for each run, silenced on pause,
+   at the end and on leaving the page. */
+let speaker = null;
+let noVoiceSaid = "";
+function noVoiceNote(message) {
+  if (!message || noVoiceSaid === message) return;
+  noVoiceSaid = message;
+  toast(message);
+}
+/* The text's language, for the voice: the word list's, a Wikipedia
+   article's, or the alphabet's; English otherwise. */
+function textLang() {
+  const l = listLang();
+  if (l) return l;
+  if (isWiki() && state.bookSlug) return state.bookSlug.split(":")[1] || "en";
+  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  if (m && ["time", "words", "tape", "tape-zen", "zen", "adaptive"].includes(state.mode)) return m[1];
+  return guessLang(engine && engine.target) || "en";
+}
+/* What the speaker is told after each key: the run's text and where
+   the cursor is in it, as a string offset. */
+function speakAt() {
+  if (!speaker || speaker.level === "off" || !engine || !Array.isArray(engine.targetArr)) return;
+  const arr = engine.targetArr;
+  const cur = Math.min(Number(engine.cursor) || 0, arr.length);
+  speaker.at(arr.join(""), arr.slice(0, cur).join("").length);
+}
 
 /* The settings the CURRENT run is actually typed under, in the shape
    share/codec.js turns into the link's bitmask. Not the profile's
@@ -2601,6 +2631,8 @@ function startEngine(target) {
       const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
       highlightChar(nextCh);
       vkbdNext(nextCh);
+      handGuideNext(nextCh);
+      speakAt();
     });
   };
 
@@ -2880,11 +2912,30 @@ function startEngine(target) {
     const lang = listLang();
     if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
     if (srReader) srReader.detach();
+    /* Spoken words, when on, is the one voice during the run: the
+       screen reader is told only the start and the end (a11y/speech.js). */
+    const nowPrefs = (getActive() || profile).preferences || {};
+    const sp = speechPrefs(nowPrefs);
+    const speaking = levelFor(sp.level, state.mode) !== "off";
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
-      level: readAloudLevel((getActive() || profile).preferences),
+      level: speaking ? "results" : readAloudLevel(nowPrefs),
       extraDescribedBy: ["tt-lesson-header", "tt-caption"],
     });
+    if (speaker) speaker.stop();
+    speaker = createSpeaker({
+      ...sp, mode: state.mode, lang: textLang(), layout: runLayout(),
+      mistakes: speaking && readAloudLevel(nowPrefs) === "words-errors",
+      onNoVoice: noVoiceNote,
+    });
+    if (speaking) {
+      const eng = engine;
+      const prevErr = eng.onError;
+      eng.onError = (ch, expected, cur) => {
+        try { prevErr(ch, expected, cur); } finally { if (speaker && engine === eng) speaker.mistake(expected); }
+      };
+      speakAt();
+    }
   }
   // The toggle's key depends on what buildText() just resolved (a
   // corpus piece vs. a plain custom text), so sync it here, not at
@@ -2920,6 +2971,16 @@ function startEngine(target) {
     highlightChar(firstCh || null);
   } else {
     showLiveKeyboard(false);
+  }
+  /* The hand guide (viz/hand-guide.js): in the lessons that teach the
+     keys unless Settings says always or never. The typing keyboard is
+     tapped, not touch typed, so the hands step aside for it. */
+  if (handGuideWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId }) && !typingKb) {
+    mountHandGuide(runLayout());
+    showHandGuide(true);
+    handGuideNext(firstCh || null);
+  } else {
+    showHandGuide(false);
   }
   if (prefs.showTicker) {
     mountLiveTicker();
@@ -3012,6 +3073,7 @@ function failedScopeText() {
    the finish events describe completed sessions. */
 function handleFailed(result) {
   roundRun(result);
+  quietAids();
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -3034,8 +3096,15 @@ function roundRun(result) {
   }
 }
 
+/* The end of a run: the voice stops and the hands rest. */
+function quietAids() {
+  if (speaker) speaker.stop();
+  handGuideNext(null);
+}
+
 function handleFinish(result) {
   roundRun(result);
+  quietAids();
   stopFlash();
   showFocusLost(false);
   stopSpeaking();
@@ -5547,6 +5616,10 @@ function cycleStep() {
     setKeyboardSize(pr.keyboardSize);
     showLiveKeyboard(true);
   }
+  if (handGuideShown()) {
+    mountHandGuide(next);
+    handGuideNext(engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null);
+  }
   renderCaption();
   if (srReader) srReader.describe(`Layout now ${layoutName(next)}.`);
 }
@@ -5689,7 +5762,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -6133,7 +6206,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard", "handGuide",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
@@ -6570,6 +6643,7 @@ window.ttPause = () => {
     // the engine. See typing-engine.js pauseTimer().
     eng._userPaused = true;
     eng.pauseTimer("user-pause");
+    if (speaker) speaker.stop();
     Analytics.sessionPaused({ mode: state.mode });
   }
   paintPauseButton(eng);
@@ -6725,6 +6799,8 @@ const profileNow = () => { try { const p = getActive() || profile; return JSON.s
 window.addEventListener("gt:panel-open", () => {
   if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
   panelProfile = profileNow();
+  /* Spoken words stops while a panel is open, run or no run. */
+  if (speaker) speaker.stop();
   const eng = window.__tt || engine;
   if (!eng || ranked || !eng.running || eng._pauseAt || stage.dataset.state !== "running") return;
   eng._userPaused = true;
