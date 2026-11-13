@@ -56,6 +56,7 @@ const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-
    no list the site offers, and its words are English with no line. */
 export function wordsLine({ words, lang, wanted, why }, names) {
   if (why === "small" && names[wanted]) return `The words are in English: your word list's language, ${names[wanted]}, has too few words of the lengths this game needs.`;
+  if (why === "rtl" && names[wanted]) return `The words are in English: ${names[wanted]} is written right to left, and the games run left to right.`;
   if (why === "unread" && names[wanted]) return `The words are in English this time: the ${names[wanted]} words could not be loaded. Check your connection, then reload the page.`;
   if (lang === "en" || !names[lang]) return null;
   let example = null;

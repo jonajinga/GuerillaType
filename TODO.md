@@ -53,7 +53,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 10. Source and author links, the Authors page (`task/source-links`). **Built 12 November.**
 11. The Privacy switch and the remaining settings (`task/settings-parity`, first half). **Built 12 November.** The thirty modifiers and teasing remarks wait behind `HELD_MODIFIERS` and `src/_data/held.js` for release 16; Letter in Delete on error is unchanged, with Letter and the one before as a new choice.
 12. Spoken words (`task/speech-hands`, first half). **Built 12 November.** The hand guide waits behind `src/_data/held.js` for release 17.
-13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
+13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half). **Built 12 November.** Arabic, Hebrew, Persian and Urdu and their four layouts wait for release 29: the lists are `hidden` in `src/_data/languages.js`, the layouts in `HELD_LAYOUTS`, the guide behind `held.rtl`.
 14. Similar books and Recommended for you (`task/library-extras`, second half).
 15. Book passages as very long quotes (`task/texts-extras`, second half). **Built 13 November.**
 16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first.

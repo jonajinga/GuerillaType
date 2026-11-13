@@ -18,7 +18,7 @@
 
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
-import { keyboardLook, viewBoxFor, boxKey } from "../viz/keyboard-geometry.js";
+import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 
 const LISTS = [["keyboardShape", "shape"], ["keyboardLabels", "labels"], ["keyboardKeys", "keys"]];
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,7 @@ export function patchKeyboardBox() {
   try {
     const p = getActive() || {};
     const pr = p.preferences || {};
-    const layout = ($("set-layout") && $("set-layout").value) || (p.settings || {}).layout || "qwerty";
+    const layout = drawnLayout(pr, ($("set-layout") && $("set-layout").value) || (p.settings || {}).layout || "qwerty");
     const had = localStorage.getItem("tt:first-test");
     const rec = (had ? JSON.parse(had) : null) || {};
     const k = pr.showVirtualKeyboard === true && pr.mobileKeyboard !== true;
@@ -54,6 +54,9 @@ export function mountKeyboardSettings() {
   const sync = () => {
     const look = keyboardLook(prefs());
     for (const [key, part] of LISTS) { const el = $("pref-" + key); if (el) el.value = look[part]; }
+    /* The layout it draws: "" follows the keyboard layout. */
+    const kl = $("pref-keyboardLayout");
+    if (kl) { const v = prefs().keyboardLayout || ""; kl.value = v; if (kl.value !== v) kl.value = ""; }
   };
   sync();
   for (const [key] of LISTS) {
@@ -67,6 +70,12 @@ export function mountKeyboardSettings() {
     el.addEventListener("change", save);
     el.addEventListener("input", save);
   }
+  const kl = $("pref-keyboardLayout");
+  if (kl) kl.addEventListener("change", () => {
+    if ((prefs().keyboardLayout || "") === kl.value) return;
+    writePreference("keyboardLayout", kl.value);
+    patchKeyboardBox();
+  });
   /* The layout, the switch for the keyboard and the typing keyboard's:
      settings-boot.js saves them; the box follows a moment later. */
   for (const id of ["set-layout", "pref-showVirtualKeyboard", "pref-mobileKeyboard"]) {

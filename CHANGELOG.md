@@ -22,6 +22,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fifth quote length, **very long**: 983 passages of 400 to 2,000 characters from the books, stories and speeches on this site, each chosen to read well on its own. Choose it in the mode bar after quote. Each passage names the work it comes from.
 - The quotes list and Search quotes show a passage's opening and its length, and find it by any of its words. **Any** and today's quote stay short, medium or long.
 
+## Release 13 (2026-11-12): Slovenian, Albanian and Bosnian, and 34 more layouts
+
+- Three more languages: Slovenian (1,000 and 5,000 words), Albanian and Bosnian (1,000 words each). Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter covers all three.
+- 34 more keyboard layouts, 65 and a numpad in all, each with its finger map, emulation and drawing: US International, Canadian French and Multilingual, AZERTY for Belgium and AFNOR, Swiss German and Swiss French, Portuguese, Latin American Spanish, Icelandic, Estonian, Lithuanian, Slovak, Croatian, Romanian, Turkish F, Albanian and Esperanto; Belarusian, Bulgarian (BDS and phonetic), Serbian and Macedonian; Greek; UK, Spanish, Swedish (Svorak) and Norwegian Dvorak; Colemak-DH for ISO boards; BÉPO, Neo, Bone, and Carpalx QGMLWY and QGMLWB. Drills that follow your layout follow these too. The license page credits the bépo project and its CC BY-SA license, and the Neo project.
+- Settings, On-screen keyboard: **Layout the keyboard draws** shows another layout than the one you type on, and lights each key where that layout has it.
+- Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
+- Arabic, Hebrew, Persian and Urdu, typed right to left, and their layouts are written but held back for their own release.
+
 ## Release 12 (2026-11-12): spoken words
 
 - Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. Choose each word as you reach it, each key and the finger that types it ("f, left index") in lessons and drills or in every test, or each sentence before you type it. Pick the voice for your word list's language, how fast it speaks and how loud, and hear a sample. Only voices that run on the device are used, so nothing you type leaves it, and a language with no voice is named rather than read wrongly. It is off until you turn it on.
