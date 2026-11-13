@@ -56,7 +56,10 @@
   text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
+/* The two links are .btn in the markup; the button's own fill, hover and
+   wider target give way to the option's. */
 .lines-switch > .btn--small::after{content:none}
+.lines-switch > a:hover,.lines-switch > a:focus-visible{background-clip:padding-box;border-color:transparent}
 .seg__opt:hover,.tabs__btn:hover,.kb-toggle__btn:hover,.contrib-toggle__btn:hover,.lines-switch > a:hover{background-color:var(--bg-3);color:var(--fg-0)}
 .seg__opt[aria-pressed="true"],.seg__opt[aria-selected="true"],.seg__opt[aria-checked="true"],.seg__opt[aria-current]:not([aria-current="false"]),
 .seg__opt:has(> input:checked),

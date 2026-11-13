@@ -18,15 +18,19 @@
      .btn--big            48 px tall, 16 px text: a primary button that
                           stands alone above a list, usually with
                           .btn--block (the whole width).
-     .btn--small          looks 34 px tall, for a button inside a row or
+     .btn--small          looks 30 px tall, for a button inside a row or
                           beside a field, and its target is still 44 px:
-                          an ::after of its own reaches 5 px above and
-                          below it. So a small button needs 10 px of
-                          clear space from the control above or below
+                          an ::after of its own reaches 7 px above and
+                          below it. The target is widened, not the
+                          button, so that no row on the 170 places that
+                          use it grew taller on the day the standard
+                          came in. A small button therefore wants 14 px
+                          of clear space from a control above or below
                           it, and must not be given overflow:hidden.
 
-   Until 13 November 2026 .btn--small set min-height:0 and was 30 px
-   tall, on some 170 buttons.
+   Until 13 November 2026 .btn--small set min-height:0 and its target
+   was 30 px tall. The owner's boards draw the small button 34 px tall
+   (--btn-small-h); a surface takes that height when it is rebuilt.
 
    Names kept for the markup that has them, each the plain button:
    .btn--secondary, .btn--ghost and .btn--danger. New markup does not
@@ -62,8 +66,8 @@
 
 /* Sizes. */
 .btn--big{min-height:var(--tap-row);padding:.9em 1.8em;font-size:1rem;font-weight:var(--fw-semibold)}
-.btn--small{min-height:34px;padding:.45em .9em;border-radius:var(--radius-sm);font-size:var(--fs-200)}
-.btn--small::after{content:"";position:absolute;inset:-6px -1px}
+.btn--small{min-height:var(--btn-small-h, 30px);padding:.45em .9em;border-radius:var(--radius-sm);font-size:var(--fs-200)}
+.btn--small::after{content:"";position:absolute;inset:calc((var(--btn-small-h, 30px) - var(--tap-target)) / 2 - 1px) -1px}
 .btn--block{display:flex;width:100%}
 
 /* An icon button, for a secondary action beside a primary one (the

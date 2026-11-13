@@ -37,8 +37,10 @@ small{font-size:.875em;color:var(--fg-2)}
 .eyebrow,.section-label{display:inline-block;font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2);margin-bottom:var(--space-2);text-transform:none;letter-spacing:normal}
 
 code,kbd,pre,samp{font-family:var(--font-mono)}
-code{background:var(--bg-2);color:var(--fg-0);padding:.12em .35em;font-size:.9em;border-radius:0}
-kbd{background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:.85em;border-radius:0;color:var(--fg-0)}
+/* A little smaller than the words around them, and never under the
+   12 px floor (in a 14 px hint, .85em would be 11.9 px). */
+code{background:var(--bg-2);color:var(--fg-0);padding:.12em .35em;font-size:max(.9em, var(--fs-100));border-radius:0}
+kbd{background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:max(.85em, var(--fs-100));border-radius:0;color:var(--fg-0)}
 pre{background:var(--bg-2);padding:var(--space-4);overflow:auto;font-size:.9em;line-height:1.5;border:1px solid var(--rule-soft);border-radius:0;margin-block:var(--space-4)}
 pre code{background:transparent;padding:0;color:var(--fg-0)}
 

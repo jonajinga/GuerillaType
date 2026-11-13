@@ -718,7 +718,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 
 /* Below-surface action row */
 .tt-actions{display:flex;justify-content:center;align-items:center;gap:.6rem;margin-top:var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
-.tt-actions kbd{font-family:var(--font-mono);background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:.85em}
+.tt-actions kbd{font-family:var(--font-mono);background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:max(.85em, var(--fs-100))}
 
 /* Mobile sizing. The 4-line clamp is scoped to short-text standard
    mode -- long-form modes (.tt-text--full for quotes, books, custom,

@@ -19,7 +19,7 @@ html[data-learn="training"] [data-learn-view="course"]{display:none}
 .train-map__row{display:flex;gap:4px}
 .train-key{position:relative;flex:0 0 auto;width:calc((100% - 13 * 4px) / 14);min-width:0;height:2.75rem;border:1px solid var(--rule);border-radius:var(--radius-sm);display:grid;place-items:center;align-content:center;background:var(--bg-0);overflow:hidden;font-family:var(--font-typing, var(--font-mono));color:var(--fg-0)}
 .train-key__ch{font-size:var(--fs-400);line-height:1}
-.train-key__pct{font-size:.65rem;color:var(--fg-1);font-family:var(--font-sans)}
+.train-key__pct{font-size:var(--fs-100);color:var(--fg-1);font-family:var(--font-sans)}
 .train-key__fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--conf, 0) * 100%);background:var(--accent);opacity:.18}
 .train-key--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--bg-2) 5px 7px)}
 .train-key--other{border-style:dashed;color:var(--fg-2)}

@@ -22,7 +22,7 @@
 /* On the results card. */
 .run-tags{margin:var(--space-4) 0 0;display:flex;flex-direction:column;gap:.35rem}
 .run-tags__label{
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .run-tags__note:empty,.quote-marks__note:empty{display:none}
 
@@ -36,7 +36,7 @@
 .quote-marks__stars{display:inline-flex;gap:.1rem}
 .quote-marks__star{
   display:inline-flex;align-items:center;justify-content:center;
-  width:36px;height:36px;padding:0;border-radius:var(--radius-sm);
+  width:44px;height:44px;padding:0;border-radius:var(--radius-sm);
   color:var(--fg-3);background:transparent;border:0;cursor:pointer;
 }
 .quote-marks__star .icon{width:20px;height:20px}
@@ -45,9 +45,10 @@
 .quote-marks__star:hover{color:var(--fg-0)}
 .quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .quote-marks .quote-marks__note{flex-basis:100%}
-/* On a touch screen, targets a finger can hit: 44 px each way. */
+/* The stars are 44 px each way everywhere (they were 36 px off a touch
+   screen). On a touch screen Add to favorites is drawn 44 px tall too. */
 html[data-touch="true"] .quote-marks__fav{min-height:44px}
-html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
+
 
 /* ---- presets (Settings) ---- */
 .presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}
@@ -75,12 +76,12 @@ html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
 
 /* ---- friends (Account card) ---- */
 .friends__lists{display:grid;grid-template-columns:repeat(auto-fit, minmax(14rem, 1fr));gap:var(--space-4)}
-.friends__heading{margin:0 0 .4rem;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.friends__heading{margin:0 0 .4rem;font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .friends__count{text-transform:none;letter-spacing:0;font-weight:400}
 .friends__list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
 .friends__row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0)}
 .friends__handle{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
-.friends__mutual{padding:0 .4rem;border:1px solid var(--fg-0);font-size:.7rem;text-transform:none;letter-spacing:normal}
+.friends__mutual{padding:0 .4rem;border:1px solid var(--fg-0);font-size:var(--fs-100);text-transform:none;letter-spacing:normal}
 .friends__acts{display:inline-flex;gap:.3rem;margin-left:auto}
 .friends__empty{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
 #account-friends{align-items:flex-start}

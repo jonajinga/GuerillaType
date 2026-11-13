@@ -26,7 +26,10 @@
 }
 .site-brand{
   display:inline-flex;align-items:center;gap:.6rem;flex-shrink:0;
-  min-height:44px;padding-right:var(--space-1);
+  /* 44 px each way: on a phone the mark stands alone (32 px), so the
+     target's spare width is at its right, and the mark stays on the
+     column's edge. */
+  min-width:44px;min-height:44px;padding-right:var(--space-1);
   color:var(--fg-0);text-decoration:none;white-space:nowrap;
   border-radius:var(--radius);
 }

@@ -6,6 +6,6 @@
 .changelog__title{margin:0}
 .changelog__tag{
   display:inline-flex;align-items:center;
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);
   color:var(--fg-1);background:transparent;
   border:1px solid var(--rule);border-radius:0;padding:.15rem .5rem;text-transform:none;letter-spacing:normal}

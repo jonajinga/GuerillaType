@@ -19,19 +19,19 @@
 }
 .ac-chart__bar:hover{fill:color-mix(in oklab, var(--accent) 80%, var(--fg-0))}
 .ac-chart__label{
-  font-size:11px;fill:var(--fg-1);
+  font-size:12px;fill:var(--fg-1);
   font-family:var(--font-sans);
 }
 .ac-chart__count{
-  font-size:11px;fill:var(--fg-0);
+  font-size:12px;fill:var(--fg-0);
   font-variant-numeric:tabular-nums;font-weight:500;
 }
 .ac-chart__count-top{
-  font-size:10px;fill:var(--fg-2);
+  font-size:12px;fill:var(--fg-2);
   font-variant-numeric:tabular-nums;
 }
 .ac-chart__axis{
-  font-size:10px;fill:var(--fg-3);
+  font-size:12px;fill:var(--fg-3);
 }
 .ac-chart__grid line{
   stroke:var(--rule);stroke-dasharray:2 3;opacity:.6;
@@ -57,7 +57,7 @@
   fill:var(--fg-0);font-weight:500;
 }
 .ac-chart__donut-sub{
-  font-family:var(--font-sans);font-size:10px;
+  font-family:var(--font-sans);font-size:12px;
   fill:var(--fg-3);text-transform:none;letter-spacing:normal}
 
 /* ── Donut layout: chart + legend side-by-side ──────────────────── */
@@ -110,7 +110,7 @@
 /* Legend used under multi-series line charts. */
 .ac-legend{
   display:flex;gap:var(--space-3);justify-content:center;
-  font-family:var(--font-sans);font-size:.7rem;color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-100);color:var(--fg-2);
   margin-top:.5rem;flex-wrap:wrap;
 }
 .ac-legend__item{display:inline-flex;align-items:center;gap:.35rem}
@@ -138,7 +138,7 @@
   min-height:148px;
 }
 .ac-summary__label{
-  font-family:var(--font-sans);font-size:.72rem;
+  font-family:var(--font-sans);font-size:var(--fs-100);
   color:var(--fg-2);font-weight:600;text-transform:none;letter-spacing:normal}
 .ac-summary__value{
   font-family:var(--font-display);
@@ -148,7 +148,7 @@
   margin:.2rem 0 .15rem;
 }
 .ac-summary__sub{
-  font-family:var(--font-sans);font-size:.72rem;
+  font-family:var(--font-sans);font-size:var(--fs-100);
   color:var(--fg-2);letter-spacing:.02em;
   line-height:1.45;margin-top:auto;
 }
@@ -186,12 +186,12 @@
   letter-spacing:-.01em;
 }
 .ac-panel__head p.muted{
-  font-family:var(--font-sans);font-size:.74rem;
+  font-family:var(--font-sans);font-size:var(--fs-100);
   color:var(--fg-2);margin:0;line-height:1.6;
   letter-spacing:.01em;max-width:80ch;
 }
 .ac-panel__meta{
-  font-family:var(--font-sans);font-size:.7rem;
+  font-family:var(--font-sans);font-size:var(--fs-100);
   color:var(--fg-3);letter-spacing:.04em;
 }
 .ac-panel__meta strong{
