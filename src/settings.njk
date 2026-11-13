@@ -167,7 +167,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             <span><span id="account-public-toggle-name">Show a public profile</span></span>
             <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
           </div>
-          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
+          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have. Under Show on my page you choose the rest: your best wpm and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first; the books you typed in, your achievements and your favorites, each off until you choose it. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
           <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
           <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
           {#- Share (TODO 5a): the site's share sheet (share/share.js), with
@@ -179,6 +179,32 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
             <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
           </div>
+          {#- What the page shows (release 23; engine/public-summary.js):
+              each part a switch, the favorites and pins from the site's
+              own lists. Shown while the profile is public. -#}
+          <fieldset class="settings-card__parts" id="account-public-parts" hidden>
+            <legend>Show on my page</legend>
+            <label><input type="checkbox" data-pub-part="records"> Best runs</label>
+            <label><input type="checkbox" data-pub-part="activity"> Runs on each day of the year</label>
+            <label><input type="checkbox" data-pub-part="library"> Books I typed in</label>
+            <label><input type="checkbox" data-pub-part="achievements"> My achievements</label>
+            <div class="settings-card__pins" id="account-public-pins" hidden>
+              <span class="settings-card__sub">Pin up to three, shown first:</span>
+              <select data-pub-pin="0" aria-label="First pinned achievement"></select>
+              <select data-pub-pin="1" aria-label="Second pinned achievement"></select>
+              <select data-pub-pin="2" aria-label="Third pinned achievement"></select>
+            </div>
+            <label><input type="checkbox" data-pub-part="favorites"> My favorites</label>
+            <div class="settings-card__favs" id="account-public-favs" hidden>
+              <label>Book <select data-pub-fav="book"><option value="">None</option></select></label>
+              <label>Keyboard layout <select data-pub-fav="layout"><option value="">None</option></select></label>
+              <label>Language <select data-pub-fav="lang"><option value="">None</option></select></label>
+              <label>Test modifiers <select data-pub-fav="mod0" aria-label="First favorite test modifier"><option value="">None</option></select></label>
+              <select data-pub-fav="mod1" aria-label="Second favorite test modifier"><option value="">None</option></select>
+              <select data-pub-fav="mod2" aria-label="Third favorite test modifier"><option value="">None</option></select>
+            </div>
+            <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
+          </fieldset>
         </div>
       </div>
 

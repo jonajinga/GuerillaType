@@ -172,3 +172,28 @@ describe("public profile: verified bests and badges", () => {
     expect(t).toBeNull();
   });
 });
+
+describe("public profile: the parts a person chooses (release 23)", () => {
+  it("keeps only the parts that are on, as ids and numbers", () => {
+    const s = cleanSummary({
+      show: { records: false, activity: true, library: true, achievements: true, favorites: true, extra: true },
+      bests: { "time:60": { wpm: 80, acc: 97 } },
+      library: [{ s: "emma", n: 12, r: true }, { s: "Not A Slug!", n: 3 }, { s: "persuasion", n: -4 }],
+      ach: ["first-session", "first-session", "<b>", "ten-k-chars"],
+      pinned: ["ten-k-chars", "not-earned"],
+      fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
+    });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true });
+    expect(s.bests).toEqual({});
+    expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
+    expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
+    expect(s.pinned).toEqual(["ten-k-chars"]);
+    expect(s.fav).toEqual({ book: "emma", layout: "dvorak", lang: "pl", mods: ["backward"] });
+  });
+  it("sends nothing of a part that is off", () => {
+    const s = cleanSummary({ show: { library: false, achievements: false, favorites: false, records: true, activity: true }, library: [{ s: "emma", n: 1 }], ach: ["first-session"], fav: { book: "emma" } });
+    expect(s.library).toBeUndefined();
+    expect(s.ach).toBeUndefined();
+    expect(s.fav).toBeUndefined();
+  });
+});

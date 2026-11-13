@@ -138,8 +138,90 @@ function paint(data) {
   set("streak", `${fmt(num(s.streakDays, 0, 36500) ?? 0)}d`);
   set("achievements", fmt(num(s.achievements, 0, 10000) ?? 0));
 
-  paintBests(s.bests || {}, data.verified || {}, data.handle);
-  paintActivity(s.activity || {});
+  /* Which parts the owner chose (release 23). A summary from before has
+     no `show`: it showed best runs and activity, and still does. */
+  const sh = s.show && typeof s.show === "object" ? s.show : { records: true, activity: true };
+  for (const sec of document.querySelectorAll("[data-u-part]")) sec.hidden = sh[sec.dataset.uPart] !== true;
+  if (sh.records) paintBests(s.bests || {}, data.verified || {}, data.handle);
+  if (sh.activity) paintActivity(s.activity || {});
+  if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});
+  if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
+  if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
+}
+
+const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/* The library's own list: [slug, title, author, year, genre, chars,
+   paragraphs, sheet, column, row], and its cover sheets. Fetched once. */
+let libList = null;
+function library() {
+  if (!libList) libList = fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).then((j) => ({ books: new Map(((j && j.books) || []).map((b) => [b[0], b])), sheets: (j && j.sheets) || [] })).catch(() => ({ books: new Map(), sheets: [] }));
+  return libList;
+}
+const coverHtml = (b, sheets) => {
+  const s = b && b[7] >= 0 ? sheets[b[7]] : null;
+  return s ? `<span class="lib-item__cover" aria-hidden="true" style="background-image:url(${esc(s[0])});background-size:${s[1] * 32}px ${s[2] * 48}px;background-position:${-b[8] * 32}px ${-b[9] * 48}px"></span>` : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
+};
+
+/* The library: each book typed in, with its cover and how far, only
+   books on the library's own list. */
+async function paintLibrary(list, favBook) {
+  const { books, sheets } = await library();
+  const rows = list.filter((x) => x && books.has(x.s));
+  let finished = 0;
+  $("u-lib").innerHTML = rows.map((x) => {
+    const b = books.get(x.s);
+    const paras = Number(b[6]) || 0;
+    const done = paras && x.n >= paras;
+    if (done) finished++;
+    const how = done ? "Typed to its end" : paras ? `${Math.max(1, Math.floor((x.n / paras) * 100))}% typed` : `${x.n} paragraphs typed`;
+    return `<li class="lib-item">${coverHtml(b, sheets)}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(x.s)}/">${esc(b[1])}</a><p class="lib-item__line">${esc(b[2])} · ${how}${x.r ? " · read to its end" : ""}${x.s === favBook ? " · a favorite" : ""}</p></div></li>`;
+  }).join("");
+  $("u-lib-sum").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "book" : "books"} typed in, ${finished} to ${finished === 1 ? "its" : "their"} end.` : "No book typed in yet.";
+}
+
+/* Achievements: the pinned first, as badges, then the rest by group. */
+async function paintAchievements(ids, pinned) {
+  const { ACHIEVEMENTS } = await import("../engine/achievements.js");
+  const { icon } = await import("../util/icons.js");
+  const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+  const known = ids.filter((id) => by.has(id));
+  const badge = (a, big) => `<li class="u-badge${big ? " u-badge--pinned" : ""}"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(a.name)}</span><span class="u-badge__desc">${esc(a.desc)}</span></li>`;
+  const pins = pinned.filter((id) => by.has(id));
+  $("u-pinned").innerHTML = pins.map((id) => badge(by.get(id), true)).join("");
+  $("u-pinned").hidden = !pins.length;
+  const groups = new Map();
+  for (const id of known) { if (pins.includes(id)) continue; const a = by.get(id); const g = a.group || "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+  $("u-ach").innerHTML = known.length
+    ? [...groups.entries()].map(([g, list]) => `<h3 class="u-ach__group">${esc(g)}</h3><ul class="u-badges">${list.map((a) => badge(a, false)).join("")}</ul>`).join("")
+    : `<p class="muted">No achievements yet.</p>`;
+}
+
+/* Favorites: names from the site's own lists; an id it does not know is
+   left out. */
+async function paintFavorites(f) {
+  const rows = [];
+  if (f.layout) {
+    const { REGISTRY } = await import("../engine/layout-registry.js");
+    const l = REGISTRY.find((x) => x.id === f.layout);
+    if (l) rows.push(["Keyboard layout", l.name]);
+  }
+  if (f.lang) {
+    let names = {};
+    try { names = JSON.parse($("u-lang-names").textContent); } catch {}
+    if (names[f.lang]) rows.push(["Language", names[f.lang]]);
+  }
+  if (f.book) {
+    const { books } = await library();
+    const b = books.get(f.book);
+    if (b) rows.push(["Book", `<a href="/library/${encodeURIComponent(f.book)}/"><i>${esc(b[1])}</i></a>, by ${esc(b[2])}`, true]);
+  }
+  if (Array.isArray(f.mods) && f.mods.length) {
+    const { MODIFIERS } = await import("../engine/modifiers.js");
+    const names = f.mods.map((id) => (MODIFIERS.find((m) => m.id === id) || {}).name).filter(Boolean);
+    if (names.length) rows.push([names.length === 1 ? "Test modifier" : "Test modifiers", names.join(", ")]);
+  }
+  $("u-fav").innerHTML = rows.length ? rows.map(([k, v, html]) => `<dt>${esc(k)}</dt><dd>${html ? v : esc(v)}</dd>`).join("") : "";
+  $("u-fav").closest("section").hidden = !rows.length;
 }
 
 function paintBests(bests, verified, handle) {

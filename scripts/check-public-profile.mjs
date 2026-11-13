@@ -415,7 +415,7 @@ try {
   const handle = st.handle;
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
   chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
-  chk(/level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days/.test(st.text)
+  chk(/level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have\. Under Show on my page you choose the rest: your best wpm and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first; the books you typed in, your achievements and your favorites, each off until you choose it/.test(st.text)
     && /no profile name, no email, no text you typed/.test(st.text), "the sentence beside it says exactly what would be published");
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
@@ -434,7 +434,7 @@ try {
   chk(putRes.status() === 200, "one PUT /me/public, accepted", putRes.status());
   const putBody = JSON.parse(putRes.request().postData() || "{}");
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["profileId","summary"]' && putBody.profileId === PROFILE_ID, "it carries the profile id and the summary, nothing else", Object.keys(putBody).join(","));
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","skill","streakDays"]', "the summary has exactly the listed keys, and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
@@ -604,6 +604,45 @@ try {
   const after = await (await fetch(`${API}/u/${handle}`)).json();
   chk(after.summary.skill && after.summary.skill.xp === 7500 && after.summary.activity[day(0)] === 3, "and the public page has the new numbers", JSON.stringify(after.summary));
   chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "with one request", apiCalls.filter((c) => c.method === "PUT").length);
+
+  /* ---- G2 ---- */
+  console.log("\n## G2. The parts the owner chooses (release 23)");
+  await openSettings();
+  await waitEnabled();
+  await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
+  const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
+  chk(JSON.stringify(partsAt) === '{"records":true,"activity":true,"library":false,"achievements":false,"favorites":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
+  const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
+  await Promise.all([putNext(), page.check('[data-pub-part="achievements"]')]);
+  const firstAch = await page.evaluate(() => (document.querySelector('[data-pub-pin="0"] option:nth-child(2)') || {}).value || "");
+  await Promise.all([putNext(), page.selectOption('[data-pub-pin="0"]', firstAch)]);
+  await Promise.all([putNext(), page.check('[data-pub-part="favorites"]')]);
+  await Promise.all([putNext(), page.selectOption('[data-pub-fav="layout"]', "dvorak")]);
+  const [lastPut] = await Promise.all([putNext(), page.uncheck('[data-pub-part="activity"]')]);
+  const sent = JSON.parse(lastPut.request().postData() || "{}").summary || {};
+  chk(sent.show && sent.show.achievements && sent.show.favorites && !sent.show.activity && JSON.stringify(sent.activity) === "{}", "the summary says which parts show, and carries no activity once it is off", JSON.stringify(sent.show));
+  chk(Array.isArray(sent.ach) && sent.ach.length === 3 && JSON.stringify(sent.pinned) === JSON.stringify([firstAch]) && sent.fav && sent.fav.layout === "dvorak", "the achievements by id, the pin and the favorite layout", JSON.stringify({ ach: sent.ach, pinned: sent.pinned, fav: sent.fav }));
+  chk(!("library" in sent), "the library, still off, is not sent");
+  await sleep(1200);
+  const v2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const vp = await v2.newPage();
+  const fn2 = await runFunction(`/u/${handle}`);
+  await vp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
+  await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await vp.waitForSelector('[data-u-part="achievements"]:not([hidden]) .u-badge', { timeout: 15000 }).catch(() => {});
+  const seen = await vp.evaluate(() => ({
+    parts: Object.fromEntries([...document.querySelectorAll("[data-u-part]")].map((s) => [s.dataset.uPart, !s.hidden])),
+    pinned: [...document.querySelectorAll("#u-pinned .u-badge__name")].map((x) => x.textContent),
+    badges: document.querySelectorAll("#u-ach .u-badge").length,
+    fav: document.getElementById("u-fav").textContent,
+  }));
+  chk(JSON.stringify(seen.parts) === '{"records":true,"activity":false,"favorites":true,"achievements":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  /* The sample profile holds "ten-sessions", which is no achievement of
+     the site's: the page shows only ids it knows. */
+  chk(seen.pinned.length === 1 && seen.badges === 1, "the pinned achievement first, then the other real one as a badge; an unknown id is left out", JSON.stringify(seen));
+  chk(/Keyboard layout\s*Dvorak/.test(seen.fav), "the favorite layout, by its name", seen.fav);
+  await v2.close();
 
   /* ---- H ---- */
   console.log("\n## H. Turning it off");
