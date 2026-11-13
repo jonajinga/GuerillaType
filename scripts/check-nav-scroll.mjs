@@ -189,7 +189,7 @@ for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
     const box = m.getBoundingClientRect();
     const scrolls = m.scrollHeight > m.clientHeight;
     m.scrollTop = m.scrollHeight;
-    const last = [...m.querySelectorAll(".phone-menu__link, [data-theme-switch]")].pop();
+    const last = [...m.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length > 0).pop();
     const lb = last.getBoundingClientRect();
     const top = m.querySelector(".phone-menu__top").getBoundingClientRect();
     return { open: m.open, fills: box.height >= window.innerHeight - 1, scrolls, lastVisible: lb.bottom <= window.innerHeight + 1 && lb.top >= top.bottom - 1, topStays: top.top >= -1 && top.top <= 1 };

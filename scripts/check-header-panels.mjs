@@ -13,9 +13,9 @@
         while dark shows is kept for the light side; the search finds a
         theme and puts it on; Random theme after each run is saved; a
         click outside closes it.
-   At 390 px:
-     C. The phone menu's Sound and Theme open the same panels in a sheet
-        that fits the screen, and Close closes it.
+   On a phone these panels are not offered: the phone menu's Sound and
+   Dark theme are switches, one tap each, and open nothing (plans/
+   quiet.md, N5; check-bottom-bar, I).
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-header-panels.mjs */
 
@@ -90,26 +90,6 @@ chk(await p.evaluate(() => document.getElementById("header-theme-panel").hidden)
 const recent = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:theme-recent") || "[]"));
 chk(recent[0] === "midnight", "the theme put on leads the recent ones", JSON.stringify(recent));
 await ctx.close();
-
-console.log("\n## C. On a phone");
-{
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
-  const m = await c.newPage();
-  m.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await m.goto(B + "/privacy/", { waitUntil: "load" });
-  await m.locator(".tab-bar [data-menu-open], [data-menu-open]:visible").first().click();
-  await m.waitForTimeout(400);
-  for (const kind of ["sound", "theme"]) {
-    await m.click(`[data-panel-sheet="${kind}"]`);
-    await m.waitForSelector("#hpanel-sheet[open] .hpanel select", { timeout: 5000 });
-    const r = await m.evaluate(() => { const d = document.querySelector("#hpanel-sheet .hpanel").getBoundingClientRect(); return { l: d.left, r: d.right, w: innerWidth, sw: document.documentElement.scrollWidth, t: document.querySelector("#hpanel-sheet").getAttribute("aria-labelledby") }; });
-    chk(r.l >= 0 && r.r <= r.w + 0.5 && r.t === `hpanel-${kind}-title`, `${kind}: the sheet fits the screen and is named`, JSON.stringify(r));
-    await m.click(".hpanel-sheet__close");
-    await m.waitForTimeout(150);
-    chk(await m.evaluate(() => !document.querySelector("#hpanel-sheet").open), `${kind}: Close closes it`);
-  }
-  await c.close();
-}
 
 chk(!errors.length, "no page errors", errors.join(" | "));
 await browser.close();

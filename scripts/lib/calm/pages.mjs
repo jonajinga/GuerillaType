@@ -110,14 +110,16 @@ export const PAGES = [
  *   at      the sizes it is measured at, where the way in differs
  *
  * Borrowed from the gates that already reach these: check-bottom-bar
- * (the phone menu, the sheets), check-quick-menu (More and a quick
+ * (the phone menu), check-quick-menu (More and a quick
  * setting), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
  * (Settings over the page, and its Sections sheet), check-header-panels
- * (Sound, on a computer and in the phone menu), check-search (search). */
+ * (Sound, on a computer), check-search (search). No tab of the bar
+ * opens anything: each is a link to its section's page (decision 6). */
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
-const phoneMenu = { press: "#tab-bar [data-tab='menu']", opens: "#phone-menu[open]" };
+/* The Menu button at the top right of the phone's header (decision 5). */
+const phoneMenu = { press: "#header-menu", opens: "#phone-menu[open]" };
 const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
 
 export const STATES = [
@@ -125,20 +127,13 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [phoneMenu] } } },
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
     at: {
-      390: { depth: 2, steps: [phoneMenu, { press: "#phone-menu [data-menu-search]", opens: "#site-search[open]" }] },
+      390: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
       1440: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
     } },
-  { slug: "open-learn-sheet", name: "the Learn tab's sheet", url: "/privacy/", builds: BOTH, scope: "#learn-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='learn']", opens: "#learn-sheet[open]" }] } } },
-  { slug: "open-library-sheet", name: "the Library tab's sheet", url: "/privacy/", builds: BOTH, scope: "#library-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='library']", opens: "#library-sheet[open]" }] } } },
-  { slug: "open-compete-sheet", name: "the Compete tab's sheet", url: "/privacy/", builds: ON, scope: "#compete-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='compete']", opens: "#compete-sheet[open]" }] } } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
   { slug: "open-sound", name: "Sound", url: "/privacy/", builds: BOTH,
     at: {
-      390: { depth: 2, scope: "#hpanel-sheet", steps: [phoneMenu, { press: "#phone-menu [data-panel-sheet='sound']", opens: "#hpanel-sheet[open] .hpanel select" }] },
       1440: { depth: 1, scope: "#header-sound-panel", steps: [{ press: "#header-sound", opens: "#header-sound-panel:not([hidden]) #hp-key" }] },
     } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
@@ -213,12 +208,11 @@ export const CONTENT = [
   "article.prose",                 //    why contribute
 ];
 
-/* The phone's bar of tabs, and how many it may hold. Six today, with
-   accounts on (Practice, Learn, Library, Compete, You, Menu). The
-   standard is five: phase 3 (navigation) moves Menu to the header and
-   lowers this to 5. */
+/* The phone's bar of tabs, and how many it may hold: the standard's
+   five (Practice, Learn, Library, Compete, You; four with accounts
+   off). Phase 3 moved Menu to the header and lowered this from 6. */
 export const BAR = "[data-tab-bar]";
-export const MAX_BAR_TABS = 6;
+export const MAX_BAR_TABS = 5;
 
 /* At most this many levels from a page to anything that opens. */
 export const MAX_DEPTH = 2;

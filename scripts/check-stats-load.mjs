@@ -177,11 +177,16 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const q = await page(phone);
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
-  await q.click("[data-you-tab]");
+  /* The You tab is a link to the You page (plans/quiet.md, decision
+     6); its Stats row opens Stats over that page. */
+  await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
+  await q.waitForLoadState("domcontentloaded");
+  await q.waitForTimeout(400);
+  await q.click('main a.glist__row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar and its Stats row", JSON.stringify(v));
   await phone.close();
 }
 

@@ -1,79 +1,101 @@
-{#- The phone menu (plans/navigation.md, section 6; decisions 9 and 37
-    of 31 October). A native <dialog> opened with showModal(): it keeps
-    focus inside, makes the page behind it inert and closes on Escape by
-    itself. The whole sheet scrolls as one, so every link can be reached
-    on a landscape phone and at 400% zoom; only its top row stays put.
+{#- The phone menu (plans/quiet.md, N4 and N5; plans/navigation.md,
+    section 6). It holds only what the bar's tabs do not, about ten rows
+    in one screen: Search; Sound and Dark theme, a switch each, one tap;
+    Settings; and the footer's links under More. Install the app joins
+    them while the browser offers it (pwa.js). Where the bar does not
+    show (a phone held sideways, a screen under 500 px tall) it lists
+    the sections first, each a link to its section page.
 
-    Opened by the bottom bar's Menu tab, or by the header's Menu button
-    where the bar is not showing. Opening it moves focus to the heading;
-    closing it (Close, Escape, a link, the back gesture) returns focus to
-    whatever opened it (nav.js). Every list comes from
-    src/_data/navigation.js; the two links marked phoneTop become the
-    buttons at the top and are left out of the Practice list below. -#}
+    A native <dialog> opened with showModal(): it keeps focus inside,
+    makes the page behind it inert and closes on Escape by itself. The
+    whole sheet scrolls as one, so every row can be reached on a
+    landscape phone and at 400% zoom; only its top row stays put. No
+    row opens a second sheet (the standard, 6).
+
+    Opened by the Menu button at the top right of the phone's header.
+    Opening it moves focus to the heading; closing it (Close, Escape, a
+    link, the back gesture) returns focus to the button (nav.js). The
+    rows are the grouped list (.glist) and the switches the one switch
+    (components/switch.css). Sound is the preference soundMuted
+    (util/sound-switch.js), the one Settings, Sound shows as Mute all
+    sounds, and it takes its name from there. -#}
+{%- set here = navigation.sectionOf(page.url) -%}
 <dialog class="phone-menu" id="phone-menu" aria-labelledby="phone-menu-title" data-phone-menu>
   <div class="phone-menu__top">
     <h2 class="phone-menu__title" id="phone-menu-title" tabindex="-1">Menu</h2>
     <button type="button" class="phone-menu__close" aria-label="Close menu" data-menu-close>{% inlineSvg "x" %}</button>
   </div>
 
-  <div class="phone-menu__body">
-    <div class="phone-menu__actions">
-      {%- for s in navigation.sections %}{% for g in s.groups %}{% for i in g.items %}{% if i.phoneTop %}
-      <a class="phone-menu__action{% if loop.first and s.id == 'practice' and g.id == 'type' %} phone-menu__action--primary{% endif %}" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
-      {%- endif %}{% endfor %}{% endfor %}{% endfor %}
-    </div>
-
-    <button type="button" class="phone-menu__search" data-menu-search>
-      {% inlineSvg "search" %}<span>Search</span>
-    </button>
-
-    {%- for s in navigation.sections %}
-    <section class="phone-menu__section" aria-labelledby="phone-section-{{ s.id }}">
-      <h3 class="phone-menu__heading" id="phone-section-{{ s.id }}">{{ s.label }}</h3>
-      {%- for g in s.groups %}
-      {%- set rows = [] -%}
-      {%- for i in g.items %}{% if not i.phoneTop %}{% set rows = (rows.push(i), rows) %}{% endif %}{% endfor -%}
-      {%- if rows.length %}
-      {%- if g.label %}<p class="phone-menu__label" id="phone-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>{% endif %}
-      <ul class="phone-menu__list" aria-labelledby="{% if g.label %}phone-group-{{ s.id }}-{{ g.id }}{% else %}phone-section-{{ s.id }}{% endif %}">
-        {%- for i in rows %}
-        <li class="phone-menu__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
-          <a class="phone-menu__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
-          {%- if i.note == "you" %}<span class="phone-menu__note" data-you-summary hidden></span>{% endif %}
-          {%- if i.note == "account" %}<span class="phone-menu__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
+  <div class="phone-menu__body glist">
+    {#- Shown only where the bar is not (navigation.css). -#}
+    <nav class="glist__group phone-menu__sections" aria-label="Sections">
+      <ul class="glist__rows">
+        {%- for s in navigation.sectionPages %}
+        <li>
+          <a class="glist__row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>
+            <span class="glist__label">{{ s.label }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
         </li>
         {%- endfor %}
       </ul>
-      {%- endif %}
-      {%- endfor %}
-    </section>
-    {%- endfor %}
+    </nav>
 
-    <section class="phone-menu__section" aria-labelledby="phone-section-more">
-      <h3 class="phone-menu__heading" id="phone-section-more">More</h3>
-      <ul class="phone-menu__list phone-menu__list--two" aria-labelledby="phone-section-more">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row phone-menu__search" data-menu-search>
+          <span class="glist__icon">{% inlineSvg "search" %}</span>
+          <span class="glist__label">Search</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="phone-menu-title">
+        <li>
+          <button type="button" class="glist__row" role="switch" aria-checked="false" data-sound-switch>
+            <span class="glist__label">{{ settingsCopy.label("pref-soundMuted", "header") | safe }}</span>
+            <span class="switch__track" aria-hidden="true"></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="glist__row" role="switch" aria-checked="false" data-theme-switch
+                  onclick="window.toggleTheme && window.toggleTheme()">
+            <span class="glist__label">Dark theme</span>
+            <span class="switch__track" aria-hidden="true"></span>
+          </button>
+        </li>
+        {#- Settings, as navigation.js names it in You's list. -#}
+        {%- for s in navigation.sections %}{% for g in s.groups %}{% for i in g.items %}{% if i.href == "/settings/" %}
+        <li>
+          <a class="glist__row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>
+            <span class="glist__label">{{ i.label }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endif %}{% endfor %}{% endfor %}{% endfor %}
+        {#- Shown only while the browser offers to install the site
+            (pwa.js); hidden where it does not, and once installed. -#}
+        <li>
+          <button type="button" class="glist__row phone-menu__install" data-install-app hidden>
+            <span class="glist__label">Install the app</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <section class="glist__group" aria-labelledby="phone-section-more">
+      <h3 class="glist__title" id="phone-section-more">More</h3>
+      <ul class="glist__rows" aria-labelledby="phone-section-more">
         {%- for i in navigation.footer %}
-        <li class="phone-menu__row"><a class="phone-menu__link" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
+        <li>
+          <a class="glist__row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>
+            <span class="glist__label">{{ i.label }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
         {%- endfor %}
       </ul>
     </section>
-
-    <div class="phone-menu__settings">
-      <button type="button" class="phone-menu__switch" role="switch" aria-checked="false" data-theme-switch
-              onclick="window.toggleTheme && window.toggleTheme()">
-        <span class="phone-menu__switch-label">Dark theme</span>
-        <span class="phone-menu__track" aria-hidden="true"><span class="phone-menu__knob"></span></span>
-      </button>
-      {#- The header's panels, as a sheet (header-panels.js). -#}
-      <div class="phone-menu__panels">
-        <button type="button" class="btn btn--small" data-panel-sheet="sound" aria-haspopup="dialog">{% inlineSvg "volume-2" %}<span>Sound</span></button>
-        <button type="button" class="btn btn--small" data-panel-sheet="theme" aria-haspopup="dialog">{% inlineSvg "palette" %}<span>Theme</span></button>
-      </div>
-      {#- Shown only while the browser offers to install the site
-          (pwa.js); hidden where it does not, and once installed. -#}
-      <button type="button" class="phone-menu__install" data-install-app hidden>
-        {% inlineSvg "download" %}<span>Install the app</span>
-      </button>
-    </div>
   </div>
 </dialog>

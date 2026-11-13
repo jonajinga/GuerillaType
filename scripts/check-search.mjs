@@ -10,8 +10,11 @@
         boundary line in a light theme (none in a dark one), no outline
         and no key cap drawn round the shortcut. From 768 to
         1023 px an icon button at least 44 by 44, named Search. On a
-        phone none: Search is in the Menu, whose row has no border, and
-        in the test's More menu (the owner's request of 1 November 2026).
+        phone the same icon button, before the Menu button (plans/
+        quiet.md, decision 5), except on the typing test's page, where
+        the test's controls take the header's row: there Search is in
+        the Menu, whose row sits on a fill with no border, and in the
+        test's More menu (the owner's request of 1 November 2026).
      B. Fast to open and type into. Ctrl+K opens the dialog with focus
         already in the field, so the keys typed straight after it land
         there. "/" opens it on every page whenever no run is going:
@@ -125,17 +128,20 @@ console.log("\nA. the header's Search");
       const vis = (el) => getComputedStyle(el).display !== "none";
       return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
     });
-    if (touch) chk(t.w === 0 && t.h === 0, `at ${w} px: no Search in the header (it is in the Menu and the test's More menu)`, JSON.stringify(t));
-    else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
+    chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
-      await q.click(".tab-bar__tab--menu");
+      const order = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id));
+      chk(order.join() === "header-search,header-menu", "on a phone the header's tools are Search, then Menu", order.join());
+      await q.click("#header-menu");
       await q.waitForTimeout(200);
-      const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: cs.backgroundColor }; });
-      chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)", "the phone menu's Search row is a fill with no border", JSON.stringify(row));
+      const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: getComputedStyle(b.closest(".glist__rows")).backgroundColor, h: Math.round(b.getBoundingClientRect().height) }; });
+      chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)" && row.h >= 48, "the phone menu's Search row sits on a fill, with no border", JSON.stringify(row));
       // The test's More menu holds Search too, on a phone and a computer.
       await q.goto(B + "/practice/", { waitUntil: "load" });
       // The menu opens once the page's script is running.
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
+      const onTest = await q.evaluate(() => ({ search: document.getElementById("header-search").getClientRects().length, menu: document.getElementById("header-menu").getClientRects().length, bar: !!document.querySelector(".site-header #tt-bar") }));
+      chk(onTest.search === 0 && onTest.menu > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and Menu, and no Search", JSON.stringify(onTest));
       await q.tap("#tt-more");
       await q.waitForSelector("#tt-more-menu:not([hidden])", { timeout: 5000 });
       await q.tap("#tt-search");
@@ -444,7 +450,7 @@ console.log("\nH. on a phone");
   });
   const p = await ctx.newPage(); watch(p, "H");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  await p.tap(".tab-bar__tab--menu");
+  await p.tap("#header-menu");
   await p.waitForTimeout(200);
   await p.tap("[data-menu-search]");
   await p.waitForTimeout(250);

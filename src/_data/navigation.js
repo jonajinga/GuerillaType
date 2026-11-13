@@ -11,22 +11,16 @@
    same GT_ACCOUNTS as the build it checks.
 
    For each section: its label, its id, the Lucide icon its tab uses,
-   the address its tab opens, and its groups of links. Which section a
+   its main page (`href`), and its groups of links. Which section a
    page belongs to is assets/js/nav-current.js, shared with the browser.
-   A section with `sheet` opens a sheet from its tab on a phone instead
-   of going to its address: `true` lists every link of the section, as
-   its panel does (Library); "groups" lists the links marked sheetTop,
-   then each group's own page under the group's name (Learn: Next
-   lesson, Lessons, Drills, Challenges, Games). The tab bar reads the
-   list from `sheetItems`, worked out at the end of this file.
 
    A section's `page` is its section page (plans/quiet.md, decisions 5
    and 6, and N1 to N7): a page of its own at `page.href`, a short
-   grouped list of the section's places, which its tab in the phone's
-   bar opens from phase 3 of that plan. `page.list` says which links it
-   lists: "all" lists every link under its group's name (Library);
-   "groups" lists each group's own page under the group's name, as the
-   Learn sheet does, so "All lessons" reads "Lessons" (N2). A link
+   grouped list of the section's places. Its tab in the phone's bar is
+   a plain link to it: no tab opens a sheet. `page.list` says which
+   links it lists: "all" lists every link under its group's name
+   (Library); "groups" lists each group's own page under the group's
+   name, so "All lessons" reads "Lessons" (N2). A link
    marked pagePrimary is the filled button above the list and not a row
    (N1: Start typing, Next lesson); a link marked pageBreak begins a new
    group of rows (Settings, on You). The template (src/menu.njk) and the
@@ -38,17 +32,13 @@
    A section with `tool` is not in the header's row of section buttons:
    from 768 px it is an icon button at the right, among the tools, with
    its section's icon and the same panel (You, beside Settings: the
-   owner's request of 7 November 2026). The bottom bar and the phone
-   menu show it as they show the others.
+   owner's request of 7 November 2026). The bottom bar shows it as it
+   shows the others.
 
    For each link:
      label     the link's text, and nothing else (check-menu-subtext);
      href      where it goes;
      keywords  the old description words, for the site search only;
-     phoneTop  one of the two links that become the buttons at the top
-               of the phone menu ("Start typing", "Today's quote"), and
-               are left out of that menu's Practice list;
-     sheetTop  a link that heads its section's sheet (Next lesson);
      pagePrimary
                the filled button above the list on its section's page
                (Start typing, Next lesson), and so not one of its rows;
@@ -62,8 +52,7 @@
      headerButton
                the Lucide icon of a button of its own in the header's
                tools from 768 px (Settings), so that section's panel
-               leaves the link out: one address once in the header. The
-               phone menu keeps it in its list.
+               leaves the link out: one address once in the header.
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
@@ -94,8 +83,8 @@ const sections = [
         id: "type",
         label: null,
         items: [
-          { label: "Start typing", href: "/", phoneTop: true, pagePrimary: true, keywords: "test typing test start begin timed words quote zen tape" },
-          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
+          { label: "Start typing", href: "/", pagePrimary: true, keywords: "test typing test start begin timed words quote zen tape" },
+          { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", keywords: "daily quote one quote per day shared" },
           { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
           /* Endurance (release 25): long runs with splits. */
@@ -112,10 +101,6 @@ const sections = [
     label: "Learn",
     icon: "graduation-cap",
     href: "/lessons/",
-    /* On a phone the Learn tab opens a sheet, as Library's does (the
-       owner's decision of 1 November, evening): Next lesson, then
-       Lessons, Drills, Challenges and Games, each to its own page. */
-    sheet: "groups",
     page: {
       href: "/menu/learn/",
       list: "groups",
@@ -131,7 +116,7 @@ const sections = [
              lesson of the course; once every lesson is passed the link is
              hidden. Worked out from this browser's progress, storing
              nothing (decision 43). */
-          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", sheetTop: true, pagePrimary: true, keywords: "continue course next lesson" },
+          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", pagePrimary: true, keywords: "continue course next lesson" },
           { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
         ],
       },
@@ -172,10 +157,6 @@ const sections = [
     label: "Library",
     icon: "library",
     href: "/library/",
-    /* On a phone the Library tab opens a sheet of this section's links
-       instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has fourteen. */
-    sheet: true,
     page: {
       href: "/menu/library/",
       list: "all",
@@ -220,8 +201,8 @@ const sections = [
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Songs", href: "/songs/", keywords: "songs lyrics folk songs ballads child ballads sea shanties cowboy songs burns gilbert and sullivan patriotic anthems" },
           /* Rhymes (notes/rhymes.md): the tongue twisters have no link of
-             their own here; the Rhymes page, the Drills page, the site map,
-             the Library sheet and the search reach them. */
+             their own here; the Rhymes page, the Drills page, the site map
+             and the search reach them. */
           { label: "Rhymes", href: "/rhymes/", keywords: "rhymes nursery rhymes mother goose limericks edward lear nonsense verse riddles tongue twisters" },
         ],
       },
@@ -237,16 +218,14 @@ const sections = [
   },
   /* Compete: the ranked runs and their boards, in builds with accounts
      (the owner's request of 12 November 2026: Leaderboards and Ranked
-     runs as items of their own in the bar, no longer inside You). On a
-     phone its tab opens a sheet of its links, as Library's does
-     (the owner's request of 12 November 2026, release 5): the bar has
-     six tabs with accounts on and five without. */
+     runs as items of their own in the bar, no longer inside You). The
+     bar has five tabs with accounts on and four without (plans/quiet.md,
+     decision 5). */
   ...(ACCOUNTS ? [{
     id: "compete",
     label: "Compete",
     icon: "trophy",
     href: "/leaderboards/",
-    sheet: true,
     page: {
       href: "/menu/compete/",
       list: "all",
@@ -300,8 +279,8 @@ const sections = [
   },
 ];
 
-/* One line of text links at the foot of every page, and "More" in the
-   phone menu (decision 41; the owner's decisions of 8 November 2026 made
+/* One line of text links at the foot of every page, and the rows
+   under "More" in the phone menu (decision 41; the owner's decisions of 8 November 2026 made
    it these six). The about page and the FAQ are sections of the guide
    now, the support page is gone because the site takes no payments, and
    the inbox is gone with its announcements. */
@@ -318,17 +297,8 @@ const footer = [
    /drills/, named as the group is: "All drills" reads "Drills". */
 const ownPages = (s) => s.groups.map((g) => {
   const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
-  return own && { ...own, label: g.label, sheetTop: false };
+  return own && { ...own, label: g.label };
 }).filter(Boolean);
-
-/* What a tab's sheet lists (see `sheet` above). */
-for (const s of sections) {
-  if (!s.sheet) continue;
-  const all = s.groups.flatMap((g) => g.items);
-  s.sheetItems = s.sheet === "groups"
-    ? [...all.filter((i) => i.sheetTop), ...ownPages(s)]
-    : all;
-}
 
 /* What a section's page holds (see `page` above): the filled button,
    the groups of rows, and both as one list of links, the button first.
