@@ -42,7 +42,7 @@
         none; and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
-        in You's), or 13 in one of four groups (Learn, since the owner
+        in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
         Games; Library, since Rhymes, Self-talk and Facts came), so a
         panel stays at most four short lists.
@@ -319,7 +319,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 const PANEL_MAX = site.accounts.enabled ? 42 : 37;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
-chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 13 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 13 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+/* Release 27 put First and last lines among Library's long texts, the
+   owner having allowed the caps to grow: 14 in all, five in a group. */
+chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header shows as a button of its own (Settings) is not in a
    panel, so it is not one of the panels' 37 (42 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

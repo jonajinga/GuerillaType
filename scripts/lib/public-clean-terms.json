@@ -109,7 +109,7 @@
       "speeches/**",
       "songs/**",
       "self-talk/**",
-      "rhymes/**",
+      "rhymes/**", "first-lines/**", "last-lines/**",
       "tongue-twisters/**",
       "poetry/**",
       "parables/**",
