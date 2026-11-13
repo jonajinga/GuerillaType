@@ -50,6 +50,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
+import { copyInPlace } from "./lib/settings-copy-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
@@ -86,7 +87,9 @@ console.log("\nB. no prompt in CSS; the live numbers are silent");
 
 console.log("\nC. the setting");
 {
-  const s = pageSource("src/settings.njk");
+  /* The list's choices are printed from util/settings-copy.js;
+     copyInPlace puts them back, as the page is built. */
+  const s = copyInPlace(pageSource("src/settings.njk"));
   const sel = (s.match(/<select id="pref-readAloud"[\s\S]*?<\/select>/) || [""])[0];
   const values = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));

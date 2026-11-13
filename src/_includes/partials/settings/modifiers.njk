@@ -10,8 +10,8 @@
     still lands here. -#}
 <section class="settings-section" id="modifiers" aria-labelledby="modifiers-title" data-contents-level="1" data-keywords="modifier mods fun challenge">
 <header class="settings-section__head">
-  <h2 id="modifiers-title" tabindex="-1">Modifiers</h2>
-  <p class="settings-section__sub">Change a test's words, its view, its keys, or how the words reach you. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
+  <h2 id="modifiers-title" tabindex="-1">{{ settingsCopy.title("modifiers") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("modifiers") | safe }}</p>
 </header>
   <p class="visually-hidden" id="settings-mods-note" role="status"></p>
   {%- for g in modifiers.groups %}
@@ -30,18 +30,18 @@
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modLetter">A letter held back: the letter</label>
+        <label for="pref-modLetter">{{ settingsCopy.label("pref-modLetter") | safe }}</label>
         <select id="pref-modLetter" data-mod-option="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-        <span class="field__hint">With or without an accent: holding back e holds back é too.</span>
+        <span class="field__hint">{{ settingsCopy.hint("pref-modLetter") | safe }}</span>
       </div>
     </div>
     {%- for n in modifiers.slots %}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modList{{ n }}">Mixed languages: word list {{ n }}</label>
+        <label for="pref-modList{{ n }}">{{ settingsCopy.label("pref-modList" + n) | safe }}</label>
         <select id="pref-modList{{ n }}" data-mod-option="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select>
         {%- if n == 1 %}
-        <span class="field__hint">Two lists or more. Each word comes from one of them, in turn.</span>
+        <span class="field__hint">{{ settingsCopy.hint("pref-modList1") | safe }}</span>
         {%- endif %}
       </div>
     </div>
@@ -52,13 +52,13 @@
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modAhead">Next words hidden: words shown after the one you are on</label>
+        <label for="pref-modAhead">{{ settingsCopy.label("pref-modAhead") | safe }}</label>
         <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modReadAhead">Read ahead: words hidden</label>
+        <label for="pref-modReadAhead">{{ settingsCopy.label("pref-modReadAhead") | safe }}</label>
         <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
       </div>
     </div>
@@ -69,17 +69,17 @@
     {%- for n in modifiers.slots %}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modLayout{{ n }}">Layout cycling: layout {{ n }}</label>
+        <label for="pref-modLayout{{ n }}">{{ settingsCopy.label("pref-modLayout" + n) | safe }}</label>
         <select id="pref-modLayout{{ n }}" data-mod-option="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select>
         {%- if n == 1 %}
-        <span class="field__hint">Two layouts or more, in the order they come.</span>
+        <span class="field__hint">{{ settingsCopy.hint("pref-modLayout1") | safe }}</span>
         {%- endif %}
       </div>
     </div>
     {%- endfor %}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-modLayoutEvery">Layout cycling: when the layout changes</label>
+        <label for="pref-modLayoutEvery">{{ settingsCopy.label("pref-modLayoutEvery") | safe }}</label>
         <select id="pref-modLayoutEvery" data-mod-option="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
       </div>
     </div>

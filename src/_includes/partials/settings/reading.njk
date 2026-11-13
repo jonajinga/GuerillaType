@@ -5,59 +5,51 @@
     the typing text's size is; the highlights setting is the profile's. -#}
 <section class="settings-section" id="reading" aria-labelledby="reading-title" data-contents-level="1" data-keywords="reader read book highlights notes zen swipe">
 <header class="settings-section__head">
-  <h2 id="reading-title" tabindex="-1">Reading</h2>
-  <p class="settings-section__sub">The reader, where a text from the library is read rather than typed, and your highlights and notes.</p>
+  <h2 id="reading-title" tabindex="-1">{{ settingsCopy.title("reading") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("reading") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group" id="reader-settings" data-contents-level="2">
-    <h3 class="settings-group__title">The reader</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("reader-settings") | safe }}</h3>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-readerSize">Text size in the reader</label>
+        <label for="pref-readerSize">{{ settingsCopy.label("pref-readerSize") | safe }}</label>
         <select id="pref-readerSize" aria-describedby="pref-readerSize-hint">
-          <option value="1">Smallest</option>
-          <option value="2">Small</option>
-          <option value="3" selected>Medium</option>
-          <option value="4">Large</option>
-          <option value="5">Largest</option>
+          {{ settingsCopy.options("pref-readerSize", "3") | safe }}
         </select>
-        <span class="field__hint" id="pref-readerSize-hint">The size of the text you read in the reader. Kept on this device, since a size suits a screen.</span>
+        <span class="field__hint" id="pref-readerSize-hint">{{ settingsCopy.hint("pref-readerSize") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-readingFont">Font for books and long texts</label>
+        <label for="pref-readingFont">{{ settingsCopy.label("pref-readingFont") | safe }}</label>
         <select id="pref-readingFont" aria-describedby="pref-readingFont-hint">
-          <option value="site" selected>The site's: EB Garamond in the reader, Inter on the practice page</option>
-          <option value="typing">Your typing font, in both</option>
+          {{ settingsCopy.options("pref-readingFont", "site") | safe }}
         </select>
-        <span class="field__hint" id="pref-readingFont-hint">The font of the reader, and of a book, a quote or a poem as you type it. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.</span>
+        <span class="field__hint" id="pref-readingFont-hint">{{ settingsCopy.hint("pref-readingFont") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-readerWidth">Text width in the reader</label>
+        <label for="pref-readerWidth">{{ settingsCopy.label("pref-readerWidth") | safe }}</label>
         <select id="pref-readerWidth" aria-describedby="pref-readerWidth-hint">
-          <option value="narrow">Narrow</option>
-          <option value="medium" selected>Medium</option>
-          <option value="wide">Wide</option>
-          <option value="wider">Wider</option>
+          {{ settingsCopy.options("pref-readerWidth", "medium") | safe }}
         </select>
-        <span class="field__hint" id="pref-readerWidth-hint">How wide a line of the reader may run, at any text size. Kept on this device, since a width suits a screen. Line height, paragraph spacing, justify and indent are under <a href="#text-layout">Text layout</a>.</span>
+        <span class="field__hint" id="pref-readerWidth-hint">{{ settingsCopy.hint("pref-readerWidth") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-readerZen-name">Open the reader in Zen</span><span class="field__hint" id="pref-readerZen-hint">Only the text, full screen where the browser allows it. The reader's Zen button and the Z key switch it too, and the reader remembers the last choice on this device.</span></span>
+      <span><span id="pref-readerZen-name">{{ settingsCopy.label("pref-readerZen") | safe }}</span><span class="field__hint" id="pref-readerZen-hint">{{ settingsCopy.hint("pref-readerZen") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-readerZen" aria-labelledby="pref-readerZen-name" aria-describedby="pref-readerZen-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-swipePages-name">Swipe to turn pages</span><span class="field__hint" id="pref-swipePages-hint">On a touch screen, swipe left for the next page, paragraph or text, and right for the one before, wherever you read. The Next and Previous buttons work either way.</span></span>
+      <span><span id="pref-swipePages-name">{{ settingsCopy.label("pref-swipePages") | safe }}</span><span class="field__hint" id="pref-swipePages-hint">{{ settingsCopy.hint("pref-swipePages") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-swipePages" aria-labelledby="pref-swipePages-name" aria-describedby="pref-swipePages-hint" checked><span class="toggle__track"></span></label>
     </div>
   </div>
 
   <div class="settings__group settings-group" id="highlight-settings" data-contents-level="2">
-    <h3 class="settings-group__title">Highlights and notes</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("highlight-settings") | safe }}</h3>
     <div class="settings__row settings__row--block">
       <p class="field__hint">Select words in the reader, or on the practice page before or after a run, to highlight them in one of four styles and add a note. <a href="/highlights/">All your highlights</a> are on one page, with search and export.</p>
       {#- The four styles as they look in the theme in use. -#}
@@ -66,12 +58,11 @@
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-highlightsWhileTyping">Highlights while typing</label>
+        <label for="pref-highlightsWhileTyping">{{ settingsCopy.label("pref-highlightsWhileTyping") | safe }}</label>
         <select id="pref-highlightsWhileTyping" aria-describedby="pref-highlightsWhileTyping-hint">
-          <option value="hidden" selected>Hidden during a run</option>
-          <option value="underline">Shown as an underline</option>
+          {{ settingsCopy.options("pref-highlightsWhileTyping", "hidden") | safe }}
         </select>
-        <span class="field__hint" id="pref-highlightsWhileTyping-hint">On the practice page, highlights show before a run and after it. During a run they are hidden, so they never mix with the colors of typed and untyped text, unless you choose a thin underline.</span>
+        <span class="field__hint" id="pref-highlightsWhileTyping-hint">{{ settingsCopy.hint("pref-highlightsWhileTyping") | safe }}</span>
       </div>
     </div>
   </div>

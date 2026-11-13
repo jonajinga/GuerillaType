@@ -40,6 +40,15 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     goes inside that group's <details class="settings-more"> (add one,
     copied from another group, if the group has none).
 
+    Its words are not written here. Give it an entry in its category's
+    block of assets/js/util/settings-copy.js (its name, its hint, the
+    choices of its list), and print them in the row with
+    settingsCopy.label(id), settingsCopy.hint(id) and
+    settingsCopy.options(id, selected), each with "| safe", as the rows
+    around it do (src/_data/settingsCopy.js). check-settings-copy fails a
+    label, a hint or a choice written by hand, and a setting with no
+    entry.
+
     Then give it its default in DEFAULTS in
     assets/js/pages/settings-page.js, so it gets a changed marker and a
     Reset button; check-settings-page fails until it has one. Extra

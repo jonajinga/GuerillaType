@@ -5,14 +5,14 @@
     here, for this device (partials/analytics/umami.njk reads it). -#}
 <section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-contents-level="1" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
 <header class="settings-section__head">
-  <h2 id="privacy-title" tabindex="-1">Privacy</h2>
-  <p class="settings-section__sub">What this site counts, and what it keeps.</p>
+  <h2 id="privacy-title" tabindex="-1">{{ settingsCopy.title("privacy") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("privacy") | safe }}</p>
 </header>
   <div class="settings__group settings-group" id="privacy-counting">
     <div class="settings__row">
-      <span><span id="pref-countVisits-name">Count my visits</span><span class="field__hint" id="pref-countVisits-hint">This site counts visits with Umami: the page, the kind of browser and screen, the country, and which tests and settings are used, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted{% if site.accounts.enabled %}, and its runs are left out of the site totals{% endif %}. Kept on this device only.</span></span>
+      <span><span id="pref-countVisits-name">{{ settingsCopy.label("pref-countVisits") | safe }}</span><span class="field__hint" id="pref-countVisits-hint">{{ settingsCopy.hint("pref-countVisits") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-countVisits" aria-labelledby="pref-countVisits-name" aria-describedby="pref-countVisits-hint" checked><span class="toggle__track"></span></label>
     </div>
-    <p class="settings-group__sub" id="privacy-kept">What is kept: your profiles, runs, settings and texts, in this browser's storage on this device{% if site.accounts.enabled %}, and in your account too if you sign in{% endif %}. What is not: {% if site.accounts.enabled %}no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else){% else %}no cookies of any kind{% endif %}, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.</p>
+    <p class="settings-group__sub" id="privacy-kept">{{ settingsCopy.sub("privacy-counting") | safe }}</p>
   </div>
 </section>
