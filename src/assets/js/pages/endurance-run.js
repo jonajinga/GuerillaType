@@ -3,9 +3,18 @@
    closed tab or a reload goes on where it stopped.
 
    A run is a timed test or zen with ?endurance=1 in the address, opened
-   from /endurance/: 5, 10, 20, 30, 45 or 60 minutes, 2 hours, or until
-   you stop (zen). This file does the rest; pages/practice-boot.js calls
-   it at the run's start and end.
+   from /endurance/: 5 minutes to 24 hours, or until you stop (zen). This
+   file does the rest; pages/practice-boot.js calls it at the run's start
+   and end.
+
+   BREAKS  The owner's decision of 13 November 2026: people typing for
+           many hours must be able to stop for food, sleep and a wash, as
+           long as they need. So a pause of any length is fine, paused
+           time never counts in any number, a run saved in this browser
+           waits seven days to be resumed, and no break keeps a run from
+           setting a record. The card says how many breaks there were and
+           how long they lasted, and every hour of typing a quiet line
+           says a break is welcome.
 
    SPLITS  Every minute of typing (paused time left out), the minute's
            speed and accuracy, from the engine's own counters. A quiet
@@ -20,21 +29,26 @@
    AWAKE   The screen is kept on while the run goes (Screen Wake Lock,
            where the browser has it), and a hidden tab pauses the run.
    RECORDS The best speed of each length (profile.enduranceBests, "t:1800"
-           for 30 minutes), set only by a run typed to its end with no
-           single pause over two minutes (the owner's choice, 13 November
-           2026). Paused time never counts in any number. */
+           for 30 minutes), set by a run typed to its end, breaks and all. */
 
-export const LENGTHS = [300, 600, 1200, 1800, 2700, 3600, 7200];
-export const MAX_PAUSE_MS = 2 * 60 * 1000;
+export const LENGTHS = [300, 600, 1200, 1800, 2700, 3600, 7200, 14400, 28800, 43200, 86400];
 export const SPLIT_MS = 60 * 1000;
 /* A gate may shorten the minute (scripts/check-endurance.mjs), so a split
    is seen in seconds; nothing on the site sets it. */
 const splitMs = () => (typeof window !== "undefined" && Number(window.__gtSplitMs) > 0 ? Number(window.__gtSplitMs) : SPLIT_MS);
 const KEY = "tt:endurance";
-const KEEP_MS = 24 * 60 * 60 * 1000;
+const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 const SAVE_EVERY_MS = 5000;
 const REST_CHARS = 2000;
 
+/* "1 h 5 min", "12 min": a span of time, for the breaks. */
+export function spanName(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return "under a minute";
+  const h = Math.floor(m / 60);
+  return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
+}
 /* "30 minutes", "2 hours". */
 export function lengthName(secs) {
   if (!secs) return "until you stop";
@@ -95,7 +109,10 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   let lock = null;
   let marks = [];             // counter snapshots at each minute
   let splits = [];
-  let maxPause = 0;
+  let breaks = 0;             // pauses and closed tabs, all told
+  let breakMs = 0;            // their time, which never counts
+  let pausedAt = 0;           // the pause going on now, by the engine's clock
+  let hoursSaid = 0;          // the hourly notes given
   let lastSave = 0;
 
   const note = () => document.getElementById("tt-endurance-note");
@@ -119,7 +136,10 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       if (b.dataset.end === "resume") {
         base = { ms: saved.ms, correct: saved.correct, keys: saved.keys, errors: saved.errors };
         splits = Array.isArray(saved.splits) ? saved.splits.slice() : [];
-        maxPause = saved.maxPause || 0;
+        /* The time away, from the last save to now, is a break too. */
+        breaks = (saved.breaks || 0) + 1;
+        breakMs = (saved.breakMs || 0) + Math.max(0, Date.now() - saved.at);
+        hoursSaid = Math.floor(saved.ms / HOUR_MS);
         resumeText = typeof saved.rest === "string" && saved.rest ? saved.rest : null;
         if (state.mode === "time") state.duration = Math.max(5, Math.round((total * 1000 - saved.ms) / 1000));
         say(`Resumed at minute ${Math.floor(saved.ms / 60000) + 1}.`);
@@ -139,11 +159,13 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   function save(c) {
     const b = base || { ms: 0, correct: 0, keys: 0, errors: 0 };
     const t = Array.isArray(engine.targetArr) ? engine.targetArr.slice(engine.cursor, engine.cursor + REST_CHARS).join("") : "";
-    write({ v: 1, mode: state.mode, total, lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, maxPause, rest: t.replace(/^\s+/, "") });
+    write({ v: 1, mode: state.mode, total, lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, "") });
   }
   function step() {
     if (!engine || !engine.running) return;
-    if (engine._pauseAt) maxPause = Math.max(maxPause, engine.now() - engine._pauseAt);
+    /* A pause begun, or ended: count it, and its time. */
+    if (engine._pauseAt && !pausedAt) { pausedAt = engine._pauseAt; breaks++; }
+    if (!engine._pauseAt && pausedAt) { breakMs += Math.max(0, engine.now() - pausedAt); pausedAt = 0; }
     const c = counters(engine);
     const prev = marks[marks.length - 1] || { ms: 0, correct: 0, keys: 0 };
     if (c.ms - prev.ms >= splitMs()) {
@@ -155,6 +177,11 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       lastSave = Date.now();
       save(c);
       say(`Minute ${n}: ${speedText(s.wpm)} at ${s.acc}%${before ? (s.wpm > before.wpm ? ", faster than the minute before" : s.wpm < before.wpm ? ", slower than the minute before" : ", the same as the minute before") : ""}.`);
+    }
+    /* Every hour of typing, a quiet word that a break is welcome. */
+    if (Math.floor(c.ms / HOUR_MS) > hoursSaid) {
+      hoursSaid = Math.floor(c.ms / HOUR_MS);
+      say(`${hoursSaid} ${hoursSaid === 1 ? "hour" : "hours"} of typing. Take a break whenever you like: Pause, or close the page, and the run waits.`);
     }
     if (Date.now() - lastSave >= SAVE_EVERY_MS) { lastSave = Date.now(); save(c); }
   }
@@ -193,7 +220,8 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     }
     result.splits = splits.slice(0, 240);
     const done = state.mode === "time" ? !stopped : true;
-    const counts = state.mode === "time" && done && maxPause <= MAX_PAUSE_MS && !result.suspect;
+    if (pausedAt) { breakMs += Math.max(0, (engine ? engine.now() : 0) - pausedAt); pausedAt = 0; }
+    const counts = state.mode === "time" && done && !result.suspect;
     let best = null, prevBest = null;
     if (counts) {
       const k = bestKey(total);
@@ -209,9 +237,9 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     }
     write(null);
     base = null;
-    const out = { splits: splits.slice(), negative: negativeSplit(splits), counts, best, prevBest, total, longPause: maxPause > MAX_PAUSE_MS, stopped: state.mode === "time" && stopped };
+    const out = { splits: splits.slice(), negative: negativeSplit(splits), counts, best, prevBest, total, typedMs: Number(result.ms) || 0, breaks, breakMs, stopped: state.mode === "time" && stopped };
     splits = [];
-    maxPause = 0;
+    breaks = 0; breakMs = 0; hoursSaid = 0;
     return out;
   };
   api.cardHtml = (o) => {
@@ -222,9 +250,9 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     let rec = "";
     if (o.best) rec = `New endurance best for ${lengthName(o.total)}: ${speedText(o.best.wpm)}.`;
     else if (o.counts && o.prevBest) rec = `Your endurance best for ${lengthName(o.total)} is ${speedText(o.prevBest.wpm)}.`;
-    else if (o.longPause) rec = "A pause in this run was over two minutes, so it sets no endurance record.";
     else if (o.stopped) rec = "Ended before its time, so it sets no endurance record.";
-    const lines = [o.splits.length >= 2 ? (o.negative ? "Your second half was faster than your first: a negative split." : "Your second half was not faster than your first.") : "", rec].filter(Boolean).map((t) => `<p class="results__note">${esc(t)}</p>`).join("");
+    const time = `Typed for ${spanName(o.typedMs)}${o.breaks ? `, with ${o.breaks} ${o.breaks === 1 ? "break" : "breaks"} of ${spanName(o.breakMs)} in all, which do not count` : ""}.`;
+    const lines = [time, o.splits.length >= 2 ? (o.negative ? "Your second half was faster than your first: a negative split." : "Your second half was not faster than your first.") : "", rec].filter(Boolean).map((t) => `<p class="results__note">${esc(t)}</p>`).join("");
     return `<section class="results__endurance" id="tt-endurance-card" aria-labelledby="tt-endurance-title">
       <h3 class="results__letters-title" id="tt-endurance-title">Endurance, ${esc(lengthName(o.total))}</h3>
       ${lines}

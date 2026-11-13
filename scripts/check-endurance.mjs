@@ -19,7 +19,7 @@
    Usage: node scripts/check-endurance.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-endurance.mjs */
 
-import { splitOf, negativeSplit, combine, lengthName, LENGTHS, MAX_PAUSE_MS } from "../src/assets/js/pages/endurance-run.js";
+import { splitOf, negativeSplit, combine, lengthName, spanName, LENGTHS } from "../src/assets/js/pages/endurance-run.js";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -35,8 +35,8 @@ console.log("\n## A. Splits and the whole run");
   chk(negativeSplit([{ wpm: 50 }, { wpm: 52 }, { wpm: 55 }, { wpm: 58 }]) && !negativeSplit([{ wpm: 60 }, { wpm: 55 }]) && !negativeSplit([{ wpm: 60 }]), "a negative split is a faster second half, and needs two minutes");
   const all = combine({ ms: 600000, correct: 3000, keys: 3100, errors: 40 }, { ms: 300000, correct: 1500, keys: 1520, errors: 10 });
   chk(all.ms === 900000 && all.correct === 4500 && Math.abs(all.wpm - 60) < 1e-9 && Math.abs(all.accuracy - (4500 / 4620) * 100) < 1e-9 && all.errors === 50, "a resumed part and what came before make one run", JSON.stringify(all));
-  chk(LENGTHS.join(" ") === "300 600 1200 1800 2700 3600 7200" && lengthName(7200) === "2 hours" && lengthName(1800) === "30 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 2 hours, and until you stop");
-  chk(MAX_PAUSE_MS === 120000, "a record allows no single pause over two minutes");
+  chk(LENGTHS.join(" ") === "300 600 1200 1800 2700 3600 7200 14400 28800 43200 86400" && lengthName(86400) === "24 hours" && lengthName(1800) === "30 minutes" && lengthName(0) === "until you stop", "the lengths: 5 minutes to 24 hours, and until you stop");
+  chk(spanName(3900000) === "1 h 5 min" && spanName(720000) === "12 min" && spanName(20000) === "under a minute", "a break's time in words");
 }
 
 if (B) {
@@ -51,8 +51,8 @@ if (B) {
   console.log("\n## B. The endurance page");
   await p.goto(B + "/endurance/", { waitUntil: "load" });
   const pg = await p.evaluate(() => ({ links: [...document.querySelectorAll(".endurance__lengths a")].map((a) => a.getAttribute("href")), text: document.querySelector(".endurance").textContent }));
-  chk(pg.links.length === 8 && pg.links[3] === "/practice/?mode=time&duration=1800&endurance=1" && pg.links[7] === "/practice/?mode=zen&endurance=1", "eight lengths, each opening a run", pg.links.join(" "));
-  chk(/no single pause over two minutes/.test(pg.text), "it says how a record is set");
+  chk(pg.links.length === 12 && pg.links[3] === "/practice/?mode=time&duration=1800&endurance=1" && pg.links[10] === "/practice/?mode=time&duration=86400&endurance=1" && pg.links[11] === "/practice/?mode=zen&endurance=1", "twelve lengths, up to a day, each opening a run", pg.links.join(" "));
+  chk(/for as long as you like/.test(pg.text) && /within seven days/.test(pg.text) && /breaks and all/.test(pg.text), "it says breaks are welcome, a run waits seven days, and breaks never block a record");
 
   console.log("\n## C. A run, its splits, and its saving");
   const typeFor = async (secs, from = 0) => {
@@ -114,6 +114,7 @@ if (B) {
   }));
   chk(card.title === "Endurance, 5 minutes" && card.bars >= 3 && card.rows === card.bars, "the card shows each minute of the whole run, the resumed part included", JSON.stringify(card));
   chk(card.notes.some((n) => /^Ended before its time, so it sets no endurance record\.$/.test(n)), "a run ended early sets no record, and says so", card.notes.join(" | "));
+  chk(card.notes.some((n) => /^Typed for (under a minute|\d+ min), with [23] breaks of .+ in all, which do not count\.$/.test(n)), "the card says how long was typed and counts the breaks: the closed page and the hidden tab", card.notes.join(" | "));
   const rec = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { sp: (a.sessions[0] || {}).sp, saved: localStorage.getItem("tt:endurance"), best: a.enduranceBests }; });
   chk(Array.isArray(rec.sp) && rec.sp.length >= 3 && rec.saved === null && !Object.keys(rec.best || {}).length, "the run keeps its splits, the saved run is cleared, and no best is set", JSON.stringify({ sp: rec.sp && rec.sp.length, saved: rec.saved, best: rec.best }));
 

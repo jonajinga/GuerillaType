@@ -19,10 +19,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 25 (2026-11-13): Endurance
 
-- A new page, **Endurance**, under Practice: runs of 5, 10, 20, 30 or 45 minutes, an hour, two hours, or until you stop, from the word list chosen in the test bar.
+- A new page, **Endurance**, under Practice: runs of 5, 10, 20, 30 or 45 minutes, 1, 2, 4, 8, 12 or 24 hours, or until you stop, from the word list chosen in the test bar.
+- Breaks are welcome, for food, sleep or a wash, as long as you need: Pause, or close the page. Paused time never counts, a saved run waits seven days, and no break keeps a run from setting a record. Every hour of typing, a quiet line says a break is welcome, and the card says how long you typed and how many breaks you took.
 - Every minute of typing gives a split, its speed and accuracy, and a quiet line under the text says how the last one went. Paused time never counts, a hidden tab pauses the run, and the screen stays on where the browser allows it.
-- The run saves itself every few seconds. After a reload or a closed tab, open the same length within a day and press Resume: it goes on from the same character with the time it had left, and the card counts the whole run.
-- The card shows each minute as a bar and in a table, and says whether your second half was faster than your first. Your endurance best for each length is set by a run typed to its end with no single pause over two minutes.
+- The run saves itself every few seconds. After a reload or a closed tab, open the same length within seven days and press Resume: it goes on from the same character with the time it had left, and the card counts the whole run.
+- The card shows each minute as a bar and in a table, and says whether your second half was faster than your first. Your endurance best for each length is set by a run typed to its end, breaks and all.
 
 ## Release 24 (2026-11-13): Training on the lessons page
 
