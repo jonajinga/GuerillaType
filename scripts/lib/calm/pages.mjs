@@ -1,0 +1,218 @@
+/* What check-calm.mjs measures: the pages, the things that open over
+ * them, and what on a page is content (plans/quiet.md, "The gate").
+ *
+ * One address for each kind of page. The kinds are the ones
+ * PAGE_CSS_RULES names in eleventy.config.js, and a kind made by more
+ * than one template has an address for each (the library's lists share a
+ * stylesheet, not a template). A page built only with accounts on says
+ * so; every other page is in both builds.
+ *
+ *   slug    the name of its file in scripts/lib/calm/ceilings/
+ *   url     the address, from the site's root
+ *   builds  BOTH, or ON for a page only the accounts-on build has
+ *   test    true where the page is the typing test: the gate waits for
+ *           the test to be ready before it measures
+ *
+ * A new kind of page gets a line here, and `CALM_WRITE=1 npm run calm`
+ * in each build writes its ceilings. */
+
+export const BOTH = ["off", "on"];
+export const ON = ["on"];
+
+export const PAGES = [
+  /* Practice */
+  { slug: "home", url: "/", builds: BOTH, test: true },
+  { slug: "practice", url: "/practice/", builds: BOTH, test: true },
+  { slug: "practice-lesson", url: "/practice/?lesson=1", builds: BOTH, test: true },
+  { slug: "practice-book", url: "/practice/?book=pinocchio&ch=0&page=0", builds: BOTH, test: true },
+  { slug: "endurance", url: "/endurance/", builds: BOTH },
+  { slug: "dictation", url: "/dictation/", builds: BOTH },
+  { slug: "custom", url: "/custom/", builds: BOTH },
+  /* Learn */
+  { slug: "lessons", url: "/lessons/", builds: BOTH },
+  { slug: "drills", url: "/drills/", builds: BOTH },
+  { slug: "drills-language", url: "/drills/es/", builds: BOTH },
+  { slug: "challenges", url: "/challenges/", builds: BOTH },
+  { slug: "games", url: "/games/", builds: BOTH },
+  { slug: "game", url: "/practice/game/", builds: BOTH },
+  { slug: "race", url: "/practice/race/", builds: BOTH },
+  { slug: "boss", url: "/practice/boss/", builds: BOTH },
+  { slug: "storm", url: "/practice/storm/", builds: BOTH },
+  /* Library */
+  { slug: "library", url: "/library/", builds: BOTH },
+  { slug: "book", url: "/library/pinocchio/", builds: BOTH },
+  { slug: "stories", url: "/stories/", builds: BOTH },
+  { slug: "story", url: "/stories/a-case-of-identity/", builds: BOTH },
+  { slug: "speeches", url: "/speeches/", builds: BOTH },
+  { slug: "speech", url: "/speeches/gettysburg-address/", builds: BOTH },
+  { slug: "quotes", url: "/quotes/", builds: BOTH },
+  /* No quote has a page of its own since 8 November 2026: a quote opens in the reader. */
+  { slug: "quote", url: "/read/?quote=q-thousand-miles", builds: BOTH },
+  { slug: "poetry", url: "/poetry/", builds: BOTH },
+  { slug: "poem", url: "/poetry/p-blake-tyger/", builds: BOTH },
+  { slug: "idioms", url: "/idioms/", builds: BOTH },
+  { slug: "idiom", url: "/idioms/id-acid-test/", builds: BOTH },
+  { slug: "parables", url: "/parables/", builds: BOTH },
+  { slug: "parable", url: "/parables/p-aesop-ant/", builds: BOTH },
+  { slug: "songs", url: "/songs/", builds: BOTH },
+  { slug: "rhymes", url: "/rhymes/", builds: BOTH },
+  { slug: "tongue-twisters", url: "/tongue-twisters/", builds: BOTH },
+  { slug: "self-talk", url: "/self-talk/", builds: BOTH },
+  { slug: "facts", url: "/facts/", builds: BOTH },
+  { slug: "authors", url: "/authors/", builds: BOTH },
+  { slug: "first-lines", url: "/first-lines/", builds: BOTH },
+  { slug: "last-lines", url: "/last-lines/", builds: BOTH },
+  { slug: "wordlists", url: "/wordlists/", builds: BOTH },
+  { slug: "wordlist", url: "/wordlists/en-1k/", builds: BOTH },
+  { slug: "wikipedia", url: "/wikipedia/", builds: BOTH },
+  /* You */
+  { slug: "stats", url: "/stats/", builds: BOTH },
+  { slug: "settings", url: "/settings/", builds: BOTH },
+  { slug: "highlights", url: "/highlights/", builds: BOTH },
+  { slug: "leaderboards", url: "/leaderboards/", builds: ON },
+  { slug: "totals", url: "/totals/", builds: ON },
+  { slug: "profile", url: "/u/", builds: ON },
+  /* About the site */
+  { slug: "guide", url: "/guide/", builds: BOTH },
+  { slug: "privacy", url: "/privacy/", builds: BOTH },
+  { slug: "terms", url: "/terms/", builds: BOTH },
+  { slug: "license", url: "/license/", builds: BOTH },
+  { slug: "contact", url: "/contact/", builds: BOTH },
+  { slug: "contact-thanks", url: "/contact-thanks/", builds: BOTH },
+  { slug: "search", url: "/search/", builds: BOTH },
+  { slug: "sitemap", url: "/sitemap/", builds: BOTH },
+  { slug: "why-contribute", url: "/why-contribute/", builds: BOTH },
+  { slug: "reviews", url: "/reviews/", builds: BOTH },
+  { slug: "thanks-wall", url: "/thanks-wall/", builds: BOTH },
+  { slug: "shared-result", url: "/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=words&lang=en-1k&lay=qwerty&d=2026-09-16#v=1&t=the%20quick%20brown%20fox%20jumps%20over%20it&o=3", builds: BOTH },
+  { slug: "short-link-missing", url: "/s/", builds: BOTH },
+  { slug: "offline", url: "/offline/", builds: BOTH },
+  { slug: "not-found", url: "/404.html", builds: BOTH },
+  { slug: "sw-reset", url: "/sw-reset/", builds: BOTH },
+];
+
+/* What opens over a page: a menu, a sheet, a dialog, a card. Each is
+ * reached the way a person reaches it, a press at a time, and measured
+ * by itself (`scope`), since the page under it is measured as a page.
+ *
+ *   depth   how many things were opened, one inside another, to get
+ *           there from the page. The standard is two at most.
+ *   steps   what to do, in order:
+ *             { press, opens }  press the control, then wait for what
+ *                               it opens; each of these is one level
+ *             { run: true }     type the test to its end
+ *   at      the sizes it is measured at, where the way in differs
+ *
+ * Borrowed from the gates that already reach these: check-bottom-bar
+ * (the phone menu, the sheets), check-quick-menu (More and a quick
+ * setting), check-rules-scope and check-modifiers (the two dialogs),
+ * check-results-card (the card and Details), check-overlay-panels
+ * (Settings over the page, and its Sections sheet), check-header-panels
+ * (Sound, on a computer and in the phone menu), check-search (search). */
+const TEN_WORDS = "/practice/?mode=words&words=10";
+const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
+const phoneMenu = { press: "#tab-bar [data-tab='menu']", opens: "#phone-menu[open]" };
+const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
+
+export const STATES = [
+  { slug: "open-phone-menu", name: "the phone menu", url: "/privacy/", builds: BOTH, scope: "#phone-menu",
+    at: { 390: { depth: 1, steps: [phoneMenu] } } },
+  { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
+    at: {
+      390: { depth: 2, steps: [phoneMenu, { press: "#phone-menu [data-menu-search]", opens: "#site-search[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
+    } },
+  { slug: "open-learn-sheet", name: "the Learn tab's sheet", url: "/privacy/", builds: BOTH, scope: "#learn-sheet",
+    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='learn']", opens: "#learn-sheet[open]" }] } } },
+  { slug: "open-library-sheet", name: "the Library tab's sheet", url: "/privacy/", builds: BOTH, scope: "#library-sheet",
+    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='library']", opens: "#library-sheet[open]" }] } } },
+  { slug: "open-compete-sheet", name: "the Compete tab's sheet", url: "/privacy/", builds: ON, scope: "#compete-sheet",
+    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='compete']", opens: "#compete-sheet[open]" }] } } },
+  { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
+    at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
+  { slug: "open-sound", name: "Sound", url: "/privacy/", builds: BOTH,
+    at: {
+      390: { depth: 2, scope: "#hpanel-sheet", steps: [phoneMenu, { press: "#phone-menu [data-panel-sheet='sound']", opens: "#hpanel-sheet[open] .hpanel select" }] },
+      1440: { depth: 1, scope: "#header-sound-panel", steps: [{ press: "#header-sound", opens: "#header-sound-panel:not([hidden]) #hp-key" }] },
+    } },
+  { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
+    at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
+  { slug: "open-more", name: "the test's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-more-menu",
+    at: { 390: { depth: 1, steps: [moreMenu] }, 1440: { depth: 1, steps: [moreMenu] } } },
+  { slug: "open-quick-setting", name: "a quick setting in More (Background)", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-qs-background-list",
+    at: {
+      390: { depth: 2, steps: [moreMenu, { press: "#tt-qs-background", opens: "#tt-qs-background-list:not([hidden])" }] },
+      1440: { depth: 2, steps: [moreMenu, { press: "#tt-qs-background", opens: "#tt-qs-background-list:not([hidden])" }] },
+    } },
+  { slug: "open-test-rules", name: "Test rules", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-rules-dialog",
+    at: {
+      390: { depth: 2, steps: [moreMenu, { press: "#tt-rules-item", opens: "#tt-rules-dialog[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#tt-rules", opens: "#tt-rules-dialog[open]" }] },
+    } },
+  { slug: "open-modifiers", name: "Modifiers", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mods-dialog",
+    at: {
+      390: { depth: 2, steps: [moreMenu, { press: "#tt-mods-item", opens: "#tt-mods-dialog[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#tt-mods", opens: "#tt-mods-dialog[open]" }] },
+    } },
+  { slug: "results-card", name: "the results card, after ten words", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results",
+    at: { 390: { depth: 0, steps: [{ run: true }] }, 1440: { depth: 0, steps: [{ run: true }] } } },
+  { slug: "results-details", name: "the results card's Details", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results-details",
+    at: {
+      390: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
+      1440: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
+    } },
+  { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
+    at: {
+      390: { depth: 2, steps: [phoneMenu, phoneSettings] },
+      1440: { depth: 1, steps: [{ press: "#header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
+    } },
+  /* Three levels down on a phone, one more than the standard allows:
+     held at three until phase 4 gives Settings its own page of sections. */
+  { slug: "open-settings-sections", name: "Sections, in Settings over the page", url: "/practice/", builds: BOTH, test: true, scope: "#settings-sheet",
+    at: { 390: { depth: 3, steps: [phoneMenu, phoneSettings, { press: "#settings-sections-toggle", opens: "#settings-sheet[open]" }] } } },
+];
+
+/* The page's content: what a person came to type or to read. Its words
+ * are not the interface's, so they are left out of the count of words
+ * (its text sizes and its controls are measured like everything else).
+ * Four things, and nothing else:
+ *
+ *   1. the text to type;
+ *   2. literature where it is shown to be read: a page of a book, a
+ *      story or a speech, a poem, a parable, a quote, an idiom's meaning;
+ *   3. the rows of a catalog: on a list page, the entries the list is
+ *      made of (a book, a quote, a lesson, a drill, a challenge, a word
+ *      list, an author, a picture for the background), each with its
+ *      title, byline and description;
+ *   4. the body of the guide and of the other articles.
+ *
+ * The gate knows them by the names the templates give them today. From
+ * here on a template marks content itself, with the attribute
+ * data-calm-content, and this list need not grow. Headings, labels,
+ * buttons, hints, counts, filters, empty pages, the header, the bar and
+ * the footer are interface wherever they are. */
+export const CONTENT = [
+  "[data-calm-content]",
+  "#tt-text",                      // 1. the text to type
+  ".book-reader__page-content",    // 2. a page of a book, a story or a speech
+  ".reader__body",                 //    the reader: a quote, a poem, a fact, a book
+  ".corpus-page__text",            //    a poem or a parable on its own page
+  ".corpus-page__meaning",         //    what an idiom means
+  ".corpus-page__moral",           //    a parable's moral
+  ".lc-row",                       // 3. a row of a list
+  ".search-result",                //    a row of the search page's results
+  ".wordlist-detail__list",        //    the words of a word list
+  ".bg-card",                      //    a picture in the backgrounds gallery, with its title and maker
+  "article.article-body",          // 4. the guide, privacy, terms, the license, the site map
+  "article.prose",                 //    why contribute
+];
+
+/* The phone's bar of tabs, and how many it may hold. Six today, with
+   accounts on (Practice, Learn, Library, Compete, You, Menu). The
+   standard is five: phase 3 (navigation) moves Menu to the header and
+   lowers this to 5. */
+export const BAR = "[data-tab-bar]";
+export const MAX_BAR_TABS = 6;
+
+/* At most this many levels from a page to anything that opens. */
+export const MAX_DEPTH = 2;

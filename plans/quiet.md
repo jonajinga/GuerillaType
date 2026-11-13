@@ -1,0 +1,185 @@
+# The quiet redesign
+
+Written 13 November 2026. The owner has approved a redesign of the whole interface, because it has grown bloated and quality control has slipped. There are some 165 gates, each guarding one feature, and none of them guards the whole site for the size of what you press, the size of the text, the words and controls on a screen, or how deep a control sits. This plan records the owner's decisions, the standard every page must meet, the phases, and the gate (`npm run calm`) that holds each phase to it.
+
+Other plans still hold where this one is silent: values belong to the [design system plan](design-system.md), icons to the [icon plan](icons.md), words to the [copy plan](copy.md), and the accessibility rules to the [accessibility plan](accessibility.md). Where this plan overturns a decision in the [navigation plan](navigation.md), that plan says so in its section 18.
+
+## 1. The owner's decisions (13 November 2026)
+
+1. **The guidelines.** The site follows the principles of the Human Interface Guidelines for layout, hierarchy, navigation, sheets, grouped lists, 44 px targets, type sizes, motion and accessibility. It keeps its own typefaces, its themes and its Lucide icons.
+2. **Nothing is removed.** Each screen shows what most people need, and the rest sits one level down. Duplicates may be merged.
+3. **A control shows its name and its value.** Where a name cannot carry the meaning, a group gets one short footnote. Fuller help lives in the guide and opens from an information button.
+4. **How the work is done.** Agents build a phase in parallel, in local worktrees. Main gets one push per phase. The session branch is never pushed.
+5. **The phone bar has five tabs:** Practice, Learn, Library, Compete and You (four with accounts off). The Menu button returns to the top right of the phone header.
+6. **Every tab opens its own section page,** a short grouped list. No tab opens a sheet.
+
+Decisions 5 and 6 overturn three earlier ones: the Compete tab of release 5 (a tab that opened a sheet), the Learn and Library sheets of 1 November, and the Menu tab of 31 October.
+
+## 2. The four design boards
+
+The owner answered four boards of choices on 13 November 2026. They are the owner's private boards, so the links below open only for the owner; the answers are recorded here in full.
+
+- Navigation: https://claude.ai/artifact/VBfUBkNhc3J4zroBDMB9Tp
+- Settings and typing: https://claude.ai/artifact/1zGrtqKmwsQYMZXVcDntVw
+- Stats: https://claude.ai/artifact/WPXZduoXoxEsNP9WAP3bjB
+- Profiles and boards: https://claude.ai/artifact/9fUBGjzZZUyfkyYCsrXv29
+
+Each answer below is the board's question number and the letter chosen.
+
+### Navigation
+
+- **N1, B.** The main action on Practice and on Learn is a filled button above the list: Start typing, and Next lesson.
+- **N2, A.** The Learn page lists five links: Next lesson, Lessons, Drills, Challenges and Games.
+- **N3, B.** A row that opens a page shows a label and a chevron.
+- **N4, A.** The phone menu holds only what the tabs do not, about ten rows: Search, Settings, Sound, Theme, Guide and the footer's links. Where the bar does not show (in landscape, and on short screens) it also lists the five sections.
+- **N5, A.** On a phone, Sound and Theme are switches in the menu, one tap each, with a new switch that turns every sound on or off.
+- **N6, B.** The desktop header's tools are Search and You only. Settings, Sound and Theme move into the You panel. This reverses the requests of 7 and 13 November.
+- **N7, A.** The five section pages live at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`. The Practice tab opens its section page; the mark and Start typing open the test. Sign in leaves the phone header and becomes the Account row on You.
+
+### Settings and typing
+
+- **S1, A.** Settings has ten groups. Modifiers opens from Typing test; Text and cursor joins While you type; Privacy joins Profile and data; Start here becomes the values shown on the group rows.
+- **S2, A.** On a computer, Settings is a sidebar and a detail.
+- **S3, A.** Quick settings goes. More keeps one Settings row, which opens Settings over the test.
+- **S4, A.** The header's Sound and Theme are plain buttons, one press each. On a computer this is overtaken by N6, which moves them into the You panel.
+- **S5, A.** The test bar is one line: the modes, the lengths and one Options button, which holds punctuation, numbers, the word list, the rules and the modifiers.
+- **S6, A.** The modifiers picker shows six groups that open in place, names only, with the description on press or focus, and the chosen modifiers as chips that can be removed.
+- **S7, A.** Test rules is five levels, as one choice, and Customize opens the rules in Settings, Typing test.
+- **S8, A.** The results card shows three buttons (Next test, Repeat, Practice my mistakes) and More (Share, Details, Edit).
+- **S9, A.** Seven settings are renamed, and Search still finds each by its old name:
+
+  | Old name | New name |
+  |---|---|
+  | Confidence mode | Backspace |
+  | Lazy mode | Accents optional |
+  | Strict space | Space inside a word is a mistake |
+  | Hide UI, and Hide the mode bar (merged) | Test bar |
+  | Blind mode | Hide mistakes while typing |
+  | Indicate typos | Show a wrong key |
+  | Quick end | End on the last letter |
+
+**Open:** the board suggested that choosing Assisted in Test rules turn on Forgive errors the first time. That is not decided.
+
+### Stats
+
+- **T1, A.** The summary is "today and trend": a few headline figures, one speed chart, the keys to work on, then a grouped list of reports, each with a one-figure preview.
+- **T2, A.** Activity on a phone is a month of days, each cell 44 px tall; tap a day for its runs.
+- **T3, B.** Achievements are a page of their own: the three nearest goals first, with progress bars, then the groups, one row each.
+- **T4, A.** An earned badge takes one medal color, the brass already in the palette.
+- **T5, A.** Each report keeps its own time range.
+- **T6, A.** On a computer the reports sit in a sidebar.
+- **T7, A.** Level and XP is a section inside Progress.
+
+### Profiles and boards
+
+- **P1, A.** The public profile's header is centered: picture, handle and Follow, with the figures beneath.
+- **P2, A.** Activity on a profile is the year as 52 weekly bars.
+- **P3, A.** A visitor who is not signed in sees Follow, which opens Sign in.
+- **P4, A.** Until pictures exist (release 38), a person's row shows a disc with the first letter of the handle.
+- **P5, B.** The top three on a leaderboard are plain rows, with 1, 2 and 3 on medal colors.
+- **P6, A.** Figures in lists are set in Inter with tabular figures.
+- **P7, B.** Friends' activity and reactions wait for their planned releases (35 and 39).
+
+With these: Friends and Account become pages of their own under You; editing your public page is one page of switches; and you can follow someone from a leaderboard row, from a profile and from a shared run, with an Add by handle field.
+
+## 3. The standard
+
+Every page, in both builds, at 390x844 (a phone) and at 1440x900 (a computer):
+
+1. **No sideways scroll.**
+2. **Targets.** Every control is at least 44 by 44 px. A link inside a sentence may be smaller, down to 24 by 24 px with clear space around it.
+3. **Text.** No text under 12 px.
+4. **Words.** A ceiling on the words of the interface on each page, lowered phase by phase.
+5. **Controls.** A ceiling on the controls in the first screen, lowered phase by phase.
+6. **Depth.** At most two levels from a page to any control, and no sheet opens another sheet.
+7. **One setting, one home.** A setting is changed in one place.
+8. **One component of each kind:** one list row, one switch, one sheet, one button of each weight.
+9. **At most five tabs** in the bar.
+
+## 4. The phases
+
+- **Phase 0. Guardrails and splits.** The calm gate (section 5), and the large files split so that agents can work on them side by side.
+- **Phase 1. Design boards.** Done: the answers in section 2.
+- **Phase 2. Foundation.** The components, one source for every label, and the section pages.
+- **Phase 3. Navigation.** The bar of five tabs, the Menu button in the header, the section pages behind the tabs, the header's tools. `MAX_BAR_TABS` in the gate goes from 6 to 5.
+- **Phase 4. Settings, the typing page and their words.**
+- **Phase 6. Stats, profiles, leaderboards and social.**
+- **Phase 7. The remaining pages, and the proof.** Every page marked final (section 5).
+- **Then release 29 resumes.**
+
+There is no phase 5. Words are cut with each surface as it is rebuilt, not in a pass of their own.
+
+## 5. The gate: `npm run calm`
+
+`scripts/check-calm.mjs` opens every kind of page (`scripts/lib/calm/pages.mjs`, one address for each, marked with the builds that have it) as a new visitor at 390x844 (touch, a mobile viewport) and at 1440x900. It also opens what sits over a page, a press at a time, the way a person reaches it: the phone menu, search, the tab bar's sheets, the header's Library panel, Sound, the test's setup on a phone, the test's More menu and a quick setting in it, Test rules, Modifiers, the results card after a ten-word run and its Details, Settings opened over the page, and its Sections sheet. Each of those is measured by itself.
+
+It runs in both builds; release-check runs it against each, and so does any `--changed` run. It takes about two minutes a build, four pages at a time in one browser.
+
+### What it measures
+
+The exact rules are at the top of `scripts/lib/calm/measure.mjs`. In short:
+
+| Measure | What it counts |
+|---|---|
+| `sideways` | How far the page scrolls sideways, in px. |
+| `small` | Controls under 44 by 44 px. A control counts with the box of its label, and with the row or card it is stretched over. A link in a line of text passes at 24 px with clear space. |
+| `tiny` | Pieces of text under 12 px (in a chart, the size as drawn). |
+| `words` | Words of the interface: every shown word outside the page's content. |
+| `first` | Controls with at least half their box in the first screen. |
+| `screens` | The page's height, in screens. |
+| `tabs` | Tabs in the phone's bar (at 390 only). |
+| `depth` | For what opens over a page: how many things were opened, one inside another, to reach it. |
+| `layers` | For what opens over a page: how many dialogs are open at once. |
+
+What scrolls out of view still counts, since it is one scroll away. What is hidden, closed or cut down to a pixel for screen readers does not.
+
+### What counts as content
+
+Content is what a person came to type or to read. Its words are left out of `words`; its text sizes and its controls are measured like everything else. There are four kinds, and nothing else:
+
+1. the text to type;
+2. literature shown to be read: a page of a book, a story or a speech, a poem, a parable, a quote, an idiom's meaning;
+3. the rows of a catalog: on a list page, the entries the list is made of (a book, a quote, a lesson, a drill, a challenge, a word list, an author, a picture for the background), with each one's title, byline and description;
+4. the body of the guide and of the other articles.
+
+Headings, labels, buttons, hints, counts, filters, empty pages, the header, the bar and the footer are interface wherever they are. The gate knows today's content by its class names (`CONTENT` in `pages.mjs`). A template that adds new content marks it with the attribute `data-calm-content`, and the list need not grow.
+
+### The ceilings
+
+Each page has a file in `scripts/lib/calm/ceilings/`, named for it, holding a ceiling for every measure, for each build (`"off"`, `"on"`) and each size (`"390"`, `"1440"`), and `"final": false`. A value above its ceiling fails, and the failure names the page, the measure, the value, the ceiling and the worst few offenders, each with a selector and a size. A value under its ceiling passes, with a note that the ceiling can come down.
+
+What holds outright, whatever the ceilings say: no page scrolls sideways; the bar holds at most six tabs today (`MAX_BAR_TABS`, which phase 3 lowers to five); everything that opens is as deep as `pages.mjs` declares; a page marked `"final": true` has no small control, no tiny text and nothing more than two levels down; every ceilings file belongs to a page that is measured; and no page throws an error.
+
+Today one thing is deeper than the standard: on a phone, the Sections sheet inside Settings over the page is three levels down. Its ceiling holds it at three until phase 4 gives Settings its own page of sections.
+
+### The same numbers every run
+
+Each page opens with nothing stored, on the same day (13 November 2026 at 15:23 UTC), with the same random numbers (so a test draws the same words), service workers blocked, motion reduced, and the account service answered as unreachable. The hosts that `gate-browser.mjs` answers are answered. The page is stepped through from top to bottom once, so what it draws late is drawn, and then measured at rest: timers due in the next ten minutes are run, and the page is read until two readings agree. The results card is reached by typing ten words at a fixed pace on a held clock, so its speed and chart are the same each time.
+
+Every measure is exact but one: `screens` has a tolerance of 0.1, because a paragraph that wraps a line sooner on another machine's fonts moves a long page by a tenth of a screen.
+
+### Lowering a ceiling
+
+When a change makes a page calmer:
+
+1. Build both builds and serve each (`python3 -m http.server <port> -d <dir>`).
+2. Run `CALM_WRITE=1 BASE_URL=http://127.0.0.1:<port> npm run calm` against each, with the matching `GT_ACCOUNTS`. It writes the ceilings the page is now under, and makes any that are missing. It never raises one.
+3. Commit the changed files in `scripts/lib/calm/ceilings/` with the change that earned them.
+
+`CALM_WRITE=1 npm run release-check -- --only=calm` does both builds at once. `npm run calm -- --only=settings,open-more` measures just those, and `--table` prints the numbers.
+
+A new kind of page gets a line in `pages.mjs` and its ceilings from a `CALM_WRITE=1` run. A page that is done is marked `"final": true` by hand. A ceiling is raised only by hand, with the owner's word, and the commit says why.
+
+### Where it stands (13 November 2026)
+
+A few of the numbers the gate recorded, with accounts off, at 390 and 1440:
+
+| Page | Controls under 44 px | Text under 12 px | Interface words | Controls in the first screen |
+|---|---|---|---|---|
+| Practice | 1, 18 | 0, 0 | 15, 34 | 9, 27 |
+| Lessons | 1, 200 | 0, 0 | 262, 271 | 15, 24 |
+| Stats | 405, 431 | 342, 304 | 3,319, 3,371 | 9, 29 |
+| Settings | 404, 458 | 19, 12 | 7,766, 7,864 | 13, 41 |
+| Modifiers | 1, 1 | 0, 0 | 915, 915 | 8, 11 |
+
+The one small control on nearly every phone page is the mark in the header, 36 by 44 px.

@@ -1,0 +1,12 @@
+{
+  "page": "/guide/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 33, "first": 11, "screens": 92.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 110, "tiny": 0, "words": 335, "first": 37, "screens": 72.2 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 34, "first": 13, "screens": 95.1, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 109, "tiny": 0, "words": 338, "first": 38, "screens": 74 }
+  }
+}

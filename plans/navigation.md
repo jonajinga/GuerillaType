@@ -734,3 +734,14 @@ Rhymes (`/rhymes/`, notes/rhymes.md), Self-talk (`/self-talk/`) and Facts (`/fac
 - **Library** stays four groups of at most four: Long texts (Books, Short stories, Speeches, Wikipedia), Short texts (Quotes, Idioms, Fables and parables, Self-talk), Poems and songs (Poetry, Songs, Rhymes) and Words and facts (Word lists, Facts). Self-talk lines are short texts like quotes; facts sit with the word lists, the other plain material to type, so no group grows past four.
 - **Counts.** The panels hold 33 links with accounts off and 36 with them on (Practice 4, Learn 12 in four groups, Library 13 in four groups, You 4 or 7, Settings being the header's own button).
 - **Gates:** `check-menu-coverage` G allows exactly 33 links in the panels with accounts off and 36 with them on, and 13 in a section's four groups of at most four.
+
+## 18. Overturned by the quiet redesign (13 November 2026)
+
+The owner's decisions of 13 November 2026, recorded in [the quiet redesign](quiet.md), overturn these parts of this plan. Until phase 3 of that plan is built, the site still works as the sections above describe.
+
+- **The Menu tab** (section 7, and the build of 31 October): the bar loses it, and the Menu button returns to the top right of the phone header.
+- **The Learn and Library sheets** (sections 12 and 13, 1 November) and **the Compete tab's sheet** (release 5): no tab opens a sheet. Each tab opens a section page of its own, a short grouped list, at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`.
+- **The bar** holds five tabs, Practice, Learn, Library, Compete and You, four with accounts off.
+- **The phone menu** holds only what the tabs do not (Search, Settings, Sound, Theme, Guide and the footer's links), and lists the five sections only where the bar does not show.
+- **Settings and You at the top right** (section 14, and the request of 13 November): on a computer the header's tools are Search and You only, and Settings, Sound and Theme move into the You panel.
+- **Sign in** leaves the phone header and becomes the Account row on You.

@@ -1,0 +1,487 @@
+#!/usr/bin/env node
+/* Calm: the whole site, held to the quiet redesign's standard
+   (plans/quiet.md; the owner's decisions of 13 November 2026).
+
+   The other gates each guard one feature. This one guards every kind of
+   page for what a feature gate cannot see: how small the things to
+   press are, how small the text is, how many words and controls a
+   screen asks a person to take in, how tall the page is, and how far
+   down a control is. It does not say the site is calm yet. It records
+   today's numbers as ceilings, one file for each page in
+   scripts/lib/calm/ceilings/, and a number may only go down.
+
+   Every page in scripts/lib/calm/pages.mjs (one address for each kind
+   of page) is opened as a new visitor at 390x844 (a phone: touch, a
+   mobile viewport) and at 1440x900. What is measured
+   (scripts/lib/calm/measure.mjs has the exact rules):
+
+     sideways   how far the page scrolls sideways, in px
+     small      controls under 44 by 44 px (a link in a line of text:
+                24 px with clear space; a control counts with its label,
+                and with the row it is stretched over)
+     tiny       pieces of text under 12 px
+     words      words of interface: every shown word outside the page's
+                content (the text to type, literature, the rows of a
+                catalog, an article's body: CONTENT in pages.mjs)
+     first      controls in the first screen
+     screens    the page's height, in screens
+     tabs       tabs in the phone's bar (at 390 only)
+
+   and for each thing that opens over a page (a menu, a sheet, a dialog,
+   the results card), reached a press at a time and measured by itself:
+
+     depth      how many things were opened, one in another, to reach it
+     layers     how many dialogs are open at once when it is
+
+   What must hold:
+     A.    The measure itself: a page with known answers
+           (scripts/lib/calm/fixture.mjs) is measured first, and every
+           count must come out as written there.
+     B, C. Every page, at 390 and at 1440: no measure above its ceiling.
+     D.    Everything that opens: the same, and it is as many levels
+           down as pages.mjs says.
+     E.    The whole site, outright: no page scrolls sideways; the bar
+           holds at most six tabs (five once phase 3 is done:
+           MAX_BAR_TABS in pages.mjs); a page marked "final" has no
+           small control, no tiny text and nothing deeper than two
+           levels; every ceilings file belongs to a page that is
+           measured; no page throws an error.
+
+   A value above its ceiling fails, and the line names the page, the
+   measure, the value and the ceiling, and under it the worst few
+   offenders. A value under its ceiling passes, with a note that the
+   ceiling can go down. One measure has a tolerance, because a line of
+   text that wraps differently on another machine moves it: `screens`,
+   by 0.1. Every other measure is exact.
+
+   The same numbers on every run. A page is opened with nothing stored,
+   on the same day (13 November 2026), with the same words drawn for a
+   test, service workers off, the account service answered as
+   unreachable and the hosts gate-browser answers answered. It is
+   stepped through from top to bottom once, so what it draws late is
+   drawn. Then it is measured at rest: the gate holds the clock (see
+   "The clock" below), and reads the page until two readings agree.
+
+   CALM_WRITE=1 writes ceilings: it makes the missing ones and lowers
+   the ones a page is now under, for the build it is run against. It
+   never raises one. To raise a ceiling, edit its file by hand, with the
+   owner's word, and say why in the commit.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT npm run calm
+          (needs a built site served, an OG_SKIP=1 build is fine; run
+          with the same GT_ACCOUNTS as the build)
+          CALM_WRITE=1 BASE_URL=... npm run calm     write ceilings
+          CALM_WRITE=1 npm run release-check -- --only=calm
+                                           both builds' ceilings at once
+          npm run calm -- --only=settings,open-more   just these
+          npm run calm -- --table          the numbers, as a table
+          npm run calm -- --all            every offender, not the worst few
+   The last run's numbers and offenders are kept in
+   .cache/calm/<build>.json. */
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { resolve, dirname, join, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { get as httpGet } from "node:http";
+import { chromium } from "./lib/gate-browser.mjs";
+import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH } from "./lib/calm/pages.mjs";
+import { SIZES, DAY, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
+import { FIXTURE, EXPECT } from "./lib/calm/fixture.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+/* release-check runs the accounts-on build's gates in a copy of the tree
+   (.cache/release-check/accounts). The ceilings are read from, and
+   written to, the tree the copy was made from, so a CALM_WRITE=1 run
+   through release-check lands in the files git tracks. */
+const HOME = /[\\/]\.cache[\\/]release-check[\\/]accounts$/.test(ROOT) ? resolve(ROOT, "..", "..", "..") : ROOT;
+const CEILINGS = join(HOME, "scripts", "lib", "calm", "ceilings");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+const WRITE = process.env.CALM_WRITE === "1";
+const JOBS = Math.max(1, Number(process.env.CALM_JOBS) || 4);
+const args = process.argv.slice(2);
+const flag = (name) => { const a = args.find((x) => x === `--${name}` || x.startsWith(`--${name}=`)); return !a ? undefined : a.includes("=") ? a.slice(a.indexOf("=") + 1) : true; };
+for (const a of args) if (!/^--(only=.+|table|all)$/.test(a)) { console.error(`calm: unknown option ${a}. See the top of scripts/check-calm.mjs.`); process.exit(2); }
+const ONLY = typeof flag("only") === "string" ? flag("only").split(",").map((s) => s.trim()).filter(Boolean) : null;
+const TABLE = !!flag("table"), ALL = !!flag("all");
+const WORST = ALL ? 10000 : 6;
+
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x) : ""}`); ok ? pass++ : fail++; return ok; };
+const note = (n) => console.log(`  NOTE  ${n}`);
+function stop(message) {
+  console.log(`  FAIL  ${message}`);
+  console.log("\nRUN ABORTED — counts below are partial.");
+  console.log(`\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+}
+process.on("unhandledRejection", (e) => stop(`unhandled rejection — ${e?.message ?? e}`));
+
+/* ── the measures ─────────────────────────────────────────────────── */
+/* [its name in a ceilings file, what a failure calls it, where it is
+   kept: at every size, on the phone only, or for a thing that opens] */
+const MEASURES = [
+  ["sideways", "px of sideways scroll", "all"],
+  ["small", "controls under 44 px", "all"],
+  ["tiny", "pieces of text under 12 px", "all"],
+  ["words", "words of interface", "all"],
+  ["first", "controls in the first screen", "all"],
+  ["screens", "screens tall", "all"],
+  ["tabs", "tabs in the bar", "phone"],
+  ["depth", "levels down", "opens"],
+  ["layers", "dialogs open at once", "opens"],
+];
+/* The one measure that is not exact from machine to machine: a
+   paragraph that wraps a line sooner or later moves a long page by a
+   tenth of a screen. */
+const TOLERANCE = { screens: 0.1 };
+const keysFor = (task) => MEASURES.filter(([, , where]) => where === "all" || (where === "phone" && task.size === "390" && !task.state) || (where === "opens" && task.state)).map(([k]) => k);
+const CALLED = Object.fromEntries(MEASURES.map(([k, w]) => [k, w]));
+
+/* ── which build is this ──────────────────────────────────────────── */
+const site = (await import(pathToFileURL(join(ROOT, "src", "_data", "site.js")).href)).default;
+const BUILD = site.accounts.enabled ? "on" : "off";
+/* node:http, not fetch (release-check says why: an unread fetch body on
+   a socket the server closes can kill Node 22). */
+const fetchText = (url) => new Promise((ok) => {
+  const req = httpGet(url, { timeout: 15000 }, (res) => { let s = ""; res.setEncoding("utf8"); res.on("data", (d) => (s += d)); res.on("end", () => ok({ status: res.statusCode, body: s })); });
+  req.on("error", (e) => ok({ status: 0, body: "", error: e.message }));
+  req.on("timeout", () => { req.destroy(); ok({ status: 0, body: "", error: "timed out" }); });
+});
+console.log(`calm: the accounts-${BUILD} build at ${B}${WRITE ? ", writing ceilings" : ""}`);
+const home = await fetchText(`${B}/`);
+if (home.status !== 200) stop(`${B}/ did not answer (${home.error || home.status}). Serve a built site and set BASE_URL.`);
+/* A build with accounts on names the account service on every page
+   (layouts/base.njk, <meta name="gt-api">; the build's minifier may drop
+   the quotes and put the attributes in another order). */
+const apiTag = (/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i.exec(home.body) || [""])[0];
+const API = ((/\bcontent=["']?([^"'\s>]+)/i.exec(apiTag) || [])[1] || "").replace(/\/$/, "") || null;
+if (!!API !== (BUILD === "on")) {
+  stop(`the site at ${B} was built with accounts ${API ? "on" : "off"}, and this run has GT_ACCOUNTS ${BUILD === "on" ? "set to 1" : "unset"}. Run with the same GT_ACCOUNTS as the build: each build has its own ceilings.`);
+}
+
+/* ── the ceilings ─────────────────────────────────────────────────── */
+const fileOf = (slug) => join(CEILINGS, `${slug}.json`);
+function readCeilings(slug) {
+  try { return JSON.parse(readFileSync(fileOf(slug), "utf8")); } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw new Error(`${relative(HOME, fileOf(slug))} is not JSON: ${e.message}`);
+  }
+}
+/* One size to a line, so a change to a ceiling is a change to one line. */
+function ceilingsText(data) {
+  const lines = ["{"];
+  const head = Object.entries(data).filter(([k]) => k !== "off" && k !== "on");
+  const builds = ["off", "on"].filter((b) => data[b]);
+  head.forEach(([k, v], i) => lines.push(`  ${JSON.stringify(k)}: ${JSON.stringify(v)}${i < head.length - 1 || builds.length ? "," : ""}`));
+  builds.forEach((b, i) => {
+    lines.push(`  ${JSON.stringify(b)}: {`);
+    const sizes = Object.keys(data[b]).sort((x, y) => Number(x) - Number(y));
+    sizes.forEach((s, j) => {
+      const inner = Object.entries(data[b][s]).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ");
+      lines.push(`    ${JSON.stringify(s)}: { ${inner} }${j < sizes.length - 1 ? "," : ""}`);
+    });
+    lines.push(`  }${i < builds.length - 1 ? "," : ""}`);
+  });
+  lines.push("}");
+  return lines.join("\n") + "\n";
+}
+/* Both builds' runs may write at once (release-check runs them side by
+   side): one at a time, each reading a file again before it writes its
+   own half of it. */
+function withLock(fn) {
+  mkdirSync(CEILINGS, { recursive: true });
+  const lock = join(CEILINGS, ".lock");
+  for (let i = 0; ; i++) {
+    try { mkdirSync(lock); break; } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      try { if (Date.now() - statSync(lock).mtimeMs > 30000) rmSync(lock, { recursive: true, force: true }); } catch {}
+      if (i > 400) throw new Error(`${relative(HOME, lock)} is held by another run; remove it if none is running`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+  try { return fn(); } finally { rmSync(lock, { recursive: true, force: true }); }
+}
+
+/* ── opening a page ───────────────────────────────────────────────── */
+const browser = await chromium.launch();
+const pageErrors = [];
+
+/* The clock. Every page opens at the same instant (DAY). Some things on
+   a page come or go by a timer (a note that leaves after four seconds,
+   a text marked as read a second after its end is seen), so a page
+   measured a little sooner on one run and a little later on the next
+   would give two answers. Each is measured at rest instead: as it
+   stands ten minutes on, with the timers due by then run and the
+   seconds after them played out.
+
+   For a page, and for a thing opened by a press, the clock is the
+   browser's own and only its timers are brought forward (LATER in
+   measure.mjs): frames stay frames, so the page's scroll code runs in
+   a visitor's order. Where the gate types a test, the clock is
+   Playwright's, which can be stopped between keys, so the test is
+   typed at the same speed on any machine. (Not everywhere: that clock
+   makes a frame a timer, and a page that sets one thing both from a
+   frame and from what it watches then ends up either way.) */
+const AT = (minutes) => new Date(Date.parse(DAY) + minutes * 60000);
+async function rest(page, quiet, typed) {
+  await quiet();
+  if (typed) await page.clock.pauseAt(AT(10));
+  /* Twice: what the timers asked the network for, and what its answers set going. */
+  for (let i = 0; i < 2; i++) {
+    if (typed) await page.clock.runFor(1500);
+    else await page.evaluate(() => window.__calmLater());
+    await page.evaluate(nextFrame);
+    await quiet();
+  }
+}
+
+async function open(task) {
+  const ctx = await browser.newContext({ ...SIZES[task.size], serviceWorkers: "block", reducedMotion: "reduce", colorScheme: "light", locale: "en-US", timezoneId: "UTC" });
+  await ctx.addInitScript(SAME_DICE);
+  if (task.typed) await ctx.clock.install({ time: AT(0) });
+  else { await ctx.addInitScript(SAME_DAY); await ctx.addInitScript(LATER); }
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => pageErrors.push(`${task.label}: ${String(e).slice(0, 160)}`));
+  if (API) {
+    /* The account service, unreachable: the same on every run, whether
+       or not another gate has a local one up on that port. By the
+       DevTools protocol, as gate-browser answers its hosts, so the page
+       keeps its HTTP cache. */
+    const cdp = await ctx.newCDPSession(page);
+    cdp.on("Fetch.requestPaused", (e) => { cdp.send("Fetch.failRequest", { requestId: e.requestId, errorReason: "ConnectionRefused" }).catch(() => {}); });
+    await cdp.send("Fetch.enable", { patterns: [{ urlPattern: `${API}/*` }] });
+  }
+  const quiet = watchNetwork(page);
+  const res = await page.goto(B + task.url, { waitUntil: "load", timeout: 45000 });
+  if (!res || res.status() !== 200) throw new Error(`${task.url} answered ${res ? res.status() : "nothing"}: is the page still built? (scripts/lib/calm/pages.mjs)`);
+  if (task.test) {
+    /* The page's own engine on its text, not only the early script's drawing of it. */
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 20000 });
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char") && !/^Loading/.test((document.getElementById("tt-hint") || {}).textContent || ""), null, { timeout: 20000 });
+  }
+  await quiet();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  return { ctx, page, quiet };
+}
+
+const press = (page, task, sel) => (SIZES[task.size].hasTouch ? page.tap(sel, { timeout: 8000 }) : page.click(sel, { timeout: 8000 }));
+
+/* Ten words, typed at the same pace on any machine: the clock is
+   stopped and moved on 75 ms a key (160 wpm, under the speed the engine
+   questions), so the card that follows has the same speed, the same
+   chart and the same lines each time (check-results-card types the same
+   test in real time). */
+async function typeTheTest(page) {
+  const text = await page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await page.clock.pauseAt(AT(3));
+  await page.focus("#tt-input");
+  for (const ch of text) { await page.keyboard.type(ch); await page.clock.runFor(75); }
+  await page.clock.runFor(2000);
+  await page.clock.resume();
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await page.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
+}
+
+async function measure(task) {
+  const { ctx, page, quiet } = await open(task);
+  try {
+    let depth = 0;
+    for (const step of task.steps || []) {
+      if (step.run) await typeTheTest(page);
+      else { await press(page, task, step.press); await page.waitForSelector(step.opens, { state: "visible", timeout: 8000 }); depth++; }
+      await quiet(200);
+    }
+    await page.evaluate(scrollThrough, task.scope || null);
+    await rest(page, quiet, task.typed);
+    const m = await measureAtRest(page, { content: CONTENT, bar: BAR, scope: task.scope || null, keep: WORST });
+    if (m.error) throw new Error(m.error);
+    if (task.state) m.depth = depth;
+    return m;
+  } finally { await ctx.close().catch(() => {}); }
+}
+
+/* ── A. the measure itself ────────────────────────────────────────── */
+console.log("\nA. the measure, on a page with known answers");
+let measureIsSound = false;
+{
+  const ctx = await browser.newContext({ ...SIZES[1440] });
+  const page = await ctx.newPage();
+  await page.setContent(FIXTURE);
+  const m = await page.evaluate(measureInPage, { content: CONTENT, bar: BAR });
+  await ctx.close();
+  const got = { ...m, controls: m.seen ? m.seen.controls : undefined };
+  const off = Object.keys(EXPECT).filter((k) => got[k] !== EXPECT[k]);
+  measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
+    off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
+}
+
+/* ── the work ─────────────────────────────────────────────────────── */
+const tasks = [];
+const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
+for (const p of PAGES) {
+  if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
+  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, label: `${brief(p.url)} at ${size}`, shown: p.url });
+}
+for (const s of STATES) {
+  if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
+  for (const [size, how] of Object.entries(s.at)) {
+    tasks.push({ slug: s.slug, url: s.url, size, test: !!s.test, state: true, steps: how.steps, declared: how.depth, scope: how.scope || s.scope,
+      typed: how.steps.some((x) => x.run), label: `${s.name} at ${size}`, shown: s.name });
+  }
+}
+if (ONLY) for (const slug of ONLY) if (!tasks.some((t) => t.slug === slug)) stop(`--only: nothing named ${slug} is measured in this build (scripts/lib/calm/pages.mjs).`);
+
+const t0 = Date.now();
+{
+  /* The tests that are typed take longest, so they start first. */
+  const queue = [...tasks].sort((a, b) => Number(!!b.typed) - Number(!!a.typed));
+  const lane = async () => {
+    for (let task = queue.shift(); task; task = queue.shift()) {
+      const t = Date.now();
+      try { task.m = await measure(task); } catch {
+        /* Once more: a page that timed out on a busy machine. */
+        try { task.m = await measure(task); task.again = true; } catch (e) { task.error = String(e.message || e).split("\n")[0]; }
+      }
+      task.ms = Date.now() - t;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, lane));
+}
+await browser.close();
+const took = Date.now() - t0;
+
+/* ── judging ──────────────────────────────────────────────────────── */
+const files = new Map();
+for (const slug of new Set(tasks.map((t) => t.slug))) files.set(slug, readCeilings(slug));
+const worstLines = (task, key) => {
+  const w = task.m.worst[key];
+  if (!w || !w.length) return [];
+  const like = (o) => (o.n > 1 ? ` (${o.n} like it)` : "");
+  if (key === "small") return w.map((o) => `${o.name}${like(o)}  ${o.w}x${o.h}${o.text ? `  "${o.text}"` : ""}${o.why || ""}`);
+  if (key === "tiny") return w.map((o) => `${o.name}${like(o)}  ${o.px}px  "${o.text}"`);
+  if (key === "words") return w.map((o) => `${o.name}  ${o.n} words`);
+  if (key === "first") return w.map((o) => `${o.name}  ${o.n} controls`);
+  return [];
+};
+const notes = { made: 0, lowered: 0, canLower: 0 };
+const wanted = new Map();    // slug -> [[size, key, value]] to write
+function judge(task) {
+  if (task.error) { chk(false, `${task.label}: could not be measured`, task.error); return; }
+  const file = files.get(task.slug);
+  const kept = file && file[BUILD] && file[BUILD][task.size];
+  const over = [], under = [], missing = [];
+  for (const key of keysFor(task)) {
+    const value = task.m[key];
+    const ceiling = kept ? kept[key] : undefined;
+    if (typeof ceiling !== "number") { missing.push(key); continue; }
+    if (value > ceiling + (TOLERANCE[key] || 0) + 1e-9) over.push([key, value, ceiling]);
+    else if (value < ceiling - 1e-9) under.push([key, value, ceiling]);
+  }
+  const want = (key, value) => { if (!wanted.has(task.slug)) wanted.set(task.slug, []); wanted.get(task.slug).push([task.size, key, value]); };
+  if (missing.length) {
+    if (WRITE) { for (const key of missing) want(key, task.m[key]); notes.made += missing.length; }
+    else chk(false, `${task.label}: no ceiling yet for ${missing.join(", ")}`, `run with CALM_WRITE=1 in this build, and commit ${relative(HOME, fileOf(task.slug))}`);
+  }
+  for (const [key, value, ceiling] of over) {
+    chk(false, `${task.label}: ${CALLED[key]}: ${value}, and the ceiling is ${ceiling}`, key === "depth" ? `(the standard is ${MAX_DEPTH})` : "");
+    for (const line of worstLines(task, key)) console.log(`          ${line}`);
+  }
+  for (const [key, value, ceiling] of under) {
+    if (WRITE) { want(key, value); notes.lowered++; note(`${task.label}: ${CALLED[key]}: ${ceiling} lowered to ${value}`); }
+    else { notes.canLower++; note(`${task.label}: ${CALLED[key]}: ${value}, under its ceiling of ${ceiling}`); }
+  }
+  if (!over.length && !(missing.length && !WRITE)) {
+    chk(true, task.label, `${keysFor(task).map((k) => `${k} ${task.m[k]}`).join("  ")}${task.again ? "  (measured on a second try)" : ""}`);
+    if (ALL) for (const key of ["small", "tiny"]) for (const line of worstLines(task, key)) console.log(`          ${key}: ${line}`);
+  }
+}
+const section = (title, list) => { if (!list.length) return; console.log(`\n${title}`); for (const t of list) judge(t); };
+section("B. every page at 390x844", tasks.filter((t) => !t.state && t.size === "390"));
+section("C. every page at 1440x900", tasks.filter((t) => !t.state && t.size === "1440"));
+section("D. everything that opens over a page", tasks.filter((t) => t.state));
+
+console.log("\nE. the whole site");
+{
+  const measured = tasks.filter((t) => t.m);
+  const side = measured.filter((t) => t.m.sideways > 0);
+  chk(side.length === 0, "no page scrolls sideways", side.map((t) => `${t.label}: ${t.m.sideways}px`).join("; "));
+  const phones = measured.filter((t) => !t.state && t.size === "390");
+  if (phones.length) {
+    const many = phones.filter((t) => t.m.tabs > MAX_BAR_TABS);
+    chk(many.length === 0, `the phone's bar holds at most ${MAX_BAR_TABS} tabs`, many.length ? many.map((t) => `${t.shown}: ${t.m.tabs}`).join("; ") : `${Math.max(...phones.map((t) => t.m.tabs))} today`);
+    const none = phones.filter((t) => t.m.tabs === 0);
+    chk(none.length === 0, "and it is found on every page (BAR in pages.mjs names it)", none.map((t) => t.shown).join("; "));
+  }
+  const opened = measured.filter((t) => t.state);
+  if (opened.length) {
+    const wrong = opened.filter((t) => t.m.depth !== t.declared);
+    chk(wrong.length === 0, "everything that opens is as many levels down as pages.mjs says", wrong.map((t) => `${t.label}: ${t.m.depth}, declared ${t.declared}`).join("; "));
+    const deep = opened.filter((t) => t.m.depth > MAX_DEPTH);
+    if (deep.length) note(`deeper than the standard's ${MAX_DEPTH} levels today, and held where it is: ${deep.map((t) => `${t.label} (${t.m.depth})`).join("; ")}`);
+  }
+  /* A page that is done meets the standard itself, not only its ceiling. */
+  const finals = measured.filter((t) => (files.get(t.slug) || {}).final === true);
+  const unfinished = finals.filter((t) => t.m.small > 0 || t.m.tiny > 0 || t.m.sideways > 0 || (t.state && t.m.depth > MAX_DEPTH));
+  chk(unfinished.length === 0, `a page marked final has no small control, no tiny text and nothing deeper than ${MAX_DEPTH} levels (${new Set(finals.map((t) => t.slug)).size} marked)`,
+    unfinished.map((t) => `${t.label}: small ${t.m.small}, tiny ${t.m.tiny}${t.state ? `, depth ${t.m.depth}` : ""}`).join("; "));
+  if (!ONLY) {
+    const known = new Set([...PAGES, ...STATES].map((p) => p.slug));
+    const stray = existsSync(CEILINGS) ? readdirSync(CEILINGS).filter((f) => f.endsWith(".json") && !known.has(f.slice(0, -5))) : [];
+    chk(stray.length === 0, "every ceilings file belongs to a page that is measured", stray.join(", "));
+  }
+  chk(pageErrors.length === 0, "no page threw an error while it was measured", [...new Set(pageErrors)].slice(0, 3).join(" | "));
+}
+
+/* ── writing ──────────────────────────────────────────────────────── */
+if (WRITE && wanted.size && !measureIsSound) {
+  chk(false, "no ceilings written: the measure did not read its fixture as written (A), so its numbers cannot be kept");
+} else if (WRITE && wanted.size) {
+  withLock(() => {
+    for (const [slug, changes] of wanted) {
+      const task = tasks.find((t) => t.slug === slug);
+      const data = readCeilings(slug) || (task.state ? { opens: task.shown, page: task.url, final: false } : { page: task.url, final: false });
+      data[BUILD] = data[BUILD] || {};
+      for (const [size, key, value] of changes) {
+        const row = (data[BUILD][size] = data[BUILD][size] || {});
+        /* Never up: only a missing ceiling, or a lower one. */
+        if (typeof row[key] !== "number" || value < row[key]) row[key] = value;
+      }
+      /* The measures in the order they are listed above. */
+      for (const size of Object.keys(data[BUILD])) {
+        const row = data[BUILD][size];
+        data[BUILD][size] = Object.fromEntries([...MEASURES.map(([k]) => k).filter((k) => k in row), ...Object.keys(row).filter((k) => !(k in CALLED))].map((k) => [k, row[k]]));
+      }
+      const tmp = `${fileOf(slug)}.${process.pid}.tmp`;
+      writeFileSync(tmp, ceilingsText(data));
+      renameSync(tmp, fileOf(slug));
+    }
+  });
+}
+
+/* ── the last run, kept ───────────────────────────────────────────── */
+try {
+  const dir = join(HOME, ".cache", "calm");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${BUILD}.json`), JSON.stringify({ build: BUILD, base: B, day: DAY, seconds: Math.round(took / 1000),
+    results: tasks.map(({ slug, url, size, label, state, m, error, ms }) => ({ slug, url, size, label, state: !!state, ms, error, ...(m || {}) })) }, null, 1));
+} catch { /* a tree that cannot be written to: the run still counts */ }
+
+if (TABLE) {
+  const cell = (t, k) => (t && t.m ? String(t.m[k]) : "-");
+  const rows = [...new Set(tasks.map((t) => t.slug))].map((slug) => {
+    const a = tasks.find((t) => t.slug === slug && t.size === "390"), b = tasks.find((t) => t.slug === slug && t.size === "1440");
+    const one = a || b;
+    return [one.state ? one.shown : one.url.replace(/\?.*$/, (q) => (q.length > 18 ? `${q.slice(0, 17)}…` : q)),
+      ...["small", "tiny", "words", "first", "screens"].flatMap((k) => [cell(a, k), cell(b, k)])];
+  });
+  const head = ["page", "small 390", "1440", "tiny 390", "1440", "words 390", "1440", "first 390", "1440", "screens 390", "1440"];
+  const width = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
+  console.log(`\nThe numbers, accounts ${BUILD}`);
+  for (const r of [head, ...rows]) console.log("  " + r.map((c, i) => (i ? c.padStart(width[i]) : c.padEnd(width[i]))).join("  "));
+}
+
+console.log("");
+if (WRITE) console.log(`ceilings: ${notes.made} made, ${notes.lowered} lowered, in ${relative(HOME, CEILINGS)} (accounts ${BUILD}). Commit them with the change that earned them.`);
+else if (notes.canLower) console.log(`${notes.canLower} ${notes.canLower === 1 ? "ceiling" : "ceilings"} can go down: run again with CALM_WRITE=1 in this build, and commit the files.`);
+console.log(`${tasks.length} measurements in ${Math.round(took / 1000)} s`);
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -49,9 +49,18 @@
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
+   With accounts on the header has a fifth section, Compete, after
+   Library, and it is one more Tab stop.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
-   (needs _site served; an OG_SKIP=1 build is fine) */
+   (needs _site served; an OG_SKIP=1 build is fine; run with the same
+   GT_ACCOUNTS as the build) */
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+
+const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
+const ACCOUNTS = site.accounts.enabled;
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -124,6 +133,12 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  /* The page's own engine on its text, not only the early script's
+     drawing of it: the engine puts focus on the typing input when it
+     starts (typing-engine.js), and on a slower load (the accounts-on
+     build loads more) that came after the focus below and closed the
+     panel. Reported on 13 November 2026, not fixed here. */
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
   await p.focus("#section-button-learn");
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("ArrowDown");
@@ -331,13 +346,16 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  for (let i = 0; i < 11; i++) {
+  /* Practice, Learn, Library, (Compete,) Search, Sound, Theme, Settings, You. */
+  const SECTIONS = ["practice", "learn", "library", ...(ACCOUNTS ? ["compete"] : [])].map((x) => `section-button-${x}`);
+  const ORDER = [...SECTIONS, "header-search", "header-sound", "header-theme", "header-settings", "section-button-you"];
+  for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
-  chk(stops.slice(2, 10).join() === "section-button-practice,section-button-learn,section-button-library,header-search,header-sound,header-theme,header-settings,section-button-you" && !header,
-    "ten Tab stops before the page: skip link, logo, Practice, Learn, Library, Search, Sound, Theme, Settings, You", stops.join(" > "));
+  chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
+    `${ACCOUNTS ? "eleven" : "ten"} Tab stops before the page: skip link, logo, Practice, Learn, Library, ${ACCOUNTS ? "Compete, " : ""}Search, Sound, Theme, Settings, You`, stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");

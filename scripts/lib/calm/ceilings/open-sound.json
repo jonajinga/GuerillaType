@@ -1,0 +1,13 @@
+{
+  "opens": "Sound",
+  "page": "/privacy/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 22, "first": 8, "screens": 0.6, "depth": 2, "layers": 2 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 21, "first": 7, "screens": 0.5, "depth": 1, "layers": 0 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 22, "first": 8, "screens": 0.6, "depth": 2, "layers": 2 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 21, "first": 7, "screens": 0.5, "depth": 1, "layers": 0 }
+  }
+}
