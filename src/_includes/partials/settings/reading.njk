@@ -3,68 +3,27 @@
     Look as the owner asked (7 November 2026). pages/settings-reading.js
     wires it. The reader's text size and Zen are kept on this device, as
     the typing text's size is; the highlights setting is the profile's. -#}
-<section class="settings-section" id="reading" aria-labelledby="reading-title" data-contents-level="1" data-keywords="reader read book highlights notes zen swipe">
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="reading" aria-labelledby="reading-title" data-keywords="reader read book highlights notes zen swipe">
 <header class="settings-section__head">
   <h2 id="reading-title" tabindex="-1">{{ settingsCopy.title("reading") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("reading") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="reader-settings" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("reader-settings") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-readerSize">{{ settingsCopy.label("pref-readerSize") | safe }}</label>
-        <select id="pref-readerSize" aria-describedby="pref-readerSize-hint">
-          {{ settingsCopy.options("pref-readerSize", "3") | safe }}
-        </select>
-        <span class="field__hint" id="pref-readerSize-hint">{{ settingsCopy.hint("pref-readerSize") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-readingFont">{{ settingsCopy.label("pref-readingFont") | safe }}</label>
-        <select id="pref-readingFont" aria-describedby="pref-readingFont-hint">
-          {{ settingsCopy.options("pref-readingFont", "site") | safe }}
-        </select>
-        <span class="field__hint" id="pref-readingFont-hint">{{ settingsCopy.hint("pref-readingFont") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-readerWidth">{{ settingsCopy.label("pref-readerWidth") | safe }}</label>
-        <select id="pref-readerWidth" aria-describedby="pref-readerWidth-hint">
-          {{ settingsCopy.options("pref-readerWidth", "medium") | safe }}
-        </select>
-        <span class="field__hint" id="pref-readerWidth-hint">{{ settingsCopy.hint("pref-readerWidth") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-readerZen-name">{{ settingsCopy.label("pref-readerZen") | safe }}</span><span class="field__hint" id="pref-readerZen-hint">{{ settingsCopy.hint("pref-readerZen") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-readerZen" aria-labelledby="pref-readerZen-name" aria-describedby="pref-readerZen-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-swipePages-name">{{ settingsCopy.label("pref-swipePages") | safe }}</span><span class="field__hint" id="pref-swipePages-hint">{{ settingsCopy.hint("pref-swipePages") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-swipePages" aria-labelledby="pref-swipePages-name" aria-describedby="pref-swipePages-hint" checked><span class="toggle__track"></span></label>
-    </div>
-  </div>
+  {{ row.group("reader-settings") }}
+    {{ row.select("pref-readerSize", { selected: "3" }) }}
+    {{ row.select("pref-readingFont", { selected: "site" }) }}
+    {{ row.select("pref-readerWidth", { selected: "medium" }) }}
+    {{ row.toggle("pref-readerZen") }}
+    {{ row.toggle("pref-swipePages", { checked: true }) }}
+  {{ row.endgroup("reader-settings") }}
 
-  <div class="settings__group settings-group" id="highlight-settings" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("highlight-settings") | safe }}</h3>
-    <div class="settings__row settings__row--block">
-      <p class="field__hint">Select words in the reader, or on the practice page before or after a run, to highlight them in one of four styles and add a note. <a href="/highlights/">All your highlights</a> are on one page, with search and export.</p>
-      {#- The four styles as they look in the theme in use. -#}
+  {{ row.group("highlight-settings") }}
+    {#- The four styles as they look in the theme in use. -#}
+    <div class="settings__row glist__row settings__row--block" data-kind="custom">
       <p class="hl-preview" id="hl-style-preview"><span class="hl-swatch hl-swatch--1">It was the best of times,</span> <span class="hl-swatch hl-swatch--2">it was the worst of times,</span> <span class="hl-swatch hl-swatch--3">it was the age of wisdom,</span> <span class="hl-swatch hl-swatch--4">it was the age of foolishness.</span></p>
-      <p class="hl-preview__names">The four styles, in order: solid line, double line, dotted line, wavy line. Each takes its tint from the theme.</p>
     </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-highlightsWhileTyping">{{ settingsCopy.label("pref-highlightsWhileTyping") | safe }}</label>
-        <select id="pref-highlightsWhileTyping" aria-describedby="pref-highlightsWhileTyping-hint">
-          {{ settingsCopy.options("pref-highlightsWhileTyping", "hidden") | safe }}
-        </select>
-        <span class="field__hint" id="pref-highlightsWhileTyping-hint">{{ settingsCopy.hint("pref-highlightsWhileTyping") | safe }}</span>
-      </div>
-    </div>
-  </div>
+    {{ row.select("pref-highlightsWhileTyping", { selected: "hidden" }) }}
+    {{ row.opens("highlights-all", { label: "All your highlights", href: "/highlights/" }) }}
+  {{ row.endgroup("highlight-settings") }}
 
 </section>

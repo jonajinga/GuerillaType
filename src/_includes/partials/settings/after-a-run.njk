@@ -1,285 +1,123 @@
 {# ═══════════════════════════ After a run ═══════════════════════════ #}
-<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title" data-contents-level="1">
+{% import "partials/settings/row.njk" as row with context %}
+{#- One part of the results card: a handle to drag it by, its name, the
+    arrows that move it, and the switch that shows or hides it. -#}
+{% macro part(p, id) -%}
+      <li class="settings__row glist__row card-part" data-part="{{ p }}" data-kind="toggle">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text glist__label" id="{{ id }}-name">{{ settingsCopy.label(id) | safe }}</span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="{{ id }}" aria-labelledby="{{ id }}-name"><span class="toggle__track"></span></label>
+      </li>
+{%- endmacro %}
+<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title">
 <header class="settings-section__head">
   <h2 id="after-a-run-title" tabindex="-1">{{ settingsCopy.title("after-a-run") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("after-a-run") | safe }}</p>
 </header>
 
-  {#- The results card's layout (the owner's request of 8 November 2026;
-      util/results-layout.js). Every row is written out here, so the
-      search and the command line find each one; pages/settings-card.js
-      puts the parts in the profile's order, saves each change and draws
-      the preview. Edit on the card opens this group over the card. -#}
-  <div class="settings__group settings-group card-editor" id="results-card" data-contents-level="2" data-keywords="results card layout edit customize parts order top row headline">
-    <h3 class="settings-group__title">{{ settingsCopy.title("results-card") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("results-card") | safe }}</p>
-    <div class="card-editor__layout">
-      <figure class="card-editor__preview">
-        <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
-        <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
-      </figure>
-      <div class="card-editor__controls">
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-resultsCard">{{ settingsCopy.label("pref-resultsCard") | safe }}</label>
-          <select id="pref-resultsCard" aria-describedby="pref-resultsCard-hint">
-            {{ settingsCopy.options("pref-resultsCard", "standard", 12) | safe }}
-          </select>
-          <span class="field__hint" id="pref-resultsCard-hint">{{ settingsCopy.hint("pref-resultsCard") | safe }}</span>
-        </div>
-      </div>
-      <h4 class="card-editor__title" id="card-head-title">Top row</h4>
-      <p class="card-editor__sub">Up to four numbers. The first is drawn large.</p>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardHead1">{{ settingsCopy.label("pref-cardHead1") | safe }}</label>
-          <select id="pref-cardHead1">{{ settingsCopy.options("pref-cardHead1", "speed", -1) | safe }}</select>
-        </div>
-      </div>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardHead2">{{ settingsCopy.label("pref-cardHead2") | safe }}</label>
-          <select id="pref-cardHead2">{{ settingsCopy.options("pref-cardHead2", "accuracy", -1) | safe }}</select>
-        </div>
-      </div>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardHead3">{{ settingsCopy.label("pref-cardHead3") | safe }}</label>
-          <select id="pref-cardHead3">{{ settingsCopy.options("pref-cardHead3", "time", -1) | safe }}</select>
-        </div>
-      </div>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardHead4">{{ settingsCopy.label("pref-cardHead4") | safe }}</label>
-          <select id="pref-cardHead4">{{ settingsCopy.options("pref-cardHead4", "", -1) | safe }}</select>
-        </div>
-      </div>
-      <h4 class="card-editor__title" id="card-parts-title">Parts</h4>
-      <p class="card-editor__sub" id="card-parts-hint">Switch a part off to hide it. Drag a part by its handle, or use its arrows, to move it. A number in the top row shows there.</p>
-      <ol class="card-parts" id="card-parts" aria-labelledby="card-parts-title" aria-describedby="card-parts-hint">
-      <li class="settings__row card-part" data-part="speed">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-speed-name">{{ settingsCopy.label("pref-cardShow-speed") | safe }}</span><span class="field__hint" id="pref-cardShow-speed-hint">{{ settingsCopy.hint("pref-cardShow-speed") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-speed", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-speed", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-speed" aria-labelledby="pref-cardShow-speed-name" aria-describedby="pref-cardShow-speed-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="accuracy">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-accuracy-name">{{ settingsCopy.label("pref-cardShow-accuracy") | safe }}</span><span class="field__hint" id="pref-cardShow-accuracy-hint">{{ settingsCopy.hint("pref-cardShow-accuracy") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-accuracy", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-accuracy", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-accuracy" aria-labelledby="pref-cardShow-accuracy-name" aria-describedby="pref-cardShow-accuracy-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="raw">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-raw-name">{{ settingsCopy.label("pref-cardShow-raw") | safe }}</span><span class="field__hint" id="pref-cardShow-raw-hint">{{ settingsCopy.hint("pref-cardShow-raw") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-raw", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-raw", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-raw" aria-labelledby="pref-cardShow-raw-name" aria-describedby="pref-cardShow-raw-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="consistency">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-consistency-name">{{ settingsCopy.label("pref-cardShow-consistency") | safe }}</span><span class="field__hint" id="pref-cardShow-consistency-hint">{{ settingsCopy.hint("pref-cardShow-consistency") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-consistency", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-consistency", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-consistency" aria-labelledby="pref-cardShow-consistency-name" aria-describedby="pref-cardShow-consistency-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="time">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-time-name">{{ settingsCopy.label("pref-cardShow-time") | safe }}</span><span class="field__hint" id="pref-cardShow-time-hint">{{ settingsCopy.hint("pref-cardShow-time") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-time", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-time", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-time" aria-labelledby="pref-cardShow-time-name" aria-describedby="pref-cardShow-time-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="chart">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-chart-name">{{ settingsCopy.label("pref-cardShow-chart") | safe }}</span><span class="field__hint" id="pref-cardShow-chart-hint">{{ settingsCopy.hint("pref-cardShow-chart") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-chart", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-chart", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-chart" aria-labelledby="pref-cardShow-chart-name" aria-describedby="pref-cardShow-chart-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="xp">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-xp-name">{{ settingsCopy.label("pref-cardShow-xp") | safe }}</span><span class="field__hint" id="pref-cardShow-xp-hint">{{ settingsCopy.hint("pref-cardShow-xp") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-xp", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-xp", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-xp" aria-labelledby="pref-cardShow-xp-name" aria-describedby="pref-cardShow-xp-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="pb">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-pb-name">{{ settingsCopy.label("pref-cardShow-pb") | safe }}</span><span class="field__hint" id="pref-cardShow-pb-hint">{{ settingsCopy.hint("pref-cardShow-pb") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-pb", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-pb", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-pb" aria-labelledby="pref-cardShow-pb-name" aria-describedby="pref-cardShow-pb-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="missed">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-missed-name">{{ settingsCopy.label("pref-cardShow-missed") | safe }}</span><span class="field__hint" id="pref-cardShow-missed-hint">{{ settingsCopy.hint("pref-cardShow-missed") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-missed", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-missed", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-missed" aria-labelledby="pref-cardShow-missed-name" aria-describedby="pref-cardShow-missed-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="details">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-details-name">{{ settingsCopy.label("pref-cardShow-details") | safe }}</span><span class="field__hint" id="pref-cardShow-details-hint">{{ settingsCopy.hint("pref-cardShow-details") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-details", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-details", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-details" aria-labelledby="pref-cardShow-details-name" aria-describedby="pref-cardShow-details-hint"><span class="toggle__track"></span></label>
-      </li>
-      <li class="settings__row card-part" data-part="actions">
-        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
-        <span class="card-part__text"><span id="pref-cardShow-actions-name">{{ settingsCopy.label("pref-cardShow-actions") | safe }}</span><span class="field__hint" id="pref-cardShow-actions-hint">{{ settingsCopy.hint("pref-cardShow-actions") | safe }}</span></span>
-        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label("pref-cardShow-actions", "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label("pref-cardShow-actions", "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardShow-actions" aria-labelledby="pref-cardShow-actions-name" aria-describedby="pref-cardShow-actions-hint"><span class="toggle__track"></span></label>
-      </li>
-      </ol>
-      <h4 class="card-editor__title" id="card-chart-title">Chart</h4>
-      <div class="settings__row">
-        <span><span id="pref-cardChartSpeed-name">{{ settingsCopy.label("pref-cardChartSpeed") | safe }}</span><span class="field__hint" id="pref-cardChartSpeed-hint">{{ settingsCopy.hint("pref-cardChartSpeed") | safe }}</span></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardChartSpeed" aria-labelledby="pref-cardChartSpeed-name" aria-describedby="pref-cardChartSpeed-hint"><span class="toggle__track"></span></label>
-      </div>
-      <div class="settings__row">
-        <span><span id="pref-cardChartRaw-name">{{ settingsCopy.label("pref-cardChartRaw") | safe }}</span><span class="field__hint" id="pref-cardChartRaw-hint">{{ settingsCopy.hint("pref-cardChartRaw") | safe }}</span></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardChartRaw" aria-labelledby="pref-cardChartRaw-name" aria-describedby="pref-cardChartRaw-hint"><span class="toggle__track"></span></label>
-      </div>
-      <div class="settings__row">
-        <span><span id="pref-cardChartErrors-name">{{ settingsCopy.label("pref-cardChartErrors") | safe }}</span><span class="field__hint" id="pref-cardChartErrors-hint">{{ settingsCopy.hint("pref-cardChartErrors") | safe }}</span></span>
-        <label class="toggle"><input type="checkbox" id="pref-cardChartErrors" aria-labelledby="pref-cardChartErrors-name" aria-describedby="pref-cardChartErrors-hint"><span class="toggle__track"></span></label>
-      </div>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardChartSmooth">{{ settingsCopy.label("pref-cardChartSmooth") | safe }}</label>
-          <select id="pref-cardChartSmooth" aria-describedby="pref-cardChartSmooth-hint">
-            {{ settingsCopy.options("pref-cardChartSmooth", "light", 12) | safe }}
-          </select>
-          <span class="field__hint" id="pref-cardChartSmooth-hint">{{ settingsCopy.hint("pref-cardChartSmooth") | safe }}</span>
-        </div>
-      </div>
-      <div class="settings__row">
-        <div class="field">
-          <label for="pref-cardChartHeight">{{ settingsCopy.label("pref-cardChartHeight") | safe }}</label>
-          <select id="pref-cardChartHeight">
-            {{ settingsCopy.options("pref-cardChartHeight", "medium", 12) | safe }}
-          </select>
-        </div>
-      </div>
-      <p class="visually-hidden" id="card-editor-status" role="status"></p>
-      </div>
-    </div>
-  </div>
+  {#- The results card's layout opens one level down (plans/quiet.md,
+      phase 4), from this row. -#}
+  {{ row.group("after-a-run-card") }}
+    {{ row.opens("results-card-open", { label: settingsCopy.title("results-card"), sub: "results-card-page", value: "results-card-value" }) }}
+  {{ row.endgroup("after-a-run-card") }}
 
-  <div class="settings__group settings-group" id="auto-advance" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("auto-advance") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("auto-advance") | safe }}</p>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-time-name">{{ settingsCopy.label("pref-autoAdvance-time") | safe }}</span><span class="field__hint" id="pref-autoAdvance-time-hint">{{ settingsCopy.hint("pref-autoAdvance-time") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-time" aria-labelledby="pref-autoAdvance-time-name" aria-describedby="pref-autoAdvance-time-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-words-name">{{ settingsCopy.label("pref-autoAdvance-words") | safe }}</span><span class="field__hint" id="pref-autoAdvance-words-hint">{{ settingsCopy.hint("pref-autoAdvance-words") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-words" aria-labelledby="pref-autoAdvance-words-name" aria-describedby="pref-autoAdvance-words-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-quote-name">{{ settingsCopy.label("pref-autoAdvance-quote") | safe }}</span><span class="field__hint" id="pref-autoAdvance-quote-hint">{{ settingsCopy.hint("pref-autoAdvance-quote") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-quote" aria-labelledby="pref-autoAdvance-quote-name" aria-describedby="pref-autoAdvance-quote-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-adaptive-name">{{ settingsCopy.label("pref-autoAdvance-adaptive") | safe }}</span><span class="field__hint" id="pref-autoAdvance-adaptive-hint">{{ settingsCopy.hint("pref-autoAdvance-adaptive") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-adaptive" aria-labelledby="pref-autoAdvance-adaptive-name" aria-describedby="pref-autoAdvance-adaptive-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-letters-name">{{ settingsCopy.label("pref-autoAdvance-letters") | safe }}</span><span class="field__hint" id="pref-autoAdvance-letters-hint">{{ settingsCopy.hint("pref-autoAdvance-letters") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-letters" aria-labelledby="pref-autoAdvance-letters-name" aria-describedby="pref-autoAdvance-letters-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-custom-name">{{ settingsCopy.label("pref-autoAdvance-custom") | safe }}</span><span class="field__hint" id="pref-autoAdvance-custom-hint">{{ settingsCopy.hint("pref-autoAdvance-custom") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-custom" aria-labelledby="pref-autoAdvance-custom-name" aria-describedby="pref-autoAdvance-custom-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-book-name">{{ settingsCopy.label("pref-autoAdvance-book") | safe }}</span><span class="field__hint" id="pref-autoAdvance-book-hint">{{ settingsCopy.hint("pref-autoAdvance-book") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-book" aria-labelledby="pref-autoAdvance-book-name" aria-describedby="pref-autoAdvance-book-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-lesson-name">{{ settingsCopy.label("pref-autoAdvance-lesson") | safe }}</span><span class="field__hint" id="pref-autoAdvance-lesson-hint">{{ settingsCopy.hint("pref-autoAdvance-lesson") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-lesson" aria-labelledby="pref-autoAdvance-lesson-name" aria-describedby="pref-autoAdvance-lesson-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-drill-name">{{ settingsCopy.label("pref-autoAdvance-drill") | safe }}</span><span class="field__hint" id="pref-autoAdvance-drill-hint">{{ settingsCopy.hint("pref-autoAdvance-drill") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-drill" aria-labelledby="pref-autoAdvance-drill-name" aria-describedby="pref-autoAdvance-drill-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-challenge-name">{{ settingsCopy.label("pref-autoAdvance-challenge") | safe }}</span><span class="field__hint" id="pref-autoAdvance-challenge-hint">{{ settingsCopy.hint("pref-autoAdvance-challenge") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-challenge" aria-labelledby="pref-autoAdvance-challenge-name" aria-describedby="pref-autoAdvance-challenge-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-idiom-name">{{ settingsCopy.label("pref-autoAdvance-idiom") | safe }}</span><span class="field__hint" id="pref-autoAdvance-idiom-hint">{{ settingsCopy.hint("pref-autoAdvance-idiom") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-idiom" aria-labelledby="pref-autoAdvance-idiom-name" aria-describedby="pref-autoAdvance-idiom-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-poem-name">{{ settingsCopy.label("pref-autoAdvance-poem") | safe }}</span><span class="field__hint" id="pref-autoAdvance-poem-hint">{{ settingsCopy.hint("pref-autoAdvance-poem") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-poem" aria-labelledby="pref-autoAdvance-poem-name" aria-describedby="pref-autoAdvance-poem-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-autoAdvance-parable-name">{{ settingsCopy.label("pref-autoAdvance-parable") | safe }}</span><span class="field__hint" id="pref-autoAdvance-parable-hint">{{ settingsCopy.hint("pref-autoAdvance-parable") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoAdvance-parable" aria-labelledby="pref-autoAdvance-parable-name" aria-describedby="pref-autoAdvance-parable-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+  {{ row.group("auto-advance") }}
+    {{ row.toggle("pref-autoAdvance-time") }}
+    {{ row.toggle("pref-autoAdvance-words") }}
+    {{ row.toggle("pref-autoAdvance-quote") }}
+    {{ row.toggle("pref-autoAdvance-adaptive") }}
+    {{ row.toggle("pref-autoAdvance-letters") }}
+    {{ row.toggle("pref-autoAdvance-custom") }}
+    {{ row.toggle("pref-autoAdvance-book") }}
+    {{ row.toggle("pref-autoAdvance-lesson") }}
+    {{ row.toggle("pref-autoAdvance-drill") }}
+    {{ row.toggle("pref-autoAdvance-challenge") }}
+    {{ row.toggle("pref-autoAdvance-idiom") }}
+    {{ row.toggle("pref-autoAdvance-poem") }}
+    {{ row.toggle("pref-autoAdvance-parable") }}
+  {{ row.endgroup("auto-advance") }}
 
   {# The results card's numbers and the speed charts (plans/parity.md,
      section 12, item 9; util/number-look.js). #}
-  <div class="settings__group settings-group" id="results-numbers" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("results-numbers") | safe }}</h3>
-    <div class="settings__row">
-      <span><span id="pref-showDecimals-name">{{ settingsCopy.label("pref-showDecimals") | safe }}</span><span class="field__hint" id="pref-showDecimals-hint">{{ settingsCopy.hint("pref-showDecimals") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showDecimals" aria-labelledby="pref-showDecimals-name" aria-describedby="pref-showDecimals-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-graphsFromZero-name">{{ settingsCopy.label("pref-graphsFromZero") | safe }}</span><span class="field__hint" id="pref-graphsFromZero-hint">{{ settingsCopy.hint("pref-graphsFromZero") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-graphsFromZero" aria-labelledby="pref-graphsFromZero-name" aria-describedby="pref-graphsFromZero-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-statsSummary-name">{{ settingsCopy.label("pref-statsSummary") | safe }}</span><span class="field__hint" id="pref-statsSummary-hint">{{ settingsCopy.hint("pref-statsSummary") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-statsSummary" aria-labelledby="pref-statsSummary-name" aria-describedby="pref-statsSummary-hint"><span class="toggle__track"></span></label>
-    </div>
+  {{ row.group("results-numbers") }}
+    {{ row.toggle("pref-showDecimals") }}
+    {{ row.toggle("pref-graphsFromZero") }}
+    {{ row.toggle("pref-statsSummary") }}
     {# Two extras on the card (9 November 2026), both off by default: a
        teasing remark (engine/teasing.js; the owner's exception to the
        voice, plans/copy.md), and the numbers in the console only. #}
-    {% if held.teasing %}<div class="settings__row">
-      <span><span id="pref-teasing-name">{{ settingsCopy.label("pref-teasing") | safe }}</span><span class="field__hint" id="pref-teasing-hint">{{ settingsCopy.hint("pref-teasing") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-teasing" aria-labelledby="pref-teasing-name" aria-describedby="pref-teasing-hint"><span class="toggle__track"></span></label>
-    </div>{% endif %}
-    <div class="settings__row">
-      <span><span id="pref-glarses-name">{{ settingsCopy.label("pref-glarses") | safe }}</span><span class="field__hint" id="pref-glarses-hint">{{ settingsCopy.hint("pref-glarses") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-glarses" aria-labelledby="pref-glarses-name" aria-describedby="pref-glarses-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+    {% if held.teasing %}{{ row.toggle("pref-teasing") }}{% endif %}
+    {{ row.toggle("pref-glarses") }}
+  {{ row.endgroup("results-numbers") }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9
      November 2026): off until chosen. pages/settings-goal.js saves both
      lists and fills the second with the amounts for the kind chosen. #}
-  <div class="settings__group settings-group" id="daily-goal" data-contents-level="2" data-keywords="daily goal target aim minutes words runs per day today habit practice time">
-    <h3 class="settings-group__title">{{ settingsCopy.title("daily-goal") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-dailyGoal">{{ settingsCopy.label("pref-dailyGoal") | safe }}</label>
-        <select id="pref-dailyGoal" aria-describedby="pref-dailyGoal-hint">
-          {{ settingsCopy.options("pref-dailyGoal", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-dailyGoal-hint">{{ settingsCopy.hint("pref-dailyGoal") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="goal-amount">{{ settingsCopy.label("goal-amount") | safe }}</label>
-        <select id="goal-amount" aria-describedby="goal-amount-hint" disabled>
+  {{ row.group("daily-goal", { row: 'data-keywords="daily goal target aim minutes words runs per day today habit practice time"' }) }}
+    {{ row.select("pref-dailyGoal", { selected: "off" }) }}
+    {% call row.select("goal-amount", { attrs: "disabled" }) %}
           {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
           <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
           {%- endfor %}
-        </select>
-        <span class="field__hint" id="goal-amount-hint">{{ settingsCopy.hint("goal-amount") | safe }}</span>
-      </div>
-    </div>
-  </div>
+    {% endcall %}
+  {{ row.endgroup("daily-goal") }}
 
   {# Result tags (M9). The words come from a fixed list of 24
      (engine/social.js TAGS); pages/settings-personal.js draws them. #}
-  <div class="settings__group settings-group settings-card" id="result-tags" data-contents-level="2">
-    <header class="settings-card__head">
-      <h3 class="settings-group__title">{{ settingsCopy.title("result-tags") | safe }}</h3>
-      <p class="settings-card__sub">{{ settingsCopy.sub("result-tags") | safe }}</p>
-    </header>
-    <div class="tag-chips" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
-    <p class="settings-card__sub" id="tag-picker-status" role="status"></p>
+  {{ row.group("result-tags") }}
+    <div class="settings__row glist__row settings__row--block" data-kind="custom">
+      <div class="tag-chips" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
+    </div>
+    <p class="settings-note" id="tag-picker-status" role="status"></p>
+  {{ row.endgroup("result-tags") }}
+
+  {#- One level down: the results card's layout (the owner's request of
+      8 November 2026; util/results-layout.js). Every row is written out
+      here, so the search and the command line find each one;
+      pages/settings-card.js puts the parts in the profile's order, saves
+      each change and draws the preview. Edit on the card opens this
+      over the card (/settings/#results-card). -#}
+  {{ row.subpage("results-card-page", settingsCopy.title("results-card")) }}
+  <div class="settings__group settings-group glist__group card-editor" id="results-card" data-keywords="results card layout edit customize parts order top row headline">
+    <figure class="card-editor__preview">
+      <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
+      <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
+    </figure>
+    <div class="card-editor__controls">
+      <div class="glist__rows">
+        {{ row.select("pref-resultsCard", { selected: "standard" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-head-title">Top row</h4>
+      <div class="glist__rows">
+        {{ row.select("pref-cardHead1", { selected: "speed" }) }}
+        {{ row.select("pref-cardHead2", { selected: "accuracy" }) }}
+        {{ row.select("pref-cardHead3", { selected: "time" }) }}
+        {{ row.select("pref-cardHead4", { selected: "" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-parts-title">Parts</h4>
+      <ol class="card-parts glist__rows" id="card-parts" aria-labelledby="card-parts-title">
+      {{ part("speed", "pref-cardShow-speed") }}
+      {{ part("accuracy", "pref-cardShow-accuracy") }}
+      {{ part("raw", "pref-cardShow-raw") }}
+      {{ part("consistency", "pref-cardShow-consistency") }}
+      {{ part("time", "pref-cardShow-time") }}
+      {{ part("chart", "pref-cardShow-chart") }}
+      {{ part("xp", "pref-cardShow-xp") }}
+      {{ part("pb", "pref-cardShow-pb") }}
+      {{ part("missed", "pref-cardShow-missed") }}
+      {{ part("details", "pref-cardShow-details") }}
+      {{ part("actions", "pref-cardShow-actions") }}
+      </ol>
+      <h4 class="card-editor__title glist__title" id="card-chart-title">Chart</h4>
+      <div class="glist__rows">
+        {{ row.toggle("pref-cardChartSpeed") }}
+        {{ row.toggle("pref-cardChartRaw") }}
+        {{ row.toggle("pref-cardChartErrors") }}
+        {{ row.select("pref-cardChartSmooth", { selected: "light" }) }}
+        {{ row.select("pref-cardChartHeight", { selected: "medium" }) }}
+      </div>
+      <p class="visually-hidden" id="card-editor-status" role="status"></p>
+    </div>
   </div>
+  {{ row.endsubpage() }}
 </section>

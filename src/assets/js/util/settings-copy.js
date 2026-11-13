@@ -21,8 +21,8 @@
    control listed here, fails.
 
    Plain data and a few small readers, no imports, so the build, the
-   gates and the browser all read the same file. It is large (every
-   hint is here until phase 4 moves the hints to the guide), so a page
+   gates and the browser all read the same file. It is large (it keeps
+   what each setting used to say under its name, for Search), so a page
    script asks for it only when it is about to show these words.
 
    The shape. One block for each category of the Settings page, in page
@@ -30,19 +30,31 @@
 
      category   id        the section's id on the page
                 title     its heading
-                sub       the line under the heading (HTML)
-                newGroup  the group it belongs to once Settings has ten
-                          (decision S1); nothing reads it yet
+                sub       the line that stood under the heading (HTML).
+                          Not printed since phase 4; kept for Search
+                newGroup  the group of Settings it belongs to, of the
+                          ten (decision S1; GROUPS in src/settings.njk
+                          has the same)
                 groups    its groups, in page order
      group      id        the group's id on the page
                 title     its heading, or null where it has none
-                sub       the line under the heading (HTML), or null
-                footnote  the one short note a group may keep after
-                          phase 4; null today
+                sub       the line that stood under the heading (HTML),
+                          or null. Not printed since phase 4; Search
+                          reads it
+                footnote  the one short note under the group's rows
+                          (decision 3), or null; footnoteAccounts is the
+                          note in a build with accounts, where it differs
+                guide     the guide's heading its information button
+                          opens; without one, the heading most of its
+                          controls name
                 controls  its settings, keyed by the control's id
      control    label     its name on the Settings page
-                hint      its explanation there (HTML), or null. Phase 4
-                          moves it to the guide.
+                hint      what the page said under the name (HTML), or
+                          null. Since phase 4 the page shows a name and
+                          a value only, and the guide explains each
+                          setting once (partials/guide/settings.md);
+                          the hint is kept so that Search still finds a
+                          setting by its words
                 guide     the id of the nearest heading in the guide
                           (/guide/#id): the one whose text names the
                           setting, else its category's; null where
@@ -109,6 +121,7 @@ const PROFILE_AND_DATA = {
       title: "Profiles",
       sub: "Each profile keeps its own data on this device.",
       footnote: null,
+      guide: "profile-and-data",
       controls: {},
     },
     {
@@ -116,6 +129,7 @@ const PROFILE_AND_DATA = {
       title: "Presets",
       sub: "Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.",
       footnote: null,
+      guide: "tags-presets-and-favorites",
       controls: {},
     },
     {
@@ -124,13 +138,15 @@ const PROFILE_AND_DATA = {
       sub: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
       subAccounts: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result, or add a profile to your account. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
       footnote: null,
+      guide: "profile-and-data",
       controls: {},
     },
     {
       id: "start-over",
       title: "Start over",
       sub: "These cannot be undone.",
-      footnote: null,
+      footnote: "These cannot be undone.",
+      guide: "profile-and-data",
       controls: {},
     },
   ],
@@ -979,6 +995,13 @@ const LOOK = {
       },
     },
     {
+      id: "background-address",
+      title: null,
+      sub: null,
+      footnote: "Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit.",
+      controls: {},
+    },
+    {
       id: "own-theme",
       title: "Your own theme",
       sub: "Build a palette of your own. The page changes as you pick the colors; save it when you like what you see.",
@@ -1054,7 +1077,7 @@ const READING = {
       id: "highlight-settings",
       title: "Highlights and notes",
       sub: null,
-      footnote: null,
+      footnote: "The four styles, in order: solid line, double line, dotted line, wavy line.",
       controls: {
         "pref-highlightsWhileTyping": {
           label: "Highlights while typing",
@@ -1622,6 +1645,7 @@ const KEYBOARD = {
       sub: null,
       subAccounts: "Both belong to this device: your account does not carry them to your other devices.",
       footnote: null,
+      footnoteAccounts: "Both belong to this device: your account does not carry them to your other devices.",
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
@@ -1661,6 +1685,13 @@ const AFTER_A_RUN = {
   sub: "What happens when a run ends.",
   newGroup: "after-a-run",
   groups: [
+    {
+      id: "after-a-run-card",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
+    },
     {
       id: "results-card",
       title: "Results card",
@@ -1987,6 +2018,7 @@ const AFTER_A_RUN = {
       title: "Result tags",
       sub: "Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.",
       footnote: null,
+      guide: "tags-presets-and-favorites",
       controls: {},
     },
   ],
@@ -2107,7 +2139,8 @@ const PRIVACY = {
       title: null,
       sub: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       subAccounts: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
-      footnote: null,
+      footnote: "This site sets no cookie for tracking, shows no ads, and sells or shares nothing.",
+      guide: "privacy",
       controls: {
         "pref-countVisits": {
           label: "Count my visits",

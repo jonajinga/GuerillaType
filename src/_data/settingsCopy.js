@@ -92,8 +92,7 @@ function footnote(id, vars) {
   const g = groups[id];
   if (!g) throw new Error(`settingsCopy: no group "${id}"`);
   const text = (accounts && g.footnoteAccounts) || g.footnote;
-  if (!text) throw new Error(`settingsCopy: "${id}" has no footnote`);
-  return fill(text, vars);
+  return text ? fill(text, vars) : "";
 }
 
 /* The heading in the guide (/guide/#id) that a group's information

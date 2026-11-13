@@ -1,44 +1,91 @@
 {# ═══════════════════════════ Look ═══════════════════════════ #}
-<section class="settings-section" id="look" aria-labelledby="look-title" data-contents-level="1">
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="look" aria-labelledby="look-title">
 <header class="settings-section__head">
   <h2 id="look-title" tabindex="-1">{{ settingsCopy.title("look") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("look") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="theme" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("theme") | safe }}</h3>
-    <div class="settings__row">
-      <span>Light / dark<span class="field__hint">Switches between your light theme and your dark theme, as the button in the header does. Each keeps the theme you last chose for it.</span></span>
-      <button type="button" class="btn btn--small" onclick="window.toggleTheme && window.toggleTheme()">Toggle</button>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-themeFollowSystem-name">{{ settingsCopy.label("pref-themeFollowSystem") | safe }}</span><span class="field__hint" id="pref-themeFollowSystem-hint">{{ settingsCopy.hint("pref-themeFollowSystem") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-themeFollowSystem" aria-labelledby="pref-themeFollowSystem-name" aria-describedby="pref-themeFollowSystem-hint"><span class="toggle__track"></span></label>
-    </div>
-  {#- The theme grid is one setting: the row above it says which theme is
-      in use, and carries its changed marker and Reset (settings-page.js);
+  {#- The themes are chosen in a picker one level down (plans/quiet.md,
+      phase 4): the Theme row names the theme in use and opens it. The
+      row carries the theme's changed mark and Reset (settings-page.js);
       Reset puts on the site's own Light or Dark. -#}
-  <div class="settings__row settings__row--block settings-theme" id="settings-theme-row">
-    <p class="settings-theme__now"><span id="settings-theme-label">Theme in use</span>: <strong id="settings-theme-name"></strong></p>
-    {# Generated from src/_data/themes.js, as the contrast gate reads it.
-       The themes are chosen here (decision 8 of 31 October); the header
-       only switches light and dark. Each swatch carries its theme's five
-       colors inline, the expanded tokens the theme's own file holds, so
-       the grid needs none of the 188 theme files (only Light and Dark are
-       in global.css). settings-themes.js wires the keys, the filter and
-       the stars. #}
+  {{ row.group("theme") }}
+    {{ row.action("settings-theme-toggle", { label: "Switch between light and dark", attrs: 'onclick="window.toggleTheme && window.toggleTheme()"' }) }}
+    {{ row.toggle("pref-themeFollowSystem") }}
+    {{ row.opens("settings-theme-open", { label: settingsCopy.title("theme"), labelId: "settings-theme-label", sub: "theme-picker", value: "settings-theme-name", row: 'id="settings-theme-row"' }) }}
+    {{ row.select("pref-randomTheme") }}
+    {{ row.opens("theme-builder-open", { label: settingsCopy.title("own-theme"), sub: "theme-builder-more", row: 'id="own-theme"' }) }}
+  {{ row.endgroup("theme") }}
+
+  {# Background picture (plans/parity.md, section 10; dozens of pictures
+     at the owner's request of 1 November 2026). The list, the kinds, the
+     credits and the dimming and blur choices come from
+     engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
+     is the select #pref-background, hidden from sight and from screen
+     readers: the picker one level down is how it is chosen
+     (background-picker.js, wired by settings-boot.js), and the select is
+     what the page's search, its changed marker, its Reset and links to
+     the setting know. Saved per profile like every preference here;
+     look.js shows the picture, live on this page too. Off by default.
+     The dimming and blur rows show only once a picture is chosen. #}
+  {{ row.group("background-settings") }}
+    {% call row.opens("pref-background-open", { label: settingsCopy.label("pref-background"), labelId: "pref-background-label", sub: "background-picker", value: "pref-background-value", row: 'id="pref-background-row"' }) %}
+        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
+          {#- None first: a new profile's select shows it before any script. -#}
+          <option value="">{{ settingsCopy.choice("pref-background", "") | safe }}</option>
+          <option value="own">{{ settingsCopy.choice("pref-background", "own") | safe }}</option>
+          <option value="url">{{ settingsCopy.choice("pref-background", "url") | safe }}</option>
+          {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
+          {% endfor %}
+          <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
+        </select>
+    {% endcall %}
+    {# A random picture after each run (the owner's request of 2 November
+       2026): look.js puts it on when a run is saved. Shown with or
+       without a picture, since it can put one on. #}
+    {% call row.select("pref-randomBackground", { row: 'id="pref-randomBackground-row"' }) %}
+          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+    {% endcall %}
+    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
+  {{ row.endgroup("background-settings") }}
+
+  {#- One level down: the theme picker. Generated from src/_data/themes.js,
+      as the contrast gate reads it. Each swatch carries its theme's five
+      colors inline, the expanded tokens the theme's own file holds, so
+      the grid needs none of the 188 theme files (only Light and Dark are
+      in global.css). settings-themes.js wires the keys, the filter and
+      the stars. -#}
+  {{ row.subpage("theme-picker", settingsCopy.title("theme")) }}
     {% svgSymbol "star", "theme-star" %}
     <div class="theme-grid" id="theme-grid" data-toc-skip>
       <div class="theme-grid__tools">
-        <div class="theme-grid__filters" role="group" aria-label="Show">
-          <button type="button" class="tag-chip" data-theme-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="tag-chip" data-theme-filter="light" aria-pressed="false">Light</button>
-          <button type="button" class="tag-chip" data-theme-filter="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="tag-chip" data-theme-filter="favorites" aria-pressed="false">Favorites</button>
+        <div class="theme-grid__filters seg" role="group" aria-label="Show">
+          <button type="button" class="seg__opt" data-theme-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="seg__opt" data-theme-filter="light" aria-pressed="false">Light</button>
+          <button type="button" class="seg__opt" data-theme-filter="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="seg__opt" data-theme-filter="favorites" aria-pressed="false">Favorites</button>
         </div>
         <input type="search" id="theme-grid-search" class="theme-grid__search" placeholder="Find a theme" aria-label="Find a theme by name" autocomplete="off">
       </div>
-      <p class="field__hint" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
+      <p class="visually-hidden" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
       <p class="theme-grid__status" id="theme-grid-status" role="status"></p>
       <div class="theme-grid__scroll">
       {% for mode in ["light", "dark"] %}
@@ -51,54 +98,21 @@
       {% endfor %}
       </div>
     </div>
-  </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-randomTheme">{{ settingsCopy.label("pref-randomTheme") | safe }}</label>
-        <select id="pref-randomTheme" aria-describedby="pref-randomTheme-hint">
-          {{ settingsCopy.options("pref-randomTheme") | safe }}
-        </select>
-        <span class="field__hint" id="pref-randomTheme-hint">{{ settingsCopy.hint("pref-randomTheme") | safe }}</span>
-      </div>
-    </div>
-  </div>
+  {{ row.endsubpage() }}
 
-  {# Background picture (plans/parity.md, section 10; dozens of pictures
-     at the owner's request of 1 November 2026). The list, the kinds, the
-     credits and the dimming and blur choices come from
-     engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
-     is the select #pref-background, hidden from sight and from screen
-     readers: the grid below is how it is chosen (background-picker.js,
-     wired by settings-boot.js), and the select is what the page's
-     search, its changed marker, its Reset and links to the setting
-     know. Saved per profile like every preference here; look.js shows
-     the picture, live on this page too. Off by default. The dimming and
-     blur rows show only once a picture is chosen. #}
-  <div class="settings__group settings-group" id="background-settings" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("background-settings") | safe }}</h3>
-    <div class="settings__row settings__row--block" id="pref-background-row">
-      <div class="field">
-        <label id="pref-background-label" for="pref-background">{{ settingsCopy.label("pref-background") | safe }}</label>
-        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
-          {#- None first: a new profile's select shows it before any script. -#}
-          <option value="">{{ settingsCopy.choice("pref-background", "") | safe }}</option>
-          <option value="own">{{ settingsCopy.choice("pref-background", "own") | safe }}</option>
-          <option value="url">{{ settingsCopy.choice("pref-background", "url") | safe }}</option>
-          {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
-          {% endfor %}
-          <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
-        </select>
-        <span class="field__hint" id="pref-background-hint">{{ settingsCopy.hint("pref-background", { pictures: backgrounds.length, space: spaceBackgrounds.length, covers: coverSheets.total | num }) | safe }}</span>
+  {#- One level down: the background picker, with your own picture and a
+      picture from an address under it. -#}
+  {{ row.subpage("background-picker", settingsCopy.label("pref-background")) }}
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
-            <div class="bg-grid__filters" role="group" aria-label="Show">
-              <button type="button" class="tag-chip" data-bg-filter="all" aria-pressed="true">All</button>
-              <button type="button" class="tag-chip" data-bg-filter="light" aria-pressed="false">Light pictures</button>
-              <button type="button" class="tag-chip" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
+            <div class="bg-grid__filters seg" role="group" aria-label="Show">
+              <button type="button" class="seg__opt" data-bg-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="seg__opt" data-bg-filter="light" aria-pressed="false">Light pictures</button>
+              <button type="button" class="seg__opt" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
             </div>
             <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
           </div>
-          <p class="field__hint" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
+          <p class="visually-hidden" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
           <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
           {#- Filled by background-picker.js. The box has a fixed height, so
               filling it moves nothing else on the page. -#}
@@ -107,112 +121,37 @@
         {#- Your picture (own-picture.js; plans/parity.md, section 12,
             item 10). Wired by settings-boot.js. -#}
         <div class="own-picture" id="own-picture">
-          <p class="field__hint" id="own-picture-hint">Your picture: a file from this device, behind every page. A {{ backgrounds.ownTypes }} file of up to {{ backgrounds.ownMaxMb }} MB, made smaller in this browser to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side. It is kept in this browser only, for this profile: it is never uploaded or synced, and it is left out of backups and of the settings file. On another device this profile has no picture until you choose one there.</p>
           <div class="own-picture__actions">
-            <button type="button" class="btn btn--small" id="own-picture-choose" aria-describedby="own-picture-hint">Choose a picture</button>
+            <button type="button" class="btn btn--small" id="own-picture-choose">Choose a picture</button>
             <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
             <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
           </div>
-          <p class="field__hint own-picture__status" id="own-picture-status" role="status"></p>
+          <p class="settings-note own-picture__status" id="own-picture-status" role="status"></p>
         </div>
         {% for b in backgrounds %}
-        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
+        <p class="settings-note background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
         {% endfor %}
         {#- A Space picture's credit line, exactly as its source gives it,
             then its source page and its license. -#}
         {% for b in spaceBackgrounds %}
-        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}. Credit: {{ b.creditLine }} <a href="{{ b.page }}" rel="noopener">{{ b.sourceName }}</a>, {% if b.licenseUrl %}<a href="{{ b.licenseUrl }}" rel="noopener license">{{ b.license }}</a>{% else %}{{ b.license }}{% endif %}.</p>
+        <p class="settings-note background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}. Credit: {{ b.creditLine }} <a href="{{ b.page }}" rel="noopener">{{ b.sourceName }}</a>, {% if b.licenseUrl %}<a href="{{ b.licenseUrl }}" rel="noopener license">{{ b.license }}</a>{% else %}{{ b.license }}{% endif %}.</p>
         {% endfor %}
-      </div>
-    </div>
-    {# A random picture after each run (the owner's request of 2 November
-       2026): look.js puts it on when a run is saved. Shown with or
-       without a picture, since it can put one on. #}
-    <div class="settings__row" id="pref-randomBackground-row">
-      <div class="field">
-        <label for="pref-randomBackground">{{ settingsCopy.label("pref-randomBackground") | safe }}</label>
-        <select id="pref-randomBackground" aria-describedby="pref-randomBackground-hint">
-          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
-          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
-        </select>
-        <span class="field__hint" id="pref-randomBackground-hint">{{ settingsCopy.hint("pref-randomBackground") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-backgroundDim-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundDim">{{ settingsCopy.label("pref-backgroundDim") | safe }}</label>
-        <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
-          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-backgroundDim-hint">{{ settingsCopy.hint("pref-backgroundDim") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-backgroundBlur-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundBlur">{{ settingsCopy.label("pref-backgroundBlur") | safe }}</label>
-        <select id="pref-backgroundBlur" aria-describedby="pref-backgroundBlur-hint">
-          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-backgroundBlur-hint">{{ settingsCopy.hint("pref-backgroundBlur") | safe }}</span>
-      </div>
-    </div>
-    {# The picture's brightness, saturation and opacity (backdrop.js), for
-       any picture, shown with the dimming and blur once one is chosen. #}
-    <div class="settings__row" id="pref-backgroundBrightness-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundBrightness">{{ settingsCopy.label("pref-backgroundBrightness") | safe }}</label>
-        <select id="pref-backgroundBrightness" aria-describedby="pref-backgroundBrightness-hint">
-          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-backgroundBrightness-hint">{{ settingsCopy.hint("pref-backgroundBrightness") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-backgroundSaturation-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundSaturation">{{ settingsCopy.label("pref-backgroundSaturation") | safe }}</label>
-        <select id="pref-backgroundSaturation" aria-describedby="pref-backgroundSaturation-hint">
-          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-backgroundSaturation-hint">{{ settingsCopy.hint("pref-backgroundSaturation") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-backgroundOpacity-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundOpacity">{{ settingsCopy.label("pref-backgroundOpacity") | safe }}</label>
-        <select id="pref-backgroundOpacity" aria-describedby="pref-backgroundOpacity-hint">
-          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-backgroundOpacity-hint">{{ settingsCopy.hint("pref-backgroundOpacity") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-backgroundFit-row" hidden>
-      <div class="field">
-        <label for="pref-backgroundFit">{{ settingsCopy.label("pref-backgroundFit") | safe }}</label>
-        <select id="pref-backgroundFit" aria-describedby="pref-backgroundFit-hint">
-          {{ settingsCopy.options("pref-backgroundFit", "cover") | safe }}
-        </select>
-        <span class="field__hint" id="pref-backgroundFit-hint">{{ settingsCopy.hint("pref-backgroundFit") | safe }}</span>
-      </div>
-    </div>
     {# A picture from an address (the owner's decision of 9 November
-       2026): off unless chosen, and the line under it says what that
-       costs. backdrop.js shows it with no referrer. #}
-    <div class="settings__row" id="pref-backgroundUrl-row">
-      <div class="field">
-        <label for="pref-backgroundUrl">{{ settingsCopy.label("pref-backgroundUrl") | safe }}</label>
-        <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-hint">
-        <p class="own-picture__actions"><button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button></p>
-        <span class="field__hint" id="pref-backgroundUrl-hint">{{ settingsCopy.hint("pref-backgroundUrl") | safe }}</span>
-        <p class="field__hint" id="pref-backgroundUrl-status" role="status"></p>
+       2026): off unless chosen. backdrop.js shows it with no referrer. #}
+    {{ row.group("background-address") }}
+    <div class="settings__row glist__row settings__row--block" id="pref-backgroundUrl-row" data-kind="custom">
+      <label class="glist__label" for="pref-backgroundUrl">{{ settingsCopy.label("pref-backgroundUrl") | safe }}</label>
+      <div class="settings-url">
+        <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-status">
+        <button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button>
       </div>
     </div>
-  </div>
+    <p class="settings-note" id="pref-backgroundUrl-status" role="status"></p>
+    {{ row.endgroup("background-address") }}
+  {{ row.endsubpage() }}
 
-  <div class="settings__group settings-group" id="own-theme" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("own-theme") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("own-theme") | safe }}</p>
-  <details class="settings-more" id="theme-builder-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Build a theme</summary>
+  {#- One level down: a theme of your own. -#}
+  {{ row.subpage("theme-builder-more", settingsCopy.title("own-theme")) }}
     <div class="theme-builder" id="theme-builder">
       <div class="theme-builder__grid">
         <label class="theme-builder__swatch">
@@ -279,7 +218,6 @@
         <ul id="theme-builder-saved-list"></ul>
       </div>
     </div>
-  </details>
-  </div>
+  {{ row.endsubpage() }}
 
 </section>

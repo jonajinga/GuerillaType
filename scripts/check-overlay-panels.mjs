@@ -109,7 +109,9 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("./lib/gate-browser.mjs");
+const { chromium, settingsAsBuilt } = await import("./lib/gate-browser.mjs");
+/* Settings as a visitor has it: one group at a time. */
+settingsAsBuilt();
 const browser = await chromium.launch();
 const DESK = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };

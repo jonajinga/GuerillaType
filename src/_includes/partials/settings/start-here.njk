@@ -1,12 +1,29 @@
-<section class="settings-start" id="start-here" aria-labelledby="start-here-title" data-contents-level="1">
-  <h2 class="settings-start__title" id="start-here-title">{{ settingsCopy.title("start-here") | safe }}</h2>
-  <p class="settings-start__sub">{{ settingsCopy.sub("start-here") | safe }}</p>
-  <ul class="settings-start__list">
-    <li><a class="settings-start__item" href="#theme"><span class="settings-start__name">{{ settingsCopy.title("theme") | safe }}</span><span class="settings-start__value" data-start-for="theme"></span></a></li>
-    <li><a class="settings-start__item" href="#set-layout"><span class="settings-start__name">{{ settingsCopy.label("set-layout", "start") | safe }}</span><span class="settings-start__value" data-start-for="set-layout"></span></a></li>
-    <li><a class="settings-start__item" href="#set-language"><span class="settings-start__name">{{ settingsCopy.label("set-language", "start") | safe }}</span><span class="settings-start__value" data-start-for="set-language"></span></a></li>
-    <li><a class="settings-start__item" href="#pref-typingFont"><span class="settings-start__name">{{ settingsCopy.label("pref-typingFont", "start") | safe }}</span><span class="settings-start__value" data-start-for="pref-typingFont"></span></a></li>
-    <li><a class="settings-start__item" href="#set-live-wpm"><span class="settings-start__name">{{ settingsCopy.label("set-live-wpm", "start") | safe }}</span><span class="settings-start__value" data-start-for="set-live-wpm"></span></a></li>
-    <li><a class="settings-start__item" href="#pref-soundTheme"><span class="settings-start__name">{{ settingsCopy.label("pref-soundTheme", "start") | safe }}</span><span class="settings-start__value" data-start-for="pref-soundTheme"></span></a></li>
-  </ul>
-</section>
+{#- The top level of Settings: its ten groups (plans/quiet.md, S1). Each
+    row names a group and, where the old "Start here" showed a value,
+    shows that value at the right; settings-page.js fills the values
+    (data-start-for names the control, or "theme", "profile", "account").
+    The list keeps the id start-here, so a link to it still lands.
+
+    A row is a link to its group's first section, so with scripts off it
+    goes there down the page. With scripts on, settings-page.js shows
+    that group alone: beside this list on a computer, in place of it on
+    a phone. The groups and the sections each holds are GROUPS in
+    src/settings.njk. -#}
+<nav class="settings-groups" id="start-here" aria-label="Settings groups">
+  <div class="glist">
+    {%- for block in settingsBlocks %}
+    <div class="glist__group">
+      <ul class="glist__rows">
+        {%- for g in block %}{% if site.accounts.enabled or not g.accountsOnly %}
+        <li><a class="glist__row" href="#{{ g.id }}" data-settings-group="{{ g.id }}"><span class="glist__icon">{% inlineSvg g.icon %}</span><span class="glist__label">{{ settingsCopy.title(g.id) | safe }}</span>{% if g.value %}<span class="glist__value" data-start-for="{{ g.value }}"></span>{% endif %}<span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </div>
+    {%- endfor %}
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row settings-changed" id="settings-changed-only" aria-pressed="false"><span class="glist__icon">{% inlineSvg "sliders-horizontal" %}</span><span class="glist__label">Show only changed</span><span class="glist__value settings-changed__count" id="settings-changed-count"></span></button>
+      </div>
+    </div>
+  </div>
+</nav>
