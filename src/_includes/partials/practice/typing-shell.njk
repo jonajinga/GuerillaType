@@ -28,7 +28,17 @@
    stage before any module loads, so the text and the cursor are in the
    first paint; practice-boot.js then types against those very words.
    A quote, a book page and a lesson's set text are drawn the same way,
-   as soon as their data arrives. #}
+   as soon as their data arrives.
+
+   The test bar, More, the phone sheet, Test rules, Modifiers and the
+   place for the results card are files of their own in
+   partials/practice/shell/ (13 November 2026, so that people reworking
+   them do not meet in this file); More is included by the bar it sits
+   in. A part keeps the indent it had here, so its include stands at the
+   margin, on a line of its own, and the line break after it is the blank
+   line that followed the part. A variable set inside a part stays in
+   that part. A gate that reads this file as text reads it with the
+   parts in place, through scripts/lib/page-source.mjs. #}
 <div class="practice-page">
   {# The page's heading, for a screen reader: it names the test, and
      practice-boot.js rewrites it for each one (and, on the practice

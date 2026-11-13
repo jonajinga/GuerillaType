@@ -13,6 +13,15 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     exactly as it was before the redesign: settings-boot.js finds each
     control by its id, and the gates do too.
 
+    Each category is a file of its own in _includes/partials/settings/,
+    named for its section's id, and this file includes them in page
+    order (13 November 2026, so that people changing different
+    categories do not meet in one file). An include stands on a line of
+    its own, and the line break after it is the blank line between two
+    categories. A variable set inside a part stays in that part. A gate
+    that reads this page as text reads it with the parts in place,
+    through scripts/lib/page-source.mjs.
+
     Where a new setting goes:
       - what a test is (rules, mistakes, assists)    Typing test
       - a test's modifiers and their choices         Modifiers
@@ -38,7 +47,8 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     by its name, its hint and its choices.
 
     A new category is a <section class="settings-section"> with an h2
-    and data-contents-level="1"; a new group with a heading carries
+    and data-contents-level="1", in a file of its own, included below
+    where it belongs; a new group with a heading carries
     data-contents-level="2". The list of sections is made from those
     when the page is built (lib/contents-list.js), so there is no list
     to keep in step; check-contents fails if a heading is left out.

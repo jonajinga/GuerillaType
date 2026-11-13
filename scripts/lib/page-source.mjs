@@ -32,12 +32,12 @@
  * own way (another root, line ends made the same); without one, files are
  * read as UTF-8 from this checkout.
  *
- * How an include is written, so that the parts put back are the page:
- * the tag stands where the part stood, at the margin, and a part keeps
- * the indent it had in the page. The line break after the tag is the
- * blank line that followed the part. A tag that ends "-%}" takes the
- * white space after it, as Nunjucks does, and "{%-" the white space
- * before it. */
+ * How an include of a part is written: on a line of its own, at the
+ * margin, where the part stood. A part keeps the indent it had in the
+ * page, and ends with one line break; the line break after the tag is
+ * then the blank line that followed the part. A tag that ends "-%}"
+ * takes the white space after it, as Nunjucks does, and "{%-" the white
+ * space before it; no include needs either today. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";

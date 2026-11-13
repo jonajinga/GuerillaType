@@ -10,6 +10,14 @@ cta:
     - { label: "Open the lessons", url: "/lessons/" }
 ---
 
+{#- Each section is a file of its own in _includes/partials/guide/, named
+    for the id its heading has on the page (/guide/#stats is
+    partials/guide/stats.md), and included below in page order
+    (13 November 2026, so that people rewriting different sections do
+    not meet in one file). The line break after an include is the blank
+    line between two sections. A variable set inside a part stays in
+    that part. src/_data/faqIndex.js and the gates read the guide with
+    the parts in place, through scripts/lib/page-source.mjs. -#}
 <div class="guide-search">
   <span class="guide-search__icon" aria-hidden="true">⌕</span>
   <input
@@ -45,7 +53,8 @@ cta:
 {% include "partials/guide/speeches.md" %}
 {% include "partials/guide/songs.md" %}
 {% include "partials/guide/self-talk.md" %}
-{% include "partials/guide/facts.md" %}{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
+{% include "partials/guide/facts.md" %}
+{% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
 {% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
 {% include "partials/guide/reading.md" %}
@@ -65,4 +74,4 @@ cta:
 {% include "partials/guide/privacy.md" %}
 {% include "partials/guide/troubleshooting.md" %}
 {% include "partials/guide/faq.md" %}
-{% include "partials/guide/where-to-go-next.md" -%}
+{% include "partials/guide/where-to-go-next.md" %}
