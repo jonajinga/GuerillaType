@@ -6,73 +6,79 @@ pageSlug: totals
 ---
 {#
   Site totals (engine/site-totals.js; plans/stats-and-profiles.md,
-  section 4). Painted by pages/totals-boot.js from GET /totals on the
-  account service. Every number's place is in the markup, so nothing
-  moves when the numbers come. A figure from fewer than ten runs reads
-  "Too few", and the note under the table says why. Names for the modes, word lists and layouts come
+  section 4; plans/quiet.md, decision 3). Painted by
+  pages/totals-boot.js from GET /totals on the account service. Every
+  number's place is in the markup, so nothing moves when the numbers
+  come. A figure from fewer than ten runs reads "Too few".
+
+  The page is figures and their names. What is counted, what is left
+  out and why is in the guide, behind the information button, and on
+  the privacy page. Names for the modes, word lists and layouts come
   from the build's own data, below.
+
+  The six figures are one grouped list; the segmented control chooses
+  the period, and the list shows that period's figure in each row. All
+  four periods are in the markup, and the root's data-range says which
+  one is shown.
 #}
 {%- set ROWS = [["done", "Runs finished"], ["early", "Runs ended early"], ["restarts", "Restarts"], ["chars", "Characters typed"], ["keys", "Keystrokes"], ["secs", "Time typed"]] -%}
-{%- set COLS = [["today", "Today"], ["week", "Last 7 days"], ["year", "This year"], ["all", "All time"]] -%}
-<header class="page__head">
-  <h1>Site totals</h1>
-</header>
-
-<div class="totals" data-totals data-api="{{ site.accounts.api }}">
-  <p class="totals__lede">What everyone has typed here together. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted, and a figure from fewer than ten runs is not shown. <a href="/privacy/#site-totals">What is sent, and how to keep your runs out</a>.</p>
+{%- set COLS = [["today", "Today"], ["week", "7 days"], ["year", "This year"], ["all", "All time"]] -%}
+<div class="totals" data-totals data-api="{{ site.accounts.api }}" data-range="all">
+  <header class="page-title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading">Site totals</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#site-totals" aria-label="About the site totals">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
   <p class="totals__status" data-totals-status role="status">Loading the totals.</p>
 
-  <section class="totals__section" aria-labelledby="totals-sum">
-    <h2 id="totals-sum">Runs and time</h2>
-    <div class="totals__scroll">
-    <table class="totals__table">
-      <thead><tr><th scope="col"><span class="visually-hidden">Figure</span></th>{% for c in COLS %}<th scope="col">{{ c[1] }}</th>{% endfor %}</tr></thead>
-      <tbody>
-        {%- for r in ROWS %}
-        <tr><th scope="row">{{ r[1] }}</th>{% for c in COLS %}<td data-cell="{{ c[0] }}:{{ r[0] }}">&nbsp;</td>{% endfor %}</tr>
-        {%- endfor %}
-      </tbody>
-    </table>
-    </div>
-    <p class="totals__note">Too few: fewer than ten runs, so not shown.</p>
-  </section>
-
-  <section class="totals__section" aria-labelledby="totals-days">
-    <h2 id="totals-days">Runs a day</h2>
-    <p class="totals__note">The 30 days before today. A day of fewer than ten runs is left empty.</p>
-    <ol class="totals__days" data-days aria-label="Runs on each of the 30 days before today">
-      {%- for i in range(0, 30) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-day-text></span></li>{% endfor %}
-    </ol>
-  </section>
-
-  {%- set SHARES = [["modes", "Kinds of practice"], ["langs", "Word lists"], ["layouts", "Keyboard layouts"]] %}
-  <p class="totals__note totals__note--shares">The shares below count every run before today, so a run just typed never shows on its own.</p>
-  <div class="totals__grid">
-  {%- for s in SHARES %}
-  <section class="totals__section totals__section--share" aria-labelledby="totals-{{ s[0] }}">
-    <h2 id="totals-{{ s[0] }}">{{ s[1] }}</h2>
-    <div class="totals__share-box">
-    <table class="totals__shares" data-shares="{{ s[0] }}">
-      <thead class="visually-hidden"><tr><th scope="col">Name</th><th scope="col">Share of runs</th></tr></thead>
-      <tbody><tr><td colspan="2" class="totals__empty">&nbsp;</td></tr></tbody>
-    </table>
-    </div>
-  </section>
-  {%- endfor %}
+  <div class="seg seg--full totals__range" role="group" aria-label="Period">
+    {%- for c in COLS %}
+    <button type="button" class="seg__opt" data-range-pick="{{ c[0] }}" aria-pressed="{{ 'true' if c[0] == 'all' else 'false' }}">{{ c[1] }}</button>
+    {%- endfor %}
   </div>
 
-  {#- The spread of speed and accuracy: one bar a band, to the busiest
-      band, a band of fewer than ten runs left empty. #}
-  {%- set HISTS = [["wpm", "Speed", 16, "0 wpm", "150 wpm and faster"], ["acc", "Accuracy", 11, "Under 80%", "99% and over"]] %}
-  {%- for h in HISTS %}
-  <section class="totals__section" aria-labelledby="totals-{{ h[0] }}">
-    <h2 id="totals-{{ h[0] }}">{{ h[1] }}</h2>
-    <ol class="totals__days totals__hist" data-hist="{{ h[0] }}" aria-label="{{ h[1] }} of the runs before today, by band">
-      {%- for i in range(0, h[2]) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-band-text></span></li>{% endfor %}
-    </ol>
-    <p class="totals__axis" aria-hidden="true"><span>{{ h[3] }}</span><span>{{ h[4] }}</span></p>
-  </section>
-  {%- endfor %}
+  <div class="glist totals__list">
+    <section class="glist__group" aria-labelledby="totals-sum">
+      <h2 class="visually-hidden" id="totals-sum">Runs and time</h2>
+      <dl class="glist__rows totals__figures">
+        {%- for r in ROWS %}
+        <div class="glist__row"><dt class="glist__label">{{ r[1] }}</dt><dd class="glist__value">{% for c in COLS %}<span data-col="{{ c[0] }}" data-cell="{{ c[0] }}:{{ r[0] }}">&nbsp;</span>{% endfor %}</dd></div>
+        {%- endfor %}
+      </dl>
+    </section>
+
+    <section class="glist__group" aria-labelledby="totals-days">
+      <h2 class="glist__title" id="totals-days">Runs a day, the last 30 days</h2>
+      <ol class="totals__days" data-days aria-label="Runs on each of the 30 days before today">
+        {%- for i in range(0, 30) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-day-text></span></li>{% endfor %}
+      </ol>
+    </section>
+
+    {%- set SHARES = [["modes", "Kinds of practice"], ["langs", "Word lists"], ["layouts", "Keyboard layouts"]] %}
+    <div class="totals__grid">
+    {%- for s in SHARES %}
+    <section class="glist__group" aria-labelledby="totals-{{ s[0] }}">
+      <h2 class="glist__title" id="totals-{{ s[0] }}">{{ s[1] }}</h2>
+      <ul class="glist__rows totals__shares" data-shares="{{ s[0] }}"><li class="totals__share totals__empty">&nbsp;</li></ul>
+    </section>
+    {%- endfor %}
+    </div>
+
+    {#- The spread of speed and accuracy: one bar a band, to the busiest
+        band, a band of fewer than ten runs left empty. #}
+    {%- set HISTS = [["wpm", "Speed", 16, "0 wpm", "150 wpm and faster"], ["acc", "Accuracy", 11, "Under 80%", "99% and over"]] %}
+    {%- for h in HISTS %}
+    <section class="glist__group" aria-labelledby="totals-{{ h[0] }}">
+      <h2 class="glist__title" id="totals-{{ h[0] }}">{{ h[1] }}</h2>
+      <ol class="totals__days totals__hist" data-hist="{{ h[0] }}" aria-label="{{ h[1] }} of the runs before today, by band">
+        {%- for i in range(0, h[2]) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-band-text></span></li>{% endfor %}
+      </ol>
+      <p class="totals__axis" aria-hidden="true"><span>{{ h[3] }}</span><span>{{ h[4] }}</span></p>
+    </section>
+    {%- endfor %}
+  </div>
 </div>
 
 <script type="application/json" id="totals-names">{{ { lists: totalsNames.lists, layouts: totalsNames.layouts } | dump | safe }}</script>
