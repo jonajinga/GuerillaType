@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 28 (2026-11-13): Passkeys
+
+- With accounts on, the Account card has **Passkeys**. Signed in, **Add a passkey** makes one on your device, and after that **Sign in with a passkey** signs you in with your fingerprint, face or screen lock, with no email to wait for and no name to type.
+- A passkey is added to an account that already exists; it never makes one. Every account keeps its email address, so the emailed link, Google or GitHub is the way back if a device is lost. There are no recovery codes.
+- Offered in any browser that supports passkeys; elsewhere the buttons are not shown. An account holds up to 10, each named from the browser that made it (for example, Chrome on Windows), with the day it was added and the day it was last used. Removing one asks for the typed word.
+- The account service keeps a passkey's id, its public key, that name and those two dates, and nothing else; the privacy page says so. It checks each answer itself with the browser's own cryptography: the challenge, the site's address, the signature and the counter.
+- Owner, by hand: nothing. The account service deploys with the push, and makes its two new tables on first use (migration 0012 is there for a fresh database).
+
 ## Release 27 (2026-11-13): Daily picks, and the first and last lines of the books
 
 - Two new lists, **First lines** and **Last lines**, under Library: the first sentence of each book's first paragraph and the last sentence of its last, taken from the texts when the site is built. Plays, books of verse, prefaces, introductions, appendixes and notes are left out, so not every book has a line.

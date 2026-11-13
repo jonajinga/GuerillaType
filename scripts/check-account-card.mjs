@@ -31,6 +31,11 @@
      F. The link works once, and the failure is explained on the page.
      G. New handle, sign out, sign out everywhere, delete account.
      H. None of it touches the profile data in the browser.
+     J. Passkeys, with Chromium's stand-in authenticator: adding one
+        lists it by the browser's name; signed out, it signs in to the
+        same account with no name asked; removing one asks for the typed
+        word. The account service's own tests (workers/api/test/
+        passkey.test.ts) cover what it verifies and refuses.
      I. The sync part of the card, against an imitation of the API: the
         questions keep keyboard focus while sync runs and when answered,
         a question about a deleted profile goes, the status line does
@@ -347,6 +352,62 @@ try {
   chk(/expired or was already used/.test(st.error), "the second use is refused, and the page explains", st.error);
   chk(!new URL(page.url()).search, "the reason is stripped from the address so a refresh does not replay it", page.url());
   chk(st.signedIn && st.handle === firstHandle, "the existing session is not disturbed");
+
+  /* ---- J ---- */
+  console.log("\n## J. Passkeys: add one, sign in with it, remove it");
+  {
+    /* Chromium's own stand-in authenticator: a passkey kept on the
+       device, with the person always confirmed. */
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    const pk = () => page.evaluate(() => ({
+      status: document.getElementById("passkeys-status").textContent,
+      rows: [...document.querySelectorAll("#passkeys-list li")].map((li) => li.textContent.trim()),
+      add: (() => { const b = document.getElementById("passkey-add"); return !!b && b.offsetParent !== null && !b.disabled; })(),
+      signIn: (() => { const b = document.getElementById("signin-passkey"); return !!b && b.offsetParent !== null; })(),
+      about: document.getElementById("passkeys-about").textContent,
+    }));
+    await openSettings();
+    await page.waitForFunction(() => /^No passkeys yet\.$/.test(document.getElementById("passkeys-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    let k = await pk();
+    chk(k.status === "No passkeys yet." && k.rows.length === 0 && k.add, "signed in, the card says there are no passkeys and offers Add a passkey", JSON.stringify(k).slice(0, 200));
+    const workerMax = Number((readFileSync(join(ROOT, "workers", "api", "src", "auth", "passkey.ts"), "utf8").match(/MAX_PASSKEYS = (\d+)/) || [])[1]);
+    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /keeps only its id and public key, a name taken from your browser, and the dates it was added and last used/.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
+    await page.click("#passkey-add");
+    await page.waitForFunction(() => document.querySelectorAll("#passkeys-list li").length === 1, null, { timeout: 15000 }).catch(() => {});
+    k = await pk();
+    st = await cardState();
+    chk(k.rows.length === 1 && /^Chrome on Linux · added [A-Z][a-z]+ \d{1,2}, \d{4} · not used yet\s+Remove$/.test(k.rows[0]) && k.status === `1 of ${workerMax} passkeys.`, "Add a passkey lists it, named from the browser, with the day it was added", `${k.status} | ${k.rows[0]}`);
+    chk(/passkey is added/.test(st.status), "and the page says so", st.status);
+    await page.click("#signout");
+    await page.waitForTimeout(500);
+    k = await pk();
+    chk((await cardState()).signedOut && k.signIn, "signed out, the card offers Sign in with a passkey");
+    apiRequests = [];
+    await page.click("#signin-passkey");
+    await page.waitForFunction(() => !document.getElementById("account-signed-in").hidden, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    st = await cardState();
+    chk(st.signedIn && st.handle === firstHandle && /signed in/i.test(st.status), "the passkey signs in to the same account, with no name asked", `${st.handle} | ${st.status} | ${st.error}`);
+    chk(apiRequests.slice(0, 3).join(", ") === "POST /auth/passkey/options, POST /auth/passkey, GET /auth/me", "by three requests: the challenge, the answer, and who this is", apiRequests.slice(0, 5).join(", "));
+    const sess2 = (await ctx.cookies(API)).find((c) => c.name === "gt_session");
+    chk(!!sess2 && sess2.httpOnly && sess2.sameSite === "Lax", "the session is the same HttpOnly cookie as any other sign-in");
+    await page.waitForFunction(() => /last used/.test(document.getElementById("passkeys-list").textContent), null, { timeout: 10000 }).catch(() => {});
+    k = await pk();
+    chk(k.rows.length === 1 && /· last used [A-Z][a-z]+ \d{1,2}, \d{4}/.test(k.rows[0]), "the list says when it was last used", k.rows[0]);
+    await page.click("#passkeys-list [data-passkey-remove]");
+    await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
+    await page.waitForFunction(() => { const i = document.querySelector("dialog[open] [data-typed-input]"); return !!i && !!i.dataset.word && i.offsetParent !== null; }, null, { timeout: 5000 }).catch(() => {});
+    const ask = await page.evaluate(() => { const d = document.querySelector("dialog[open]"); const box = d.querySelector("[data-typed]:not([hidden]) [data-typed-input]"); const ok = d.querySelector("[data-ok]"); return { word: box ? box.dataset.word : null, off: ok.disabled || ok.getAttribute("aria-disabled") === "true", text: d.textContent.replace(/\s+/g, " ") }; });
+    chk(ask.word === "delete" && ask.off && /for good/.test(ask.text), "Remove asks for the typed word first, and says it is for good", JSON.stringify(ask).slice(0, 160));
+    await confirmOk(page, "dialog[open] [data-ok]");
+    await page.waitForFunction(() => /^No passkeys yet\.$/.test(document.getElementById("passkeys-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    k = await pk();
+    st = await cardState();
+    chk(k.rows.length === 0 && k.status === "No passkeys yet." && /passkey is removed/.test(st.status) && st.signedIn, "the passkey is removed, and the session stays", `${k.status} | ${st.status}`);
+    await cdp.detach().catch(() => {});
+  }
 
   /* ---- G ---- */
   console.log("\n## G. New handle, sign out, sign out everywhere, delete");

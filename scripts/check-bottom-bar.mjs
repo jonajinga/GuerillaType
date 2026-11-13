@@ -538,7 +538,9 @@ console.log("\nH. the Library sheet");
   /* A tap outside it. */
   await p.tap('#tab-bar [data-tab="library"]');
   await p.waitForTimeout(300);
-  await p.touchscreen.tap(195, 120);
+  /* Above the sheet: with fourteen links (release 27) it reaches to about
+     90 px from the top of a 390x844 phone. */
+  await p.touchscreen.tap(195, 40);
   await p.waitForTimeout(250);
   s = await sheet();
   chk(!s.open && s.focusTab && s.url === "/quotes/", "a tap outside it closes it, focus back on the tab", JSON.stringify(s));
