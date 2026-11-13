@@ -166,9 +166,11 @@ const waitSettled = (d, ms = 25000) => d.page.waitForFunction(() => {
   const text = document.getElementById("sync-status").textContent;
   return !document.getElementById("sync-now").disabled && /Synced at|up to date|could not|did not/.test(text);
 }, null, { timeout: ms });
+/* The account's page, /you/account/: the Account card of Settings until
+   the quiet redesign, with the same ids. */
 const openSettings = async (d) => {
-  await d.page.goto(B + "/settings/", { waitUntil: "load" });
-  await d.page.waitForSelector("#account-card");
+  await d.page.goto(B + "/you/account/", { waitUntil: "load" });
+  await d.page.waitForSelector("[data-account-root]");
   await waitSettled(d);
   await settle(150);
 };
@@ -208,7 +210,7 @@ async function signIn(d, email) {
     d.page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }),
     d.page.click("button[type=submit]"),
   ]);
-  await d.page.waitForSelector("#account-card");
+  await d.page.waitForSelector("[data-account-root]");
   await waitSettled(d);
   await settle(150);
 }
@@ -511,7 +513,9 @@ try {
   console.log("\n## F2. Wipe everything while signed in signs out on the server too");
   await signIn(laptop, EMAIL);
   chk((await cardState(laptop)).signedIn, "the laptop is signed in again");
-  await openSettings(laptop);
+  /* Wipe everything is on Settings, under Profile and data. */
+  await laptop.page.goto(B + "/settings/", { waitUntil: "load" });
+  await settle(1200);
   await laptop.page.click("#reset-all");
   await laptop.page.waitForSelector("[data-ok]:visible");
   const wipeWarning = await laptop.page.evaluate(() => document.querySelector("[data-message]").textContent);
@@ -520,7 +524,7 @@ try {
   await settle(800);
   const meAfterWipe = await laptop.page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterWipe === 401, "the server no longer knows the laptop's session", String(meAfterWipe));
-  await laptop.page.goto(B + "/settings/?auth=ok", { waitUntil: "load" });
+  await laptop.page.goto(B + "/you/account/?auth=ok", { waitUntil: "load" });
   await settle(1200);
   chk(!(await cardState(laptop)).signedIn, "so a sign-in marker cannot bring the previous person back");
 

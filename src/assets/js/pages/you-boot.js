@@ -1,0 +1,59 @@
+/* The You pages (plans/quiet.md, the profiles board): /you/account/ and
+   its Passkeys page, /you/friends/, /you/page/, and the identity header
+   of the You section page, /menu/you/. Only in builds with accounts
+   (main.js names these pages, and none of them is built without).
+
+   Three small jobs:
+   1. The information button of each page opens its dialog of fuller
+      help, and a row opens its picker (util/opens.js).
+   2. The account's own pages are wired by pages/account-panel.js, which
+      mounts whichever parts the page holds.
+   3. The header on /menu/you/: the disc with the handle's first letter,
+      the handle, and this browser's level and streak. Signed out the
+      header is not shown (the page's CSS reads html[data-signed-in]),
+      so nothing here asks the account service anything: the handle is
+      the one the session cache already holds. */
+
+import { getAccount, onAccountChange, bootAccount } from "../account.js";
+import { readSession } from "../auth/session.js";
+import { getActive } from "../profiles.js";
+import { mainTrack } from "../engine/skill-summary.js";
+import { currentStreak } from "../engine/public-summary.js";
+import { fillDisc } from "../social/person.js";
+import { wireOpens } from "../util/opens.js";
+
+/* ---- dialogs ---- */
+wireOpens();
+
+/* ---- the account's pages ---- */
+if (document.querySelector("[data-account-root]")) {
+  import("./account-panel.js").then((m) => m.mountAccountPanel()).catch((err) => console.warn("[boot] account", err));
+}
+
+/* ---- the You page's header ---- */
+const head = document.querySelector("[data-you-head]");
+if (head) {
+  const paint = () => {
+    /* The session cache names the person before account.js has read it. */
+    const s = getAccount() || readSession();
+    const handle = (s && s.user && s.user.handle) || "";
+    fillDisc(head.querySelector("[data-you-disc]"), handle);
+    head.querySelector("[data-you-handle]").textContent = handle;
+    /* The level of the track used most lately and the streak as of
+       today, as the Stats row's line counts them (nav.js). */
+    const p = getActive();
+    const tid = p && mainTrack(p);
+    const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
+    const streak = p ? currentStreak(p) : 0;
+    const bits = [];
+    if (cur && cur.l >= 1) bits.push(`Level ${cur.l.toLocaleString()}`);
+    if (streak > 0) bits.push(`${streak.toLocaleString()}-day streak`);
+    const sub = head.querySelector("[data-you-sub]");
+    sub.textContent = bits.join(" · ");
+    sub.hidden = !bits.length;
+  };
+  paint();
+  onAccountChange(paint);
+  window.addEventListener("gt:profiles-saved", paint);
+  bootAccount().then(paint);
+}

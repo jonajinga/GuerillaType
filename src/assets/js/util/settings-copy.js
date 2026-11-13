@@ -84,15 +84,12 @@ const ACCOUNT = {
       title: null,
       sub: null,
       footnote: null,
-      controls: {
-        "account-public-toggle": {
-          label: "Show a public profile",
-          hint: null,
-          guide: "accounts-leaderboards-and-public-profiles",
-          oldNames: [],
-          accountsOnly: true,
-        },
-      },
+      /* The account's controls are on its own pages under You since the
+         quiet redesign (/you/account/, /you/friends/, /you/page/), so
+         Settings holds none: this group is the three rows that lead
+         there. The public page's switch, once "Show a public profile"
+         here, is "Public page" on /you/page/. */
+      controls: {},
     },
   ],
 };

@@ -1,0 +1,139 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your public page",
+  description: "Turn your public page on or off, and choose what it shows. It is off until you turn it on.",
+  pageSlug: "you-page",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/page/" : false),
+  },
+}
+---
+{#- Editing your public page (M4 and release 23; plans/quiet.md, the
+    profiles board): one page of switches. Off until the person turns
+    it on. The information button holds the whole list of what the page
+    shows; it is the same list the account service accepts (anything
+    else is dropped there), so this page cannot promise less than is
+    sent. The pins and the favorites are rows that open a picker. Wired
+    by pages/account-panel.js; the publishing is sync/publish.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="page">
+  {{ you.title("Your public page", "You", "/menu/you/", "page-help", "What your page shows") }}
+
+  {{ you.signedOut("A public page belongs to an account. It stays off until its owner turns it on.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group" id="account-public">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="account-public-toggle-name">Public page</span>
+            <span class="switch"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+        <li id="account-public-link" hidden>
+          <a class="glist__row" id="account-public-href" href="/u/">
+            <span class="glist__label">View your page</span>
+            <span class="glist__value" data-public-path></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {#- Share (TODO 5a): the site's share sheet (share/share.js), with
+            the page's address and nothing else. -#}
+        <li id="account-public-share-row" hidden>
+          <button type="button" class="glist__row" id="account-public-share" data-share data-share-kind="profile" data-share-surface="account">
+            <span class="glist__label">Share</span>
+            <span class="glist__icon" aria-hidden="true">{% inlineSvg "share-2" %}</span>
+          </button>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="account-public-status" role="status" hidden></p>
+    </div>
+
+    {#- What the page shows (release 23; engine/public-summary.js): each
+        part a switch. Shown while the page is on. -#}
+    <section class="glist__group" id="account-public-parts" aria-labelledby="account-public-parts-h" hidden>
+      <h2 class="glist__title" id="account-public-parts-h">Show on my page</h2>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Show my best runs</span><span class="switch"><input type="checkbox" data-pub-part="records"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Show my activity</span><span class="switch"><input type="checkbox" data-pub-part="activity"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Show my achievements</span><span class="switch"><input type="checkbox" data-pub-part="achievements"><span class="switch__track"></span></span></label></li>
+        <li id="account-public-pins" hidden>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="page-pins">
+            <span class="glist__label">Pinned achievements</span>
+            <span class="glist__value" data-pins-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </button>
+        </li>
+        <li><label class="glist__row"><span class="glist__label">Show my favorites</span><span class="switch"><input type="checkbox" data-pub-part="favorites"><span class="switch__track"></span></span></label></li>
+        <li id="account-public-favs" hidden>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="page-favs">
+            <span class="glist__label">Favorites</span>
+            <span class="glist__value" data-favs-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </button>
+        </li>
+        <li><label class="glist__row"><span class="glist__label">Show my library</span><span class="switch"><input type="checkbox" data-pub-part="library"><span class="switch__track"></span></span></label></li>
+      </ul>
+    </section>
+
+    {#- Which of this browser's profiles the page shows. -#}
+    <div class="glist__group" id="account-public-profile" hidden>
+      <ul class="glist__rows">
+        <li><div class="glist__row"><span class="glist__label">Profile shown</span><span class="glist__value" data-public-profile></span></div></li>
+        <li id="account-public-actions" hidden><button type="button" class="glist__row" id="account-public-switch"><span class="glist__label">Show this profile instead</span></button></li>
+      </ul>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="page-pins" aria-labelledby="page-pins-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="page-pins-title">Pinned achievements</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">First</span><select data-pub-pin="0"></select></label>
+            <label class="glist__row"><span class="glist__label">Second</span><select data-pub-pin="1"></select></label>
+            <label class="glist__row"><span class="glist__label">Third</span><select data-pub-pin="2"></select></label>
+          </div>
+          <p class="glist__footnote">Up to three, shown first on your page.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="page-favs" aria-labelledby="page-favs-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="page-favs-title">Favorites</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <label class="glist__row"><span class="glist__label">Book</span><select data-pub-fav="book"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">{{ settingsCopy.label("set-layout", "plain") | safe }}</span><select data-pub-fav="layout"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Language</span><select data-pub-fav="lang"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Test modifier</span><select data-pub-fav="mod0"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Second test modifier</span><select data-pub-fav="mod1"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Third test modifier</span><select data-pub-fav="mod2"><option value="">None</option></select></label>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
+
+  {{ you.help("page-help", "What your page shows", [
+    ["Always", "Your handle, the date your account was made, any badges, your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
+    ["Your choice", "Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first. The books you typed in, your achievements and your favorites, each off until you choose it."],
+    ["Never", "A profile name, an email address, or text you typed."],
+    ["Labeled", "The numbers from this browser are labeled as recorded here, not verified."],
+    ["Off", "Turning the page off deletes it at once."]
+  ], "account-public-what") }}
+</div>
