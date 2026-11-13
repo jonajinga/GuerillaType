@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Larger things to press, and no tiny text (2026-11-13)
+
+- Every button answers a press over at least 44 px, on a computer as on a phone. The small buttons (Type, Start, Reset and the like) look as they did; the space around them that answers a press grew.
+- On Lessons, Drills and Challenges, a press anywhere on a row starts it.
+- Switches are one size everywhere: Settings, Test rules, Modifiers and the phone menu. Off is an outline and on is filled, so the two differ by more than a color.
+- The choices between views are one control, 44 px tall: Course or Training, the boards of the leaderboards, the year or twelve weeks on Stats, first lines or last lines.
+- Test rules, Modifiers, Search quotes, the keyboard shortcuts and the test's setup on a phone share one frame: a title row that stays in view, a 44 px Close, and a body that keeps clear of a phone's rounded corners.
+- The mark in the header, the star on a theme, the stars under a quote, the Close of the install note and the choices on the dictation page are 44 px targets. Dictation's six texts stand in two columns, quotes at the left and words at the right.
+- No text is set under 12 px. Labels, tags, legends and the figures beside charts that were 9 to 11.5 px are 12 px. Some charts on Stats are drawn small on a phone and their labels with them; that waits for the new Stats.
+
 ## Two sentences put right (2026-11-13)
 
 - Stats, under Personal bests: two links had run together, so the line read "Which runs count.which runs set a best." It is one sentence again: "Which runs count and which runs set a best."

@@ -74,7 +74,7 @@ html[data-reading-font="typing"] .reader__text{font-family:var(--font-typing)}
   font-size:1.5em;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;
 }
 .reader__byline{
-  margin:0;font-family:var(--font-sans);font-size:.72em;line-height:1.5;color:var(--fg-2);
+  margin:0;font-family:var(--font-sans);font-size:max(.72em, var(--fs-100));line-height:1.5;color:var(--fg-2);
 }
 .reader__chapter{
   margin:0 0 1.2em;font-family:var(--font-sans);font-weight:var(--fw-semibold, 600);
@@ -116,8 +116,8 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
 .reader[data-kind="quote"] .reader__p::before{content:"\201C"}
 .reader[data-kind="quote"] .reader__p::after{content:"\201D"}
 .reader__after{margin:1em 0 0;text-align:center}
-.reader__after .reader__byline{font-size:.8em}
-.reader__note{margin:.75em 0 0;font-family:var(--font-sans);font-size:.8em;line-height:1.55;color:var(--fg-1)}
+.reader__after .reader__byline{font-size:max(.8em, var(--fs-100))}
+.reader__note{margin:.75em 0 0;font-family:var(--font-sans);font-size:max(.8em, var(--fs-100));line-height:1.55;color:var(--fg-1)}
 
 /* The cursor's place, on the practice page: the word it is on,
    underlined in the accent, with a thin bar before it like the typing
@@ -274,13 +274,13 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .reader__wiki-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--fs-200)}
 .reader__wiki .reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 16rem)}
 .reader__wiki-picture img{display:block;width:100%;height:auto;max-height:18rem;object-fit:contain;margin:0 auto;border-radius:var(--radius-sm)}
-.reader__wiki-picture figcaption{margin:.45em 0 0;font-size:.62em;line-height:1.45;color:var(--fg-2)}
+.reader__wiki-picture figcaption{margin:.45em 0 0;font-size:max(.62em, var(--fs-100));line-height:1.45;color:var(--fg-2)}
 .reader__wiki-newer{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);
   margin:0 0 1em;padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);
-  font-size:.72em;line-height:1.5;color:var(--fg-1);
+  font-size:max(.72em, var(--fs-100));line-height:1.5;color:var(--fg-1);
 }
-.reader__wiki-credit{margin:2.2em 0 0;font-family:var(--font-sans);font-size:.66em;line-height:1.55;color:var(--fg-2);text-align:center}
+.reader__wiki-credit{margin:2.2em 0 0;font-family:var(--font-sans);font-size:max(.66em, var(--fs-100));line-height:1.55;color:var(--fg-2);text-align:center}
 .reader__wiki-credit p{max-width:none;margin:0}
 .reader__wiki a,.reader__wiki-credit a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .reader__wiki a.btn{text-decoration:none}
@@ -311,7 +311,7 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__other-link .icon{width:18px;height:18px}
 /* A fact's source under it (read-boot.js openShort): quiet, in the
    site's own type, as the wiki credit is. */
-.reader__source{margin:1.6em auto 0;font-family:var(--font-sans);font-size:.8em;line-height:1.5;color:var(--text-muted, inherit);text-align:center}
+.reader__source{margin:1.6em auto 0;font-family:var(--font-sans);font-size:max(.8em, var(--fs-100));line-height:1.5;color:var(--text-muted, inherit);text-align:center}
 /* A riddle's answer (notes/rhymes.md): after the riddle, shown only when asked. */
 .reader__answer{margin-top:var(--space-5)}
 .reader__answer-text{margin:0;color:var(--text);font-style:italic}

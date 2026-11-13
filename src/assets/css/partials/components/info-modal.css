@@ -89,7 +89,7 @@
 }
 .info-modal__optional{
   margin-left:.3rem;color:var(--fg-2);font-weight:400;
-  font-family:var(--font-sans);font-size:.85em;
+  font-family:var(--font-sans);font-size:max(.85em, var(--fs-100));
 }
 .feedback-modal__status{
   margin:.4rem 0 0;font-family:var(--font-sans);

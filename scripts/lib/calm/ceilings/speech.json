@@ -2,11 +2,11 @@
   "page": "/speeches/gettysburg-address/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 4, "tiny": 0, "words": 183, "first": 16, "screens": 3.1, "tabs": 5 },
+    "390": { "sideways": 0, "small": 3, "tiny": 0, "words": 183, "first": 16, "screens": 3.1, "tabs": 5 },
     "1440": { "sideways": 0, "small": 6, "tiny": 0, "words": 182, "first": 20, "screens": 2.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 4, "tiny": 0, "words": 184, "first": 18, "screens": 3.1, "tabs": 6 },
+    "390": { "sideways": 0, "small": 3, "tiny": 0, "words": 184, "first": 18, "screens": 3.1, "tabs": 6 },
     "1440": { "sideways": 0, "small": 6, "tiny": 0, "words": 183, "first": 21, "screens": 2.2 }
   }
 }

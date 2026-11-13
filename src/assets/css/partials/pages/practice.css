@@ -79,10 +79,15 @@ html[data-dictation=""] #tt-read-btn{display:none}
 .dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
 .dictation-told{font-style:italic;color:var(--fg-1)}
-.dictation__form{display:grid;gap:var(--space-3);margin:var(--space-3) 0}
-.dictation__form fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
-.dictation__form legend{padding:0;font-weight:600;margin-bottom:.25rem}
-.dictation__form label{display:flex;align-items:center;gap:.5rem}
+.dictation__form{display:grid;gap:var(--space-4);margin:var(--space-3) 0}
+/* Each choice is a 44 px target (the label; it was 22 px). So that ten
+   choices at 44 px make the form no taller than it was, the short ones
+   share a line, and the six texts stand in two columns: quotes at the
+   left, words at the right. */
+.dictation__form fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
+.dictation__form fieldset:first-of-type{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-template-rows:repeat(3, auto);grid-auto-flow:column;gap:0 var(--space-3)}
+.dictation__form legend{padding:var(--space-3) 0 0;font-weight:600;margin-bottom:.25rem}
+.dictation__form label{display:flex;align-items:center;gap:.5rem;min-height:var(--tap-target);margin:0}
 .dictation__voice{min-height:1.6em;color:var(--fg-2)}
 .dictation__go{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 

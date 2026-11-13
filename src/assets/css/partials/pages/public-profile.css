@@ -13,7 +13,7 @@
 .u-profile__badges{list-style:none;display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--space-3) 0 0;padding:0}
 .u-profile__share{margin:var(--space-3) 0 0}
 .u-profile__badges li{
-  font-family:var(--font-sans);font-size:.72rem;
+  font-family:var(--font-sans);font-size:var(--fs-100);
   padding:.2rem .55rem;border:1px solid var(--accent);color:var(--accent);text-transform:none;letter-spacing:normal}
 
 .u-profile__label{margin:var(--space-2) 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
@@ -23,7 +23,7 @@
    a filled tag for what the server checked, an outlined one for what a
    browser said. */
 .u-tag{
-  display:inline-block;font-family:var(--font-sans);font-size:.68rem;letter-spacing:.06em;
+  display:inline-block;font-family:var(--font-sans);font-size:var(--fs-100);letter-spacing:.06em;
   padding:.1rem .45rem;border:1px solid var(--rule);color:var(--fg-2);white-space:nowrap;
 }
 .u-tag--verified{background:var(--accent);border-color:var(--accent);color:var(--bg-0, #fff)}
@@ -31,7 +31,7 @@
 
 .u-bests{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300)}
 .u-bests th{
-  text-align:left;font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);padding:.4rem .5rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+  text-align:left;font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);padding:.4rem .5rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
 .u-bests td{padding:.5rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;vertical-align:baseline}
 @media (max-width:560px){
   .u-bests th:nth-child(4), .u-bests td:nth-child(4){display:none}

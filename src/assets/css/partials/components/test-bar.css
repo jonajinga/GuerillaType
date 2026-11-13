@@ -523,7 +523,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .tt-live-row .live-stats__metric + .live-stats__metric::before{display:none}
 .tt-live-row .live-stats__value{min-width:0;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em;text-align:left}
 .tt-live-row .live-stats__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal}
-.tt-live-row .live-stats__suffix{font-size:.7em}
+.tt-live-row .live-stats__suffix{font-size:max(.7em, var(--fs-100))}
 /* Room held for the widest value, so a number that grows or shrinks
    (9 to 10 words left, 100% to 98%, "second left" at the end) never
    moves a readout to another line, which would move the text. The

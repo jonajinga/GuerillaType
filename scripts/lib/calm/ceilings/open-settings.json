@@ -3,11 +3,11 @@
   "page": "/practice/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 403, "tiny": 19, "words": 7754, "first": 10, "screens": 44.7, "depth": 2, "layers": 1 },
-    "1440": { "sideways": 0, "small": 458, "tiny": 12, "words": 7853, "first": 41, "screens": 35.4, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 77, "tiny": 5, "words": 7754, "first": 10, "screens": 44.7, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 132, "tiny": 8, "words": 7853, "first": 41, "screens": 35.4, "depth": 1, "layers": 1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 406, "tiny": 19, "words": 7886, "first": 8, "screens": 45.6, "depth": 2, "layers": 1 },
-    "1440": { "sideways": 0, "small": 462, "tiny": 12, "words": 7988, "first": 37, "screens": 36, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 77, "tiny": 5, "words": 7886, "first": 8, "screens": 45.6, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 133, "tiny": 8, "words": 7988, "first": 37, "screens": 35.9, "depth": 1, "layers": 1 }
   }
 }

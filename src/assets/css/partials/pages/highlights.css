@@ -85,7 +85,7 @@
 .reader__hl{position:relative}
 .reader__hl[data-count]:not([data-count=""])::after{
   content:attr(data-count);position:absolute;top:2px;right:2px;min-width:1.2em;padding:0 .25em;
-  border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font-size:.65rem;line-height:1.2em;font-weight:var(--fw-semibold, 600);
+  border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);line-height:1.2em;font-weight:var(--fw-semibold, 600);
 }
 /* S: selecting by word. */
 .reader[data-hl-selecting] .reader__body{outline:2px dashed var(--focus);outline-offset:6px}
