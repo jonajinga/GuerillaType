@@ -125,6 +125,7 @@ export function mountTextLayoutSettings({ signal } = {}) {
       message: "It is deleted from this browser. The file on your device stays where it is.",
       confirmLabel: "Delete it",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const m = await mod();

@@ -15,6 +15,7 @@
 
    Usage: node scripts/check-theme-persistence.mjs   (needs _site served on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const PROBE = "--bg-0";
@@ -166,6 +167,8 @@ const delBtn = await p.$("#theme-builder-saved-list [data-delete]");
 chk(!!delBtn, "the saved theme has a Delete button");
 if (delBtn) {
   await delBtn.click();
+  /* Since release 5 a delete for good asks for a typed word first. */
+  await confirmOk(p).catch(() => {});
   await p.waitForTimeout(300);
   const after = await p.evaluate(() => {
     const profiles = JSON.parse(localStorage.getItem("tt:profiles") || "[]");

@@ -1,4 +1,4 @@
-/* Reading and typing times, similar books, Recommended for you, the
+/* Reading and typing times, the
    daily goal and the picture viewer (the owner's requests of 9
    November 2026). One small sheet in every page's bundle, since each
    part shows on several kinds of page. */
@@ -14,31 +14,6 @@
 .reader__time--part{margin:calc(-1 * var(--space-2)) 0 var(--space-4)}
 .lib-summary__basis{color:var(--fg-2)}
 .saved-item__time{white-space:nowrap}
-
-/* ── Similar books, on a book's, a story's or a speech's page ─────── */
-.similar{max-width:36rem;margin:0 auto;padding:0 0 var(--space-8)}
-.similar__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
-.similar__list{list-style:none;margin:0;padding:0}
-.similar__item{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--space-3);padding:var(--space-2) 0}
-.similar__list.lib-list--covers .similar__item{grid-template-columns:32px minmax(0,1fr)}
-.similar .lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);background-color:var(--bg-1);background-repeat:no-repeat}
-.similar .lib-item__cover--none{background:none}
-.similar__cover{overflow:hidden}
-.similar__cover img{display:block;width:32px;height:48px;object-fit:cover}
-.similar .lib-item__main{min-width:0}
-.similar .lib-item__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;color:var(--fg-0);text-decoration:none}
-.similar .lib-item__title:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
-.similar .lib-item__line{margin:.15rem 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
-
-/* ── Recommended for you, on /library/ ────────────────────────────── */
-.rec{max-width:var(--col-list);margin:0 auto var(--space-5)}
-.rec__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
-.rec__sub{margin:var(--space-1) 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.rec__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:var(--space-2) var(--space-4)}
-.rec__item{display:flex;flex-direction:column;min-width:0;padding:var(--space-2) 0}
-.rec__link{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.35;color:var(--fg-0);text-decoration:none}
-.rec__link:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
-.rec__line,.rec__why{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 
 /* ── The daily goal (engine/daily-goal.js) ────────────────────────── */
 /* One quiet line and a thin bar under it, filled to --goal-share. */

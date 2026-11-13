@@ -162,6 +162,8 @@ const CSS_ORDER = [
   "pages/quotes.css",
   "pages/corpus-detail.css",
   "pages/library.css",
+  /* Similar books and Recommended for you: the corpus and item pages. */
+  "pages/library-extras.css",
   /* /wikipedia/: its search, featured article and recent articles. */
   "pages/wikipedia.css",
   "pages/wordlists.css",
@@ -214,8 +216,8 @@ const PAGE_BUNDLES = {
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
-  corpus: ["pages/quotes.css", "pages/list-controls.css"],
-  item: ["pages/corpus-detail.css", "pages/library.css"],
+  corpus: ["pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
+  item: ["pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
   stats: ["pages/stats.css", "pages/contents.css"],

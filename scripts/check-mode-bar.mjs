@@ -733,7 +733,7 @@ for (const path of ["/", "/practice/"]) {
      (the owner's decision of 2 November 2026; check-rules-scope); and
      the input extras' Delete on error (three choices) and Capitals
      (opposite-hand Shift, one switch). */
-  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Delete on error", "Capitals", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) && dlg.boxes === 13 && dlg.radios === 12 && dlg.nums === 3,
+  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Delete on error", "Capitals", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) && dlg.boxes === 13 && dlg.radios === 15 && dlg.nums === 3,
     "O. holding the assists, difficulty, mistakes, delete on error, capitals, backspace, the minimums, where they apply in practice, and strict space", JSON.stringify(dlg));
   await p.click('#tt-rules-dialog input[name="forgiveErrors"] + .toggle__track');
   const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector("[data-rules-now]").textContent }));

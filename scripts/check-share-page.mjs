@@ -300,6 +300,9 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     /* The Wikipedia relay (functions/wikipedia-api/): no imports of its
        own, checked by scripts/check-wikipedia.mjs. */
     "lib/wikipedia/api.js",
+    /* People online (functions/api/online.js, release 6): Umami's count,
+       checked by scripts/check-online.mjs. */
+    "lib/online/count.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -387,7 +390,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js, the share codec, the layout registry or the Wikipedia relay, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

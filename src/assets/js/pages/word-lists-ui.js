@@ -141,10 +141,11 @@ function mount() {
       const l = getWordList(del.dataset.wlDelete);
       if (!l) { draw(); return; }
       const ok = await confirmModal({
-        title: `Delete "${l.name}"?`,
+        title: `Delete “${l.name}”?`,
         message: "The list is deleted from this browser. Your runs on it stay in your stats.",
         confirmLabel: "Delete list",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       deleteWordList(l.id);
