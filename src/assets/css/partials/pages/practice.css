@@ -53,10 +53,6 @@ html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5
 @media (max-width:767.98px){.endurance-resume{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}}
 .endurance-bars{display:flex;align-items:flex-end;gap:2px;height:4rem;margin:.5rem 0;border-bottom:1px solid var(--rule)}
 .endurance-bars__bar{flex:1 1 0;min-width:2px;height:calc(var(--h) * 100%);background:var(--accent);border-radius:2px 2px 0 0}
-.endurance__lengths{list-style:none;margin:var(--space-3) 0;padding:0;display:grid;gap:.5rem}
-.endurance__lengths li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
-.endurance__lengths .btn{min-width:9rem;justify-content:center}
-.endurance__best{color:var(--fg-1);font-size:var(--fs-300)}
 
 /* Dictation (pages/dictation-run.js; release 26). While the attribute is
    empty the text is hidden: a letter shows once it is typed right, and a
@@ -79,17 +75,10 @@ html[data-dictation=""] #tt-read-btn{display:none}
 .dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
 .dictation-told{font-style:italic;color:var(--fg-1)}
-.dictation__form{display:grid;gap:var(--space-4);margin:var(--space-3) 0}
-/* Each choice is a 44 px target (the label; it was 22 px). So that ten
-   choices at 44 px make the form no taller than it was, the short ones
-   share a line, and the six texts stand in two columns: quotes at the
-   left, words at the right. */
-.dictation__form fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
-.dictation__form fieldset:first-of-type{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-template-rows:repeat(3, auto);grid-auto-flow:column;gap:0 var(--space-3)}
-.dictation__form legend{padding:var(--space-3) 0 0;font-weight:600;margin-bottom:.25rem}
-.dictation__form label{display:flex;align-items:center;gap:.5rem;min-height:var(--tap-target);margin:0}
-.dictation__voice{min-height:1.6em;color:var(--fg-2)}
-.dictation__go{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+/* /dictation/ and /endurance/: setup pages, each the section page's
+   column (pages/section-page.css) with a grouped list in it. */
+.dictation__form{display:grid;gap:var(--space-5);margin:0}
+.dictation__voice:empty{display:none}
 
 /* Today's picks on the home page (assets/js/today.js; release 27). Four
    lines, each one line high whatever it holds, so the block's height is

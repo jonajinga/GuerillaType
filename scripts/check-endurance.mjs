@@ -50,9 +50,13 @@ if (B) {
 
   console.log("\n## B. The endurance page");
   await p.goto(B + "/endurance/", { waitUntil: "load" });
-  const pg = await p.evaluate(() => ({ links: [...document.querySelectorAll(".endurance__lengths a")].map((a) => a.getAttribute("href")), text: document.querySelector(".endurance").textContent }));
+  const pg = await p.evaluate(() => ({ links: [...document.querySelectorAll(".endurance__lengths a")].map((a) => a.getAttribute("href")), about: document.querySelector(".endurance a.info-btn").getAttribute("href") }));
+  /* The page is its list of lengths (plans/quiet.md, decision 3); how a
+     long run works is the guide's section, which the information button opens. */
+  pg.text = await p.request.get(B + "/guide/").then((r) => r.text());
   chk(pg.links.length === 12 && pg.links[3] === "/practice/?mode=time&duration=1800&endurance=1" && pg.links[10] === "/practice/?mode=time&duration=86400&endurance=1" && pg.links[11] === "/practice/?mode=zen&endurance=1", "twelve lengths, up to a day, each opening a run", pg.links.join(" "));
-  chk(/for as long as you like/.test(pg.text) && /within seven days/.test(pg.text) && /breaks and all/.test(pg.text), "it says breaks are welcome, a run waits seven days, and breaks never block a record");
+  chk(/for as long as you like/.test(pg.text) && /within seven days/.test(pg.text) && /breaks and all/.test(pg.text), "the guide says breaks are welcome, a run waits seven days, and breaks never block a record");
+  chk(pg.about === "/guide/#endurance", "and the page's information button opens that section", pg.about);
 
   console.log("\n## C. A run, its splits, and its saving");
   const typeFor = async (secs, from = 0) => {
