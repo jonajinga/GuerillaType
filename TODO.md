@@ -34,6 +34,8 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 The owner wants the site to change quickly, with each feature live as soon as it is ready, and wants to spend as few tokens as possible. So the work is sorted from the smallest and easiest release to the largest and hardest, and the smallest are bundled so one build and one round of gates covers several. Each release is pushed to main on its own, confirmed live, and reported to the owner in a few lines with what to try.
 
+**Builds on Cloudflare (13 November 2026).** Every push to any branch starts a Pages build, and they run one at a time, so work-in-progress pushes to a session branch delay the production build and spend the plan's monthly builds. Until the owner sets preview branches to None (Pages project, Settings, Builds, Branch control), push the session branch as seldom as possible and never push it again at the same commit as main. Release 28's push to main produced no production deployment; this note's commit starts one.
+
 **To keep token use low:** one agent at a time (two at most), Sonnet for routine work, only the gates near the change (the full release check once per tier, not per release), tiny copy changes done directly without an agent, and no long reports. The owner should set Cloudflare's preview branches to None, so each release is built at once.
 
 Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **L** several days, **XL** a week or more, split into its own releases.
