@@ -287,8 +287,11 @@ const newestSession = () => page.evaluate(() => {
 
 /* Open /stats/ and wait for one row's Share button to finish its
    second pass (data-share-ready), then read every attribute off it. */
+/* Recent runs is in the Runs and bests report (plans/quiet.md, T1), so
+   every visit names it; the changing query makes each visit a new page
+   load, where the same address twice would only move within the page. */
 async function shareFromStats(sessionId, { reload = true } = {}) {
-  if (reload) await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  if (reload) await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const sel = `[data-session-id="${sessionId}"] button[data-share][data-share-ready]`;
   const ok = await waitOr((t) => page.waitForSelector(sel, { timeout: t }),
     `a Share button finished building for session ${sessionId}`);
@@ -739,7 +742,7 @@ console.log("\nD3. how long a target the store will keep");
 // =============================================================== E
 console.log("\nE. a session written before any of this existed");
 const LEGACY_ID = "s_legacy0001";
-await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 await page.evaluate((id) => {
   const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
   const active = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
@@ -795,7 +798,7 @@ await page.evaluate(() => {
   });
   localStorage.setItem("tt:profiles", JSON.stringify(ps));
 });
-await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector(`[data-session-id="${LEGACY_ID}"] button[data-share][data-share-ready]`, { timeout: t }),
   "E2. the shareable rows finished building");
 {
@@ -888,7 +891,7 @@ gPage.on("request", (r) => {
 });
 const gErrors = [];
 gPage.on("pageerror", (e) => gErrors.push(String(e).slice(0, 200)));
-await gPage.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+await gPage.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 await gPage.waitForSelector(`[data-session-id="${customSession.id}"] button[data-share][data-share-ready]`, { timeout: 15000 })
   .catch(() => {});
 {
@@ -995,7 +998,7 @@ const hPage = await context.newPage();
 await hPage.route("**/assets/vendor/d3-*/**", (route) => route.abort());
 const hErrors = [];
 hPage.on("pageerror", (e) => hErrors.push(String(e).slice(0, 200)));
-await hPage.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+await hPage.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 const hSel = `[data-session-id="${customSession.id}"] button[data-share][data-share-ready]`;
 const hOk = await hPage.waitForSelector(hSel, { timeout: 15000 }).then(() => true).catch(() => false);
 chk(hOk, "H. the fallback list still offers Share on the row");
@@ -1065,7 +1068,7 @@ console.log("\nJ. Download PNG on a row typed from a text of your own");
    also has to fill that slot at click time -- sixty rows cannot each
    own a module-level variable. */
 {
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const sel = `[data-session-id="${customSession.id}"] button[data-share][data-share-ready]`;
   const there = await page.waitForSelector(sel, { timeout: 15000 }).then(() => true).catch(() => false);
   chk(there, "J. the custom row is on the page with its link built");
@@ -1153,7 +1156,7 @@ console.log("\nJ2. two private rows, one renderer slot");
 {
   const A = { id: "c_slotalpha", sid: "s_slotalpha", words: "alphapelican trundling past the marmalade lighthouse" };
   const Z = { id: "c_slotomega", sid: "s_slotomega", words: "omegawalrus bickering beneath the cardamom viaduct" };
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   await page.evaluate(async ({ a, z }) => {
     const rs = await import("/assets/js/engine/replay-store.js");
     localStorage.setItem("tt:custom-texts", JSON.stringify([a, z].map((x) => ({
@@ -1180,7 +1183,7 @@ console.log("\nJ2. two private rows, one renderer slot");
     }
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, { a: A, z: Z });
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
 
   const shots = {};
   let queries = [];
@@ -1303,7 +1306,7 @@ await page.addInitScript(() => {
       `L${i}. the run finished and the card is up`);
     const cardMs = Date.now() - t0;
     /* Here. Nothing at all between the card and the navigation. */
-    await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
     const sess = await newestSession();
     if (!sess || !sess.id) { chk(false, `L${i}. the run was recorded`, JSON.stringify(sess)); continue; }
     const row = await shareFromStats(sess.id, { reload: false });
@@ -1393,7 +1396,7 @@ const LATE_FLAG = "tt:gate-late-write";
     localStorage.setItem(flag, "1");
   }, LATE_FLAG);
 
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const lateRow = await shareFromStats(lateSession.id, { reload: false });
   if (!lateRow) await bail("L5. the row has a Share button");
   const lf = fragOf(lateRow.ds.shareUrl);
@@ -1434,7 +1437,7 @@ console.log("\nL6. and it does not wait for a write that is not coming");
   });
   chk(stale.n > 0, "L6. every session in the profile was stamped three days ago", `${stale.n} sessions`);
   const t0 = Date.now();
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const ready = await page.waitForSelector("button[data-share][data-share-ready]", { timeout: 20000 })
     .then(() => true).catch(() => false);
   chk(ready, "L6. the buttons still build", `${Date.now() - t0} ms`);
@@ -1467,7 +1470,7 @@ console.log("\nL7. a fresh run whose write is never coming");
     return seed.id;
   });
   const t0 = Date.now();
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const built = await page.waitForSelector(`[data-session-id="${cloneId}"] button[data-share][data-share-ready]`, { timeout: 20000 })
     .then(() => true).catch(() => false);
   const tookMs = Date.now() - t0;
@@ -1564,7 +1567,7 @@ const M_SENTINEL = "MARZIPANTHISTLE";
 
   /* Load /stats/. Nothing else: no run finishes here, so the only
      thing that can have touched the store is the page's own read. */
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   const legacyRow = await shareFromStats(legacy.session.id, { reload: false });
   if (!legacyRow) await bail("M. the legacy row has a Share button");
   const after = await inPage(() => page.evaluate(async ({ id, ctlId }) => {
@@ -1657,7 +1660,7 @@ const M_SENTINEL = "MARZIPANTHISTLE";
   chk(again.len === 20001,
     "M. and the second one did NOT sweep again: one look per module, not one per list",
     `${again.len} chars still there`);
-  await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await page.goto(B + "/stats/?" + Date.now() + "#recent-runs", { waitUntil: "domcontentloaded" });
   await shareFromStats(legacy.session.id, { reload: false });
   const nextLoad = await inPage(() => page.evaluate(async (id) => {
     const m = await import("/assets/js/engine/replay-store.js");

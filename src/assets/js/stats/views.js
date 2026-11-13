@@ -24,6 +24,8 @@ export function mountViews(root, { signal, onShow } = {}) {
   };
 
   let going = 0;
+  /* A wheel, a touch or a key is the person scrolling: stop following. */
+  for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(type, () => { going++; }, { signal, passive: true, capture: true });
   function show(el, { focus = true, scroll = true } = {}) {
     const view = (el && el.closest("[data-stats-view]")) || views[0];
     const changed = view.hasAttribute("data-off");
@@ -40,14 +42,12 @@ export function mountViews(root, { signal, onShow } = {}) {
       if (part) {
         /* The report fills in after it is shown (charts, lists that
            load), which moves the part. Go to it again as that happens,
-           until the person scrolls. */
+           until the person scrolls or goes elsewhere. */
         const box = part.closest(".stats-section") || part;
         const my = ++going;
-        let set = null;
         const go = () => {
-          if (my !== going || (set != null && Math.abs(sc.top - set) > 2)) return;
+          if (my !== going) return;
           sc.to(box.getBoundingClientRect().top + sc.top - sc.coverBottom() - 12);
-          set = sc.top;
         };
         go();
         for (const ms of [120, 400, 900, 1600, 2600]) setTimeout(go, ms);

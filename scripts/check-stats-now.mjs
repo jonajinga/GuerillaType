@@ -99,7 +99,7 @@ if (B) {
   const mk = (id, minsAgo, wpm) => { const d = new Date(now.getTime() - minsAgo * 60000); return { id, at: d.toISOString(), mode: "time", duration: 30, wpm, acc: 96, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" }; };
   const runs = [mk("r1", 1, 61), mk("r2", 2, 58), mk("r3", 3, 55)];
   async function seed(prefs, runs) {
-    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.goto(B + "/stats/#progress", { waitUntil: "domcontentloaded" });
     await p.evaluate(async ({ runs, prefs }) => {
       localStorage.clear();
       const prof = await import("/assets/js/profiles.js");

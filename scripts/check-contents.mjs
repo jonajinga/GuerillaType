@@ -643,6 +643,8 @@ try {
         header: Math.round(document.getElementById("site-header").getBoundingClientRect().bottom),
         focusIn: !!(el && (el.closest(".stats-section") || el).contains(document.activeElement)),
         sideways: document.documentElement.scrollWidth - innerWidth,
+        /* A last part of a short report cannot reach the top. */
+        bottom: scrollY + innerHeight >= document.documentElement.scrollHeight - 2,
       };
     }, id);
     {
@@ -669,7 +671,7 @@ try {
       await p.waitForTimeout(3000);
       const r = await state(p, hash.slice(1));
       const part = hash.slice(1) !== view;
-      chk(r.view === view && r.shown.join() === view && (!part || (r.top >= r.header - 2 && r.top < r.header + 140)) && r.sideways <= 0, `/stats/${hash} shows ${view}${part ? ", at that part" : ""}`, JSON.stringify(r));
+      chk(r.view === view && r.shown.join() === view && (!part || (r.top >= r.header - 2 && (r.top < r.header + 140 || r.bottom))) && r.sideways <= 0, `/stats/${hash} shows ${view}${part ? ", at that part" : ""}`, JSON.stringify(r));
       await ctx.close();
     }
     {
