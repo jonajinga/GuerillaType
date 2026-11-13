@@ -317,7 +317,9 @@ const MUST = [
   ["/guide/", "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
   ["/guide/", "Every number on a board was measured by the server", "on"],
-  ["/leaderboards/", "the request carries no cookie and nothing about you, and nothing is asked until you press the button.", "on"],
+  // One line since the quiet redesign (13 November 2026); the privacy
+  // page keeps the rest ("only when you press Show the boards", above).
+  ["/leaderboards/", "The request carries no cookie and nothing about you.", "on"],
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/guide/", "Sign in on both devices", "on"],
   ["/guide/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],

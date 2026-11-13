@@ -5,97 +5,145 @@ description: "Ranked 15-second, 60-second and 50-word tests, and a daily 50-word
 pageSlug: leaderboards
 ---
 {#
-  The leaderboards. Built only with accounts (leaderboards.11tydata.js
-  explains why), and painted by assets/js/pages/leaderboards-boot.js.
+  The leaderboards (plans/quiet.md, P4 to P6). Built only with accounts
+  (leaderboards.11tydata.js explains why), and painted by
+  assets/js/pages/leaderboards-boot.js.
 
   What the markup promises before any script runs:
   - Nothing is fetched for a signed-out visitor until they press "Show
-    the boards". The gate below says so in the same words the privacy
-    page uses. A signed-in person's boards load at once: they already
+    the boards". A signed-in person's boards load at once: they already
     talk to the account service, and their board is personal (their own
     row, their blocks, their friends).
   - No free text from anyone is ever shown. A row is a generated handle
     and numbers.
+
+  One table serves both sizes. On a computer it is a table with every
+  column. On a phone each row is rank, handle and speed, with accuracy
+  under the handle; the other columns are in the row's sheet. A press on
+  a row opens that one sheet: the run's details, then Watch, Follow,
+  Report and Block. How ranking works is in the guide, behind the
+  information button.
 #}
-<header class="page__head">
-  <h1>Leaderboards</h1>
-</header>
-
 <div class="lb" id="lb">
-  <div class="lb__bar">
-    <div class="tabs lb__tabs" role="group" aria-label="Board">
-      <button type="button" class="tabs__btn" data-board="time-15" aria-pressed="false">15 seconds</button>
-      <button type="button" class="tabs__btn" data-board="time-60" aria-pressed="false">60 seconds</button>
-      <button type="button" class="tabs__btn" data-board="words-50" aria-pressed="false">50 words</button>
-      <button type="button" class="tabs__btn" data-board="daily" aria-pressed="false">Daily</button>
-      <button type="button" class="tabs__btn" data-board="year" aria-pressed="false">Text of the year</button>
+  <header class="page-title lb__title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading">Leaderboards</h1>
+    <div class="page-title__actions">
+      <a class="btn btn--primary" id="lb-play" href="/practice/?ranked=time-15">Play</a>
     </div>
-    <a class="btn btn--primary" id="lb-play" href="/practice/?ranked=time-15">Play ranked</a>
+  </header>
+
+  <div class="seg seg--full lb__tabs" role="group" aria-label="Board">
+    <button type="button" class="seg__opt" data-board="time-15" aria-pressed="false" aria-label="15 seconds">15 s</button>
+    <button type="button" class="seg__opt" data-board="time-60" aria-pressed="false" aria-label="60 seconds">60 s</button>
+    <button type="button" class="seg__opt" data-board="words-50" aria-pressed="false">50 words</button>
+    <button type="button" class="seg__opt" data-board="daily" aria-pressed="false">Daily</button>
+    <button type="button" class="seg__opt" data-board="year" aria-pressed="false" aria-label="Text of the year">Year</button>
   </div>
 
-  {# The daily board's day. Today is the UTC day: everyone types the
-     same daily text for the same 24 hours. #}
-  <div class="lb__day" id="lb-day" hidden>
-    {#- Each language has its own daily board and text (release 22). -#}
-    <label class="lb__lang">Language <select id="lb-lang">{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select></label>
-    <button type="button" class="btn btn--small" id="lb-today">Today (UTC)</button>
-    <button type="button" class="btn btn--small" id="lb-yesterday">Yesterday</button>
-    <label class="lb__day-pick">Or pick a day <input type="date" id="lb-date" min="2026-01-01"></label>
-  </div>
-
-  <div class="lb__filters" id="lb-filters" hidden>
-    <label class="lb__friends"><input type="checkbox" id="lb-friends"> Only me and my friends</label>
+  {#- Everyone or Friends (signed in), and the daily board's language:
+      each language has its own daily board and text (release 22). -#}
+  <div class="lb__filter" id="lb-filter" hidden>
+    <div class="seg seg--full lb__filters" id="lb-filters" role="group" aria-label="Who is shown" hidden>
+      <button type="button" class="seg__opt" id="lb-everyone" aria-pressed="true">Everyone</button>
+      <button type="button" class="seg__opt" id="lb-friends" aria-pressed="false">Friends</button>
+    </div>
+    <select class="lb__lang" id="lb-lang" aria-label="Language of the daily board" hidden>{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
   </div>
 
   <div class="lb__gate" id="lb-gate" hidden>
-    <p>The boards are kept by this site's account service. Showing them asks it for the public boards: the request carries no cookie and nothing about you, and nothing is asked until you press the button.</p>
-    <p><button type="button" class="btn btn--primary" id="lb-show">Show the boards</button></p>
+    <p>The request carries no cookie and nothing about you.</p>
+    <button type="button" class="btn btn--primary" id="lb-show">Show the boards</button>
   </div>
 
   <p class="lb__status" id="lb-status" role="status" hidden></p>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
     <div class="lb__head">
-      <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
-      {#- The reset, by the service's clock, in the reader's own time; it
-          ticks each minute and is read when reached, never announced. -#}
-      <p class="lb__reset" id="lb-reset" hidden></p>
+      {#- The board's name, or the daily board's day, which is also its
+          date picker. Under it, how many are on the board and the reset
+          by the service's clock; it ticks each minute and is read when
+          reached, never announced. -#}
+      <div class="lb__head-main">
+        <h2 class="lb__heading"><span id="lb-heading">Leaderboard</span><span class="lb__caret" id="lb-caret" hidden>{% inlineSvg "chevron-down" %}</span></h2>
+        <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" hidden></span></p>
+        <input type="date" class="lb__date" id="lb-date" min="2026-01-01" aria-label="Pick a day" hidden>
+      </div>
+      {#- The daily board's day. Today is the UTC day: everyone types the
+          same daily text for the same 24 hours. -#}
+      <div class="lb__day" id="lb-day" hidden>
+        <button type="button" class="btn btn--quiet btn--small" id="lb-today" hidden>Today</button>
+        <button type="button" class="btn btn--quiet btn--icon" id="lb-yesterday" aria-label="The day before">{% inlineSvg "chevron-left" %}</button>
+        <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The day after">{% inlineSvg "chevron-right" %}</button>
+      </div>
+      <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
     </div>
-    <p class="lb__summary" id="lb-summary"></p>
-    <details class="lb__how">
-      <summary>How ranking works</summary>
-      <p>A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Your best run on a board is your entry; a faster one replaces it. The daily boards and the text of the year's board start empty at 00:00 UTC, the daily boards each day and the year's on January 1. An earlier day stays readable under Yesterday or a date you pick.</p>
-    </details>
-    <p class="lb__me" id="lb-me" hidden></p>
-    <ol class="lb__podium" id="lb-podium" aria-label="The first three"></ol>
-    <div class="lb__scroll">
-      <table class="lb__table" id="lb-table">
-        <thead>
-          <tr>
-            <th scope="col" class="lb__rank">#</th>
-            <th scope="col">Typist</th>
-            <th scope="col" class="lb__num" data-speed-unit>wpm</th>
-            <th scope="col" class="lb__num">Accuracy</th>
-            <th scope="col" class="lb__num lb__wide">Consistency</th>
-            <th scope="col" class="lb__wide">Date</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody id="lb-rows"></tbody>
-      </table>
-    </div>
+
+    <table class="lb__table" id="lb-table" role="table" aria-labelledby="lb-heading">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="lb__rank">#</th>
+          <th scope="col" role="columnheader" class="lb__who">Typist</th>
+          <th scope="col" role="columnheader" class="lb__num lb__wpm" data-speed-unit>wpm</th>
+          <th scope="col" role="columnheader" class="lb__num lb__acc">Accuracy</th>
+          <th scope="col" role="columnheader" class="lb__num lb__wide">Consistency</th>
+          <th scope="col" role="columnheader" class="lb__wide">Date</th>
+          <th scope="col" role="columnheader" class="lb__wide">Verified</th>
+        </tr>
+      </thead>
+      <tbody id="lb-rows" role="rowgroup"></tbody>
+    </table>
     <p class="lb__empty" id="lb-empty" hidden></p>
-    {#- Your row, pinned to the bottom of the window while it is off
-        screen, with a jump to it. -#}
-    <div class="lb__pin" id="lb-pin" hidden><span id="lb-pin-text"></span> <button type="button" class="btn btn--small" id="lb-pin-show">Show me</button></div>
+    {#- Your own row, pinned to the bottom of the window; a press opens
+        your entry's sheet. Not on the board, it is one plain line. -#}
+    <div class="lb__me" id="lb-me" hidden></div>
   </section>
 
-  <section class="lb__mine" id="lb-mine" hidden aria-labelledby="lb-mine-heading">
-    <h2 id="lb-mine-heading">Your entries</h2>
-    <p>Your entries show your handle, your numbers, and a replay of your keystrokes to anyone. Removing them takes every entry and every replay off every board at once. Your runs in this browser are not touched.</p>
-    <p><button type="button" class="btn" id="lb-remove">Remove my entries</button></p>
+  <section class="glist lb__mine" id="lb-mine" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="lb-mine-heading">Your entries</h2>
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="lb-remove"><span class="glist__label">Remove my entries</span></button>
+      </div>
+      <p class="glist__footnote">Every entry and every replay of yours comes off every board at once.</p>
+    </div>
   </section>
 </div>
+
+{# One row's sheet: a sheet on a phone, a dialog on a computer. It never
+   opens another: Report and Block close it first. #}
+<dialog class="dialog lb-entry" id="lb-entry" aria-labelledby="lb-entry-title">
+  <div class="dialog__head">
+    <div class="lb-entry__who">
+      <span class="lb__disc lb__disc--big" id="lb-entry-disc" aria-hidden="true"></span>
+      <div class="lb-entry__name">
+        <h2 class="dialog__title" id="lb-entry-title"></h2>
+        <p class="lb-entry__place" id="lb-entry-place"></p>
+      </div>
+    </div>
+    <button type="button" class="dialog__close" id="lb-entry-close" aria-label="Close">{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body">
+    <p class="lb-entry__speed"><b id="lb-entry-speed"></b> <span data-speed-unit>wpm</span></p>
+    <dl class="glist__rows lb-entry__facts">
+      <div class="glist__row"><dt class="glist__label">Accuracy</dt><dd class="glist__value" id="lb-entry-acc"></dd></div>
+      <div class="glist__row"><dt class="glist__label">Consistency</dt><dd class="glist__value" id="lb-entry-con"></dd></div>
+      <div class="glist__row"><dt class="glist__label">Date</dt><dd class="glist__value" id="lb-entry-date"></dd></div>
+      <div class="glist__row"><dt class="glist__label">Verified</dt><dd class="glist__value lb-entry__verified">{% inlineSvg "check" %}<span>Replayed by the server</span></dd></div>
+      <div class="glist__row" id="lb-entry-beat-row" hidden><dt class="glist__label">Faster than</dt><dd class="glist__value" id="lb-entry-beat"></dd></div>
+    </dl>
+    <div class="lb-entry__actions">
+      <button type="button" class="btn btn--primary lb__watch" id="lb-entry-watch">{% inlineSvg "play" %}<span>Watch</span></button>
+      <button type="button" class="btn lb__follow" id="lb-entry-follow">Follow</button>
+    </div>
+    <p class="lb-entry__note" id="lb-entry-note" role="status" hidden></p>
+    <div class="glist__rows lb-entry__more" id="lb-entry-more">
+      <a class="glist__row lb__profile" id="lb-entry-profile" href="/u/" hidden><span class="glist__label">Profile</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      <button type="button" class="glist__row lb__report" id="lb-entry-report" hidden><span class="glist__label">Report</span></button>
+      <button type="button" class="glist__row lb__block" id="lb-entry-block" hidden><span class="glist__label">Block</span></button>
+    </div>
+  </div>
+</dialog>
 
 {# Report. Three fixed reasons and no text box: nothing anybody types
    is ever stored or shown here. #}

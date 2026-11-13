@@ -1,9 +1,7 @@
 /* ── Leaderboards (M5) ──────────────────────────────────────────
    Two surfaces share this file: the /leaderboards/ page, and the two
    blocks ranked mode adds to /practice/ (the Start panel above the
-   surface and the Submit block on the results card). Both follow the
-   site's bordered, unfilled look: a rule round the box, no fill, no
-   radius, ink for the one thing to press. */
+   surface and the Submit block on the results card). */
 
 /* The practice page's ranked panel, where the surface will be. */
 .ranked-panel{
@@ -26,86 +24,122 @@
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
 .ranked-result__verdict[data-accepted="0"]{color:var(--fg-0);border-left:3px solid var(--bad);padding-left:.6em}
 
-/* The page. */
-.lb{max-width:960px;margin:0 auto var(--space-8);padding:0 var(--space-4)}
-.lb__bar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between;margin-bottom:var(--space-4)}
-.lb__tabs{max-width:100%}
-.lb__day,.lb__filters{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-bottom:var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
-.lb__day[hidden],.lb__filters[hidden],.lb__gate[hidden],.lb__board[hidden],.lb__mine[hidden],.lb__status[hidden],.lb__empty[hidden],.lb__me[hidden]{display:none}
-.lb__day-pick{display:inline-flex;gap:var(--space-2);align-items:center}
-.lb__day-pick input{min-height:44px;padding:0 .6rem;border:1px solid var(--rule);background:transparent;color:var(--fg-0);font:inherit}
-.lb__friends{display:inline-flex;gap:var(--space-2);align-items:center;min-height:44px;cursor:pointer}
-.lb__gate{border:1px solid var(--rule);padding:var(--space-5);margin-bottom:var(--space-5)}
-.lb__gate p{max-width:62ch;margin:0 0 var(--space-3)}
-.lb__gate p:last-child{margin-bottom:0}
-.lb__status{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);border-left:3px solid var(--rule);padding-left:.6em;margin:0 0 var(--space-4)}
-.lb__heading{margin:0 0 var(--space-2)}
-.lb__me{margin:0 0 var(--space-4);color:var(--fg-1);font-family:var(--font-sans)}
+/* The page (plans/quiet.md, P4 to P6; src/leaderboards.njk). The title,
+   the board's segmented control, the buttons, the information button,
+   the dialog and the grouped lists are the shared components; what is
+   here is the page's own layout, the table and a row's sheet.
 
-/* The table scrolls inside its own box on a phone; the page never
-   scrolls sideways. */
-.lb__scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule)}
-.lb__table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300)}
-.lb__table th{text-align:left;font-size:var(--fs-200);color:var(--fg-2);font-weight:600;padding:.6rem .75rem;border-bottom:1px solid var(--rule)}
-.lb__table td{padding:.5rem .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
-.lb__table tr:last-child td{border-bottom:0}
-.lb__table .lb__num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lb__table .lb__rank{width:3.5rem;font-variant-numeric:tabular-nums;color:var(--fg-2)}
-.lb__table .lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.lb__who{word-break:break-all}
+   One table serves both sizes. On a computer it is a table with every
+   column and rows 44 px tall. Under 640 px each row is a grid: rank and
+   disc, the handle with accuracy under it, and the speed; the other
+   columns are in the row's sheet. Figures are in Inter with tabular
+   figures (P6). */
+.lb{--page-col:60rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
+.lb__title{margin-bottom:var(--space-3)}
+.lb__tabs{margin-bottom:var(--space-2)}
+/* Five names in 288 px: each as wide as its words, the room left shared. */
+.lb__tabs .seg__opt{flex:1 1 auto;padding:0 .3rem}
+.lb__filter{display:flex;gap:var(--space-2);margin-bottom:var(--space-2)}
+.lb__filters{flex:1 1 auto;width:auto;max-width:24rem}
+.lb .lb__lang{flex:0 1 auto;width:auto;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto;padding-block:0;border:0;border-radius:var(--radius);background-color:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.lb__gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.lb__gate p{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+.lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+
+/* The board's name or day, how many are on it, and the reset. */
+.lb__head{display:flex;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
+.lb__head-main{position:relative;flex:1 1 auto;min-width:0;min-height:var(--tap-target);display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--radius)}
+.lb__heading{display:flex;align-items:center;gap:4px;margin:0;max-width:none;font-family:var(--font-sans);font-size:1.125rem;font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
+.lb__caret{display:inline-flex;color:var(--fg-2)}
+.lb__caret .icon{width:16px;height:16px}
+.lb__sub{margin:0;max-width:none;font-size:var(--fs-150);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb__reset::before{content:"\00B7";margin:0 .4em}
+#lb-summary:empty + .lb__reset::before{content:none}
+/* The daily board's date picker lies over its day, unseen: a press on
+   the day opens it. */
+.lb__date{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.lb__head-main:has(> .lb__date:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.lb__day{flex:none;display:flex;align-items:center}
+
+.lb__table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.lb__table th{padding:.4rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal;white-space:nowrap}
+.lb__table td{height:var(--tap-target);padding:0 .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
+.lb__table tbody tr{position:relative}
+.lb__table tr.is-me{background:var(--bg-2)}
+@media (hover:hover){.lb__table tbody tr:hover{background:var(--bg-1)}}
+.lb__table .lb__num,.lb__me-row .lb__num{text-align:right;white-space:nowrap}
+.lb__table .lb__rank{width:5.5rem;padding-left:0;white-space:nowrap}
+.lb__n{display:inline-block;min-width:1.75rem;text-align:right;vertical-align:middle;color:var(--fg-2);font-weight:var(--fw-medium)}
+/* The first three: the number on a medal's color (P5), each made from
+   the theme's own inks so that every theme has its three. */
+.lb__medal{display:inline-grid;place-items:center;width:1.5rem;min-width:0;height:1.5rem;margin-left:.25rem;border-radius:50%;color:var(--bg-0);font-size:var(--fs-150);font-weight:var(--fw-bold, 700)}
+.lb__medal--1{background:var(--warn)}
+.lb__medal--2{background:var(--fg-2)}
+.lb__medal--3{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+/* A person, until pictures exist: the handle's first letter (P4). */
+.lb__disc{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.75rem;border-radius:50%;background:var(--bg-3);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1;vertical-align:middle}
+.lb__table td.lb__who{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The handle is the row's control; its target is the whole row. */
+.lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer}
+.lb__open::after{content:"";position:absolute;inset:0}
+.lb__open:focus-visible{outline:none}
+.lb__open:focus-visible::after{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
 .lb__you{color:var(--fg-2)}
-.lb__table tr.is-me td{background:var(--bg-2)}
-.lb__actions{white-space:nowrap;text-align:right}
-.lb__actions .btn{margin-left:.25rem}
-.lb__empty{color:var(--fg-2);margin:var(--space-4) 0 0}
-.lb__mine{margin-top:var(--space-7);border-top:1px solid var(--rule);padding-top:var(--space-5)}
-.lb__mine p{max-width:62ch}
+.lb__table td.lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.lb__acc-word{display:none}
+.lb__verified .icon{width:16px;height:16px;color:var(--fg-2);vertical-align:middle}
+.lb__empty{margin:0;padding:var(--space-4) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
+
+/* Your own row, pinned to the bottom of the window. */
+.lb__me:has(> .lb__me-row){position:sticky;bottom:0;z-index:var(--z-sticky);padding:var(--space-2) 0}
+.lb__me-row{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;column-gap:.75rem;align-items:center;width:100%;min-height:60px;margin:0;padding:0 .75rem 0 0;border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+.lb__me-row .lb__rank{white-space:nowrap}
+.lb__me-row .lb__n{color:var(--fg-0)}
+.lb__me-row .lb__disc{background:var(--fg-0);color:var(--bg-0)}
+.lb__me-who{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lb__me-name{font-weight:var(--fw-medium)}
+.lb__me-sub{font-size:var(--fs-150);color:var(--fg-2)}
+.lb__me-row .lb__wpm{font-size:1.125rem;font-weight:var(--fw-semibold)}
+.lb__me-none{margin:0;padding:var(--space-3) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
+@media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:calc(64px + env(safe-area-inset-bottom, 0px))}}
+
+.lb__mine{max-width:34rem;margin-top:var(--space-7)}
+
+@media (max-width:639.98px){
+  .lb__table,.lb__table thead,.lb__table tbody{display:block}
+  .lb__table tr{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;column-gap:.75rem;align-items:center}
+  .lb__table thead tr{border-bottom:1px solid var(--rule-soft)}
+  .lb__table tbody tr{grid-template-rows:auto auto;align-content:center;min-height:56px;border-bottom:1px solid var(--rule-soft)}
+  .lb__table th,.lb__table td,.lb__table td.lb__who{display:block;width:auto;max-width:none;height:auto;padding:0;border:0}
+  .lb__table th{padding:.4rem 0}
+  .lb__table th.lb__rank{padding-left:1.1rem}
+  .lb__table .lb__wide,.lb__table th.lb__acc{display:none}
+  .lb__table td.lb__rank{grid-column:1;grid-row:1 / 3}
+  .lb__table td.lb__who{grid-column:2;grid-row:1}
+  .lb__table td.lb__acc{grid-column:2;grid-row:2;text-align:left;font-size:var(--fs-150);color:var(--fg-2)}
+  .lb__table td.lb__wpm{grid-column:3;grid-row:1 / 3;font-size:1.125rem}
+  .lb__acc-word{display:inline}
+}
+
+/* A row's sheet. */
+.lb-entry__who{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding-top:var(--space-2)}
+.lb__disc--big{flex:none;width:3rem;height:3rem;margin:0;font-size:var(--fs-400)}
+.lb-entry__name{min-width:0}
+.lb-entry__name .dialog__title{overflow-wrap:anywhere}
+.lb-entry__place{margin:2px 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-150);color:var(--fg-2)}
+.lb-entry__speed{margin:var(--space-2) 0 var(--space-3);max-width:none;font-size:1rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb-entry__speed b{font-size:2.25rem;font-weight:var(--fw-bold, 700);line-height:1;letter-spacing:-.03em;color:var(--fg-0)}
+.lb-entry__facts{margin:0}
+.lb-entry__facts dt{margin:0;font-weight:inherit}
+.lb-entry__facts dd{margin:0 0 0 auto}
+.lb-entry__verified{display:inline-flex;align-items:center;gap:6px}
+.lb-entry__verified .icon{flex:none;width:16px;height:16px}
+.lb-entry__actions{display:flex;gap:var(--space-2);margin:var(--space-3) 0}
+.lb-entry__actions .btn{flex:1 1 0;gap:6px}
+.lb-entry__actions .btn .icon{width:18px;height:18px}
+.lb-entry__note{margin:0 0 var(--space-3);max-width:none;font-size:var(--fs-200);color:var(--fg-0)}
+.lb-entry [hidden],.lb [hidden]{display:none}
+
 .lb-report__reasons{border:0;padding:0;margin:var(--space-3) 0;display:grid;gap:var(--space-2)}
 .lb-report__reasons label{display:flex;gap:var(--space-2);align-items:center;min-height:44px;cursor:pointer}
 .lb-report__note{color:var(--fg-2);font-size:var(--fs-200);max-width:52ch}
-
-@media (max-width:639.98px){
-  .lb__table .lb__wide{display:none}
-  .lb__table td,.lb__table th{padding:.5rem .45rem;text-transform:none;letter-spacing:normal}
-  .lb__actions .btn{margin:.15rem 0 .15rem .25rem}
-}
-
-/* Sentence case at every width, as look.css set it (folded 1 November):
-   the rules above that say so sit inside media queries. */
-.lb__table th{text-transform:none;letter-spacing:normal}
-
-/* Release 22 (plans/leaderboards.md, section 11): one header with the
-   reset, a summary first, the first three on a small podium, your own
-   row pinned while it is off screen, tabular figures. */
-.lb__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
-.lb__reset{margin:0;color:var(--fg-1);font-size:var(--fs-300);max-width:none}
-.lb__summary{margin:.25rem 0 .5rem;color:var(--fg-0);max-width:none;min-height:1.6em}
-.lb__how{margin:0 0 var(--space-3);color:var(--fg-1)}
-.lb__how summary{cursor:pointer}
-.lb__how p{max-width:none}
-.lb__lang{display:inline-flex;align-items:center;gap:.5rem}
-.lb__lang select{min-height:2.25rem}
-.lb__podium{list-style:none;margin:var(--space-3) 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);align-items:end}
-.lb__podium[hidden]{display:none}
-.lb__step{display:grid;justify-items:center;gap:.15rem;padding:var(--space-3) var(--space-2);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);font-variant-numeric:tabular-nums;text-align:center;min-width:0}
-.lb__step--1{order:2;padding-top:var(--space-5)}
-.lb__step--2{order:1;padding-top:var(--space-4)}
-.lb__step--3{order:3}
-.lb__step-rank{font-weight:var(--fw-semibold);color:var(--fg-1)}
-.lb__step-who{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb__step-wpm{font-size:var(--fs-500);font-weight:var(--fw-semibold)}
-.lb__step-acc{color:var(--fg-2);font-size:var(--fs-200)}
-.lb__table td.lb__num{font-variant-numeric:tabular-nums}
-.lb__verified{font-size:var(--fs-200);color:var(--fg-2);margin-right:.5rem}
-.lb__pin{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem .75rem;margin-top:var(--space-2);background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);font-variant-numeric:tabular-nums}
-.lb__pin[hidden]{display:none}
-@media (max-width:600px){.lb__verified{display:none}.lb__step-wpm{font-size:var(--fs-400)}}
-@media (max-width:767.98px){.lb__pin{bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 8px)}}
-/* Phones: a compact row of rank, handle, speed and its buttons; the
-   handle keeps one line, and the buttons stack. */
-@media (max-width:600px){
-  .lb__table .lb__acc,.lb__table thead th:nth-child(4){display:none}
-  .lb__who{max-width:9.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lb__actions{display:flex;flex-direction:column;align-items:stretch;gap:4px}
-  .lb__step-wpm{font-size:var(--fs-300);white-space:nowrap}
-}
