@@ -121,7 +121,10 @@ const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, 
 const page = await ctx.newPage();
 page.on("pageerror", (e) => errors.push("local: " + String(e)));
 const apiSeen = [];
-page.on("request", (r) => { if (looksLikeApi(r.url())) apiSeen.push(r.method() + " " + r.url()); });
+/* Every request to the account service but the site totals' anonymous
+   count (release 19), which goes without a cookie from every visitor and
+   is checked by check-site-totals. */
+page.on("request", (r) => { if (looksLikeApi(r.url()) && !(r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname) && !r.headers()["cookie"])) apiSeen.push(r.method() + " " + r.url()); });
 
 try {
   /* ---- I: the inbox is gone ---- */

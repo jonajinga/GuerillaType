@@ -5768,7 +5768,7 @@ function plainTest() {
 /* "Time · 30 s": the phone button's words for the current test. */
 function summaryLabel() {
   const m = barMode();
-  if (m === "time") return `Time · ${state.duration} s`;
+  if (m === "time") return `Time · ${state.duration >= 3600 && state.duration % 3600 === 0 ? `${state.duration / 3600} h` : state.duration >= 600 && state.duration % 60 === 0 ? `${state.duration / 60} min` : `${state.duration} s`}`;
   if (m === "words") return `Words · ${state.words}`;
   if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote.replace("-", " ") : "chosen")}`;
   if (m === "zen") return "Zen";
