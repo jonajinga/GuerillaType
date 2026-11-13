@@ -75,6 +75,8 @@ const sections = [
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
           /* Endurance (release 25): long runs with splits. */
           { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
+          /* Dictation (release 26): the device reads, the text stays hidden. */
+          { label: "Dictation", href: "/dictation/", keywords: "dictation listen hear voice spoken read aloud hidden text spelling" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
       },

@@ -57,3 +57,31 @@ html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5
 .endurance__lengths li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .endurance__lengths .btn{min-width:9rem;justify-content:center}
 .endurance__best{color:var(--fg-1);font-size:var(--fs-300)}
+
+/* Dictation (pages/dictation-run.js; release 26). While the attribute is
+   empty the text is hidden: a letter shows once it is typed right, and a
+   wrong one is a red mark with no letter. "shown" is the end, or a
+   browser that cannot speak. */
+.tt-dictation{display:none}
+html[data-dictation] .tt-dictation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;min-height:2.5rem;margin:.5rem 0 0}
+.tt-dictation__status{flex:1 1 100%;min-height:1.6em;margin:0;max-width:none;text-align:center;color:var(--fg-2);font-size:var(--fs-300)}
+html[data-dictation=""] .tt-text .tt-char{visibility:hidden;transition:none}
+html[data-dictation=""] .tt-text .tt-char--correct,
+html[data-dictation=""] .tt-text .tt-char--incorrect,
+html[data-dictation=""] .tt-text .tt-char--space,
+html[data-dictation=""] .tt-text .tt-char--told{visibility:visible}
+html[data-dictation=""] .tt-text .tt-char--incorrect:not(.tt-char--space){color:transparent;text-decoration:none;background:color-mix(in oklab, var(--bad) 55%, transparent);border-radius:2px}
+/* The letter you typed may show under the mark (Settings, Show typos); the
+   text's own letter never does. */
+html[data-dictation=""] .tt-text .tt-char--incorrect[data-target]::after{content:none!important}
+html[data-dictation=""] .tt-text .tt-char--told:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-1);font-style:italic}
+html[data-dictation=""] #tt-read-btn{display:none}
+.dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
+.dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
+.dictation-told{font-style:italic;color:var(--fg-1)}
+.dictation__form{display:grid;gap:var(--space-3);margin:var(--space-3) 0}
+.dictation__form fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
+.dictation__form legend{padding:0;font-weight:600;margin-bottom:.25rem}
+.dictation__form label{display:flex;align-items:center;gap:.5rem}
+.dictation__voice{min-height:1.6em;color:var(--fg-2)}
+.dictation__go{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}

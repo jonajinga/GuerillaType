@@ -227,6 +227,9 @@ export function recordSession(result, modelSerialized, link) {
   /* An endurance run's splits (pages/endurance-run.js; release 25):
      each minute's speed and accuracy, [[wpm, acc], ...]. */
   if (Array.isArray(result.splits) && result.splits.length) entry.sp = result.splits.slice(0, 240).map((x) => [round1(Number(x.wpm) || 0), round1(Number(x.acc) || 0)]);
+  /* A dictation (pages/dictation-run.js; release 26): "s" read a
+     sentence at a time, "w" a few words at a time. */
+  if (result.dictation) entry.dict = result.dictation === "words" ? "w" : "s";
   /* Character counts as the text stood at the end: correct,
      incorrect, extra, missed, in that order (engine/metrics.js
      charStats). Four small integers in an array rather than four
