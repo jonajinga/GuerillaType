@@ -2,6 +2,7 @@ import { assertDevIsLocal, errorResponse, json, preflight, HttpError } from "./h
 import { runSweep } from "./sweep.js";
 import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
+import * as passkey from "./auth/passkey.js";
 import * as sync from "./sync/routes.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
@@ -45,6 +46,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/auth/email") return email.requestLink(request, env, ctx);
   if (m === "GET" && pathname === "/auth/callback/email") return email.confirmPage(request, env);
   if (m === "POST" && pathname === "/auth/email/verify") return email.verify(request, env);
+
+  // Passkeys (release 28). See src/auth/passkey.ts.
+  if (m === "POST" && pathname === "/auth/passkey/options") return passkey.signInOptions(request, env);
+  if (m === "POST" && pathname === "/auth/passkey") return passkey.signIn(request, env);
+  if (m === "GET" && pathname === "/auth/passkeys") return passkey.list(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/passkeys/options") return passkey.addOptions(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/passkeys") return passkey.add(request, env, ctx);
+  const pk = match(pathname, "/auth/passkeys/:id");
+  if (pk && m === "DELETE") return passkey.remove(request, env, ctx, pk.id!);
 
   const cb = match(pathname, "/auth/callback/:provider");
   if (cb && m === "GET") return auth.callback(request, env, cb.provider!);

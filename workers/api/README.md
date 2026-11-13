@@ -39,6 +39,11 @@ for a sign-in redirect, so that matters.
   open links and would otherwise spend them. The button's POST is accepted
   only from this API's own origin. Asking for a link answers the same way
   for every address, and is throttled per address and per client.
+- **Passkeys are added, never the only way in.** `src/auth/passkey.ts`. A
+  passkey is added by someone signed in; every account keeps its email
+  address. Verified on Web Crypto from the WebAuthn specification, with no
+  library: the challenge (signed, single use), the origin, the relying
+  party id, the signature and the counter. No attestation is asked for.
 - **Handles are generated, never typed.** `src/auth/handle.ts`. No username
   to moderate, no impersonation vector, no uniqueness UX. Users can reroll.
 - **Nothing from the provider but the address and its id.** Google and
@@ -97,6 +102,12 @@ for a sign-in redirect, so that matters.
 | GET | `/health` | — | liveness |
 | GET | `/auth/login?provider=&redirect=` | — | sign the `state`, set the nonce cookie, 302 to the provider |
 | GET | `/auth/callback/:provider` | — | check the state, exchange the code, set the session cookie, 302 to the app |
+| POST | `/auth/passkey/options` | — | a signed challenge for signing in with a passkey |
+| POST | `/auth/passkey` | — | check the passkey's answer, set the session cookie |
+| GET | `/auth/passkeys` | session | the account's passkeys (name, added, last used) |
+| POST | `/auth/passkeys/options` | session | a signed challenge for adding a passkey |
+| POST | `/auth/passkeys` | session | keep the passkey the browser made (ten at most) |
+| DELETE | `/auth/passkeys/:id` | session | remove one |
 | POST | `/auth/email` | — | `{ email, redirect }`: mail a one-use sign-in link |
 | GET | `/auth/callback/email?token=` | — | the page the emailed link opens; changes nothing |
 | POST | `/auth/email/verify` | — | that page's button: claim the link, set the session cookie, 303 to the app |

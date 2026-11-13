@@ -530,7 +530,7 @@ Stats, under Level and XP, shows what changed in your last run, which keys are s
 
 {% if site.accounts.enabled %}## Accounts, leaderboards and public profiles
 
-**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. Settings → Account signs you in and out.
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. Settings → Account signs you in and out. Once signed in you can add a passkey there, and after that sign in with your fingerprint, face or screen lock, in any browser that supports passkeys. An account holds up to 10. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey.
 
 **Sync.** Sign in on both devices and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.
 

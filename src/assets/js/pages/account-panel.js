@@ -24,6 +24,8 @@ import {
 import { $, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { setProfileShare } from "../share/profile-share.js";
+import { passkeysSupported, signInWithPasskey, addPasskey, listPasskeys, removePasskey } from "../auth/passkey.js";
+import { getMe } from "../net/api.js";
 
 /* Called by settings-boot.js each time the settings markup is wired:
    once on /settings/, and each time the Settings dialog opens; `signal`
@@ -49,12 +51,107 @@ if (card) {
 
   let offline = false;
 
+  /* ---- passkeys (release 28; auth/passkey.js) ----
+     Offered only where the browser supports them. Signing in asks for
+     no name; adding one needs a session. */
+  const canPasskey = passkeysSupported();
+  if (canPasskey) for (const el of card.querySelectorAll("[data-needs-passkey]")) el.hidden = false;
+  const pkStatus = $("#passkeys-status");
+  const pkList = $("#passkeys-list");
+  const pkAdd = $("#passkey-add");
+  const pkSignIn = $("#signin-passkey");
+  const day = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); };
+  let pkFor = null;
+  function paintPasskeys(reply) {
+    const list = (reply && reply.passkeys) || [];
+    const max = (reply && reply.max) || 0;
+    pkList.textContent = "";
+    for (const p of list) {
+      const li = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = p.name;
+      const used = p.lastUsedAt ? `last used ${day(p.lastUsedAt)}` : "not used yet";
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn btn--small";
+      rm.textContent = "Remove";
+      rm.dataset.passkeyRemove = p.id;
+      rm.setAttribute("aria-label", `Remove the passkey ${p.name}, added ${day(p.createdAt)}`);
+      li.append(name, ` · added ${day(p.createdAt)} · ${used} `, rm);
+      pkList.append(li);
+    }
+    pkList.hidden = !list.length;
+    pkStatus.textContent = !list.length
+      ? (canPasskey ? "No passkeys yet." : "No passkeys yet. This browser cannot add one.")
+      : `${list.length} of ${max} ${max === 1 ? "passkey" : "passkeys"}.`;
+    if (pkAdd) pkAdd.disabled = max > 0 && list.length >= max;
+  }
+  async function loadPasskeys(session) {
+    const id = session && session.user && session.user.id;
+    if (!id || pkFor === id) return;
+    pkFor = id;
+    pkStatus.textContent = "Checking your passkeys\u2026";
+    try { paintPasskeys(await listPasskeys()); } catch (e) {
+      pkFor = null;
+      pkStatus.textContent = e && e.offline ? "Your passkeys could not be checked: the sign-in service could not be reached." : "Your passkeys could not be checked. Reload the page to try again.";
+    }
+  }
+  if (pkAdd) pkAdd.addEventListener("click", async () => {
+    pkAdd.disabled = true;
+    try {
+      paintPasskeys(await addPasskey());
+      showStatus("The passkey is added. Next time, choose Sign in with a passkey.");
+    } catch (e) {
+      if (!(e && e.cancelled)) showError(explain(e, "The passkey could not be added. Please try again."));
+    } finally {
+      pkAdd.disabled = false;
+      if (pkFor) listPasskeys().then(paintPasskeys).catch(() => {});
+    }
+  }, { signal });
+  pkList.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-passkey-remove]");
+    if (!btn) return;
+    const name = btn.parentNode.querySelector("strong").textContent;
+    const ok = await confirmModal({
+      title: "Remove this passkey?",
+      message: `Removes the passkey ${name} from your account for good. It will no longer sign you in. Your device may still list it; delete it there too. Your other ways of signing in are not affected.`,
+      confirmLabel: "Remove passkey",
+      danger: true,
+      typed: "delete",
+    });
+    if (!ok) return;
+    try {
+      paintPasskeys(await removePasskey(btn.dataset.passkeyRemove));
+      showStatus("The passkey is removed.");
+      pkStatus.focus();
+    } catch (e) {
+      showError(explain(e, "The passkey could not be removed. Please try again."));
+    }
+  }, { signal });
+  if (pkSignIn) pkSignIn.addEventListener("click", async () => {
+    pkSignIn.disabled = true;
+    try {
+      await signInWithPasskey();
+      const me = await getMe({ quiet: true });
+      offline = false;
+      adopt(me.user, me.expiresAt, { fresh: true });
+      paint(getAccount());
+      showStatus("You are signed in.");
+    } catch (e) {
+      if (!(e && e.cancelled)) showError(explain(e, "The passkey could not sign you in. Please try again."));
+    } finally {
+      pkSignIn.disabled = false;
+    }
+  }, { signal });
+
+
   function paint(session) {
     const on = !!(session && session.user);
     signedIn.hidden = !on;
     signedOut.hidden = on;
-    if (!on) return;
+    if (!on) { pkFor = null; return; }
     paintHandle(session);
+    loadPasskeys(session);
     $("#account-email").textContent = session.user.email || "";
     $("#account-providers").textContent = providersText(session.user.providers);
     // Be honest when this is a cached session the server has not just

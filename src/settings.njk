@@ -110,6 +110,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <button type="button" class="btn btn--small" id="signin-google">Continue with Google</button>
         <button type="button" class="btn btn--small" id="signin-github">Continue with GitHub</button>
       </div>
+      {#- Passkeys (release 28; auth/passkey.js). Shown only where the
+          browser supports them: the line after the card's markup shows
+          these before the first paint, and account-panel.js does the
+          same when Settings opens as a dialog. -#}
+      <div class="settings-card__actions" role="group" aria-label="Sign in with a passkey" data-needs-passkey hidden>
+        <button type="button" class="btn btn--small" id="signin-passkey">Sign in with a passkey</button>
+      </div>
       <form id="signin-email-form" class="settings-card__inline" novalidate>
         <label for="signin-email" class="settings-card__label">Or get a sign-in link by email</label>
         <div class="settings-card__inline-row">
@@ -119,6 +126,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </form>
       <p class="settings-card__notice" id="account-devlink" hidden></p>
       <p class="settings-card__sub">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
+      <p class="settings-card__sub" data-needs-passkey hidden>A passkey signs you in with your fingerprint, face or screen lock. Sign in another way first, then add one here.</p>
     </div>
 
     <div id="account-signed-in" hidden>
@@ -134,6 +142,23 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
       </div>
       <p class="settings-card__sub" id="account-offline" hidden></p>
+
+      <hr class="settings-card__rule">
+
+      {# Passkeys (release 28). The list is the account's own, from the
+         account service; a passkey's name is worked out from the
+         browser that made it, never typed. Wired by account-panel.js. #}
+      <div class="settings-card__field" id="account-passkeys">
+        <span class="settings-card__label">Passkeys</span>
+        <div class="settings-card__sync">
+          <p class="settings-card__sub" id="passkeys-status" role="status" tabindex="-1">Checking your passkeys&hellip;</p>
+          <ul class="settings-card__asks" id="passkeys-list" hidden></ul>
+          <div class="settings-card__actions" role="group" aria-label="Passkey actions" data-needs-passkey hidden>
+            <button type="button" class="btn btn--small" id="passkey-add">Add a passkey</button>
+          </div>
+          <p class="settings-card__sub" id="passkeys-about">A passkey signs you in with your fingerprint, face or screen lock, with no email to wait for. Your device or password manager keeps it; this site keeps only its public key, a name taken from your browser, and the dates it was added and last used. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey here. An account holds up to 10.</p>
+        </div>
+      </div>
 
       <hr class="settings-card__rule">
 
@@ -230,6 +255,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
               <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
               <ul id="friends-following"></ul>
             </section>
+<script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("#account-card [data-needs-passkey]"))e.hidden=false</script>
             <section class="friends__list" aria-labelledby="friends-followers-h">
               <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
               <ul id="friends-followers"></ul>
