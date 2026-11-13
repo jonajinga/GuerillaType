@@ -86,6 +86,29 @@ function sub(id, vars) {
   return fill(text, vars);
 }
 
+/* The one short note a group may keep under its rows (decision 3), in
+   this build's words. */
+function footnote(id, vars) {
+  const g = groups[id];
+  if (!g) throw new Error(`settingsCopy: no group "${id}"`);
+  const text = (accounts && g.footnoteAccounts) || g.footnote;
+  if (!text) throw new Error(`settingsCopy: "${id}" has no footnote`);
+  return fill(text, vars);
+}
+
+/* The heading in the guide (/guide/#id) that a group's information
+   button opens: the group's own `guide`, else the one most of its
+   controls name, else the guide's chapter on settings. */
+function guide(id) {
+  const g = groups[id];
+  if (!g) throw new Error(`settingsCopy: no group "${id}"`);
+  if (g.guide) return g.guide;
+  const votes = new Map();
+  for (const c of Object.values(controls)) if (c.group === id && c.guide) votes.set(c.guide, (votes.get(c.guide) || 0) + 1);
+  const best = [...votes].sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : "settings";
+}
+
 export default {
   categories,
   groups,
@@ -100,4 +123,6 @@ export default {
      settings uses. */
   title: (id, short) => titleOf(id, short),
   sub,
+  footnote,
+  guide,
 };

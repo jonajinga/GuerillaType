@@ -1,3 +1,90 @@
 /* Settings as grouped lists (plans/quiet.md, phase 4: ten groups, a
-   sidebar and a detail on a computer). Phase 4 fills this; it rides in
-   the "settings" bundle after settings.css, so its rules win. */
+   sidebar and a detail on a computer). It rides in the "settings"
+   bundle after settings.css, so its rules win.
+
+   The row and the group are written by partials/settings/row.njk, whose
+   first comment shows the markup. They are the grouped list
+   (components/grouped-list.css) under the names scripts and gates
+   select: .settings__group is a .glist__group and .settings__row is a
+   .glist__row. This file undoes what settings.css gave the older row
+   and adds what is the page's own. */
+
+/* ---- A group: a title with its information button, the rows, a note ---- */
+.settings-group.glist__group{margin:0 0 var(--space-5);padding:0;background:none;border-radius:0}
+.settings-group__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:1.75rem;padding:0 2px 0 var(--space-4)}
+.settings-group__head .glist__title{margin:0;padding:0;font-size:var(--fs-200);line-height:1.4}
+.settings-group.glist__group > .glist__title{margin:0;font-size:var(--fs-200)}
+.settings-group__note a{color:inherit}
+
+/* ---- A row: the name at the left, the control at the right ---- */
+.settings__row.glist__row{
+  justify-content:flex-start;align-items:center;gap:var(--space-3);
+  padding:6px var(--space-3) 6px var(--space-4);border-top:0;
+}
+.settings__row.glist__row[hidden]{display:none}
+.settings__row.glist__row > .glist__label{flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.25;color:var(--fg-0)}
+.settings__row.glist__row > label.glist__label{cursor:pointer}
+/* A switch: the label around the checkbox reaches over the whole row. */
+.settings__row.glist__row > label.toggle{position:static;flex:none;margin-left:auto}
+.settings__row.glist__row > label.toggle input{left:auto;right:var(--space-3)}
+/* A row that opens the next level, or does something once: the button
+   or link is the name, and its target is the row. */
+.settings-open{
+  position:static;flex:1 1 auto;display:flex;align-items:center;min-width:0;min-height:0;margin:0;padding:0;
+  border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;
+}
+a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text-decoration:none}
+.settings-open:focus-visible{outline:none}
+.settings__row:has(> .settings-open:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.settings__row.glist__row > .glist__value{flex:0 1 auto;margin-left:auto;pointer-events:none}
+.settings__row.glist__row > .glist__chevron{margin-left:0;pointer-events:none}
+.settings__row.glist__row > .settings-open ~ .glist__chevron:nth-child(2){margin-left:auto}
+/* A list: the browser's own, drawn as the value at the right with the
+   two small arrows the board shows. */
+.settings__row.glist__row > select{
+  flex:0 1 auto;width:auto;min-width:0;max-width:58%;min-height:var(--tap-target);margin:0 0 0 auto;
+  padding:0 1.35rem 0 var(--space-2);border:0;border-radius:var(--radius-sm);
+  background-color:transparent;background-position:right .1rem center;background-size:.9rem;
+  color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-300);text-align:right;text-align-last:right;text-overflow:ellipsis;cursor:pointer;
+}
+.settings__row.glist__row > select:hover{color:var(--fg-0)}
+.settings__row.glist__row > input[type="number"],
+.settings__row.glist__row > input[type="text"]{
+  flex:0 1 auto;width:8rem;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto;padding:0 var(--space-2);
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-1);
+  font-family:var(--font-sans);font-size:var(--fs-300);text-align:right;
+}
+.settings__row.glist__row > input[type="text"]{width:12rem}
+.settings__row.glist__row > input[type="number"]:hover,
+.settings__row.glist__row > input[type="text"]:hover,
+.settings__row.glist__row > input[type="number"]:focus,
+.settings__row.glist__row > input[type="text"]:focus{background:var(--bg-2)}
+.settings__row.glist__row > input[type="range"]{flex:0 1 12rem;width:12rem;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto}
+.settings__row.glist__row > input[type="color"]{flex:none;width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0 0 0 auto;padding:4px;border:0;background:none}
+.settings__row.glist__row > .btn,
+.settings__row.glist__row > .seg{flex:none;margin:0 0 0 auto}
+.settings__row.glist__row .field__out{margin-left:.4em;color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* What the caller of row.custom puts on a line of its own. */
+.settings__row--block.glist__row{flex-wrap:wrap}
+.settings__row--block.glist__row > .glist__label{flex:1 0 100%;padding-block:6px}
+.settings__row--block.glist__row > :not(.glist__label):not(.settings-reset){flex:1 1 100%;min-width:0;margin-left:0}
+
+/* Changed from its default: a dot before the name (the board), not a
+   color alone. Reset shows in the list of changed settings. */
+.settings__row.glist__row[data-changed]::before{content:none}
+.settings__row.glist__row[data-changed] > .glist__label,
+.settings__row.glist__row[data-changed] > .settings-open > .glist__label{padding-right:0}
+.settings__row.glist__row[data-changed] > .glist__label::before,
+.settings__row.glist__row[data-changed] > .settings-open > .glist__label::before{
+  content:"";display:inline-block;width:6px;height:6px;margin:0 .5em .15em -.1em;border-radius:50%;background:var(--fg-0);vertical-align:middle;
+}
+.settings__row.glist__row > .settings-reset{
+  position:relative;top:auto;right:auto;z-index:1;flex:none;order:9;height:30px;min-height:0;margin:0;padding:0 .75rem;
+  font-size:var(--fs-150);
+}
+.settings__row.glist__row > .settings-reset::after{content:"";position:absolute;inset:-7px 0}
+.settings:not([data-changed-only]) .settings__row.glist__row > .settings-reset{display:none}
+
+/* ---- One level down: a sub-page of a category ---- */
+.settings-sub__title{margin:var(--space-6) 0 var(--space-3);padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.settings-sub__title:focus{outline:none}
