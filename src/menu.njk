@@ -34,6 +34,7 @@ eleventyComputed:
   <header class="page-title">
     <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
   </header>
+  {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
   {%- if p.primary %}
   <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.primary.href }}"
      {%- if p.primary.id %} data-nav-item="{{ p.primary.id }}"{% endif %}
