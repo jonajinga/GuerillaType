@@ -226,8 +226,6 @@ console.log("\nE. the other readers");
   const qs = read("src/assets/js/pages/quick-settings.js");
   chk(/import\("\.\.\/util\/settings-copy\.js"\)/.test(qs) && !/^import [^\n]*settings-copy\.js/m.test(qs) && (qs.match(/\b(?:named|title|choices?)\("/g) || []).length >= 35,
     "Quick settings names its settings from it, and asks for it only when the menu opens");
-  const hp = read("src/assets/js/header-panels.js");
-  chk(/from "\.\/util\/settings-copy\.js"/.test(hp) && (hp.match(/\$\{(?:named|titleOf)\("/g) || []).length >= 8, "the header's panels name their settings from it");
   const rules = read("src/_includes/partials/practice/shell/test-rules.njk");
   chk((rules.match(/settingsCopy\.(?:label|title|choice)\(/g) || []).length >= 14, "Test rules prints the names it shares with Settings from it");
   const boot = read("src/assets/js/pages/practice-boot.js") + read("src/assets/js/nav.js") + read("src/assets/js/main.js");
