@@ -56,7 +56,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half). **Built 12 November.** Arabic, Hebrew, Persian and Urdu and their four layouts wait for release 29: the lists are `hidden` in `src/_data/languages.js`, the layouts in `HELD_LAYOUTS`, the guide behind `held.rtl`.
 14. Similar books and Recommended for you (`task/library-extras`, second half). **Built 13 November.**
 15. Book passages as very long quotes (`task/texts-extras`, second half). **Built 13 November.**
-16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first.
+16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first. **Built 13 November:** renamed **Hear each word**.
 17. The animated hand guide (`task/speech-hands`, second half).
 
 ### Tier 3: new features of middle size (M)

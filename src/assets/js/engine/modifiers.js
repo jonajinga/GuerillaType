@@ -122,7 +122,7 @@ export const ALL_MODIFIERS = [
     hint: "The letters you have not typed yet turn in place." },
   { id: "drift", kind: "motion", name: "A moving background", label: "a moving background",
     hint: "Soft bands of color drift behind the text." },
-  { id: "speak", kind: "listen", name: "Spoken words", label: "spoken words",
+  { id: "speak", kind: "listen", name: "Hear each word", label: "hear each word",
     hint: "Each word is said aloud by your device as you reach it." },
   { id: "listenOnly", kind: "listen", name: "Listen only", label: "listen only",
     hint: "Each word is said aloud as you reach it, and none is shown until you type it." },
@@ -142,7 +142,7 @@ export const ALL_MODIFIERS = [
    Until then no page offers them and cleanOn drops them, so a link or a
    synced profile that names one types the test without it. Empty this set
    to release them. */
-export const HELD_MODIFIERS = new Set(["allCaps", "altCase", "arrows", "binary", "commonFirst", "doubled", "drift", "hex", "ipv4", "ipv6", "listenOnly", "mirrorKeys", "morse", "noRestart", "noSpace", "plain", "poems", "randomChars", "randomLetters", "rot13", "scanLines", "shake", "speak", "spin", "spinLetters", "sway", "symbols", "underscores", "weakKeys", "wiki"]);
+export const HELD_MODIFIERS = new Set([]);
 export const MODIFIERS = ALL_MODIFIERS.filter((m) => !HELD_MODIFIERS.has(m.id));
 export const MODIFIER_IDS = MODIFIERS.map((m) => m.id);
 const BY_ID = new Map(MODIFIERS.map((m) => [m.id, m]));
