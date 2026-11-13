@@ -78,7 +78,8 @@ const shellOf = (html) => {
       if (p0 && !article.includes(shown(readingForm(p0.text)).slice(0, 60)) && !article.includes(readingForm(p0.text).replace(/\n/g, "<br>").slice(0, 60))) noFirst.push(b.slug);
       const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
       if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
-      const byline = ((html.match(/class="?book-header__byline"?>([^<]*)</) || [])[1] || "");
+      /* The author is a link since release 10: read the text, tags out. */
+      const byline = ((html.match(/class="?book-header__byline"?>([\s\S]*?)(?:<\/p>|<p\b)/) || [])[1] || "").replace(/<[^>]*>/g, "").trim();
       const meta = bookMeta[b.slug];
       const want = meta && meta.pubYear ? (meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`) : null;
       // A release date names a month; a curated year must be the one shown.

@@ -39,6 +39,7 @@ import { existsSync, writeFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { TYPING_FONTS, GROUPS, selfParts } from "../src/assets/js/engine/typing-fonts.js";
+import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const B = process.env.BASE_URL || "http://127.0.0.1:8765";
 let pass = 0, fail = 0;
@@ -206,7 +207,8 @@ console.log("\n## F. Your font file");
   await page.goto(B + "/settings/#own-font");
   await page.waitForFunction(() => !document.getElementById("own-font-delete").hidden, null, { timeout: 8000 }).catch(() => {});
   await page.click("#own-font-delete");
-  await page.click("[data-ok]:visible");
+  /* Deleting is for good, so the dialog asks for a typed word first. */
+  await confirmOk(page);
   await page.waitForFunction(() => /deleted from this browser/.test(document.getElementById("own-font-status").textContent), null, { timeout: 8000 }).catch(() => {});
   const after = await page.evaluate(async () => ({ sel: document.getElementById("pref-typingFont").value, saved: (await import("/assets/js/profiles.js")).getActive().preferences.typingFont, rec: await (await import("/assets/js/own-font.js")).loadOwnFont((await import("/assets/js/profiles.js")).getActiveId()) }));
   chk(after.sel === "jetbrains-mono" && after.saved === "jetbrains-mono" && !after.rec, "Delete takes it away and the default font comes back", JSON.stringify({ ...after, rec: !!after.rec }));

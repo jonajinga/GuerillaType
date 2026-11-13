@@ -125,7 +125,9 @@ const HEADER_FIT = () => {
     outside: boxes.filter((b) => b.l < -0.5 || b.r > W + 0.5).map((b) => b.id),
     small: boxes.filter((b) => b.id !== "site-brand" && (b.w < 43.5 || b.h < 43.5)).map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`),
     overlaps,
-    nameWhole: !!name && vis(name) && name.scrollWidth <= name.clientWidth + 1,
+    /* From 768 to 899 px the header shows the mark alone (release 4,
+       navigation.css), so a hidden name is whole there. */
+    nameWhole: (W >= 768 && W < 900 && !!name && getComputedStyle(name).display === "none") || (!!name && vis(name) && name.scrollWidth <= name.clientWidth + 1),
     scrollX: document.documentElement.scrollWidth > W + 1,
     order: ids.slice(-4).join(),
   };
