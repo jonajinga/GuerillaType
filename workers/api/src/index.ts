@@ -6,6 +6,7 @@ import * as sync from "./sync/routes.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as social from "./social/routes.js";
+import * as totals from "./totals/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -76,6 +77,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (board && m === "GET") return lb.board(request, env, ctx, board.board!);
   const proof = match(pathname, "/lb/:board/proof/:handle");
   if (proof && m === "GET") return lb.proof(request, env, proof.board!, proof.handle!);
+
+  // Site totals (release 19). See src/totals/routes.ts.
+  if (m === "POST" && pathname === "/totals/run") return totals.record(request, env);
+  if (m === "GET" && pathname === "/totals") return totals.read(request, env);
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);

@@ -21,7 +21,7 @@
         every page of theirs, the games included in Learn's since 1
         November; pages about the site mark none. With accounts on, the
         leaderboards and a ranked run mark Compete, which opens a sheet of
-        Leaderboards, Ranked run and Daily ranked run.
+        Leaderboards, Ranked run, Daily ranked run and Site totals.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -123,7 +123,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(tabs.map((t) => t.tag).join() === TAGS, `${w}x${h}: two links and the rest buttons (Learn, Library${ACCOUNTS ? ", Compete" : ""} and Menu open a sheet)`, tabs.map((t) => t.tag).join());
   if (ACCOUNTS) {
     const sheet = await p.$$eval("#compete-sheet .tab-sheet__link", (els) => els.map((a) => a.textContent.trim()));
-    chk(sheet.join() === "Leaderboards,Ranked run,Daily ranked run", `${w}x${h}: Compete's sheet lists its three links`, sheet.join(", "));
+    chk(sheet.join() === "Leaderboards,Ranked run,Daily ranked run,Site totals", `${w}x${h}: Compete's sheet lists its four links`, sheet.join(", "));
   }
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);

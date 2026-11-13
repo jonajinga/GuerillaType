@@ -196,7 +196,7 @@ const sections = [
   /* Compete: the ranked runs and their boards, in builds with accounts
      (the owner's request of 12 November 2026: Leaderboards and Ranked
      runs as items of their own in the bar, no longer inside You). On a
-     phone its tab opens a sheet of its three links, as Library's does
+     phone its tab opens a sheet of its links, as Library's does
      (the owner's request of 12 November 2026, release 5): the bar has
      six tabs with accounts on and five without. */
   ...(ACCOUNTS ? [{
@@ -213,6 +213,8 @@ const sections = [
           { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
           { label: "Ranked run", href: "/practice/?ranked=time-15", keywords: "ranked run play ranked 15 seconds submit leaderboard" },
           { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
+          /* Site totals (release 19): what everyone typed together. */
+          { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
         ],
       },
     ],

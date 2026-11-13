@@ -774,7 +774,7 @@ If you use a screen reader, the words come through one of the two, never both. W
 
 ### Privacy
 
-**Count my visits**, on at first, is the one thing this site counts: visits, through Umami, with no cookie and nothing you type. Turned off, your device does not load Umami at all. The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
+**Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/){% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs{% endif %}. The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
 ### Profile and data
 
@@ -915,7 +915,7 @@ So a long link never shows this site your words. Where you send the link is your
 
 ## Privacy
 
-{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.{% endif %} The one thing running in the background is page-view analytics, which carries no personal data and nothing you typed, and which Settings, under Privacy, turns off for your device.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.{% endif %} The one thing running in the background is page-view analytics, which carries no personal data and nothing you typed, and which Settings, under Privacy, turns off for your device.
 
 - **Where your data is.** Profiles, runs, daily activity, your texts: all in your browser's localStorage on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes{% else %} only{% endif %}. Clearing browser storage clears your data, so export to JSON first if you want a backup.
 - **Wikipedia.** An article you look up is asked of Wikipedia by this site, without saying who asked.

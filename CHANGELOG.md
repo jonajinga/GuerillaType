@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 19 (2026-11-13): site totals
+
+- A public page, **Site totals**, under Compete: runs finished, runs ended early, restarts, characters, keystrokes and time typed, for today, the last seven days, this year and all time; the runs of each of the last 30 days; the kinds of practice, word lists and layouts in use; and how speed and accuracy are spread.
+- Each run ends by sending the account service a short anonymous record, with no name, account, cookie or anything typed. The service adds it to the day's counters and keeps nothing else. Count my visits off, Do Not Track, or Global Privacy Control sends nothing. No figure from fewer than ten runs is shown, and the shares leave out the current day. The privacy page has a section on it.
+- Only in the build with accounts, since the counters live in the account service.
+
 ## Release 18 (2026-11-13): the month, the year, and the text of the year
 
 - The challenges page has a goal for the month, the same for everyone: a number of words, hours or days of practice. It says how far you have come and how many days are left.

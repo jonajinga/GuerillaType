@@ -174,6 +174,8 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
+  /* /totals/, built with accounts only (src/totals.njk). */
+  "pages/totals.css",
   "components/social.css",
   "components/analytics-charts.css",
   "print.css",
@@ -207,6 +209,7 @@ const CSS_ORDER = [
    games index and the walls of reviews and thanks, so their bundles
    carry it. */
 const PAGE_BUNDLES = {
+  totals: ["pages/totals.css"],
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
@@ -262,6 +265,7 @@ const PAGE_CSS_RULES = [
   // A language's drills (src/drills-language.njk).
   [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
+  [/^\/totals\/$/, "totals"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
