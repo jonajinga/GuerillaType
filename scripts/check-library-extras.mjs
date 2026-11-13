@@ -36,6 +36,7 @@
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -130,13 +131,13 @@ console.log("\nC. the daily goal");
   chk(G.goalToday(p("runs", 0, {})).amount === G.GOAL_DEFAULT.runs && G.goalToday(p("bogus", 3, {})) === null, "C. a stored value that makes no sense reads as the default, or as off");
   chk(G.goalToday({ preferences: { dailyGoal: "minutes", dailyGoalMinutes: 1 }, daily: { "2001-01-01": { timeMs: 9e9 } } }).done === 0, "C. only today counts");
   chk(G.goalToday({ preferences: { dailyGoal: "words", dailyGoalMinutes: 10 }, daily: {} }).amount === G.GOAL_DEFAULT.words, "C. each kind keeps its own amount: ten minutes are never ten words");
-  const settings = read("src/settings.njk");
+  const settings = pageSource("src/settings.njk");
   const mins = [...(settings.match(/{%- for n in \[([\d, ]+)\] %}/) || [, ""])[1].split(",")].map(Number).filter(Boolean);
   chk(JSON.stringify(mins) === JSON.stringify(G.GOAL_AMOUNTS.minutes), "C. Settings' minutes are the module's", mins.join(","));
   chk(/<select id="pref-dailyGoal"[\s\S]*?<option value="off" selected>Off<\/option>[\s\S]*?value="minutes"[\s\S]*?value="words"[\s\S]*?value="runs"/.test(settings), "C. Settings offers off, minutes, words and runs, off first");
   const meta = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-dailyGoal": "off"/.test(meta) && /"pref-dailyGoal": "daily goal/.test(meta), "C. its default and search words are in settings-meta");
-  const shell = read("src/_includes/partials/practice/typing-shell.njk");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   const d = (shell.match(/dflt=\{minutes:(\d+),words:(\d+),runs:(\d+)\}/) || []).slice(1).map(Number);
   chk(/minutes:"dailyGoalMinutes",words:"dailyGoalWords",runs:"dailyGoalRuns"/.test(shell) && JSON.stringify(G.AMOUNT_KEY) === JSON.stringify({ minutes: "dailyGoalMinutes", words: "dailyGoalWords", runs: "dailyGoalRuns" }), "C. the first paint reads the amounts where the module keeps them");
   chk(JSON.stringify(d) === JSON.stringify([G.GOAL_DEFAULT.minutes, G.GOAL_DEFAULT.words, G.GOAL_DEFAULT.runs]), "C. the first paint's defaults are the module's", d.join(","));

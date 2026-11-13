@@ -93,6 +93,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { join, resolve, dirname, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -267,10 +268,10 @@ console.log("\nF. no analytics");
 /* ── G. the copy ── */
 console.log("\nG. the copy");
 {
-  const settings = read("src/settings.njk");
+  const settings = pageSource("src/settings.njk");
   chk(settings.includes("Sounds for each key, for a mistake, for the end of a timed test, and a background sound. Sound starts off."), "Settings' Sound subtitle names the background sound");
   chk(/id="background-sound" data-contents-level="2"/.test(settings) && /<h3 class="settings-group__title">Background sound<\/h3>/.test(settings), "Background sound is a group in Sound");
-  const shell = read("src/_includes/partials/practice/typing-shell.njk");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   const qs = (/set quickSettings = \[([\s\S]*?)\]/.exec(shell) || [, ""])[1];
   const labels = [...qs.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
   chk(labels.length === 8 && labels.includes("Sound") && !labels.includes("Key sound"), "Quick settings keeps eight items, with Sound in place of Key sound", labels.join(", "));

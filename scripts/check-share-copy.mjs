@@ -49,6 +49,7 @@ import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join, basename } from "node:path";
+import { pageFiles } from "./lib/page-source.mjs";
 /* The build sets the site's own words with curly quotes (eleventy.config.js
    curly-copy; plans/copy.md, Typography), so a pinned sentence is looked
    for as the build sets it. */
@@ -127,7 +128,7 @@ const SOURCES = [
   "src/_data/site.js",
 ];
 const builtAt = statSync(join(SITE, "index.html")).mtimeMs;
-const newestSrc = Math.max(...SOURCES.map((f) => statSync(resolve(ROOT, f)).mtimeMs));
+const newestSrc = Math.max(...SOURCES.flatMap((f) => pageFiles(f)).map((f) => statSync(resolve(ROOT, f)).mtimeMs));
 chk(builtAt >= newestSrc, "_site is newer than the copy it is about to check",
   builtAt >= newestSrc ? "" : `_site is ${Math.round((newestSrc - builtAt) / 1000)}s stale`);
 if (builtAt < newestSrc) die("stale build — every assertion below would describe the previous commit.");

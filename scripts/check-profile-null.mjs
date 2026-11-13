@@ -34,6 +34,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { pageSource } from "./lib/page-source.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => {
@@ -324,7 +325,7 @@ console.log("\n## G. Census: who reads the raw storage key");
   eq(JSON.stringify(files), JSON.stringify(EXPECTED),
     "exactly these files mention tt:profiles / KEY_PROFILES");
 
-  const njk = readFileSync(join(ROOT, "src/_includes/partials/practice/typing-shell.njk"), "utf8");
+  const njk = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(njk.includes("if (ps[i] && ps[i].id === id)"),
     "typing-shell.njk's pre-paint reader skips a null element itself");
   chk(njk.includes("if (active && active.preferences"),

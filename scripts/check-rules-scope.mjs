@@ -47,6 +47,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -104,9 +105,9 @@ console.log("\nB. the profile, and where the groups are named");
   chk(/scopeRules\(tc, "shared", tc\.failRulesAlso\)/.test(read("src/assets/js/share/ghost.js")), "and Type this test, as the group shared");
   const groups = (await mod("src/_data/ruleGroups.js")).default;
   chk(same(groups.map((g) => g.id), R.RULE_GROUP_IDS), "the pages' list of groups is the code's (src/_data/ruleGroups.js)");
-  const shell = read("src/_includes/partials/practice/typing-shell.njk");
+  const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(shell), "Test rules lists the groups from it");
-  const page = read("src/settings.njk");
+  const page = pageSource("src/settings.njk");
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(page) && /id="pref-failRulesAlso"/.test(page), "and so does the row in Settings, with its hidden list");
   const sp = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-failRulesAlso": "",/.test(sp) && /"pref-failRulesAlso": "[^"]+lessons[^"]*"/.test(sp), "the row has its one default (none) and its search words");
@@ -114,7 +115,7 @@ console.log("\nB. the profile, and where the groups are named");
     "Settings says difficulty and the minimums are for tests and the practice added below", (page.match(/practice you add below/g) || []).length);
   chk(/For tests, and for the practice you add below\./.test(shell) && /A test, or practice you add below, fails/.test(shell),
     "Test rules says it too, for difficulty and the minimums");
-  chk(/\{% for g in ruleGroups %\}/.test(read("src/guide.md")) && /apply to tests only, unless you add a kind of practice/.test(read("src/guide.md")),
+  chk(/\{% for g in ruleGroups %\}/.test(pageSource("src/guide.md")) && /apply to tests only, unless you add a kind of practice/.test(pageSource("src/guide.md")),
     "the guide says it, and names the groups from the list");
   chk(/saved\.uz/.test(shell) && /out\.uz = ruleZen/.test(boot), "the first paint keeps a rule word for zen and adaptive of its own (tt:first-test uz)");
   chk(/"rules-scope":\s*"node scripts\/check-rules-scope\.mjs"/.test(read("package.json")), "npm run rules-scope runs this gate");

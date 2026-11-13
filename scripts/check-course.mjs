@@ -38,6 +38,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -97,7 +98,7 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
   {
     const f = "src/guide.md";
-    const said = readFileSync(resolve(ROOT, f), "utf8").match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    const said = pageSource(f).match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
     chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
