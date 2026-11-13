@@ -39,7 +39,7 @@ export const handGuideOf = (v) => (HAND_GUIDE.includes(v) ? v : "lessons");
 /* Whether this run shows the guide. `run` is { mode, lessonId }. */
 export function handGuideWanted(pref, run) {
   /* Held for release 17 (src/_data/held.js): the page has no box for it. */
-  if (!document.getElementById("tt-hands")) return false;
+  if (typeof document !== "undefined" && !document.getElementById("tt-hands")) return false;
   const v = handGuideOf(pref);
   if (v === "on") return true;
   if (v === "off") return false;
