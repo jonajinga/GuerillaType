@@ -164,7 +164,6 @@
               <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
               <ul id="friends-following"></ul>
             </section>
-<script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("#account-card [data-needs-passkey]"))e.hidden=false</script>
             <section class="friends__list" aria-labelledby="friends-followers-h">
               <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
               <ul id="friends-followers"></ul>
@@ -178,5 +177,9 @@
       </div>
     </div>
   </div>
+  {#- Passkeys, where the browser has them (the note at Sign in with a
+      passkey, above): shown here, before the first paint, and by
+      account-panel.js when Settings opens as a dialog. -#}
+  <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("#account-card [data-needs-passkey]"))e.hidden=false</script>
 </section>
 {% endif %}
