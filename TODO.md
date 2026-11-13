@@ -55,7 +55,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 12. Spoken words (`task/speech-hands`, first half). **Built 12 November.** The hand guide waits behind `src/_data/held.js` for release 17.
 13. Slovenian, Albanian, Bosnian and the new layouts (`task/languages-layouts`, first half).
 14. Similar books and Recommended for you (`task/library-extras`, second half).
-15. Book passages as very long quotes (`task/texts-extras`, second half).
+15. Book passages as very long quotes (`task/texts-extras`, second half). **Built 13 November.**
 16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first.
 17. The animated hand guide (`task/speech-hands`, second half).
 
@@ -101,7 +101,7 @@ Ten branches were paused part-way when the owner ran out of usage. Each is pushe
 - [ ] `task/speech-hands`: spoken words through the browser's own voices, and an animated hand guide.
 - [~] `task/library-extras` (first half is release 8; Similar books and Recommended for you wait behind `src/_data/held.js` for release 14): reading and typing times, similar books, stories and speeches, Recommended for you, the daily goal shown, and a viewer for covers and pictures.
 - [ ] `task/music-continuity`: background sound plays on from the same second on the next page, with a short fade.
-- [ ] `task/texts-extras`: 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
+- [x] `task/texts-extras` (releases 9 and 15): 983 passages from the books as very long quotes, quote search inside the test, Repeat quotes, and your own word lists typed at random.
 - [ ] `task/settings-parity`: all 48 modifiers but two, every remaining setting, a Privacy switch for visit counting, and teasing remarks (off by default; the owner's exception to the voice rule). No ads, ever.
 - [x] `task/letter-unlock`: the letters mode (start with six letters, add one when all are fast, the slowest in every word).
 - [x] `task/source-links` (release 10): an Authors page (478 authors) and links from source lines and author names to their pages.

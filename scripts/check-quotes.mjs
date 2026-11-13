@@ -181,7 +181,7 @@ console.log("\n## Passages (notes/quotes.md, Passages)");
 /* Until their release (src/_data/held.js) the passages wait in
    src/data/held/passages.json, and the quotes hold none. */
 const SHOWN = (await import(pathToFileURL(resolve("src/_data/held.js")).href)).default.passages;
-const heldFile = JSON.parse(readFileSync(resolve("src/data/held/passages.json"), "utf8"));
+const heldFile = SHOWN ? { quotes: [], sources: {} } : JSON.parse(readFileSync(resolve("src/data/held/passages.json"), "utf8"));
 const passages = SHOWN ? a.filter(isPassage) : heldFile.quotes;
 const psrc = SHOWN ? sources : heldFile.sources;
 if (!SHOWN) chk(!a.some(isPassage) && heldFile.quotes.length === Object.keys(heldFile.sources).length, "the passages are held back: none among the quotes, each held one with its source");

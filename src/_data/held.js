@@ -2,9 +2,8 @@
    section 00). Flip a switch here to release one.
    - similar: Similar books and Recommended for you (release 14). The
      data is worked out but not shown.
-   - passages: book passages as very long quotes (release 15). They wait
-     in src/data/held/passages.json; releasing them means moving them back
-     into src/data/quotes.json and quote-sources.json.
+   - passages: book passages as very long quotes, released in release 15
+     (13 November 2026); they are in src/data/quotes.json again.
    - teasing: teasing remarks after a run (release 16; engine/teasing.js
      has TEASING_RELEASED too).
    - modifiers: the thirty modifiers of 9 November 2026 (release 16),
@@ -12,4 +11,4 @@
      this switch picks the guide's and privacy page's words for them.
    - handGuide: the animated hand guide (release 17). Without it the
      practice page has no #tt-hands box, so nothing shows or keeps room. */
-export default { similar: false, passages: false, teasing: false, modifiers: false, handGuide: false };
+export default { similar: false, passages: true, teasing: false, modifiers: false, handGuide: false };

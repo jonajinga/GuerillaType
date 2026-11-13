@@ -25,3 +25,9 @@ The owner's decisions of 8 November 2026: thousands more quotes, quality first (
 ## The year
 
 A quote from a text on this site carries that text's year as the site has it (`src/_data/bookMeta.js` and the library's own data). The 199 older quotes carry the year the audit gives for their source.
+
+## Passages
+
+The "very long" quotes are 983 passages of 400 to 1850 characters from the site's own books, stories and speeches, with ids that start `p-`. Each was picked by a score for reading well on its own (a whole paragraph of prose, English originals only), then skimmed by hand; about fifty were dropped. `quote-sources.json` gives each its work, its place on the site (`/read/?book=<slug>&ch=<n>&p=<n>`) and the edition it is typed from. They were held back from 12 to 13 November 2026 and shipped in release 15.
+
+The quote files are cut into 64 shards (engine/quotes.js, early-data.njk), 20 to 40 KB each. The quotes list and Search quotes carry only a passage's opening and its length; `/data/quotes-passages.json` (src/quotes-passages-data.njk) has the whole words and is fetched with the first search. A passage comes only when "very long" is chosen; "any" and today's quote never give one.
