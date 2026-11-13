@@ -1,0 +1,43 @@
+/* The section pages, /menu/practice/ and its four siblings (plans/quiet.md,
+   decisions 5 and 6, and N1 to N7; src/menu.njk). Only the page's own
+   layout is here: the title is the page title block
+   (components/page-title.css), the rows are the grouped list
+   (components/grouped-list.css) and the main action is .btn--primary
+   .btn--block (components/buttons.css).
+
+   One centered column at every width: the whole screen on a phone, and
+   on a computer a column narrow enough that a row's label and its
+   chevron stay in one glance. */
+.section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
+/* The filled button above the list (N1): as tall as a row on a touch
+   screen, and the same space under it as between two groups. */
+.section-page__primary{margin-bottom:var(--space-5);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+@media (pointer:coarse){.section-page__primary{min-height:3rem}}
+/* Next lesson goes once every lesson is passed (nav.js). */
+.section-page__primary[hidden]{display:none}
+
+/* TEMPORARY until task/quiet-components merges: the least of the shared
+   components this page is built from, so it can be seen and tested on
+   this branch alone. The real rules are components/grouped-list.css and
+   components/page-title.css on that branch; drop this block at the
+   merge. */
+.page-title{max-width:var(--page-col,none);margin:0 auto var(--space-5);text-align:left}
+.page-title__heading{margin:0;max-width:none;font-family:var(--font-display);font-size:var(--fs-800);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.022em}
+.glist{--sep:color-mix(in srgb,var(--rule) 30%,transparent);display:flex;flex-direction:column;gap:var(--space-5);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
+.glist__group{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+.glist__title{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.glist__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.glist__rows > li{margin:0;padding:0}
+.glist__row{position:relative;display:flex;align-items:center;gap:var(--space-3);width:100%;min-width:0;min-height:var(--tap-target);margin:0;padding:6px var(--space-3) 6px var(--space-4);color:var(--fg-0);font:inherit;text-align:left;text-decoration:none}
+@media (pointer:coarse){.glist__row{min-height:3rem}}
+.glist__rows > :not(:first-child) > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+a.glist__row,a.glist__row:visited,a.glist__row:hover{color:var(--fg-0);text-decoration:none}
+@media (hover:hover){a.glist__row:hover{background:var(--bg-2)}}
+a.glist__row:active{background:var(--bg-3)}
+.glist__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.glist__value{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glist__value[hidden]{display:none}
+.glist__chevron{flex:none;display:inline-flex;margin-left:auto;color:var(--fg-2)}
+.glist__value + .glist__chevron{margin-left:calc(var(--space-2) - var(--space-3))}
+.glist__chevron .icon{width:18px;height:18px}

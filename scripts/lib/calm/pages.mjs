@@ -72,6 +72,12 @@ export const PAGES = [
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
+  /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
+  { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
+  { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
+  { slug: "menu-library", url: "/menu/library/", builds: BOTH },
+  { slug: "menu-compete", url: "/menu/compete/", builds: ON },
+  { slug: "menu-you", url: "/menu/you/", builds: BOTH },
   /* About the site */
   { slug: "guide", url: "/guide/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },

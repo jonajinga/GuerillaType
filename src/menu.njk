@@ -1,0 +1,70 @@
+---
+pagination:
+  data: navigation.sectionPages
+  size: 1
+  alias: section
+  addAllPagesToCollections: true
+permalink: "{{ section.page.href }}"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ section.label }}"
+  description: "{{ section.page.description | safe }}"
+  pageSlug: "menu-{{ section.id }}"
+---
+{#- A section's page (plans/quiet.md, decisions 5 and 6, and N1 to N7):
+    the short grouped list a tab of the phone's bar opens from phase 3,
+    and a real address at every width. One page for each section that
+    has a `page` in src/_data/navigation.js, which also says what it
+    holds (page.primary, page.groups), so no link is written here.
+    Compete is a section only in builds with accounts, so /menu/compete/
+    is built only there.
+
+    Plain links: nothing here needs a script. nav.js, on every page,
+    points Next lesson at this browser's next lesson and hides it once
+    every lesson is passed (data-next-lesson, data-nav-item), and writes
+    the line beside Stats (data-you-summary); account.js writes who is
+    signed in beside Account (data-account-line). The title is the
+    page title block (.page-title), the rows are the grouped list
+    (.glist) and the button is .btn--primary .btn--block, all shared
+    components; pages/section-page.css holds this page's own layout. A row is a label and a chevron (N3), with no icon and
+    no explanation. -#}
+{%- set p = section.page -%}
+<div class="section-page" data-section-page="{{ section.id }}">
+  <header class="page-title">
+    <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
+  </header>
+  {%- if p.primary %}
+  <a class="btn btn--primary btn--block section-page__primary" href="{{ p.primary.href }}"
+     {%- if p.primary.id %} data-nav-item="{{ p.primary.id }}"{% endif %}
+     {%- if p.primary.id == "next-lesson" %} data-next-lesson{% endif %}>{{ p.primary.label }}</a>
+  {%- endif %}
+  <div class="glist">
+    {%- for g in p.groups %}
+    {#- A group with a name is a region under its heading; a group
+        without one is a plain list, named by the page's title. -#}
+    {%- if g.label %}
+    <section class="glist__group" aria-labelledby="section-group-{{ g.id }}">
+      <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="glist__rows" aria-labelledby="section-group-{{ g.id }}">
+    {%- else %}
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="section-page-title">
+    {%- endif %}
+        {%- for i in g.items %}
+        <li>
+          <a class="glist__row" href="{{ i.href }}">
+            <span class="glist__label">{{ i.label }}</span>
+            {%- if i.note == "you" %}
+            <span class="glist__value" data-you-summary hidden></span>
+            {%- elif i.note == "account" %}
+            <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
+            {%- endif %}
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    {% if g.label %}</section>{% else %}</div>{% endif %}
+    {%- endfor %}
+  </div>
+</div>

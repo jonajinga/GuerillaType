@@ -176,6 +176,8 @@ const CSS_ORDER = [
   "pages/leaderboards.css",
   /* /totals/, built with accounts only (src/totals.njk). */
   "pages/totals.css",
+  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
+  "pages/section-page.css",
   "components/social.css",
   "components/analytics-charts.css",
   "print.css",
@@ -238,6 +240,8 @@ const PAGE_BUNDLES = {
   walls: ["pages/stats.css"],
   article: ["pages/article.css"],
   notfound: ["pages/404.css"],
+  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
+  section: ["pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
@@ -277,6 +281,8 @@ const PAGE_CSS_RULES = [
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
+  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
+  [/^\/menu\//, "section"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
 export function pageCssFor(url) {
