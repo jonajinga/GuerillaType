@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 26 (2026-11-13): Dictation
+
+- A new page, **Dictation**, under Practice: a voice on your device reads a quote or a list of words aloud, a part at a time, and you type what you hear. The text stays hidden until the end. A letter shows once it is typed right; a wrong letter shows as a red mark with no letter in it.
+- Choose a short, medium or long quote, or 10, 25 or 50 words from the word list in the test bar, read in that list's language. Choose a sentence at a time (a long one is cut every 12 words) or a few words at a time, five at most.
+- **Say it again** (Shift Enter) repeats the part. **Show the word** (Ctrl Enter) shows the word you are on, and the card counts it.
+- Punctuation and capitals are passed over for you unless you choose to type them, since a voice says neither. With them passed over the run is assisted and keeps bests of its own.
+- The card shows the whole text, with each word that had a mistake underlined and each word shown to you in italics, and counts the words typed with no mistake.
+- The keyboard's next-key hint, the hand guide and Read stay off while the text is hidden. Only voices that run on the device are used. A browser that cannot speak, or has no voice for the language, says so and shows the text.
+- Not yet: dictation of books, poems and your texts, whose line breaks a voice cannot say.
+
 ## Release 25 (2026-11-13): Endurance
 
 - A new page, **Endurance**, under Practice: runs of 5, 10, 20, 30 or 45 minutes, 1, 2, 4, 8, 12 or 24 hours, or until you stop, from the word list chosen in the test bar.

@@ -757,6 +757,14 @@
         split, in a line whose room is kept from the first paint. -#}
     <script>if(/[?&]endurance=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-endurance","")</script>
     <p class="tt-endurance-note" id="tt-endurance-note"></p>
+    {#- Dictation (pages/dictation-run.js; release 26): the text is hidden
+        from the first paint, and the two buttons keep their room. -#}
+    <script>if(/[?&]dictation=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-dictation","")</script>
+    <div class="tt-dictation" id="tt-dictation">
+      <button type="button" class="btn btn--small" id="tt-dictation-again" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Say it again</strong><br>Hear this part once more. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">Say it again</button>
+      <button type="button" class="btn btn--small" id="tt-dictation-show" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Show the word</strong><br>Show the word you are on. The card counts each word shown. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">Show the word</button>
+      <p class="tt-dictation__status" id="tt-dictation-status" role="status"></p>
+    </div>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
     <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>

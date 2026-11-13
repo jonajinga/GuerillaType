@@ -36,7 +36,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 
 ## 3. Modes that train more than speed
 
-- **Dictation.** The browser's own voice reads a sentence and the person types what they heard, with the text hidden until the end. Built on `task/speech-hands`. Works with every text kind and language the browser can speak; says plainly when it cannot.
+- **Dictation.** *(Built in release 26, 13 November 2026, for quotes and word lists.)* The browser's own voice reads a sentence and the person types what they heard, with the text hidden until the end. Built on `task/speech-hands`. Works with every text kind and language the browser can speak; says plainly when it cannot.
 - **Typing along with a recording.** LibriVox recordings of our public-domain books are public domain too. The person types while the narrator reads, at the narrator's pace, with the text shown or hidden. Each recording's chapters are matched to the book's chapters by hand or by timing data. Audio is streamed from the Internet Archive, which hosts LibriVox, so it adds no files here; the guide says the audio comes from there.
 - **From memory.** A sentence shows for a few seconds, then hides; the person types it from memory. The time it shows shortens as they improve.
 - **Proofreading.** A passage arrives with planted mistakes (spelling, doubled words, wrong punctuation), and the person types it corrected. Scored on fixes made and on new mistakes.

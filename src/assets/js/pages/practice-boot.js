@@ -9,6 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord } from "../engine/site-totals.js";
 import { createEndurance } from "./endurance-run.js";
+import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -868,6 +869,12 @@ const state = {
 /* Endurance mode (pages/endurance-run.js; release 25), for a run opened
    with ?endurance=1. */
 let endurance = null;
+/* Dictation (pages/dictation-run.js; release 26), for a run opened with
+   ?dictation=1: the voice reads, the text stays hidden to the end. */
+let dictation = null;
+/* The key hints (the keyboard's next key, the hand guide) show nothing
+   while a dictation hides the text. */
+const hintKey = (ch) => (dictation && dictation.hiding ? null : ch);
 /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
    a test of its own: one line of words that slides past a still cursor.
    Since 1 November 2026 (the owner's request) it is for every test but
@@ -1234,6 +1241,9 @@ function runConfig() {
   const assists = activeChallenge
     ? { spaceSkipsWords: false, forgiveErrors: false, ignoreCapitalization: false, skipPunctuation: false }
     : { spaceSkipsWords: state.spaceSkipsWords, forgiveErrors: state.forgiveErrors, ignoreCapitalization: state.ignoreCapitalization, skipPunctuation: state.skipPunctuation };
+  /* Dictation: a voice says neither punctuation nor capitals, so both
+     are passed over unless the person asked to type them. */
+  if (!activeChallenge && dictation && dictation.assists) { assists.ignoreCapitalization = true; assists.skipPunctuation = true; }
   const out = Object.assign({}, cfg, assists, { splitAt: 0 }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
   /* testConfig reads an old "Allow forward typing past errors" turned
@@ -2665,9 +2675,10 @@ function startEngine(target) {
       if (!engine || !engine.targetArr) return;
       if (cycle) cycleStep();
       if (spokenAt !== null) speakStep();
+      if (dictation && dictation.active) dictation.step();
       /* The key that types it: a hyphen for a dash, ' for a curly
          apostrophe, e for an é in a library text (engine/plain-keys.js). */
-      const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
+      const nextCh = hintKey(keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters));
       highlightChar(nextCh);
       vkbdNext(nextCh);
       handGuideNext(nextCh);
@@ -2901,7 +2912,7 @@ function startEngine(target) {
   /* Spoken words and Listen only: the first word is said now (a browser
      that waits for a key says it with the first one). */
   stopSpeaking();
-  spokenAt = modIds.includes("speak") || modIds.includes("listenOnly") ? -1 : null;
+  spokenAt = (modIds.includes("speak") || modIds.includes("listenOnly")) && !(dictation && dictation.active) ? -1 : null;
   if (spokenAt !== null) speakStep();
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
@@ -2962,19 +2973,22 @@ function startEngine(target) {
        screen reader is told only the start and the end (a11y/speech.js). */
     const nowPrefs = (getActive() || profile).preferences || {};
     const sp = speechPrefs(nowPrefs);
-    const speaking = levelFor(sp.level, state.mode) !== "off";
+    const dictating = !!(dictation && dictation.active);
+    const speaking = dictating || levelFor(sp.level, state.mode) !== "off";
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
       level: speaking ? "results" : readAloudLevel(nowPrefs),
       extraDescribedBy: ["tt-lesson-header", "tt-caption"],
     });
     if (speaker) speaker.stop();
-    speaker = createSpeaker({
+    /* In a dictation the one voice is the dictation's own. */
+    const dictSpeaker = dictation ? dictation.start(engine, { lang: textLang(), prefs: nowPrefs }) : null;
+    speaker = dictSpeaker || createSpeaker({
       ...sp, mode: state.mode, lang: textLang(), layout: runLayout(),
       mistakes: speaking && readAloudLevel(nowPrefs) === "words-errors",
       onNoVoice: noVoiceNote,
     });
-    if (speaking) {
+    if (speaking && !dictating) {
       const eng = engine;
       const prevErr = eng.onError;
       eng.onError = (ch, expected, cur) => {
@@ -3002,7 +3016,7 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
-  const firstCh = keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode));
+  const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode)));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
@@ -3120,6 +3134,7 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   quietAids();
+  if (dictation && dictation.active) dictation.finish(null);
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -3202,6 +3217,8 @@ function handleFinish(result) {
   /* Endurance (release 25): the whole run's numbers, a resumed part
      included, its splits and its record, before anything reads them. */
   result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
+  /* Dictation (release 26): the text shows, and the words are counted. */
+  result._dictation = dictation && dictation.active ? dictation.finish(result) : null;
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -5008,6 +5025,7 @@ function renderResults(r) {
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
     ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
+    ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
@@ -5683,7 +5701,7 @@ function cycleStep() {
   }
   if (handGuideShown()) {
     mountHandGuide(next);
-    handGuideNext(engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null);
+    handGuideNext(engine.targetArr ? hintKey(keyFor(engine.targetArr[engine.cursor], engine.plainLetters)) : null);
   }
   renderCaption();
   if (srReader) srReader.describe(`Layout now ${layoutName(next)}.`);
@@ -7393,5 +7411,6 @@ for (const el of quoteStepEls) {
   });
 }
 
+dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), esc: htmlEscape });
 boot();
