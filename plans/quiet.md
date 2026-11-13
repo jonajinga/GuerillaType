@@ -156,6 +156,8 @@ Today one thing is deeper than the standard: on a phone, the Sections sheet insi
 
 Each page opens with nothing stored, on the same day (13 November 2026 at 15:23 UTC), with the same random numbers (so a test draws the same words), service workers blocked, motion reduced, and the account service answered as unreachable. The hosts that `gate-browser.mjs` answers are answered. The page is stepped through from top to bottom once, so what it draws late is drawn, and then measured at rest: timers due in the next ten minutes are run, and the page is read until two readings agree. The results card is reached by typing ten words at a fixed pace on a held clock, so its speed and chart are the same each time.
 
+The gate's browser is started with text hinting off (`BROWSER_ARGS` in `measure.mjs`). Left to itself, Chromium 147 on Linux, without a window, rounds the width of every letter to a whole pixel; Chromium 153 does not, and nor does a visitor's browser. The difference is under a pixel in a title, but a title that takes a second line is a 44 px target where it was a 22 px one, so each title near the edge of its row moved `small` by one. The first ceilings were written in one Chromium and judged in the other, and 12 measures rose above their ceilings for that reason alone, while 23 fell under theirs. Unhinted, both give the same numbers on every page. The gate holds this before it measures anything: it sets a line in the site's own Inter and checks that it is as wide as the font makes it (`TEXT` in `fixture.mjs`), and it names its Chromium in its second line.
+
 Every measure is exact but one: `screens` has a tolerance of 0.1, because a paragraph that wraps a line sooner on another machine's fonts moves a long page by a tenth of a screen.
 
 ### Lowering a ceiling
@@ -178,7 +180,7 @@ A few of the numbers the gate recorded, with accounts off, at 390 and 1440:
 |---|---|---|---|---|
 | Practice | 1, 18 | 0, 0 | 15, 34 | 9, 27 |
 | Lessons | 1, 200 | 0, 0 | 262, 271 | 15, 24 |
-| Stats | 405, 431 | 342, 304 | 3,319, 3,371 | 9, 29 |
+| Stats | 405, 431 | 342, 304 | 3,320, 3,372 | 9, 29 |
 | Settings | 404, 458 | 19, 12 | 7,766, 7,864 | 13, 41 |
 | Modifiers | 1, 1 | 0, 0 | 915, 915 | 8, 11 |
 

@@ -103,3 +103,28 @@ export const EXPECT = {
   tabs: 3,
   controls: 26,
 };
+
+/* A line of text with a known width: the one number above that a font
+ * could move is where a line breaks, and that is decided by how wide the
+ * browser makes each letter. The site's own Inter (the file a visitor is
+ * sent), in the weight of a title in a list (500), at 16 px, sets this line 191.47 px wide when the browser goes by
+ * the widths in the font file, as a visitor's does, and 191 px when it
+ * hints each letter to a whole pixel, as Chromium 147 without a window
+ * does on Linux when left to itself. The gate starts its browser unhinted
+ * (measure.mjs, BROWSER_ARGS); if that is ever lost, or a new browser
+ * sets text another way, this says so before sixty pages of numbers do.
+ * `within` allows for a browser that keeps a width to a 64th of a pixel. */
+export const TEXT = {
+  font: "src/assets/fonts/site/inter-latin-500-normal.woff2",
+  line: "The Crab and His Mother",
+  px: 16,
+  width: 191.47,
+  within: 0.05,
+};
+export const textFixture = (fontBase64) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:"Calm Inter";font-weight:500;src:url(data:font/woff2;base64,${fontBase64}) format("woff2")}
+  body{margin:0}
+  span{font:500 ${TEXT.px}px/1 "Calm Inter";white-space:nowrap;letter-spacing:0;font-kerning:auto}
+</style></head><body><span id="line">${TEXT.line}</span></body></html>`;

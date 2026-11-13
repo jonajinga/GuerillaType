@@ -2,9 +2,9 @@
  *
  * measureInPage runs inside the page, through page.evaluate, so it stands
  * alone: it may use nothing outside its own body. It reads the page and
- * changes nothing in it. The rest of this file is the gate's side: the two
- * window sizes, the day, and the waits that make two runs of one build
- * give the same numbers.
+ * changes nothing in it. The rest of this file is the gate's side: how
+ * the browser is started, the two window sizes, the day, and the waits
+ * that make two runs of one build give the same numbers.
  *
  * The rules, in one place:
  *
@@ -44,6 +44,25 @@
  *
  *   First screen. The controls with at least half their target inside
  *   the window before any scrolling. */
+
+/* How the gate's browser is started. One flag, and it decides every
+   number that depends on where a line of text breaks.
+
+   Left to itself, Chromium 147 on Linux (the one Playwright 1.59
+   brings) hints text when it runs without a window: each glyph's width
+   is rounded to a whole pixel, so "The Crab and His Mother" in the
+   site's Inter at 16 px is 191 px wide. Chromium 153 does not, and nor
+   does a visitor's browser on a phone, a Mac or Windows: they set it by
+   the widths the font file gives, 191.47 px. In a list row 191.6 px
+   wide both fit, but a few rows on each long page fall on the other
+   side of such a line, and a title that takes a second line is a 44 px
+   target where it was a 22 px one. The first ceilings were written
+   with one Chromium and judged with the other: 12 measures rose above
+   their ceilings and 23 fell under theirs (13 November 2026). With
+   hinting off both lay out every page alike, and the way a visitor's
+   browser does. Section A of the gate holds this: it sets a line in
+   the site's own Inter and checks its width (fixture.mjs, TEXT). */
+export const BROWSER_ARGS = ["--font-render-hinting=none"];
 
 export const SIZES = {
   390: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },

@@ -36,7 +36,13 @@
    What must hold:
      A.    The measure itself: a page with known answers
            (scripts/lib/calm/fixture.mjs) is measured first, and every
-           count must come out as written there.
+           count must come out as written there. Then a line of the
+           site's own Inter must come out as wide as the font makes it:
+           the gate's browser is started with text hinting off
+           (BROWSER_ARGS in measure.mjs), so that every Chromium breaks
+           a line where a visitor's browser does. Hinted, a few titles
+           on each long list wrap differently, and each one moves
+           `small` by one.
      B, C. Every page, at 390 and at 1440: no measure above its ceiling.
      D.    Everything that opens: the same, and it is as many levels
            down as pages.mjs says.
@@ -54,10 +60,11 @@
    text that wraps differently on another machine moves it: `screens`,
    by 0.1. Every other measure is exact.
 
-   The same numbers on every run. A page is opened with nothing stored,
-   on the same day (13 November 2026), with the same words drawn for a
-   test, service workers off, the account service answered as
-   unreachable and the hosts gate-browser answers answered. It is
+   The same numbers on every run. Text is set unhinted (A, above). A
+   page is opened with nothing stored, on the same day (13 November
+   2026), with the same words drawn for a test, service workers off,
+   the account service answered as unreachable and the hosts
+   gate-browser answers answered. It is
    stepped through from top to bottom once, so what it draws late is
    drawn. Then it is measured at rest: the gate holds the clock (see
    "The clock" below), and reads the page until two readings agree.
@@ -84,8 +91,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { get as httpGet } from "node:http";
 import { chromium } from "./lib/gate-browser.mjs";
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH } from "./lib/calm/pages.mjs";
-import { SIZES, DAY, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
-import { FIXTURE, EXPECT } from "./lib/calm/fixture.mjs";
+import { SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
+import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* release-check runs the accounts-on build's gates in a copy of the tree
@@ -202,7 +209,8 @@ function withLock(fn) {
 }
 
 /* ── opening a page ───────────────────────────────────────────────── */
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: BROWSER_ARGS });
+console.log(`measured in Chromium ${browser.version()}`);
 const pageErrors = [];
 
 /* The clock. Every page opens at the same instant (DAY). Some things on
@@ -312,6 +320,23 @@ let measureIsSound = false;
   const off = Object.keys(EXPECT).filter((k) => got[k] !== EXPECT[k]);
   measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
+}
+/* And the browser sets text as wide as the font says (fixture.mjs, TEXT):
+   where a line breaks decides how tall a title is, so a browser that
+   rounds each letter to a pixel gives other numbers on every long page. */
+{
+  const ctx = await browser.newContext({ ...SIZES[1440] });
+  const page = await ctx.newPage();
+  await page.setContent(textFixture(readFileSync(join(ROOT, TEXT.font)).toString("base64")));
+  const w = await page.evaluate(async (px) => {
+    await document.fonts.load(`500 ${px}px "Calm Inter"`);
+    await document.fonts.ready;
+    return document.fonts.check(`500 ${px}px "Calm Inter"`) ? document.getElementById("line").getBoundingClientRect().width : null;
+  }, TEXT.px);
+  await ctx.close();
+  const ok = w !== null && Math.abs(w - TEXT.width) <= TEXT.within;
+  measureIsSound = chk(ok, `a line of the site's Inter is as wide as the font makes it: "${TEXT.line}" at ${TEXT.px} px, ${TEXT.width} px`,
+    ok ? "" : w === null ? `${TEXT.font} did not load` : `it came out ${Math.round(w * 100) / 100} px in Chromium ${browser.version()}: this browser sets text another way, so lines break elsewhere and the ceilings do not apply (scripts/lib/calm/measure.mjs, BROWSER_ARGS)`) && measureIsSound;
 }
 
 /* ── the work ─────────────────────────────────────────────────────── */
