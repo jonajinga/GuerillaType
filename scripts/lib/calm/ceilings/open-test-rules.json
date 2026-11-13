@@ -1,0 +1,13 @@
+{
+  "opens": "Test rules",
+  "page": "/practice/?mode=words&words=10",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 353, "first": 9, "screens": 3, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 20, "tiny": 0, "words": 353, "first": 12, "screens": 2.5, "depth": 1, "layers": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 353, "first": 9, "screens": 3, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 20, "tiny": 0, "words": 353, "first": 12, "screens": 2.5, "depth": 1, "layers": 1 }
+  }
+}

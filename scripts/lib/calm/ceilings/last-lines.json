@@ -1,0 +1,12 @@
+{
+  "page": "/last-lines/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 29, "tiny": 0, "words": 95, "first": 17, "screens": 38.1, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 280, "tiny": 0, "words": 101, "first": 26, "screens": 21.6 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 29, "tiny": 0, "words": 96, "first": 19, "screens": 38.1, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 280, "tiny": 0, "words": 102, "first": 27, "screens": 21.6 }
+  }
+}

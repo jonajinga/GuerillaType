@@ -1,0 +1,12 @@
+{
+  "page": "/facts/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 81, "first": 19, "screens": 27.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 279, "tiny": 0, "words": 90, "first": 29, "screens": 19.3 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 82, "first": 21, "screens": 27.8, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 279, "tiny": 0, "words": 91, "first": 30, "screens": 19.3 }
+  }
+}

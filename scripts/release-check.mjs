@@ -119,8 +119,12 @@ const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
 const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social"];
-/* Run against both builds: their sentences differ with accounts on. */
-const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online"];
+/* Run against both builds: their sentences differ with accounts on, or
+   (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
+   and the bar hold Compete with accounts on; calm keeps a ceiling for
+   each build (plans/quiet.md). */
+const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
@@ -130,8 +134,9 @@ const NETWORK = {
   look: { url: "https://fonts.bunny.net/css?family=inter:400", host: "fonts.bunny.net", why: "it loads the optional typing fonts" },
 };
 /* The core set a --changed run always adds: the course, the screen reader
-   tour, the menus, the results card, the copy rules. */
-const CORE = ["course", "screen-reader", "menu-coverage", "results-card", "voice"];
+   tour, the menus, the results card, the copy rules, and calm (the whole
+   site held to its ceilings: plans/quiet.md). */
+const CORE = ["course", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
 function changedFiles(ref) {
@@ -154,6 +159,9 @@ function gatesFor(files) {
   for (const f of files) {
     let m;
     if ((m = /^scripts\/check-(.+)\.mjs$/.exec(f))) { add(m[1], f); continue; }
+    /* calm's pages, measure and ceilings are calm's alone (a ceilings
+       file named settings.json is not every gate that names settings). */
+    if (/^scripts\/lib\/calm\//.test(f)) { add("calm", f); continue; }
     /* Whole-site inputs: every gate. */
     if (/^(eleventy\.config\.js|package(-lock)?\.json|src\/_includes\/layouts\/|src\/_data\/site\.js|scripts\/lib\/gate-browser\.mjs)/.test(f)) {
       for (const g of ALL) add(g, f);

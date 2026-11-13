@@ -1,0 +1,12 @@
+{
+  "page": "/rhymes/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 117, "tiny": 0, "words": 87, "first": 19, "screens": 32.5, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 400, "tiny": 0, "words": 102, "first": 28, "screens": 21.4 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 117, "tiny": 0, "words": 88, "first": 21, "screens": 32.5, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 400, "tiny": 0, "words": 103, "first": 29, "screens": 21.4 }
+  }
+}
