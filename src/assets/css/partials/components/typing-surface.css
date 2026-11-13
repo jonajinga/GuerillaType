@@ -68,9 +68,11 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      from preferences.maxLineWidth. The stage's own max-width (1100px)
      still caps it. */
   max-width:var(--typing-max-width, none);margin-inline:auto;
-  line-height:1.55;
+  /* Settings > Text and cursor > Text layout (look.js): line height and
+     letter spacing, the stylesheet's own values until chosen. */
+  line-height:var(--text-lh, 1.55);
   color:var(--fg-2);
-  letter-spacing:0;
+  letter-spacing:var(--text-ls, 0);
   word-spacing:0;
   word-break:keep-all;
   overflow-wrap:normal;
@@ -82,7 +84,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      Disabled for long-form modes (custom / book / quote / parable /
      idiom / poem / lesson-literal) where the user wants the full text
      visible at once — the engine adds .tt-text--full to opt out. */
-  height:calc(1.55em * 3);
+  height:calc(var(--text-lh, 1.55) * 3em);
   overflow:hidden;
   mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
@@ -123,13 +125,16 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      size, without the oversized display-text scale that the
      temporary doubled-up --fs-600 was hitting. */
   font-size:var(--fs-500);
-  line-height:1.65;
+  line-height:var(--text-lh, 1.65);
   color:var(--fg-1);
   max-width:var(--read-box);margin-inline:auto;
   background:transparent;
   border:1px solid var(--rule);border-radius:var(--radius);
   padding:var(--space-6) calc(var(--read-inset) - 1px);
 }
+/* Settings > Reading > Font for books and long texts: the typing font
+   here and in the reader (look.js, data-reading-font). */
+html[data-reading-font="typing"] .tt-text--reader{font-family:var(--font-typing)}
 .tt-text--reader .tt-word{margin:0}
 .tt-text--reader .tt-char{transition:color 80ms linear}
 .tt-text--reader .tt-char--correct{color:var(--fg-0)}
@@ -140,7 +145,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    `tt-char--paraspace` class and are hidden visually (the block break
    already separates paragraphs) but still count as a typeable space
    the user types to cross from one paragraph to the next. */
-.tt-paragraph{display:block;margin:0 0 1.1em}
+.tt-paragraph{display:block;margin:0 0 var(--text-para-gap, 1.1em)}
 .tt-paragraph:last-child{margin-bottom:0}
 /* A line of verse followed by another line of its stanza (renderer.js). */
 .tt-paragraph--joined{margin-bottom:.2em}
@@ -157,6 +162,27 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 }
 .tt-char--paraspace{display:none}
 
+/* ── Text layout (Settings > Text and cursor > Text layout; look.js) ──
+   Justify: both edges of each line straight. The renderer puts a space
+   of no width (.tt-gap) between two words when it is on, which is where
+   the browser puts a justified line's extra room; the characters keep
+   their own boxes, so the cursor is placed on them as before. The last
+   line of a paragraph, and verse, keep their own shape.
+   Indent: the first line of each paragraph of a long text starts in from
+   the edge. A word is an inline-block, which would take the indent as
+   well (text-indent is inherited), so a word sets its own to none. Verse
+   (a poem, a song, a rhyme, a tongue twister, a stanza's lines) and the
+   moral of a fable are left as they are; the tape is one line and has
+   no paragraphs to indent. Both only change where a line's words sit:
+   the renderer measures every character where it is drawn. Logical
+   properties only, so a right-to-left text would take them from its own
+   start edge. */
+.tt-gap{font-size:0}
+.tt-word{text-indent:0}
+html[data-text-justify="on"] :is(.tt-text, .settings-preview__text):not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])){text-align:justify}
+html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poem"], [data-kind="song"], [data-kind="rhyme"], [data-kind="twister"])) .tt-paragraph:not(.tt-paragraph--joined):not(.tt-paragraph--joined + .tt-char--paraspace + .tt-paragraph){text-indent:var(--text-indent, 0)}
+.tt-text[data-kind="parable"] .tt-paragraph:last-child{text-indent:0}
+
 /* ── Tape mode: single horizontal line that scrolls left as the
    caret advances. Doubled-class selectors so this beats the base
    .tt-text rules (which clip height + hide overflow vertically). */
@@ -170,7 +196,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   min-height:calc(1.4em + 2.8rem);
   font-size:var(--fs-700);
   font-family:var(--font-typing, var(--font-mono));
-  letter-spacing:.02em;line-height:1.4;
+  letter-spacing:calc(.02em + var(--text-ls, 0em));line-height:1.4;
   position:relative;
   /* Right-edge fade only -- left side stays solid so the first
      word is fully visible from the first frame. Words fade out
@@ -305,6 +331,18 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    renderer's position cache stays valid. */
 .tt-text[data-typos="below"] .tt-char{position:relative}
 .tt-text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
+/* "both" (9 November 2026): what was typed in the letter's place, as
+   replace draws it, and under it the letter it should have been, in a
+   quiet color. A letter typed where a space belongs hangs under the
+   space, as with below. */
+.tt-text[data-typos="both"] .tt-char{position:relative}
+.tt-text[data-typos="both"] .tt-char--incorrect[data-target]::after{content:attr(data-target);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none}
+.tt-text[data-typos="both"] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
+/* Hide extra letters: nothing drawn under a space typed wrong; its tint
+   still marks the mistake. */
+/* As specific as the rules above, which it must beat: a letter typed
+   where a space belongs is not drawn under the space. */
+.tt-text[data-hide-extra] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:none}
 /* Whitespace mark — driven by `data-whitespace` on <html>. The mark
    is rendered as a ::before overlay positioned absolutely so it doesn't
    add width — only the natural space character contributes layout
@@ -351,11 +389,18 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 .tt-stage[data-look~="word"] .tt-word--current,
 .tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word,
 .tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word,
-.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word,
+/* The same words in a justified text, a gap between each two. */
+.tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-gap + .tt-word,
+.tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-gap + .tt-word + .tt-gap + .tt-word,
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-gap + .tt-word + .tt-gap + .tt-word + .tt-gap + .tt-word{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
 .tt-stage[data-look~="word"] .tt-word--current .tt-char:not(.tt-char--incorrect):not(.tt-char--extra),
 .tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word .tt-char,
 .tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word .tt-char,
-.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char{color:var(--fg-0)}
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char,
+.tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-gap + .tt-word .tt-char,
+.tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-gap + .tt-word + .tt-gap + .tt-word .tt-char,
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-gap + .tt-word + .tt-gap + .tt-word + .tt-gap + .tt-word .tt-char{color:var(--fg-0)}
 .tt-stage[data-look~="word"][data-look~="colorful"]:not([data-look~="flip"]) .tt-word--current .tt-char--correct,
 .tt-stage[data-look~="word"][data-look~="colorful"][data-look~="flip"] .tt-word--current .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--tt-colorful, var(--fg-0))}
 /* Delete on error (typing-engine.js): an outline in the error color
@@ -388,6 +433,16 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 [data-word-fx="float"] .tt-word--done,
 [data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
 [data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* The words a resumed run left behind (renderer.js setText) are drawn
+   as typed, and Fade and Dots show on them as on any finished word. The
+   effects that clear a word leave these faint instead: they are on the
+   page so you can see what you typed before. */
+[data-word-fx="hide"] .tt-word--done.tt-word--before,
+[data-word-fx="burn"] .tt-word--done.tt-word--before,
+[data-word-fx="explode"] .tt-word--done.tt-word--before,
+[data-word-fx="float"] .tt-word--done.tt-word--before,
+[data-word-fx="shrink"] .tt-word--done.tt-word--before{opacity:.35}
+.tt-text .tt-char.tt-char--before{transition:none;animation:none !important}
 /* Dots: each letter see-through, over a dot of its own color. A wrong
    letter's dot is the error color, and its underline stays. */
 [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
@@ -421,7 +476,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    chosen; the rest keep their letters at full strength. */
 @media (forced-colors:active){
   [data-word-fx] .tt-word--done{opacity:1}
-  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong){opacity:0}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong):not(.tt-word--before){opacity:0}
   [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
   .tt-fx{display:none}
 }
@@ -462,7 +517,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 [data-cursor-look~="w6"]{--tt-cursor-w:6px}
 /* The full line box (1.55em, from a little above the top of the
    letters), or a capital letter's height, resting on the baseline. */
-[data-cursor-look~="h-line"]{--tt-cursor-h:1.55em;--tt-cursor-y:-.12em}
+[data-cursor-look~="h-line"]{--tt-cursor-h:calc(var(--text-lh, 1.55) * 1em);--tt-cursor-y:calc(-.12em - (var(--text-lh, 1.55) - 1.55) * .5em)}
 [data-cursor-look~="h-letter"]{--tt-cursor-h:.76em;--tt-cursor-y:.27em}
 .tt-caret{
   --c:var(--tt-cursor-c, var(--accent));
@@ -666,7 +721,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    full-height on mobile too or the cursor advances past visible text
    and the user can never reach the end of the quote. */
 @media (max-width:640px){
-  .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(1.55em * 4)}
+  .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(var(--text-lh, 1.55) * 4em)}
   /* Only the bar carets get the shorter phone height. This was a bare
      .tt-caret rule, which came after every shape rule at the same
      specificity, so on a phone the block, outline, box, underline and
@@ -702,7 +757,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    reach the cursor at the end. */
 @media (max-height:480px) and (orientation:landscape){
   .tt-stage{margin-block:var(--space-2);padding:var(--space-2) 0}
-  .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(1.55em * 2)}
+  .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(var(--text-lh, 1.55) * 2em)}
   .tt-stage__hint{margin-bottom:var(--space-2);text-transform:none;letter-spacing:normal}
 }
 
@@ -715,3 +770,24 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */
 .tt-last-run,.tt-stage__hint{text-transform:none;letter-spacing:normal}
+
+/* Letter practice (engine/letters.js): the strip of letters under the
+   text and on the results card. Each letter is unlocked, the focus, or
+   still locked, with a bar under it for its confidence. The strip is
+   for the eye; the words beside it say the same for a screen reader. */
+.letter-strip{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:.25rem .35rem;font-family:var(--font-typing);line-height:1.2}
+.letter-strip__key{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:1.1em;color:var(--fg-0)}
+.letter-strip__ch{display:block;text-align:center}
+.letter-strip__bar{display:block;width:100%;min-width:.9em;height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) calc(var(--conf,0) * 100%),var(--rule-soft) 0)}
+.letter-strip__key--ready .letter-strip__bar{background:var(--good)}
+.letter-strip__key--locked{color:var(--fg-3)}
+.letter-strip__key--locked .letter-strip__bar{background:none}
+.letter-strip__key--focus .letter-strip__ch{color:var(--accent);font-weight:var(--fw-semibold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
+.tt-letters{flex-basis:100%}
+.tt-letters__focus{font-family:var(--font-typing);color:var(--accent)}
+@media (forced-colors:active){
+  .letter-strip__bar{forced-color-adjust:none;background:linear-gradient(to right,Highlight calc(var(--conf,0) * 100%),GrayText 0)}
+  .letter-strip__key--ready .letter-strip__bar{background:Highlight}
+  .letter-strip__key--locked{color:GrayText}
+  .letter-strip__key--focus .letter-strip__ch{color:Highlight}
+}

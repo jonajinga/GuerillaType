@@ -200,6 +200,19 @@ The list controls built on 8 November are the frame: search, filters, sort, a co
 - **Drills** are listed by family, with the keys of each drawn for the person's layout. Filters for family, row, finger, hand, language and "suits my layout"; the same sorts.
 - **A short "For you" line** above each list: the daily challenge, the next tier of the last ladder played, and the weakest-key drill.
 
+## Monthly and yearly challenges (added 12 November 2026)
+
+The owner asked for a yearly challenge, for people who like a long goal. With the daily and weekly ones it makes a set of four:
+
+- **Monthly:** one goal for the month, the same for everyone, chosen by a seeded pick on the month like the daily and weekly: for example "Type 50,000 words", "Finish a book", "Hold 40 wpm for 20 minutes".
+- **Yearly:** one long goal for the year, with tiers so it suits beginners and fast typists alike: for example words typed in the year (100,000, 500,000, 1,000,000), books finished (1, 6, 12), days practiced (100, 200, 300). Progress shows on the challenges page and in Stats all year, with the date it ends and how far there is to go.
+- **A text of the year:** one passage from the library, the same for everyone, typed as often as a person likes; their best run of the year is kept, and with accounts it has its own board that resets on 1 January.
+- **Countdowns:** each of the four shows when it ends, in the person's own time, like the boards ([leaderboards](leaderboards.md), section 10).
+- **Records:** cleared or not, kept for each year; an achievement for each yearly tier; a year's results stay readable after it ends. Missing a day never takes anything away.
+- No account needed, the same with accounts on or off; with accounts, the yearly progress syncs.
+
+Gates: `check-catalog` grows: the monthly and yearly picks are the same for everyone on a date and change on the right day in every time zone; yearly progress counts every kind of typing once.
+
 ## The work
 
 Effort in working days for one person, including gates and copy.

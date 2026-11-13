@@ -8,6 +8,7 @@
    timer, ends when `signal` aborts, as the dialog closes. */
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
+import { listWordLists } from "../engine/own-lists.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -24,9 +25,12 @@ import { patchFirstTest } from "../util/first-test.js";
 import { highlightOf } from "../util/text-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { mountReadingSettings } from "./settings-reading.js";
+import { mountGoalSettings } from "./settings-goal.js";
+import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
+import { mountLettersSettings } from "./settings-letters.js";
 import { mountSettingsBg } from "../bg-sound-ui.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -119,12 +123,15 @@ export async function mountSettings({ signal } = {}) {
         : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
       confirmLabel: "Delete profile",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
     const before = themeOf();
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
     try { await (await import("../own-picture.js")).removeOwnPicture(gone); } catch {}
+    /* And its font file (own-font.js). */
+    try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
     deleteProfile(gone);
@@ -212,8 +219,22 @@ export async function mountSettings({ signal } = {}) {
   const setLiveWpm = $("#set-live-wpm");
   const setSmoothCaret = $("#set-smooth-caret");
 
+  /* Your word lists (engine/own-lists.js, made under Your texts), as a
+     group of their own at the end, read from this browser. */
+  function ownListGroup() {
+    const lists = listWordLists();
+    let g = setLang.querySelector("optgroup[data-own]");
+    if (g) g.remove();
+    if (!lists.length) return;
+    g = document.createElement("optgroup");
+    g.label = "Your word lists";
+    g.dataset.own = "";
+    for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
+    setLang.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
+    ownListGroup();
     setLang.value = p.settings.language;
     // A list held back is not an option here; the practice page moves the
     // profile to English 1k with a note, and this shows what it will use.
@@ -282,6 +303,7 @@ export async function mountSettings({ signal } = {}) {
     /* Follow my system (theme-auto.js). Off until turned on. */
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+    "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
     "smoothLines", "flipColors", "colorfulWords", "showAllLines",
@@ -290,6 +312,11 @@ export async function mountSettings({ signal } = {}) {
     /* The results card's decimals, off, and the speed charts from zero,
        on (util/number-look.js; DEFAULT_ON below). */
     "showDecimals", "graphsFromZero",
+    /* The configurable test's remaining settings (9 November 2026), each
+       off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
+    "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
+    "timerFlash", "showKeyTips", "focusWarning", "glarses",
+    "errorSoundAlone", "teasing",
   ];
   const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
     /* M7a look and feel. */
@@ -321,11 +348,17 @@ export async function mountSettings({ signal } = {}) {
     /* The unit every speed is shown in (util/speed-unit.js). */
     "speedUnit",
     /* The timer and live numbers' color (util/number-look.js). */
-    "liveColor"];
+    "liveColor",
+    /* 9 November 2026: the burst minimum's kind, live burst, the tape,
+       the background picture's fit, and the command line's list. */
+    "minBurstMode", "liveBurst", "tapeBy", "backgroundFit", "commandList"];
   /* Lists whose values are numbers, saved as numbers: the timer and live
      numbers' strength, and the background picture's brightness,
      saturation and opacity, in percent. 100 when not chosen. */
   const PREF_NUMBERS = ["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity"];
+  /* Lists whose values are numbers, saved as numbers, 0 when not chosen:
+     the frame-rate limit (0 is none). */
+  const PREF_COUNTS = ["fpsLimit"];
   /* The three minimums: number inputs where empty or 0 means off. The
      two speeds are typed in the person's unit and kept in wpm. */
   const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
@@ -351,6 +384,13 @@ export async function mountSettings({ signal } = {}) {
       setSpeedInput(pace, unit, 5, 300);
       if (document.activeElement !== pace) pace.value = inputValue((p.preferences || {}).paceCaretWpm || 60, unit);
     }
+    /* Letter practice's target speed (settings-letters.js), the same way. */
+    const letters = document.getElementById("pref-lettersWpm");
+    if (letters) {
+      setSpeedInput(letters, unit, 10, 150);
+      const v = Number((p.preferences || {}).lettersWpm);
+      if (document.activeElement !== letters) letters.value = inputValue(v >= 10 && v <= 150 ? v : 35, unit);
+    }
   }
 
   /* The pace cursor's tag choices are the result tags, in their own
@@ -374,7 +414,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -398,6 +438,12 @@ export async function mountSettings({ signal } = {}) {
       const n = Number(prefs[k]);
       const v = String(prefs[k] != null && Number.isFinite(n) ? n : 100);
       el.value = [...el.options].some((o) => o.value === v) ? v : "100";
+    });
+    PREF_COUNTS.forEach((k) => {
+      const el = document.getElementById(`pref-${k}`);
+      if (!el) return;
+      const v = String(Number(prefs[k]) || 0);
+      el.value = [...el.options].some((o) => o.value === v) ? v : "0";
     });
     const vol = document.getElementById("pref-soundVolume");
     /* 0 is a volume (silence), not a missing one. */
@@ -452,6 +498,7 @@ export async function mountSettings({ signal } = {}) {
   PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_NUMBERS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => { const n = Number(v); return v !== "" && Number.isFinite(n) ? n : 100; }));
+  PREF_COUNTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => Number(v) || 0));
   /* The practice page draws its first paint before any module loads,
      from tt:first-test; a change made here reaches that record at once
      (util/first-test.js). */
@@ -472,7 +519,32 @@ export async function mountSettings({ signal } = {}) {
   setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   const cursorSettings = mountCursorSettings({ signal });
   /* Settings > Reading (settings-reading.js). */
-  mountReadingSettings();
+  const readingSettings = mountReadingSettings();
+  /* Settings > Text and cursor: finding a font, your font file and the
+     text layout (settings-text-layout.js). */
+  const textLayoutSettings = mountTextLayoutSettings({ signal });
+  /* Settings > After a run > Daily goal (settings-goal.js). */
+  mountGoalSettings();
+  /* Settings > Privacy > Count my visits: this device's own answer, kept
+     in tt:count-visits, which the Umami loader reads before it loads
+     anything (partials/analytics/umami.njk). umami.disabled is the
+     tracker's own switch, so a tracker already loaded on this page stops
+     at once too. */
+  {
+    const cv = document.getElementById("pref-countVisits");
+    if (cv) {
+      let on = true;
+      try { on = localStorage.getItem("tt:count-visits") !== "0"; } catch {}
+      cv.checked = on;
+      cv.addEventListener("change", () => {
+        try {
+          localStorage.setItem("tt:count-visits", cv.checked ? "1" : "0");
+          if (cv.checked) localStorage.removeItem("umami.disabled");
+          else localStorage.setItem("umami.disabled", "1");
+        } catch {}
+      });
+    }
+  }
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */
   let pageForCard = null;
@@ -562,7 +634,7 @@ export async function mountSettings({ signal } = {}) {
      the mode I am in" with a single key. Same event wiring as
      bindPreference (change + input + deferred label click). */
   const AUTO_ADVANCE_KEYS = [
-    "time", "words", "quote", "adaptive", "custom", "book",
+    "time", "words", "quote", "adaptive", "letters", "custom", "book",
     "lesson", "drill", "challenge", "idiom", "poem", "parable",
   ];
   function syncAutoAdvance() {
@@ -722,9 +794,10 @@ export async function mountSettings({ signal } = {}) {
           errorSound: (document.getElementById("pref-errorSound") || {}).value || "thud",
           volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
           haptics: !!(document.getElementById("pref-haptics") || {}).checked,
+          errorAlone: !!(document.getElementById("pref-errorSoundAlone") || {}).checked,
         });
         apply();
-        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics"].forEach((id) => {
+        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
         });
@@ -877,6 +950,7 @@ export async function mountSettings({ signal } = {}) {
         message: "It is deleted from this browser. The file on your device stays where it is.",
         confirmLabel: "Delete it",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       const m = await ownModule();
@@ -906,10 +980,10 @@ export async function mountSettings({ signal } = {}) {
          target, before any of this was listening. */
       if (document.activeElement === pick && draw()) pick.dispatchEvent(new Event("focus"));
     }
-    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity"];
+    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity", "pref-backgroundFit"];
     const sync = () => {
       const on = !!pick.value;
-      ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
       document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
       coverCredit();
@@ -944,6 +1018,48 @@ export async function mountSettings({ signal } = {}) {
       });
     });
     sync();
+    /* A picture from an address (the owner's decision of 9 November
+       2026): saved, and chosen, only when the person presses Use this
+       picture; an address that is not https is refused, and the line
+       says why. */
+    {
+      const urlIn = document.getElementById("pref-backgroundUrl");
+      const useBtn = document.getElementById("pref-backgroundUrl-use");
+      const urlSay = document.getElementById("pref-backgroundUrl-status");
+      if (urlIn) urlIn.value = (getActive().preferences || {}).backgroundUrl || "";
+      /* Emptied (by hand, or Reset): the address is forgotten, and the
+         picture from it goes. */
+      if (urlIn) urlIn.addEventListener("change", () => {
+        if (urlIn.value.trim()) return;
+        const p = getActive().preferences || {};
+        if (!p.backgroundUrl && p.background !== "url") return;
+        writePreference("backgroundUrl", "");
+        if (p.background === "url") {
+          writePreference("background", "");
+          pick.value = "";
+          sync();
+          if (picker) picker.refresh();
+        }
+        applyPreference("background");
+        if (urlSay) urlSay.textContent = "";
+      });
+      if (useBtn && urlIn) useBtn.addEventListener("click", () => {
+        let u = null;
+        try { u = new URL(urlIn.value.trim()); } catch {}
+        if (!u || u.protocol !== "https:") {
+          if (urlSay) urlSay.textContent = "That is not an address starting https://. Paste the whole address of the picture, then press Use this picture.";
+          return;
+        }
+        writePreference("backgroundUrl", u.href);
+        writePreference("background", "url");
+        ensureBackgroundOption(pick, "url");
+        pick.value = "url";
+        sync();
+        if (picker) picker.refresh();
+        applyPreference("background");
+        if (urlSay) urlSay.textContent = "Behind every page now. If no picture shows, the address may not be a picture, or its site may not allow it.";
+      });
+    }
     syncBackground = () => {
       const now = (getActive().preferences || {}).background || "";
       ensureBackgroundOption(pick, now);
@@ -983,6 +1099,7 @@ export async function mountSettings({ signal } = {}) {
       message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
       confirmLabel: "Forget them",
       danger: true,
+      typed: "forget",
     });
     if (!ok) return;
     // In profiles.js because a reset has to be remembered, not just done:
@@ -994,7 +1111,7 @@ export async function mountSettings({ signal } = {}) {
      whose code is fetched while the page is idle rather than while it
      opens, and is in hand before anything is deleted. */
   let wipeStores = null;
-  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js")])
+  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js"), import("../own-font.js")])
     .catch((e) => { wipeStores = null; throw e; }));
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
@@ -1018,9 +1135,10 @@ export async function mountSettings({ signal } = {}) {
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
       confirmLabel: "Delete everything",
       danger: true,
+      typed: "delete",
     });
     if (!ok) return;
-    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }] = await loadWipeStores();
+    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
        next person to land on a sign-in return could find themselves
@@ -1070,6 +1188,8 @@ export async function mountSettings({ signal } = {}) {
     // Your own background pictures, kept in their own IndexedDB
     // database, one per profile (own-picture.js).
     await clearOwnPictures();
+    // And your own font files, the same way (own-font.js).
+    await clearOwnFonts();
     // The Wikipedia articles kept for reading offline (wikipedia/store.js).
     await new Promise((done) => {
       try { const r = indexedDB.deleteDatabase("gt-wikipedia"); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
@@ -1083,6 +1203,8 @@ export async function mountSettings({ signal } = {}) {
   /* The on-screen keyboard's shape, labels and keys, and its first-paint
      box (settings-keyboard.js). */
   const keyboardSettings = mountKeyboardSettings();
+  /* Letter practice: its targets and progress (settings-letters.js). */
+  const lettersSettings = mountLettersSettings() || { sync() {} };
   await nextTask();
   if (gone()) return null;
 
@@ -1103,10 +1225,13 @@ export async function mountSettings({ signal } = {}) {
     syncPreferences();
     cursorSettings.sync();
     keyboardSettings.sync();
+    lettersSettings.sync();
     bgSettings.sync();
     syncAutoAdvance();
     syncModControls();
     cardSettings.sync();
+    readingSettings.sync();
+    textLayoutSettings.sync();
     const prefs = getActive().preferences || {};
     for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
       const el = document.getElementById("pref-" + key);
@@ -1128,6 +1253,7 @@ export async function mountSettings({ signal } = {}) {
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+    if (window.applyTextLayout) window.applyTextLayout(prefs);
     patchFirstTest();
     syncBackground();
     settingsPage.refresh();

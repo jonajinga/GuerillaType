@@ -12,6 +12,8 @@ import { recentArticles, forgetArticle, wikiSlug } from "../wikipedia/store.js";
 import { isRead } from "../engine/reading.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { getActive } from "../profiles.js";
+import { speedNow } from "../util/time-fill.js";
+import { typeTime } from "../util/time-text.js";
 import { icon } from "../util/icons.js";
 import { confirmModal } from "../util/modal.js";
 
@@ -128,6 +130,20 @@ function typedLine(prof, a) {
   return `page ${ch + 1} of ${counts.length}, ${share.pct}% typed`;
 }
 
+/* How long an article takes to type at the person's recent speed
+   (util/time-fill.js), or the time left while it is part typed: "about
+   25 minutes to type", "about 10 minutes left". Null for a record from
+   before its length was kept. */
+function timeOf(prof, a, wpm) {
+  if (!a.chars) return null;
+  if (a.paras) {
+    const share = typedShare(prof, wikiSlug(a.lang, a.id), a.paras);
+    if (share.total && share.done >= share.total) return null;
+    if (share.done > 0 && share.total) return typeTime(a.chars, wpm, Math.round(a.chars * (1 - share.done / share.total)));
+  }
+  return typeTime(a.chars, wpm);
+}
+
 /* ── Recent articles: this profile's, newest first, each with its read
    mark and how far it was typed, and Delete. ── */
 function recent() {
@@ -136,12 +152,13 @@ function recent() {
   if (!ul) return;
   const items = recentArticles();
   const prof = getActive() || {};
+  const wpm = speedNow(prof).wpm;
   ul.innerHTML = items.map((a) => {
     const key = `${a.lang}:${a.id}`;
     const read = isRead(prof, "wiki", key);
     const typed = typedLine(prof, a);
     const when = new Date(a.at);
-    const line = [`Opened ${Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`, typed || ""].filter(Boolean).join(" · ");
+    const line = [`Opened ${Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`, typed || "", timeOf(prof, a, wpm) || ""].filter(Boolean).join(" · ");
     const marks = read ? `<span class="lib-item__mark" data-tip="You read this article to the end">${icon("book-open-check")}<span class="visually-hidden">Read to the end</span></span>` : "";
     const del = `<button type="button" class="btn btn--small wiki-row__delete" data-delete="${esc(key)}" aria-label="Delete ${esc(a.title)}">Delete</button>`;
     return row({ id: a.id, title: a.title, line, marks, extra: del, typeLabel: bookPlace(prof, wikiSlug(a.lang, a.id)) ? "Continue" : "Type" });
@@ -159,6 +176,7 @@ if (recentList) recentList.addEventListener("click", async (e) => {
     message: `“${title}” goes from Recent articles, with your place in it, its read mark and what you typed of it. You can open it again from Wikipedia.`,
     confirmLabel: "Delete",
     danger: true,
+    typed: "delete",
   });
   if (!ok) return;
   await forgetArticle(lang, Number(id));

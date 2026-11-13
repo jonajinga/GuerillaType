@@ -1,0 +1,9 @@
+---
+permalink: /data/authors.json
+eleventyExcludeFromCollections: true
+---
+{#- Every author with an entry on /authors/, for the site search
+    (search.js): [slug, name, what there is by them]. -#}
+{%- set rows = [] -%}
+{%- for a in authorIndex.authors -%}{%- set rows = (rows.push([a.slug, a.name, a.summary]), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

@@ -42,10 +42,24 @@
         noise plays it; the background's gain follows its volume while
         the key sounds' does not move; the button beside More shows it
         playing, with a name; Pause pauses it.
-     J. Across pages: the next practice page plays nothing by itself,
-        makes no AudioContext, and its button offers the sound again;
-        one press plays it. Back from another page (the back-forward
-        cache) the same.
+     J. A page reached with no press on the way (an address typed): a
+        sound made in the browser waits, with no AudioContext made, and
+        the button offers it; one press plays it. Back from another page
+        the same.
+     S. From page to page (the owner, 9 November 2026: the music must
+        not stop when a page changes), in a second Chromium that keeps
+        Chrome's own autoplay rule: following a link, music goes on by
+        itself on the next page, any page, from the second it reached
+        (the gap is measured), at its volume, with the system's media
+        controls; Brown noise too; a page with no sound button of its own
+        shows one in the bottom left corner (44 px, named, pressed, above
+        a phone's tab bar) that pauses it, and paused it stays paused on
+        the next page; "All music, shuffled" keeps its order; an address
+        typed waits for a press and the first click anywhere plays it on
+        from the same second; a browser that says it allows no sound
+        (Firefox's getAutoplayPolicy) is not even tried, and the first
+        key plays it; a page left over half an hour before only offers
+        it; Back plays it or offers it; no AudioContext warning.
      K. Start with my first key: off at first; on, the first key of a
         test starts the sound; paused in a tab, the first key leaves it
         paused.
@@ -247,7 +261,7 @@ console.log("\nF. no analytics");
   const hits = files.filter((f) => /\bAnalytics\b|umami|analytics\.js|\btrack\(\s*["']/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")));
   chk(hits.length === 0, "the player and its controls never call the tracker", hits.join(", "));
   const pw = read("src/assets/js/util/pref-write.js");
-  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)\) return !!saved;/.test(pw), "a background preference is saved and never counted");
+  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)( \|\| PRIVATE_KEYS\.has\(key\))?\) return !!saved;/.test(pw), "a background preference is saved and never counted");
 }
 
 /* ── G. the copy ── */
@@ -261,7 +275,7 @@ console.log("\nG. the copy");
   const labels = [...qs.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
   chk(labels.length === 8 && labels.includes("Sound") && !labels.includes("Key sound"), "Quick settings keeps eight items, with Sound in place of Key sound", labels.join(", "));
   const privacy = read("src/privacy.md");
-  chk(privacy.includes("Whether a background sound was playing when you left a page, kept for this tab only, in its `sessionStorage`, so the next page can offer it again."), "the privacy page says what the tab keeps");
+  chk(privacy.includes("Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot."), "the privacy page says what the tab keeps");
   chk(privacy.includes("The background sound: which one you choose, or whether you play one at all."), "and that analytics never records the background sound");
 }
 
@@ -420,7 +434,7 @@ console.log("\nI. Quick settings");
   console.log("\nJ. across pages");
   await practice(p);
   s = await STATE(p);
-  chk(s.ctxs === 0 && s.status !== "playing", "the next practice page plays nothing by itself and makes no AudioContext", JSON.stringify({ ctxs: s.ctxs, status: s.status }));
+  chk(s.ctxs === 0 && s.status !== "playing", "reached by an address typed, with no press on the way, the next page plays nothing by itself and makes no AudioContext", JSON.stringify({ ctxs: s.ctxs, status: s.status }));
   chk(s.btn.shown && s.btn.pressed === "false" && s.btn.offer, "its button offers the sound again", JSON.stringify(s.btn));
   const tip = await p.getAttribute("#tt-bg-btn", "data-tip");
   chk(/Brown noise was playing\. Press to play it again\./.test(tip), "and says so", tip);
@@ -634,6 +648,226 @@ console.log("\nQ. screen readers");
   const vt = await p.getAttribute("#pref-bgVolume", "aria-valuetext");
   chk(vt === "30%", "the volume says its value as a percent", vt);
   await ctx.close();
+}
+
+/* ── S. from page to page ── */
+console.log("\nS. from page to page (Chrome's own autoplay rule)");
+{
+  /* Chrome's rule on a computer: sound only once the page has had a
+     press, or the page before it on this site had one and a link was
+     followed. (Chrome may also allow it on a site a person often plays
+     sound on; a fresh profile has no such history.) */
+  const real = await chromium.launch({ args: ["--autoplay-policy=document-user-activation-required"] });
+  const warnings = [];
+  /* Each page notes when the last one was left and when its music
+     started, from where, and every play() asked for. */
+  const WATCH = () => {
+    window.__ctxs = [];
+    const AC = window.AudioContext;
+    if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ctxs.push(this); } };
+    window.__plays = 0;
+    window.__playing = null;
+    const op = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { window.__plays++; return op.call(this); };
+    addEventListener("pagehide", () => { try { sessionStorage.setItem("__left", String(Date.now())); } catch {} });
+    const OA = window.Audio;
+    window.Audio = class extends OA {
+      constructor(...a) {
+        super(...a);
+        window.__audio = this;
+        this.addEventListener("playing", () => {
+          if (window.__playing) return;
+          let left = 0; try { left = Number(sessionStorage.getItem("__left")) || 0; } catch {}
+          window.__playing = { gap: left ? Date.now() - left : null, time: this.currentTime };
+        });
+      }
+    };
+  };
+  async function freshReal(opts = DESK, prefs = null, init = null) {
+    const ctx = await real.newContext({ ...opts, serviceWorkers: "block" });
+    await ctx.addInitScript(WATCH);
+    if (init) await ctx.addInitScript(init);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(String(e.message || e).slice(0, 200)));
+    p.on("console", (m) => { if (/AudioContext was not allowed|play\(\) failed|NotAllowedError/i.test(m.text())) warnings.push(m.text().slice(0, 160)); });
+    if (prefs) {
+      await p.goto(B + "/privacy/", { waitUntil: "load" });
+      await p.evaluate(async (pr) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { Object.assign(q.preferences, pr); return q; }); try { localStorage.setItem("tt:bg", pr.bgSound); } catch {} }, prefs);
+    }
+    return { ctx, p };
+  }
+  /* What the page shows and plays. */
+  const look = (p) => p.evaluate(async () => {
+    const find = (re) => performance.getEntriesByType("resource").map((r) => r.name).find((n) => re.test(n));
+    const out = { plays: window.__plays, playing: window.__playing, ctxs: (window.__ctxs || []).length, ctxState: window.__ctxs && window.__ctxs[0] ? window.__ctxs[0].state : null };
+    const eng = find(/\/assets\/js\/engine\/bg-sound\.js/);
+    if (eng) { const m = await import(eng); const st = m.bgState(); out.status = st.status; out.id = st.id; out.track = st.track ? st.track.id : null; out.place = m.bgPlace(); }
+    const el = window.__audio;
+    if (el) out.el = { time: el.currentTime, paused: el.paused, volume: el.volume, file: (el.getAttribute("src") || "").split("/").pop() };
+    const f = document.querySelector(".bg-float");
+    if (f) { const r = f.getBoundingClientRect(); out.float = { shown: !f.hidden && !!f.getClientRects().length, name: f.getAttribute("aria-label"), pressed: f.getAttribute("aria-pressed"), offer: f.hasAttribute("data-bg-offer"), w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight }; }
+    const tab = document.querySelector(".tab-bar");
+    if (tab && tab.getClientRects().length) out.tabTop = Math.round(tab.getBoundingClientRect().top);
+    const b = document.getElementById("tt-bg-btn");
+    if (b) out.btn = { pressed: b.getAttribute("aria-pressed"), offer: b.hasAttribute("data-bg-offer") };
+    out.media = navigator.mediaSession && navigator.mediaSession.metadata ? navigator.mediaSession.metadata.title : null;
+    try { out.rec = JSON.parse(sessionStorage.getItem("tt:bg-resume") || "null"); } catch {}
+    return out;
+  });
+  const waitFor = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await look(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
+  /* A real press on a link the page shows. */
+  const follow = async (p, href) => {
+    await p.locator(`a[href="${href}"]:visible`).first().click();
+    await p.waitForURL((u) => u.pathname === href.split("?")[0], { timeout: 15000 });
+    await p.waitForLoadState("load");
+  };
+  const shots = process.env.SHOTS || "/tmp";
+
+  /* Music, one piece: from the practice page to the guide, by a link. */
+  const tune = BG_MUSIC[0];
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: tune.id });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    let s = await waitFor(p, (x) => x.status === "playing" && x.el && x.el.time > 2.5);
+    chk(s.status === "playing" && s.id === tune.id, `${tune.name} plays from a press`, JSON.stringify({ status: s.status, error: s.error }));
+    const before = s.el ? s.el.time : 0;
+    await follow(p, "/guide/");
+    s = await waitFor(p, (x) => x.status === "playing" && x.el && Math.abs(x.el.volume - 0.3) < 0.01, 6000);
+    chk(s.status === "playing" && s.id === tune.id && s.el && !s.el.paused, "following a link, the music goes on by itself on the next page (the guide, a page with no sound button)", JSON.stringify({ status: s.status, id: s.id, el: s.el }));
+    const at = s.playing ? s.playing.time : -1;
+    chk(at >= before - 0.05 && at <= before + 0.75, "from the second it reached", `left near ${before.toFixed(2)} s, went on at ${at.toFixed ? at.toFixed(2) : at} s`);
+    chk(s.playing && s.playing.gap !== null && s.playing.gap < 1500, "the change of page is short", s.playing ? `${s.playing.gap} ms from leaving the page to the music playing again` : "no playing event");
+    console.log(`        (measured: ${s.playing ? s.playing.gap : "?"} ms of silence between the pages, then a ${0.3} s fade)`);
+    chk(s.el && Math.abs(s.el.volume - 0.3) < 0.01, "at its volume", s.el && s.el.volume);
+    chk(s.media === tune.name, "the system's media controls know the track", s.media);
+    chk(!s.rec, "the tab's note of where it was is used up", JSON.stringify(s.rec));
+    const f = s.float || {};
+    chk(f.shown && f.name === "Background sound" && f.pressed === "true", "the page shows the sound button in its corner, named, pressed", JSON.stringify(f));
+    chk(f.w >= 44 && f.h >= 44 && f.left >= 0 && f.left < 40 && f.bottom <= f.vh && f.bottom > f.vh - 60, "44 px, in the bottom left corner", JSON.stringify(f));
+    await p.screenshot({ path: join(shots, "bg-continue-1280.png") }).catch(() => {});
+    /* On to a typing page: its own button, no corner button. */
+    await follow(p, "/practice/");
+    await p.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    s = await waitFor(p, (x) => x.status === "playing" && x.btn && x.btn.pressed === "true", 6000);
+    chk(s.status === "playing" && s.btn && s.btn.pressed === "true" && !s.float, "on to a typing page by a link: it goes on, its own button pressed, no corner button", JSON.stringify({ status: s.status, btn: s.btn, float: s.float }));
+    /* Back: the page comes back from the back-forward cache and plays,
+       or is loaded again with no press and offers it. */
+    await p.goBack({ waitUntil: "load" });
+    s = await waitFor(p, (x) => x.status === "playing" || (x.float && x.float.offer), 6000);
+    chk(s.status === "playing" || (s.float && s.float.shown && s.float.offer), "Back: it plays on, or offers itself in the corner", JSON.stringify({ status: s.status, float: s.float }));
+    if (s.status !== "playing") {
+      const was = s.rec ? s.rec.time : null;
+      await p.mouse.click(640, 300);
+      s = await waitFor(p, (x) => x.status === "playing", 6000);
+      chk(s.status === "playing" && s.playing && was !== null && Math.abs(s.playing.time - was) < 0.75, "and one click anywhere plays it on from the same second", JSON.stringify({ status: s.status, was, playing: s.playing }));
+    }
+    /* Paused in the corner: paused on the next page too. */
+    await p.click(".bg-float");
+    s = await waitFor(p, (x) => x.status === "paused");
+    chk(s.status === "paused" && s.float && s.float.shown && s.float.pressed === "false", "the corner button pauses it and stays, to play it again", JSON.stringify({ status: s.status, float: s.float }));
+    await follow(p, "/privacy/");
+    await p.waitForTimeout(1500);
+    s = await look(p);
+    chk(!s.plays && !(s.float && s.float.shown) && s.status !== "playing", "paused, it stays paused on the next page, with no corner button", JSON.stringify({ plays: s.plays, float: s.float, status: s.status }));
+    await ctx.close();
+  }
+
+  /* An address typed: nothing before a press, then the first click
+     anywhere, from the same second. */
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: tune.id });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    let s = await waitFor(p, (x) => x.status === "playing" && x.el && x.el.time > 2);
+    await p.goto(B + "/guide/", { waitUntil: "load" });
+    await p.waitForTimeout(1500);
+    s = await look(p);
+    chk(s.status !== "playing" && !(s.el && !s.el.paused), "an address typed: the music waits for a press", JSON.stringify({ status: s.status, el: s.el }));
+    chk(s.float && s.float.shown && s.float.offer && s.float.pressed === "false", "the corner button offers it", JSON.stringify(s.float));
+    const tip = await p.getAttribute(".bg-float", "data-tip");
+    chk(new RegExp(`${tune.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} was playing\\. Press to play it again\\.`).test(tip || ""), "and says so", tip);
+    const was = s.rec ? s.rec.time : null;
+    await p.mouse.click(700, 420);
+    s = await waitFor(p, (x) => x.status === "playing" && x.playing, 6000);
+    chk(s.status === "playing" && s.playing && was !== null && Math.abs(s.playing.time - was) < 0.75, "the first click anywhere plays it on from the same second", JSON.stringify({ was, playing: s.playing, status: s.status }));
+    await ctx.close();
+  }
+
+  /* All music, shuffled: the next page keeps the order. */
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: "music" });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    let s = await waitFor(p, (x) => x.status === "playing" && x.place && x.place.order);
+    const order = s.place && s.place.order;
+    await follow(p, "/guide/");
+    s = await waitFor(p, (x) => x.status === "playing", 6000);
+    chk(s.status === "playing" && order && s.track === order[0], "shuffled music goes on with the same track", `${order && order[0]} -> ${s.track}`);
+    await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/bg-sound\.js/.test(n))); m.bgNext(); });
+    s = await waitFor(p, (x) => x.track && order && x.track !== order[0], 6000);
+    chk(order && s.track === order[1], "and its next track is the one that was next", `${order && order[1]} -> ${s.track}`);
+    await ctx.close();
+  }
+
+  /* Brown noise, made in the browser, by a link. */
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: "brown" });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    await waitFor(p, (x) => x.status === "playing");
+    await follow(p, "/guide/");
+    const s = await waitFor(p, (x) => x.status === "playing", 8000);
+    chk(s.status === "playing" && s.id === "brown" && s.ctxs === 1 && s.ctxState === "running", "Brown noise goes on by a link too, in one running AudioContext", JSON.stringify({ status: s.status, ctxs: s.ctxs, ctx: s.ctxState }));
+    await ctx.close();
+  }
+
+  /* A browser that says it allows no sound before a press (Firefox):
+     nothing is tried, and the first key plays it. */
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: tune.id }, () => { navigator.getAutoplayPolicy = () => "allowed-muted"; });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    await waitFor(p, (x) => x.status === "playing");
+    await follow(p, "/guide/");
+    await p.waitForTimeout(1500);
+    let s = await look(p);
+    chk(!s.plays && s.status !== "playing" && s.float && s.float.offer, "where the browser says no sound before a press, nothing is tried; the corner button offers it", JSON.stringify({ plays: s.plays, status: s.status, float: s.float }));
+    await p.keyboard.press("j");
+    s = await waitFor(p, (x) => x.status === "playing", 6000);
+    chk(s.status === "playing", "and the first key plays it", s.status);
+    await ctx.close();
+  }
+
+  /* Left long ago (a tab restored the next day): offered, not played. */
+  {
+    const { ctx, p } = await freshReal(DESK, { bgSound: tune.id });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    await p.evaluate((f) => sessionStorage.setItem("tt:bg-resume", JSON.stringify({ id: f.id, track: f.id, file: f.file, time: 12, vol: 0.3, at: Date.now() - 31 * 60 * 1000 })), tune);
+    await p.mouse.click(5, 5);
+    await follow(p, "/guide/");
+    await p.waitForTimeout(1500);
+    const s = await look(p);
+    chk(!s.plays && s.status !== "playing" && s.float && s.float.offer, "a page left over half an hour before only offers the sound", JSON.stringify({ plays: s.plays, status: s.status, float: s.float }));
+    await ctx.close();
+  }
+
+  /* A phone: the corner button sits above the tab bar. */
+  {
+    const { ctx, p } = await freshReal(phone(390), { bgSound: tune.id });
+    await practice(p);
+    await p.click("#tt-bg-btn");
+    await waitFor(p, (x) => x.status === "playing");
+    await follow(p, "/guide/");
+    const s = await waitFor(p, (x) => x.status === "playing" && x.float && x.float.shown, 6000);
+    const f = s.float || {};
+    chk(s.status === "playing" && f.shown && f.w >= 44 && (s.tabTop === undefined || f.bottom <= s.tabTop) && f.left >= 0, "390 px: it goes on, the corner button 44 px and above the tab bar", JSON.stringify({ status: s.status, f, tabTop: s.tabTop }));
+    await p.screenshot({ path: join(shots, "bg-continue-390.png") }).catch(() => {});
+    await ctx.close();
+  }
+
+  chk(warnings.length === 0, "no autoplay warning in the console on any of these pages", warnings.slice(0, 3).join(" | "));
+  await real.close();
 }
 
 /* ── R. offline ── */

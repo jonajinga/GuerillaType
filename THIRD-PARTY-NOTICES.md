@@ -10,8 +10,7 @@ project's to dedicate, and keeps its own licence: among others satori
 Tatoeba word lists (CC BY 2.0 FR), the word lists built from wordfreq,
 FrequencyWords and Wikipedia (CC BY-SA 4.0), the one CC BY 3.0 key sound set,
 the Wikipedia articles and the Wikipedia test fixtures in
-`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), the code of conduct
-(CC BY 4.0), and the books, stories, pictures and covers credited below.
+`scripts/fixtures/wikipedia/` (CC BY-SA 4.0), and the books, stories, pictures and covers credited below.
 None of them is copyleft in a way that reaches the rest of this code: the
 MPL-2.0 files are shipped unmodified, file by file, with their licence text
 alongside, and the LGPL dependency is build-time only.
@@ -26,7 +25,7 @@ alongside, and the LGPL dependency is build-time only.
 | tippy.js 6.3.7 with @popperjs/core 2 | MIT | `src/assets/vendor/tippy-6.3.7/` (LICENSE and LICENSE-popper); tooltips |
 | fflate 0.8.2 | MIT | `src/assets/vendor/fflate-0.8.2/`; EPUB import |
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
-| EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), and the other typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
+| EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), thirteen more typing fonts served from this site (2026-11-09), and the other typing fonts via Bunny Fonts | OFL-1.1, Apache-2.0 (Roboto Slab), UFL-1.0 (Ubuntu Mono, Ubuntu Sans Mono) | `src/assets/fonts/licenses/`; every family under "Typing fonts" below |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
 | Recorded key sounds: eleven sets cut from recordings on OpenGameArt and Kenney.nl | CC0 1.0 (ten), CC BY 3.0 (one) | `src/assets/sounds/`; see "Recorded key sounds" below |
 | Background sound: four ambience loops and ten pieces of music from OpenGameArt, Wikimedia Commons and Free Music Archive | CC0 1.0 (thirteen), Public domain (one) | `src/assets/audio/`; see "Background sound" below |
@@ -242,7 +241,115 @@ Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the 
 
 Every row was re-checked on 2026-10-08: each licence file was fetched and compared with the GitHub licence API, and none is copyleft or non-commercial. The MIT licence asks for its copyright notice to travel with the work. Since 1 November 2026 each palette ships in a file of its own, `/assets/css/themes/<id>.css` (before that, all of them were inside `global.css`), so each project's copyright line, the MIT text and the full Apache-2.0 text (Tokyo Night; that project has no NOTICE file) are in `src/assets/vendor/licenses/colour-themes-LICENSES.txt`, published at `/assets/vendor/licenses/colour-themes-LICENSES.txt`, and every third-party theme's file opens with a `/*!` comment pointing there (see `notice` in `src/_data/themes.js`). Gruvbox is the weakest row: its repository has no LICENSE file and no copyright line, only "MIT/X11" in the README and `"license": "MIT"` in package.json, so it is credited to its author, Pavel Pertsev (morhetz). Re-read on 2026-10-15 and unchanged. The author has declared MIT twice, in the README and in package.json, and the palette is credited, so it stays; if the author ever adds a LICENSE file with different terms, this row is the one to revisit. The Zenburn values are the base16 scheme by elnawe in tinted-theming/schemes.
 
-EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Since 2026-11-09 a word list in Arabic or Hebrew script draws its letters in Noto Naskh Arabic or Noto Sans Hebrew (`SCRIPT_FONTS` in the same file), served by Bunny Fonts in the same way, only when such a list is chosen, under the SIL Open Font License 1.1 (google/fonts `ofl/notonaskharabic`, `ofl/notosanshebrew`). Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with no audio file; the recorded sets are listed under "Recorded key sounds" below.
+EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`).
+
+### Typing fonts (Settings -> Typing font)
+
+Seventy-one families were added on 2026-11-09, which brought the picker to the 99 below (and System mono, which is the visitor's own). Each was checked that day against the Fontsource catalog (https://api.fontsource.org/v1/fonts, which records each family's licence from its source) and, for those served from this site, against the licence file in the upstream package. Only the SIL Open Font License 1.1, the Apache License 2.0 and the Ubuntu Font Licence 1.0 (the two Ubuntu families, there before) are used. Commit Mono was left out: its repository's own LICENSE file is MIT while its font is described as OFL, and that was not settled. Families served from this site that carry a Reserved Font Name (iA Writer Mono, Maple Mono, the five Monaspace families, mononoki, OpenDyslexic) are served exactly as @fontsource ships them, never subset, because the OFL forbids a modified font to use a reserved name; the others (Iosevka Curly, League Mono, Pitagon Sans Mono, Adwaita Mono) are cut into Latin, Latin Extended and Cyrillic-and-Greek parts. Each licence text travels with its font under `src/assets/fonts/licenses/`, published at `/assets/fonts/licenses/`. Fonts from Bunny Fonts are not copied here; Bunny serves them with their licences.
+
+| Family | Licence | Served from | Licence text in `src/assets/fonts/licenses/` |
+|---|---|---|---|
+| JetBrains Mono | OFL-1.1 | this site | `JetBrainsMono-OFL.txt` |
+| Fira Code | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/fira-code |  |
+| Fira Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/fira-mono |  |
+| IBM Plex Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/ibm-plex-mono |  |
+| Iosevka | OFL-1.1 | this site | `Iosevka-OFL.txt` |
+| Cascadia Code | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/cascadia-code |  |
+| Roboto Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/roboto-mono |  |
+| Source Code Pro | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/source-code-pro |  |
+| Ubuntu Mono | UFL-1.0 | Bunny Fonts, https://fonts.bunny.net/family/ubuntu-mono |  |
+| Ubuntu Sans Mono | UFL-1.0 | Bunny Fonts, https://fonts.bunny.net/family/ubuntu-sans-mono |  |
+| Space Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/space-mono |  |
+| Inconsolata | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/inconsolata |  |
+| Cousine | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/cousine |  |
+| Noto Sans Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/noto-sans-mono |  |
+| Geist Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/geist-mono |  |
+| Victor Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/victor-mono |  |
+| Lilex | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/lilex |  |
+| Overpass Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/overpass-mono |  |
+| PT Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/pt-mono |  |
+| Anonymous Pro | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/anonymous-pro |  |
+| DM Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/dm-mono |  |
+| Red Hat Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/red-hat-mono |  |
+| Intel One Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/intel-one-mono |  |
+| Atkinson Hyperlegible Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/atkinson-hyperlegible-mono |  |
+| Martian Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/martian-mono |  |
+| Courier Prime | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/courier-prime |  |
+| Lexend | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/lexend |  |
+| Atkinson Hyperlegible | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/atkinson-hyperlegible |  |
+| Azeret Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/azeret-mono |  |
+| Chivo Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/chivo-mono |  |
+| Cutive Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/cutive-mono |  |
+| Fragment Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/fragment-mono |  |
+| Nova Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/nova-mono |  |
+| Oxygen Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/oxygen-mono |  |
+| Reddit Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/reddit-mono |  |
+| Spline Sans Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/spline-sans-mono |  |
+| Sometype Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/sometype-mono |  |
+| Kode Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/kode-mono |  |
+| Libertinus Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/libertinus-mono |  |
+| Google Sans Code | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/google-sans-code |  |
+| Iosevka Charon Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/iosevka-charon-mono |  |
+| Xanh Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/xanh-mono |  |
+| VT323 | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/vt323 |  |
+| Cascadia Mono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/cascadia-mono |  |
+| M PLUS 1 Code | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/m-plus-1-code |  |
+| Lekton | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/lekton |  |
+| Sono | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/sono |  |
+| iA Writer Mono | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/iaolo/iA-Fonts, unchanged) | `iA-Writer-OFL.txt` |
+| Maple Mono | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/subframe7536/maple-font, unchanged) | `Maple-Mono-OFL.txt` |
+| Monaspace Neon | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/githubnext/monaspace, unchanged) | `Monaspace-OFL.txt` |
+| Monaspace Argon | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/githubnext/monaspace, unchanged) | `Monaspace-OFL.txt` |
+| Monaspace Xenon | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/githubnext/monaspace, unchanged) | `Monaspace-OFL.txt` |
+| Monaspace Radon | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/githubnext/monaspace, unchanged) | `Monaspace-OFL.txt` |
+| Monaspace Krypton | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/githubnext/monaspace, unchanged) | `Monaspace-OFL.txt` |
+| mononoki | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/madmalik/mononoki, unchanged) | `mononoki-OFL.txt` |
+| Iosevka Curly | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/be5invis/Iosevka, cut into parts by `scripts/subset-typing-fonts.py`) | `Iosevka-OFL.txt` |
+| League Mono | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/theleagueof/league-mono, cut into parts by `scripts/subset-typing-fonts.py`) | `League-Mono-OFL.txt` |
+| Pitagon Sans Mono | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/ThePitagon/pitagon-sans-mono, cut into parts by `scripts/subset-typing-fonts.py`) | `Pitagon-Sans-Mono-OFL.txt` |
+| Adwaita Mono | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://gitlab.gnome.org/GNOME/adwaita-fonts, cut into parts by `scripts/subset-typing-fonts.py`) | `Adwaita-Mono-OFL.txt` |
+| OpenDyslexic | OFL-1.1 | this site, `src/assets/fonts/typing/` (@fontsource 5.3.0 of https://github.com/antijingoist/opendyslexic, unchanged) | `OpenDyslexic-OFL.txt` |
+| Andika | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/andika |  |
+| Atkinson Hyperlegible Next | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/atkinson-hyperlegible-next |  |
+| Inclusive Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/inclusive-sans |  |
+| Inter | OFL-1.1 | this site | `Inter-OFL.txt` |
+| Noto Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/noto-sans |  |
+| Open Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/open-sans |  |
+| Source Sans 3 | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/source-sans-3 |  |
+| IBM Plex Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/ibm-plex-sans |  |
+| Fira Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/fira-sans |  |
+| Roboto | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/roboto |  |
+| PT Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/pt-sans |  |
+| Nunito | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/nunito |  |
+| Public Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/public-sans |  |
+| Golos Text | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/golos-text |  |
+| EB Garamond | OFL-1.1 | this site | `EB-Garamond-OFL.txt` |
+| Literata | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/literata |  |
+| Merriweather | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/merriweather |  |
+| Lora | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/lora |  |
+| Source Serif 4 | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/source-serif-4 |  |
+| PT Serif | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/pt-serif |  |
+| Noto Serif | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/noto-serif |  |
+| Gentium Book Plus | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/gentium-book-plus |  |
+| Charis SIL | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/charis-sil |  |
+| Libre Baskerville | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/libre-baskerville |  |
+| Crimson Pro | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/crimson-pro |  |
+| Alegreya | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/alegreya |  |
+| Vollkorn | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/vollkorn |  |
+| IBM Plex Serif | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/ibm-plex-serif |  |
+| Libertinus Serif | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/libertinus-serif |  |
+| Newsreader | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/newsreader |  |
+| Bitter | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/bitter |  |
+| Roboto Slab | Apache-2.0 | Bunny Fonts, https://fonts.bunny.net/family/roboto-slab |  |
+| Zilla Slab | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/zilla-slab |  |
+| Comic Neue | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/comic-neue |  |
+| Comic Relief | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/comic-relief |  |
+| Shantell Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/shantell-sans |  |
+| Playpen Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/playpen-sans |  |
+| Patrick Hand | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/patrick-hand |  |
+| Balsamiq Sans | OFL-1.1 | Bunny Fonts, https://fonts.bunny.net/family/balsamiq-sans |  |
+
+Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with no audio file; the recorded sets are listed under "Recorded key sounds" below.
 
 ## Keyboard layouts
 
@@ -2528,10 +2635,6 @@ Every picture, by the key its files are named with:
 `scripts/fixtures/wikipedia/` holds answers Wikipedia's API gave, kept so the Wikipedia gates run without the network (`scripts/wikipedia-dev.mjs` records them). The article text in them is by Wikipedia's contributors, under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The one picture, a thumbnail of `MEK_II-371.jpg` from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg), is by GodeNehler, under CC BY-SA 4.0. They are stored compressed and are not changed.
 
 `scripts/fixtures/*lejournal*.txt` are pages of Octave Mirbeau's novel Le Journal d'une femme de chambre (1900), in the public domain, as the site's PDF import read them from a scanned edition.
-
-## Code of conduct
-
-`CODE_OF_CONDUCT.md` is the Contributor Covenant, version 2.1 (https://www.contributor-covenant.org/version/2/1/code_of_conduct/), under the Creative Commons Attribution 4.0 International license (https://creativecommons.org/licenses/by/4.0/). The only change is the contact method filled in under Enforcement. The file credits it and names the license at its end.
 
 ## Rules for adding more
 

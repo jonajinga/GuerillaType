@@ -1,4 +1,4 @@
-/* The share sheet: one dialog, ten destinations, and a promise that
+/* The share sheet: one dialog, eleven destinations, and a promise that
    nothing you typed travels with a share.
 
    What must hold, in the order a user meets it:
@@ -214,7 +214,7 @@ const EXPECT = [
   ["whatsapp", "wa.me", "/", "short"],
   ["telegram", "t.me", "/share/url", "full"],
 ];
-chk(g.length === 10, "B. ten destinations in the grid", `got ${g.length}: ${g.map((x) => x.id).join(",")}`);
+chk(g.length === 11, "B. eleven destinations in the grid", `got ${g.length}: ${g.map((x) => x.id).join(",")}`);
 for (const [id, host, path, variant] of EXPECT) {
   const a = byId[id];
   if (!a) { chk(false, `B. ${id} is present`); continue; }
@@ -234,6 +234,11 @@ for (const id of ["x", "bluesky", "threads", "whatsapp", "telegram"]) {
   const a = byId[id];
   chk(!!a && a.href.includes(encodeURIComponent(TEXT).slice(0, 40)), `B. ${id} carries the share text, encoded`);
 }
+/* Text message (release 5): an sms: link with the text and the full
+   url in its body, and no number filled in. */
+const sms = byId.sms;
+chk(!!sms && sms.href.startsWith("sms:?&body="), "B. text message is an sms: link with no number", (sms && sms.href.slice(0, 40)) || "");
+chk(!!sms && sms.href.includes(encodeURIComponent(FULL)) && sms.href.includes(encodeURIComponent(TEXT).slice(0, 40)), "B. text message carries the text and the full url");
 const mail = byId.email;
 chk(!!mail && mail.href.startsWith("mailto:?subject="), "B. email is a mailto with a subject", (mail && mail.href.slice(0, 60)) || "");
 chk(!!mail && mail.href.includes(encodeURIComponent(FULL)), "B. email carries the full url");

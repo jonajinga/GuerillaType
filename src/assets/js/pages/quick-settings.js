@@ -139,12 +139,15 @@ const LISTS = {
     /* A cover chosen in Settings shows here as one choice, by what it
        is: its title is in a list this menu does not fetch. */
     const cover = isCoverBackground(p.background);
-    const now = backgroundById(p.background) || own || cover ? p.background : "";
+    /* A picture from an address, chosen in Settings, shows as one choice. */
+    const fromUrl = p.background === "url" && !!p.backgroundUrl;
+    const now = backgroundById(p.background) || own || cover || fromUrl ? p.background : "";
     const shown = picturesToShow(now);
-    if (now && !own && !cover) shown.unshift(backgroundById(now));
+    if (now && !own && !cover && !fromUrl) shown.unshift(backgroundById(now));
     const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
     const first = own || ownKept ? [pick(OWN_BACKGROUND, OWN_BACKGROUND_NAME)] : [];
     if (cover) first.push(pick(now, "The cover you chose"));
+    if (fromUrl) first.push(pick("url", "Your picture from an address"));
     const groups = [{ label: "Picture", hideLabel: true, items: [...first, pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
     /* The dimming matters only with a picture, as in Settings. Its
        choices come from the same list. */
@@ -194,10 +197,13 @@ const LISTS = {
     const p = prefs();
     const now = fontById(p.typingFont) ? p.typingFont : "jetbrains-mono";
     const ids = FONTS_SHOWN.includes(now) ? FONTS_SHOWN : [...FONTS_SHOWN, now];
-    const fontItems = ids.map((id) => fontById(id)).filter(Boolean).map((f) => ({ kind: "radio", id: "font:" + f.id, label: fontName(f), checked: !p.typingFontLocal && now === f.id, pick: () => save("typingFont", f.id) }));
+    const fontItems = ids.map((id) => fontById(id)).filter(Boolean).map((f) => ({ kind: "radio", id: "font:" + f.id, label: fontName(f), checked: !p.typingFontLocal && p.typingFont !== "file" && now === f.id, pick: () => save("typingFont", f.id) }));
     /* A font installed on this computer wins over the list, in Settings
        as here; it shows as the one in use, and is changed in Settings. */
     if (p.typingFontLocal) fontItems.unshift({ kind: "radio", id: "font:local", label: `${p.typingFontLocal}, on this computer`, checked: true, pick: () => {} });
+    /* Your font file (own-font.js), when it is the choice: shown as the
+       one in use; it is chosen and changed in Settings. */
+    else if (p.typingFont === "file") fontItems.unshift({ kind: "radio", id: "font:file", label: "Your font file", checked: true, pick: () => {} });
     const size = Number(p.fontSize) || null;
     const sizes = SIZES.some(([v]) => v === size) ? SIZES : [...SIZES, [size, `${size.toFixed(1)} rem`]];
     return [

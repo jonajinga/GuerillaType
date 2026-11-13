@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Report a security problem
-    url: https://github.com/jonajinga/GuerillaType/security/advisories/new
-    about: Privately, through GitHub's private vulnerability reporting. Never in a public issue.
-  - name: Write without a GitHub account
-    url: https://guerillatype.com/contact/
-    about: The site's contact page, for a problem, an idea, or something to type.

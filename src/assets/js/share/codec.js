@@ -100,6 +100,10 @@ export const PREF_BITS = [
   ["skipPunctuation", 16],
   ["lazyMode", 32],
   ["strictSpace", 64],
+  /* Quick end off (Settings, 9 November 2026): a run that reached the
+     end with a mistake in its last word went on until it was put right,
+     so a replay must not end it there. */
+  ["quickEndOff", 128],
 ];
 
 /* Every bit set: the largest mask a well-formed link can carry. */

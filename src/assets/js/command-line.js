@@ -158,6 +158,9 @@ function request(change) {
    its setting ("font" lists the setting once, not twenty-nine fonts). */
 let entries = [];
 let scopes = [];       // [{ id, names: [full name, nicknames...] }] for listing choices
+/* Submenus (Settings > Search > Command line list, "menus"): each
+   section of Settings, with the commands of its settings in order. */
+let menus = [];        // [{ id, title, name (normalized), ids: [entry id] }]
 let loading = null;
 let ready = false;
 
@@ -170,9 +173,11 @@ function entry(e) {
   return e;
 }
 
-const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity",
+const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity", "fpsLimit",
   /* The reader's text size, 1 to 5 (reader/reader.js). */
-  "readerSize"]);
+  "readerSize",
+  /* The paragraph indent in em (look.js applyTextLayout). */
+  "textIndent"]);
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */
@@ -234,6 +239,19 @@ function writerFor(row) {
     case "pref-stopOnError": return stop(() => testConfig().stopOnError === "letter", (on) => (on ? "letter" : "off"));
     case "pref-stopOnErrorMode": return stop(() => testConfig().stopOnError, (v) => v);
     case "pref-blindMode": return plain("blindMode", () => testConfig().blindMode);
+    /* Count my visits is this device's own answer (Settings > Privacy;
+       partials/analytics/umami.njk), not a preference. */
+    case "pref-countVisits": {
+      const on = () => { try { return localStorage.getItem("tt:count-visits") !== "0"; } catch { return true; } };
+      const put = (v) => {
+        try {
+          localStorage.setItem("tt:count-visits", v ? "1" : "0");
+          if (v) localStorage.removeItem("umami.disabled"); else localStorage.setItem("umami.disabled", "1");
+          return true;
+        } catch { return false; }
+      };
+      return { get: on, set: (v) => { const had = on(); return { key: "countVisits", ok: put(v), undo: () => put(had) }; } };
+    }
     /* Zen in the reader is this device's choice, which the reader keeps
        (reader/reader.js, tt:reader-zen), not a preference. */
     case "pref-readerZen": {
@@ -297,10 +315,18 @@ function buildSettings(data) {
   const where = (row) => (section.get(row.section) || {}).title || "Settings";
   const ctx = (row) => [(group.get(row.group) || {}).title, row.keywords].filter(Boolean).join(" ");
 
+  const menuOf = new Map();
+  for (const s of data.sections || []) {
+    const m = { id: s.id, title: s.title, name: norm(s.title), ids: [] };
+    menus.push(m);
+    menuOf.set(s.id, m);
+  }
   for (const row of data.rows || []) {
     /* The modifiers' own choices are found under Modifiers. */
     if (row.modOption) continue;
     const w = writerFor(row);
+    const menu = menuOf.get(row.section);
+    if (menu) menu.ids.push(w && row.kind === "switch" ? "set:" + row.id : w && row.kind === "select" ? "list:" + row.id : "open:" + row.id);
     const g = group.get(row.group);
     entry({
       id: "open:" + row.id, name: row.name, kw: ctx(row), openOnly: !!w,
@@ -527,6 +553,8 @@ function buildActions() {
     () => ({ title: "Open Test rules", sub: "Action · how strict the test is" }), () => hooks().openRules(), () => !!hooks() && hooks().canRules() && !running());
   action("mods", ["modifiers", "test modifiers"], "mods fun",
     () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
+  action("quote-search", ["search quotes", "find a quote", "quote search"], "quote author book passage",
+    () => ({ title: "Search quotes", sub: "Action · find a quote and type it" }), () => hooks().openQuoteSearch(), () => !!hooks() && typeof hooks().canSearchQuotes === "function" && hooks().canSearchQuotes() && !running());
   action("shortcuts", ["keyboard shortcuts", "shortcuts", "show the keyboard shortcuts"], "keys hotkeys help",
     () => ({ title: "Show the keyboard shortcuts", sub: "Action" }), () => window.openShortcuts(), () => typeof window.openShortcuts === "function");
   action("light-dark", ["light and dark", "switch between light and dark", "toggle theme"], "light dark mode",
@@ -544,6 +572,7 @@ export function loadCommands() {
   loading = Promise.all([get("/data/commands.json"), get("/data/themes.json")]).then(([data, themes]) => {
     entries = [];
     scopes = [];
+    menus = [];
     if (data) {
       buildBar(data.modeBar);
       buildSettings(data);
@@ -623,10 +652,37 @@ function numberTests(q) {
    stay }. `stay` is a new query for the field (a setting's choices)
    instead of an act. `listing` says the query names one setting, whose
    choices are all listed. */
+/* Is the command line set to submenus? Settings > Search, "Command
+   line list". Flat, the way it always was, unless chosen. */
+export const menusOn = () => prefs().commandList === "menus";
+const asRow = (e, score = 0) => {
+  const v = e.view(undefined);
+  return { id: e.id, title: v.title, sub: v.sub, score, act: e.run ? () => e.run(undefined) : null, stay: e.stay ? e.stay() : null };
+};
+/* The first list of the submenus: Settings' sections, each opening its
+   settings; then the tests and actions, as they are. */
+export function menuCommands() {
+  if (!ready) return [];
+  const out = menus.filter((m) => m.ids.length).map((m, i) => ({
+    id: "menu:" + m.id, title: `${m.title}: show its settings`, sub: "Settings", score: 1000 - i, act: null, stay: m.title,
+  }));
+  for (const e of entries) if (e.kind === "action" && (!e.available || e.available())) out.push(asRow(e, 1));
+  return out;
+}
+
 export function findCommands(query) {
   if (!ready) return { list: [], listing: false };
   const q = norm(query);
   if (!q) return { list: [], listing: false };
+  /* Submenus: a section's name lists its settings, in the page's order. */
+  if (menusOn()) {
+    const m = menus.find((x) => x.name === q);
+    if (m) {
+      const byId = new Map(entries.map((e) => [e.id, e]));
+      const list = m.ids.map((id) => byId.get(id)).filter((e) => e && (!e.available || e.available())).map((e, i) => asRow(e, 500 - i));
+      return { list, listing: true };
+    }
+  }
   const all = words(query);
   const stateTok = all.length > 1 && all[all.length - 1] in STATE ? all[all.length - 1] : (all.length > 1 && all[0] in STATE ? all[0] : null);
   const toks = all.filter((t) => !FILLER.has(t));
@@ -655,6 +711,8 @@ export function findCommands(query) {
     if (e.available && !e.available()) continue;
     if (e.openOnly && !asksSettings) continue;
     let score = 0;
+    /* Submenus: a setting's choices show only under the setting. */
+    if (e.kind === "option" && !listed.has(e.of) && menusOn()) continue;
     if (e.kind === "option" && listed.has(e.of)) {
       const rest = listed.get(e.of);
       const rt = words(rest).filter((t) => !FILLER.has(t));

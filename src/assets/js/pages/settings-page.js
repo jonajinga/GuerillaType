@@ -175,7 +175,12 @@ export function mountSettingsPage({ signal } = {}) {
   }
   function isChanged(c) {
     const d = defaultOf(c);
-    if (d === AUTO) return !!profilePrefs()[c.id.replace(/^pref-/, "")];
+    if (d === AUTO) {
+      /* Unset is Automatic. 0 is Automatic for a size or a width, and a
+         choice for the room after a paragraph (none at all). */
+      const key = c.id.replace(/^pref-/, ""), v = profilePrefs()[key];
+      return key === "paraGap" ? v != null && v !== "" : !!v;
+    }
     if (c.type === "checkbox") return c.checked !== d;
     if (c.type === "number") return !["", "0"].includes(String(c.value).trim()) && String(c.value).trim() !== d;
     return String(c.value) !== String(d);
@@ -725,9 +730,11 @@ function mountPreview({ signal, later = setTimeout } = {}) {
       const wrong = done && i === WRONG && !blind;
       c.classList.toggle("tt-char--correct", done && !wrong);
       c.classList.toggle("tt-char--incorrect", wrong);
-      c.textContent = wrong && typos === "replace" ? TYPED_WRONG : SAMPLE[i];
+      c.textContent = wrong && (typos === "replace" || typos === "both") ? TYPED_WRONG : SAMPLE[i];
       if (wrong) c.dataset.typed = TYPED_WRONG;
       else delete c.dataset.typed;
+      if (wrong && typos === "both") c.dataset.target = SAMPLE[i];
+      else delete c.dataset.target;
     });
   }
   function paint() {

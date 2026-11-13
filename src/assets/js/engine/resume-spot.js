@@ -19,7 +19,9 @@
    nothing new. sliceTarget below cuts it, and the early script in
    partials/practice/typing-shell.njk has a hand copy of the same cut
    (window.__ttSpotSlice), so the text it draws before this module loads
-   is the very text this module types; check-resume-spot compares them. */
+   is the very text this module types; check-resume-spot compares them.
+   What lies before the spot is still drawn, as typed, and counts for
+   nothing (textBefore, below; the renderer's setText). */
 
 import { getActive, updateActive } from "../profiles.js";
 
@@ -146,6 +148,35 @@ export function sliceTarget(target, offset) {
   while (at < target.length && ws.test(target[at])) at++;
   if (at >= target.length) return null;
   return { target: target.slice(at), offset: at, skip: 0 };
+}
+
+/* What comes before `offset` in `target`: the part a resumed run leaves
+   behind, which the page still draws, as typed, ahead of the rest (the
+   owner's report of 9 November 2026: coming back to a page wiped the
+   words already typed off it). It is drawn only. The engine never sees
+   it, so it adds no keys, no errors and no time, and Backspace stops at
+   the spot as before.
+   Returns { paras, lead }: the whole paragraphs before the one the spot
+   is in, and the start of that paragraph up to the spot ("" when the
+   spot is a paragraph's first character). For a string, paras is empty
+   and lead is everything before the spot. Null when the offset is not
+   inside the text. Its characters, each paragraph break counted as one,
+   add up to `offset`. */
+export function textBefore(target, offset) {
+  const o = Math.floor(Number(offset) || 0);
+  if (!(o > 0)) return null;
+  if (Array.isArray(target)) {
+    const paras = target.map(String);
+    let acc = 0;
+    for (let i = 0; i < paras.length; i++) {
+      const end = acc + paras[i].length;
+      if (o <= end) return { paras: paras.slice(0, i), lead: paras[i].slice(0, o - acc) };
+      acc = end + 1;
+    }
+    return null;
+  }
+  if (typeof target !== "string" || o > target.length) return null;
+  return { paras: [], lead: target.slice(0, o) };
 }
 
 /* The saved spot for `key` in the active profile, when it still fits

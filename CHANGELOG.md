@@ -17,16 +17,100 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## More languages, more layouts, and a keyboard drawn in another layout (2026-11-09)
+## Release 11 (2026-11-12): a Privacy switch, and the remaining settings
 
-- Seven more languages: Slovenian (1,000 and 5,000 words), Albanian, Bosnian, Arabic, Hebrew, Persian and Urdu (1,000 words each). That is 45 languages and 96 word lists. Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter now covers all seven.
-- Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right edge, the cursor moves left, and tape mode slides the other way. Their letters are drawn in Noto Naskh Arabic and Noto Sans Hebrew, with your typing font kept for digits and marks. Mixed languages does not offer them, and the games play in English for them, and say so.
-- 38 more keyboard layouts, 69 and a numpad in all, each with its finger map, emulation and drawing: US International, Canadian French and Multilingual, AZERTY for Belgium and AFNOR, Swiss German and Swiss French, Portuguese, Latin American Spanish, Icelandic, Estonian, Lithuanian, Slovak, Croatian, Romanian, Turkish F, Albanian and Esperanto; Belarusian, Bulgarian (BDS and phonetic), Serbian and Macedonian; Greek, Arabic, Persian, Urdu and Hebrew; UK, Spanish, Swedish (Svorak) and Norwegian Dvorak; Colemak-DH for ISO boards; BÉPO, Neo, Bone, and Carpalx QGMLWY and QGMLWB. Drills that follow your layout follow these too.
-- Settings, On-screen keyboard: **Layout the keyboard draws** shows another layout than the one you type on, and lights each key where that layout has it.
-- Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
+- Settings has a **Privacy** section. **Count my visits**, on at first, is the one thing this site counts; turned off, this device does not load Umami at all. The section also says what is kept and what is not. The privacy page and the guide say so.
+- Typing test: **Delete on error** has a new choice, **Letter and the one before**, which takes back the letter before the wrong one too; **Letter** is unchanged. Two hard choices also jump back to the word before on a wrong first letter. **Indicate typos** has Both. New under More settings: **Ignore a space before a word**, **Lock words typed right**, **Quick end** (on at first), **Hide extra letters**, and Flex for the minimum burst of long words.
+- While you type: live burst can measure the last word; **Flash the timer**; an **out-of-focus warning**; a switch for the line of **key tips**; and a **frame rate** limit, kept on the device.
+- The tape can move word by word. The error sounds have a fourth, Drop, and can play with the key sounds off. A background picture can be fitted Cover, Contain or Stretch, and can come from an address on another site, off unless chosen, with a line saying that site then sees your IP address.
+- After a run: **Results in the console** hides the card's numbers and writes them to the browser's console.
+- The command line in Search can list settings as menus: the sections, then their settings, then the choices.
+- Every new setting starts as the site was before it, so nothing changes until you choose.
+
+## Release 10 (2026-11-12): source and author links, and the Authors page
+
+- A new page, [Authors](/authors/), lists everyone with two texts or more here, with a search and a filter for what they wrote. Choose a name to see their books, short stories, poems and speeches, each linked to its page, and links to their quotes, songs, rhymes, fables and self-talk lines in those lists. The library page links it (Browse by author), and so do the site map and the search, which finds authors by name.
+- An author's name is a link to their entry wherever it shows: under a book's, a story's, a speech's or a poem's title, in the quotes, poetry, stories, speeches, songs, rhymes and self-talk lists, under a quote or a book on the practice page, in the reader, and on a shared run's page. A translator's name is a link only when they are an author here too. Someone with one text here has nothing else to go to, so their name stays plain.
+- Where a quote, a poem, a self-talk line or a rhyme names the work it is from and that work is here, its title is a link to the work's page: on the practice page, in the reader, in the lists, and in the results card's Details, which opens the book at the chapter the quote is in. Each match is made when the site is built, by the work's own address or by its exact title and author, never guessed; a source that matches nothing, or more than one work, stays plain.
+- Following a name or a work under the text in the middle of a run pauses the run first, so it waits where you left it.
+## Release 9 (2026-11-12): search quotes in the test, Repeat quotes, and your own word lists
+
+- **Search quotes**, the magnifying glass in a quote test (or "search quotes" in Search), finds a quote by its words, its author, its work or its year, with a length filter and Only my favorites. Choose one and it starts at once. Down moves into the list, Enter types the quote, Esc closes.
+- **Repeat quotes**, in Settings, Restart, off by default: a restart in the middle of a quote brings the same quote back as a fresh try. Before the first key, or once the quote is finished, a restart still moves on.
+- **Your word lists**, under Your texts: your own words or phrases, typed in a time or word test like any word list. Keep each word alone, each line together, or the words between `|` signs, and choose shuffled, random or in order. A list stays in this browser and is never synced; the word filter never reads it. Each list keeps its own personal bests.
+- The quote list and the quote search load lighter: the quotes are now in 64 files rather than 32.
+
+## Release 8 (2026-11-12): reading and typing times, a daily goal, and larger covers
+
+- Every text with a length says how long it takes to read and to type: a book's page (and, under the page, that page and its chapter), a story, a speech, a poem, a parable, the reader (songs, rhymes and Wikipedia articles too), the lists of books, stories and speeches, your texts, and the Wikipedia articles you opened. Reading is at 240 words a minute. Typing is at your recent speed, the middle of your last 20 runs, in the unit you chose, and at 40 wpm until you have 3 runs, which the page says. Part typed, a text shows the time left from your place. The lists of stories, speeches, poems, idioms, parables, songs and rhymes gain **Longest first**.
+- A **daily goal**, under Settings, After a run: minutes of typing, words typed or runs finished, off until chosen. With one set, a quiet line under the test, on the results card and on Stats says how far today has come. Every kind of typing counts, the games' rounds included. No streak, and nothing said about a day missed.
+- A book's or a story's cover and a fable's picture open larger on a click, whole, with the artist and the license; on the item's page `Enter` opens it too, and the X, `Esc`, a click outside or a swipe down closes it.
+
+## Release 7 (2026-11-12): more fonts, your own font file, and text layout
+
+- Settings, Text and cursor, Typing font offers 99 fonts, up from 28: monospace fonts, fonts made to be easy to read (OpenDyslexic, Andika, Atkinson Hyperlegible Next and Inclusive Sans join Atkinson Hyperlegible, Lexend and Intel One Mono), sans serif and serif fonts, among them Inter and EB Garamond, which the site already serves, and a few that look handwritten (Comic Neue, Comic Relief, Shantell Sans, Playpen Sans, Patrick Hand, Balsamiq Sans). Each is under the SIL Open Font License or the Apache License; the license page lists every one.
+- The list is grouped under headings, and a box above it narrows it as you type a name or a kind (serif, proportional, Cyrillic). Enter picks the first font found.
+- Only the font you pick is downloaded: from Bunny Fonts, or from this site for the thirteen Bunny does not carry (Monaspace in five styles, Maple Mono, iA Writer Mono, mononoki, Iosevka Curly, League Mono, Pitagon Sans Mono, Adwaita Mono, OpenDyslexic). While a monospaced font downloads, the text is drawn in a font on your device scaled to its width, so no line moves when it arrives, and the chosen font, size and layout are put on the page before it first draws.
+- Your font file: choose a WOFF2, WOFF, TTF or OTF file and type in it. It is kept in this browser for the profile, never uploaded or synced, and left out of backups and the settings file. Delete everything and deleting the profile delete it too.
+- Text layout, for the text you type and the reader: Justify, Paragraph indent (none, small or large), Line height, Paragraph spacing and Letter spacing. Each starts as the page was. The cursor stays on its letter in a justified or indented text, in word tests, books, the tape and the reader; poems, songs, quotes and a fable's moral keep their own shape.
+- Settings, Reading: Font for books and long texts sets the reader, and a book, quote or poem on the practice page, in your typing font; Text width in the reader makes its column narrow, wide or wider.
+- On the tape, the cursor no longer slides in from the corner while a book loads; it starts on its letter.
+
+## Release 6 (2026-11-12)
+
+- The home page says how many people are on the site, in one quiet line just above the footer's links: "12 people online". The number is Umami's count of visitors seen in the last few minutes, asked by the site's own server about once a minute and never by your browser. Below 5 the line stays hidden, and it shows nothing until the Umami key is set on the server. Its room is kept from the start, so it never moves the page.
+
+## Release 5 (2026-11-12)
+
+- Anything deleted for good asks you to type a word first: delete, clear, remove, reset or forget, matching the button. Delete account asks for your handle. The button does nothing until the box matches exactly, and the line under the box says why; a screen reader reads the same line. This covers deleting a profile, a text, a collection, a preset, a saved theme, a Wikipedia article, your picture, a short link and everything in this browser; clearing marks and missed words; resetting letter progress; forgetting weak keys; and removing your leaderboard entries.
+- Deleting a filter preset in the run history now asks first; it used to go at once.
+- Reset letter progress showed no explanation; it now says what starts again.
+- With a public profile, your handle on the Account card links to it, and so do the handles of the people who follow you, when their profiles are public. A handle whose profile is off stays plain text.
+- Share your profile: a button on the Account card and on your own profile page opens the share sheet, with your device's share menu, Copy link and the usual destinations. It is shown only to you, and only while your profile is public. The link carries the profile's address and nothing else.
+- The share sheet has a Text message destination.
+- With accounts on, the phone's bottom bar has a Compete tab after Library. It opens a sheet of Leaderboards, Ranked run and Daily ranked run.
+
+## Release 4 (2026-11-12)
+
+- With accounts on, a sign-in icon sits at the top right of the header, on a phone too. It goes to the Account card. Once you are signed in the same button shows an account icon and reads "Account", and it does not move.
+- Compete is a menu of its own in the bar, with Leaderboards, Ranked run and Daily ranked run. They left the You menu. The phone's bottom bar keeps its five tabs; the phone menu lists Compete.
+- Account and Profile and data are the first two sections of Settings, before Start here, and the contents list follows.
+- The menu may hold 38 links with accounts on.
+
+## Release 3 (2026-11-12)
+
+- Continue typing on a book's page comes back to where typing stopped, in the view it was left in: a paragraph typed alone reopens as that paragraph, a page as that page, at the same character. It used to open the page of the first paragraph not yet typed.
+- The Read button in the practice toolbar is an icon, like its neighbors; its name and tooltip are unchanged.
+- The user guide's contents stay in view on every screen. Wide screens keep the side list. Below 1024 px a bar under the header names the section you are reading and opens the list.
+- Stats says less. The long explanations of Level and XP, the bigram chord, the heatmap, personal bests and the totals are in the guide, each behind a short link, and the guide's Stats and XP sections are rewritten in shorter sentences.
+- The site no longer speaks of its code as open: the guide, contact page, terms, license page and site map say only that the site's own words are in the public domain. The license page still credits every outside work.
+- The menu may hold one more link (34, or 37 with accounts), and Letter practice has its link in Practice.
+- Background sound goes on from page to page. Change pages and the music or noise you had on starts again within a fraction of a second, from the same second, with a short fade. Where the browser wants a press first, the first key, click or tap anywhere plays it on, and pages with no sound button of their own show a small one in the bottom left corner. A sound left more than 30 minutes ago is only offered, not started.
+
+### Letter practice (2026-11-09)
+
+- A new kind of practice, **letters**, in the mode bar after adaptive. It starts you on six letters and types words made of those letters alone. When every unlocked letter reaches your target speed and accuracy, the next letter unlocks and joins the words. The letter you are least sure of is the focus letter and is in every word. A run is 25 words.
+- The letters unlock in the order your language uses them most, read from its 1k word list; the first six are common letters that make many real words together, with a little preference for the home row of your keyboard layout. Every language with a word list has its own order.
+- The words are made up from the language's own letter patterns, so they sound like it, and real words join them once enough use only your unlocked letters. Every word goes through the word filter.
+- Under the text, each letter shows as unlocked, the focus or locked, with a bar for its confidence: its speed as a share of the target, held back when its accuracy is under the target. A screen reader hears the unlocked letters, the focus letter and how many are left. The results card says when a letter unlocks and lists each letter's speed, accuracy and confidence.
+- Settings, Typing test, Letter practice sets the target (35 wpm and 95% accuracy at first, the speed in your own unit), and has Unlock every letter and Reset letter progress. Progress is kept for each language and layout in each profile, and syncs with your account.
+- Letter runs are saved like other practice, set no personal best, count toward your stats, streak and XP, and show in Stats as Letters. Auto-advance has a switch for them.
+
+## Release 2 (2026-11-12)
+
+- Best accuracy is gone from Stats and from the Games table: once one run was perfect it said 100% for good. The Accuracy tile now shows your average over the last 30 counted runs, and a new Accuracy section shows average accuracy with its change from the 30 runs before, clean runs (no error left in the text), errors per 1,000 keys over the last 30 runs and over every run kept, and accuracy at speed (runs at or above your own median speed against the rest). A flagged run enters none of them.
+- A new Totals section: characters typed, time typed, runs started, runs finished and restarts. A run starts with its first key, finishes when it is not stopped early, and a restart is a run begun again before its end. They add up across devices with the rest of the profile and begin counting from this version.
+- The guide describes both.
+
+## Release 1 (2026-11-12)
+
+- Help with the site comes through the contact form, not GitHub. The contact page and the guide say so and no longer link to the source; the repository takes no issues or pull requests, and its code of conduct and templates are gone.
+- Sign-in mail can carry a Reply-To. It is sent only when the Worker secret `REPLY_TO` is set, so no address is written in the repository or on the site.
 
 ## Fixes after the release (2026-11-09)
 
+- Coming back to a text you left part way keeps what you typed on the page. Continue typing on a book, Type this book in the reader, or a story, poem, parable, speech, song, rhyme, quote, Wikipedia article or text of your own opened at its kept place used to cut away everything before that place; it now shows as typed, with the cursor on the next character. It is only shown: it adds nothing to your speed, accuracy or keystrokes, and Backspace stops at the kept place, as before. Highlights in it show too. Finished words set to Fade or Dots look that way on it; the effects that clear a word leave it faint instead.
+- On tape with reduced motion, a book's first page could leave the cursor beside its letter instead of on it. The tape now measures the line from its layout.
 - A drill that adapts to the keys you miss runs 40 items, as the plain drill does. A drill of ten words ran only 20 once it had something to adapt to, half as many as before.
 - The Second wind challenges' line on the challenges page reads as a sentence: "Clear it at the tier's speed and 96% accuracy."
 - The guide says a quote's favorite and stars are under it in the reader, since a quote has no page of its own.

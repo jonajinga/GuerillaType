@@ -6,11 +6,12 @@
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
         is there with five named tabs, Practice, Learn, Library, You and
-        Menu, each at least 64 by 56. It is never there at 768 px and
+        Menu, and with accounts on a sixth, Compete, after Library (the
+        owner's request of 12 November 2026), each at least 56 by 56. It is never there at 768 px and
         wider (768x1024, 1024x768, 1440x900), in landscape (844x390,
         740x360, 667x375, 568x320) or at 400% zoom (320x256); below
         768 px without it, the header carries a Menu button instead.
-        From 768 px the header holds the four sections, and Settings and
+        From 768 px the header holds the four sections (five with accounts on: Compete), and Settings and
         You are icon buttons at its top right (the owner's request of 7
         November 2026), each 44 by 44 and named; below 768 px neither is
         in the header, which the bar and the phone menu stand in for.
@@ -19,7 +20,8 @@
         section; Learn and Library, which open a sheet, are "true" on
         every page of theirs, the games included in Learn's since 1
         November; pages about the site mark none. With accounts on, the
-        leaderboards and a ranked run mark You.
+        leaderboards and a ranked run mark Compete, which opens a sheet of
+        Leaderboards, Ranked run and Daily ranked run.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -110,9 +112,19 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  chk(tabs.map((t) => t.label).join() === "Practice,Learn,Library,You,Menu", `${w}x${h}: five tabs with their names`, tabs.map((t) => t.label).join(", "));
-  chk(tabs.every((t) => t.w >= 64 && t.h >= 56), `${w}x${h}: every tab is at least 64 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
-  chk(tabs.map((t) => t.tag).join() === "A,BUTTON,BUTTON,A,BUTTON", `${w}x${h}: two links and three buttons (Learn, Library and Menu open a sheet)`, tabs.map((t) => t.tag).join());
+  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Compete,You,Menu" : "Practice,Learn,Library,You,Menu";
+  const TAGS = ACCOUNTS ? "A,BUTTON,BUTTON,BUTTON,A,BUTTON" : "A,BUTTON,BUTTON,A,BUTTON";
+  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "six" : "five"} tabs with their names`, tabs.map((t) => t.label).join(", "));
+  chk(tabs.every((t) => t.w >= 56 && t.h >= 56), `${w}x${h}: every tab is at least 56 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
+  /* Measured in bold, as the current tab's label is drawn. */
+  const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
+  chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
+  await p.$$eval("#tab-bar .tab-bar__label", (els) => els.forEach((l) => { l.style.fontWeight = ""; }));
+  chk(tabs.map((t) => t.tag).join() === TAGS, `${w}x${h}: two links and the rest buttons (Learn, Library${ACCOUNTS ? ", Compete" : ""} and Menu open a sheet)`, tabs.map((t) => t.tag).join());
+  if (ACCOUNTS) {
+    const sheet = await p.$$eval("#compete-sheet .tab-sheet__link", (els) => els.map((a) => a.textContent.trim()));
+    chk(sheet.join() === "Leaderboards,Ranked run,Daily ranked run", `${w}x${h}: Compete's sheet lists its three links`, sheet.join(", "));
+  }
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
   const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
@@ -134,7 +146,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === 4, `${w}x${h}: the header holds the four sections`, sections);
+    chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
@@ -169,7 +181,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "page"], ["/settings/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "you", "true"], ["/practice/?ranked=daily", "you", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];

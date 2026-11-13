@@ -31,10 +31,14 @@ import { reflowText } from "../engine/reflow.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { bookStructureSig, customBookSlug } from "../engine/book-structure.js";
 import { getActive } from "../profiles.js";
+import { speedNow } from "../util/time-fill.js";
+import { typeTime } from "../util/time-text.js";
 import { bookPlace } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
+/* Your word lists, the section above the saved texts. */
+import "./word-lists-ui.js";
 
 const upload = $("#uploader");
 const file = $("#uploader-file");
@@ -886,6 +890,7 @@ saveBtn.addEventListener("click", async () => {
         message: `This browser keeps up to ${nf.format(LIMITS.total)} characters of your texts. To save this one, ${evict.length === 1 ? "the oldest text" : `the ${nf.format(evict.length)} oldest texts`} would be deleted: ${evict.join(", ")}.`,
         confirmLabel: evict.length === 1 ? "Delete it and save" : "Delete them and save",
         danger: true,
+        typed: "delete",
       });
       if (!ok) { setStatus("Nothing was saved, and nothing was deleted. Delete a saved text you no longer need, then save again.", { kind: "warn" }); return; }
     }
@@ -1260,6 +1265,17 @@ function savedOn(iso) {
         whole text, not on either way of reading it, and they used to
         be tacked onto the end of the segment row where they wrapped
         under it and looked like more segment controls. */
+/* How long a saved text takes to type at the person's recent speed
+   (util/time-fill.js), or the time left from the segment it resumes at:
+   " · about 3 hours to type", " · about 2 hours left". */
+function timeText(it, count, resuming) {
+  const chars = Number(it.bytes) || 0;
+  if (!chars) return "";
+  const wpm = speedNow().wpm;
+  const left = resuming && count > 0 ? Math.round(chars * (1 - Math.min(it.lastSeg | 0, count) / count)) : null;
+  return ` · <span class="saved-item__time">${typeTime(chars, wpm, left)}</span>`;
+}
+
 function savedItemHtml(it) {
   const count = segCountOf(it);
   const seg = Math.min(it.lastSeg | 0, Math.max(0, count - 1));
@@ -1291,7 +1307,7 @@ function savedItemHtml(it) {
       }
       <span class="saved-item__meta">${nf.format(count)} segment${count === 1 ? "" : "s"}${
         resuming ? ` · resuming at ${nf.format(Math.min((it.lastSeg | 0) + 1, count))} of ${nf.format(count)}` : ""
-      }<span class="saved-item__chapmeta">${chCount ? ` · ${nf.format(chCount)} chapter${chCount === 1 ? "" : "s"}` : ""}</span>${
+      }${timeText(it, count, resuming)}<span class="saved-item__chapmeta">${chCount ? ` · ${nf.format(chCount)} chapter${chCount === 1 ? "" : "s"}` : ""}</span>${
         bp ? ` · reading <span class="saved-item__resume-at">${at}</span>` : ""
       } · Saved <span class="saved-item__when">${savedOn(it.createdAt)}</span></span>
       <div class="saved-item__actions saved-item__actions--segment">
@@ -1408,6 +1424,7 @@ function render() {
           : "The text is deleted from this browser.",
         confirmLabel: "Delete text",
         danger: true,
+        typed: "delete",
       });
       if (!ok) return;
       deleteSaved(b.dataset.id);

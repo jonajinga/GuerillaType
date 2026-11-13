@@ -1,6 +1,6 @@
 # Vendored fonts
 
-Three separate things live here, and they are not used the same way:
+Four separate things live here, and they are not used the same way:
 
 1. **`site/*.woff2`** — EB Garamond, Inter and JetBrains Mono, the fonts
    every page uses, in every subset Bunny serves. Copied from Bunny Fonts
@@ -12,7 +12,21 @@ Three separate things live here, and they are not used the same way:
    The other typing-surface options (Cascadia Code included) are still
    served from Bunny Fonts, added by `src/assets/js/look.js` only when
    somebody picks one.
-3. **`og/*.ttf`** — EB Garamond, Inter and JetBrains Mono, used **only by
+3. **`typing/*.woff2`** (since 9 November 2026): the typing-picker
+   fonts Bunny does not carry, served from here and fetched only when
+   somebody picks one. `look.js` adds one FontFace per file, named in
+   `engine/typing-fonts.js` (`self`). Made by
+   `scripts/subset-typing-fonts.py` from the @fontsource 5.3.0 releases:
+   a family whose OFL licence names a Reserved Font Name (iA Writer Mono,
+   Maple Mono, the five Monaspace families, mononoki, OpenDyslexic) is
+   one file, `<id>-all.woff2`, byte for byte as @fontsource ships it,
+   because a subset is a Modified Version and may not keep a reserved
+   name; the others (Iosevka Curly, League Mono, Pitagon Sans Mono,
+   Adwaita Mono) are cut into `<id>-latin`, `<id>-ext` and `<id>-cg`
+   (Cyrillic and Greek) on the ranges in `SELF_RANGES`. Each licence
+   text is in `licenses/`. The same immutable-cache rule applies: a
+   changed file needs a new name.
+4. **`og/*.ttf`** — EB Garamond, Inter and JetBrains Mono, used **only by
    the Open Graph image renderer** (`lib/og/`, `scripts/gen-og-images.mjs`).
    No stylesheet references them, no `@font-face` rule points at them,
    and no browser ever downloads them. satori needs real font bytes in

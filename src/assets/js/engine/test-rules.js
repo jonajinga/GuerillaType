@@ -171,7 +171,7 @@ export const RULE_GROUPS = [
   { id: "lessons", label: "Lessons", noun: "lessons" },
   { id: "drills", label: "Drills", noun: "drills" },
   { id: "texts", label: "Books, poems, idioms, parables and your texts", noun: "books, poems, idioms, parables and your texts" },
-  { id: "zen", label: "Zen and adaptive", noun: "zen and adaptive practice" },
+  { id: "zen", label: "Zen, adaptive and letters", noun: "zen, adaptive and letter practice" },
   { id: "mistakes", label: "Practice my mistakes and slow words", noun: "Practice my mistakes and slow words" },
   { id: "shared", label: "Type this test, on a shared run's page", noun: "Type this test" },
 ];
@@ -202,7 +202,7 @@ export function scopeRules(cfg, scope, also) {
 }
 
 /* The group in a sentence, for a run failed under rules it was added
-   to: "lessons", "zen and adaptive practice". */
+   to: "lessons", "zen, adaptive and letter practice". */
 export function ruleGroupNoun(scope) {
   const g = RULE_GROUPS.find((x) => x.id === scope);
   return g ? g.noun : "";
@@ -231,7 +231,7 @@ export function lengthWords(mode, length) {
   const n = Number(length);
   if (mode === "time") return n === 1 ? "1 second" : `${count(n)} seconds`;
   if (mode === "words") return n === 1 ? "1 word" : `${count(n)} words`;
-  if (mode === "quote") return `${length || "any"} quote`;
+  if (mode === "quote") return `${String(length || "any").replace("-", " ")} quote`;
   return "";
 }
 
@@ -279,7 +279,7 @@ export function setupNote(run) {
    Each value is the whole run that set it, { wpm, acc, raw, cons, at,
    id }, never the best of each number glued together; sync keeps the
    faster record per key, and a tie stays with the earlier run. */
-export const QUOTE_LENGTHS = ["short", "medium", "long"];
+export const QUOTE_LENGTHS = ["short", "medium", "long", "very-long"];
 
 export function testKey(setup) {
   const s = setup || {};

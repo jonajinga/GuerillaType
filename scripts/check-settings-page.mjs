@@ -75,22 +75,26 @@ console.log("\nS. the source");
   /* The Modifiers group draws its rows from the modifiers' list
      (src/_data/modifiers.js): its templated ids are read as the ids they
      become, one per modifier and one per slot. */
-  const { MODIFIER_IDS, SLOTS } = await import(join(ROOT, "src/assets/js/engine/modifiers.js"));
+  const { MODIFIER_IDS, SLOTS, HELD_MODIFIERS = new Set() } = await import(join(ROOT, "src/assets/js/engine/modifiers.js"));
+  /* What waits for its own release (src/_data/held.js) is in the tables
+     but taken out of them when the module loads (util/settings-meta.js). */
+  const { TEASING_RELEASED = true } = await import(join(ROOT, "src/assets/js/engine/teasing.js")).catch(() => ({}));
+  const heldId = (id) => HELD_MODIFIERS.has(id.replace(/^pref-mod-/, "")) && id.startsWith("pref-mod-") || (!TEASING_RELEASED && id === "pref-teasing");
   const expand = (id) => (id.includes("{{ m.id }}") ? MODIFIER_IDS.map((x) => id.replace("{{ m.id }}", x))
     : id.includes("{{ n }}") ? Array.from({ length: SLOTS }, (_, i) => id.replace("{{ n }}", String(i + 1))) : [id]);
   const ids = new Set([...page.matchAll(/\bid="([^"]+)"/g)].flatMap((m) => expand(m[1])).filter((id) => !/[{}]/.test(id)));
   const defaults = js.slice(js.indexOf("const DEFAULTS = {"), js.indexOf("};", js.indexOf("const DEFAULTS = {")));
-  const defaultIds = [...defaults.matchAll(/"((?:set|pref)-[^"]+)":/g)].map((m) => m[1]);
-  const autoKinds = ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"];
+  const defaultIds = [...defaults.matchAll(/"((?:set|pref)-[^"]+)":/g)].map((m) => m[1]).filter((id) => !heldId(id));
+  const autoKinds = ["time", "words", "quote", "adaptive", "letters", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"];
   const all = [...defaultIds, ...autoKinds.map((k) => `pref-autoAdvance-${k}`)];
   const missing = all.filter((id) => !ids.has(id));
   chk(defaultIds.length >= 50 && missing.length === 0, `every control with a default is on the page (${all.length})`, missing.join(", "));
   const kw = js.slice(js.indexOf("const KEYWORDS = {"), js.indexOf("};", js.indexOf("const KEYWORDS = {")));
-  const kwIds = [...kw.matchAll(/"([a-zA-Z][\w-]*)":/g)].map((m) => m[1]);
+  const kwIds = [...kw.matchAll(/"([a-zA-Z][\w-]*)":/g)].map((m) => m[1]).filter((id) => !heldId(id));
   const kwMissing = kwIds.filter((id) => !ids.has(id));
   chk(kwIds.length > 40 && kwMissing.length === 0, `every setting given extra search words is on the page (${kwIds.length})`, kwMissing.join(", "));
   const controls = [...page.matchAll(/<(?:input|select)[^>]*\bid="((?:set|pref)-[^"]+)"/g)].flatMap((m) => expand(m[1]));
-  const noDefault = controls.filter((id) => !all.includes(id));
+  const noDefault = controls.filter((id) => !all.includes(id) && !heldId(id));
   chk(noDefault.length === 0, `every setting on the page has a default, so it can show as changed (${controls.length})`, noDefault.join(", "));
   chk(!/localStorage|sessionStorage|updateActive|indexedDB/.test(js + read("src/assets/js/pages/settings-page.js")), "the page script writes no storage of its own: Reset goes through the controls");
   chk(/Where a new setting goes:/.test(page) && /settings-more/.test(page), "the page says where a new setting goes, and how to fold a rare one");

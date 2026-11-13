@@ -28,12 +28,24 @@
    allows, Wikipedia's attribution under it, and a note when a newer
    version exists. */
 
+import { loadLinks, linkText, authorLinksHtml } from "../util/work-links.js";
+import { workName } from "../engine/piece-target.js";
 import { mountReader } from "../reader/reader.js";
 import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { siblingsOf } from "../reader/siblings.js";
+import { countWords } from "../util/time-text.js";
+
+/* A text's whole size, for the reader's reading and typing times
+   (reader/reader.js, o.book.total): its characters and words, from
+   chapters of { paragraphs: [{ text }] }. */
+function totalOf(chapters) {
+  let chars = 0, words = 0;
+  for (const c of chapters || []) for (const p of c.paragraphs || []) { const t = String((p && p.text) || ""); chars += t.length; words += countWords(t); }
+  return { chars, words };
+}
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -63,6 +75,28 @@ const HL = /^h_[a-z0-9]{6,24}$/.test(q.get("hl") || "") ? q.get("hl") : null;
 const whole = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 0 ? n : null; };
 const SLUG = /^[a-z0-9-]{1,120}$/;
 const ID = /^[A-Za-z0-9._-]{1,120}$/;
+
+/* The names and works in the reader's bylines as links to their pages
+   here (util/work-links.js; the owner's request of 9 November 2026),
+   once /data/links.json is here: `names` and `works` as linkText takes
+   them. `title`: the heading names a person (a self-talk line's
+   writer), linked as well. */
+function linkBylines(spec, title) {
+  loadLinks().then((L) => {
+    if (!L) return;
+    const plain = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    host.querySelectorAll(".reader__byline").forEach((el) => {
+      if (el.querySelector("a")) return;
+      const html = linkText(L, el.textContent, spec);
+      if (html !== plain(el.textContent)) el.innerHTML = html;
+    });
+    const h = title && host.querySelector(".reader__title");
+    if (h && h.textContent === title && !h.querySelector("a")) {
+      const html = authorLinksHtml(L, title);
+      if (html !== plain(title)) h.innerHTML = html;
+    }
+  }).catch(() => {});
+}
 
 async function openBook(slug) {
   const base = `/data/books/${encodeURIComponent(slug)}/`;
@@ -116,6 +150,7 @@ async function openBook(slug) {
     onPlace: follow,
     findHighlight: HL,
   });
+  linkBylines({ names: [index.author] });
   soundButton();
 }
 
@@ -162,6 +197,9 @@ async function openItem(kind, id) {
     findHighlight: HL,
     foot: quoteFoot(kind, id),
   });
+  /* A quote's or a poem's author and work; a fable's work, whose
+     author is Aesop (lib/authors.js). */
+  linkBylines({ names: kind === "parable" ? [] : [item.author], works: item.source ? [[item.source, kind === "parable" ? "Aesop" : item.author || "", `${kind}:${id}`, workName(item.source)]] : [] });
   soundButton();
 }
 
@@ -208,7 +246,7 @@ async function openWiki(lang, id) {
 
   function show(a, { about, newer }) {
     const key = `${lang}:${id}`;
-    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length) });
+    store.noteOpened({ lang, id, title: a.title, key: a.key, rev: a.rev, paras: a.chapters.map((x) => x.paragraphs.length), chars: a.chapters.reduce((n, x) => n + x.paragraphs.reduce((m, p) => m + String(p.text || "").length, 0), 0) });
     const sig = bookStructureSig(a.chapters);
     const slug = store.wikiSlug(lang, id);
     const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -271,6 +309,7 @@ async function openWiki(lang, id) {
         author: "",
         /* Its sections are called its pages. */
         unit: "page",
+        total: totalOf(a.chapters),
         chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
         sig,
         load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
@@ -384,6 +423,7 @@ async function openSong(id) {
       title: s.title,
       author: m.songByline(s),
       unit: "part",
+      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,
@@ -401,6 +441,7 @@ async function openSong(id) {
     },
     onPlace: follow,
   });
+  linkBylines({ names: [s.writer, s.music] });
   soundButton();
 }
 
@@ -455,6 +496,7 @@ async function openShort(kind, id) {
       title: r.title,
       author: m.shortByline(kind, r),
       unit: "part",
+      total: totalOf(chapters),
       single: true,
       chapters: [{ title: "", n: 1 }],
       sig,
@@ -467,6 +509,7 @@ async function openShort(kind, id) {
     hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
     onPlace: follow,
   });
+  if (kind === "selftalk") linkBylines({ works: [[r.work, r.writer, `selftalk:${r.id}`]], names: [r.translator] }, r.title === r.writer ? r.writer : "");
   soundButton();
 }
 
@@ -538,6 +581,7 @@ async function openRhyme(kind, id) {
       title: s.title,
       author: m.byline(s),
       unit: "part",
+      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,
@@ -556,6 +600,7 @@ async function openRhyme(kind, id) {
     },
     onPlace: follow,
   });
+  linkBylines({ names: [s.writer] });
   /* The answer straight under the riddle, before the way on. */
   const end = foot && host.querySelector(".reader__end");
   if (end) end.before(foot);

@@ -32,6 +32,18 @@ const SKIP_PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A
    (see finish()). Exported for the gates and the results card. */
 export const MIN_COUNTED_KEYS = 20;
 export const MIN_COUNTED_MS = 5000;
+/* Delete on error's choices. The two "hard" ones also jump back on a
+   wrong first letter: over the space before it, so the cursor is at the
+   end of the word before. */
+export const DELETE_ON_ERROR = ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"];
+/* The burst a word must reach under a minimum burst of `min`: the
+   minimum itself, or with "flex", 10 percent less for each letter past
+   five, down to half of it. */
+export function burstFloor(min, letters, flex) {
+  if (!flex) return min;
+  const over = Math.max(0, (Number(letters) || 0) - 5);
+  return min * Math.max(0.5, 1 - 0.1 * over);
+}
 /* What a person is told when a run is too short to count. One sentence
    for every page that has to say it. */
 export const SHORT_RUN_MESSAGE = `A run you end early counts once it has ${MIN_COUNTED_KEYS} keystrokes and ${MIN_COUNTED_MS / 1000} seconds of typing.`;
@@ -82,6 +94,8 @@ export class TypingEngine {
     this.onFinish = opts.onFinish || (() => {});
     // Told when a run starts (true, and again while it goes on) and ends (false).
     this.onRunning = opts.onRunning || (() => {});
+    /* The first key of a run that types something (not a replay). */
+    this.onBegin = opts.onBegin || (() => {});
     this.runMarkAt = 0;
     this.onTick = opts.onTick || (() => {});
     this.onError = opts.onError || (() => {});
@@ -131,6 +145,12 @@ export class TypingEngine {
       /* Settings > How the text looks > Finished words
          (engine/word-effects.js). Display only. */
       wordEffect: opts.wordEffect || "keep",
+      /* Settings, 9 November 2026: hide extra letters, and the tape by
+         word. Display only. */
+      hideExtra: !!opts.hideExtraLetters,
+      tapeWord: opts.tapeBy === "word",
+      /* Settings > Text and cursor > Text layout > Justify. Display only. */
+      justify: !!opts.justify,
     });
 
     this.target = "";       // chars (string)
@@ -240,14 +260,42 @@ export class TypingEngine {
                     is not judged either. Ignore capitalization turns
                     it off: a capital that need not be typed is not
                     judged by its Shift.
-       deleteOnError "off" | "letter" | "word". A wrong key is counted,
-                    then erased: the letter, or the whole word typed so
-                    far, so it must be typed again. The erase is logged
+       deleteOnError "off" | "letter" | "letterBefore" | "letterHard" | "word" | "wordHard"
+                    (DELETE_ON_ERROR). A wrong key is counted, then
+                    erased: with the letter before it, or the whole word
+                    typed so far, so it must be typed again. The erase is logged
                     as a backspace, so a replay of the run through a
                     plain engine paints the same screen. */
     this.oppositeShift = !!opts.oppositeShift && !this.ignoreCapitalization;
     this.handOf = typeof opts.handOf === "function" ? opts.handOf : null;
-    this.deleteOnError = opts.deleteOnError === "letter" || opts.deleteOnError === "word" ? opts.deleteOnError : "off";
+    this.deleteOnError = DELETE_ON_ERROR.includes(opts.deleteOnError) ? opts.deleteOnError : "off";
+    /* The settings of 9 November 2026 (the configurable test's parity).
+       Each defaults to the engine as it was.
+       lockCorrectWords  Backspace stops at the start of a word when the
+                    word before it was typed right: only a word with a
+                    mistake in it can be gone back into. Refused like
+                    confidence mode, so never logged.
+       ignoreLeadSpace  a space typed before a word's first letter does
+                    nothing (refused, never logged), as other tests do
+                    unless their strict space is on. Strict space wins.
+       minBurstMode "fixed" | "flex". Flex lowers the burst minimum for
+                    a long word: 10 percent for each letter past five,
+                    down to half the minimum (burstFloor).
+       quickEnd     true: a fixed text ends on its last letter, right or
+                    wrong (as it always has). false: with a mistake in
+                    the last word the cursor waits at the end; a space
+                    ends the run as it is, and Backspace lets the word
+                    be put right first.
+       underscoreSpace  "_" is the key between words, and a space typed
+                    there is a wrong key (the modifier, engine/modifiers.js). */
+    this.lockCorrect = !!opts.lockCorrectWords;
+    this.ignoreLeadSpace = !!opts.ignoreLeadSpace;
+    this.minBurstFlex = opts.minBurstMode === "flex";
+    this.quickEnd = opts.quickEnd !== false;
+    this.underscoreSpace = !!opts.underscoreSpace;
+    this.fpsLimit = [15, 30, 60].includes(Number(opts.fpsLimit)) ? Number(opts.fpsLimit) : 0;
+    this._fixLast = false;
+    this._lastWordChars = 0;
     this.wrongShift = 0;
     this.shiftJudged = 0;
     this._erasedFlip = 0;
@@ -450,6 +498,9 @@ export class TypingEngine {
     this.failed = null;
     this._wordsDone = 0;
     this._split = null;
+    this._fixLast = false;
+    this._fixTold = false;
+    delete this.host.dataset.fixLast;
     /* The parts skipped without typing, as { from, to, kind } in the
        order they were skipped, kept true as a backspace or a paragraph
        restart takes some back (see _pruneSkips); and whether the run
@@ -460,7 +511,10 @@ export class TypingEngine {
     delete this.host.dataset.erased;
     this.host.dataset.state = "ready";
     if (this.capturing) setRunning(false);
-    this.renderer.setText(this._paragraphs || this.target);
+    /* opts.before: the text a resumed run leaves behind, drawn as typed
+       ahead of it (engine/resume-spot.js textBefore). Drawn only: none
+       of it is in this.target, so it counts for nothing here. */
+    this.renderer.setText(this._paragraphs || this.target, opts.before || null);
     this._reportAt = 0;
     this._reportLine = null;
     this.updateLive(0, 100, 0, true);
@@ -506,6 +560,24 @@ export class TypingEngine {
     // new one. practice-boot sets _ignoreUntil for a few hundred ms
     // after the swap; keystrokes inside that window are dropped.
     if (this._ignoreUntil && ts < this._ignoreUntil) return;
+    /* Underscores for spaces: where a space belongs, "_" is that key and
+       a typed space is a wrong one. What is logged is what it read as. */
+    if (this.underscoreSpace && this.targetArr[this.cursor] === " ") {
+      if (ch === "_") ch = " ";
+      else if (ch === " ") ch = "_";
+    }
+    /* A space before a word's first letter, refused (ignoreLeadSpace). */
+    if (ch === " " && this.ignoreLeadSpace && !this.strictSpace && !this.finished) {
+      const exp = this.targetArr[this.cursor];
+      if (exp !== undefined && exp !== " " && (this.cursor === 0 || this.targetArr[this.cursor - 1] === " ")) return;
+    }
+    /* Quick end off: the cursor waits at the end. A space ends the run
+       as it is (not logged: a run's end is not a key of it); any other
+       key does nothing. */
+    if (this._fixLast && this.cursor >= this.targetArr.length) {
+      if (ch === " ") this.finish();
+      return;
+    }
     // Stamp the very last keystroke so any pause path (notably the
     // mobile soft-keyboard tap accidentally hitting the Pause button)
     // can short-circuit when the user was clearly mid-typing.
@@ -714,6 +786,7 @@ export class TypingEngine {
       const wordMs = ts - this.lastWordStartTs;
       // assume 5-char standard word: chars in this word = positions since last space
       const wordChars = this._charsBetweenLastSpace();
+      this._lastWordChars = wordChars;
       const wpm = (wordChars / 5) / (wordMs / 60000 || 1);
       if (wpm > 0 && wpm < 400) this.perWordWpm.push(wpm);
       this.lastWordStartTs = ts;
@@ -748,10 +821,13 @@ export class TypingEngine {
     // on Escape — so it gets the streaming branch below.
     if (this.mode === "words" || this.mode === "quote" || this.mode === "custom" ||
         this.mode === "challenge" || this.mode === "lesson" || this.mode === "drill" ||
-        this.mode === "adaptive" || this.mode === "book" ||
+        this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" ||
         this.mode === "idiom" || this.mode === "poem" || this.mode === "parable" ||
         this.mode === "tape") {
-      if (this.cursor >= this.targetArr.length) this.finish();
+      if (this.cursor >= this.targetArr.length) {
+        if (this.quickEnd || this._wordClean()) this.finish();
+        else this._waitForFix();
+      }
     }
     // Zen, and a timed test: stream more words as we approach the end
     // (a timed test only when the page hands over nextWords).
@@ -780,10 +856,44 @@ export class TypingEngine {
      is logged when nothing but the waiting cursor's own letter goes,
      because a plain backspace there would take a letter typed before. */
   _eraseError(at, ts) {
+    const byWord = this.deleteOnError === "word" || this.deleteOnError === "wordHard";
+    const hard = this.deleteOnError === "letterHard" || this.deleteOnError === "wordHard";
+    const t = this.targetArr;
     let to = at;
-    if (this.deleteOnError === "word") while (to > 0 && this.targetArr[to - 1] !== " ") to--;
-    const moved = this.cursor > at;
-    if (moved || to < at) this._klog(this.deleteOnError === "word" ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
+    /* Word: back to the word's first letter. Letter: the wrong letter
+       alone. Letter and the one before (and Letter, hard): the letter
+       before it in the word too, as other typing tests do (read from
+       their settings page on 9 November 2026). Letter stays as it was,
+       the owner's decision of 12 November 2026. */
+    const withBefore = this.deleteOnError === "letterBefore" || this.deleteOnError === "letterHard";
+    if (byWord) while (to > 0 && t[to - 1] !== " ") to--;
+    else if (withBefore && at > 0 && t[at - 1] !== " ") to = at - 1;
+    /* The hard choices: a wrong first letter also jumps back over the
+       space to the end of the word before, unless confidence mode keeps
+       that word, or it is locked as typed right (lockCorrectWords). */
+    const first = at > 0 && t[at - 1] === " ";
+    if (hard && first && this.confidenceMode === "off" && !(this.lockCorrect && this._cleanBefore(at))) to = at - 1;
+    /* Logged as the backspaces a person would have pressed to get there,
+       so the log replays to the same screen through a plain engine.
+       Nothing is logged for the waiting cursor's own letter (Stop on
+       error, Letter): a plain backspace there would take the letter
+       before it. */
+    let c = this.cursor;
+    while (c > to) {
+      let n = c - 1;
+      /* A hard choice's jump back over the space is one plain backspace:
+         a word backspace from just after a space would take the word
+         before as well. */
+      const overSpace = byWord && t[c - 1] === " ";
+      if (byWord && !overSpace) {
+        let i = c - 1;
+        while (i >= 0 && t[i] === " ") i--;
+        while (i >= 0 && t[i] !== " ") i--;
+        n = Math.max(to, i + 1);
+      }
+      this._klog(byWord && !overSpace ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
+      c = n;
+    }
     this.renderer.setUntyped(at);
     while (this.cursor > to) {
       this.cursor--;
@@ -797,6 +907,37 @@ export class TypingEngine {
     this.host.dataset.erased = String(this._erasedFlip);
     clearTimeout(this._erasedTimer);
     this._erasedTimer = setTimeout(() => { delete this.host.dataset.erased; }, 320);
+  }
+
+  /* Was the word that ends just before `pos` (pos sits on a word's first
+     letter, after its space) typed right, the space included? */
+  _cleanBefore(pos) {
+    let i = pos - 1;
+    if (i < 0) return false;
+    if (this.targetArr[i] === " ") {
+      const sp = this.typed[i];
+      if (!sp || !sp.correct || sp.skipped) return false;
+      i--;
+    }
+    let any = false;
+    for (; i >= 0 && this.targetArr[i] !== " "; i--) {
+      const x = this.typed[i];
+      if (!x || !x.correct) return false;
+      any = true;
+    }
+    return any;
+  }
+
+  /* Quick end off: the text is typed to its end with a mistake in the
+     last word. The cursor waits there: Space ends the run, Backspace
+     takes the cursor back. Said once a run. */
+  _waitForFix() {
+    this._fixLast = true;
+    this.host.dataset.fixLast = "true";
+    if (!this._fixTold) {
+      this._fixTold = true;
+      if (this.capturing) toast("The last word has a mistake. Press Space to finish as it is, or Backspace to fix it: Quick end is off.");
+    }
   }
 
   _charsBetweenLastSpace() {
@@ -881,8 +1022,8 @@ export class TypingEngine {
       this.cursor++;
       if (!clean) return this.fail("expert");
     }
-    if (this.minBurst && wordWpm < this.minBurst) {
-      return this.fail("minBurst", { value: Math.round(wordWpm), min: this.minBurst });
+    if (this.minBurst && wordWpm < burstFloor(this.minBurst, this._lastWordChars, this.minBurstFlex)) {
+      return this.fail("minBurst", { value: Math.round(wordWpm), min: Math.round(burstFloor(this.minBurst, this._lastWordChars, this.minBurstFlex)) });
     }
     if (this._wordsDone >= 3) {
       const ms = ts - this.startTs;
@@ -921,6 +1062,10 @@ export class TypingEngine {
        starts on a letter and walks to the word's first one). */
     if (this.confidenceMode === "max") return;
     if (this.confidenceMode === "on" && this.targetArr[this.cursor - 1] === " ") return;
+    /* Lock words typed right: no going back over a space into a word
+       with no mistake in it. */
+    if (this.lockCorrect && this.targetArr[this.cursor - 1] === " " && this._cleanBefore(this.cursor)) return;
+    if (this._fixLast) { this._fixLast = false; delete this.host.dataset.fixLast; }
     this._resumeOnKey();
     const ts = this.now();
     this.lastKeyTs = ts;
@@ -1120,14 +1265,21 @@ export class TypingEngine {
     this.host.dataset.state = "running";
     /* The page's one mark of a run in progress, for the navigation
        (util/run-state.js). Not for a replay, which types nothing. */
-    if (this.capturing) setRunning(true);
+    if (this.capturing) { setRunning(true); try { this.onBegin(); } catch {} }
     this.setHint("");
     this.markRun(true);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
+    /* A frame-rate limit (Settings > While you type > Frame rate): the
+       live numbers and the timer bar are redrawn at most that many
+       times a second. The clock and the deadline are read every frame
+       whatever it says, so a timed test still ends on time. */
+    const gap = this.fpsLimit ? 1000 / this.fpsLimit : 0;
+    let drawnAt = -Infinity;
     const loop = () => {
       if (!this.running) return;
       this.markRun(true);
-      this.tickLive();
+      const t = this.now();
+      if (!gap || t - drawnAt >= gap - 1) { drawnAt = t; this.tickLive(); }
       // Don't tick the deadline while paused.
       if (!this._pauseAt && (this.mode === "time" || this.mode === "tape" || this.timed) && this.now() - this.startTs >= this.duration) {
         this.finish();
@@ -1259,7 +1411,7 @@ export class TypingEngine {
           const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
           tel.textContent = String(Math.min(this.wordsTarget, left));
           if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
-        } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
+        } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
           tel.textContent = `${pct}%`;
           if (tlb) tlb.textContent = "complete";

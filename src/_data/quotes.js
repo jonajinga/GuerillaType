@@ -43,6 +43,18 @@ const surname = (a) => {
   return w.length ? w[w.length - 1] : "";
 };
 
+/* The first words of a passage, about OPENING characters, cut at a
+   word, with an ellipsis. pages/quote-search.js and pages/quotes-boot.js
+   show it; /data/quotes-passages.json has the rest for their searches. */
+const PASSAGE_MIN = 400;
+const OPENING = 180;
+function openingOf(text) {
+  const t = String(text).replace(/\s+/g, " ").trim();
+  if (t.length <= OPENING) return t;
+  const cut = t.slice(0, OPENING + 1).replace(/\s+\S*$/, "").replace(/[\s,;:\u2014-]+$/, "");
+  return `${cut}\u2026`;
+}
+
 function load() {
   const list = read("src/data/quotes.json", []);
   const src = read("src/data/quote-sources.json", {});
@@ -64,6 +76,10 @@ function load() {
         y,
         era: eraOf(y),
         sortAuthor: `${surname(q.author)} ${q.author || ""}`,
+        /* A passage (400 characters or more; engine/quotes.js, bucket)
+           shows its opening in the list, so the list stays light; the
+           reader and the test have it whole. */
+        opening: q.text.length >= PASSAGE_MIN ? openingOf(q.text) : "",
       };
     });
 }

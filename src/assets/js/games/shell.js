@@ -31,6 +31,7 @@ import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { getActive, updateActive } from "../profiles.js";
+import { todayIso } from "../util/format.js";
 import { setRunning, setPaused } from "../util/run-state.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
@@ -500,6 +501,18 @@ export function runGame(game) {
           p.gameStats.byMode[k] = m;
           p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
           p.gameStats.totalCaught = (p.gameStats.totalCaught || 0) + (sum.count || 0);
+          /* The round counts toward the daily goal (engine/daily-goal.js):
+             today's bucket of profile.daily, in fields of its own, so the
+             runs, the calendar on Stats and the streak, which read
+             `sessions`, are what they were. sync/merge.js adds them up
+             across devices, and leaves them out of a day without games. */
+          const day = todayIso();
+          p.daily = p.daily && typeof p.daily === "object" ? p.daily : {};
+          const b = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 };
+          b.games = (Number(b.games) || 0) + 1;
+          b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(tally.typingMs || 0));
+          b.gameChars = (Number(b.gameChars) || 0) + Math.max(0, Math.round(tally.typedChars || 0));
+          p.daily[day] = b;
           return p;
         });
       } catch {}

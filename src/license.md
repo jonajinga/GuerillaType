@@ -1,7 +1,7 @@
 ---
 layout: layouts/article.njk
 title: "License"
-description: "GuerillaType's own code and words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
+description: "GuerillaType's own words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
 cta:
   title: "Questions about the license?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -12,12 +12,9 @@ cta:
 
 ## Public domain
 
-GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers:
+GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
 
-- **The code:** the site's source code, its design and its build.
-- **The site's own words:** the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
-
-You may copy, change, share and use all of it, for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does, and the same text is in the `LICENSE` file that comes with the source.
+You may copy, change, share and use them for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does.
 
 The dedication covers only what is the site's own. Everything the site uses from others keeps its own license or public-domain status: for example satori (MPL-2.0), pdf.js (Apache-2.0), the fonts (SIL Open Font License), the word lists from Tatoeba (CC BY 2.0 FR) and from wordfreq, FrequencyWords and Wikipedia (CC BY-SA 4.0), the recorded sounds (each under the license its maker chose, named beside it below), and Wikipedia's articles (CC BY-SA 4.0). The books, stories, songs, rhymes, tongue twisters, self-talk lines, poems, quotes, idioms and parables, and the pictures and covers, are in the public domain. Every one is listed below, under Third-party assets, with its license.
 
@@ -28,7 +25,7 @@ The dedication covers only what is the site's own. Everything the site uses from
 
 ## Third-party assets
 
-- **Fonts:** EB Garamond, Inter, JetBrains Mono, and Iosevka, served from this site, and the other typing fonts via Bunny Fonts, once you pick one. Noto Naskh Arabic and Noto Sans Hebrew, via Bunny Fonts, draw the Arabic, Persian, Urdu and Hebrew word lists. SIL Open Font License 1.1, except Ubuntu Mono and Ubuntu Sans Mono, which are under the Ubuntu Font Licence 1.0. License texts for the self-hosted fonts live under `/assets/fonts/licenses/`.
+- <span id="fonts"></span>**Fonts:** EB Garamond, Inter and JetBrains Mono, served from this site, and the {{ typingFontCredits.count }} typing fonts in Settings, which include those three. Any other typing font is downloaded only once you pick it: {{ typingFontCredits.selfHosted }} from this site, and the rest from Bunny Fonts. Each keeps its own license. {% for l in typingFontCredits.byLicence %}The {{ l.name }}: {{ l.families }}. {% endfor %}License texts for the fonts served from this site live under `/assets/fonts/licenses/`.
 - **Color themes:** {{ themes | selectattr("source") | length }} of the {{ themes.length }} themes use color palettes published by Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine, Atom One, GitHub Primer, Everforest, Kanagawa, Ayu, Material, Nightfox, Oxocarbon, Monokai, Night Owl, Poimandres, Vesper, Zenburn, Melange, Flexoki, Moonlight, SynthWave '84, Cobalt2, Horizon, Andromeda, and Iceberg, under the MIT license (Tokyo Night under Apache-2.0). Only the color values were taken, some adjusted for contrast. The rest are the site's own, and dedicated to the public domain with it. Each project's copyright notice and license text: [`/assets/vendor/licenses/colour-themes-LICENSES.txt`](/assets/vendor/licenses/colour-themes-LICENSES.txt).
 - **satori** (MPL-2.0) and **HarfBuzz** via harfbuzzjs (MIT), vendored unmodified into `/assets/vendor/satori/` so a result typed from your own text can be turned into a picture in your browser, which is the only place that text exists. Loaded only when you share or save a picture of such a result. Full licenses for those and the fifteen other packages in that bundle: [`/assets/vendor/licenses/satori-bundle-LICENSES.txt`](/assets/vendor/licenses/satori-bundle-LICENSES.txt).
 - **D3, tippy.js with Popper, fflate, and pdf.js:** served from this site and loaded only when a page needs them, under their own ISC, MIT, MIT, MIT, and Apache-2.0 licenses. Each library's license text sits beside it under `/assets/vendor/`.

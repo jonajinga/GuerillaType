@@ -1,0 +1,13 @@
+/* Work that is written but held back for its own release (TODO.md,
+   section 00). Flip a switch here to release one.
+   - similar: Similar books and Recommended for you (release 14). The
+     data is worked out but not shown.
+   - passages: book passages as very long quotes (release 15). They wait
+     in src/data/held/passages.json; releasing them means moving them back
+     into src/data/quotes.json and quote-sources.json.
+   - teasing: teasing remarks after a run (release 16; practice-boot.js
+     has TEASING_RELEASED too).
+   - modifiers: the thirty modifiers of 9 November 2026 (release 16),
+     which wait in HELD_MODIFIERS (src/assets/js/engine/modifiers.js);
+     this switch picks the guide's and privacy page's words for them. */
+export default { similar: false, passages: false, teasing: false, modifiers: false };

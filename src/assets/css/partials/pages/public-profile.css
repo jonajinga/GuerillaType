@@ -11,6 +11,7 @@
 .u-profile__handle{margin:var(--space-1) 0 var(--space-2);overflow-wrap:anywhere}
 .u-profile__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);margin:0}
 .u-profile__badges{list-style:none;display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--space-3) 0 0;padding:0}
+.u-profile__share{margin:var(--space-3) 0 0}
 .u-profile__badges li{
   font-family:var(--font-sans);font-size:.72rem;
   padding:.2rem .55rem;border:1px solid var(--accent);color:var(--accent);text-transform:none;letter-spacing:normal}

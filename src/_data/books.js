@@ -23,11 +23,19 @@ import { pageStarts } from "../assets/js/engine/book-structure.js";
 /* The first chapter's opening pages (scripts/lib/book-parts.mjs), shared
    with the short stories (stories.js). */
 import { opening } from "../../scripts/lib/book-parts.mjs";
+/* How long a book takes to read (util/time-text.js) counts its words, and
+   "Similar books" on its page (scripts/lib/similar.mjs) are picked here. */
+import { countWords } from "../assets/js/util/time-text.js";
+import { pickSimilar, bookRule } from "../../scripts/lib/similar.mjs";
+import { GENRES } from "../../scripts/lib/book-facts.mjs";
 
 const DIR = path.resolve("src/data/books");
 
 function outline(b) {
-  const chapters = b.chapters.map((c) => ({ title: c.title || "", n: c.paragraphs.length, pages: pageStarts(c.paragraphs.map((p) => p.text)) }));
+  /* c and w: each chapter's characters and words, for its reading and
+     typing times on the book's page (partials/book-reader.njk). */
+  const chapters = b.chapters.map((c) => ({ title: c.title || "", n: c.paragraphs.length, pages: pageStarts(c.paragraphs.map((p) => p.text)),
+    c: c.paragraphs.reduce((m, p) => m + p.text.length, 0), w: c.paragraphs.reduce((m, p) => m + countWords(p.text), 0) }));
   const src = b.source || null;
   return {
     slug: b.slug,
@@ -39,7 +47,11 @@ function outline(b) {
     source: src && { name: src.name, url: src.url, title: src.title, only: src.only, translators: src.translators, repository: src.repository },
     chapterCount: b.chapters.length,
     paragraphCount: chapters.reduce((n, c) => n + c.n, 0),
-    charCount: b.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0),
+    charCount: chapters.reduce((n, c) => n + c.c, 0),
+    wordCount: chapters.reduce((n, c) => n + c.w, 0),
+    /* The edition's subject tags (Standard Ebooks' schema:genre), for
+       Similar books; [] for a Project Gutenberg text. */
+    tags: src && Array.isArray(src.genre) ? src.genre.map(String) : [],
     chapters,
     first: opening(b.chapters[0], chapters[0] ? chapters[0].pages : [0]),
   };
@@ -60,4 +72,16 @@ function loadAll() {
 }
 
 const books = loadAll();
-export default books.map((b) => ({ ...b, permalink: `/library/${b.slug}/` }));
+
+/* Similar books, at most six for each (scripts/lib/similar.mjs), kept as
+   what the page's list shows of each: its title, author, year and
+   address, and the reason it was picked. */
+const MANY = Object.fromEntries(GENRES.map(([id, many]) => [id, id === "children" ? "children’s books" : many]));
+const similar = pickSimilar(books, bookRule((g) => MANY[g]));
+export default books.map((b) => ({
+  ...b,
+  permalink: `/library/${b.slug}/`,
+  similar: (similar.get(b.slug) || []).map(({ b: o, why }) => ({ slug: o.slug, title: o.title, author: o.author, pubYear: o.pubYear, permalink: `/library/${o.slug}/`, why,
+    /* What finds its cover (lib/covers.js, repoOf). */
+    source: o.source && o.source.repository ? { name: o.source.name, repository: o.source.repository } : null })),
+}));

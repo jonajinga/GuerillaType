@@ -65,7 +65,7 @@
          hand copies): the quote's own, today's, or one at random, which
          typing-shell.njk then picks from (window.__ttQuoteShard). A
          favorite or a collection needs the whole list. */
-      var QS = 32, qid = q.get("qid"), qsel = (q.has("mode") ? q.get("quote") : saved.q) || "medium", qn;
+      var QS = 64, qid = q.get("qid"), qsel = (q.has("mode") ? q.get("quote") : saved.q) || "medium", qn;
       if (q.get("collection") || (!qid && qsel === "favorites")) f.push("/data/quotes.json");
       else {
         if (qid) { var fh = 2166136261; for (var qi = 0; qi < qid.length; qi++) { fh ^= qid.charCodeAt(qi); fh = Math.imul(fh, 16777619); } qn = (fh >>> 0) % QS; }

@@ -107,6 +107,16 @@
       {%- for b in navigation.headerButtons %}
       <a class="header-button header-link" id="header-{{ b.headerButton }}" href="{{ b.href }}" aria-label="{{ b.label }}" data-tip="{{ b.label }}" data-header-link{% if page.url == b.href %} aria-current="page"{% endif %}>{% inlineSvg b.headerButton %}</a>
       {%- endfor %}
+      {#- Sign in, where accounts are on: a plain link to the Account card
+          (opens over the page, panel-links.js). Signed in, the same
+          button is the account button: account.js changes its name, and
+          the html attribute set in the head swaps its icon, so nothing
+          moves. -#}
+      {%- if site.accounts.enabled %}
+      <a class="header-button header-link header-signin" id="header-signin" href="/settings/#account-card" aria-label="Sign in" data-tip="Sign in" data-header-signin>
+        <span class="header-signin__in">{% inlineSvg "log-in" %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>
+      </a>
+      {%- endif %}
       {#- You: its section's panel from an icon button, anchored to the
           button's right edge. -#}
       {%- for s in navigation.sections %}{% if s.tool %}

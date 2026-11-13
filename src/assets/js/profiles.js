@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
   showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
-  dailyGoalSec: 600,    // 10 minutes
+  dailyGoalSec: 600,    // never shown or read; the daily goal is preferences.dailyGoal
 };
 
 const DEFAULT_PREFERENCES = {
@@ -101,6 +101,10 @@ const DEFAULT_PREFERENCES = {
      November 2026, after a book-typing site). On from the start, since that
      is what was asked for; "off" gives Tab back to Quick restart. */
   paragraphRestart: "tab",    // tab | off
+  /* A quick restart in the middle of a quote brings the same quote back
+     (the owner's request of 9 November 2026, after the configurable
+     test's "repeat quotes"). Off, as before: a restart draws another. */
+  repeatQuotes: false,
   /* Readouts and basics (plans/parity.md, section 1, group 1, the
      owner's decision of 1 November 2026). The caps lock warning is the
      one new setting that starts ON: a line above the text while Caps
@@ -111,6 +115,12 @@ const DEFAULT_PREFERENCES = {
      section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
      and every speed setting stay in wpm. */
   speedUnit: "wpm",
+  /* The daily goal (engine/daily-goal.js, Settings > After a run > Daily
+     goal): off until chosen, then minutes, words or runs a day. How many
+     of each is dailyGoalMinutes, dailyGoalWords or dailyGoalRuns, absent
+     until one is chosen. settings.dailyGoalSec above is older and shown
+     nowhere. */
+  dailyGoal: "off",
   /* The timer and the live numbers' color and strength, the results
      card's decimals and the speed charts' axis (util/number-look.js;
      plans/parity.md, section 12, item 9): the site as it was before
@@ -169,6 +179,34 @@ const DEFAULT_PREFERENCES = {
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",
+  /* The configurable test's remaining settings (9 November 2026). Each
+     default is the site as it was before the setting existed, so
+     nothing changes until a person chooses.
+       lockCorrectWords  Backspace cannot go back into a word typed right
+       ignoreLeadSpace   a space before a word's first letter does nothing
+       minBurstMode      "fixed" | "flex": a lower burst bar for long words
+       quickEnd          a fixed text ends on its last letter (true), or
+                         waits for a wrong last word to be put right
+       hideExtraLetters  a letter typed where a space belongs is not drawn
+       liveBurst         "seconds" | "word": live burst over two seconds,
+                         or the speed of the last word
+       timerFlash        the timer shows for a moment at each mark, else hides
+       tapeBy            "letter" | "word": how the tape moves
+       showKeyTips       the line of keys under the text
+       focusWarning      a line when the text loses the keyboard in a run
+       glarses           the results card hidden, the numbers in the console
+       fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
+                         live numbers, the timer bar and the pace cursor
+       errorSoundAlone   the error sound plays with the key sounds off
+       backgroundFit     "cover" | "contain" | "stretch"
+       backgroundUrl     the address of a picture, used when background is "url"
+       commandList       "flat" | "menus": the command line in Search
+       teasing           a teasing remark on the results card */
+  lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
+  hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
+  showKeyTips: true, focusWarning: false, glarses: false, fpsLimit: 0,
+  errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
+  commandList: "flat", teasing: false,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -205,18 +243,23 @@ export function testConfig(profile) {
     minWpm: num(prefs.minWpm, 400),
     minAcc: num(prefs.minAcc, 100),
     minBurst: num(prefs.minBurst, 400),
+    minBurstMode: oneOf(prefs.minBurstMode, ["fixed", "flex"], "fixed"),
     /* Where the four above apply besides tests: known groups only. The
        practice page lays them aside for any other run (scopeRules). */
     failRulesAlso: failRulesAlso(prefs.failRulesAlso),
     confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
+    ignoreLeadSpace: prefs.ignoreLeadSpace === true,
+    lockCorrectWords: prefs.lockCorrectWords === true,
+    quickEnd: prefs.quickEnd !== false,
     oppositeShift: prefs.oppositeShift === true,
-    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "word"], "off"),
+    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
-    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
+    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
+    repeatQuotes: prefs.repeatQuotes === true,
     punctuation: !!settings.punctuation,
     numbers: !!settings.numbers,
   };
@@ -460,6 +503,28 @@ export function setActiveId(id) { write(KEY_ACTIVE, id); }
    while the run goes on; a closed tab's mark stops counting after a few
    seconds, so it cannot hold a profile forever. */
 const RUN_FRESH_MS = 8000;
+/* Per-person totals of runs (Stats): runs started (a first key),
+   runs finished (recorded, not ended early) and restarts (a run begun
+   again before its end). Counted in memory, since the first key must not
+   wait on a write of the whole profile, and added to the profile when a
+   run is recorded and when the page is hidden. */
+const pendingRuns = { runsStarted: 0, runsFinished: 0, restarts: 0 };
+export function noteRun(kind) {
+  if (kind in pendingRuns) pendingRuns[kind] += 1;
+}
+export function takePendingRuns(lifetime) {
+  for (const k of Object.keys(pendingRuns)) {
+    if (pendingRuns[k]) { lifetime[k] = (Number(lifetime[k]) || 0) + pendingRuns[k]; pendingRuns[k] = 0; }
+  }
+}
+export function flushPendingRuns() {
+  if (!Object.values(pendingRuns).some((n) => n > 0)) return;
+  try { updateActive((p) => { p.lifetime = p.lifetime || {}; takePendingRuns(p.lifetime); return p; }); } catch {}
+}
+if (typeof addEventListener === "function") {
+  addEventListener("pagehide", flushPendingRuns);
+}
+
 export function markRunning(on) {
   try {
     if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
@@ -647,7 +712,9 @@ export function saveCollections(list) {
    Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
    "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
    id>" for a quote taken off the favourites (personal.js); "read:<kind>"
-   and "read:<kind>:<id>" for read marks (engine/reading.js). Call it
+   and "read:<kind>:<id>" for read marks (engine/reading.js);
+   "letters:<language>:<layout>" for letter practice (pages/settings-
+   letters.js). Call it
    inside the same updateActive() that does the clearing. Harmless for
    someone who never signs in: the notes are a few bytes each. */
 export function markReset(p, path) {
