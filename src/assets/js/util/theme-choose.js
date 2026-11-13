@@ -40,7 +40,18 @@ export function putOnTheme(id) {
   const after = modeNow();
   if (after !== before && prev) rememberSide(before, prev, prevCustom);
   rememberSide(after, id, null);
+  rememberRecent(id);
   Analytics.themeChanged({ theme: id });
+}
+
+/* The themes put on lately, newest first, for the header's theme panel
+   (header-panels.js). Kept in this browser only, as tt:theme-recent. */
+const RECENT_KEY = "tt:theme-recent";
+export function recentThemes() {
+  try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; }
+}
+function rememberRecent(id) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...recentThemes().filter((x) => x !== id)].slice(0, 8))); } catch {}
 }
 
 /* Load the theme's file, then put it on. Resolves to "on" when it went

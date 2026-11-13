@@ -35,7 +35,27 @@ if (!ON) {
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
 } else {
   console.log("\nA. the sign-in button");
-  for (const [w, h] of [[1280, 800], [768, 900], [390, 800]]) {
+  /* From 768 px the You button is the account button (the owner's
+     request of 13 November 2026): the sign-in button is a phone's only. */
+  for (const [w, h] of [[1280, 800], [768, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    await p.goto(B + "/", { waitUntil: "load" });
+    const look = () => p.evaluate(() => {
+      const s = document.getElementById("header-signin").getBoundingClientRect();
+      const you = document.getElementById("section-button-you");
+      const r = you.getBoundingClientRect();
+      return { signin: s.width, x: Math.round(r.x), plain: getComputedStyle(you.querySelector(".header-signin__in")).display !== "none", check: getComputedStyle(you.querySelector(".header-signin__on")).display !== "none" };
+    });
+    const a = await look();
+    chk(a.signin === 0 && a.plain && !a.check, `${w} px: no sign-in button; You shows its plain icon while signed out`, JSON.stringify(a));
+    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
+    await p.reload({ waitUntil: "load" });
+    const b = await look();
+    chk(!b.plain && b.check && b.x === a.x, `${w} px: signed in, You shows the check mark and does not move`, JSON.stringify(b));
+    await ctx.close();
+  }
+  for (const [w, h] of [[390, 800]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     const errs = [];

@@ -331,13 +331,13 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 11; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
-  chk(stops.slice(2, 9).join() === "section-button-practice,section-button-learn,section-button-library,header-search,header-theme,header-settings,section-button-you" && !header,
-    "nine Tab stops before the page: skip link, logo, Practice, Learn, Library, Search, theme, Settings, You", stops.join(" > "));
+  chk(stops.slice(2, 10).join() === "section-button-practice,section-button-learn,section-button-library,header-search,header-sound,header-theme,header-settings,section-button-you" && !header,
+    "ten Tab stops before the page: skip link, logo, Practice, Learn, Library, Search, Sound, Theme, Settings, You", stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");

@@ -111,7 +111,7 @@ const HEADER_FIT = () => {
   const header = document.getElementById("site-header");
   const W = document.documentElement.clientWidth;
   const vis = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
-  const els = [header.querySelector(".site-brand"), ...header.querySelectorAll("[data-section-button], .site-header__tools > .header-button")].filter(vis);
+  const els = [header.querySelector(".site-brand"), ...header.querySelectorAll("[data-section-button], .site-header__tools > .header-button, .site-header__tools > .header-pop > .header-button")].filter(vis);
   const boxes = els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.className.split(" ")[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
   const overlaps = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -129,7 +129,7 @@ const HEADER_FIT = () => {
        navigation.css), so a hidden name is whole there. */
     nameWhole: (W >= 768 && W < 900 && !!name && getComputedStyle(name).display === "none") || (!!name && vis(name) && name.scrollWidth <= name.clientWidth + 1),
     scrollX: document.documentElement.scrollWidth > W + 1,
-    order: ids.slice(-4).join(),
+    order: ids.slice(-5).join(),
   };
 };
 for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }]) {
@@ -153,8 +153,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice"),
-        `${label}, ${where}: the header shows Practice, Learn and Library, then Search, theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "header-search,header-sound,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice"),
+        `${label}, ${where}: the header shows Practice, Learn and Library, then Search, Sound, Theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }

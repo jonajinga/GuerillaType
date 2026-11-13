@@ -29,6 +29,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-theme-grid.mjs
    (needs _site served; an OG_SKIP=1 build is fine) */
+import { switchSide } from "./lib/theme-side.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import zlib from "node:zlib";
 
@@ -320,7 +321,7 @@ console.log("\nG. follow my system");
   chk(await theme(page) === "nord", "and dark again: the dark theme", await theme(page));
   // A side chosen by hand stays until the system changes.
   await page.goto(B + "/privacy/", { waitUntil: "load" });
-  await page.click("#header-theme");
+  await switchSide(page);
   await waitTheme(page, "bond-paper");
   chk(await theme(page) === "bond-paper", "the header's button still switches by hand", await theme(page));
   await page.goto(B + "/practice/", { waitUntil: "load" });
@@ -430,8 +431,11 @@ console.log("\nH. page weight, the first paint, and offline");
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => { const l = document.querySelector('link[data-theme-css="nord"]'); return !!(l && l.sheet); }, null, { timeout: 8000 }).catch(() => {});
   chk(await theme(page) === "bond-paper" && await page.evaluate(() => !!document.querySelector('link[data-theme-css="nord"]')), "the other side's theme is loaded while idle, and nothing on screen changes");
-  const now = await page.evaluate(() => { document.getElementById("header-theme").click(); return document.documentElement.getAttribute("data-theme"); });
-  chk(now === "nord", "so the light and dark button switches to it at once", now);
+  /* The theme panel's Dark (release 21): the file is here, so the
+     switch is made within a frame or two of the choice. */
+  await switchSide(page, "dark");
+  const now = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  chk(now === "nord", "so the light and dark choice switches to it at once", now);
   await ctx.close();
 }
 {
