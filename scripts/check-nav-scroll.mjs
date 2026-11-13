@@ -24,8 +24,20 @@
    44 px each way and clear of every other, the name beside the mark is
    not cut short, and the page does not scroll sideways.
 
-   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs */
+   With accounts on the header holds a fifth section, Compete, after
+   Library, with a panel of its own like the others.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs
+          (run with the same GT_ACCOUNTS as the build) */
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+
+const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
+const ACCOUNTS = site.accounts.enabled;
+/* The header's sections: Practice, Learn, Library, (Compete,) You. */
+const SECTIONS = ACCOUNTS ? 5 : 4;
+const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Compete and You among them" : "four section buttons, You among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -53,7 +65,7 @@ for (const size of PANEL_SIZES) {
   await p.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector("[data-section-button]", { timeout: 20000 }).catch(() => {});
   const buttons = await p.$$("[data-section-button]");
-  chk(buttons.length === 4, `${label}: the four section buttons, You among them`, `${buttons.length}`);
+  chk(buttons.length === SECTIONS, `${label}: the ${SECTIONS_SAID}`, `${buttons.length}`);
 
   let clipped = 0, outside = 0, unreachable = 0, cueWrong = 0, tooTall = 0, checked = 0;
   for (const t of buttons) {
@@ -96,7 +108,7 @@ for (const size of PANEL_SIZES) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(60);
   }
-  chk(checked === 4, `${label}: every panel opens on a click`, `${checked}`);
+  chk(checked === SECTIONS, `${label}: every panel opens on a click`, `${checked}`);
   chk(clipped === 0, `${label}: no panel hangs below the window`, `${clipped} clipped`);
   chk(outside === 0, `${label}: every panel stays inside the window sideways`, `${outside} outside`);
   chk(tooTall === 0, `${label}: no panel is taller than its links`, `${tooTall} too tall`);
@@ -153,8 +165,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,header-sound,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice"),
-        `${label}, ${where}: the header shows Practice, Learn and Library, then Search, Sound, Theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "header-search,header-sound,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-compete") === ACCOUNTS,
+        `${label}, ${where}: the header shows Practice, Learn${ACCOUNTS ? ", Library and Compete" : " and Library"}, then Search, Sound, Theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }
