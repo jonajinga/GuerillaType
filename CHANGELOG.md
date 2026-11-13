@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 15 (2026-11-13): book passages as very long quotes
 
-- A fifth quote length, **very long**: 983 passages of 400 to 2,000 characters from the books, stories and speeches on this site, each chosen to read well on its own. Choose it in the mode bar after quote. Each passage's source line names its work and opens the book at its place.
+- A fifth quote length, **very long**: 983 passages of 400 to 2,000 characters from the books, stories and speeches on this site, each chosen to read well on its own. Choose it in the mode bar after quote. Each passage names the work it comes from.
 - The quotes list and Search quotes show a passage's opening and its length, and find it by any of its words. **Any** and today's quote stay short, medium or long.
 
 ## Release 12 (2026-11-12): spoken words
