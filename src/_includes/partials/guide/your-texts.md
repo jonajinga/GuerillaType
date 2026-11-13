@@ -6,9 +6,15 @@ The [your texts page](/custom/) is where you add a text to type. One box takes i
 - **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
 - **Title:** taken from the file, or from the first line of a paste. Change it if you like.
 
-Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind. Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
+Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind.
 
-Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed. The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage. If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
+Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
+
+Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
+
+The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
+
+If a browser refuses the site a database, as some locked-down private windows do, a text can hold 512 KB at most; a longer one is cut at the end of a sentence, and the page says by how much. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
 
 Each saved text can be typed two ways, and its card always offers both:
 
@@ -28,6 +34,8 @@ Above the saved texts, **Your word lists** makes a list of your own words or phr
 - **What stays together:** nothing (each word on its own), each line, or the words between `|` signs, as in `good morning | thank you | see you soon`. A phrase kept together counts as one in a word test.
 - **Order in a test:** shuffled (each once, then shuffled again), random (any of them at any time), or in order (as written, from the start).
 
-Each list's card has **Type for 30 seconds** and **Type 25 words**; after that, the list is under **Word list** on the practice page, in **Your word lists**, with every length, punctuation and numbers, the rules and the modifiers. Each list keeps its own personal bests, setup by setup, and its runs count toward your stats. **Edit** changes a list and **Delete** deletes it. A list holds up to 10,000 words or phrases, and this browser keeps up to 50 lists.
+Each list's card has **Type for 30 seconds** and **Type 25 words**; after that, the list is under **Word list** on the practice page, in **Your word lists**, with every length, punctuation and numbers, the rules and the modifiers.
+
+Each list keeps its own personal bests, setup by setup, and its runs count toward your stats. **Edit** changes a list and **Delete** deletes it. A list holds up to 10,000 words or phrases, and this browser keeps up to 50 lists.
 
 Your word lists stay in this browser. A run you share on one keeps the long link, with its words after the #, as a run of one of your texts does. The word filter never reads them: your words are your own.
