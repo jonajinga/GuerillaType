@@ -9,6 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
+import { nowSummary, plainWords, progressSeries, periodLabel, recordsTimeline } from "../stats/now-view.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
@@ -157,6 +158,86 @@ function paintAccuracy(a, unit) {
   set("fast", fmtPct(a.fast));
   set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
 }
+/* This month against last month, and the summary in words when Settings
+   asks for it (stats/now-view.js). */
+function paintNow(p, UNIT) {
+  const sec = document.getElementById("now");
+  if (!sec) return;
+  const set = (k, v) => { const el = sec.querySelector(`[data-now="${k}"]`); if (el && el.textContent !== v) el.textContent = v; };
+  const sp = (w) => speedText(w, UNIT);
+  const n = nowSummary(p);
+  const m = n.month, l = n.last;
+  const fmt = (x) => Math.floor(x).toLocaleString("en-US");
+  const hrs = (h) => timeText(h * 3600000);
+  set("wpm", m.wpm == null ? "None yet" : sp(m.wpm));
+  set("wpmSub", l.wpm == null ? "No runs last month." : `Last month: ${sp(l.wpm)}.`);
+  set("acc", m.acc == null ? "None yet" : `${m.acc.toFixed(1)}%`);
+  set("accSub", l.acc == null ? "No runs last month." : `Last month: ${l.acc.toFixed(1)}%.`);
+  set("hours", hrs(m.hours));
+  set("hoursSub", `Last month: ${hrs(l.hours).replace(/^None yet$/, "none")}.`);
+  set("words", fmt(m.words));
+  set("wordsSub", `Last month: ${fmt(l.words)}.`);
+  set("days", fmt(m.days));
+  set("daysSub", `Last month: ${fmt(l.days)}.`);
+  const box = document.getElementById("now-words");
+  const on = p.preferences && p.preferences.statsSummary === true;
+  const lines = on ? plainWords(p, n, sp) : [];
+  if (box) {
+    box.hidden = !lines.length;
+    box.innerHTML = lines.map((x) => `<p>${htmlEscape(x)}</p>`).join("");
+  }
+}
+
+/* Progress over time (stats/now-view.js): a line of the average speed of
+   each period, a ring where a test set a new best, and the same as a
+   table. */
+let progressUnit = "week";
+function paintProgress(p, UNIT) {
+  const svg = document.getElementById("progress-svg");
+  const rows = document.getElementById("progress-rows");
+  if (!svg || !rows) return;
+  const series = progressSeries(p, progressUnit, progressUnit === "day" ? 30 : progressUnit === "week" ? 26 : 24);
+  document.querySelectorAll("#progress-time [data-unit]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === progressUnit)));
+  const sp = (w) => speedText(w, UNIT);
+  /* Drawn at the box's own width, so its words keep their size on a phone. */
+  const W = Math.round(Math.max(280, Math.min(900, svg.clientWidth || 640))), H = 220, L = 40, R = 10, T = 12, Bm = 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (!series.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No runs yet.</text>`;
+    rows.innerHTML = "";
+    return;
+  }
+  const vals = series.map((x) => speedValue(x.wpm, UNIT));
+  const top = Math.max(...vals) * 1.1 || 1;
+  const bottom = graphsFromZero(p.preferences) ? 0 : Math.max(0, Math.min(...vals) * 0.85);
+  const x = (i) => (series.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (series.length - 1));
+  const y = (v) => T + (1 - (v - bottom) / (top - bottom || 1)) * (H - T - Bm);
+  const path = vals.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const ticks = [bottom, (bottom + top) / 2, top].map((v) => `<line class="pg-axis" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v)}</text>`).join("");
+  const short = (k) => { const [yy, mm, dd] = k.split("-").map(Number); return progressUnit === "month" ? new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short", year: "2-digit" }) : new Date(yy, mm - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  const labels = [0, series.length - 1].filter((v, i, a) => a.indexOf(v) === i).map((i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${i ? "end" : "start"}">${short(series[i].key)}</text>`).join("");
+  const dots = series.map((s, i) => `<circle class="pg-dot" cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3"/>${s.best ? `<circle class="pg-best" cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="7"/>` : ""}`).join("");
+  svg.innerHTML = `${ticks}<path class="pg-line" d="${path}"/>${dots}${labels}`;
+  rows.innerHTML = series.slice().reverse().map((s) => `<tr><td>${htmlEscape(periodLabel(s.key, progressUnit))}</td><td>${s.runs.toLocaleString("en-US")}</td><td>${htmlEscape(sp(s.wpm))}</td><td>${s.acc.toFixed(1)}%</td><td>${s.best ? "Yes" : ""}</td></tr>`).join("");
+}
+
+/* The timeline of records (stats/now-view.js). */
+function paintRecords(p, UNIT) {
+  const list = document.getElementById("records-list");
+  if (!list) return;
+  let names = { lists: {}, layouts: {} };
+  try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
+  const byId = new Map(ACHIEVEMENTS.map((a) => [a.id, a.name]));
+  const items = recordsTimeline(p, (id) => byId.get(id) || null);
+  if (!items.length) return;
+  const when = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const label = (s) => setupWords(s, { listName: (id) => (names.lists && names.lists[id]) || ownListName(id) || id });
+  list.classList.remove("stats-empty");
+  list.innerHTML = items.slice(0, 200).map((it) => it.kind === "best"
+    ? `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>${it.best.first ? "First best" : "New best"}, ${htmlEscape(label(it.best.setup))}: <strong>${htmlEscape(speedText(it.best.wpm, UNIT))}</strong> at ${Math.round(it.best.acc)}%</span></li>`
+    : `<li><time datetime="${htmlEscape(it.at)}">${when(it.at)}</time><span>Achievement: <strong>${htmlEscape(it.name)}</strong></span></li>`).join("");
+}
+
 /* This month and this year (engine/periodic.js). */
 function paintYear(p) {
   const sec = document.getElementById("this-year");
@@ -222,6 +303,10 @@ $('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : Math.round(
 paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
+paintNow(profile, UNIT);
+paintProgress(profile, UNIT);
+paintRecords(profile, UNIT);
+document.querySelectorAll("#progress-time [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; paintProgress(getActive(), UNIT); }, { signal }));
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";

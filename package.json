@@ -64,6 +64,7 @@
     "stats-numbers": "node scripts/check-stats-numbers.mjs",
     "periodic": "node scripts/check-periodic.mjs",
     "site-totals": "node scripts/check-site-totals.mjs",
+    "stats-now": "node scripts/check-stats-now.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",

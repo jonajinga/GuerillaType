@@ -312,7 +312,7 @@ export async function mountSettings({ signal } = {}) {
     "cursorLetter", "cursorShowsErrors", "cursorTrail",
     /* The results card's decimals, off, and the speed charts from zero,
        on (util/number-look.js; DEFAULT_ON below). */
-    "showDecimals", "graphsFromZero",
+    "showDecimals", "graphsFromZero", "statsSummary",
     /* The configurable test's remaining settings (9 November 2026), each
        off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
     "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
