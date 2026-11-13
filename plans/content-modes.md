@@ -25,7 +25,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 - **Myths, legends and fairy tales.** Grimm and Andersen in old translations, Andrew Lang's colored fairy books, Bulfinch's mythology, Norse and Celtic tales.
 - **Science writing.** Darwin, Faraday's *The Chemical History of a Candle*, Huxley, Tyndall, and early writing by NASA, NOAA and other federal agencies.
 - **Recipes.** Fannie Farmer (1918) and other cookbooks of 1930 or earlier: fractions, measures, times and temperatures.
-- **First lines and last lines.** The first and last sentences of every book already on the site, built from the texts at build time. Two new lists, almost no new data.
+- **First lines and last lines.** *(Built in release 27, 13 November 2026.)* The first and last sentences of every book already on the site, built from the texts at build time. Two new lists, almost no new data.
 
 ## 2. Practical skills
 
@@ -60,7 +60,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 
 ## 6. Daily and themed content
 
-- **New on the home page each day:** a book, a passage, a fact and a speech, picked by date so everyone sees the same ones.
+- **New on the home page each day** *(built in release 27, 13 November 2026)*: a book, a passage, a fact and a speech, picked by date so everyone sees the same ones.
 - **Themed shelves:** sea stories, mysteries, adventure, ghost stories, travel, nature writing; built from the subjects in the book data, checked by hand.
 - **Reading levels:** each book graded by sentence length and word rarity, with shelves for easy reads and for challenging ones.
 

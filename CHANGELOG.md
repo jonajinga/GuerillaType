@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 27 (2026-11-13): Daily picks, and the first and last lines of the books
+
+- Two new lists, **First lines** and **Last lines**, under Library: the first sentence of each book's first paragraph and the last sentence of its last, taken from the texts when the site is built. Plays, books of verse, prefaces, introductions, appendixes and notes are left out, so not every book has a line.
+- Each list has the shared list controls: a search over lines, titles and authors, filters for genre and length, three sorts and Random line. A line leads to its book; Type opens the paragraph the line belongs to, which counts toward the book.
+- **Today**, under the test on the home page: a book, a passage, a fact and a speech, the same for everyone, changing at midnight UTC. The block keeps its room from the first paint, so nothing moves when it fills.
+
 ## Release 26 (2026-11-13): Dictation
 
 - A new page, **Dictation**, under Practice: a voice on your device reads a quote or a list of words aloud, a part at a time, and you type what you hear. The text stays hidden until the end. A letter shows once it is typed right; a wrong letter shows as a red mark with no letter in it.

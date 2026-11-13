@@ -54,3 +54,11 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
   .pv__inner{border-radius:var(--radius) var(--radius) 0 0;padding:var(--space-6) var(--space-3) var(--space-5)}
   .pv__img{max-height:62vh}
 }
+
+/* /first-lines/ and /last-lines/ (src/book-lines.njk; release 27): the
+   two links that switch between the lists. */
+.lines-switch{display:flex;justify-content:center;gap:.5rem;margin:0 0 var(--space-3)}
+#lines-list .lib-item__line cite{font-style:italic}
+/* A line is shown whole: the list's three-line cut would end it early. */
+#lines-list .lib-item__title{display:block;-webkit-line-clamp:unset;overflow:visible}
+.lines-switch [aria-current="page"]{background:var(--fg-0);color:var(--bg-0)}

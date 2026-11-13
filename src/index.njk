@@ -15,5 +15,22 @@ headScript: "partials/practice/early-data.njk"
    for a screen reader. #}
 {% include "partials/practice/typing-shell.njk" %}
 
+{# Today's picks (plans/content-modes.md, section 6; release 27): a book,
+   a passage, a fact and a speech, the same for everyone, by the date in
+   UTC. assets/js/today.js fills the four lines from /data/daily/<MM>.json.
+   Each line is one line high whatever it holds, so filling them moves
+   nothing; the block keeps its room from the first paint and is not
+   drawn until it is filled (practice.css). #}
+<section class="today" id="today" aria-labelledby="today-title">
+  <h2 class="today__title" id="today-title">Today</h2>
+  <ul class="today__list">
+    <li><span class="today__kind">Book</span> <a id="today-book" href="/library/"></a></li>
+    <li><span class="today__kind">Passage</span> <a id="today-passage" href="/quotes/"></a></li>
+    <li><span class="today__kind">Fact</span> <a id="today-fact" href="/facts/"></a></li>
+    <li><span class="today__kind">Speech</span> <a id="today-speech" href="/speeches/"></a></li>
+  </ul>
+</section>
+
 <script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/online.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/today.js?v={{ cssVersion }}"></script>

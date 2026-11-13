@@ -69,7 +69,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 24. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson ([adaptive training](plans/adaptive-training.md)). **Built 13 November**: target 35 wpm and 95%, lessons of about 45 seconds, Course first (owner's answers of 13 November).
 25. Endurance mode: lengths, splits, saving and resuming ([endurance plan](plans/endurance.md)). **Built 13 November**: 5 minutes to 24 hours and until you stop; breaks of any length, a saved run kept seven days, and no pause rule on records (owner, 13 November: "a healthy ability to pause ... sleep and food and hygiene breaks"). Not yet: word goals, a book or quotes as the source, the quiet view, drawing long texts around the cursor and its hour-long speed gate.
 26. Dictation ([content plan](plans/content-modes.md)). **Built 13 November** (`/dictation/`, `pages/dictation-run.js`, `npm run dictation`): quotes and word lists, a sentence or a few words at a time, Say it again and Show the word, punctuation and capitals passed over unless asked for. Not yet: books, poems and your texts (a voice cannot say a line break), and a Stats view of dictation runs (each is kept with `dict`).
-27. Daily picks, and first and last lines of the books.
+27. Daily picks, and first and last lines of the books. **Built 13 November** (`/first-lines/`, `/last-lines/`, `scripts/lib/book-lines.mjs`; Today on the home page, `src/_data/dailyPicks.js`, `assets/js/today.js`; `npm run book-lines`). A line is typed as its paragraph in the book, not as an item of its own. Not yet: a line typed alone, marks for lines typed, and picks that differ from year to year.
 28. Passkeys.
 
 ### Tier 4: larger work (L)

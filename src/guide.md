@@ -400,6 +400,14 @@ In a book, a poem, a parable, an idiom, or one of your texts, three actions help
 
 In a poem each line is a paragraph, and a sentence ends at the end of its line at most. A skipped part shows struck through and counts toward nothing: not your speed, your accuracy, or your keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much you skipped. Backspace, or Restart paragraph, brings a skipped part back to type. Confidence mode, which takes backspace away, takes Restart paragraph away too.
 
+### First lines and last lines
+
+The [first lines](/first-lines/) page gives the first sentence of {{ bookLines[0].rows.length | num }} of the books, and the [last lines](/last-lines/) page the last sentence of {{ bookLines[1].rows.length | num }}. Each is taken from the book's first or last paragraph as the text stands here, so a few are an epigraph or a heading, and a last line may give the ending away. Plays and books of verse are left out. Search the lines, titles and authors, filter by genre or length, or press **Random line**. A line leads to its book, and **Type** opens the paragraph the line belongs to, which counts toward the book.
+
+### Today's picks
+
+Under the test on the [home page](/), **Today** names a book, a passage, a fact and a speech. They change each day at midnight UTC and are the same for everyone. The same date brings the same four each year, until the library changes.
+
 ## Short stories
 
 The [short stories](/stories/) are {{ stories.length }} public-domain stories, each whole, from Poe and Chekhov to O. Henry and Katherine Mansfield. Search them by title or author, or keep one author or one length. A story is typed the way a book is: a page at a time, with **Continue typing**, **Type this page** and your place kept paragraph by paragraph. A story in numbered parts keeps them, and the list above the page moves between them.
