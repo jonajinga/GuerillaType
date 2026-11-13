@@ -501,7 +501,7 @@ console.log("\nN. the share mask");
   chk(r.old.stopOnError && r.old.forgiveErrors && r.old.skipPunctuation && !r.old.spaceSkipsWords && r.old.lazyMode === false && r.old.strictSpace === false,
     "N. a mask from before this change decodes to the same five answers, new settings off");
   chk(r.word === 0 && r.off === 0 && r.letter === 1 && r.bool === 1, "N. stop on error is the bit for letter only (word and off are not)", JSON.stringify(r));
-  chk(r.wide === 96 && r.n === 7, "N. lazy mode and strict space are bits 32 and 64; seven settings in all");
+  chk(r.wide === 96 && r.n === 8, "N. lazy mode and strict space are bits 32 and 64; eight settings in all, quick end off the eighth (release 11)");
 }
 
 // ================================================================== O

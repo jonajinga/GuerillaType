@@ -261,7 +261,7 @@ console.log("\nF. no analytics");
   const hits = files.filter((f) => /\bAnalytics\b|umami|analytics\.js|\btrack\(\s*["']/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")));
   chk(hits.length === 0, "the player and its controls never call the tracker", hits.join(", "));
   const pw = read("src/assets/js/util/pref-write.js");
-  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)\) return !!saved;/.test(pw), "a background preference is saved and never counted");
+  chk(/const BG_KEYS = new Set\(\["bgSound", "bgVolume", "bgFirstKey"\]\)/.test(pw) && /if \(quiet \|\| BG_KEYS\.has\(key\)( \|\| PRIVATE_KEYS\.has\(key\))?\) return !!saved;/.test(pw), "a background preference is saved and never counted");
 }
 
 /* ── G. the copy ── */

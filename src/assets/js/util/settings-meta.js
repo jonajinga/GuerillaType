@@ -18,6 +18,9 @@ export const AUTO = "auto";   // a size the stylesheet decides; Reset presses Au
    background's dimming and blur) or are filled in by a script (the
    pace cursor's tag), so the default is never written twice. */
 export const MARKUP = "markup";
+import { HELD_MODIFIERS } from "../engine/modifiers.js";
+import { TEASING_RELEASED } from "../engine/teasing.js";
+
 export const DEFAULTS = {
   "set-language": "en-1k",
   "set-layout": "qwerty",
@@ -475,4 +478,9 @@ export const KEYWORDS = {
   "pref-cardChartSmooth": "results card graph smooth smoothing average",
   "pref-cardChartHeight": "results card graph size tall short",
 };
+/* What is held for its own release (src/_data/held.js) has no control on
+   the page yet, so it has no default or search words here either. */
+for (const id of HELD_MODIFIERS) { delete DEFAULTS[`pref-mod-${id}`]; delete KEYWORDS[`pref-mod-${id}`]; }
+if (!TEASING_RELEASED) { delete DEFAULTS["pref-teasing"]; delete KEYWORDS["pref-teasing"]; }
+
 for (const k of Object.keys(DEFAULTS)) if (k.startsWith("pref-autoAdvance-")) KEYWORDS[k] = "auto advance next automatic continue";

@@ -13,6 +13,10 @@
 
    Written for this site; no line is taken from another typing test. */
 
+/* Held for release 16 (src/_data/held.js): Settings offers no switch for
+   it, the results card shows none, and Settings' tables leave it out. */
+export const TEASING_RELEASED = false;
+
 export const TEASING = {
   /* A new personal best. */
   best: [

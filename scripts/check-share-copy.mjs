@@ -488,6 +488,7 @@ const PREF_PHRASES = {
   forgiveErrors: "forgive errors", ignoreCapitalization: "ignore capitalization",
   skipPunctuation: "skip punctuation",
   lazyMode: "lazy mode", strictSpace: "strict space",
+  quickEndOff: "quick end",
 };
 const codecSrc = readFileSync(resolve(ROOT, "src/assets/js/share/codec.js"), "utf8");
 const prefBits = [...codecSrc.matchAll(/\["([A-Za-z]+)",\s*\d+\]/g)].map((m) => m[1]);

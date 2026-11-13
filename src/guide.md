@@ -317,7 +317,7 @@ The text stays on your device unless you share a run of it. There is no upload, 
 
 ### Your word lists
 
-Under the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists. Type or paste the words, or add a plain text file, and choose:
+Above the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists. Type or paste the words, or add a plain text file, and choose:
 
 - **What stays together:** nothing (each word on its own), each line, or the words between `|` signs, as in `good morning | thank you | see you soon`. A phrase kept together counts as one in a word test.
 - **Order in a test:** shuffled (each once, then shuffled again), random (any of them at any time), or in order (as written, from the start).
@@ -886,7 +886,7 @@ Search is also a command line. Type a setting's name or one of its values, and t
 
 **What is in a link.** Two parts, and the difference is the whole privacy story. Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consistency, duration, character counts, the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format, and which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That part is in the address, so a server sees it. The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported.
 
-After the # comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
+After the # comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the eight practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space, quick end), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
 
 So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public.
 

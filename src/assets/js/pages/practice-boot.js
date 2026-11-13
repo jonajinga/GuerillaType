@@ -360,7 +360,7 @@ import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axi
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
-const TEASING_RELEASED = false;
+import { TEASING_RELEASED } from "../engine/teasing.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
