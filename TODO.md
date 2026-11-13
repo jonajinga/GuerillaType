@@ -65,7 +65,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 20. Stats: the numbers that matter now, progress over time, the timeline of records; the plain-words summary, off by default. **Built 13 November.** Levels are not yet in the timeline: the profile keeps no date for a level.
 21. The header's sound panel and theme panel (0b). **Built 13 November**, with a speaker button of its own (owner's choice); Quick settings keeps its short lists for typing and phones.
 22. Leaderboards: the new design with the reset countdown for each language ([leaderboards plan](plans/leaderboards.md), sections 10 and 11). **Built 13 November**, with the text of the year's board. Resets at 00:00 UTC (owner's decision 5). Not yet: movement since yesterday (needs a daily snapshot of ranks), Share your place, avatars and tier colors on the podium (release 38), swiping between windows (release 31 brings the windows).
-23. Profiles: sections the owner chooses, records with Watch, the library, achievements.
+23. Profiles: sections the owner chooses, records with Watch, the library, achievements. **Built 13 November**, with favorites (book, layout, language, modifiers) from the owner's ideas of 13 November. Not yet: a favorite quote or poem, how many people hold each achievement, ranks over time.
 24. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson ([adaptive training](plans/adaptive-training.md)).
 25. Endurance mode: lengths, splits, saving and resuming ([endurance plan](plans/endurance.md)).
 26. Dictation ([content plan](plans/content-modes.md)).

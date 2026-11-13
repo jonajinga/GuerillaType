@@ -86,7 +86,7 @@
     </div>
     <p class="u-profile__label" data-u="self-label">Level, XP, streak, and achievements: <span class="u-tag u-tag--self">As recorded in the owner&rsquo;s browser</span></p>
 
-    <section class="stats-section" aria-labelledby="u-bests-h">
+    <section class="stats-section" aria-labelledby="u-bests-h" data-u-part="records">
       <div class="stats-section__title"><h2 id="u-bests-h">Best runs</h2></div>
       <p class="muted" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
       <table class="u-bests" id="u-bests" hidden>
@@ -95,11 +95,32 @@
       </table>
     </section>
 
-    <section class="stats-section" aria-labelledby="u-activity-h">
+    <section class="stats-section" aria-labelledby="u-activity-h" data-u-part="activity">
       <div class="stats-section__title"><h2 id="u-activity-h">Activity, last 12 months</h2></div>
       <div class="contrib"><svg id="u-activity" class="contrib__svg" aria-label="Sessions per day over the last year"></svg></div>
       <p class="muted" id="u-activity-sum"></p>
     </section>
+
+    {#- The parts the owner chose (release 23), each hidden until the
+        summary says it is on. -#}
+    <section class="stats-section" aria-labelledby="u-fav-h" data-u-part="favorites" hidden>
+      <div class="stats-section__title"><h2 id="u-fav-h">Favorites</h2></div>
+      <dl class="u-fav" id="u-fav"></dl>
+    </section>
+
+    <section class="stats-section" aria-labelledby="u-ach-h" data-u-part="achievements" hidden>
+      <div class="stats-section__title"><h2 id="u-ach-h">Achievements</h2></div>
+      <ul class="u-badges u-badges--pinned" id="u-pinned" aria-label="Pinned"></ul>
+      <div id="u-ach"></div>
+    </section>
+
+    <section class="stats-section" aria-labelledby="u-lib-h" data-u-part="library" hidden>
+      <div class="stats-section__title"><h2 id="u-lib-h">The library</h2></div>
+      <p class="muted" id="u-lib-sum"></p>
+      <ul class="lib-list u-lib" id="u-lib"></ul>
+    </section>
+
+    <script type="application/json" id="u-lang-names">{{ uLangNames | dump | safe }}</script>
 
     <p class="muted u-profile__foot">
       <span class="u-tag u-tag--verified">Verified</span> means the server replayed the run keystroke by keystroke before accepting it to a leaderboard.

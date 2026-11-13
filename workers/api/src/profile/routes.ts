@@ -55,7 +55,19 @@ export interface Summary {
   bests: Record<string, { wpm: number; acc: number }>;
   achievements: number;
   activity: Record<string, number>;
+  /* Release 23: which parts the page shows, and the parts that are on.
+     Every one is ids from the site's own lists and numbers: a book slug,
+     an achievement id, a layout id, a language code, a modifier id. The
+     page shows only ids it knows, so nothing here can be free text. */
+  show?: Record<(typeof SHOW_PARTS)[number], boolean>;
+  library?: { s: string; n: number; r?: true }[];
+  ach?: string[];
+  pinned?: string[];
+  fav?: { book?: string; layout?: string; lang?: string; mods?: string[] };
 }
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites"] as const;
+const SLUG = /^[a-z0-9-]{1,80}$/;
+const ACH_ID = /^[a-z0-9-]{1,60}$/;
 
 function num(v: unknown, lo: number, hi: number, integer: boolean): number | undefined {
   if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
@@ -117,6 +129,36 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
       const v = num(s.activity[day], 0, 10000, true);
       if (v === undefined || v === 0) continue;
       out.activity[day] = v;
+    }
+  }
+
+  if (isPlainObject(s.show)) {
+    const show = {} as Record<(typeof SHOW_PARTS)[number], boolean>;
+    for (const k of SHOW_PARTS) show[k] = s.show[k] === true;
+    out.show = show;
+    /* A part that is off carries nothing, whatever was sent. */
+    if (!show.records) out.bests = {};
+    if (!show.activity) out.activity = {};
+    if (show.library && Array.isArray(s.library)) {
+      out.library = [];
+      for (const b of s.library.slice(0, 24)) {
+        if (!isPlainObject(b) || typeof b.s !== "string" || !SLUG.test(b.s)) continue;
+        const n = num(b.n, 0, 100000, true);
+        if (n === undefined) continue;
+        out.library.push(b.r === true ? { s: b.s, n, r: true } : { s: b.s, n });
+      }
+    }
+    if (show.achievements && Array.isArray(s.ach)) {
+      out.ach = [...new Set(s.ach.filter((a): a is string => typeof a === "string" && ACH_ID.test(a)))].slice(0, 600);
+      out.pinned = Array.isArray(s.pinned) ? s.pinned.filter((a): a is string => typeof a === "string" && out.ach!.includes(a)).slice(0, 3) : [];
+    }
+    if (show.favorites && isPlainObject(s.fav)) {
+      const f = s.fav, fav: NonNullable<Summary["fav"]> = {};
+      if (typeof f.book === "string" && SLUG.test(f.book)) fav.book = f.book;
+      if (typeof f.layout === "string" && LAYOUT_IDS.includes(f.layout)) fav.layout = f.layout;
+      if (typeof f.lang === "string" && /^[a-z]{2,3}$/.test(f.lang)) fav.lang = f.lang;
+      if (Array.isArray(f.mods)) fav.mods = f.mods.filter((m): m is string => typeof m === "string" && /^[A-Za-z0-9]{1,24}$/.test(m)).slice(0, 3);
+      out.fav = fav;
     }
   }
   return out;

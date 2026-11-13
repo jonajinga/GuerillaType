@@ -30,6 +30,23 @@
 import { mainTrack, parseTrackId } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
 import { parseTestKey } from "./test-rules.js";
+import { isOutsideLibrarySlug } from "./book-structure.js";
+
+/* What a public page shows (release 23, plans/stats-and-profiles.md,
+   section 3): the person chooses each part in Settings, under Account.
+   Best runs and Activity were all a page had before, so they start on,
+   and a page that was public stays as it was; the library, the
+   achievements and the favorites start off. A part that is off is not
+   sent at all: the summary carries only what the page shows. */
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites"];
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: false, achievements: false, favorites: false });
+export const MAX_LIBRARY = 24;
+export const MAX_PINNED = 3;
+export const MAX_FAV_MODS = 3;
+export function showOf(prefs) {
+  const v = (prefs && prefs.publicShow && typeof prefs.publicShow === "object") ? prefs.publicShow : {};
+  return Object.fromEntries(SHOW_PARTS.map((k) => [k, typeof v[k] === "boolean" ? v[k] : SHOW_DEFAULT[k]]));
+}
 
 /* How many bests the Worker keeps (MAX_BESTS there), and which come
    first when a profile has more: the standard lengths, in the order a
@@ -125,11 +142,45 @@ export function buildSummary(profile, now = new Date()) {
        Cyrillic is "Level 4 on QWERTY (US) in Cyrillic". */
     if (t.script !== "latn") out.skill.script = t.script;
   }
+  const prefs = p.preferences || {};
+  const show = showOf(prefs);
+  const ach = Array.isArray(p.achievements) ? [...new Set(p.achievements.filter((a) => typeof a === "string" && /^[a-z0-9-]{1,60}$/.test(a)))].sort() : [];
+  const extra = {};
+  /* The library: the books of the library typed in, most recent first,
+     each as its slug, how many paragraphs are typed, and whether it was
+     read to its end. The page names them from the library's own list. */
+  if (show.library) {
+    const bp = p.bookProgress && typeof p.bookProgress === "object" ? p.bookProgress : {};
+    const lastAt = (b) => Object.values((b && b.typed) || {}).reduce((m, t) => Math.max(m, typeof t === "number" ? t : Date.parse(t && t.at) || 0), 0);
+    /* Read to its end in the reader (engine/reading.js, "book:<slug>"). */
+    const read = new Set(Object.entries(p.reading && typeof p.reading === "object" ? p.reading : {}).filter(([k, r]) => k.startsWith("book:") && r && typeof r.done === "string" && r.done).map(([k]) => k.slice(5)));
+    extra.library = Object.keys(bp)
+      .filter((slug) => /^[a-z0-9-]{1,80}$/.test(slug) && !isOutsideLibrarySlug(slug) && bp[slug] && bp[slug].typed && Object.keys(bp[slug].typed).length)
+      .sort((a, b) => lastAt(bp[b]) - lastAt(bp[a]))
+      .slice(0, MAX_LIBRARY)
+      .map((slug) => ({ s: slug, n: Object.keys(bp[slug].typed).length, ...(read.has(slug) ? { r: true } : {}) }));
+  }
+  if (show.achievements) {
+    extra.ach = ach;
+    extra.pinned = (Array.isArray(prefs.publicPinned) ? prefs.publicPinned : []).filter((id) => ach.includes(id)).slice(0, MAX_PINNED);
+  }
+  /* Favorites: ids from the site's own lists, never words. */
+  if (show.favorites) {
+    const f = prefs.publicFav && typeof prefs.publicFav === "object" ? prefs.publicFav : {};
+    const fav = {};
+    if (typeof f.book === "string" && /^[a-z0-9-]{1,80}$/.test(f.book)) fav.book = f.book;
+    if (typeof f.layout === "string" && /^[a-z0-9-]{1,40}$/.test(f.layout)) fav.layout = f.layout;
+    if (typeof f.lang === "string" && /^[a-z]{2,3}$/.test(f.lang)) fav.lang = f.lang;
+    if (Array.isArray(f.mods)) fav.mods = f.mods.filter((m) => typeof m === "string" && /^[A-Za-z0-9]{1,24}$/.test(m)).slice(0, MAX_FAV_MODS);
+    extra.fav = fav;
+  }
   return {
     ...out,
     streakDays: currentStreak(p, now),
-    bests,
-    achievements: Array.isArray(p.achievements) ? p.achievements.filter((a) => typeof a === "string").length : 0,
-    activity,
+    bests: show.records ? bests : {},
+    achievements: ach.length,
+    activity: show.activity ? activity : {},
+    show,
+    ...extra,
   };
 }

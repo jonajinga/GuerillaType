@@ -652,3 +652,12 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
    storage note (check-settings-page, layout shift). */
 #presets .presets__list{min-height:22px}
 .settings-card__quota-text{min-height:24px}
+/* What a public page shows (release 23; pages/account-panel.js). */
+.settings-card__parts{border:1px solid var(--rule);border-radius:var(--radius);padding:var(--space-2) var(--space-3);margin:var(--space-2) 0 0;display:grid;gap:.35rem}
+.settings-card__parts[hidden]{display:none}
+.settings-card__parts legend{padding:0 .25rem;color:var(--fg-0);font-weight:var(--fw-medium)}
+.settings-card__parts > label{display:flex;align-items:center;gap:.5rem;min-height:2.25rem}
+.settings-card__pins,.settings-card__favs{display:grid;gap:.35rem;padding-left:1.75rem}
+.settings-card__pins[hidden],.settings-card__favs[hidden]{display:none}
+.settings-card__favs label{display:grid;gap:.2rem;color:var(--fg-1)}
+.settings-card__pins select,.settings-card__favs select{min-height:2.25rem;max-width:100%}

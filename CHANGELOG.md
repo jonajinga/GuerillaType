@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 23 (2026-11-13): profiles you shape
+
+- Under Settings, Account, a public profile now has Show on my page: switch each part on or off. Best runs and the year of activity stay on, as before; the library, achievements and favorites start off.
+- **The library:** each book of the library you typed in, with its cover and how far you typed it, or that you typed it to its end.
+- **Achievements:** every one you earned, by group, drawn as badges in your theme's colors, with up to three pinned first.
+- **Favorites:** a book of the library, a keyboard layout, a language and up to three test modifiers, each chosen from the site's own lists.
+- A part you leave off is not sent at all. Best runs the server replayed keep their Watch button.
+
 ## Release 22 (2026-11-13): a daily board for each language, and the boards redesigned
 
 - A daily board for each of the 40 other languages with a 1,000-word list, each with its own daily text, beside English. Choose the language under Daily; the page remembers it.

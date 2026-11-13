@@ -13,7 +13,9 @@
    account code to emit no events at all. */
 
 import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync, loadPublisher } from "../account.js";
-import { getProfiles, getActiveId } from "../profiles.js";
+import { getProfiles, getActiveId, getActive } from "../profiles.js";
+import { writePreference } from "../util/pref-write.js";
+import { showOf, MAX_PINNED, MAX_FAV_MODS } from "../engine/public-summary.js";
 import { KEY_PUBLIC } from "../storage.js";
 import {
   beginLogin, logout as apiLogout, logoutAll as apiLogoutAll,
@@ -264,6 +266,9 @@ if (card) {
     share: $("#account-public-share"),
   };
   let pubServer = null;      // the last answer from GET /me/public, or null
+  /* What the page shows (release 23): the fieldset, filled once. */
+  const parts = $("#account-public-parts");
+  let partsFilled = false;
   let pubFor = null;         // the session that answer belongs to
   let pubSeq = 0;            // which call to followPublic is the latest
   const pubSay = (msg) => { pub.status.textContent = msg; pub.status.hidden = !msg; };
@@ -309,6 +314,7 @@ if (card) {
     const shown = on ? pubServer.profileId : null;
     pub.actions.hidden = !(on && shown !== active && profileName(active));
     if (!pub.actions.hidden) pub.switchBtn.textContent = `Show “${profileName(active)}” instead`;
+    paintParts(on);
     if (on) {
       const name = profileName(shown);
       pubSay(name
@@ -318,6 +324,68 @@ if (card) {
       pubSay("");
     }
   }
+
+  /* What the page shows (release 23): a switch for each part, the pins
+     and the favorites. Each choice is a preference of the profile, saved
+     as Settings saves any, and the page is republished at once. */
+  async function fillParts() {
+    if (partsFilled) return;
+    partsFilled = true;
+    const opt = (v, t) => `<option value="${String(v).replace(/"/g, "&quot;")}">${String(t).replace(/[&<]/g, (c) => (c === "&" ? "&amp;" : "&lt;"))}</option>`;
+    const [{ ACHIEVEMENTS }, { MODIFIERS }, { REGISTRY }] = await Promise.all([import("../engine/achievements.js"), import("../engine/modifiers.js"), import("../engine/layout-registry.js")]);
+    const earned = new Set(((getActive() || {}).achievements) || []);
+    const achOpts = opt("", "None") + ACHIEVEMENTS.filter((a) => earned.has(a.id)).map((a) => opt(a.id, a.name)).join("");
+    parts.querySelectorAll("[data-pub-pin]").forEach((s) => { s.innerHTML = achOpts; });
+    for (const s of parts.querySelectorAll('[data-pub-fav^="mod"]')) s.innerHTML = opt("", "None") + MODIFIERS.map((m) => opt(m.id, m.name)).join("");
+    parts.querySelector('[data-pub-fav="layout"]').innerHTML = opt("", "None") + REGISTRY.map((l) => opt(l.id, l.name)).join("");
+    let langs = {};
+    try { langs = JSON.parse($("#account-public-langs").textContent); } catch {}
+    parts.querySelector('[data-pub-fav="lang"]').innerHTML = opt("", "None") + Object.entries(langs).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => opt(c, n)).join("");
+    try {
+      const j = await (await fetch("/data/library-list.json")).json();
+      parts.querySelector('[data-pub-fav="book"]').innerHTML = opt("", "None") + (j.books || []).slice().sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map((b) => opt(b[0], `${b[1]}, ${b[2]}`)).join("");
+    } catch {}
+    paintParts(true);
+  }
+  function paintParts(on) {
+    if (!parts) return;
+    parts.hidden = !on;
+    if (!on) return;
+    if (!partsFilled) { fillParts(); }
+    const pr = (getActive() || {}).preferences || {};
+    const show = showOf(pr);
+    for (const b of parts.querySelectorAll("[data-pub-part]")) b.checked = !!show[b.dataset.pubPart];
+    $("#account-public-pins").hidden = !show.achievements;
+    $("#account-public-favs").hidden = !show.favorites;
+    const pins = Array.isArray(pr.publicPinned) ? pr.publicPinned : [];
+    parts.querySelectorAll("[data-pub-pin]").forEach((s, i) => { s.value = pins[i] || ""; });
+    const f = pr.publicFav && typeof pr.publicFav === "object" ? pr.publicFav : {};
+    for (const s of parts.querySelectorAll("[data-pub-fav]")) {
+      const k = s.dataset.pubFav;
+      s.value = /^mod\d$/.test(k) ? ((Array.isArray(f.mods) ? f.mods : [])[Number(k.slice(3))] || "") : (f[k] || "");
+    }
+  }
+  async function saveParts() {
+    const show = {};
+    for (const b of parts.querySelectorAll("[data-pub-part]")) show[b.dataset.pubPart] = b.checked;
+    const pins = [...new Set([...parts.querySelectorAll("[data-pub-pin]")].map((s) => s.value).filter(Boolean))].slice(0, MAX_PINNED);
+    const fav = {};
+    for (const s of parts.querySelectorAll("[data-pub-fav]")) if (s.value && !/^mod/.test(s.dataset.pubFav)) fav[s.dataset.pubFav] = s.value;
+    fav.mods = [...new Set([...parts.querySelectorAll('[data-pub-fav^="mod"]')].map((s) => s.value).filter(Boolean))].slice(0, MAX_FAV_MODS);
+    const ok = writePreference("publicShow", show) && writePreference("publicPinned", pins) && writePreference("publicFav", fav);
+    if (!ok) { showError("Not saved: this browser has no room left for it."); return; }
+    paintParts(true);
+    const session = getAccount();
+    if (!session) return;
+    try {
+      const m = await loadPublisher();
+      if (m) await m.publishIfChanged(session.user);
+      pubSay("Your page now shows what you chose.");
+    } catch (e) {
+      showError(explain(e, "Your choice is saved, but the page could not be updated yet. It will be at the next sync."));
+    }
+  }
+  if (parts) parts.addEventListener("change", saveParts);
 
   /* The server says it is off (perhaps turned off on another device):
      drop this browser's note that it was on, so no page loads the
