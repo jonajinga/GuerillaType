@@ -91,7 +91,7 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
   background:transparent;border:0;border-radius:var(--radius);color:var(--fg-2);cursor:pointer;
 }
 .pwa-chip__close:hover{color:var(--fg-0);background:var(--bg-2)}
-sup{font-size:.55em;vertical-align:super;line-height:0;font-weight:inherit;display:inline;position:relative;top:-.3em}
+sup{font-size:max(.55em, var(--fs-100));vertical-align:super;line-height:0;font-weight:inherit;display:inline;position:relative;top:-.3em}
 
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */

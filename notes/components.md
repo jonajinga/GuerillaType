@@ -67,6 +67,8 @@ A small button's target is larger than the button, so leave 14 px clear above an
 
 Kept for older markup, each the plain button: `.btn--secondary`, `.btn--ghost`, `.btn--danger`. New markup does not use them.
 
+On Lessons, Drills and Challenges the Start button of a row covers the whole row (`.lc-row--start .lc-start`, `list-controls.css`), so the row is the target.
+
 ## Information button
 
 `components/info-button.css`
@@ -141,6 +143,29 @@ The top of a section page and of an index page: one large title at the left edge
 | `.page-title__actions` | Controls at the right of the title. Optional. |
 
 The older, centered `.page__head` (`layout.css`) stays on the pages that have not been rebuilt. A rebuilt page uses `.page-title`.
+
+## What is still under the standard, and which phase takes it
+
+The component set brought every button, switch, segmented control, dialog and sheet to a 44 px target and every size in the stylesheets to 12 px or more. These are left, each to the phase that rebuilds its surface (`npm run calm` counts them, page by page):
+
+| What | Size today | Phase |
+|---|---|---|
+| The test bar: `.mode-bar__opt`, `.mode-bar__custom`, punctuation, numbers, Test rules, Modifiers (32 px tall), `.test-bar__btn` (36 px wide), `.tt-back-link` (36 px tall off a touch screen) | 32 to 36 px | 4 (S5) |
+| The test's More menu and its quick settings: `.more-menu__item` | 36 to 40 px | 4 (S3) |
+| Test rules and Search quotes: `.rules-choice`, `.rules-num input` | 40 px | 4 (S7) |
+| The results card: `.tag-chip` (36 px), `.replay__speed` (40 px), `.run-words__word` | 36 to 40 px | 4 (S8) |
+| Settings: links inside hints, `#easier-to-read` links, the chart ticks of the card preview | 16 to 20 px | 4 |
+| The contents sidebar of Stats and Settings: `.contents__link` | 28 to 38 px | 4 and 6 |
+| The header's Sound panel: `.hpanel__more`, and a disabled Play | 26 to 30 px | 3 (N6) |
+| Stats: the squares of the year (`.contrib__day`), `.key-strip__tile`, and every label a chart draws (below) | 6 to 26 px | 6 (T2) |
+| The long lists: `.lib-item__title`, `.src-link`, the site map, `.ch-tier` | 17 to 28 px | 7 |
+
+Sizes set from scripts, which the stylesheets cannot raise. All are in charts on Stats, drawn inside an SVG that is then scaled to the column, so on a phone they come out smaller still:
+
+- `src/assets/js/stats/viz-contribution-d3.js`: 9 px (three places), 10 px (one) and 11 px (three).
+- `src/assets/js/stats/viz-missed-words-d3.js`: 10 px (four places) and 11 px (one).
+- The classes `.chart__tick`, `.chart__bar-label`, `.kb__keylabel` and `.ac-chart__*` are 12 px in the stylesheets now, and are still drawn under 12 px wherever their SVG is scaled down (the results card's chart on a phone, the keyboard and the charts of Stats). The cure is to draw each chart at the size it is shown, which is phase 6's work.
+- `src/assets/js/debug-overlay.js` (10 and 11 px) is a developer's overlay, never shown to a visitor.
 
 ## Tokens that came with the set
 

@@ -302,7 +302,10 @@
 
 /* Every other action the card offers. */
 .results__more{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.results__more-btn{min-height:36px}
+/* 44 px tall (they were 36): the button itself is the target here, so
+   the small button's wider target is not needed. */
+.results__more-btn{min-height:var(--tap-target)}
+.results__more-btn::after{content:none}
 
 @media (prefers-reduced-motion: reduce){
   .results__pr{animation:none}
@@ -342,5 +345,5 @@
 .letters-table tbody th{font-family:var(--font-typing);color:var(--fg-0)}
 .letters-table .r{text-align:right}
 .letters-table__focus th{color:var(--accent)}
-.letters-table__tag{font-family:var(--font-sans);font-size:.85em;color:var(--fg-2)}
+.letters-table__tag{font-family:var(--font-sans);font-size:max(.85em, var(--fs-100));color:var(--fg-2)}
 .results__letters-hint{margin:.25rem 0 0;color:var(--fg-2)}

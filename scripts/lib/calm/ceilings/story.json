@@ -2,11 +2,11 @@
   "page": "/stories/a-case-of-identity/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 7, "tiny": 0, "words": 171, "first": 16, "screens": 3.9, "tabs": 5 },
+    "390": { "sideways": 0, "small": 6, "tiny": 0, "words": 171, "first": 16, "screens": 3.9, "tabs": 5 },
     "1440": { "sideways": 0, "small": 6, "tiny": 0, "words": 170, "first": 20, "screens": 3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 7, "tiny": 0, "words": 172, "first": 18, "screens": 3.9, "tabs": 6 },
+    "390": { "sideways": 0, "small": 6, "tiny": 0, "words": 172, "first": 18, "screens": 3.9, "tabs": 6 },
     "1440": { "sideways": 0, "small": 6, "tiny": 0, "words": 171, "first": 21, "screens": 3 }
   }
 }

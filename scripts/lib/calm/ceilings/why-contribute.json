@@ -2,11 +2,11 @@
   "page": "/why-contribute/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 14, "first": 7, "screens": 3.7, "tabs": 5 },
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 14, "first": 6, "screens": 3.7, "tabs": 5 },
     "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 39, "first": 16, "screens": 2.3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 15, "first": 9, "screens": 3.9, "tabs": 6 },
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 15, "first": 8, "screens": 3.9, "tabs": 6 },
     "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 40, "first": 17, "screens": 2.4 }
   }
 }

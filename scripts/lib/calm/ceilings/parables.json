@@ -2,11 +2,11 @@
   "page": "/parables/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 106, "tiny": 0, "words": 33, "first": 21, "screens": 20, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 400, "tiny": 0, "words": 40, "first": 30, "screens": 16.2 }
+    "390": { "sideways": 0, "small": 106, "tiny": 0, "words": 33, "first": 21, "screens": 19.9, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 40, "first": 30, "screens": 16.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 106, "tiny": 0, "words": 34, "first": 23, "screens": 20, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 400, "tiny": 0, "words": 41, "first": 31, "screens": 16.2 }
+    "390": { "sideways": 0, "small": 106, "tiny": 0, "words": 34, "first": 23, "screens": 19.9, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 41, "first": 31, "screens": 16.2 }
   }
 }

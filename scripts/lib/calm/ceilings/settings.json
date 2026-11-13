@@ -2,11 +2,11 @@
   "page": "/settings/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 404, "tiny": 19, "words": 7766, "first": 13, "screens": 45.2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 458, "tiny": 12, "words": 7864, "first": 41, "screens": 35.8 }
+    "390": { "sideways": 0, "small": 77, "tiny": 5, "words": 7766, "first": 13, "screens": 45.2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 132, "tiny": 8, "words": 7864, "first": 41, "screens": 35.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 407, "tiny": 19, "words": 7899, "first": 15, "screens": 46.1, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 462, "tiny": 12, "words": 8000, "first": 43, "screens": 36.4 }
+    "390": { "sideways": 0, "small": 77, "tiny": 5, "words": 7899, "first": 15, "screens": 46.1, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 133, "tiny": 8, "words": 8000, "first": 43, "screens": 36.3 }
   }
 }

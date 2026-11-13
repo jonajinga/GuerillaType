@@ -92,6 +92,9 @@ span.lib-item__title:hover{text-decoration:none}
 /* Start covers the whole row, so a tap anywhere on it starts; the
    marks sit above it, so their tooltips still answer a pointer. */
 .lc-row--start{cursor:pointer}
+/* .btn is position:relative, which held the cover to the button's own
+   box (and its target to 34 px); static, it is laid over the row. */
+.lc-row--start .lc-start{position:static}
 .lc-row--start .lc-start::after,.lc-row__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
 .lc-row__link{display:block;color:inherit;text-decoration:none}
 /* The facts run as one line of text that wraps between them, each kept

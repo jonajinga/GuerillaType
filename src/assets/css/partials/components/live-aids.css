@@ -108,7 +108,11 @@
   .live-kb__lbl{font-size:26px}
   .live-kb__lbl--big{font-size:28px}
   .live-kb__lbl--mod{font-size:19px}
-  .live-kb__legend{gap:.2rem .5rem;margin-bottom:var(--space-2);font-size:var(--fs-100);letter-spacing:.02em}
+  /* 12 px (it was 11). The gap is closer and the tracking gone so that
+     five names still fit a line at 360 px in the site's font and in its
+     stand-in alike; on the edge, the legend took three lines until the
+     font arrived and two after, and the keyboard under it jumped. */
+  .live-kb__legend{gap:.2rem .35rem;margin-bottom:var(--space-2);font-size:var(--fs-100);letter-spacing:0}
   .live-kb__legend-swatch{width:10px;height:10px}
   .live-kb__finger{margin-top:.4rem}
 }

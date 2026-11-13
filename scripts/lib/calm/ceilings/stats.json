@@ -2,11 +2,11 @@
   "page": "/stats/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 405, "tiny": 342, "words": 3319, "first": 9, "screens": 43.5, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 431, "tiny": 304, "words": 3371, "first": 29, "screens": 20.5 }
+    "390": { "sideways": 0, "small": 396, "tiny": 58, "words": 3319, "first": 9, "screens": 43.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 423, "tiny": 16, "words": 3371, "first": 29, "screens": 20.5 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 405, "tiny": 342, "words": 3320, "first": 11, "screens": 43.5, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 431, "tiny": 304, "words": 3372, "first": 30, "screens": 20.5 }
+    "390": { "sideways": 0, "small": 396, "tiny": 58, "words": 3320, "first": 11, "screens": 43.4, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 423, "tiny": 16, "words": 3372, "first": 30, "screens": 20.5 }
   }
 }
