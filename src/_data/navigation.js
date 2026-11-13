@@ -291,8 +291,15 @@ const sections = [
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
           { label: "Settings", href: "/settings/", headerButton: "settings", pageBreak: true, keywords: "settings profile theme layout preferences export" },
+          /* The account's pages (plans/quiet.md, the profiles board):
+             Friends and Your public page in a group of their own, then
+             Account. On the You page, signed out, these groups are not
+             shown and one Sign in row stands for them (partials/you/
+             header.njk; components/social.css, html[data-signed-in]). */
           ...(ACCOUNTS ? [
-            { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
+            { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends follow following followers block blocked handle" },
+            { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
+            { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),
         ],
       },

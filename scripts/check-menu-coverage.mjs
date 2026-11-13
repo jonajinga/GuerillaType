@@ -28,7 +28,7 @@
         two places. Settings has a button of its own in the header from
         768 px (the owner's request of 7 November 2026), so You's panel
         leaves it out; the phone menu keeps it under You.
-     G. At most 37 links in all the panels, or 42 with accounts on (the
+     G. At most 37 links in all the panels, or 44 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -36,7 +36,9 @@
         plans/navigation.md, section 17; 39 makes room for Site totals in
         Compete, release 19, 35 and 40 for Endurance in Practice,
         release 25, 36 and 41 for Dictation beside it, release 26, and 37 and 42 for
-        First and last lines in Library, release 27,
+        First and last lines in Library, release 27, and 44 with
+        accounts on for Friends and Your public page in You, the quiet
+        redesign,
         the owner having allowed the cap to grow),
         a link that is a header button of its own, Settings, being in
         none; and the footer is exactly Guide, Contact, Privacy, Terms,
@@ -288,6 +290,16 @@ for (const u of hubs) {
   /* What the data says a page holds: the filled button, then the rows. */
   const expected = (s) => s.page.links.map((i) => [i.label, i.href]);
   const primaryOf = (s) => (s.page.primary ? [s.page.primary.label, s.page.primary.href] : null);
+  /* You, with accounts on, as a visitor who is not signed in sees it
+     (plans/quiet.md, the profiles board; partials/you/header.njk): one
+     quiet Sign in row, marked Optional, where the header would name
+     them, and no Friends, Your public page or Account row, which have
+     nothing to open until somebody signs in. The rows are in the page
+     and not shown. Signed in, check-account-card reads the page. */
+  const SIGNED_IN_ROWS = ["/you/friends/", "/you/page/", "/you/account/"];
+  const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
+  const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
+  const expectedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
     "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
@@ -357,17 +369,19 @@ for (const u of hubs) {
       await pg.waitForTimeout(200);
       const got = await readPage(pg);
       if (!(got.h1.length === 1 && got.h1[0] === s.label)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
-      if (JSON.stringify(got.links) !== JSON.stringify(expected(s)) || got.controls !== got.links.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls`);
+      if (JSON.stringify(got.links) !== JSON.stringify(expectedShown(s)) || got.controls !== got.links.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls`);
       const hrefs = got.links.map(([, h]) => h);
       if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
       /* No explanation: the title, the button, the group names and the
          row labels are every word on the page of a new visitor. */
-      const allowed = [s.label, ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...g.items.map((i) => i.label)])].join(" ");
+      const allowed = [s.label, ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map((i) => i.label)])].join(" ");
       if (got.words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
       const least = size.touch ? 48 : 44;
       for (const r of got.rows) {
         rowsSeen++;
-        if (!(r.tag === "A" && r.visible && r.text === r.label && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
+        if (!r.visible && signedOutYou(s) && SIGNED_IN_ROWS.includes(r.href) && r.label !== "Sign in") continue;
+        /* A row is its label, and its value where it shows one (Sign in: Optional). */
+        if (!(r.tag === "A" && r.visible && r.text === r.label + (r.value ? " " + r.value : "") && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
         if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
       }
       const p = got.primary, wantP = primaryOf(s);
@@ -404,10 +418,10 @@ for (const u of hubs) {
     const off = [];
     for (const s of secPages) {
       await pg.goto(B + s.page.href, { waitUntil: "load" });
-      const links = await pg.$$eval("main a[href]", (els) => els.map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
-      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expected(s)) || links.some(([, , h]) => h < 44)) off.push(`${s.page.href}: ${JSON.stringify(links)}`);
+      const links = await pg.$$eval("main a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
+      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expectedShown(s)) || links.some(([, , h]) => h < 44)) off.push(`${s.page.href}: ${JSON.stringify(links)}`);
     }
-    chk(off.length === 0, "J. with scripts off, every link is there and can be pressed", off.slice(0, 2).join(" | "));
+    chk(off.length === 0, "J. with scripts off, every link shown is there and can be pressed", off.slice(0, 2).join(" | "));
     await c.close();
   }
 
@@ -455,7 +469,7 @@ for (const u of hubs) {
       "J. Stats shows the phone menu's line (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you), menu: you.menuLine }));
     chk(statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1, "J. and the row keeps its size with the line in it", JSON.stringify(statsRow));
     const account = you.rows.find((r) => r.label === "Account");
-    chk(site.accounts.enabled ? !!account && account.href === "/settings/#account-card" : !account, `J. You's page ${site.accounts.enabled ? "ends with the Account row" : "has no Account row with accounts off"}`);
+    chk(site.accounts.enabled ? !!account && account.href === "/you/account/" : !account, `J. You's page ${site.accounts.enabled ? "ends with the Account row, to the account's own page" : "has no Account row with accounts off"}`);
     await c.close();
   }
 }
@@ -532,14 +546,16 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-const PANEL_MAX = site.accounts.enabled ? 42 : 37;
+/* The quiet redesign (plans/quiet.md, the profiles board): Friends and
+   Your public page are rows of You with accounts on, so 44 there. */
+const PANEL_MAX = site.accounts.enabled ? 44 : 37;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
 chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 37 (42 with accounts on). */
+   panel, so it is not one of the panels' 37 (44 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
