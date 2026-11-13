@@ -49,6 +49,23 @@ import { keyboardLook } from "../viz/keyboard-geometry.js";
 import { liveLook } from "../util/number-look.js";
 
 const prefs = () => ((getActive() || {}).preferences) || {};
+
+/* The words of the settings (util/settings-copy.js): each list names a
+   setting as that file does, in the shorter words it keeps for this
+   menu where the two differ. Asked for when the More menu opens, not
+   when the page does: the file holds every setting's words and
+   explanations, and a test does not need them to start. */
+let copy = null;
+let copyAsked = null;
+function askCopy() {
+  if (!copyAsked) copyAsked = import("../util/settings-copy.js").then((m) => { copy = m; return m; }).catch(() => { copyAsked = null; return null; });
+  return copyAsked;
+}
+const named = (id) => copy.labelOf(id, "quick");
+const title = (id) => copy.titleOf(id, true);
+const choice = (id, value) => copy.choiceOf(id, value, true);
+/* [value, words] for each of these choices of a list, in this order. */
+const choices = (id, values) => values.map((v) => [v, choice(id, v)]);
 /* Whether this browser keeps a picture of your own for this profile
    (own-picture.js), asked each time the menu opens. Your picture is
    offered only then, or while it is the choice. */
@@ -127,7 +144,7 @@ const LISTS = {
     /* The theme in use, when it is neither of these nor a favorite, so
        the list says what is on. */
     if (now && now !== "light" && now !== "dark" && !favs.includes(now)) main.push(pick(now));
-    const groups = [{ label: "Theme", hideLabel: true, items: main }];
+    const groups = [{ label: title("theme"), hideLabel: true, items: main }];
     if (favs.length) groups.push({ label: "Favorites", items: favs.map(pick) });
     groups.push({ items: [{ kind: "link", id: "theme:more", label: "More themes", href: "/settings/#theme" }] });
     return groups;
@@ -148,19 +165,19 @@ const LISTS = {
     const first = own || ownKept ? [pick(OWN_BACKGROUND, OWN_BACKGROUND_NAME)] : [];
     if (cover) first.push(pick(now, "The cover you chose"));
     if (fromUrl) first.push(pick("url", "Your picture from an address"));
-    const groups = [{ label: "Picture", hideLabel: true, items: [...first, pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
+    const groups = [{ label: named("pref-background"), hideLabel: true, items: [...first, pick("", choice("pref-background", "")), ...shown.map((b) => pick(b.id, b.title))] }];
     /* The dimming matters only with a picture, as in Settings. Its
        choices come from the same list. */
     if (now) {
       const dim = DIM_LEVELS.some((d) => d.id === p.backgroundDim) ? p.backgroundDim : DEFAULT_DIM;
-      groups.push({ label: "Dimming", row: true, items: DIM_LEVELS.map((d) => ({ kind: "radio", id: "dim:" + d.id, label: d.name, checked: dim === d.id, pick: () => save("backgroundDim", d.id) })) });
+      groups.push({ label: named("pref-backgroundDim"), row: true, items: DIM_LEVELS.map((d) => ({ kind: "radio", id: "dim:" + d.id, label: d.name, checked: dim === d.id, pick: () => save("backgroundDim", d.id) })) });
     }
     /* A random picture after each run: Off and the three sets by tone,
        and the one kind in use when a kind was chosen in Settings. */
     const rnd = randomBackgroundSet(p.randomBackground);
     const sets = RANDOM_BACKGROUND_SETS.map((r) => r.id);
     if (!sets.includes(rnd)) sets.push(rnd);
-    groups.push({ label: "Random picture after each run", items: sets.map((id) => ({ kind: "radio", id: "bgrnd:" + id, label: randomBackgroundName(id), checked: rnd === id, pick: () => save("randomBackground", id) })) });
+    groups.push({ label: named("pref-randomBackground"), items: sets.map((id) => ({ kind: "radio", id: "bgrnd:" + id, label: randomBackgroundName(id), checked: rnd === id, pick: () => save("randomBackground", id) })) });
     groups.push({ items: [{ kind: "link", id: "bg:more", label: "More pictures", href: "/settings/#pref-background" }] });
     return groups;
   },
@@ -178,12 +195,12 @@ const LISTS = {
     const bgVols = BG_VOLUMES.includes(bg.volume) ? BG_VOLUMES : [...BG_VOLUMES, bg.volume].sort((a, b) => a - b);
     const playing = bgStatus().playing;
     const bgGroups = [
-      { label: "Background sound", items: bgIds.map((id) => ({ kind: "radio", id: "bgs:" + id, label: bgName(bgById(id)), checked: bg.sound === id, pick: () => saveBg(id) })) },
-      { label: "Background volume", row: true, items: bgVols.map((v) => ({ kind: "radio", id: "bgvol:" + v, label: `${Math.round(v * 100)}%`, checked: bg.volume === v, pick: () => { save("bgVolume", v); } })) },
+      { label: named("pref-bgSound"), items: bgIds.map((id) => ({ kind: "radio", id: "bgs:" + id, label: bgName(bgById(id)), checked: bg.sound === id, pick: () => saveBg(id) })) },
+      { label: named("pref-bgVolume"), row: true, items: bgVols.map((v) => ({ kind: "radio", id: "bgvol:" + v, label: `${Math.round(v * 100)}%`, checked: bg.volume === v, pick: () => { save("bgVolume", v); } })) },
     ];
     return [
-      { label: "Key sound", items: rows.map((t) => ({ kind: "radio", id: "sound:" + t.id, label: soundName(t), checked: now === t.id, pick: () => save("soundTheme", t.id).then(() => playKey()) })) },
-      { label: "Volume", row: true, items: vols.map((v) => ({ kind: "radio", id: "vol:" + v, label: `${Math.round(v * 100)}%`, checked: vol === v, pick: () => save("soundVolume", v).then(() => playKey()) })) },
+      { label: named("pref-soundTheme"), items: rows.map((t) => ({ kind: "radio", id: "sound:" + t.id, label: soundName(t), checked: now === t.id, pick: () => save("soundTheme", t.id).then(() => playKey()) })) },
+      { label: named("pref-soundVolume"), row: true, items: vols.map((v) => ({ kind: "radio", id: "vol:" + v, label: `${Math.round(v * 100)}%`, checked: vol === v, pick: () => save("soundVolume", v).then(() => playKey()) })) },
       ...bgGroups,
       { items: [
         { kind: "action", id: "sound:sample", label: "Play a sample", icon: "play", disabled: now === "off", pick: () => playKey() },
@@ -203,12 +220,12 @@ const LISTS = {
     if (p.typingFontLocal) fontItems.unshift({ kind: "radio", id: "font:local", label: `${p.typingFontLocal}, on this computer`, checked: true, pick: () => {} });
     /* Your font file (own-font.js), when it is the choice: shown as the
        one in use; it is chosen and changed in Settings. */
-    else if (p.typingFont === "file") fontItems.unshift({ kind: "radio", id: "font:file", label: "Your font file", checked: true, pick: () => {} });
+    else if (p.typingFont === "file") fontItems.unshift({ kind: "radio", id: "font:file", label: choice("pref-typingFont", "file"), checked: true, pick: () => {} });
     const size = Number(p.fontSize) || null;
     const sizes = SIZES.some(([v]) => v === size) ? SIZES : [...SIZES, [size, `${size.toFixed(1)} rem`]];
     return [
-      { label: "Font", hideLabel: true, items: fontItems },
-      { label: "Size", row: true, items: sizes.map(([v, name]) => ({ kind: "radio", id: "size:" + (v || "auto"), label: name, checked: size === v, pick: () => save("fontSize", v) })) },
+      { label: named("pref-typingFont"), hideLabel: true, items: fontItems },
+      { label: named("pref-fontSize"), row: true, items: sizes.map(([v, name]) => ({ kind: "radio", id: "size:" + (v || "auto"), label: name, checked: size === v, pick: () => save("fontSize", v) })) },
       { items: [{ kind: "link", id: "font:more", label: "More fonts", href: "/settings/#typing-text" }] },
     ];
   },
@@ -221,17 +238,17 @@ const LISTS = {
     const look = liveLook(p);
     return [
       { label: "Show", hideLabel: true, items: [
-        { kind: "check", id: "ro:speed", label: "Speed", checked: liveSpeedOn(a), pick: (on) => { writeLiveSpeed(on); return changed("showLiveWPM"); } },
-        { kind: "check", id: "ro:acc", label: "Accuracy", checked: p.showLiveAccuracy === true, pick: (on) => save("showLiveAccuracy", on) },
+        { kind: "check", id: "ro:speed", label: named("set-live-wpm"), checked: liveSpeedOn(a), pick: (on) => { writeLiveSpeed(on); return changed("showLiveWPM"); } },
+        { kind: "check", id: "ro:acc", label: named("pref-showLiveAccuracy"), checked: p.showLiveAccuracy === true, pick: (on) => save("showLiveAccuracy", on) },
       ] },
-      { label: "Recent average", row: true, items: [["off", "Off"], ["speed", "Speed"], ["acc", "Accuracy"], ["both", "Both"]].map(([v, name]) => ({ kind: "radio", id: "avg:" + v, label: name, checked: avg === v, pick: () => save("showAverage", v) })) },
-      { label: "Style", row: true, items: [["text", "Text"], ["bar", "Bar"], ["corner", "Corner"]].map(([v, name]) => ({ kind: "radio", id: "style:" + v, label: name, checked: style === v, pick: () => save("liveStyle", v) })) },
+      { label: named("pref-showAverage"), row: true, items: choices("pref-showAverage", ["off", "speed", "acc", "both"]).map(([v, name]) => ({ kind: "radio", id: "avg:" + v, label: name, checked: avg === v, pick: () => save("showAverage", v) })) },
+      { label: named("pref-liveStyle"), row: true, items: choices("pref-liveStyle", ["text", "bar", "corner"]).map(([v, name]) => ({ kind: "radio", id: "style:" + v, label: name, checked: style === v, pick: () => save("liveStyle", v) })) },
       /* Settings > While you type > Speed unit (util/speed-unit.js). */
-      { label: "Speed unit", row: true, items: SPEED_UNITS.map((u) => ({ kind: "radio", id: "unit:" + u, label: u, checked: speedUnitOf(p.speedUnit) === u, pick: () => save("speedUnit", u) })) },
+      { label: named("pref-speedUnit"), row: true, items: SPEED_UNITS.map((u) => ({ kind: "radio", id: "unit:" + u, label: u, checked: speedUnitOf(p.speedUnit) === u, pick: () => save("speedUnit", u) })) },
       /* Their color and strength (util/number-look.js), as Settings
          names them. */
-      { label: "Color", row: true, items: [["accent", "Accent"], ["text", "Text"], ["faint", "Faint"]].map(([v, name]) => ({ kind: "radio", id: "lcolor:" + v, label: name, checked: look.color === v, pick: () => save("liveColor", v) })) },
-      { label: "Strength", row: true, items: [100, 75, 50, 25].map((v) => ({ kind: "radio", id: "lfade:" + v, label: `${v}%`, checked: look.fade === v, pick: () => save("liveFade", v) })) },
+      { label: named("pref-liveColor"), row: true, items: choices("pref-liveColor", ["accent", "text", "faint"]).map(([v, name]) => ({ kind: "radio", id: "lcolor:" + v, label: name, checked: look.color === v, pick: () => save("liveColor", v) })) },
+      { label: named("pref-liveFade"), row: true, items: [100, 75, 50, 25].map((v) => ({ kind: "radio", id: "lfade:" + v, label: `${v}%`, checked: look.fade === v, pick: () => save("liveFade", v) })) },
     ];
   },
 
@@ -240,42 +257,42 @@ const LISTS = {
     const mode = ["next", "react", "static"].includes(p.keyboardMode) ? p.keyboardMode : "next";
     const look = keyboardLook(p);
     /* Its look, as Settings words it, shorter: the same fields and values. */
-    const row = (label, key, part, choices) => ({ label, row: true, items: choices.map(([v, name]) => ({ kind: "radio", id: `${part}:${v}`, label: name, checked: look[part] === v, pick: () => save(key, v) })) });
+    const row = (id, key, part, values) => ({ label: named(id), row: true, items: choices(id, values).map(([v, name]) => ({ kind: "radio", id: `${part}:${v}`, label: name, checked: look[part] === v, pick: () => save(key, v) })) });
     return [
       { label: "Keyboard", hideLabel: true, items: [
-        { kind: "check", id: "kb:on", label: "Show the keyboard", checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
+        { kind: "check", id: "kb:on", label: named("pref-showVirtualKeyboard"), checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
         /* The typing keyboard: Settings > Keyboard > This device. */
-        { kind: "check", id: "kb:type", label: "Type on it by touch", checked: p.mobileKeyboard === true, pick: (on) => save("mobileKeyboard", on) },
+        { kind: "check", id: "kb:type", label: named("pref-mobileKeyboard"), checked: p.mobileKeyboard === true, pick: (on) => save("mobileKeyboard", on) },
       ] },
-      { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
-      row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"], ["alice", "Alice"], ["steno", "Steno"], ["steno-matrix", "Steno columns"]]),
-      row("Labels", "keyboardLabels", "labels", [["lower", "Lowercase"], ["upper", "Capitals"], ["shift", "Shift"], ["blank", "Blank"]]),
-      row("Keys", "keyboardKeys", "keys", [["letters", "Letters"], ["numbers", "Number row"], ["full", "Full"]]),
+      { label: named("pref-keyboardMode"), items: choices("pref-keyboardMode", ["next", "react", "static"]).map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
+      row("pref-keyboardShape", "keyboardShape", "shape", ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"]),
+      row("pref-keyboardLabels", "keyboardLabels", "labels", ["lower", "upper", "shift", "blank"]),
+      row("pref-keyboardKeys", "keyboardKeys", "keys", ["letters", "numbers", "full"]),
       /* The hand guide (viz/hand-guide.js), as Settings words it, shorter;
          only where the page has its box (held for release 17). */
-      ...(!document.getElementById("tt-hands") ? [] : [{ label: "Hand guide", row: true, items: [["lessons", "First lessons"], ["on", "Always"], ["off", "Off"]].map(([v, name]) => ({ kind: "radio", id: "hands:" + v, label: name, checked: (["on", "off"].includes(p.handGuide) ? p.handGuide : "lessons") === v, pick: () => save("handGuide", v) })) }]),
+      ...(!document.getElementById("tt-hands") ? [] : [{ label: named("pref-handGuide"), row: true, items: choices("pref-handGuide", ["lessons", "on", "off"]).map(([v, name]) => ({ kind: "radio", id: "hands:" + v, label: name, checked: (["on", "off"].includes(p.handGuide) ? p.handGuide : "lessons") === v, pick: () => save("handGuide", v) })) }]),
     ];
   },
 
   look() {
     const p = prefs();
-    const check = (key, label) => ({ kind: "check", id: "look:" + key, label, checked: p[key] === true, pick: (on) => save(key, on) });
+    const check = (key) => ({ kind: "check", id: "look:" + key, label: named("pref-" + key), checked: p[key] === true, pick: (on) => save(key, on) });
     /* Finished words: the common choices, and Settings' others when one
        of them is in use (engine/word-effects.js). */
     const fx = ["keep", "fade", "hide", "dots", "burn", "explode", "float", "shrink"].includes(p.wordEffect) ? p.wordEffect : "keep";
-    const fxChoices = [["keep", "Keep"], ["fade", "Fade"], ["hide", "Hide"], ["burn", "Burn"], ["explode", "Explode"]];
-    const more = { dots: "Dots", float: "Float away", shrink: "Shrink" };
-    if (more[fx]) fxChoices.push([fx, more[fx]]);
+    const fxValues = ["keep", "fade", "hide", "burn", "explode"];
+    if (!fxValues.includes(fx)) fxValues.push(fx);
+    const fxChoices = choices("pref-wordEffect", fxValues);
     /* Highlight: the current word, and up to three after it, as
        Settings words it, shorter (util/text-look.js). */
     const hl = highlightOf(p.highlightWord);
-    const hlChoices = [["off", "Off"], ["current", "The current word"], ["next", "And the next word"], ["next2", "And the next two"], ["next3", "And the next three"]];
-    return [{ label: "How the text looks", hideLabel: true, items: [
-      check("flipColors", "Flip the colors"),
-      check("colorfulWords", "Colorful words"),
-      check("smoothLines", "Smooth line scrolling"),
-    ] }, { label: "Highlight", items: hlChoices.map(([v, name]) => ({ kind: "radio", id: "hl:" + v, label: name, checked: hl === v, pick: () => save("highlightWord", v) })) },
-    { label: "Finished words", items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
+    const hlChoices = choices("pref-highlightWord", ["off", "current", "next", "next2", "next3"]);
+    return [{ label: title("text-look"), hideLabel: true, items: [
+      check("flipColors"),
+      check("colorfulWords"),
+      check("smoothLines"),
+    ] }, { label: named("pref-highlightWord"), items: hlChoices.map(([v, name]) => ({ kind: "radio", id: "hl:" + v, label: name, checked: hl === v, pick: () => save("highlightWord", v) })) },
+    { label: named("pref-wordEffect"), items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
   },
 
   pace() {
@@ -284,11 +301,10 @@ const LISTS = {
     const wpm = Math.max(5, Math.min(300, Number(p.paceCaretWpm) || 60));
     /* Shown in the person's speed unit; kept in wpm. */
     const unit = speedUnit();
-    const choices = [["off", "Off"], ["best", "My personal best"], ["last", "My last run"], ["today", "My average today"], ["custom", `A set speed: ${speedText(wpm, unit)}`]];
     /* Settings has two more; one of them in use shows here too. */
-    if (now === "average") choices.splice(1, 0, ["average", "My average"]);
-    if (now === "tag") choices.splice(1, 0, ["tag", "My best with a tag"]);
-    const groups = [{ label: "Pace cursor", hideLabel: true, items: choices.map(([v, name]) => ({ kind: "radio", id: "pace:" + v, label: name, checked: now === v, pick: () => save("paceCaret", v) })) }];
+    const values = ["off", ...(now === "average" || now === "tag" ? [now] : []), "best", "last", "today", "custom"];
+    const list = choices("pref-paceCaret", values).map(([v, name]) => [v, v === "custom" ? `${name}: ${speedText(wpm, unit)}` : name]);
+    const groups = [{ label: named("pref-paceCaret"), hideLabel: true, items: list.map(([v, name]) => ({ kind: "radio", id: "pace:" + v, label: name, checked: now === v, pick: () => save("paceCaret", v) })) }];
     if (now === "custom") {
       /* The speed itself, five wpm at a time (or the unit's own step),
          within Settings' limits. */
@@ -296,7 +312,7 @@ const LISTS = {
       const shown = speedNumber(wpm, unit);
       const step = (d) => save("paceCaretWpm", Math.max(5, Math.min(300, inputWpm(Math.round((shown + d) * 10) / 10, unit))));
       const stepText = `${unitValueText(by, unit)} ${unit}`;
-      groups.push({ label: "Speed", hideLabel: true, row: true, items: [
+      groups.push({ label: named("pref-paceCaretWpm"), hideLabel: true, row: true, items: [
         { kind: "action", id: "pace:slower", label: "Slower", ariaLabel: `${stepText} slower`, icon: "minus", disabled: wpm <= 5, pick: () => step(-by) },
         { kind: "action", id: "pace:faster", label: "Faster", ariaLabel: `${stepText} faster`, icon: "plus", disabled: wpm >= 300, pick: () => step(by) },
       ] });
@@ -407,6 +423,10 @@ export function mountQuickSettings({ menu, change } = {}) {
 
   function open(id, focusWhere = "start") {
     if (openId === id) return;
+    /* The words are asked for as the More menu opens (sync, below), so
+       they are nearly always here; a list pressed before they arrive
+       opens when they do. */
+    if (!copy) { askCopy().then((m) => { if (m) open(id, focusWhere); }); return; }
     if (openId) close(false);
     const pp = parts(id);
     if (!pp) return;
@@ -519,6 +539,7 @@ export function mountQuickSettings({ menu, change } = {}) {
       group.hidden = running;
       menu.toggleAttribute("data-qs-hidden", running);
       if (running) close(false);
+      if (!running) askCopy();
       if (!running) askThemeNames().then(() => { if (openId === "theme") redraw(); });
       if (!running) import("../own-picture.js").then((m) => m.hasOwnPicture(getActiveId())).then((has) => {
         if (has === ownKept) return;

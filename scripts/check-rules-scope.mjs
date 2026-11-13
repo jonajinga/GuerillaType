@@ -48,6 +48,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
+import { copyInPlace } from "./lib/settings-copy-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -107,7 +108,9 @@ console.log("\nB. the profile, and where the groups are named");
   chk(same(groups.map((g) => g.id), R.RULE_GROUP_IDS), "the pages' list of groups is the code's (src/_data/ruleGroups.js)");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(shell), "Test rules lists the groups from it");
-  const page = pageSource("src/settings.njk");
+  /* The settings' sentences are printed from util/settings-copy.js;
+     copyInPlace puts them back, as the page is built. */
+  const page = copyInPlace(pageSource("src/settings.njk"));
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(page) && /id="pref-failRulesAlso"/.test(page), "and so does the row in Settings, with its hidden list");
   const sp = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-failRulesAlso": "",/.test(sp) && /"pref-failRulesAlso": "[^"]+lessons[^"]*"/.test(sp), "the row has its one default (none) and its search words");

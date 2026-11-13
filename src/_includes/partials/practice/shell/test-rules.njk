@@ -16,21 +16,21 @@
       <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert, and master. Settings has the same switches.</p>
 
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
-        <legend>Assists</legend>
+        <legend>{{ settingsCopy.title("assists") | safe }}</legend>
         <p class="rules-dialog__hint" id="tt-rules-assists-hint">Any assist makes a test assisted.</p>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Forgive errors</span><span class="rules-row__hint">Miss a letter and type the next one, and the test counts the miss and carries on.</span></span><span class="toggle"><input type="checkbox" name="forgiveErrors"><span class="toggle__track"></span></span></label>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Space skips words</span><span class="rules-row__hint">A space in the middle of a word jumps to the next one.</span></span><span class="toggle"><input type="checkbox" name="spaceSkipsWords"><span class="toggle__track"></span></span></label>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Ignore capitalization</span><span class="rules-row__hint">A and a count as the same key.</span></span><span class="toggle"><input type="checkbox" name="ignoreCapitalization"><span class="toggle__track"></span></span></label>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Skip punctuation</span><span class="rules-row__hint">Punctuation in the text is typed for you.</span></span><span class="toggle"><input type="checkbox" name="skipPunctuation"><span class="toggle__track"></span></span></label>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Lazy mode</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-forgiveErrors") | safe }}</span><span class="rules-row__hint">Miss a letter and type the next one, and the test counts the miss and carries on.</span></span><span class="toggle"><input type="checkbox" name="forgiveErrors"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-spaceSkipsWords") | safe }}</span><span class="rules-row__hint">A space in the middle of a word jumps to the next one.</span></span><span class="toggle"><input type="checkbox" name="spaceSkipsWords"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-ignoreCapitalization") | safe }}</span><span class="rules-row__hint">A and a count as the same key.</span></span><span class="toggle"><input type="checkbox" name="ignoreCapitalization"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-skipPunctuation") | safe }}</span><span class="rules-row__hint">Punctuation in the text is typed for you.</span></span><span class="toggle"><input type="checkbox" name="skipPunctuation"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-lazyMode") | safe }}</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
       </fieldset>
 
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-diff-hint">
-        <legend>Difficulty</legend>
+        <legend>{{ settingsCopy.label("pref-difficulty") | safe }}</legend>
         <p class="rules-dialog__hint" id="tt-rules-diff-hint">For tests, and for the practice you add below.</p>
-        <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>Normal</span></label>
-        <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>Expert: fail on a word left with an error</span></label>
-        <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>Master: fail on the first wrong key</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>{{ settingsCopy.choice("pref-difficulty", "normal") | safe }}</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>{{ settingsCopy.choice("pref-difficulty", "expert") | safe }}</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>{{ settingsCopy.choice("pref-difficulty", "master") | safe }}</span></label>
       </fieldset>
 
       <fieldset class="rules-dialog__set">
@@ -44,7 +44,7 @@
          typing-engine.js): a wrong key that erases itself, and capitals
          judged by their Shift. The same fields Settings writes. #}
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-erase-hint">
-        <legend>Delete on error</legend>
+        <legend>{{ settingsCopy.label("pref-deleteOnError") | safe }}</legend>
         <p class="rules-dialog__hint" id="tt-rules-erase-hint">A wrong key still counts as a mistake, and then erases itself, so you type it again.</p>
         <label class="rules-choice"><input type="radio" name="deleteOnError" value="off"><span>Off</span></label>
         <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter</span></label>
@@ -56,7 +56,7 @@
 
       <fieldset class="rules-dialog__set">
         <legend>Capitals</legend>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Opposite-hand Shift</span><span class="rules-row__hint">A capital counts only when you hold the Shift on the other hand from its letter. A test with it is strict, unless it is assisted, expert or master.</span></span><span class="toggle"><input type="checkbox" name="oppositeShift"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-oppositeShift") | safe }}</span><span class="rules-row__hint">A capital counts only when you hold the Shift on the other hand from its letter. A test with it is strict, unless it is assisted, expert or master.</span></span><span class="toggle"><input type="checkbox" name="oppositeShift"><span class="toggle__track"></span></span></label>
       </fieldset>
 
       <fieldset class="rules-dialog__set">
@@ -81,7 +81,7 @@
          RULE_GROUPS, through _data/ruleGroups.js). One switch per kind
          of practice, the same field Settings writes. #}
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-also-hint">
-        <legend>Difficulty and minimums in practice</legend>
+        <legend>{{ settingsCopy.label("pref-failRulesAlso") | safe }}</legend>
         <p class="rules-dialog__hint" id="tt-rules-also-hint">They always apply to tests. Check any practice they should apply to as well.</p>
         {%- for g in ruleGroups %}
         <label class="rules-choice"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
@@ -90,7 +90,7 @@
 
       <fieldset class="rules-dialog__set">
         <legend>Spaces</legend>
-        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Strict space</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">{{ settingsCopy.label("pref-strictSpace") | safe }}</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
       </fieldset>
 
       <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>

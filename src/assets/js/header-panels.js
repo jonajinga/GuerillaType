@@ -34,6 +34,12 @@ import { favoriteThemes } from "./theme-auto.js";
 import { isCustomThemeChoice } from "./util/custom-theme.js";
 import { toast, htmlEscape } from "./util/dom.js";
 import { icon } from "./util/icons.js";
+/* The words of the settings these panels hold, from the one file that
+   has them (util/settings-copy.js), in the words it keeps for the
+   header where they differ from the Settings page. This file is loaded
+   at the first press, so that one comes with it and not with the page. */
+import { controls as COPY, labelOf, titleOf } from "./util/settings-copy.js";
+const named = (id) => labelOf(id, "header");
 
 /* The panels' styles, put in the page at the first press (they used to
    be in global.css, which has a budget of 40 KB compressed). */
@@ -66,15 +72,15 @@ function soundHtml() {
   const playing = bgStatus().playing;
   const twin = (r) => (SOUND_THEMES.some((t) => t !== r && t.name === r.name) && r.kind === "recorded" ? `${r.name}, recorded` : r.name);
   return `
-    <h2 class="hpanel__title" id="hpanel-sound-title">Sound</h2>
-    <div class="hpanel__field"><label for="hp-key">Key sound</label><select id="hp-key" data-hp="soundTheme">${options(SOUND_THEMES, key, twin)}</select></div>
-    <div class="hpanel__field"><label for="hp-vol">Key sound volume <output for="hp-vol" data-hp-out="hp-vol">${pct(vol)}</output></label><input type="range" id="hp-vol" min="0" max="1" step="0.05" value="${vol}" data-hp="soundVolume"${key === "off" ? " disabled" : ""}></div>
-    <div class="hpanel__field"><label for="hp-err">Error sound</label><select id="hp-err" data-hp="errorSound">${options(ERROR_SOUNDS, err)}</select></div>
-    <div class="hpanel__field"><label for="hp-bg">Background sound</label><select id="hp-bg" data-hp="bgSound">${options(BG_SOUNDS, bg.sound, bgName)}</select></div>
+    <h2 class="hpanel__title" id="hpanel-sound-title">${titleOf("sound")}</h2>
+    <div class="hpanel__field"><label for="hp-key">${named("pref-soundTheme")}</label><select id="hp-key" data-hp="soundTheme">${options(SOUND_THEMES, key, twin)}</select></div>
+    <div class="hpanel__field"><label for="hp-vol">${named("pref-soundVolume")} <output for="hp-vol" data-hp-out="hp-vol">${pct(vol)}</output></label><input type="range" id="hp-vol" min="0" max="1" step="0.05" value="${vol}" data-hp="soundVolume"${key === "off" ? " disabled" : ""}></div>
+    <div class="hpanel__field"><label for="hp-err">${named("pref-errorSound")}</label><select id="hp-err" data-hp="errorSound">${options(ERROR_SOUNDS, err)}</select></div>
+    <div class="hpanel__field"><label for="hp-bg">${named("pref-bgSound")}</label><select id="hp-bg" data-hp="bgSound">${options(BG_SOUNDS, bg.sound, bgName)}</select></div>
     <div class="hpanel__row">
       <button type="button" class="btn btn--small" data-hp-act="bg-toggle"${bg.sound === "off" ? " disabled" : ""}>${icon(playing ? "pause" : "play")}<span>${playing ? "Pause" : "Play"}</span></button>
     </div>
-    <div class="hpanel__field"><label for="hp-bgvol">Background volume <output for="hp-bgvol" data-hp-out="hp-bgvol">${pct(bg.volume)}</output></label><input type="range" id="hp-bgvol" min="0" max="1" step="0.05" value="${bg.volume}" data-hp="bgVolume"${bg.sound === "off" ? " disabled" : ""}></div>
+    <div class="hpanel__field"><label for="hp-bgvol">${named("pref-bgVolume")} <output for="hp-bgvol" data-hp-out="hp-bgvol">${pct(bg.volume)}</output></label><input type="range" id="hp-bgvol" min="0" max="1" step="0.05" value="${bg.volume}" data-hp="bgVolume"${bg.sound === "off" ? " disabled" : ""}></div>
     <a class="hpanel__more" href="/settings/#sound">All sound settings</a>`;
 }
 function wireSound(root, redraw) {
@@ -142,13 +148,13 @@ function themeHtml() {
   const rnd = ["off", "any", "light", "dark", "favorites"].includes(p.randomTheme) ? p.randomTheme : "off";
   const radio = (v, label) => `<label class="hpanel__radio"><input type="radio" name="hp-show" value="${v}"${show === v ? " checked" : ""}> ${label}</label>`;
   return `
-    <h2 class="hpanel__title" id="hpanel-theme-title">Theme</h2>
+    <h2 class="hpanel__title" id="hpanel-theme-title">${titleOf("theme")}</h2>
     <fieldset class="hpanel__set"><legend>Show</legend><div class="hpanel__radios">${radio("light", "Light")}${radio("dark", "Dark")}</div></fieldset>
-    <label class="hpanel__radio"><input type="checkbox" id="hp-follow"${follow ? " checked" : ""}> Follow my system</label>
+    <label class="hpanel__radio"><input type="checkbox" id="hp-follow"${follow ? " checked" : ""}> ${named("pref-themeFollowSystem")}</label>
     <div class="hpanel__field"><label for="hp-light">Light theme</label><select id="hp-light" data-hp-side="light">${sideSelect("light")}</select></div>
     <div class="hpanel__field"><label for="hp-dark">Dark theme</label><select id="hp-dark" data-hp-side="dark">${sideSelect("dark")}</select></div>
     <div class="hpanel__field"><label for="hp-find">Find a theme</label><input type="search" id="hp-find" autocomplete="off" spellcheck="false" aria-describedby="hp-find-count" placeholder="Name of a theme"><p class="hpanel__count" id="hp-find-count" aria-live="polite"></p><ul class="hpanel__found" data-hp-found></ul></div>
-    <div class="hpanel__field"><label for="hp-rnd">Random theme after each run</label><select id="hp-rnd" data-hp="randomTheme">${options([{ id: "off", name: "Off" }, { id: "any", name: "Any theme" }, { id: "light", name: "A light theme" }, { id: "dark", name: "A dark theme" }, { id: "favorites", name: "One of my favorites" }], rnd)}</select></div>
+    <div class="hpanel__field"><label for="hp-rnd">${named("pref-randomTheme")}</label><select id="hp-rnd" data-hp="randomTheme">${options(COPY["pref-randomTheme"].choices.map((c) => ({ id: c.value, name: c.label })), rnd)}</select></div>
     <a class="hpanel__more" href="/settings/#theme">All look settings</a>`;
 }
 /* Put a theme on its side: on screen when that side shows, else kept

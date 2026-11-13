@@ -1,14 +1,14 @@
 {# ═══════════════════════════ Profile and data ═══════════════════════════ #}
 <section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
 <header class="settings-section__head">
-  <h2 id="profile-and-data-title" tabindex="-1">Profile and data</h2>
-  <p class="settings-section__sub">Your profiles on this device, presets, backups, and starting over.</p>
+  <h2 id="profile-and-data-title" tabindex="-1">{{ settingsCopy.title("profile-and-data") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("profile-and-data") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
     <header class="settings-card__head">
-      <h3 class="settings-group__title">Profiles</h3>
-      <p class="settings-card__sub">Each profile keeps its own data on this device.</p>
+      <h3 class="settings-group__title">{{ settingsCopy.title("profiles") | safe }}</h3>
+      <p class="settings-card__sub">{{ settingsCopy.sub("profiles") | safe }}</p>
     </header>
 
     <div class="settings-card__field">
@@ -33,8 +33,8 @@
      sentence below names them. #}
   <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
     <header class="settings-card__head">
-      <h3 class="settings-group__title">Presets</h3>
-      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
+      <h3 class="settings-group__title">{{ settingsCopy.title("presets") | safe }}</h3>
+      <p class="settings-card__sub">{{ settingsCopy.sub("presets") | safe }}</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -70,8 +70,8 @@
   <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
     <div class="settings-card__backup">
       <div class="settings-card__backup-text">
-        <h3 class="settings-group__title">Backup and transfer</h3>
-        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result{% if site.accounts.enabled %}, or add a profile to your account{% endif %}. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
+        <h3 class="settings-group__title">{{ settingsCopy.title("backup") | safe }}</h3>
+        <p class="settings-card__sub">{{ settingsCopy.sub("backup") | safe }}</p>
       </div>
       <div class="settings-card__backup-actions">
         <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>
@@ -103,8 +103,8 @@
   </div>
 
   <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
-    <h3 class="settings-group__title">Start over</h3>
-    <p class="settings-group__sub">These cannot be undone.</p>
+    <h3 class="settings-group__title">{{ settingsCopy.title("start-over") | safe }}</h3>
+    <p class="settings-group__sub">{{ settingsCopy.sub("start-over") | safe }}</p>
     <div class="settings__row">
       <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
       <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>

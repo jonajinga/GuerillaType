@@ -9,8 +9,8 @@
      src/_data/site.js. Wired by assets/js/pages/account-panel.js. #}
   <div class="settings__group settings-card" id="account-card">
     <header class="settings-card__head">
-      <h2 id="account-title" tabindex="-1">Account</h2>
-      <p class="settings-card__sub">Optional. Everything on this site keeps working signed out, and nothing here is locked behind an account.</p>
+      <h2 id="account-title" tabindex="-1">{{ settingsCopy.title("account") | safe }}</h2>
+      <p class="settings-card__sub">{{ settingsCopy.sub("account") | safe }}</p>
     </header>
 
     <p id="account-error" class="settings-card__notice" data-kind="error" role="alert" hidden></p>
@@ -98,7 +98,7 @@
         <span class="settings-card__label">Public profile</span>
         <div class="settings-card__sync">
           <div class="settings__row settings-card__switch">
-            <span><span id="account-public-toggle-name">Show a public profile</span></span>
+            <span><span id="account-public-toggle-name">{{ settingsCopy.label("account-public-toggle") | safe }}</span></span>
             <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
           </div>
           <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have. Under Show on my page you choose the rest: your best wpm and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first; the books you typed in, your achievements and your favorites, each off until you choose it. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
@@ -131,7 +131,7 @@
             <label><input type="checkbox" data-pub-part="favorites"> My favorites</label>
             <div class="settings-card__favs" id="account-public-favs" hidden>
               <label>Book <select data-pub-fav="book"><option value="">None</option></select></label>
-              <label>Keyboard layout <select data-pub-fav="layout"><option value="">None</option></select></label>
+              <label>{{ settingsCopy.label("set-layout", "plain") | safe }} <select data-pub-fav="layout"><option value="">None</option></select></label>
               <label>Language <select data-pub-fav="lang"><option value="">None</option></select></label>
               <label>Test modifiers <select data-pub-fav="mod0" aria-label="First favorite test modifier"><option value="">None</option></select></label>
               <select data-pub-fav="mod1" aria-label="Second favorite test modifier"><option value="">None</option></select>

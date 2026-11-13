@@ -1,18 +1,18 @@
 {# ═══════════════════════════ Look ═══════════════════════════ #}
 <section class="settings-section" id="look" aria-labelledby="look-title" data-contents-level="1">
 <header class="settings-section__head">
-  <h2 id="look-title" tabindex="-1">Look</h2>
-  <p class="settings-section__sub">The colors of the whole site, and a picture behind it.</p>
+  <h2 id="look-title" tabindex="-1">{{ settingsCopy.title("look") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("look") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group" id="theme" data-contents-level="2">
-    <h3 class="settings-group__title">Theme</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("theme") | safe }}</h3>
     <div class="settings__row">
       <span>Light / dark<span class="field__hint">Switches between your light theme and your dark theme, as the button in the header does. Each keeps the theme you last chose for it.</span></span>
       <button type="button" class="btn btn--small" onclick="window.toggleTheme && window.toggleTheme()">Toggle</button>
     </div>
     <div class="settings__row">
-      <span><span id="pref-themeFollowSystem-name">Follow my system</span><span class="field__hint" id="pref-themeFollowSystem-hint">When your device switches between light and dark, the site switches to your light theme or your dark theme with it.</span></span>
+      <span><span id="pref-themeFollowSystem-name">{{ settingsCopy.label("pref-themeFollowSystem") | safe }}</span><span class="field__hint" id="pref-themeFollowSystem-hint">{{ settingsCopy.hint("pref-themeFollowSystem") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-themeFollowSystem" aria-labelledby="pref-themeFollowSystem-name" aria-describedby="pref-themeFollowSystem-hint"><span class="toggle__track"></span></label>
     </div>
   {#- The theme grid is one setting: the row above it says which theme is
@@ -54,15 +54,11 @@
   </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-randomTheme">Random theme after each run</label>
+        <label for="pref-randomTheme">{{ settingsCopy.label("pref-randomTheme") | safe }}</label>
         <select id="pref-randomTheme" aria-describedby="pref-randomTheme-hint">
-          <option value="off">Off</option>
-          <option value="any">Any theme</option>
-          <option value="light">A light theme</option>
-          <option value="dark">A dark theme</option>
-          <option value="favorites">One of my favorites</option>
+          {{ settingsCopy.options("pref-randomTheme") | safe }}
         </select>
-        <span class="field__hint" id="pref-randomTheme-hint">Each time a run is saved, the site changes to a theme picked at random from this set. With Follow my system on, it picks only themes of the kind your system shows.</span>
+        <span class="field__hint" id="pref-randomTheme-hint">{{ settingsCopy.hint("pref-randomTheme") | safe }}</span>
       </div>
     </div>
   </div>
@@ -79,20 +75,20 @@
      the picture, live on this page too. Off by default. The dimming and
      blur rows show only once a picture is chosen. #}
   <div class="settings__group settings-group" id="background-settings" data-contents-level="2">
-    <h3 class="settings-group__title">Background</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("background-settings") | safe }}</h3>
     <div class="settings__row settings__row--block" id="pref-background-row">
       <div class="field">
-        <label id="pref-background-label" for="pref-background">Picture behind the page</label>
+        <label id="pref-background-label" for="pref-background">{{ settingsCopy.label("pref-background") | safe }}</label>
         <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
           {#- None first: a new profile's select shows it before any script. -#}
-          <option value="">None</option>
-          <option value="own">Your picture</option>
-          <option value="url">A picture from an address</option>
+          <option value="">{{ settingsCopy.choice("pref-background", "") | safe }}</option>
+          <option value="own">{{ settingsCopy.choice("pref-background", "own") | safe }}</option>
+          <option value="url">{{ settingsCopy.choice("pref-background", "url") | safe }}</option>
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
           <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. Then {{ spaceBackgrounds.length }} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.</span>
+        <span class="field__hint" id="pref-background-hint">{{ settingsCopy.hint("pref-background", { pictures: backgrounds.length, space: spaceBackgrounds.length, covers: coverSheets.total | num }) | safe }}</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -134,70 +130,68 @@
        without a picture, since it can put one on. #}
     <div class="settings__row" id="pref-randomBackground-row">
       <div class="field">
-        <label for="pref-randomBackground">Random picture after each run</label>
+        <label for="pref-randomBackground">{{ settingsCopy.label("pref-randomBackground") | safe }}</label>
         <select id="pref-randomBackground" aria-describedby="pref-randomBackground-hint">
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.</span>
+        <span class="field__hint" id="pref-randomBackground-hint">{{ settingsCopy.hint("pref-randomBackground") | safe }}</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>
       <div class="field">
-        <label for="pref-backgroundDim">Dimming</label>
+        <label for="pref-backgroundDim">{{ settingsCopy.label("pref-backgroundDim") | safe }}</label>
         <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
           {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.</span>
+        <span class="field__hint" id="pref-backgroundDim-hint">{{ settingsCopy.hint("pref-backgroundDim") | safe }}</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundBlur-row" hidden>
       <div class="field">
-        <label for="pref-backgroundBlur">Blur</label>
+        <label for="pref-backgroundBlur">{{ settingsCopy.label("pref-backgroundBlur") | safe }}</label>
         <select id="pref-backgroundBlur" aria-describedby="pref-backgroundBlur-hint">
           {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundBlur-hint">Softens the picture, so it pulls the eye away from the text less.</span>
+        <span class="field__hint" id="pref-backgroundBlur-hint">{{ settingsCopy.hint("pref-backgroundBlur") | safe }}</span>
       </div>
     </div>
     {# The picture's brightness, saturation and opacity (backdrop.js), for
        any picture, shown with the dimming and blur once one is chosen. #}
     <div class="settings__row" id="pref-backgroundBrightness-row" hidden>
       <div class="field">
-        <label for="pref-backgroundBrightness">Brightness</label>
+        <label for="pref-backgroundBrightness">{{ settingsCopy.label("pref-backgroundBrightness") | safe }}</label>
         <select id="pref-backgroundBrightness" aria-describedby="pref-backgroundBrightness-hint">
           {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundBrightness-hint">Makes the picture darker or brighter.</span>
+        <span class="field__hint" id="pref-backgroundBrightness-hint">{{ settingsCopy.hint("pref-backgroundBrightness") | safe }}</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundSaturation-row" hidden>
       <div class="field">
-        <label for="pref-backgroundSaturation">Saturation</label>
+        <label for="pref-backgroundSaturation">{{ settingsCopy.label("pref-backgroundSaturation") | safe }}</label>
         <select id="pref-backgroundSaturation" aria-describedby="pref-backgroundSaturation-hint">
           {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundSaturation-hint">How strong the picture's colors are, from gray to much richer.</span>
+        <span class="field__hint" id="pref-backgroundSaturation-hint">{{ settingsCopy.hint("pref-backgroundSaturation") | safe }}</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundOpacity-row" hidden>
       <div class="field">
-        <label for="pref-backgroundOpacity">Opacity</label>
+        <label for="pref-backgroundOpacity">{{ settingsCopy.label("pref-backgroundOpacity") | safe }}</label>
         <select id="pref-backgroundOpacity" aria-describedby="pref-backgroundOpacity-hint">
           {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundOpacity-hint">Lets the page color show through the picture, under the dimming. Text keeps its contrast whatever you choose here, except under None.</span>
+        <span class="field__hint" id="pref-backgroundOpacity-hint">{{ settingsCopy.hint("pref-backgroundOpacity") | safe }}</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundFit-row" hidden>
       <div class="field">
-        <label for="pref-backgroundFit">Fit</label>
+        <label for="pref-backgroundFit">{{ settingsCopy.label("pref-backgroundFit") | safe }}</label>
         <select id="pref-backgroundFit" aria-describedby="pref-backgroundFit-hint">
-          <option value="cover" selected>Cover: fill the window, cutting off what does not fit</option>
-          <option value="contain">Contain: the whole picture, with the page color around it</option>
-          <option value="stretch">Stretch: fill the window, out of proportion</option>
+          {{ settingsCopy.options("pref-backgroundFit", "cover") | safe }}
         </select>
-        <span class="field__hint" id="pref-backgroundFit-hint">How the picture fits the window.</span>
+        <span class="field__hint" id="pref-backgroundFit-hint">{{ settingsCopy.hint("pref-backgroundFit") | safe }}</span>
       </div>
     </div>
     {# A picture from an address (the owner's decision of 9 November
@@ -205,18 +199,18 @@
        costs. backdrop.js shows it with no referrer. #}
     <div class="settings__row" id="pref-backgroundUrl-row">
       <div class="field">
-        <label for="pref-backgroundUrl">A picture from an address</label>
+        <label for="pref-backgroundUrl">{{ settingsCopy.label("pref-backgroundUrl") | safe }}</label>
         <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-hint">
         <p class="own-picture__actions"><button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button></p>
-        <span class="field__hint" id="pref-backgroundUrl-hint">The address of a picture on another site, starting https://. Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit. This site never sees the picture.</span>
+        <span class="field__hint" id="pref-backgroundUrl-hint">{{ settingsCopy.hint("pref-backgroundUrl") | safe }}</span>
         <p class="field__hint" id="pref-backgroundUrl-status" role="status"></p>
       </div>
     </div>
   </div>
 
   <div class="settings__group settings-group" id="own-theme" data-contents-level="2">
-    <h3 class="settings-group__title">Your own theme</h3>
-    <p class="settings-group__sub">Build a palette of your own. The page changes as you pick the colors; save it when you like what you see.</p>
+    <h3 class="settings-group__title">{{ settingsCopy.title("own-theme") | safe }}</h3>
+    <p class="settings-group__sub">{{ settingsCopy.sub("own-theme") | safe }}</p>
   <details class="settings-more" id="theme-builder-more">
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Build a theme</summary>
     <div class="theme-builder" id="theme-builder">

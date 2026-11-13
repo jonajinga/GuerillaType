@@ -31,7 +31,12 @@
         achievement names and descriptions;
      J. every string a reader sees in the stats, sync, leaderboard and
         account scripts (1 November 2026): not only their messages, as
-        in F, but their table cells, tooltips, empty states and labels.
+        in F, but their table cells, tooltips, empty states and labels;
+     N. the words of every setting (src/assets/js/util/settings-copy.js,
+        13 November 2026): the Settings page, Test rules, Quick settings
+        and the header's panels print each name, explanation and choice
+        from that file, so they are read there, and its headings are
+        read with the other headings in K.
    Public-domain texts, quotes, lesson texts, word lists and the like are
    never checked: they are typed as their authors wrote them. A phrase
    that only looks like a broken rule (a sign-in session, a proper name)
@@ -368,6 +373,11 @@ console.log("\nK. headings");
     return rest.length >= 2 && rest.every((x) => /^[A-Z]/.test(x));
   };
   const heads = [];
+  /* A heading the Settings page prints from the settings' words. */
+  {
+    const C = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);
+    for (const c of C.categories) { heads.push(["settings-copy.js", c.title]); for (const g of c.groups) if (g.title) heads.push(["settings-copy.js", g.title]); }
+  }
   for (const p of pages) {
     const src = read(p).replace(/^---\n[\s\S]*?\n---\n/, "").replace(/{#[\s\S]*?#}/g, " ").replace(/<!--[\s\S]*?-->/g, " ").replace(/<script[\s\S]*?<\/script>/gi, " ");
     for (const m of src.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)) heads.push([p, m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()]);
@@ -427,6 +437,36 @@ console.log("\nM. the facts");
   const items = M.facts.map((f) => [`facts.json ${f.id}`, f.text]);
   chk(items.length >= 100, `the facts are read (${items.length})`);
   area("every fact keeps the voice", items);
+}
+
+console.log("\nN. the words of the settings");
+{
+  /* Every string a reader sees from util/settings-copy.js: each
+     category's and group's heading and the line under it, and each
+     control's name, the names other places use for it, its explanation
+     (in both builds) and its choices. Read as a template's text is: tags
+     and code dropped, and a number the template counts ({fonts}) read
+     as a number. */
+  const C = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);
+  const words = (s) => String(s).replace(/<code>[\s\S]*?<\/code>/gi, " code ").replace(/<kbd>[\s\S]*?<\/kbd>/gi, " key ").replace(/<[^>]+>/g, " ")
+    .replace(/\{\w+\}/g, "12").replace(/&nbsp;|&middot;|&amp;|&hellip;|&times;|&rsquo;/g, " ").replace(/\s+/g, " ").trim();
+  const items = [];
+  const add = (where, s) => { if (typeof s === "string" && s) items.push([`settings-copy.js ${where}`, words(s)]); };
+  for (const c of C.categories) {
+    add(`${c.id} title`, c.title); add(`${c.id} sub`, c.sub);
+    for (const g of c.groups) {
+      for (const k of ["title", "shortLabel", "sub", "subAccounts", "footnote"]) add(`${g.id} ${k}`, g[k]);
+      for (const [id, x] of Object.entries(g.controls)) {
+        for (const k of ["label", "shortLabel", "startLabel", "headerLabel", "spoken", "hint", "hintAccounts"]) add(`${id} ${k}`, x[k]);
+        for (const n of x.oldNames) add(`${id} old name`, n);
+        for (const o of x.choices || []) { add(`${id} choice ${o.value}`, o.label); add(`${id} choice ${o.value}, short`, o.short); if (o.group) add(`${id} choices' heading`, o.group); }
+      }
+    }
+  }
+  for (const r of C.renames) add(`rename to`, r.to);
+  chk(items.length > 700, `the settings' names, explanations and choices are read (${items.length})`);
+  area("every word of a setting keeps the voice", items);
+  if (REPORT) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${text.slice(0, 200)}`); }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

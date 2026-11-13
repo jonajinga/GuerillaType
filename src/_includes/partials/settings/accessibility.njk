@@ -1,21 +1,19 @@
 {# ═══════════════════════════ Accessibility ═══════════════════════════ #}
 <section class="settings-section" id="accessibility" aria-labelledby="accessibility-title" data-contents-level="1">
 <header class="settings-section__head">
-  <h2 id="accessibility-title" tabindex="-1">Accessibility</h2>
-  <p class="settings-section__sub">For screen readers and speech input, and links to the settings that make the text easier to read.</p>
+  <h2 id="accessibility-title" tabindex="-1">{{ settingsCopy.title("accessibility") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("accessibility") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group" id="screen-reader" data-contents-level="2">
-    <h3 class="settings-group__title">Screen reader</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("screen-reader") | safe }}</h3>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-readAloud">Read the test aloud</label>
+        <label for="pref-readAloud">{{ settingsCopy.label("pref-readAloud") | safe }}</label>
         <select id="pref-readAloud" aria-describedby="pref-readAloud-hint">
-          <option value="words">Each word as you reach it</option>
-          <option value="words-errors">Each word, and every mistake</option>
-          <option value="results">Nothing while you type</option>
+          {{ settingsCopy.options("pref-readAloud") | safe }}
         </select>
-        <span class="field__hint" id="pref-readAloud-hint">What a screen reader says while you type. The start and the end of a test are always said; your speed is never read out during it.</span>
+        <span class="field__hint" id="pref-readAloud-hint">{{ settingsCopy.hint("pref-readAloud") | safe }}</span>
       </div>
     </div>
   </div>
@@ -25,41 +23,37 @@
       rate and the volume by settings-speech.js, which fills the voices
       from the browser. -#}
   <div class="settings__group settings-group" id="spoken-words" data-contents-level="2">
-    <h3 class="settings-group__title">Spoken words</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("spoken-words") | safe }}</h3>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-speech">Read aloud while you type</label>
+        <label for="pref-speech">{{ settingsCopy.label("pref-speech") | safe }}</label>
         <select id="pref-speech" aria-describedby="pref-speech-hint">
-          <option value="off" selected>Off</option>
-          <option value="words">Each word as you reach it</option>
-          <option value="lesson-keys">Each key and its finger in lessons and drills, each word elsewhere</option>
-          <option value="keys">Each key and its finger, in every test</option>
-          <option value="sentences">Each sentence before you type it</option>
+          {{ settingsCopy.options("pref-speech", "off") | safe }}
         </select>
-        <span class="field__hint" id="pref-speech-hint">Your browser reads the text in a voice on this device, so nothing you type leaves it. With this on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test and leaving the page stop it.</span>
+        <span class="field__hint" id="pref-speech-hint">{{ settingsCopy.hint("pref-speech") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-speechVoice">Voice</label>
+        <label for="pref-speechVoice">{{ settingsCopy.label("pref-speechVoice") | safe }}</label>
         <select id="pref-speechVoice" aria-describedby="pref-speechVoice-hint">
-          <option value="" selected>The browser's choice</option>
+          {{ settingsCopy.options("pref-speechVoice", "") | safe }}
         </select>
-        <span class="field__hint" id="pref-speechVoice-hint">The voices on this device for the language of your word list. Each language keeps its own choice.</span>
+        <span class="field__hint" id="pref-speechVoice-hint">{{ settingsCopy.hint("pref-speechVoice") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-speechRate">Speaking rate <output id="pref-speechRate-out" class="field__out" for="pref-speechRate"></output></label>
+        <label for="pref-speechRate">{{ settingsCopy.label("pref-speechRate") | safe }} <output id="pref-speechRate-out" class="field__out" for="pref-speechRate"></output></label>
         <input type="range" id="pref-speechRate" min="50" max="200" step="10" value="100" aria-describedby="pref-speechRate-hint">
-        <span class="field__hint" id="pref-speechRate-hint">How fast the voice speaks, from half its usual rate to twice it.</span>
+        <span class="field__hint" id="pref-speechRate-hint">{{ settingsCopy.hint("pref-speechRate") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-speechVolume">Speaking volume <output id="pref-speechVolume-out" class="field__out" for="pref-speechVolume"></output></label>
+        <label for="pref-speechVolume">{{ settingsCopy.label("pref-speechVolume") | safe }} <output id="pref-speechVolume-out" class="field__out" for="pref-speechVolume"></output></label>
         <input type="range" id="pref-speechVolume" min="0" max="100" step="10" value="100" aria-describedby="pref-speechVolume-hint">
-        <span class="field__hint" id="pref-speechVolume-hint">The voice's volume, apart from the typing sounds.</span>
+        <span class="field__hint" id="pref-speechVolume-hint">{{ settingsCopy.hint("pref-speechVolume") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
@@ -71,19 +65,18 @@
   </div>
 
   <div class="settings__group settings-group" id="shortcuts" data-contents-level="2">
-    <h3 class="settings-group__title">Shortcuts</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("shortcuts") | safe }}</h3>
     <div class="settings__row">
-      <span><span id="pref-singleKeyShortcutsOff-name">Turn off the one-key shortcuts</span><span class="field__hint" id="pref-singleKeyShortcutsOff-hint">When you are not typing, the ? key opens the list of keyboard shortcuts and the / key opens search. Turn this on if they get in your way, or if you use speech input. Ctrl+/ still opens the list, and Ctrl+K still opens search.</span></span>
+      <span><span id="pref-singleKeyShortcutsOff-name">{{ settingsCopy.label("pref-singleKeyShortcutsOff") | safe }}</span><span class="field__hint" id="pref-singleKeyShortcutsOff-hint">{{ settingsCopy.hint("pref-singleKeyShortcutsOff") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-singleKeyShortcutsOff" aria-labelledby="pref-singleKeyShortcutsOff-name" aria-describedby="pref-singleKeyShortcutsOff-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-commandList">Command line list</label>
+        <label for="pref-commandList">{{ settingsCopy.label("pref-commandList") | safe }}</label>
         <select id="pref-commandList" aria-describedby="pref-commandList-hint">
-          <option value="flat" selected>One list: every setting and choice, found as you type</option>
-          <option value="menus">Menus: the sections of Settings first, then their settings, then a setting's choices</option>
+          {{ settingsCopy.options("pref-commandList", "flat") | safe }}
         </select>
-        <span class="field__hint" id="pref-commandList-hint">How the command line in Search (Ctrl+K) lists settings. With Menus, the empty field lists the sections; choose one to see its settings, and a list to see its choices. Typing still finds any setting by name.</span>
+        <span class="field__hint" id="pref-commandList-hint">{{ settingsCopy.hint("pref-commandList") | safe }}</span>
       </div>
     </div>
   </div>
@@ -91,14 +84,14 @@
   {#- Links, not copies: every setting lives in one place, and these
       take you to it. -#}
   <div class="settings__group settings-group" id="easier-to-read" data-contents-level="2">
-    <h3 class="settings-group__title">Easier to read</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("easier-to-read") | safe }}</h3>
     <ul class="settings-links">
-      <li><a href="#pref-typingFont">Typing font</a><span class="field__hint">Atkinson Hyperlegible, Lexend and Intel One Mono are made to be easy to read.</span></li>
-      <li><a href="#pref-fontSize">Typing font size</a><span class="field__hint">Larger text on the practice page.</span></li>
-      <li><a href="#pref-maxLineWidth">Line width</a><span class="field__hint">Shorter lines, so the eyes travel less.</span></li>
+      <li><a href="#pref-typingFont">{{ settingsCopy.label("pref-typingFont", "plain") | safe }}</a><span class="field__hint">Atkinson Hyperlegible, Lexend and Intel One Mono are made to be easy to read.</span></li>
+      <li><a href="#pref-fontSize">{{ settingsCopy.label("pref-fontSize", "plain") | safe }}</a><span class="field__hint">Larger text on the practice page.</span></li>
+      <li><a href="#pref-maxLineWidth">{{ settingsCopy.label("pref-maxLineWidth", "plain") | safe }}</a><span class="field__hint">Shorter lines, so the eyes travel less.</span></li>
       {%- set hc = [] %}{% for t in themes %}{% if "contrast" in t.id %}{% set hc = (hc.push(t.name), hc) %}{% endif %}{% endfor %}
-      <li><a href="#theme">Theme</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
-      <li><a href="#set-smooth-caret">Smooth cursor motion</a><span class="field__hint">Turn it off and the cursor jumps from letter to letter instead of gliding.</span></li>
+      <li><a href="#theme">{{ settingsCopy.title("theme") | safe }}</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
+      <li><a href="#set-smooth-caret">{{ settingsCopy.label("set-smooth-caret", "plain") | safe }}</a><span class="field__hint">Turn it off and the cursor jumps from letter to letter instead of gliding.</span></li>
     </ul>
   </div>
 </section>

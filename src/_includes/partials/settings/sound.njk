@@ -1,14 +1,14 @@
 {# ═══════════════════════════ Sound ═══════════════════════════ #}
 <section class="settings-section" id="sound" aria-labelledby="sound-title" data-contents-level="1">
 <header class="settings-section__head">
-  <h2 id="sound-title" tabindex="-1">Sound</h2>
-  <p class="settings-section__sub">Sounds for each key, for a mistake, for the end of a timed test, and a background sound. Sound starts off.</p>
+  <h2 id="sound-title" tabindex="-1">{{ settingsCopy.title("sound") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("sound") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group" id="sounds">
     <div class="settings__row">
       <div class="field">
-        <label for="pref-soundTheme">Sound theme</label>
+        <label for="pref-soundTheme">{{ settingsCopy.label("pref-soundTheme") | safe }}</label>
         {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
         <select id="pref-soundTheme" aria-describedby="pref-soundTheme-hint">
           {% for s in soundThemes %}{% if s.kind == "off" %}
@@ -21,7 +21,7 @@
             {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
           </optgroup>
         </select>
-        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.</span>
+        <span class="field__hint" id="pref-soundTheme-hint">{{ settingsCopy.hint("pref-soundTheme") | safe }}</span>
         {# The credit for the recorded set that is chosen, and word if
            its file could not be loaded. Filled by settings-boot.js. #}
         <p class="field__hint sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
@@ -31,39 +31,36 @@
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-errorSound">Error sound</label>
+        <label for="pref-errorSound">{{ settingsCopy.label("pref-errorSound") | safe }}</label>
         <select id="pref-errorSound">
           {% for s in errorSounds %}
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off, unless the switch below is on. Backspace in the try-it box above plays it.</span>
+        <span class="field__hint">{{ settingsCopy.hint("pref-errorSound") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-errorSoundAlone-name">Error sound with the key sounds off</span><span class="field__hint" id="pref-errorSoundAlone-hint">Plays the error sound on a wrong key even when the sound theme is Off, so only mistakes make a sound. Off by default.</span></span>
+      <span><span id="pref-errorSoundAlone-name">{{ settingsCopy.label("pref-errorSoundAlone") | safe }}</span><span class="field__hint" id="pref-errorSoundAlone-hint">{{ settingsCopy.hint("pref-errorSoundAlone") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-errorSoundAlone" aria-labelledby="pref-errorSoundAlone-name" aria-describedby="pref-errorSoundAlone-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-soundVolume">Volume</label>
+        <label for="pref-soundVolume">{{ settingsCopy.label("pref-soundVolume") | safe }}</label>
         <input type="range" id="pref-soundVolume" min="0" max="100" step="5" value="50">
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-timeWarning">Time warning</label>
+        <label for="pref-timeWarning">{{ settingsCopy.label("pref-timeWarning") | safe }}</label>
         <select id="pref-timeWarning">
-          <option value="0">Off</option>
-          <option value="5">5 seconds before a timed test ends</option>
-          <option value="10">10 seconds before</option>
-          <option value="15">15 seconds before</option>
+          {{ settingsCopy.options("pref-timeWarning") | safe }}
         </select>
-        <span class="field__hint">A soft double tick, once per run. Needs a sound theme other than Off.</span>
+        <span class="field__hint">{{ settingsCopy.hint("pref-timeWarning") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-haptics-name">Buzz on a mistake</span><span class="field__hint" id="pref-haptics-hint">A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off.</span></span>
+      <span><span id="pref-haptics-name">{{ settingsCopy.label("pref-haptics") | safe }}</span><span class="field__hint" id="pref-haptics-hint">{{ settingsCopy.hint("pref-haptics") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-haptics" aria-labelledby="pref-haptics-name" aria-describedby="pref-haptics-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
@@ -73,12 +70,12 @@
       (mountSettingsBg) saves these and plays the sound; the list is
       generated from engine/bg-catalog.js (src/_data/bgSounds.js). -#}
   <div class="settings__group settings-group" id="background-sound" data-contents-level="2">
-    <h3 class="settings-group__title">Background sound</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("background-sound") | safe }}</h3>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-bgSound">Background sound</label>
+        <label for="pref-bgSound">{{ settingsCopy.label("pref-bgSound") | safe }}</label>
         <select id="pref-bgSound" aria-describedby="pref-bgSound-hint">
-          <option value="off">Off</option>
+          <option value="off">{{ settingsCopy.choice("pref-bgSound", "off") | safe }}</option>
           <optgroup label="Made in your browser">
             {% for s in bgSounds.noise %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endfor %}
           </optgroup>
@@ -89,12 +86,12 @@
           {%- endif %}
           {%- if bgSounds.music.length %}
           <optgroup label="Music">
-            <option value="music">All music, shuffled</option>
+            <option value="music">{{ settingsCopy.choice("pref-bgSound", "music") | safe }}</option>
             {% for s in bgSounds.music %}<option value="{{ s.id }}" data-bytes="{{ s.bytes }}">{{ s.name }}, {{ s.artist }}</option>{% endfor %}
           </optgroup>
           {%- endif %}
         </select>
-        <span class="field__hint" id="pref-bgSound-hint">A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.</span>
+        <span class="field__hint" id="pref-bgSound-hint">{{ settingsCopy.hint("pref-bgSound") | safe }}</span>
         {# What plays and who made it, with a link to the source. Filled by bg-sound-ui.js. #}
         <p class="field__hint sound-credit" id="bg-now" hidden></p>
         <p class="bg-controls" data-bg-control><button type="button" class="btn btn--small" id="bg-play" aria-pressed="false" disabled>{% inlineSvg "play" %}Play</button> <button type="button" class="btn btn--small btn--ghost" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button></p>
@@ -102,13 +99,13 @@
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-bgVolume">Background volume <output id="pref-bgVolume-out" class="field__out" for="pref-bgVolume"></output></label>
+        <label for="pref-bgVolume">{{ settingsCopy.label("pref-bgVolume") | safe }} <output id="pref-bgVolume-out" class="field__out" for="pref-bgVolume"></output></label>
         <input type="range" id="pref-bgVolume" min="0" max="100" step="5" value="30" aria-describedby="pref-bgVolume-hint">
-        <span class="field__hint" id="pref-bgVolume-hint">Separate from the key sound volume. On an iPhone, the phone's volume buttons set the music's volume, and the silent switch mutes every background sound but the music.</span>
+        <span class="field__hint" id="pref-bgVolume-hint">{{ settingsCopy.hint("pref-bgVolume") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-bgFirstKey-name">Start with my first key</span><span class="field__hint" id="pref-bgFirstKey-hint">The first key of a test starts the background sound, with no press of Play. Pausing it in a tab keeps it paused there.</span></span>
+      <span><span id="pref-bgFirstKey-name">{{ settingsCopy.label("pref-bgFirstKey") | safe }}</span><span class="field__hint" id="pref-bgFirstKey-hint">{{ settingsCopy.hint("pref-bgFirstKey") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-bgFirstKey" aria-labelledby="pref-bgFirstKey-name" aria-describedby="pref-bgFirstKey-hint"><span class="toggle__track"></span></label>
     </div>
   </div>

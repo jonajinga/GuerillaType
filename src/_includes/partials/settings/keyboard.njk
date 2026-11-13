@@ -1,15 +1,15 @@
 {# ═══════════════════════════ Keyboard ═══════════════════════════ #}
 <section class="settings-section" id="keyboard" aria-labelledby="keyboard-title" data-contents-level="1">
 <header class="settings-section__head">
-  <h2 id="keyboard-title" tabindex="-1">Keyboard</h2>
-  <p class="settings-section__sub">Your keyboard layout, the keyboard on the screen, and the keyboard on this device.</p>
+  <h2 id="keyboard-title" tabindex="-1">{{ settingsCopy.title("keyboard") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("keyboard") | safe }}</p>
 </header>
 
   <div class="settings__group settings-group" id="layout" data-contents-level="2">
-    <h3 class="settings-group__title">Layout</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("layout") | safe }}</h3>
     <div class="settings__row" id="settings-layout-row">
       <div class="field">
-        <label for="set-layout">Keyboard layout</label>
+        <label for="set-layout">{{ settingsCopy.label("set-layout") | safe }}</label>
         {# Options come from src/_data/layouts.js so this list can't drift
            out of sync with the LAYOUTS table the visualisations read. #}
         <select id="set-layout">
@@ -21,41 +21,39 @@
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">Tells the heatmap, the live keyboard, and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
+        <span class="field__hint">{{ settingsCopy.hint("set-layout") | safe }}{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
       </div>
     </div>
     {# M7b layout emulation. Lives beside the layout picker because it
        changes what that picker means. #}
     <div class="settings__row" id="settings-emulate-row">
-      <span><span id="pref-layoutEmulate-name">Emulate this layout</span><span class="field__hint" id="pref-layoutEmulate-hint">Type as if the keyboard above were installed: each physical key produces that layout's character, whatever your operating system is set to. Practice Dvorak on a QWERTY machine. Covers the unshifted and Shift layers only; AltGr characters, phone keyboards, input methods, and the games keep using your system layout.</span></span>
+      <span><span id="pref-layoutEmulate-name">{{ settingsCopy.label("pref-layoutEmulate") | safe }}</span><span class="field__hint" id="pref-layoutEmulate-hint">{{ settingsCopy.hint("pref-layoutEmulate") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-layoutEmulate" aria-labelledby="pref-layoutEmulate-name" aria-describedby="pref-layoutEmulate-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
 
   <div class="settings__group settings-group" id="on-screen-keyboard" data-contents-level="2">
-    <h3 class="settings-group__title">On-screen keyboard</h3>
+    <h3 class="settings-group__title">{{ settingsCopy.title("on-screen-keyboard") | safe }}</h3>
     <div class="settings__row">
-      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.</span></span>
+      <span><span id="pref-showVirtualKeyboard-name">{{ settingsCopy.label("pref-showVirtualKeyboard") | safe }}</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">{{ settingsCopy.hint("pref-showVirtualKeyboard") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
        group 4). viz/live-keyboard.js. #}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardMode">What the keyboard lights</label>
+        <label for="pref-keyboardMode">{{ settingsCopy.label("pref-keyboardMode") | safe }}</label>
         <select id="pref-keyboardMode" aria-describedby="pref-keyboardMode-hint">
-          <option value="next" selected>The next key to press, and the finger for it</option>
-          <option value="react">Each key for a moment as you press it</option>
-          <option value="static">Nothing: a plain keyboard</option>
+          {{ settingsCopy.options("pref-keyboardMode", "next") | safe }}
         </select>
-        <span class="field__hint" id="pref-keyboardMode-hint">Only matters while the on-screen keyboard is on.</span>
+        <span class="field__hint" id="pref-keyboardMode-hint">{{ settingsCopy.hint("pref-keyboardMode") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardSize">Keyboard size <output id="pref-keyboardSize-out" class="field__out"></output></label>
+        <label for="pref-keyboardSize">{{ settingsCopy.label("pref-keyboardSize") | safe }} <output id="pref-keyboardSize-out" class="field__out"></output></label>
         <input type="range" id="pref-keyboardSize" min="50" max="100" step="5" value="100" aria-describedby="pref-keyboardSize-hint">
-        <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
+        <span class="field__hint" id="pref-keyboardSize-hint">{{ settingsCopy.hint("pref-keyboardSize") | safe }}</span>
       </div>
     </div>
     {# Its look: shape, labels and how many keys (the owner's request of
@@ -63,26 +61,20 @@
        pages/settings-keyboard.js saves these three. #}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardShape">Keyboard shape</label>
+        <label for="pref-keyboardShape">{{ settingsCopy.label("pref-keyboardShape") | safe }}</label>
         <select id="pref-keyboardShape" aria-describedby="pref-keyboardShape-hint">
-          <option value="staggered" selected>Staggered rows, like most keyboards</option>
-          <option value="split">Split in two halves</option>
-          <option value="matrix">Straight columns (ortholinear)</option>
-          <option value="split-matrix">Split, in straight columns</option>
-          <option value="alice">Alice: split, each half turned inward</option>
-          <option value="steno">Steno, in staggered rows</option>
-          <option value="steno-matrix">Steno, in straight columns</option>
+          {{ settingsCopy.options("pref-keyboardShape", "staggered") | safe }}
         </select>
-        <span class="field__hint" id="pref-keyboardShape-hint">How the keys are laid out in the drawing. Alice turns each half inward. Steno draws the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs. It changes the picture only, not what a key types.</span>
+        <span class="field__hint" id="pref-keyboardShape-hint">{{ settingsCopy.hint("pref-keyboardShape") | safe }}</span>
       </div>
     </div>
     {# The layout the drawing shows, when it is not the keyboard layout
        (viz/keyboard-geometry.js, drawnLayout). #}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardLayout">Layout the keyboard draws</label>
+        <label for="pref-keyboardLayout">{{ settingsCopy.label("pref-keyboardLayout") | safe }}</label>
         <select id="pref-keyboardLayout" aria-describedby="pref-keyboardLayout-hint">
-          <option value="" selected>The keyboard layout above</option>
+          <option value="" selected>{{ settingsCopy.choice("pref-keyboardLayout", "") | safe }}</option>
           {% for fam in layoutFamilies %}{% if fam != "Pad" %}
           <optgroup label="{{ fam }}">
             {% for l in layouts %}{% if l.family == fam %}
@@ -91,34 +83,29 @@
           </optgroup>
           {% endif %}{% endfor %}
         </select>
-        <span class="field__hint" id="pref-keyboardLayout-hint">Draw another layout than the one you type on, to learn where its keys are. The keyboard then lights each key where that layout has it. Typing still follows the keyboard layout above.</span>
+        <span class="field__hint" id="pref-keyboardLayout-hint">{{ settingsCopy.hint("pref-keyboardLayout") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardLabels">Key labels</label>
+        <label for="pref-keyboardLabels">{{ settingsCopy.label("pref-keyboardLabels") | safe }}</label>
         <select id="pref-keyboardLabels" aria-describedby="pref-keyboardLabels-hint">
-          <option value="lower" selected>Lowercase</option>
-          <option value="upper">Capitals</option>
-          <option value="shift">Follow the Shift key</option>
-          <option value="blank">Blank keys</option>
+          {{ settingsCopy.options("pref-keyboardLabels", "lower") | safe }}
         </select>
-        <span class="field__hint" id="pref-keyboardLabels-hint">Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.</span>
+        <span class="field__hint" id="pref-keyboardLabels-hint">{{ settingsCopy.hint("pref-keyboardLabels") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-keyboardKeys">Keys to draw</label>
+        <label for="pref-keyboardKeys">{{ settingsCopy.label("pref-keyboardKeys") | safe }}</label>
         <select id="pref-keyboardKeys" aria-describedby="pref-keyboardKeys-hint">
-          <option value="letters">Letters only</option>
-          <option value="numbers" selected>Letters and the number row</option>
-          <option value="full">The full keyboard</option>
+          {{ settingsCopy.options("pref-keyboardKeys", "numbers") | safe }}
         </select>
-        <span class="field__hint" id="pref-keyboardKeys-hint">Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace.</span>
+        <span class="field__hint" id="pref-keyboardKeys-hint">{{ settingsCopy.hint("pref-keyboardKeys") | safe }}</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
+      <span><span id="pref-keyboardFingerColors-name">{{ settingsCopy.label("pref-keyboardFingerColors") | safe }}</span><span class="field__hint" id="pref-keyboardFingerColors-hint">{{ settingsCopy.hint("pref-keyboardFingerColors") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
 {% if held.handGuide %}
@@ -126,27 +113,25 @@
        November 2026). Saved by settings-boot.js with the other lists. #}
     <div class="settings__row">
       <div class="field">
-        <label for="pref-handGuide">Hand guide</label>
+        <label for="pref-handGuide">{{ settingsCopy.label("pref-handGuide") | safe }}</label>
         <select id="pref-handGuide" aria-describedby="pref-handGuide-hint">
-          <option value="lessons" selected>In the lessons that teach the keys</option>
-          <option value="on">In every test</option>
-          <option value="off">Off</option>
+          {{ settingsCopy.options("pref-handGuide", "lessons") | safe }}
         </select>
-        <span class="field__hint" id="pref-handGuide-hint">Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.</span>
+        <span class="field__hint" id="pref-handGuide-hint">{{ settingsCopy.hint("pref-handGuide") | safe }}</span>
       </div>
     </div>
 {% endif %}
   </div>
 
   <div class="settings__group settings-group" id="this-device" data-contents-level="2">
-    <h3 class="settings-group__title">This device</h3>
-    {% if site.accounts.enabled %}<p class="settings-group__sub">Both belong to this device: your account does not carry them to your other devices.</p>{% endif %}
+    <h3 class="settings-group__title">{{ settingsCopy.title("this-device") | safe }}</h3>
+    {% if site.accounts.enabled %}<p class="settings-group__sub">{{ settingsCopy.sub("this-device") | safe }}</p>{% endif %}
     <div class="settings__row">
-      <span><span id="pref-physicalKeyboard-name">This device has a physical keyboard</span><span class="field__hint" id="pref-physicalKeyboard-hint">On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard here, and each run takes your keys at once.</span></span>
+      <span><span id="pref-physicalKeyboard-name">{{ settingsCopy.label("pref-physicalKeyboard") | safe }}</span><span class="field__hint" id="pref-physicalKeyboard-hint">{{ settingsCopy.hint("pref-physicalKeyboard") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-physicalKeyboard" aria-labelledby="pref-physicalKeyboard-name" aria-describedby="pref-physicalKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-mobileKeyboard-name">Typing keyboard</span><span class="field__hint" id="pref-mobileKeyboard-hint">Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.</span></span>
+      <span><span id="pref-mobileKeyboard-name">{{ settingsCopy.label("pref-mobileKeyboard") | safe }}</span><span class="field__hint" id="pref-mobileKeyboard-hint">{{ settingsCopy.hint("pref-mobileKeyboard") | safe }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
   </div>

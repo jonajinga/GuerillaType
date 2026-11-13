@@ -63,14 +63,14 @@
               while a run is going: a change of font, keyboard or readouts
               would move the text under the person typing. -#}
           {%- set quickSettings = [
-            { id: "theme", label: "Theme", icon: "palette" },
-            { id: "background", label: "Background picture", icon: "image" },
-            { id: "sound", label: "Sound", icon: "volume-2" },
+            { id: "theme", label: settingsCopy.title("theme", true), icon: "palette" },
+            { id: "background", label: settingsCopy.title("background-settings", true), icon: "image" },
+            { id: "sound", label: settingsCopy.title("sound", true), icon: "volume-2" },
             { id: "font", label: "Typing font and size", icon: "a-large-small" },
-            { id: "readouts", label: "Live readouts", icon: "gauge" },
-            { id: "keyboard", label: "On-screen keyboard", icon: "keyboard" },
-            { id: "look", label: "How the text looks", icon: "highlighter" },
-            { id: "pace", label: "Pace cursor", icon: "text-cursor" }
+            { id: "readouts", label: settingsCopy.title("live-numbers", true), icon: "gauge" },
+            { id: "keyboard", label: settingsCopy.title("on-screen-keyboard", true), icon: "keyboard" },
+            { id: "look", label: settingsCopy.title("text-look", true), icon: "highlighter" },
+            { id: "pace", label: settingsCopy.title("pace-cursor", true), icon: "text-cursor" }
           ] %}
           <div class="more-menu__col more-menu__col--quick" id="tt-qs" role="group" aria-labelledby="tt-qs-title">
             <span class="more-menu__heading" id="tt-qs-title" aria-hidden="true">Quick settings</span>
