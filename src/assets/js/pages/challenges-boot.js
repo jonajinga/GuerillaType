@@ -14,11 +14,15 @@ import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 import { resolveChallengeId, aliasesOf, dayKey, weekKey, dayRuns, hash } from "../engine/catalog.js";
+import { monthKey, yearKey, monthProgress, yearProgress, monthsMet, yearsPracticed, totalsFor, goalText, doneText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 
 const root = document.querySelector('[data-lc="challenges"]');
 if (root) {
   const tierEls = [...document.querySelectorAll(".ch-tier[data-tier]")];
   const tierInfo = new Map(tierEls.map((a) => [a.dataset.tier, { el: a, wpm: Number(a.dataset.wpm), acc: Number(a.dataset.acc), href: a.getAttribute("href"), label: a.textContent }]));
+
+  /* The text of each year (/data/year-texts.json), fetched once. */
+  let yearTexts = null;
 
   /* A tier's best: its own, or an old id's whose run meets its goal. */
   function bestOf(bests, id) {
@@ -76,6 +80,7 @@ if (root) {
         out.set(row.dataset.id, { status, best: best ? best.wpm : null, recent: recent || null, html });
       }
       drawDaily(p);
+      drawPeriod(p);
       return out;
     },
     tally(matched) {
@@ -113,4 +118,78 @@ if (root) {
       }
     }
   }
+
+  /* This month and this year (engine/periodic.js), at the visitor's own
+     date: the month's goal and how far it has come, the year's ladders,
+     the text of the year and its best run, then the earlier years. The
+     countdowns tick each minute. */
+  function drawPeriod(p) {
+    const box = document.querySelector("[data-period]");
+    if (!box) return;
+    const now = new Date();
+    const set = (sel, html) => { const el = box.querySelector(sel); if (el && el.innerHTML !== html) el.innerHTML = html; };
+    const m = monthProgress(p, monthKey(now));
+    set("[data-month-goal]", goalText(m.goal));
+    set("[data-month-done]", m.met ? `${icon("check")} Met: ${amountText(m.goal.kind, m.done)} so far.` : `${doneText(m.goal.kind, m.done, m.goal.amount)}.`);
+    set("[data-month-ends]", endsText(monthEnd(now), now));
+    set("[data-year-ends]", endsText(yearEnd(now), now));
+    for (const l of yearProgress(p, yearKey(now)).ladders) {
+      const line = box.querySelector(`[data-ladder="${l.kind}"]`);
+      if (!line) continue;
+      const done = line.querySelector("[data-ladder-done]");
+      const tiers = line.querySelector("[data-ladder-tiers]");
+      const html = l.next == null ? amountText(l.kind, l.done) : doneText(l.kind, l.done, l.next);
+      if (done.innerHTML !== html) done.innerHTML = html;
+      const t = `${l.reached ? `${icon("check")} ` : ""}${l.reached} of ${l.tiers.length} tiers.`;
+      if (tiers.innerHTML !== t) tiers.innerHTML = t;
+    }
+    drawYearText(p, now);
+    drawPast(p, now);
+  }
+  function quoteTitle(t) {
+    const esc = (x) => String(x || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const src = t.source ? (t.part ? `\u201c${esc(t.source)}\u201d` : `<i>${esc(t.source)}</i>`) : "";
+    return src ? `${src}, by ${esc(t.author)}` : esc(t.author);
+  }
+  function drawYearText(p, now) {
+    const line = document.querySelector("[data-year-text]");
+    const best = document.querySelector("[data-year-best]");
+    if (!line || !best) return;
+    const y = yearKey(now);
+    /* The build's year is the one on the page; a new year asks the file. */
+    if (!yearTexts) {
+      yearTexts = {};
+      fetch("/data/year-texts.json").then((r) => (r.ok ? r.json() : {})).then((j) => { yearTexts = j || {}; drawYearText(getActive() || {}, new Date()); }).catch(() => {});
+    }
+    const t = yearTexts[y];
+    if (t && t.id && line.dataset.yearText !== t.id) {
+      line.dataset.yearText = t.id;
+      const a = line.querySelector("[data-year-text-link]");
+      a.setAttribute("href", `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`);
+      a.innerHTML = quoteTitle(t);
+    }
+    const rec = ((p && p.yearText) || {})[y];
+    const unit = speedUnit(p);
+    const html = rec && rec.id === line.dataset.yearText
+      ? `${icon("check")} Your best this year: ${speedText(rec.wpm, unit)} at ${Math.round(Number(rec.acc) || 0)}% accuracy.`
+      : "A passage everyone types this year. Your best run of it is kept here.";
+    if (best.innerHTML !== html) best.innerHTML = html;
+  }
+  function drawPast(p, now) {
+    const box = document.querySelector("[data-past]");
+    const list = box && box.querySelector("[data-past-list]");
+    if (!list) return;
+    const years = yearsPracticed(p).filter((y) => y < yearKey(now));
+    const unit = speedUnit(p);
+    list.innerHTML = years.map((y) => {
+      const t = totalsFor(p, y);
+      const met = monthsMet(p, y).length;
+      const rec = ((p && p.yearText) || {})[y];
+      const parts = [amountText("words", t.words), amountText("hours", t.hours), `${amountText("days", t.days)} practiced`, met ? `the month's goal met ${met === 1 ? "once" : `${met} times`}` : "no month's goal met"];
+      if (rec) parts.push(`text of the year at ${speedText(rec.wpm, unit)}`);
+      return `<li><strong>${y}:</strong> ${parts.join(", ")}.</li>`;
+    }).join("");
+    box.hidden = !years.length;
+  }
+  setInterval(() => { if (!document.hidden) drawPeriod(getActive() || {}); }, 60000);
 }

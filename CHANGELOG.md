@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 18 (2026-11-13): the month, the year, and the text of the year
+
+- The challenges page has a goal for the month, the same for everyone: a number of words, hours or days of practice. It says how far you have come and how many days are left.
+- Three ladders for the year: words typed (100,000, 500,000 and 1,000,000), hours typed (25, 100 and 250) and days practiced (100, 200 and 300). Everything you type counts once, game rounds included. Stats shows the same under **This year**.
+- The **text of the year**: one passage from the books, stories and speeches, the same for everyone all year. Your best run of it in the year is kept and shown.
+- Earlier years stay readable at the foot of the challenges page. Twelve new achievements: meeting the month's goal once, six times and twelve times, and each tier of the year.
+
 ## Release 17 (2026-11-13): the hand guide
 
 - In the lessons that teach where the keys are, two hands under the text light the finger that types the next key, and that finger moves toward it. A capital lights the other hand's little finger too, for Shift. If your device asks for less motion, the finger is lit where it rests.

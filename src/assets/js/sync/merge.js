@@ -456,6 +456,7 @@ export function toBlob(profile, deviceId, nowIso) {
     challengeBests: obj(p.challengeBests),
     challengeTries: obj(p.challengeTries),
     dailyChallenges: obj(p.dailyChallenges),
+    yearText: obj(p.yearText),
     drillBests: obj(p.drillBests),
     lessonBests: obj(p.lessonBests),
     achievements: arr(p.achievements),
@@ -711,6 +712,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let lessonResults = arr(L.lessonResults);
   let testBests = obj(L.testBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   let challengeTries = obj(L.challengeTries), drillBests = obj(L.drillBests), dailies = obj(L.dailyChallenges);
+  /* The best run of each year's text, { year: { id, wpm, acc, at } }
+     (engine/periodic.js): the faster per year. */
+  let yearText = obj(L.yearText);
   let achievements = arr(L.achievements);
   let achievementDates = obj(L.achievementDates);
   /* Resets are applied to EACH side before the better record is chosen,
@@ -737,6 +741,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
        count being what it saw; the two never add up twice. */
     challengeTries = maxTries(challengeTries, r.challengeTries);
     dailies = mergeDailies(dailies, r.dailyChallenges);
+    yearText = maxByField(yearText, r.yearText);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
@@ -757,6 +762,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.challengeBests = challengeBests;
   P.challengeTries = challengeTries;
   P.dailyChallenges = dailies;
+  P.yearText = yearText;
   P.drillBests = drillBests;
   P.lessonBests = lessonBests;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();

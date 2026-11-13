@@ -60,7 +60,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 17. The animated hand guide (`task/speech-hands`, second half). **Built 13 November.**
 
 ### Tier 3: new features of middle size (M)
-18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)).
+18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)). **Built 13 November.** The year's ladders are words, hours and days; books finished waits for a finish date in the profile. The text of the year's board comes with release 22 (owner, 13 November).
 19. Site totals, public: runs, characters, words, time typed, runs started and restarts, books finished and the rest, from accounts and from the anonymous end-of-run record, nothing under 10 shown ([stats plan](plans/stats-and-profiles.md), section 4).
 20. Stats: the numbers that matter now, progress over time, the timeline of records; the plain-words summary, off by default.
 21. The header's sound panel and theme panel (0b).

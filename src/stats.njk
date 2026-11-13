@@ -113,6 +113,20 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   </div>
 </section>
 
+{# This month and this year (engine/periodic.js): the month's goal and
+   the year's three ladders, the same as on the challenges page, filled
+   by stats-boot.js. #}
+<section class="stats-section" id="this-year" data-contents-level="1">
+  <div class="stats-section__title"><h2 id="this-year-title" tabindex="-1">This year</h2></div>
+  <p class="stats-section__lede">The month's goal and the year's ladders, the same for everyone. <a href="/challenges/">See them on the challenges page</a>.</p>
+  <div class="stats-grid" id="this-year-tiles">
+    <div class="stats-tile"><span class="stats-tile__label" data-year="monthGoal">{{ periodic.month.text }}</span><span class="stats-tile__value" data-year="month">0</span><span class="stats-tile__sub muted" data-year="monthSub">{{ periodic.month.ends }}</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Words this year</span><span class="stats-tile__value" data-year="words">0</span><span class="stats-tile__sub muted" data-year="wordsSub"></span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Hours this year</span><span class="stats-tile__value" data-year="hours">0</span><span class="stats-tile__sub muted" data-year="hoursSub"></span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Days practiced this year</span><span class="stats-tile__value" data-year="days">0</span><span class="stats-tile__sub muted" data-year="daysSub"></span></div>
+  </div>
+</section>
+
 <section class="stats-category" id="progress" aria-labelledby="progress-title" data-contents-level="1">
 <header class="stats-category__head">
   <h2 id="progress-title" tabindex="-1">Progress</h2>

@@ -9,6 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
+import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
 import { Analytics } from "../analytics.js";
@@ -156,6 +157,22 @@ function paintAccuracy(a, unit) {
   set("fast", fmtPct(a.fast));
   set("fastSub", a.fast == null ? "Needs six runs." : `On faster runs. ${fmtPct(a.slow)} on slower ones.`);
 }
+/* This month and this year (engine/periodic.js). */
+function paintYear(p) {
+  const sec = document.getElementById("this-year");
+  if (!sec) return;
+  const set = (k, v) => { const el = sec.querySelector(`[data-year="${k}"]`); if (el && el.textContent !== v) el.textContent = v; };
+  const now = new Date();
+  const m = monthProgress(p, monthKey(now));
+  const shown = (kind, n) => (kind === "hours" && n < 10 ? (Math.floor(n * 10) / 10).toLocaleString("en-US") : Math.floor(n).toLocaleString("en-US"));
+  set("monthGoal", `This month: ${goalText(m.goal).replace(/^./, (c) => c.toLowerCase())}`);
+  set("month", m.met ? "Met" : `${shown(m.goal.kind, m.done)} of ${Math.floor(m.goal.amount).toLocaleString("en-US")}`);
+  set("monthSub", endsText(monthEnd(now), now));
+  for (const l of yearProgress(p, yearKey(now)).ladders) {
+    set(l.kind, shown(l.kind, l.done));
+    set(`${l.kind}Sub`, l.next == null ? `Every tier reached. ${endsText(yearEnd(now), now)}` : `Next tier: ${amountText(l.kind, l.next)}. ${l.reached} of ${l.tiers.length} reached.`);
+  }
+}
 function paintTotals(t) {
   const sec = document.getElementById("totals");
   if (!sec) return;
@@ -204,6 +221,7 @@ const acc = accuracySummary(profile.sessions);
 $('[data-tile="avgAcc"]').textContent = acc.average == null ? "0%" : Math.round(acc.average) + "%";
 paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
+paintYear(profile);
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
