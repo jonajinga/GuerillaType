@@ -16,13 +16,14 @@
    "accountsOff" (on the page in that build only), and "aliases".
 
    What must hold, for the build in _site:
-     A. the lists and the built pages are read (floors, so a reader that
-        reads nothing cannot pass);
-     B. every id in a list is on its built page;
-     C. or it is a key in that file's "aliases", and the id it names is
-        on the page. An alias says: this id is gone, and its address now
-        leads to that one. The page's script has to make it so; the gate
-        checks only that the new id exists.
+     A. The lists and the built pages are read (floors, so a reader that
+        reads nothing cannot pass), and auto-toc.js still makes a
+        heading's id by the rule this gate uses.
+     B. Every id in a list is on its built page, or it is a key in that
+        file's "aliases" and the id it names is on the page. An alias
+        says: this id is gone, and its address now leads to that one.
+        The page's script has to make it so; the gate checks only that
+        the new id exists, and that an alias is for an id in the list.
 
    So an id may be renamed or dropped only with an alias, and the alias
    is where the next person learns that the old address must still work.
