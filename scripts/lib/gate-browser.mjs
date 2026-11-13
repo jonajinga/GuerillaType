@@ -106,11 +106,42 @@ export function quietThirdParty(context) {
   return context;
 }
 
+/* Settings shows one group at a time since the quiet redesign
+   (plans/quiet.md, S1): the rest of its controls are in the page and
+   hidden, which is what a visitor sees, and what a gate about Settings
+   itself must see. Some fifty other gates open /settings/ only to set
+   one control and watch what it does elsewhere; for them every group is
+   laid out, one under another, as the page is with scripts off. The
+   page's own stylesheet does that whenever #settings-shell has no
+   data-ready, so nothing is added to the page: the attribute is taken
+   off as soon as the page sets it.
+
+   A gate that tests Settings as a visitor has it (check-settings-page,
+   check-calm, check-overlay-panels, check-small-settings, check-contents)
+   calls settingsAsBuilt() before it opens a browser; SETTINGS_AS_BUILT=1
+   in the environment does the same for a run by hand. */
+let AS_BUILT = process.env.SETTINGS_AS_BUILT === "1";
+export function settingsAsBuilt() { AS_BUILT = true; }
+function everyGroup() {
+  const strip = () => {
+    const s = document.getElementById("settings-shell");
+    if (s && s.hasAttribute("data-ready")) s.removeAttribute("data-ready");
+  };
+  new MutationObserver(strip).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-ready"] });
+}
+async function settingsLaidOut(context) {
+  if (!AS_BUILT && !context.__gtSettings) {
+    context.__gtSettings = true;
+    await context.addInitScript(everyGroup).catch(() => {});
+  }
+  return context;
+}
+
 function wrapBrowser(browser) {
   const newContext = browser.newContext.bind(browser);
   /* browser.newPage() calls this.newContext(), then context.newPage(),
      so this covers it too. */
-  browser.newContext = async (options) => quietThirdParty(await newContext(options));
+  browser.newContext = async (options) => quietThirdParty(await settingsLaidOut(await newContext(options)));
   return browser;
 }
 
@@ -119,7 +150,7 @@ export const chromium = new Proxy(playwrightChromium, {
     if (key === "launch") return async (options) => wrapBrowser(await target.launch(options));
     if (key === "launchPersistentContext") {
       return async (dir, options) => {
-        const context = quietThirdParty(await target.launchPersistentContext(dir, options));
+        const context = quietThirdParty(await settingsLaidOut(await target.launchPersistentContext(dir, options)));
         await Promise.all(context.pages().map(quietPage));
         return context;
       };
