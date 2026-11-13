@@ -304,7 +304,9 @@ for (const u of hubs) {
   const readPage = (pg) => pg.evaluate(() => {
     const main = document.querySelector("main");
     const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
-    const clean = (t) => t.replace(/\s+/g, " ").trim();
+    /* The build sets an apostrophe as a curly one ("Today\u2019s quote");
+       the data has the plain key. */
+    const clean = (t) => t.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim();
     const shown = (e) => e.offsetParent !== null;
     const rows = [...main.querySelectorAll(".glist__row")].map((a) => {
       const list = a.closest(".glist__rows");
@@ -402,7 +404,7 @@ for (const u of hubs) {
     const off = [];
     for (const s of secPages) {
       await pg.goto(B + s.page.href, { waitUntil: "load" });
-      const links = await pg.$$eval("main a[href]", (els) => els.map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
+      const links = await pg.$$eval("main a[href]", (els) => els.map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
       if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expected(s)) || links.some(([, , h]) => h < 44)) off.push(`${s.page.href}: ${JSON.stringify(links)}`);
     }
     chk(off.length === 0, "J. with scripts off, every link is there and can be pressed", off.slice(0, 2).join(" | "));
@@ -508,7 +510,8 @@ const stray = [...one].filter((u) => REMOVED.includes(pathOf(u)));
 chk(stray.length === 0, "E. the menus and the footer link none of the pages taken off the site", stray.join(" "));
 
 // ---------------------------------------- F. no repeats, one label one place
-const repeats = (list) => list.filter((u, i) => list.indexOf(u) !== i);
+/* A declaration, so that J, above, may use it too. */
+function repeats(list) { return list.filter((u, i) => list.indexOf(u) !== i); }
 const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));

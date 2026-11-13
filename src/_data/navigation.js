@@ -30,7 +30,7 @@
    marked pagePrimary is the filled button above the list and not a row
    (N1: Start typing, Next lesson); a link marked pageBreak begins a new
    group of rows (Settings, on You). The template (src/menu.njk) and the
-   gate (scripts/check-section-pages.mjs) read what is worked out at the
+   gate (scripts/check-menu-coverage.mjs, J) read what is worked out at the
    end of this file: `page.primary`, `page.groups` and `page.links`.
    `page.description` is the page's description for search engines and
    link previews; the page itself shows no explanation.

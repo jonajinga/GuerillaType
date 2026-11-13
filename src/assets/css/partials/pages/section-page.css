@@ -3,24 +3,27 @@
    layout is here: the title is the page title block
    (components/page-title.css), the rows are the grouped list
    (components/grouped-list.css) and the main action is .btn--primary
-   .btn--block (components/buttons.css).
+   .btn--big .btn--block (components/buttons.css).
 
    One centered column at every width: the whole screen on a phone, and
    on a computer a column narrow enough that a row's label and its
    chevron stay in one glance. */
 .section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
-/* The filled button above the list (N1): as tall as a row on a touch
-   screen, and the same space under it as between two groups. */
-.section-page__primary{margin-bottom:var(--space-5);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-@media (pointer:coarse){.section-page__primary{min-height:3rem}}
+/* The filled button above the list (N1): 48 px tall, as a row is on a
+   touch screen, and the same space under it as between two groups. The
+   height is set here, on the link, because base.css gives every a.btn
+   a min-height of 44 px, which outranks .btn--big's own. */
+.section-page a.section-page__primary{min-height:3rem;margin-bottom:var(--space-5)}
 /* Next lesson goes once every lesson is passed (nav.js). */
 .section-page__primary[hidden]{display:none}
 
 /* TEMPORARY until task/quiet-components merges: the least of the shared
    components this page is built from, so it can be seen and tested on
-   this branch alone. The real rules are components/grouped-list.css and
-   components/page-title.css on that branch; drop this block at the
-   merge. */
+   this branch alone. The real rules are components/grouped-list.css,
+   components/page-title.css and components/buttons.css on that branch;
+   drop this block, to the end of the file, at the merge. */
+.section-page .btn--big{border-radius:var(--radius);font-size:1rem;font-weight:var(--fw-semibold);letter-spacing:0}
+.btn--block{display:flex;width:100%}
 .page-title{max-width:var(--page-col,none);margin:0 auto var(--space-5);text-align:left}
 .page-title__heading{margin:0;max-width:none;font-family:var(--font-display);font-size:var(--fs-800);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.022em}
 .glist{--sep:color-mix(in srgb,var(--rule) 30%,transparent);display:flex;flex-direction:column;gap:var(--space-5);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}

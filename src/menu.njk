@@ -25,16 +25,17 @@ eleventyComputed:
     the line beside Stats (data-you-summary); account.js writes who is
     signed in beside Account (data-account-line). The title is the
     page title block (.page-title), the rows are the grouped list
-    (.glist) and the button is .btn--primary .btn--block, all shared
-    components; pages/section-page.css holds this page's own layout. A row is a label and a chevron (N3), with no icon and
-    no explanation. -#}
+    (.glist) and the button is .btn--primary .btn--big .btn--block, all
+    shared components; pages/section-page.css holds this page's own
+    layout. A row is a label and a chevron (N3), with no icon and no
+    explanation. -#}
 {%- set p = section.page -%}
 <div class="section-page" data-section-page="{{ section.id }}">
   <header class="page-title">
     <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
   </header>
   {%- if p.primary %}
-  <a class="btn btn--primary btn--block section-page__primary" href="{{ p.primary.href }}"
+  <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.primary.href }}"
      {%- if p.primary.id %} data-nav-item="{{ p.primary.id }}"{% endif %}
      {%- if p.primary.id == "next-lesson" %} data-next-lesson{% endif %}>{{ p.primary.label }}</a>
   {%- endif %}
