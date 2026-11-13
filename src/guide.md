@@ -62,6 +62,7 @@ Everyone who types should be able to use this site. It is not all the way there 
 - You can use the site with the keyboard alone, and you can always leave the typing area with Escape.
 - If your system asks for less motion, the site's animations stop. In the games the words still fall and the cars still move, since that is the game, but nothing else does. Some scrolling does not follow it yet.
 - Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
+- [Spoken words](/settings/#spoken-words), in Settings under Accessibility, has your browser read the text aloud as you type, in a voice on your device. With it on, a screen reader is told only when a test starts and ends, so two voices never talk at once.
 - The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
 
 <h2 id="new-to-touch-typing">New to touch typing</h2>
@@ -256,6 +257,8 @@ How the curriculum runs:
 7. **Prose, poetry, speeches, historical documents, and specialized formats**, ending in a mastery stage.
 
 Open the [lessons page](/lessons/) to see the whole curriculum at once.
+
+{% if held.handGuide %}In the lessons that teach where the keys are (the home row, the other rows, the single keys, each letter and digit, and the reach drills), two hands under the text show which finger types the next key. The **hand guide** is described under Settings, Keyboard; it can show in every test, or not at all.{% endif %}
 
 ## Drills
 
@@ -737,6 +740,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Key labels:** lowercase, capitals, blank keys for practice without reading them, or labels that follow the Shift key, showing each key's Shift character while you hold Shift.
 - **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter, and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
+{% if held.handGuide %}- **Hand guide** draws two hands under the text and lights the finger that types the next key. The finger moves from where it rests toward the key, and the key is named above it; a capital or a Shift character lights the other hand's little finger too, which holds Shift. At first it shows only in the lessons that teach the keys; choose every test, or off, here or under On-screen keyboard in Quick settings. It shows with or without the on-screen keyboard and follows your layout, the one-handed Dvoraks and the numpad included. If your device asks for less motion, the finger is lit where it rests and does not move. On a phone it is drawn small, and it steps aside for the typing keyboard.{% endif %}
 
 The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.
 
@@ -752,7 +756,13 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 
 ### Accessibility
 
-**Read the test aloud** sets what a screen reader says during a test, and **Turn off the one-key shortcuts** stops `?` and `/` from acting when you are not typing. **Command line list** sets how the command line in Search lists settings: one list that filters as you type, or menus, the sections of Settings first, then their settings, then a setting's choices. Under **Easier to read** are links to the typing font, size, and line width, the high-contrast themes and smooth cursor motion.
+**Read the test aloud** sets what a screen reader says during a test.
+
+**Spoken words** has your browser read the text aloud as you type, in a voice installed on your device, on the practice page: tests, lessons, drills, quotes, books and your texts. It can read each word as you reach it; each key and the finger that types it ("f, left index"), in lessons and drills only or in every test; or each sentence before you type it. A word list has no sentences, so it is read twelve words at a time. Choose the voice for the language of your word list, how fast it speaks and how loud, and press **Hear a sample**. Only voices that run on your device are offered, so nothing you type leaves it. When your browser has no voice for a text's language, the page says so and the voice stays silent. Pause, the end of a test, opening Settings or Stats over the page, and leaving the page all stop it. Your browser may wait for your first key or tap before it speaks.
+
+If you use a screen reader, the words come through one of the two, never both. With Spoken words on, the screen reader is told only when a test starts and ends, and the words, the keys and, if you chose every mistake under Read the test aloud, the mistakes come from the browser's voice. To have the screen reader read everything, leave Spoken words off.
+
+**Turn off the one-key shortcuts** stops `?` and `/` from acting when you are not typing. **Command line list** sets how the command line in Search lists settings: one list that filters as you type, or menus, the sections of Settings first, then their settings, then a setting's choices. Under **Easier to read** are links to the typing font, size, and line width, the high-contrast themes and smooth cursor motion.
 
 ### Privacy
 

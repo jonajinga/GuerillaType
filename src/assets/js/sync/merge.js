@@ -125,7 +125,10 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
   "readerSize", "readerWidth",
   /* The on-screen keyboard's size, for the same reason: chosen for
      this screen (plans/parity.md, section 1). */
-  "keyboardSize"];
+  "keyboardSize",
+  /* The voice for each language Spoken words reads in (a11y/speech.js):
+     a voice is installed on a device, and another device may not have it. */
+  "speechVoices"];
 
 /* ---------------- rule 1: additive ---------------- */
 

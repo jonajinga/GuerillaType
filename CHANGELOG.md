@@ -25,6 +25,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
 - Arabic, Hebrew, Persian and Urdu, typed right to left, and their layouts are written but held back for their own release.
 
+## Release 12 (2026-11-12): spoken words
+
+- Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. Choose each word as you reach it, each key and the finger that types it ("f, left index") in lessons and drills or in every test, or each sentence before you type it. Pick the voice for your word list's language, how fast it speaks and how loud, and hear a sample. Only voices that run on the device are used, so nothing you type leaves it, and a language with no voice is named rather than read wrongly. It is off until you turn it on.
+- With Spoken words on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test, opening Settings or Stats, and leaving the page stop the voice.
+
 ## Release 11 (2026-11-12): a Privacy switch, and the remaining settings
 
 - Settings has a **Privacy** section. **Count my visits**, on at first, is the one thing this site counts; turned off, this device does not load Umami at all. The section also says what is kept and what is not. The privacy page and the guide say so.

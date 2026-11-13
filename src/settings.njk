@@ -1943,6 +1943,21 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
+{% if held.handGuide %}
+    {# The hand guide (viz/hand-guide.js; the owner's request of 9
+       November 2026). Saved by settings-boot.js with the other lists. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-handGuide">Hand guide</label>
+        <select id="pref-handGuide" aria-describedby="pref-handGuide-hint">
+          <option value="lessons" selected>In the lessons that teach the keys</option>
+          <option value="on">In every test</option>
+          <option value="off">Off</option>
+        </select>
+        <span class="field__hint" id="pref-handGuide-hint">Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.</span>
+      </div>
+    </div>
+{% endif %}
   </div>
 
   <div class="settings__group settings-group" id="this-device" data-contents-level="2">
@@ -2269,6 +2284,56 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="results">Nothing while you type</option>
         </select>
         <span class="field__hint" id="pref-readAloud-hint">What a screen reader says while you type. The start and the end of a test are always said; your speed is never read out during it.</span>
+      </div>
+    </div>
+  </div>
+
+  {#- Spoken words (a11y/speech.js; the owner's request of 9 November
+      2026). The level is saved by settings-boot.js; the voice, the
+      rate and the volume by settings-speech.js, which fills the voices
+      from the browser. -#}
+  <div class="settings__group settings-group" id="spoken-words" data-contents-level="2">
+    <h3 class="settings-group__title">Spoken words</h3>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speech">Read aloud while you type</label>
+        <select id="pref-speech" aria-describedby="pref-speech-hint">
+          <option value="off" selected>Off</option>
+          <option value="words">Each word as you reach it</option>
+          <option value="lesson-keys">Each key and its finger in lessons and drills, each word elsewhere</option>
+          <option value="keys">Each key and its finger, in every test</option>
+          <option value="sentences">Each sentence before you type it</option>
+        </select>
+        <span class="field__hint" id="pref-speech-hint">Your browser reads the text in a voice on this device, so nothing you type leaves it. With this on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test and leaving the page stop it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speechVoice">Voice</label>
+        <select id="pref-speechVoice" aria-describedby="pref-speechVoice-hint">
+          <option value="" selected>The browser's choice</option>
+        </select>
+        <span class="field__hint" id="pref-speechVoice-hint">The voices on this device for the language of your word list. Each language keeps its own choice.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speechRate">Speaking rate <output id="pref-speechRate-out" class="field__out" for="pref-speechRate"></output></label>
+        <input type="range" id="pref-speechRate" min="50" max="200" step="10" value="100" aria-describedby="pref-speechRate-hint">
+        <span class="field__hint" id="pref-speechRate-hint">How fast the voice speaks, from half its usual rate to twice it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speechVolume">Speaking volume <output id="pref-speechVolume-out" class="field__out" for="pref-speechVolume"></output></label>
+        <input type="range" id="pref-speechVolume" min="0" max="100" step="10" value="100" aria-describedby="pref-speechVolume-hint">
+        <span class="field__hint" id="pref-speechVolume-hint">The voice's volume, apart from the typing sounds.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <p><button type="button" class="btn btn--small" id="speech-sample">{% inlineSvg "volume-2" %}Hear a sample</button></p>
+        <p class="field__hint" id="speech-status" role="status"></p>
       </div>
     </div>
   </div>

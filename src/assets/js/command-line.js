@@ -239,6 +239,9 @@ function writerFor(row) {
     case "pref-stopOnError": return stop(() => testConfig().stopOnError === "letter", (on) => (on ? "letter" : "off"));
     case "pref-stopOnErrorMode": return stop(() => testConfig().stopOnError, (v) => v);
     case "pref-blindMode": return plain("blindMode", () => testConfig().blindMode);
+    /* The voices are the device's, listed by settings-speech.js once the
+       page is open, and kept per language: opened in Settings. */
+    case "pref-speechVoice": return null;
     /* Count my visits is this device's own answer (Settings > Privacy;
        partials/analytics/umami.njk), not a preference. */
     case "pref-countVisits": {

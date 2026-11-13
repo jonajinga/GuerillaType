@@ -165,3 +165,65 @@
 @media (prefers-reduced-motion: reduce){
   .live-ticker__cell{animation:none}
 }
+/* The hand guide (viz/hand-guide.js): two hands under the text, the
+   finger for the next key lit and gliding from its home key toward the
+   key. The box has the drawing's shape before anything is drawn in it,
+   so the first paint keeps its room. Small, so it never crowds the
+   text: a third of a desk screen's column, less on a phone. */
+.hands{margin:var(--space-3) auto 0;width:min(380px, 100%);box-sizing:border-box;text-align:center}
+.hands[hidden]{display:none}
+.hands__svg{display:block;width:100%;height:auto;aspect-ratio:460 / 190;margin:0 auto;overflow:visible}
+.hand__shape,.hand__palm{fill:var(--bg-2);stroke:var(--fg-2);stroke-width:1.5;stroke-linejoin:round}
+.hand__palm{stroke-opacity:.8}
+.hand__nail{fill:none;stroke:var(--fg-2);stroke-width:1;opacity:.45}
+.hand__finger{transition:none}
+/* The finger for the next key, and the pinky that holds Shift for it. */
+.hand__finger.is-next .hand__shape{fill:color-mix(in oklab, var(--accent) 38%, var(--bg-2));stroke:var(--accent);stroke-width:2.5}
+.hand__finger.is-shift .hand__shape{fill:color-mix(in oklab, var(--accent) 16%, var(--bg-2));stroke:var(--accent);stroke-width:2;stroke-dasharray:5 3}
+.hand__finger.is-next .hand__nail,.hand__finger.is-shift .hand__nail{stroke:var(--accent);opacity:.7}
+/* With finger colors on, the lit finger takes its finger's color, as
+   its keys on the keyboard do. */
+[data-finger-colors] .hand__finger.is-next[data-finger="L_pinky"] .hand__shape{fill:color-mix(in oklab, #c1413c 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="L_ring"] .hand__shape{fill:color-mix(in oklab, #e58060 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="L_middle"] .hand__shape{fill:color-mix(in oklab, #e3b873 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="L_index"] .hand__shape{fill:color-mix(in oklab, #b58900 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="R_index"] .hand__shape{fill:color-mix(in oklab, #859900 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="R_middle"] .hand__shape{fill:color-mix(in oklab, #6ba9b3 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="R_ring"] .hand__shape{fill:color-mix(in oklab, #6c71c4 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next[data-finger="R_pinky"] .hand__shape{fill:color-mix(in oklab, #d33682 45%, var(--bg-2))}
+[data-finger-colors] .hand__finger.is-next:is([data-finger="L_thumb"],[data-finger="R_thumb"]) .hand__shape{fill:color-mix(in oklab, #b88930 45%, var(--bg-2))}
+/* The glide: from home to the key, where the finger waits. */
+.hands[data-motion="move"] .hand__finger.is-next,
+.hands[data-motion="move"] .hand__finger.is-shift{transform:translate(var(--tx, 0px), var(--ty, 0px));animation:handReach .34s var(--ease) both}
+@keyframes handReach{from{transform:translate(0, 0)}}
+/* The key it types, named above the fingertip. */
+.hand__key{opacity:0;pointer-events:none}
+.hand__key.is-on{opacity:1}
+.hands[data-motion="move"] .hand__key.is-on{animation:handKey .34s ease-out both}
+@keyframes handKey{from{opacity:0}}
+.hand__key-cap{fill:var(--bg-1);stroke:var(--accent);stroke-width:1.5}
+.hand__key--shift .hand__key-cap{stroke-dasharray:4 2}
+.hand__key-lbl{font-family:var(--font-mono);font-size:15px;font-weight:700;fill:var(--fg-0);dominant-baseline:central}
+.hand__key--wide .hand__key-lbl{font-family:var(--font-sans);font-size:12px;font-weight:600}
+/* A one-handed layout (the one-handed Dvoraks, the numpad): the hand
+   that does not type is faint. */
+.hands[data-only="left"] .hand--right,.hands[data-only="right"] .hand--left{opacity:.35}
+@media (max-width:640px){
+  .hands{width:min(260px, 72vw);margin-top:var(--space-2)}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .hands{width:min(220px, 40vw);margin-top:var(--space-1)}
+}
+/* Reduced motion: the finger is lit where it rests, and the key is
+   named above it; nothing moves (hand-guide.js sets data-motion too). */
+@media (prefers-reduced-motion: reduce){
+  .hand__finger.is-next,.hand__finger.is-shift{transform:none !important;animation:none !important}
+  .hand__key.is-on{animation:none !important}
+}
+@media (forced-colors:active){
+  .hand__shape,.hand__palm{fill:Canvas;stroke:CanvasText}
+  .hand__finger.is-next .hand__shape{fill:Highlight;stroke:CanvasText}
+  .hand__finger.is-shift .hand__shape{stroke:Highlight}
+  .hand__key-cap{fill:Canvas;stroke:Highlight}
+  .hand__key-lbl{fill:CanvasText}
+}

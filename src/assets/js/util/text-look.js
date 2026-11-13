@@ -75,6 +75,9 @@ export function firstPaintLook(prefs, extra) {
   /* g: British spelling, so the first paint draws English 1k's words
      as the page's script will (practiceShell.firstWordsGb). */
   if (p.britishSpelling === true) out.g = 1;
+  /* hg: the hand guide when it is not the default (in the lessons that
+     teach the keys), so the first paint keeps its room or does not. */
+  if (p.handGuide === "on" || p.handGuide === "off") out.hg = p.handGuide;
   return out;
 }
 

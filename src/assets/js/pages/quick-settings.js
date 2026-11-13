@@ -251,6 +251,9 @@ const LISTS = {
       row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"], ["alice", "Alice"], ["steno", "Steno"], ["steno-matrix", "Steno columns"]]),
       row("Labels", "keyboardLabels", "labels", [["lower", "Lowercase"], ["upper", "Capitals"], ["shift", "Shift"], ["blank", "Blank"]]),
       row("Keys", "keyboardKeys", "keys", [["letters", "Letters"], ["numbers", "Number row"], ["full", "Full"]]),
+      /* The hand guide (viz/hand-guide.js), as Settings words it, shorter;
+         only where the page has its box (held for release 17). */
+      ...(!document.getElementById("tt-hands") ? [] : [{ label: "Hand guide", row: true, items: [["lessons", "First lessons"], ["on", "Always"], ["off", "Off"]].map(([v, name]) => ({ kind: "radio", id: "hands:" + v, label: name, checked: (["on", "off"].includes(p.handGuide) ? p.handGuide : "lessons") === v, pick: () => save("handGuide", v) })) }]),
     ];
   },
 

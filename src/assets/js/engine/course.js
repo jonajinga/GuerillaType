@@ -56,6 +56,19 @@ export const lessonPassed = (wpm, acc) => Number(acc) >= PASS_ACC && Number(wpm)
 
 const inStage = (stage, id) => stage.ranges.some(([lo, hi]) => id >= lo && id <= hi);
 
+/* The stages that teach where the keys are: the home row, the other
+   rows, one key at a time, each letter and each digit, and the reaches.
+   The hand guide (viz/hand-guide.js) shows itself in these lessons
+   unless the person has chosen otherwise (Settings > Keyboard > Hand
+   guide): a beginner learning a key gains most from seeing the finger
+   move, and later lessons are about words and speed. */
+export const HAND_GUIDE_CHIPS = ["home", "rows", "key", "alphabet", "digit", "reach"];
+export const HAND_GUIDE_RANGES = STAGES.filter((s) => HAND_GUIDE_CHIPS.includes(s.chip)).flatMap((s) => s.ranges);
+export const handGuideLesson = (id) => {
+  const n = Number(id);
+  return Number.isFinite(n) && HAND_GUIDE_RANGES.some(([lo, hi]) => n >= lo && n <= hi);
+};
+
 /* Ids in teaching order. `ids` is every lesson id there is. An id no
    stage claims goes at the end, in id order, so a gap in the stage map
    loses no lesson; the course gate fails while one exists. */
