@@ -294,6 +294,8 @@ const PAGE_CSS_RULES = [
   [/^\/totals\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
+  // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
+  [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
