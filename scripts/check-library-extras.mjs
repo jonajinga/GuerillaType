@@ -181,7 +181,8 @@ console.log("\nD. a book's page");
   /* The minifier may drop quotes and order attributes its own way. */
   const tag = (html.match(/<p\b[^>]*\bid="?book-time"?[^>]*>/) || [""])[0];
   chk(/data-time-est/.test(tag) && /data-time-chars="?\d+/.test(tag) && /data-time-words="?\d+/.test(tag) && /id="?book-time"?[^>]*><span class="?time-est__part"?>About [^<]+ to read<\/span> · <span class="?time-est__part"?>about [^<]+ to type at <span data-speed-wpm="?40"?>40 wpm<\/span><\/span>/.test(html), "D. the HTML gives the time at 40 wpm, true for anyone", tag);
-  if (SIMILAR) chk(/<section class="similar" aria-labelledby="similar-title">\s*<h2 class="similar__title" id="similar-title">Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
+  /* The minifier drops quotes and orders attributes its own way. */
+  if (SIMILAR) chk(/<section\b[^>]*\bclass="?similar"?[\s>][^>]*>|<section\b[^>]*aria-labelledby="?similar-title"?[^>]*class="?similar"?>/.test(html) && /id="?similar-title"?>Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
   else chk(!/class="similar"/.test(html), "D. Similar books is held back: not in the HTML");
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
@@ -210,7 +211,10 @@ console.log("\nD. a book's page");
   if (SIMILAR) {
   const links = await page.$$eval(".similar .lib-item__title", (as) => as.map((a) => a.getAttribute("href")));
   chk(links.length >= 3 && links.length <= 6, "D. three to six similar books", links.length);
-  const statuses = await Promise.all(links.map((h) => fetch(B + h).then((r) => r.status)));
+  /* One at a time, and only the head: Node's fetch has crashed on many
+     parallel bodies from a simple local server. */
+  const statuses = [];
+  for (const h of links) statuses.push(await fetch(B + h, { method: "HEAD" }).then((r) => r.status).catch(() => 0));
   chk(statuses.every((s) => s === 200), "D. every similar book's link leads to its page", statuses.join(","));
   const why = await page.$$eval(".similar .lib-item__line", (ls) => ls.map((l) => l.textContent));
   chk(why.every((w) => / · (By the same author|Also .+|From the same years|Of a like length)$/.test(w)), "D. each says why", why.slice(0, 3).join(" | "));
