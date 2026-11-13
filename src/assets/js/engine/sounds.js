@@ -198,15 +198,21 @@ export function setSoundPrefs(prefs) {
    takes them: one reading for every page that makes a sound, the games
    and the race on a shared result included, so the error sound and the
    buzz follow Settings everywhere, and a volume of 0 is silence rather
-   than the default. */
+   than the default.
+
+   The Sound switch (util/sound-switch.js): with soundMuted true the key
+   sounds read as Off and the error sound does not play alone, whatever
+   is chosen; the choices stay in the profile for when it is on again.
+   The buzz on a mistake is not a sound and stays. */
 export function soundPrefsOf(prefs) {
   const p = prefs || {};
+  const muted = p.soundMuted === true;
   return {
-    theme: typeof p.soundTheme === "string" && p.soundTheme ? p.soundTheme : "off",
+    theme: !muted && typeof p.soundTheme === "string" && p.soundTheme ? p.soundTheme : "off",
     errorSound: typeof p.errorSound === "string" && p.errorSound ? p.errorSound : "thud",
     volume: typeof p.soundVolume === "number" && Number.isFinite(p.soundVolume) ? p.soundVolume : 0.5,
     haptics: p.haptics === true,
-    errorAlone: p.errorSoundAlone === true,
+    errorAlone: !muted && p.errorSoundAlone === true,
   };
 }
 

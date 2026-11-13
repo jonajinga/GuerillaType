@@ -6,6 +6,12 @@
 </header>
 
   <div class="settings__group settings-group" id="sounds">
+    {#- Every sound off, and on again as it was (util/sound-switch.js):
+        the preference the Sound switch in the phone menu changes. -#}
+    <div class="settings__row">
+      <span><span id="pref-soundMuted-name">{{ settingsCopy.label("pref-soundMuted") | safe }}</span><span class="field__hint" id="pref-soundMuted-hint">{{ settingsCopy.hint("pref-soundMuted") | safe }}</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-soundMuted" aria-labelledby="pref-soundMuted-name" aria-describedby="pref-soundMuted-hint"><span class="toggle__track"></span></label>
+    </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-soundTheme">{{ settingsCopy.label("pref-soundTheme") | safe }}</label>
