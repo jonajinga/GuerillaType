@@ -1,0 +1,46 @@
+/* What a gate presses first to reach a control of the test page that
+   sits one level down since the quiet redesign (plans/quiet.md, S5 and
+   S8; 13 November 2026).
+
+   openOptions(page)   Punctuation (#tt-punct), Numbers (#tt-nums), the
+                       word list (#tt-wordlist), Rules (#tt-rules) and
+                       Modifiers (#tt-mods) are in the Options panel of
+                       the test bar. On a computer this opens the panel;
+                       on a phone it opens the test's sheet, where the
+                       panel is always shown. It does nothing when they
+                       can already be pressed.
+   openCardMore(page)  Share (#tt-share), Details (#tt-card-details) and
+                       Edit this card (#tt-card-edit) are in the results
+                       card's More menu. This opens it.
+   openDetails(page)   Opens the card's Details section, through More,
+                       unless it is open already. */
+
+export async function openOptions(page) {
+  const state = await page.evaluate(() => {
+    const panel = document.getElementById("tt-options-panel");
+    const sheet = document.getElementById("tt-mode-sheet");
+    const btn = document.getElementById("tt-options");
+    if (!panel) return "none";
+    if ((sheet && sheet.open) || !panel.hidden) return "open";
+    return btn && btn.offsetParent ? "bar" : "phone";
+  });
+  if (state === "bar") await page.click("#tt-options");
+  else if (state === "phone") {
+    await page.click("#tt-mode-summary");
+    await page.waitForFunction(() => document.getElementById("tt-mode-sheet").open, null, { timeout: 5000 }).catch(() => {});
+  }
+}
+
+export async function openCardMore(page) {
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-card-more", { timeout: 15000 }).catch(() => {});
+  const open = await page.evaluate(() => { const m = document.getElementById("tt-card-menu"); return !!m && !m.hidden; });
+  if (!open) await page.click("#tt-card-more");
+}
+
+export async function openDetails(page) {
+  const open = await page.evaluate(() => { const d = document.getElementById("tt-results-details"); return !!d && d.open; });
+  if (open) return;
+  await openCardMore(page);
+  await page.click("#tt-card-details");
+  await page.waitForFunction(() => document.getElementById("tt-results-details").open, null, { timeout: 5000 }).catch(() => {});
+}

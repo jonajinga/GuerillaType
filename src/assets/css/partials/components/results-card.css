@@ -9,9 +9,10 @@
    missed or cleared). Motion is 150 ms and stops when the system asks
    for less.
 
-   The first screen, at 360 by 640 and up: the speed, large, with
-   accuracy and time beside it; the chart; four actions. Everything else
-   is in Details. */
+   The first screen, at 360 by 640 and up (plans/quiet.md, S8): the
+   speed, large, with accuracy and time beside it; the chart; three
+   actions and More, a menu with Share, Details and Edit this card.
+   Everything else is in Details. */
 
 /* ---- The card ---- */
 .results{
@@ -24,25 +25,23 @@
 }
 .results__icon{flex:none;width:18px;height:18px}
 
-/* ---- What happened, in words, and Edit beside it ---- */
-.results__intro{margin:0 0 var(--space-4);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-3)}
-.results__intro > :not(.results__edit){grid-column:1}
-.results__intro > .results__sub{grid-column:1 / -1}
-/* Edit opens the card's layout in Settings, over the card
-   (util/results-layout.js; pages/settings-card.js). */
-.results__edit{grid-column:2;grid-row:1 / span 2;align-self:start;display:inline-flex;align-items:center;gap:.35rem;min-height:36px;color:var(--fg-1)}
-.results__edit .results__icon{width:16px;height:16px}
-.results__eyebrow{margin:0 0 .1rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+/* ---- What happened, in words ----
+   Only a run that failed, was too short, set no best or could not be
+   saved has words here; any other run's heading is for a screen reader
+   alone (.sr-only), and the numbers come first. */
+.results__intro{margin:0}
+.results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-4)}
 .results__heading{margin:0;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.011em;color:var(--fg-0)}
 /* The heading takes focus when the card appears, so a screen reader
    starts there. It is not a control, so it draws no ring. */
 .results__heading:focus{outline:none}
 .results__sub{margin:.3rem 0 0;max-width:62ch;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.results__sub:first-child,.results__heading.sr-only + .results__sub{margin-top:0}
 /* A run the browser had no room to save: a tint, in the colour of a
    mistake, and the text in the body colour for contrast. */
 .results__sub--warn{color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-1));padding:.5rem .75rem;border-radius:var(--radius-sm)}
 @media (max-width:639.98px){
-  .results__intro{margin-bottom:var(--space-3)}
+  .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-3)}
   .results__heading{font-size:var(--fs-500)}
 }
 
@@ -97,8 +96,8 @@
    on them. */
 #tt-results:not([hidden]){animation:results-arrive 320ms cubic-bezier(.2,.7,.2,1) both}
 @keyframes results-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#tt-results :is(.results__actions, .results__more, .results__edit){transition:opacity 200ms ease-out}
-#tt-results[data-guard] :is(.results__actions, .results__more, .results__edit){opacity:.45}
+#tt-results :is(.results__actions, .results__more){transition:opacity 200ms ease-out}
+#tt-results[data-guard] :is(.results__actions, .results__more){opacity:.45}
 #tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
 
 /* ---- The parts, in the order the layout gives them ----
@@ -128,7 +127,7 @@
 @media (max-width:639.98px){
   .results__numbers{margin-bottom:var(--space-3)}
   .results__numbers .results__value{font-size:var(--fs-500)}
-  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:80px}
+  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:96px}
   .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:160px}
 }
 
@@ -172,16 +171,18 @@
 .results__words-chart svg{width:100%;height:100%;display:block}
 @media (max-width:639.98px){
   .results__chart{margin-bottom:var(--space-3)}
-  .results__chart .run-detail__chart{height:104px}
-  .results__chart .results__words-chart{height:104px}
+  /* 120 px is the least the chart is drawn at (stats/run-detail.js), so
+     its tick text is shown at its own 12 px. */
+  .results__chart .run-detail__chart{height:120px}
+  .results__chart .results__words-chart{height:120px}
   .results__chart .run-detail__legend{margin-top:0}
 }
 
-/* ---- Four actions ---- */
-.results__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+/* ---- Three actions, and More ---- */
+.results__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0}
 .results__btn{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  flex:1 1 auto;min-width:0;min-height:44px;padding:.6rem 1rem;
+  flex:0 1 auto;min-width:0;min-height:var(--tap-target);padding:.6rem 1.1rem;
   font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.2;text-align:center;white-space:normal;
   border-radius:var(--radius);
   transition:background var(--t-fast) ease-out, color var(--t-fast) ease-out;
@@ -195,11 +196,17 @@
   color:inherit;background:color-mix(in oklab, currentColor 18%, transparent);border:0;border-radius:4px;box-shadow:none;
 }
 @media (max-width:639.98px), (hover:none) and (pointer:coarse){.results__key{display:none}}
+/* More, at the far end, and its menu (the test bar's .more-menu), which
+   opens upward so that it is in view wherever the card ends. */
+.results__more-wrap{position:relative;margin-left:auto}
+.results .results__menu{top:auto;bottom:calc(100% + 4px)}
+@media (max-width:639.98px){.results .results__menu{bottom:0}}
+/* Details is offered only where the layout shows it. */
+.results__parts:has(> .results__details[data-off]) #tt-card-details{display:none}
+/* On a phone the actions stack, the first one first. */
 @media (max-width:639.98px){
-  .results__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* An odd number of actions: the first one takes the whole row. */
-  .results__actions > .results__btn:first-child:nth-last-child(odd){grid-column:1 / -1}
-  .results__btn{padding:.5rem .6rem;font-size:var(--fs-200);gap:.4rem}
+  .results__actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  .results__more-wrap{margin-left:0;display:flex;flex-direction:column}
 }
 
 /* ---- Two disclosures: new achievements, and Details ---- */
@@ -230,6 +237,10 @@
 .results__achievement-desc{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 
 .results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+/* Closed, Details is a row of More, and takes no room on the card;
+   open, its heading closes it. Where the layout hides the actions, and
+   More with them, the heading stays, so Details can still be opened. */
+.results__parts:has(> .results__actions:not([data-off])) > details.results__details:not([open]){display:none}
 .results__achievements + .results__details{margin-top:0;padding-top:0;border-top:0}
 .results__details-body{display:grid;gap:var(--space-4);padding:var(--space-3) 0 var(--space-3)}
 
@@ -278,7 +289,7 @@
   .results .results__row--tags > .tag-chips,
   .results .results__row--tags > .run-tags__note{grid-column:1}
 }
-.results .tag-chip{min-height:36px;padding:.3rem .8rem;color:var(--fg-1);background:var(--bg-2);border:0;border-radius:var(--radius-pill)}
+.results .tag-chip{min-height:var(--tap-target);padding:.3rem .9rem;color:var(--fg-1);background:var(--bg-2);border:0;border-radius:var(--radius-pill)}
 .results .tag-chip:hover{background:var(--bg-3);color:var(--fg-0)}
 .results .tag-chip[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .results .quote-marks{margin:0}
@@ -296,7 +307,7 @@
 .results__replay .live-stats__metric + .live-stats__metric::before{display:none}
 .results__replay .live-stats__value{font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fg-0);min-width:0;text-align:left}
 .results__replay .live-stats__label{margin-top:.2em;font-weight:var(--fw-medium);text-transform:none;letter-spacing:normal}
-.results__replay .replay__speed{border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans)}
+.results__replay .replay__speed{min-width:var(--tap-target);min-height:var(--tap-target);border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans)}
 .results__replay .replay__speed[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .results__replay .replay__hint{color:var(--fg-2)}
 
@@ -310,7 +321,7 @@
 @media (prefers-reduced-motion: reduce){
   .results__pr{animation:none}
   #tt-results:not([hidden]){animation:results-in 160ms linear both}
-  #tt-results :is(.results__actions, .results__more, .results__edit){transition:none}
+  #tt-results :is(.results__actions, .results__more){transition:none}
   .results__btn,
   .results__achievements > summary,
   .results__details > summary,

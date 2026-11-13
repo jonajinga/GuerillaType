@@ -10,9 +10,10 @@
         kept within its limits, shown in the accent with no preset
         checked.
      C. A screen reader hears radio groups (Mode, Seconds, Words, Quote
-        length), a group of two toggle buttons (Extras) and a named word
-        list; each radio group is one Tab stop, all before the text; the
-        arrow keys move inside a group and choose, and focus stays.
+        length), then Options, a button that shows its panel: two
+        switches (Punctuation, Numbers) and a named word list; each
+        radio group is one Tab stop, all before the text; the arrow
+        keys move inside a group and choose, and focus stays.
      D. The bar fits a 320 px screen with no sideways scroll, folded into
         one button that says what the test is.
      E. On a phone that button opens a bottom sheet with the same groups
@@ -29,10 +30,13 @@
      I. Ready at once: with every module blocked, the page still shows
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
-     J. More is a menu: pause, end the test, auto-advance, search,
-        typing settings, the guide (in place of the help window since 1
-        November 2026), feedback (no full screen since the same day);
-        Escape closes it and returns to its button.
+     J. More is a menu of what belongs to a run (plans/quiet.md, S3):
+        pause, end the test, auto-advance, tape, one Settings row that
+        opens Settings over the test at While you type, the guide and
+        feedback; no Quick settings, no Test rules or Modifiers (they
+        are in Options) and, on a computer, no Search (it is in the
+        header); every row at least 44 px tall; Escape closes it and
+        returns to its button.
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
      L. Tape is a way of showing a test, not a test (decision 16): More
@@ -40,7 +44,7 @@
         2026: a quote, a lesson, a drill, a challenge, a book page and a
         poem too, their paragraphs on the one line); one click draws the same words on one line; it is
         remembered and in the first paint before any module loads; a run
-        on tape is recorded as the test it is; the phone sheet offers it
+        on tape is recorded as the test it is; on a phone it is in More
         too; and an old ?mode=tape or ?mode=tape-zen link still opens a
         timed test or zen on tape.
      M. While More is open the page holds still (the owner's request of
@@ -52,22 +56,22 @@
         choice in the bar keeps them in the address, a toggle stores its
         own choice, and an address from before still opens with the
         visitor's own list and extras.
-     O. Test rules: a quiet button after the word list names the rule
-        level and opens a dialog named Test rules, one click away, from
-        More too; its switches write the profile as Settings does, a
-        change starts the test again (the same words if it had not
-        begun) and the button follows; the arrow keys move inside a
-        group and Escape closes, back on the button. Zen, adaptive and letters sit
-        after a thin line and say they set no test best. On a phone the
-        sheet holds the button, and it opens the same dialog.
-     P. With the rules button in it the bar is still one line at 1024
-        px, and the sheet fits 320 px.
+     O. Test rules: a row of Options, after the word list, names the
+        rule level and opens a dialog named Test rules; its switches
+        write the profile as Settings does, a change starts the test
+        again (the same words if it had not begun) and the row follows;
+        the arrow keys move inside a group and Escape closes, back on
+        Options. A lesson has no Options, so there More holds Test
+        rules. Zen, adaptive and letters sit after a thin line. On a
+        phone the sheet holds the row, and it opens the same dialog.
+     P. The bar is one line at 1024 px, every control in it at least
+        44 px tall and wide, and the sheet fits 320 px.
      Q. Pause, End test and Restart in the bar on a computer while a run
         goes (the owner's request of 8 November 2026), at 768, 800, 900,
         1023, 1024, 1280 and 1440 px, on a timed test, a book page and a
         lesson, with the mode bar shown and hidden: before a run there is
         no Pause or End test; while it goes they take the mode controls'
-        place, named, with tips that give their keys, beside Restart,
+        place, named, with tips that are their names, beside Restart,
         inside the bar and over nothing; nothing in the bar, nor the
         text, moves as the run starts; Pause pauses and says Resume, a
         key goes on, End test shows the card, and the mode controls are
@@ -76,6 +80,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { openOptions } from "./lib/test-bar.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -197,18 +202,32 @@ for (const path of ["/", "/practice/"]) {
       stops: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.tabIndex === 0).length,
       checkedOk: [...g.querySelectorAll('[role="radio"]')].every((r) => ["true", "false"].includes(r.getAttribute("aria-checked"))),
     }));
-    const extras = document.querySelector('#tt-mode-bar [role="group"][data-group="extras"]');
-    const toggles = extras ? [...extras.querySelectorAll("button")].map((b) => b.getAttribute("aria-pressed")) : [];
+    const extras = document.querySelector('#tt-options-panel [data-group="extras"]');
+    const toggles = extras ? [...extras.querySelectorAll('button[role="switch"]')].map((b) => b.getAttribute("aria-checked")) : [];
+    const options = document.getElementById("tt-options"), panel = document.getElementById("tt-options-panel");
     const sel = document.getElementById("tt-wordlist");
     const selName = sel && document.getElementById(sel.getAttribute("aria-labelledby"))?.textContent.trim();
     const input = document.getElementById("tt-input");
     const before = [...document.querySelectorAll("#tt-bar button, #tt-bar input, #tt-bar select")].every((el) => el.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING);
     const custom = [...document.querySelectorAll(".mode-bar__custom")].map((i) => i.getAttribute("aria-label"));
-    return { groups, extrasName: extras && document.getElementById(extras.getAttribute("aria-labelledby"))?.textContent.trim(), toggles, selName, before, custom };
+    return { groups, extrasName: extras && [...extras.querySelectorAll(".glist__label")].map((l) => l.textContent.trim()).join(", "), toggles, selName, before, custom,
+      options: { expanded: options.getAttribute("aria-expanded"), controls: options.getAttribute("aria-controls"), hidden: panel.hidden, name: panel.getAttribute("aria-label"), says: options.textContent.replace(/\s+/g, " ").trim() } };
   });
   chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length"]), "C. four radio groups: Mode, Seconds, Words, Quote length", JSON.stringify(roles.groups));
   chk(roles.groups.every((g) => g.radios >= 4 && g.stops === 1 && g.checkedOk), "C. each is one Tab stop, and every option says whether it is checked");
-  chk(roles.extrasName === "Extras" && roles.toggles.length === 2 && roles.toggles.every((t) => t === "true" || t === "false"), "C. punctuation and numbers are toggle buttons in a group named Extras", JSON.stringify(roles));
+  chk(roles.extrasName === "Punctuation, Numbers" && roles.toggles.length === 2 && roles.toggles.every((t) => t === "true" || t === "false"), "C. punctuation and numbers are two named switches", JSON.stringify(roles));
+  chk(roles.options.expanded === "false" && roles.options.controls === "tt-options-panel" && roles.options.hidden && roles.options.name === "Options" && /^Options /.test(roles.options.says), "C. Options is a button that says its panel is closed, and names the word list", JSON.stringify(roles.options));
+  {
+    await p.click("#tt-options");
+    const open = await p.evaluate(() => { const panel = document.getElementById("tt-options-panel"); const rows = [...panel.querySelectorAll(".glist__row")].filter((r) => r.offsetParent); return { shown: !panel.hidden, expanded: document.getElementById("tt-options").getAttribute("aria-expanded"), rows: rows.map((r) => r.querySelector(".glist__label").textContent.trim()), minH: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), right: panel.getBoundingClientRect().right, vw: innerWidth }; });
+    chk(open.shown && open.expanded === "true" && open.rows.join(", ") === "Punctuation, Numbers, Word list, Rules, Modifiers" && open.minH >= 44 && open.right <= open.vw, "C. a press opens it: punctuation, numbers, the word list, the rules and the modifiers, each row 44 px or more", JSON.stringify(open));
+    await p.keyboard.press("Escape");
+    const shut = await p.evaluate(() => ({ hidden: document.getElementById("tt-options-panel").hidden, focus: document.activeElement && document.activeElement.id }));
+    chk(shut.hidden && shut.focus === "tt-options", "C. Escape closes it, back on the button", JSON.stringify(shut));
+    await p.click("#tt-options");
+    await p.mouse.click(700, 600);
+    chk(await p.evaluate(() => document.getElementById("tt-options-panel").hidden), "C. and so does a press outside it");
+  }
   chk(roles.selName === "Word list" && roles.custom.every((n) => /^Custom /.test(n || "")), "C. the word list and the custom fields have names", JSON.stringify(roles));
   chk(roles.before, "C. every control of the bar comes before the text in the Tab order");
   await p.focus('#tt-mode-bar [data-mode][aria-checked="true"]');
@@ -359,17 +378,18 @@ for (const path of ["/", "/practice/"]) {
     chk(look.skip || (look.app === "base-select" && look.bg === look.want && look.border === "0px" && look.bold >= 600),
       "I2. the word list opens as a panel like the header's menus", JSON.stringify(look));
   }
-  /* I3. It sits on the row's center line, with the buttons: its group
-     is a <label>, and the site's label rule gave it a bottom margin
-     that lifted it 3 px (an owner's report of 1 November 2026). */
+  /* I3. In its row of Options the word list is at the right, on the
+     row's center line: the row is a <label>, and the site's label rule
+     gave it a bottom margin (an owner's report of 1 November 2026). */
   {
+    await openOptions(p);
     const line = await p.evaluate(() => {
       const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-      const sel = document.getElementById("tt-wordlist");
-      const btn = [...document.querySelectorAll(".mode-bar button")].find((b) => b.offsetParent && b.getBoundingClientRect().height > 0);
-      return { sel: mid(sel), btn: btn ? mid(btn) : null, margin: getComputedStyle(sel.closest("label")).marginBottom };
+      const sel = document.getElementById("tt-wordlist"), row = sel.closest("label"), name = row.querySelector(".glist__label");
+      return { sel: mid(sel), name: mid(name), margin: getComputedStyle(row).marginBottom, right: sel.getBoundingClientRect().left > name.getBoundingClientRect().left };
     });
-    chk(line.btn !== null && Math.abs(line.sel - line.btn) <= 0.5 && line.margin === "0px", "I3. the word list lines up with the buttons beside it", JSON.stringify(line));
+    chk(Math.abs(line.sel - line.name) <= 1.5 && line.margin === "0px" && line.right, "I3. the word list sits at the right of its row, on the row's center line", JSON.stringify(line));
+    await p.keyboard.press("Escape");
   }
 
   // J. More.
@@ -379,15 +399,21 @@ for (const path of ["/", "/practice/"]) {
     return {
       open: !m.hidden, role: m.getAttribute("role"), expanded: document.getElementById("tt-more").getAttribute("aria-expanded"),
       items: [...m.querySelectorAll(".more-menu__item")].filter((i) => !i.hidden).map((i) => `${i.getAttribute("role")}:${i.querySelector(".more-menu__label").textContent.trim()}`),
+      shown: [...m.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length).map((i) => `${i.getAttribute("role")}:${i.querySelector(".more-menu__label").textContent.trim()}`),
+      minH: Math.min(...[...m.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length).map((i) => i.getBoundingClientRect().height)),
+      settings: (m.querySelector("#tt-settings") || { getAttribute: () => null }).getAttribute("href"),
+      quick: !!m.querySelector("#tt-qs, .qs-item"),
       focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
     };
   });
-  /* The guide in the place of the "How it works" window (plans/parity.md,
-     section 11, item 4), and Quick settings after the rest (item 5;
-     check-quick-menu.mjs tests it). */
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Test rules", "menuitem:Typing settings", "menuitem:Guide", "menuitem:Send feedback"];
+  /* What belongs to a run (plans/quiet.md, S3), with the guide in the
+     place of the "How it works" window (plans/parity.md, section 11,
+     item 4). Quick settings went on 13 November 2026. */
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitemcheckbox:Tape", "menuitem:Settings", "menuitem:Guide", "menuitem:Send feedback"];
   chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, test rules, typing settings, the guide and feedback", menu.items.join(", "));
+  chk(JSON.stringify(menu.shown) === JSON.stringify(want), "J. holding pause, end test, auto-advance, tape, Settings, the guide and feedback, and nothing else", menu.shown.join(", "));
+  chk(menu.settings === "/settings/#while-you-type", "J. Settings is one row, a link to Settings at While you type", menu.settings);
+  chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
   chk(!menu.items.some((i) => /how it works/i.test(i)), "J. and no How it works: the help window is gone", menu.items.join(", "));
   chk(!menu.items.some((i) => /full screen/i.test(i)), "J. and no Full screen: the browser's own (F11) works on every page (the owner, 1 November 2026)", menu.items.join(", "));
   chk(!!menu.focus, "J. focus moves into it", menu.focus);
@@ -584,30 +610,24 @@ for (const path of ["/", "/practice/"]) {
   await ctx.close();
 }
 {
-  console.log("\nL. Tape in the phone sheet");
+  console.log("\nL. Tape on a phone: in More, not in the sheet");
   const ctx = await browser.newContext(PHONE);
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
   await p.tap("#tt-mode-summary");
   await p.waitForTimeout(300);
-  const opt = await p.evaluate(() => {
-    const o = document.querySelector("#tt-mode-sheet #tt-tape-opt");
-    const g = o && o.closest(".mode-bar__group");
-    return o ? { shown: !!o.offsetParent, pressed: o.getAttribute("aria-pressed"), group: document.getElementById(g.getAttribute("aria-labelledby")).textContent.trim(), h: Math.round(o.getBoundingClientRect().height) } : null;
-  });
-  chk(!!opt && opt.shown && opt.pressed === "false" && opt.group === "Display" && opt.h >= 44, "L. the sheet offers tape under Display, as a large toggle", JSON.stringify(opt));
-  await p.tap("#tt-mode-sheet #tt-tape-opt");
-  await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
-  const after = await p.evaluate(() => ({ pressed: document.getElementById("tt-tape-opt").getAttribute("aria-pressed"), tape: document.getElementById("tt-text").classList.contains("tt-text--tape") }));
-  chk(after.pressed === "true" && after.tape, "L. one tap turns it on", JSON.stringify(after));
+  chk(await p.evaluate(() => !document.querySelector("#tt-mode-sheet #tt-tape-opt") && !/tape/i.test(document.getElementById("tt-mode-sheet").textContent)), "L. the sheet has no copy of tape");
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(300);
-  await p.goto(B + "/practice/?mode=quote", { waitUntil: "load" });
-  await ready(p);
-  await p.tap("#tt-mode-summary");
-  await p.waitForTimeout(300);
-  chk(await p.evaluate(() => !!document.querySelector("#tt-mode-sheet #tt-tape-opt").offsetParent), "L. and for a quote too");
+  await p.waitForTimeout(400);
+  await p.tap("#tt-more");
+  await p.waitForTimeout(200);
+  const opt = await p.evaluate(() => { const o = document.getElementById("tt-tape"); return { shown: !!o.offsetParent, checked: o.getAttribute("aria-checked"), h: Math.round(o.getBoundingClientRect().height) }; });
+  chk(opt.shown && opt.checked === "false" && opt.h >= 44, "L. More offers it on a phone, as a large row", JSON.stringify(opt));
+  await p.tap("#tt-tape");
+  await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
+  const after = await p.evaluate(() => ({ checked: document.getElementById("tt-tape").getAttribute("aria-checked"), tape: document.getElementById("tt-text").classList.contains("tt-text--tape") }));
+  chk(after.checked === "true" && after.tape, "L. one tap turns it on", JSON.stringify(after));
   await ctx.close();
 }
 
@@ -658,7 +678,7 @@ for (const path of ["/", "/practice/"]) {
   await ready(p);
   const opened = await p.evaluate(() => ({
     words: window.__tt.wordsTarget, lang: document.getElementById("tt-wordlist").value,
-    punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed"),
+    punct: document.getElementById("tt-punct").getAttribute("aria-checked"), nums: document.getElementById("tt-nums").getAttribute("aria-checked"),
     capital: /^[A-Z"]/.test(window.__tt.target), digits: /\d/.test(window.__tt.target),
   }));
   chk(opened.words === 25 && opened.lang === "en-5k" && opened.punct === "true" && opened.nums === "false" && opened.capital && !opened.digits,
@@ -672,19 +692,21 @@ for (const path of ["/", "/practice/"]) {
     "N. a choice keeps the list and the extras in the address, and nothing else", JSON.stringify(q));
   st = await stored();
   chk(!st.settings || (st.settings.language === "en-1k" && !st.settings.punctuation), "N. the list and the extras the address named are still not stored", JSON.stringify(st.settings));
+  await openOptions(p);
   await p.click("#tt-nums");
   await settled(p, () => /\d/.test(window.__tt.target));
+  chk(await p.evaluate(() => !document.getElementById("tt-options-panel").hidden && document.activeElement && document.activeElement.id === "tt-nums"), "N. Options stays open after a switch, with the focus on it, so the other can be set");
   q = await query(p);
   st = await stored();
   chk(q.numbers === "1" && st.settings && st.settings.numbers === true, "N. a toggle in the bar stores its own choice, and the address follows", JSON.stringify({ q, settings: st.settings }));
   await p.reload({ waitUntil: "load" });
   await ready(p);
-  const again = await p.evaluate(() => ({ words: window.__tt.wordsTarget, lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed") }));
+  const again = await p.evaluate(() => ({ words: window.__tt.wordsTarget, lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-checked"), nums: document.getElementById("tt-nums").getAttribute("aria-checked") }));
   chk(again.words === 50 && again.lang === "en-5k" && again.punct === "true" && again.nums === "true", "N. the address opens the same test again", JSON.stringify(again));
   // An address from before: no list, no extras. The visitor's own.
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await ready(p);
-  const old = await p.evaluate(() => ({ lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed"), dur: window.__tt.duration }));
+  const old = await p.evaluate(() => ({ lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-checked"), nums: document.getElementById("tt-nums").getAttribute("aria-checked"), dur: window.__tt.duration }));
   chk(old.dur === 60000 && old.lang === "en-1k" && old.punct === "false" && old.nums === "true", "N. an address from before opens with the visitor's own list and extras", JSON.stringify(old));
   // The rules never travel.
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.forgiveErrors = true; pr.preferences.difficulty = "expert"; return pr; }); });
@@ -708,18 +730,19 @@ for (const path of ["/", "/practice/"]) {
   const btn = await p.evaluate(() => {
     const b = document.getElementById("tt-rules");
     const list = document.getElementById("tt-wordlist-pick");
-    return { word: b.textContent.trim(), name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), after: !!(list.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), shown: !!b.offsetParent };
+    return { word: document.getElementById("tt-rules-word").textContent.trim(), label: b.querySelector(".glist__label").textContent.trim(), name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), after: !!(list.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), inOptions: !!b.closest("#tt-options-panel") };
   });
-  chk(btn.word === "standard" && btn.name === "Test rules: standard" && btn.popup === "dialog" && btn.after && btn.shown, "O. a button after the word list names the rule level", JSON.stringify(btn));
+  chk(btn.word === "standard" && btn.label === "Rules" && btn.name === "Test rules: standard" && btn.popup === "dialog" && btn.after && btn.inOptions, "O. a row of Options, after the word list, names the rule level", JSON.stringify(btn));
   const order = await p.evaluate(() => {
     const g = document.querySelector('#tt-mode-bar [data-group="mode"]');
     const kids = [...g.children].filter((c) => !c.classList.contains("mode-bar__label")).map((c) => c.dataset.mode || (c.classList.contains("mode-bar__divider") ? "|" : "?"));
-    const tip = (m) => (g.querySelector(`[data-mode="${m}"]`).getAttribute("data-tip") || "");
-    return { kids: kids.join(" "), zen: tip("zen"), adaptive: tip("adaptive"), letters: tip("letters") };
+    const tips = [...g.querySelectorAll("[data-tip]")].length;
+    return { kids: kids.join(" "), tips, names: [...g.querySelectorAll("[data-mode]")].map((b) => b.textContent.trim()).join(" ") };
   });
-  chk(order.kids === "time words quote | zen adaptive letters" && /practice/i.test(order.zen) && /sets no test best/.test(order.zen) && /sets no test best/.test(order.adaptive) && /sets no test best/.test(order.letters),
-    "O. zen, adaptive and letters sit after a thin line, and their tooltips say they are practice and set no test best", JSON.stringify(order));
+  chk(order.kids === "time words quote | zen adaptive letters" && order.names === "Time Words Quote Zen Adaptive Letters" && order.tips === 0,
+    "O. zen, adaptive and letters sit after a thin line; each mode shows its name and has no tooltip", JSON.stringify(order));
   const before = await p.evaluate(() => window.__tt.target);
+  await openOptions(p);
   await p.click("#tt-rules");
   const dlg = await p.evaluate(() => {
     const d = document.getElementById("tt-rules-dialog");
@@ -727,7 +750,7 @@ for (const path of ["/", "/practice/"]) {
       focus: d.contains(document.activeElement), boxes: d.querySelectorAll('input[type="checkbox"]').length, radios: d.querySelectorAll('input[type="radio"]').length, nums: d.querySelectorAll('input[type="number"]').length,
       legends: [...d.querySelectorAll("legend")].map((l) => l.textContent.trim()) };
   });
-  chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus, "O. one click opens a dialog named Test rules, with focus inside it", JSON.stringify(dlg));
+  chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus && await p.evaluate(() => document.getElementById("tt-options-panel").hidden), "O. the row opens a dialog named Test rules, with focus inside it, and Options closes", JSON.stringify(dlg));
   /* Six switches for the assists and strict space, and six boxes for
      the kinds of practice difficulty and the minimums also apply to
      (the owner's decision of 2 November 2026; check-rules-scope); and
@@ -741,10 +764,12 @@ for (const path of ["/", "/practice/"]) {
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
   await settled(p, () => window.__tt && window.__tt.forgiveErrors === true);
-  const after = await p.evaluate(() => ({ word: document.getElementById("tt-rules").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label"), forgive: window.__tt.forgiveErrors, target: window.__tt.target }));
+  const after = await p.evaluate(() => ({ word: document.getElementById("tt-rules-word").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label"), forgive: window.__tt.forgiveErrors, target: window.__tt.target }));
   chk(after.word === "assisted" && after.name === "Test rules: assisted" && after.forgive, "O. Escape closes it, the button says assisted, and the test runs with the assist", JSON.stringify(after));
   chk(after.target === before, "O. the test had not begun, so it keeps its words");
   // The keyboard: arrows inside a group, Escape back to the button.
+  await p.focus("#tt-options");
+  await p.keyboard.press("Enter");
   await p.focus("#tt-rules");
   await p.keyboard.press("Enter");
   await p.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
@@ -755,7 +780,7 @@ for (const path of ["/", "/practice/"]) {
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
   await p.waitForTimeout(500);
-  chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "tt-rules", "O. opened from the keyboard, Escape returns focus to the button", await p.evaluate(() => document.activeElement && document.activeElement.id));
+  chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "tt-options", "O. opened from the keyboard, Escape returns focus to Options", await p.evaluate(() => document.activeElement && document.activeElement.id));
   // The first paint names the level too, before any module loads.
   await p.reload({ waitUntil: "load" });
   await ready(p);
@@ -766,10 +791,16 @@ for (const path of ["/", "/practice/"]) {
   await p.unroute("**/assets/js/**");
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
-  // From More.
+  // More has no Test rules or Modifiers where the bar has Options.
+  await p.click("#tt-more");
+  chk(await p.evaluate(() => ["tt-rules-item", "tt-mods-item"].every((id) => !document.getElementById(id).getClientRects().length)), "O. with Options in the bar, More has no Test rules and no Modifiers");
+  await p.keyboard.press("Escape");
+  // A lesson has no Options: there More holds them.
+  await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
+  await ready(p);
   await p.click("#tt-more");
   await p.click("#tt-rules-item");
-  chk(await p.evaluate(() => document.getElementById("tt-rules-dialog").open && document.getElementById("tt-more-menu").hidden), "O. More's Test rules opens the same dialog, and the menu closes");
+  chk(await p.evaluate(() => document.getElementById("tt-rules-dialog").open && document.getElementById("tt-more-menu").hidden), "O. in a lesson, which has no Options, More's Test rules opens the same dialog, and the menu closes");
   await p.click("#tt-rules-close");
   // As Settings: the same fields, the same values.
   await p.goto(B + "/settings/", { waitUntil: "load" });
@@ -789,8 +820,8 @@ for (const path of ["/", "/practice/"]) {
   await ready(p);
   await p.tap("#tt-mode-summary");
   await p.waitForTimeout(300);
-  const inSheet = await p.evaluate(() => { const b = document.querySelector("#tt-mode-sheet #tt-rules"); return { here: !!b && !!b.offsetParent, h: b ? Math.round(b.getBoundingClientRect().height) : 0, label: (document.querySelector("#tt-mode-sheet #tt-mb-rules") || {}).textContent }; });
-  chk(inSheet.here && inSheet.h >= 44 && inSheet.label === "Rules", "O. on a phone the sheet holds the rules, as a large row under its name", JSON.stringify(inSheet));
+  const inSheet = await p.evaluate(() => { const b = document.querySelector("#tt-mode-sheet #tt-rules"); return { here: !!b && !!b.offsetParent, h: b ? Math.round(b.getBoundingClientRect().height) : 0, label: b ? b.querySelector(".glist__label").textContent.trim() : "", button: !!document.getElementById("tt-options").offsetParent }; });
+  chk(inSheet.here && inSheet.h >= 44 && inSheet.label === "Rules" && !inSheet.button, "O. on a phone the sheet holds the rules, as a large row, with Options unfolded and no Options button", JSON.stringify(inSheet));
   await p.tap("#tt-mode-sheet #tt-rules");
   await p.waitForFunction(() => document.getElementById("tt-rules-dialog").open, null, { timeout: 5000 }).catch(() => {});
   const ph = await p.evaluate(() => ({ dialog: document.getElementById("tt-rules-dialog").open, sheet: document.getElementById("tt-mode-sheet").open, right: Math.round(document.getElementById("tt-rules-dialog").getBoundingClientRect().right), vw: innerWidth }));
@@ -809,9 +840,11 @@ for (const path of ["/", "/practice/"]) {
     const fit = await p.evaluate(() => {
       const mb = document.getElementById("tt-mode-bar"), bar = document.getElementById("tt-bar");
       const tops = [...new Set([...mb.children].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().top)))];
-      return { scroll: mb.scrollWidth, client: mb.clientWidth, tops: tops.length, bar: Math.round(bar.getBoundingClientRect().height), rules: !!document.getElementById("tt-rules").offsetParent, page: document.scrollingElement.scrollWidth, vw: innerWidth };
+      const small = [...bar.querySelectorAll("a, button, input, select")].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map((e) => e.id || e.className);
+      return { scroll: mb.scrollWidth, client: mb.clientWidth, tops: tops.length, bar: Math.round(bar.getBoundingClientRect().height), options: !!document.getElementById("tt-options").offsetParent, small, page: document.scrollingElement.scrollWidth, vw: innerWidth };
     });
-    chk(fit.rules && fit.scroll <= fit.client + 1 && fit.tops === 1 && fit.bar <= 48 && fit.page <= fit.vw, `P. ${url} at 1024 px: the bar, rules included, on one line`, JSON.stringify(fit));
+    chk(fit.options && fit.scroll <= fit.client + 1 && fit.tops === 1 && fit.bar <= 48 && fit.page <= fit.vw, `P. ${url} at 1024 px: the bar, Options included, on one line`, JSON.stringify(fit));
+    chk(fit.small.length === 0, `P. ${url}: every control in the bar is at least 44 px tall and wide`, fit.small.join(", "));
   }
   await ctx.close();
   const c2 = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 640 } });
@@ -879,7 +912,7 @@ for (const path of ["/", "/practice/"]) {
     chk(same(before.bar, during.bar) && same(before.text, during.text) && same(before.restartBox, during.restartBox) && same(before.more, during.more), `${tag}: nothing moves as the run starts`, JSON.stringify({ b: [before.bar, before.text, before.restartBox], d: [during.bar, during.text, during.restartBox] }));
     if (w === 1280 && label === "a timed test") {
       chk(during.names.pause === "Pause the test" && during.names.stop === "End the test" && during.names.restart === "Restart the test", "Q. their names say what they do", JSON.stringify(during.names));
-      chk(/Pause/.test(during.tips.pause) && /press a key/.test(during.tips.pause) && /<kbd>Esc<\/kbd>/.test(during.tips.stop) && /<kbd>Tab<\/kbd>.*<kbd>Enter<\/kbd>/.test(during.tips.restart) && during.keys === "Escape", "Q. their tips give the keys that do the same", JSON.stringify(during.tips));
+      chk(during.tips.pause === "Pause" && during.tips.stop === "End test" && during.tips.restart === "Restart" && during.keys === "Escape", "Q. their tips are their names, and End test names its key for a screen reader", JSON.stringify(during.tips));
       await p.click("#tt-bar-pause");
       await p.waitForTimeout(250);
       const paused = await p.evaluate(() => ({ user: !!(window.__tt && window.__tt._userPaused), name: document.getElementById("tt-bar-pause").getAttribute("aria-label"), focus: document.activeElement && document.activeElement.id }));

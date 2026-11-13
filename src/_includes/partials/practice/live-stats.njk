@@ -19,22 +19,22 @@
    typing-shell.njk shows the same readouts before any module loads
    (tt:first-test "r"). #}
 <div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats" data-style="text" data-show-wpm="false" data-show-acc="false" data-show-burst="false" data-show-avg="false">
-  <div class="live-stats__metric live-stats__metric--time" data-tip="<strong>Time or progress</strong><br>Seconds left in a timed test, words left in a word test, how much of the text is done in the rest.">
+  <div class="live-stats__metric live-stats__metric--time" data-tip="Time or progress">
     <span class="live-stats__value tabular" data-live="time" data-reserve="00%">30</span>
     <span class="live-stats__label" data-live-label="time" data-reserve="seconds left" data-reserve-zen="seconds elapsed">seconds left</span>
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
-  <div class="live-stats__metric live-stats__metric--wpm" data-tip="<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.">
+  <div class="live-stats__metric live-stats__metric--wpm" data-tip="Speed">
     <span class="live-stats__value tabular" data-live="wpm" data-reserve="000" data-speed-reserve>0</span>
     <span class="live-stats__label" data-speed-unit>wpm</span>
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
-  <div class="live-stats__metric live-stats__metric--acc" data-tip="<strong>Accuracy</strong><br>Correct keystrokes ÷ total keystrokes. Backspaces don't undo the original press.">
+  <div class="live-stats__metric live-stats__metric--acc" data-tip="Accuracy">
     <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" aria-hidden="true">100<span class="live-stats__suffix">%</span></span></span>
     <span class="live-stats__label">accuracy</span>
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
-  <div class="live-stats__metric live-stats__metric--burst" data-tip="<strong>Burst</strong><br>Your speed over the last two seconds, or over the last word if Settings says so. Shows what you can hit in a sprint, as opposed to the run average.">
+  <div class="live-stats__metric live-stats__metric--burst" data-tip="Burst">
     <span class="live-stats__value tabular" data-live="burst" data-reserve="000" data-speed-reserve>0</span>
     <span class="live-stats__label">burst</span>
   </div>
@@ -42,7 +42,7 @@
      depends on what it shows (data-avg on #tt-live). Until it is
      filled, it holds a stand-in of the same height, unseen
      (data-avg-empty), so filling it moves nothing. #}
-  <div class="live-stats__metric live-stats__metric--avg" data-tip="<strong>Recent average</strong><br>Your average over your last runs in this mode, up to ten, from before this run.">
+  <div class="live-stats__metric live-stats__metric--avg" data-tip="Recent average">
     <span class="sr-only">Recent average:</span>
     <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num" data-live="avg">0</span><span class="live-stats__reserve" data-for="speed" aria-hidden="true"><span data-speed-reserve-text>000</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span></span><span class="live-stats__reserve" data-for="acc" aria-hidden="true">100<span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" data-for="both" aria-hidden="true"><span data-speed-reserve-text>000</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span> · 100<span class="live-stats__suffix">%</span></span></span>
     <span class="live-stats__label" data-live-label="avg" data-reserve="last run" data-reserve-also="last 10">last 10</span>
