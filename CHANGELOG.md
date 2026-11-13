@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 13 (2026-11-12): Slovenian, Albanian and Bosnian, and 34 more layouts
+
+- Three more languages: Slovenian (1,000 and 5,000 words), Albanian and Bosnian (1,000 words each). Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter covers all three.
+- 34 more keyboard layouts, 65 and a numpad in all, each with its finger map, emulation and drawing: US International, Canadian French and Multilingual, AZERTY for Belgium and AFNOR, Swiss German and Swiss French, Portuguese, Latin American Spanish, Icelandic, Estonian, Lithuanian, Slovak, Croatian, Romanian, Turkish F, Albanian and Esperanto; Belarusian, Bulgarian (BDS and phonetic), Serbian and Macedonian; Greek; UK, Spanish, Swedish (Svorak) and Norwegian Dvorak; Colemak-DH for ISO boards; BÉPO, Neo, Bone, and Carpalx QGMLWY and QGMLWB. Drills that follow your layout follow these too. The license page credits the bépo project and its CC BY-SA license, and the Neo project.
+- Settings, On-screen keyboard: **Layout the keyboard draws** shows another layout than the one you type on, and lights each key where that layout has it.
+- Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
+- Arabic, Hebrew, Persian and Urdu, typed right to left, and their layouts are written but held back for their own release.
+
 ## Release 11 (2026-11-12): a Privacy switch, and the remaining settings
 
 - Settings has a **Privacy** section. **Count my visits**, on at first, is the one thing this site counts; turned off, this device does not load Umami at all. The section also says what is kept and what is not. The privacy page and the guide say so.

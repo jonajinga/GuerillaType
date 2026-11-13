@@ -72,11 +72,17 @@ function def(id, name, family, base, shift, extra) {
   return { id, name, family, base, shift: shift || usShift(base), ...(extra || {}) };
 }
 
+/* The Arabic-script and Hebrew layouts wait for right-to-left typing
+   (release 29, TODO.md section 00): until then they are written here but
+   not offered, and their families are not listed. Empty the set to
+   release them. */
+export const HELD_LAYOUTS = new Set(["arabic", "persian", "urdu", "hebrew"]);
+const HELD_FAMILIES = new Set(["Arabic script", "Hebrew"]);
 export const LAYOUT_FAMILIES = [
   "QWERTY", "National", "Cyrillic", "Greek", "Arabic script", "Hebrew", "Dvorak", "Colemak", "Alternative", "Pad",
-];
+].filter((f) => !HELD_LAYOUTS.size || !HELD_FAMILIES.has(f));
 
-export const REGISTRY = [
+export const ALL_REGISTRY = [
   // ---- QWERTY -------------------------------------------------------
   def("qwerty", "QWERTY (US)", "QWERTY",
     ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"]),
@@ -412,3 +418,5 @@ export const REGISTRY = [
     { xkb: "us:carpalx-full" }),
 
 ];
+
+export const REGISTRY = ALL_REGISTRY.filter((l) => !HELD_LAYOUTS.has(l.id));

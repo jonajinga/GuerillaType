@@ -516,6 +516,8 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["ar-1k"],
+    /* Held for release 29, with right-to-left typing (TODO.md, section 00). */
+    hidden: ["ar-1k"],
     sources: { "ar-1k": wordfreq("ar", RETRIEVED_4) },
     source: tatoeba("ara", RETRIEVED_4),
   },
@@ -526,6 +528,8 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["he-1k"],
+    /* Held for release 29, with right-to-left typing (TODO.md, section 00). */
+    hidden: ["he-1k"],
     sources: { "he-1k": wordfreq("he", RETRIEVED_4) },
     source: tatoeba("heb", RETRIEVED_4),
   },
@@ -538,6 +542,8 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["fa-1k"],
+    /* Held for release 29, with right-to-left typing (TODO.md, section 00). */
+    hidden: ["fa-1k"],
     sources: { "fa-1k": wordfreq("fa", RETRIEVED_4) },
     source: tatoeba("pes", RETRIEVED_4),
   },
@@ -551,6 +557,8 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["ur-1k"],
+    /* Held for release 29, with right-to-left typing (TODO.md, section 00). */
+    hidden: ["ur-1k"],
     sources: { "ur-1k": wordfreq("ur", RETRIEVED_4) },
     source: tatoeba("urd", RETRIEVED_4),
   },
