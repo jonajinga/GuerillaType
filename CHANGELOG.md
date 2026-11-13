@@ -22,6 +22,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fifth quote length, **very long**: 983 passages of 400 to 2,000 characters from the books, stories and speeches on this site, each chosen to read well on its own. Choose it in the mode bar after quote. Each passage names the work it comes from.
 - The quotes list and Search quotes show a passage's opening and its length, and find it by any of its words. **Any** and today's quote stay short, medium or long.
 
+## Release 14 (2026-11-13): similar books, and Recommended for you
+
+- **Similar books** under each book's page: up to six, by the same author, on the same subjects (the Standard Ebooks edition's tags), of the same genre, from the same years or of a like length, each with the reason that counted most. Worked out when the site is built, the same for everyone. Stories and speeches list similar stories and speeches.
+- **Recommended for you** at the top of the library: six short, well-known books at first; once you have typed part of a book or read one to its end, books like those, worked out in your browser. Nothing about what you read is sent.
+
 ## Release 13 (2026-11-12): Slovenian, Albanian and Bosnian, and 34 more layouts
 
 - Three more languages: Slovenian (1,000 and 5,000 words), Albanian and Bosnian (1,000 words each). Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter covers all three.
