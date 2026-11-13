@@ -11,9 +11,8 @@ description: "Thousands of quotes from books, poems, plays and speeches publishe
 ogImage: "/og/quotes.png"
 ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches to type"
 ---
-<header class="page__head">
-  <h1>Quotes</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }}
 
 {# The quotes (notes/quotes.md; the owner's decisions of 8 November
    2026). No quote has a page of its own: each row opens the quote in the
@@ -71,7 +70,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
     <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else ('long' if n < 400 else 'very-long')) }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
       <div class="lib-item__main">
         <a class="lib-item__title" id="t-{{ q.id }}" href="/read/?quote={{ q.id }}"{% if q.opening %} data-passage="{{ n }}"{% endif %}>{{ (q.opening or q.text) | verseInline }}</a>
-        <p class="lib-item__line">{{ q.author | authorLinks | safe }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | workLink(q.source, q.author, "quote:" + q.id) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
+        <p class="lib-item__line">{{ q.author }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
       </div>
       <span class="lib-item__marks"></span>
       <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>

@@ -3,9 +3,8 @@ layout: layouts/base.njk
 title: "Poetry"
 description: "Public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others. Type any one, or save it for later."
 ---
-<header class="page__head">
-  <h1>Poetry</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Poetry", "quotes-idioms-parables-and-poems", "the poems") }}
 
 {% set lib = { kind: "poem", search: "Search titles and poets", label: "Search poetry", random: "Random poem", suggest: "Know a public-domain poem that belongs here?", suggestLink: "Suggest a poem" } %}
 {% include "partials/corpus/list.njk" %}

@@ -123,7 +123,7 @@
   color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap;
 }
 .corpus-page__done > .icon{width:16px;height:16px}
-.corpus-page__clear.btn--icon{width:36px;height:36px;min-height:36px;color:var(--fg-2)}
+.corpus-page__clear.btn--icon{color:var(--fg-2)}
 .corpus-page__clear.btn--icon .icon{width:16px;height:16px}
 
 @media (max-width:600px){

@@ -21,7 +21,6 @@
    set. "Add quotes" on a collection turns each row's Type into Add or
    Remove until Done. */
 
-import { workAnchor } from "../util/work-links.js";
 import { mountListControls } from "../util/list-controls.js";
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
@@ -93,18 +92,17 @@ got.then(mount).catch((e) => {
 /* A row as the page's HTML has it (src/quotes.njk), hidden until the
    controls show it. */
 const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
-function rowHtml(q, authors, works) {
-  /* The work's index (lib/authors.js) at 9, -1 for none; a passage's
-     whole length at 10, since its text is only its opening. */
-  const [id, text, ai, source, part, year, era, from, y, wi, whole] = q;
-  const [author, by, authorHtml] = authors[ai] || ["", ""];
+function rowHtml(q, authors) {
+  /* A passage's whole length is at 10, since its text is only its
+     opening. */
+  const [id, text, ai, source, part, year, era, from, y, , whole] = q;
+  const [author, by] = authors[ai] || ["", ""];
   const n = Number(whole) || text.length;
   const cite = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
-  /* The author and the work link to their pages here, as the page's own
-     rows do (lib/authors.js). */
-  const w = cite && wi >= 0 && works[wi];
-  const work = w ? workAnchor(w[0], cite, w[1]) : cite;
-  const line = (authorHtml || esc(author)) + (work ? ` · ${work}` : "") + (year ? ` · ${year}` : "");
+  /* The author and the work are plain words, as in the page's own rows:
+     the whole row is one link, to the reader, whose byline links them
+     (plans/quiet.md, the standard, 2). */
+  const line = esc(author) + (cite ? ` · ${cite}` : "") + (year ? ` · ${year}` : "");
   const sy = y == null ? "" : ` data-s-year="${y}" data-s-newest="${y}"`;
   const e = esc(id);
   return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
@@ -120,7 +118,7 @@ function mount(data) {
   let seenOwn = false;
   for (const q of data.rows || []) {
     if (own.has(q[0])) { seenOwn = true; continue; }
-    (seenOwn ? after : before).push(rowHtml(q, data.authors || [], data.works || []));
+    (seenOwn ? after : before).push(rowHtml(q, data.authors || []));
   }
   if (before.length) rowsEl.insertAdjacentHTML("afterbegin", before.join(""));
   if (after.length) rowsEl.insertAdjacentHTML("beforeend", after.join(""));

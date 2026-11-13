@@ -366,7 +366,7 @@ export function mountListControls(opts) {
     if (!sheet || sheet.open) return;
     sheetBody.append(sortField, fields);
     try { sheet.showModal(); } catch { sheet.setAttribute("open", ""); }
-    const title = sheet.querySelector(".tab-sheet__title");
+    const title = sheet.querySelector(".sheet__title");
     if (title) title.focus();
   }
   function closeSheet() {
@@ -380,16 +380,16 @@ export function mountListControls(opts) {
     sheet.addEventListener("close", () => {
       fieldsHome.append(fields);
       sortHome.insertBefore(sortField, sortNext);
-      const inner = sheet.querySelector(".tab-sheet__inner");
-      if (inner) { inner.style.transform = ""; inner.style.transition = ""; }
+      sheet.style.transform = "";
+      sheet.style.transition = "";
       if (returnFocus) openBtn.focus();
       returnFocus = false;
     });
     sheet.addEventListener("click", (e) => {
       if (e.target === sheet || e.target.closest("[data-lc-close]")) closeSheet();
     });
-    const inner = sheet.querySelector(".tab-sheet__inner");
-    if (inner) swipeToClose(inner, closeSheet);
+    /* The sheet is the box that moves (components/sheet.css). */
+    swipeToClose(sheet, closeSheet);
     const mq = window.matchMedia ? window.matchMedia(PHONE) : null;
     if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (!mq.matches) closeSheet(); });
   }

@@ -10,9 +10,8 @@ eleventyComputed:
   title: "Drills in {{ lang.name }}"
   description: "Letter pairs, groups and the commonest words of {{ lang.name }}, a drill each, made from its 5,000 commonest words."
 ---
-<header class="page__head">
-  <h1>Drills in {{ lang.name }}</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Drills in " + lang.name, "drills", "the drills") }}
 
 {# A page a language (plans/challenges-drills.md, decision 6): its 60
    commonest letter pairs, its 40 commonest groups, and its words by

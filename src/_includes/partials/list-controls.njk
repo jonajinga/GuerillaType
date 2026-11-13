@@ -6,12 +6,30 @@
    each page say what the filters and sorts are.
 
    On a phone the filters and the sort sit in a sheet that Filters opens
-   (the same fields, moved into the sheet while it is open). Without
+   (the shared sheet, components/sheet.css; the same fields, moved into
+   it while it is open). Every control is 44 px tall at least. Without
    JavaScript the controls are hidden and the list is the whole list.
 
    `lc`: { key, one, many, search, placeholder, filters, sorts, total,
    countId, countText, random: { id, label, tip }, page } (filters and sorts
    as lib/mode-lists.js makes them). #}
+{# The top of a list page (plans/quiet.md, decision 3; the page title
+   block, components/page-title.css): the title at the left edge of the
+   list's column and, where the guide has a section for the collection,
+   an information button that opens it. Fuller explanation lives there,
+   not above the list. `caller`, when given, is one short line under
+   the title.
+     {{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }} #}
+{% macro head(title, guide, about, id) %}
+<header class="page-title lc-head">
+  <h1 class="page-title__heading"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h1>
+  {%- if guide %}
+  <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}, in the guide" data-tip="About {{ about }}, in the guide">{% inlineSvg "info" %}</a></div>
+  {%- endif %}
+  {{- caller() if caller }}
+</header>
+{% endmacro %}
+
 {% macro bar(lc) %}
 <div class="lc" id="lc-{{ lc.key }}" data-lc="{{ lc.key }}" data-lc-one="{{ lc.one }}" data-lc-many="{{ lc.many }}"{% if lc.page %} data-lc-page="{{ lc.page }}"{% endif %}>
   <noscript><style>.lc-bar,.lc-summary [data-lc-clear]{display:none !important}</style></noscript>
@@ -44,18 +62,16 @@
       {%- endfor %}
     </div>
   </div>
-  <dialog class="tab-sheet lc-sheet" id="lc-{{ lc.key }}-sheet" aria-labelledby="lc-{{ lc.key }}-sheet-title" data-lc-sheet>
-    <div class="tab-sheet__inner">
-      <span class="tab-sheet__handle" aria-hidden="true"></span>
-      <div class="tab-sheet__top">
-        <h2 class="tab-sheet__title" id="lc-{{ lc.key }}-sheet-title" tabindex="-1">{{ "Filters" if lc.filters.length else "Sort" }}</h2>
-        <button type="button" class="tab-sheet__close" aria-label="Close" data-lc-close>{% inlineSvg "x" %}</button>
-      </div>
-      <div class="lc-sheet__body" data-lc-sheet-body></div>
-      <div class="lc-sheet__foot">
-        <button type="button" class="btn" data-lc-clear>Clear filters</button>
-        <button type="button" class="btn btn--primary" data-lc-close data-lc-show>Show {{ lc.total | num }} {{ lc.many }}</button>
-      </div>
+  <dialog class="sheet lc-sheet" id="lc-{{ lc.key }}-sheet" aria-labelledby="lc-{{ lc.key }}-sheet-title" data-lc-sheet>
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="lc-{{ lc.key }}-sheet-title" tabindex="-1">{{ "Filters" if lc.filters.length else "Sort" }}</h2>
+      <button type="button" class="sheet__close" aria-label="Close" data-lc-close>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body lc-sheet__body" data-lc-sheet-body></div>
+    <div class="lc-sheet__foot">
+      <button type="button" class="btn" data-lc-clear>Clear filters</button>
+      <button type="button" class="btn btn--primary" data-lc-close data-lc-show>Show {{ lc.total | num }} {{ lc.many }}</button>
     </div>
   </dialog>
   <div class="lib-summary lc-summary">

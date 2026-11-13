@@ -3,11 +3,18 @@
    November 2026: cleaner and more minimal). Calm lists rather than
    tables: a search, filters where they help, one row per piece with its
    title, one quiet line, its marks and Type, and no rules or boxes. The
-   quotes page adds your collections. */
+   quotes page adds your collections.
+
+   One row for every list (plans/quiet.md, the standard, 2 and 8): the
+   whole row is the target, its title's link stretched over it, 44 px
+   tall at least and 48 on a touch screen. The second line is words, not
+   links. A second action (Type, Practice) is a target of its own beside
+   the title on a wide screen; on a phone it is on the page the row
+   opens, so a row there is one thing to press. */
 
 /* One reading column under the centered title, so a row's Type sits
    near its words. */
-.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
+.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
 /* A paragraph here is as wide as its box. The site's default for one is
    68ch, and a ch is the zero of whatever font is drawing, narrower in
    the stand-in that shows first: text in a box sized in ch moved when
@@ -21,20 +28,6 @@
 .lib-search > .icon{position:absolute;left:.85rem;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--fg-2);pointer-events:none}
 .lib-search input{padding-left:2.6rem}
 .lib-tools__row > .btn .icon{width:18px;height:18px}
-
-/* Filter chips (the quotes' lengths and favorites): pills, filled when
-   pressed. */
-.lib-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.lib-chip{
-  display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .9rem;
-  border:0;border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-0);
-  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer;
-  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-}
-.lib-chip .icon{width:16px;height:16px}
-.lib-chip:hover{background:var(--bg-3)}
-.lib-chip[aria-pressed="true"],.lib-chip[aria-pressed="true"]:hover{background:var(--fg-0);color:var(--bg-0)}
-.lib-chip[aria-pressed="true"] .icon{fill:currentColor}
 
 /* The books' three filters. */
 .lib-select{flex:1 1 11rem;width:auto;min-width:0}
@@ -68,11 +61,12 @@
    seconds late, and needed a screen-tall placeholder to hold still). */
 .lib-list{list-style:none;margin:0;padding:0}
 .lib-item{
-  display:grid;grid-template-columns:minmax(0, 1fr) auto auto;align-items:center;gap:var(--space-3);
-  padding:var(--space-3) var(--space-3);margin:0 calc(-1 * var(--space-3));
+  position:relative;display:grid;grid-template-columns:minmax(0, 1fr) auto auto;align-items:center;gap:var(--space-3);
+  min-height:var(--tap-target);padding:var(--space-3) var(--space-3);margin:0 calc(-1 * var(--space-3));
   border-radius:var(--radius);
   transition:background var(--t-fast) var(--ease);
 }
+@media (pointer:coarse){.lib-item{min-height:var(--tap-row)}}
 .lib-item[hidden]{display:none}
 /* Only where there is a pointer to rest on it: a tap would leave it lit. */
 @media (hover:hover){
@@ -85,7 +79,14 @@
   font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;
   color:var(--fg-0);text-decoration:none;
 }
-.lib-item__title:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+/* The title's link covers its row. The title is not positioned, so the
+   cover is laid over the row and is not cut by the title's own box. */
+.lib-item > .lib-item__main > a.lib-item__title::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.lib-item__title:focus-visible{outline:none}
+.lib-item:has(a.lib-item__title:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+/* What a pointer can still reach on a row sits above that cover: a
+   mark's tooltip, a cover that opens larger, and the second action. */
+.lib-item__mark,.library-row__read,.lib-item__cover[data-cover],.lib-item > .lib-item__type{position:relative;z-index:1}
 .lib-item__line{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
   margin:.15rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);
@@ -100,10 +101,11 @@
 .lib-item__mark .icon{width:16px;height:16px}
 .lib-item__mark--fav .icon{fill:currentColor}
 /* Type, quiet: a light fill and a smaller box than a page's buttons,
-   forty times down a screen. A full 44 px on a touch screen. */
-.lib-item__type.btn{min-width:4.5rem;min-height:34px;padding:0 .85rem;background:var(--bg-1);font-weight:var(--fw-medium)}
+   forty times down a screen; its target is 44 px (buttons.css,
+   .btn--small). A full 44 px on a touch screen. */
+.lib-item__type.btn{--btn-small-h:34px;min-width:4.5rem;min-height:34px;padding:0 .85rem;background:var(--bg-1);font-weight:var(--fw-medium)}
 .lib-item__type.btn:hover,.lib-item__type.btn:focus-visible{background:var(--bg-3)}
-@media (pointer:coarse){.lib-item__type.btn{min-height:44px}}
+@media (pointer:coarse){.lib-item__type.btn{--btn-small-h:44px;min-height:44px}}
 .lib-empty{margin:0;padding:var(--space-6) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .lib-empty[hidden]{display:none}
 
@@ -155,7 +157,7 @@
 .collection__list li::before{content:counter(coll);min-width:1.5em;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .collection__text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .collection__row-actions{display:flex;flex:none}
-.collection__row-actions .btn--icon{width:36px;height:36px;min-height:36px;color:var(--fg-2)}
+.collection__row-actions .btn--icon{color:var(--fg-2)}
 .collection__row-actions .btn--icon .icon{width:18px;height:18px}
 .collection__row-actions .btn--icon[disabled]{opacity:.35}
 .collection__empty{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
@@ -170,9 +172,22 @@
   .lib-select{flex-basis:calc(50% - var(--space-2))}
   .lib-item{gap:var(--space-2)}
   .lib-item__type.btn{min-width:0}
+  /* A row is one thing to press: Type (Practice) is on the page the row
+     opens. It stays where the row leads elsewhere (a first line leads
+     to its book, .lib-item--type), where it is the row's own target
+     (.lc-row--start), and as Add or Remove while a collection is being
+     filled (a button, not a link). */
+  .lc-row:not(.lib-item--type,.lc-row--start) > a.lib-item__type{display:none}
 }
-@media (pointer:coarse){.lib-chip{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.lib-item,.lib-chip{transition:none}}
+/* Where a pointer can rest on a row, its second action shows when the
+   row is pointed at or holds the focus: forty buttons down a screen
+   were forty things to look at. A touch screen that is wide enough
+   shows them all, having no pointer to rest. */
+@media (hover:hover) and (min-width:601px){
+  .lc-row:not(.lc-row--start) > a.lib-item__type{opacity:0}
+  .lc-row:not(.lc-row--start):is(:hover,:focus-within) > a.lib-item__type{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){.lib-item{transition:none}}
 
 /* The library a hundred books to a page (src/library.njk). */
 .lib-pager{max-width:var(--col-list);margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
@@ -180,12 +195,10 @@
 .lib-pager .btn{gap:var(--space-1)}
 .lib-pager .btn .icon{width:18px;height:18px}
 .lib-pager__list{display:flex;flex-wrap:wrap;gap:var(--space-1);list-style:none;margin:0;padding:0}
-.lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.25rem;padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-target);min-height:var(--tap-target);padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
 .lib-pager__list a{color:var(--fg-1)}
 .lib-pager__list a:hover{background:var(--bg-1)}
 .lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
-.lib-more{max-width:var(--col-list);margin:var(--space-4) auto 0;text-align:center}
-.lib-more[hidden]{display:none}
 .lib-gone{max-width:var(--col-list);margin:0 auto var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .lib-gone[hidden]{display:none}
 
@@ -195,19 +208,22 @@
    their years, and the lists of the rest are links in a row. */
 html[data-author-view] #author-index{display:none}
 .author-view__back{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+.author-view__back a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
 .author-view__summary{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .author-view__summary[hidden]{display:none}
 .author-works{margin:0 0 var(--space-5)}
 .author-works__head{margin:0 0 var(--space-2);font-size:var(--fs-400)}
 .author-works__count{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
 .author-works__list{list-style:none;margin:0;padding:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5}
-.author-works__list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;padding:.3rem 0;border-bottom:1px solid var(--rule-soft)}
+/* A work is a row, its link stretched over it, as in every list. */
+.author-works__list li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 .6rem;min-height:var(--tap-target);padding:.3rem 0;border-bottom:1px solid var(--rule-soft)}
 .author-works__list li[hidden]{display:none}
 .author-works__list a{color:var(--fg-0);text-decoration:none}
-.author-works__list a:hover{text-decoration:underline;text-underline-offset:3px}
+.author-works__list a::after{content:"";position:absolute;inset:0}
+@media (pointer:coarse){.author-works__list li{min-height:var(--tap-row)}}
 .author-works__year{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .author-works__list--lists{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
-.author-works__list--lists li{border:0;padding:0}
+.author-works__list--lists li{border:0;padding:0;min-width:var(--tap-target)}
 .author-works__list--lists a{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
 .author-works__more{margin-top:var(--space-2)}
 .author-row.lib-item{grid-template-columns:minmax(0, 1fr)}

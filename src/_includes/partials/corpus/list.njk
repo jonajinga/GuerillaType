@@ -45,9 +45,7 @@
         {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true, "parable:" + it.id) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>
-          {#- A poem's poet links to their entry on /authors/ when they have one (lib/authors.js). #}
-          {%- if line and lib.kind == "poem" and it.author %}<p class="lib-item__line">{{ it.author | authorLinks | safe }}{% if it.year %} · {{ it.year }}{% endif %}</p>
-          {%- elif line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
+          {%- if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
         </div>
         <span class="lib-item__marks"></span>
         <a class="btn btn--small lib-item__type" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else 'pid' }}={{ it.id }}&amp;from={{ lib.kind }}" aria-describedby="t-{{ it.id }}">Type</a>

@@ -9,9 +9,8 @@ eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Library{% else %}Library, page {{ pagination.pageNumber + 1 }}{% endif %}"
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
-<header class="page__head">
-  <h1>Library</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Library", "library", "the library") }}
 
 {# A calm list (the owner's request of 1 November 2026): one row per
    book, the title linked to the book, a quiet line with the author,
@@ -51,12 +50,13 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    in the HTML, six short, well-known books (src/_data/libraryStarters.js),
    true for anyone; once this browser's profile has typed or read a book,
    the books most like those, worked out here in the browser from each
-   book's similar books (/data/library-similar.json). Nothing is sent. #}
+   book's similar books (/data/library-similar.json). Nothing is sent.
+   The guide says how it works (Similar books and recommendations); the
+   page's information button opens the guide. #}
 {% if held.similar and pagination.pageNumber == 0 %}
 {%- set starters = [] %}{% for b in books %}{% if b.slug in libraryStarters %}{% set starters = (starters.push(b), starters) %}{% endif %}{% endfor %}
 <section class="rec" id="library-rec" aria-labelledby="library-rec-title">
   <h2 class="rec__title" id="library-rec-title">Short books to start with</h2>
-  <p class="rec__sub" id="library-rec-sub">Short, well-known books, with the time each takes to type. Once you have typed or read a book here, this shows books like it, worked out in your browser.</p>
   <ul class="rec__list" id="library-rec-list">
     {%- for b in starters %}
     <li class="rec__item" data-id="{{ b.slug }}"><a class="rec__link" href="{{ b.permalink }}">{{ b.title }}</a><span class="rec__line">{{ b.author }} · {{ time.type(b.charCount) }}</span></li>

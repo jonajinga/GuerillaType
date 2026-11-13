@@ -3,9 +3,8 @@ layout: layouts/base.njk
 title: "Authors"
 description: "Everyone whose books, stories, poems, speeches, songs, rhymes, fables, self-talk lines or quotes are here more than once, with everything of theirs to read or type."
 ---
-<header class="page__head">
-  <h1 id="authors-title">Authors</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Authors", "authors-and-sources", "authors and sources", "authors-title") }}
 
 {# The authors (lib/authors.js; the owner's request of 9 November 2026:
    an author's name should lead to "their quotes, books, etc."). One
@@ -29,8 +28,6 @@ description: "Everyone whose books, stories, poems, speeches, songs, rhymes, fab
 </section>
 
 <div class="author-index" id="author-index">
-<p class="lib-suggest author-index__intro">Everyone with two texts or more here. Choose a name to see their books, stories, poems, speeches and the rest, and the quotes, songs and lines of theirs in the other lists.</p>
-{% import "partials/list-controls.njk" as lc %}
 {% set cfg = { key: "authors", one: "author", many: "authors", search: "Search authors", placeholder: "Search names", searchId: "authors-search", countId: "authors-count", total: authorIndex.authors.length,
   filters: [
     { key: "kind", label: "Has", all: "Anything", options: authorIndex.kinds }

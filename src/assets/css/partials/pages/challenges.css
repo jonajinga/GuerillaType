@@ -1,12 +1,25 @@
 /* /challenges/: one calm list (quotes.css) with the list controls
    (list-controls.css). Nothing of its own since 8 November 2026. */
 .challenge-card__goal [data-speed-wpm]{font-variant-numeric:tabular-nums}
-/* A ladder's tiers (plans/challenges-drills.md): small marks under its
-   line, each a link to that tier, a cleared one with its check. Above
-   the row's Start, which covers the rest of the row. */
-.ch-tiers{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 0;padding:0;list-style:none}
+/* A ladder's tiers (plans/challenges-drills.md; plans/quiet.md, decision
+   2): one level down, behind the row's "7 tiers", which opens them in
+   place. Each tier is a link to that tier, 44 px tall, a cleared one
+   with its mark. The ladder sits above the row's Start, which covers
+   the rest of the row. */
+.ch-ladder{position:relative;z-index:1;width:fit-content;max-width:100%;margin:var(--space-1) 0 calc(-1 * var(--space-2))}
+.ch-ladder[open]{width:auto;margin-bottom:0}
+.ch-ladder__open{
+  display:inline-flex;align-items:center;gap:.25rem;min-height:var(--tap-target);margin-left:calc(-1 * var(--space-2));padding:0 var(--space-2);
+  border-radius:var(--radius);list-style:none;cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);
+}
+.ch-ladder__open::-webkit-details-marker{display:none}
+.ch-ladder__open .icon{width:16px;height:16px}
+.ch-ladder[open] > .ch-ladder__open .icon{transform:rotate(180deg)}
+.ch-ladder__open:hover{background:var(--bg-2);color:var(--fg-0)}
+.ch-tiers{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-1) 0 0;padding:0;list-style:none}
 .ch-tier{
-  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-height:1.75rem;padding:0 .5rem;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-height:var(--tap-target);padding:0 .75rem;
   /* One width for every plain tier, wider than its words in any face:
      a row's tiers wrap at the same place before and after the site's
      font arrives, so nothing below them moves. */
@@ -18,7 +31,6 @@
 .ch-tier.is-cleared{background:var(--bg-2);border-color:transparent;color:var(--fg-0)}
 .ch-tier.is-cleared::before{content:"";position:absolute;left:.4rem;top:50%;width:.4rem;height:.4rem;margin-top:-.2rem;border-radius:50%;background:var(--good)}
 .ch-tier.is-next{border-color:var(--fg-1);color:var(--fg-0);font-weight:var(--fw-medium)}
-@media (pointer:coarse){.ch-tier{min-height:2.75rem;padding:0 .75rem}}
 
 /* Today's challenge and this week's: two quiet lines above the list,
    their height kept before the script fills them. */
@@ -33,6 +45,11 @@
 @media (max-width:600px){.ch-daily__item{height:3.2em}}
 .ch-daily__when{display:inline-block;min-width:6.5rem;font-weight:var(--fw-semibold);color:var(--fg-0)}
 .ch-daily__link{color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+/* A line that holds a link is a row, 44 px tall at least, and the link
+   covers it. */
+.ch-daily__item:has(> .ch-daily__link){position:relative}
+.ch-daily__link::after{content:"";position:absolute;inset:0}
+@media (min-width:600.02px){.ch-daily__item:has(> .ch-daily__link){height:var(--tap-target);align-content:center}}
 .ch-daily__state{display:inline-flex;align-items:center;gap:.25rem;color:var(--fg-2)}
 .ch-daily__state .icon{width:1em;height:1em;vertical-align:-.125em;color:var(--good)}
 /* The month and the year (engine/periodic.js): the same quiet lines.
@@ -41,7 +58,7 @@
 .ch-period{margin-top:calc(-1 * var(--space-2))}
 .ch-period__kind{font-weight:var(--fw-regular);color:var(--fg-1)}
 .ch-period__goal{color:var(--fg-0)}
-.ch-period__text{height:auto}
+.ch-daily__item.ch-period__text{height:auto;min-height:var(--tap-target)}
 .ch-past{max-width:var(--col-list);margin:var(--space-5) auto 0}
 .ch-past__title{font-size:var(--fs-400);margin:0 0 var(--space-2)}
 .ch-past__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:var(--fs-300);color:var(--fg-1)}

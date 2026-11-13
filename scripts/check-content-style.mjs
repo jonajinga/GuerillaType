@@ -404,8 +404,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
    title alone, and what a page is for is told in the guide. Read from
    the built pages, so it holds in whichever build this is. What may
    stay under a title: the stats summary (the visitor's own numbers),
-   buttons, a word list's counts and source, and on the lessons page
-   one line pointing beginners to the guide. */
+   buttons, a word list's counts and source, on the lessons page one
+   line pointing beginners to the guide, and on a list page (the page
+   title block, partials/list-controls.njk) the information button that
+   opens the guide's section, and on first and last lines one short
+   line that counts the books. */
 {
   const { ctx, p } = await open("/");
   const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
@@ -419,13 +422,14 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     // The minifier drops quotes, sorts class names and leaves out a </p>
     // it may, so no pattern here assumes any of those.
     const pEnd = String.raw`(?:<\/p>|(?=<(?:div|script|p)\b)|$)`;
-    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
+    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head|page-title)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
     if (head == null) { extras.push(`${path}: no heading`); continue; }
     const left = head
       .replace(/<h1[\s\S]*?<\/h1>/, "")
       .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
       .replace(/<script[\s\S]*?<\/script>/g, "")
       .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(/<div[^>]*class="?page-title__actions"?[^>]*><a[^>]*\bhref="?\/guide\/#[a-z-]+"?[^>]*>\s*<svg[\s\S]*?<\/svg>\s*<\/a>\s*<\/div>/, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
       .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");

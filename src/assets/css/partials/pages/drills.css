@@ -9,7 +9,7 @@
    count leaves them out the same way. */
 [data-touch-note]{display:none}
 @media (pointer:coarse) and (hover:none){
-  html:not([data-touch-show]) [data-touch-note]{display:block}
+  html:not([data-touch-show]) [data-touch-note]{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
   html:not([data-touch-show]) .drill-card:is([data-follows],[data-positional],[data-f-kind="numpad"]){display:none}
 }
-.lc-note--after{margin-top:var(--space-5)}
+.lc-note--after{margin-top:var(--space-5);line-height:1.75}

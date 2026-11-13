@@ -3,14 +3,14 @@ layout: layouts/base.njk
 title: "Challenges"
 description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed runs, word counts, code, numbers, real texts, and a challenge for each day and each week. Your best for each is kept."
 ---
-<header class="page__head">
-  <h1>Challenges</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Challenges", "challenges", "the challenges") }}
 
 {# One row per ladder (plans/challenges-drills.md; the owner's acceptance
-   of 8 November 2026): its name, what it asks, its tiers as small marks,
-   each a link to that tier, your progress, and Start, which opens the
-   next tier you have not cleared. Every challenge is made from the
+   of 8 November 2026): its name, what it asks, your progress, and Start,
+   which covers the row and opens the next tier you have not cleared.
+   The ladder's tiers are one level down (plans/quiet.md, decision 2):
+   the row's "7 tiers" opens them in place, each a link to that tier. Every challenge is made from the
    catalog's families (engine/catalog.js) and the site's word lists;
    the list controls (partials/list-controls.njk) search, filter and
    sort the ladders. #}
@@ -18,7 +18,6 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
 {% set L = modeLists.challenges %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, countText: (L.rows.length | num) + " ladders · " + (L.total | num) + " challenges" } %}
 {{ lc.bar(cfg) }}
-<p class="lc-note">A challenge's words are in the language chosen in the test bar, unless it names a list of its own. It turns off Space skips words, Forgive errors, Ignore capitalization and Skip punctuation for its run. A run with test modifiers on, or one flagged as faster than a person types, clears nothing.</p>
 
 {# Today's challenge and this week's, picked from these by the date, the
    same for everyone (engine/catalog.js). Drawn by pages/challenges-boot.js;
@@ -62,11 +61,13 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
         <span>{{ r.kindLabel }}</span>
         {%- if r.durationSec %}<span>{{ r.durationSec | formatDuration }}</span>{% endif %}
         {%- if r.words %}<span>{{ r.words | num }} words</span>{% endif %}
-        <span>{{ r.tiers.length }} {{ "tier" if r.tiers.length == 1 else "tiers" }}</span>
       </p>
-      <ol class="ch-tiers" aria-label="Tiers of {{ r.name }}">
-        {%- for t in r.tiers %}<li><a class="ch-tier" href="{{ t.href }}" data-tier="{{ t.id }}" data-wpm="{{ t.wpm }}" data-acc="{{ t.acc }}"><span data-speed-wpm="{{ t.wpm }}">{{ t.wpm }} wpm</span>{% if t.name %}, {{ t.name }}{% endif %}<span class="visually-hidden" data-tier-state></span></a></li>{% endfor %}
-      </ol>
+      <details class="ch-ladder">
+        <summary class="ch-ladder__open"><span>{{ r.tiers.length }} {{ "tier" if r.tiers.length == 1 else "tiers" }}</span>{% inlineSvg "chevron-down" %}</summary>
+        <ol class="ch-tiers" aria-label="Tiers of {{ r.name }}">
+          {%- for t in r.tiers %}<li><a class="ch-tier" href="{{ t.href }}" data-tier="{{ t.id }}" data-wpm="{{ t.wpm }}" data-acc="{{ t.acc }}"><span data-speed-wpm="{{ t.wpm }}">{{ t.wpm }} wpm</span>{% if t.name %}, {{ t.name }}{% endif %}<span class="visually-hidden" data-tier-state></span></a></li>{% endfor %}
+        </ol>
+      </details>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>
     <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="c-{{ r.id }}" data-next>Start</a>

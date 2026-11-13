@@ -6,7 +6,7 @@
     "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 102, "first": 28, "screens": 21.4 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 117, "tiny": 0, "words": 88, "first": 21, "screens": 32.4, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 103, "first": 29, "screens": 21.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 88, "first": 17, "screens": 29.1, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 103, "first": 25, "screens": 21.4 }
   }
 }
