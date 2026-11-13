@@ -399,16 +399,22 @@ console.log("\nG. a change made in Settings applies to the page underneath");
   const { ctx, p } = await open("/practice/");
   await WAYS.headerSettings(p);
   await ready(p, "settings");
-  await p.evaluate(() => document.getElementById("theme-grid").scrollIntoView());
+  /* The themes are one level down: Look, then its Theme row. */
+  await p.click("#gt-panel #start-here [data-settings-group='look']");
+  await p.click("#settings-theme-open");
   await p.click('#theme-grid .theme-card[data-theme-id="dark"] .theme-card__pick');
   await p.waitForTimeout(200);
   const theme = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
   chk(theme === "dark", "the theme changes on the whole page at once", theme);
   const fontBefore = await p.evaluate(() => getComputedStyle(document.getElementById("tt-text")).fontFamily);
+  /* A control in another group: its address shows its group in the open dialog. */
+  const goTo = (id) => p.evaluate((i) => window.gtOpenPanel("/settings/#" + i, null), id).then(() => p.waitForTimeout(200));
+  await goTo("pref-typingFont");
   await p.selectOption("#pref-typingFont", "fira-code");
   await p.waitForTimeout(300);
   const fontAfter = await p.evaluate(() => getComputedStyle(document.getElementById("tt-text")).fontFamily);
   chk(fontAfter !== fontBefore && /fira/i.test(fontAfter), "the typing font of the text underneath changes at once", `${fontBefore} -> ${fontAfter}`);
+  await goTo("set-caret");
   await p.selectOption("#set-caret", "block");
   await closeWith(p, "x");
   await p.waitForTimeout(600);
@@ -440,6 +446,8 @@ console.log("\nH. open, close, open again: nothing twice");
   });
   const changeOnce = async (sel, value) => {
     await p.evaluate(() => { window.__ovlSaves = 0; });
+    await p.evaluate((h) => window.gtOpenPanel("/settings/" + h, null), sel);
+    await p.waitForTimeout(200);
     await p.selectOption(sel, value);
     await p.waitForTimeout(250);
     return p.evaluate(() => window.__ovlSaves);

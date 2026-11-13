@@ -103,7 +103,7 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 /* A row of buttons, or of a field and its button. */
 .settings__row.glist__row[data-kind="custom"]{gap:var(--space-2)}
 .settings__row.glist__row[data-kind="custom"] > .btn + .btn{margin-left:0}
-.settings__row.glist__row > .sound-preview{flex:1 1 100%;width:auto;min-width:0;min-height:var(--tap-target);margin:0}
+.settings__row.glist__row > input.sound-preview[type="text"]{flex:1 1 100%;width:auto;max-width:none;min-width:0;min-height:var(--tap-target);margin:0;padding-inline:0;text-align:left}
 .settings-url{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding-bottom:6px}
 .settings-url > input{flex:1 1 14rem;min-width:0;min-height:var(--tap-target);margin:0}
 .settings__row.glist__row .btn--small{--btn-small-h:34px}
