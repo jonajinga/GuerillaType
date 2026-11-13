@@ -387,12 +387,13 @@ if (menu) {
 }
 
 /* ---------------------------------------------------------------- *
- * A tab's sheet (Learn, Library)                                     *
+ * A tab's sheet (Learn, Library, Compete)                            *
  * ---------------------------------------------------------------- */
-/* The Library tab opens a sheet of the section's six links (the owner's
-   request of 1 November; plans/navigation.md, section 12), and the Learn
-   tab one of Next lesson, Lessons, Drills, Challenges and Games (the
-   owner's decision of 1 November, evening; section 13). A native
+/* The Library tab opens a sheet of the section's fourteen links (the
+   owner's request of 1 November; plans/navigation.md, section 12), the
+   Learn tab one of Next lesson, Lessons, Drills, Challenges and Games
+   (the owner's decision of 1 November, evening; section 13), and, with
+   accounts on, the Compete tab one of its four links. A native
    modal dialog: the page behind is inert, focus stays inside, Escape
    closes it. On top of that: a tap outside it, a swipe down, the Close
    button, and Back (the button or the gesture) close it too. Back works

@@ -50,7 +50,7 @@
         runs, which hides the bar, and clears it when it ends.
      H. The Library tab opens a sheet (the owner's request of 1
         November; plans/navigation.md, section 12): a dialog named
-        Library holding the Library menu's seven links, in its order, each
+        Library holding the Library menu's fourteen links, in its order, each
         a 48 px row, the current page's marked; the tab says it is
         expanded while it is open. It closes on a tap outside it, a swipe
         down, Escape, its Close button and Back, each time with focus

@@ -16,8 +16,8 @@
         to a part of a page (#id) names an element that page has.
      B. Every page in sitemap.xml is reachable in at most two clicks,
         apart from the few listed in EXEMPT with the reason.
-     C. With accounts on, Leaderboards and the daily ranked run are in
-        You; with accounts off, no leaderboard link anywhere. (Each mode
+     C. With accounts on, Leaderboards and the ranked runs are in
+        Compete; with accounts off, no leaderboard link anywhere. (Each mode
         one click from the home page is the mode bar's to prove now:
         modes and lengths left the menu, navigation.md section 4.)
      D. Every lesson, drill and challenge in the data is reachable in at
