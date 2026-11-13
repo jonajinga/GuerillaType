@@ -188,7 +188,9 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
   }
   chk(nAuthor > 1000 && badA.length === 0, "every author link in the pages names an author with an entry", `${nAuthor} links${badA.length ? "; " + some(badA) : ""}`);
   chk(notListed.length === 0, "on a work's own page, its author's entry lists that work", some(notListed));
-  chk(nWork > 100 && badW.length === 0, "every work link in the pages opens a page that was built", `${nWork} links${badW.length ? "; " + some(badW) : ""}`);
+  /* Few since 13 November 2026: a list's rows no longer link a work, so
+     these are the bylines of the poems and parables whose book is here. */
+  chk(nWork > 0 && badW.length === 0,"every work link in the pages opens a page that was built", `${nWork} links${badW.length ? "; " + some(badW) : ""}`);
   const poems = read("src/data/poetry.json");
   const plainPoem = poems.find((p) => p.source && !sourceHref(L, p.source, p.author, `poem:${p.id}`));
   const linkedPoem = poems.find((p) => p.source && sourceHref(L, p.source, p.author, `poem:${p.id}`));

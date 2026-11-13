@@ -86,7 +86,11 @@
 .lib-item:has(a.lib-item__title:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
 /* What a pointer can still reach on a row sits above that cover: a
    mark's tooltip, a cover that opens larger, and the second action. */
-.lib-item__mark,.library-row__read,.lib-item__cover[data-cover],.lib-item > .lib-item__type{position:relative;z-index:1}
+.lib-item__mark,.library-row__read,.lib-item__cover[data-cover]{position:relative;z-index:1}
+/* No z-index on the second action: it comes after the title, so it is
+   drawn over the cover as it is, and a Start that covers its own row
+   (.lc-row--start) must stay under what that row raises. */
+.lib-item > .lib-item__type{position:relative}
 .lib-item__line{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
   margin:.15rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);

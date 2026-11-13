@@ -59,7 +59,8 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 /* /first-lines/ and /last-lines/ (src/book-lines.njk; release 27): the
    two links that switch between the lists. */
 /* The control itself is the segmented control (components/segmented.css). */
-.lines-switch{display:flex;margin:0 auto var(--space-3)}
+/* At the left edge of the list's column, under the title. */
+.lines-switch{display:flex;margin:0 auto var(--space-3) max(0px, calc((100% - var(--col-list)) / 2))}
 #lines-list .lib-item__line cite{font-style:italic}
 /* A line is shown whole: the list's three-line cut would end it early. */
 #lines-list .lib-item__title{display:block;-webkit-line-clamp:unset;overflow:visible}

@@ -44,6 +44,8 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 /* ── The sheet (a phone) ──────────────────────────────────────────── */
 /* The shared sheet (components/sheet.css); only the fields' layout and
    the foot are the list's own. */
+/* The grip takes the pill corner, one of the design's. */
+.lc-sheet .sheet__grip{border-radius:var(--radius-pill)}
 .lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 0 var(--space-3)}
 .lc-sheet .lc-fields[hidden]{display:none}
 .lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) 0 var(--space-3)}
