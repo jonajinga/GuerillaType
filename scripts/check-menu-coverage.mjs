@@ -62,6 +62,22 @@
         it; no other page has a breadcrumb at all. Each item page's
         BreadcrumbList is Home, that page and the item, the same trail,
         and no other page carries one.
+     J. The section pages (plans/quiet.md, decisions 5 and 6, and N1 to
+        N7): every section with a `page` in the navigation data has its
+        page at /menu/<section>/, and only those are built (so
+        /menu/compete/ only with accounts on). Each has one h1, the
+        section's name; holds exactly the links the data names, in
+        order, and no address twice; has no words but its title, its
+        group names and its links; and marks its section current in
+        the header and the bar. Start typing opens the test and Next
+        lesson follows this browser's progress, as the menus' does, and
+        goes when every lesson is passed; both are filled buttons above
+        the list. A row is a label and a chevron and nothing else, at
+        least 44 px tall (48 px on a touch screen) and as wide as its
+        list. Nothing scrolls sideways at 320, 390 and 1440 px, and the
+        links are there with scripts off. Stats shows the same line the
+        phone menu does. The pages are in sitemap.xml and on the site
+        map.
 
    The corpus index pages (quotes, idioms, poetry, parables) draw their
    lists in the browser, so the second click is measured on the rendered
@@ -76,6 +92,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { sectionOf } from "../src/assets/js/nav-current.js";
 
 const TASK = "menu-coverage";
 const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
@@ -256,6 +273,193 @@ for (const u of hubs) {
   const hrefs = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
   for (const h of hrefs) { const n = norm(h, u); if (n) two.add(n); }
 }
+// ------------------------------------------------- J. the section pages
+{
+  const { readdir } = await import("node:fs/promises");
+  const secPages = nav.sectionPages || [];
+  const built = (await readdir(join(ROOT, "menu"), { withFileTypes: true }).catch(() => []))
+    .filter((d) => d.isDirectory()).map((d) => `/menu/${d.name}/`).sort();
+  const want = secPages.map((s) => s.page.href).sort();
+  chk(secPages.length === (site.accounts.enabled ? 5 : 4) && JSON.stringify(built) === JSON.stringify(want),
+    `J. a page for each of the ${site.accounts.enabled ? "five" : "four"} sections, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
+  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === site.accounts.enabled,
+    `J. each is at /menu/<section>/, and /menu/compete/ is ${site.accounts.enabled ? "built with accounts on" : "not built with accounts off"}`);
+
+  /* What the data says a page holds: the filled button, then the rows. */
+  const expected = (s) => s.page.links.map((i) => [i.label, i.href]);
+  const primaryOf = (s) => (s.page.primary ? [s.page.primary.label, s.page.primary.href] : null);
+  const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
+  chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
+    "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
+  chk(JSON.stringify(expected(byId.learn).map(([l]) => l)) === JSON.stringify(["Next lesson", "Lessons", "Drills", "Challenges", "Games"]),
+    "J. Learn's page lists Next lesson, Lessons, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 14,
+    "J. Library's page lists its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  /* A row may carry its group's name ("Lessons" for "All lessons"), so
+     the data is held to the menus by address. */
+  const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
+  chk(strayData.length === 0, "J. every link on a section page is one of its section's own in the menus", strayData.join(" "));
+
+  /* Read one page: its heading, its links and how they are drawn. */
+  const readPage = (pg) => pg.evaluate(() => {
+    const main = document.querySelector("main");
+    const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+    /* The build sets an apostrophe as a curly one ("Today\u2019s quote");
+       the data has the plain key. */
+    const clean = (t) => t.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim();
+    const shown = (e) => e.offsetParent !== null;
+    const rows = [...main.querySelectorAll(".glist__row")].map((a) => {
+      const list = a.closest(".glist__rows");
+      const value = a.querySelector(".glist__value");
+      return {
+        tag: a.tagName, label: clean(a.querySelector(".glist__label")?.textContent || ""), href: a.getAttribute("href"),
+        text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), listW: list ? list.getBoundingClientRect().width : 0,
+        pictures: a.querySelectorAll("svg, img").length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
+        visible: shown(a),
+      };
+    });
+    const btn = main.querySelector(".section-page__primary");
+    return {
+      h1: [...document.querySelectorAll("h1")].map((h) => clean(h.textContent)),
+      links: [...main.querySelectorAll("a[href]")].filter(shown).map((a) => [clean(a.querySelector(".glist__label")?.textContent || a.textContent), a.getAttribute("href")]),
+      controls: [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].filter(shown).length,
+      groups: [...main.querySelectorAll(".glist__title")].map((h) => clean(h.textContent)),
+      words: clean(main.innerText),
+      rows,
+      primary: btn ? { label: clean(btn.textContent), href: btn.getAttribute("href"), hidden: btn.hidden || !shown(btn), filled: btn.classList.contains("btn--primary"), ...box(btn) } : null,
+      glistW: main.querySelector(".glist")?.getBoundingClientRect().width || 0,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      width: document.documentElement.clientWidth,
+      current: {
+        header: [...document.querySelectorAll(".section-nav__item")].filter((it) => it.querySelector("[data-section-button][aria-current]")).map((it) => it.dataset.section),
+        bar: [...document.querySelectorAll(".tab-bar__tab[aria-current]")].map((t) => t.dataset.tab),
+      },
+      menuLine: [...document.querySelectorAll("#phone-menu [data-you-summary]")].map((e) => (e.hidden ? "" : clean(e.textContent))),
+    };
+  });
+
+  const SIZES = [
+    { name: "320x568", viewport: { width: 320, height: 568 }, touch: true },
+    { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
+    { name: "1440x900", viewport: { width: 1440, height: 900 } },
+  ];
+  const bad = { h1: [], links: [], repeat: [], words: [], rowShape: [], rowSize: [], primary: [], sideways: [], current: [], errors: [] };
+  let rowsSeen = 0;
+  for (const size of SIZES) {
+    const c = await browser.newContext({ viewport: size.viewport, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    pg.on("pageerror", (e) => bad.errors.push(`${size.name} ${e.message}`));
+    for (const s of secPages) {
+      const where = `${s.page.href} at ${size.name}`;
+      const res = await pg.goto(B + s.page.href, { waitUntil: "load" });
+      if (!res || res.status() !== 200) { bad.links.push(`${where}: not served`); continue; }
+      await pg.waitForTimeout(200);
+      const got = await readPage(pg);
+      if (!(got.h1.length === 1 && got.h1[0] === s.label)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
+      if (JSON.stringify(got.links) !== JSON.stringify(expected(s)) || got.controls !== got.links.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls`);
+      const hrefs = got.links.map(([, h]) => h);
+      if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
+      /* No explanation: the title, the button, the group names and the
+         row labels are every word on the page of a new visitor. */
+      const allowed = [s.label, ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...g.items.map((i) => i.label)])].join(" ");
+      if (got.words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
+      const least = size.touch ? 48 : 44;
+      for (const r of got.rows) {
+        rowsSeen++;
+        if (!(r.tag === "A" && r.visible && r.text === r.label && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
+        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+      }
+      const p = got.primary, wantP = primaryOf(s);
+      if (wantP) {
+        const firstRow = got.rows[0];
+        if (!(p && !p.hidden && p.filled && p.label === wantP[0] && p.href === wantP[1] && p.h >= least - 0.5 && Math.abs(p.w - got.glistW) < 1 && firstRow && p.y + p.h <= firstRow.y)) bad.primary.push(`${where}: ${JSON.stringify(p)}`);
+      } else if (p) bad.primary.push(`${where}: a button the data does not name`);
+      if (got.sideways > 0) bad.sideways.push(`${where}: ${got.sideways} px`);
+      /* The header marks the section from 768 px (You is a button among
+         the tools); the bar marks it on a phone. */
+      const mark = size.viewport.width >= 768 ? got.current.header : got.current.bar;
+      if (JSON.stringify(mark) !== JSON.stringify([s.id])) bad.current.push(`${where}: ${JSON.stringify(mark)}`);
+    }
+    await c.close();
+  }
+  chk(bad.h1.length === 0, "J. each section page has one h1, the section's name", bad.h1.slice(0, 3).join(" | "));
+  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control", bad.links.slice(0, 2).join(" | "));
+  chk(bad.repeat.length === 0, "J. no address twice on a section page", bad.repeat.join(" | "));
+  chk(bad.words.length === 0, "J. no words but the title, the button, the group names and the row labels", bad.words.slice(0, 2).join(" | "));
+  chk(rowsSeen >= 3 * 28 && bad.rowShape.length === 0, "J. every row is a link holding its label and one chevron, with no icon", `${rowsSeen} rows read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
+  chk(bad.rowSize.length === 0, "J. every row is at least 44 px tall (48 px on a touch screen) and as wide as its list", bad.rowSize.slice(0, 3).join(" | "));
+  chk(bad.primary.length === 0, "J. Start typing and Next lesson are filled buttons above the list, as wide as it, to the right address", bad.primary.slice(0, 2).join(" | "));
+  chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
+  chk(bad.current.length === 0, "J. each marks its own section, and no other, in the header (from 768 px) and in the bar", bad.current.slice(0, 4).join(" | "));
+  chk(bad.errors.length === 0, "J. no page error on a section page", bad.errors.slice(0, 2).join(" | "));
+  chk(secPages.every((s) => sectionOf(s.page.href) === s.id) && sectionOf("/menu/") === null && sectionOf("/menu/nothing/") === null,
+    "J. nav-current.js puts /menu/<section>/ in its section, and nothing else under /menu/");
+
+  /* With scripts off the pages are the same lists of links. */
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, javaScriptEnabled: false, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    const off = [];
+    for (const s of secPages) {
+      await pg.goto(B + s.page.href, { waitUntil: "load" });
+      const links = await pg.$$eval("main a[href]", (els) => els.map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
+      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expected(s)) || links.some(([, , h]) => h < 44)) off.push(`${s.page.href}: ${JSON.stringify(links)}`);
+    }
+    chk(off.length === 0, "J. with scripts off, every link is there and can be pressed", off.slice(0, 2).join(" | "));
+    await c.close();
+  }
+
+  /* Next lesson follows this browser's progress, by the menus' own code
+     (nav.js), and Stats shows the line the phone menu shows. */
+  {
+    const order = nav.courseOrder.map(Number);
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    const seed = (passed, lifetime) => pg.evaluate(([ids, lt]) => {
+      const lessonBests = {};
+      for (const id of ids) lessonBests[id] = { wpm: 40, acc: 97, at: "2026-10-15T00:00:00.000Z" };
+      localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: lt, preferences: {}, sessions: [], lessonBests }]));
+      localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+    }, [passed, lifetime]);
+    const state = () => pg.evaluate(() => {
+      const a = document.querySelector("main [data-next-lesson]");
+      return { href: a.getAttribute("href"), hidden: a.hidden || a.offsetParent === null, menu: document.querySelector("#phone-menu [data-next-lesson]").getAttribute("href") };
+    });
+    await pg.goto(B + "/menu/learn/", { waitUntil: "load" });
+    const fresh = await state();
+    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden, "J. for a new visitor Next lesson is the first lesson of the course", JSON.stringify(fresh));
+    await seed(order.slice(0, 3), {});
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction((h) => document.querySelector("main [data-next-lesson]").getAttribute("href") === h, `/practice/?lesson=${order[3]}`, { timeout: 8000 }).catch(() => {});
+    const some = await state();
+    chk(some.href === `/practice/?lesson=${order[3]}` && some.menu === some.href && !some.hidden, "J. with three lessons passed it is the fourth in teaching order, as the phone menu's is", JSON.stringify(some));
+    await seed(order, {});
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
+    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: document.querySelector("main .glist__row .glist__label").textContent.trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    chk(done.hidden && done.first === "Lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
+
+    await pg.goto(B + "/menu/you/", { waitUntil: "load" });
+    await pg.waitForTimeout(200);
+    const none = await readPage(pg);
+    const lineOf = (r) => (r.rows.find((x) => x.label === "Stats") || {}).value;
+    await seed([], { sessions: 12, bestTestWpm: 64 });
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction(() => { const e = document.querySelector("main [data-you-summary]"); return e && !e.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    const you = await readPage(pg);
+    const statsRow = you.rows.find((r) => r.label === "Stats") || {};
+    chk(lineOf(none) === "" && /best 64 wpm/.test(lineOf(you) || "") && lineOf(you) === you.menuLine[0],
+      "J. Stats shows the phone menu's line (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you), menu: you.menuLine }));
+    chk(statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1, "J. and the row keeps its size with the line in it", JSON.stringify(statsRow));
+    const account = you.rows.find((r) => r.label === "Account");
+    chk(site.accounts.enabled ? !!account && account.href === "/settings/#account-card" : !account, `J. You's page ${site.accounts.enabled ? "ends with the Account row" : "has no Account row with accounts off"}`);
+    await c.close();
+  }
+}
+
 await browser.close();
 server.close();
 const reachPaths = new Set([...two].map(pathOf));
@@ -270,6 +474,17 @@ for (const p of lost) { const k = "/" + (p.split("/")[1] || "") + "/"; (byDir[k]
 chk(sitemap.length > 1000, "B. the sitemap lists the site (sanity)", `${sitemap.length} pages`);
 chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from the menu or the footer",
   Object.entries(byDir).map(([k, v]) => `${k} ${v.length} (e.g. ${v[0]})`).join("; "));
+
+{
+  /* J, from the files: the section pages are listed for search engines
+     as other index pages are, and the site map links each. */
+  const menuPages = (nav.sectionPages || []).map((s) => s.page.href);
+  const human = await readFile(join(ROOT, "sitemap/index.html"), "utf8");
+  const notListed = menuPages.filter((p) => !sitemap.includes(p));
+  const notLinked = menuPages.filter((p) => !new RegExp(`href=["']?${p}["'\\s>]`).test(human));
+  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === menuPages.length, "J. sitemap.xml lists the section pages, and nothing else under /menu/", notListed.join(" "));
+  chk(notLinked.length === 0, "J. the site map links every section page", notLinked.join(" "));
+}
 
 // ----------------------------------------------------- C. the two builds
 const compete = new Set(panelItems.filter((i) => i.section === "compete").map((i) => i.href));
@@ -295,7 +510,8 @@ const stray = [...one].filter((u) => REMOVED.includes(pathOf(u)));
 chk(stray.length === 0, "E. the menus and the footer link none of the pages taken off the site", stray.join(" "));
 
 // ---------------------------------------- F. no repeats, one label one place
-const repeats = (list) => list.filter((u, i) => list.indexOf(u) !== i);
+/* A declaration, so that J, above, may use it too. */
+function repeats(list) { return list.filter((u, i) => list.indexOf(u) !== i); }
 const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));

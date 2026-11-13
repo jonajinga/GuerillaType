@@ -19,6 +19,17 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
+  {# The section pages (plans/quiet.md, N7), from src/_data/navigation.js:
+     four with accounts off, five with them on. #}
+  <details class="sitemap-section" open>
+    <summary><h2>Sections</h2></summary>
+    <ul>
+      {% for s in navigation.sectionPages %}
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, in one list.</li>
+      {% endfor %}
+    </ul>
+  </details>
+
   <details class="sitemap-section" open>
     <summary><h2>Practice (deep links)</h2></summary>
     <h3>Time mode</h3>

@@ -20,6 +20,21 @@
    lesson, Lessons, Drills, Challenges, Games). The tab bar reads the
    list from `sheetItems`, worked out at the end of this file.
 
+   A section's `page` is its section page (plans/quiet.md, decisions 5
+   and 6, and N1 to N7): a page of its own at `page.href`, a short
+   grouped list of the section's places, which its tab in the phone's
+   bar opens from phase 3 of that plan. `page.list` says which links it
+   lists: "all" lists every link under its group's name (Library);
+   "groups" lists each group's own page under the group's name, as the
+   Learn sheet does, so "All lessons" reads "Lessons" (N2). A link
+   marked pagePrimary is the filled button above the list and not a row
+   (N1: Start typing, Next lesson); a link marked pageBreak begins a new
+   group of rows (Settings, on You). The template (src/menu.njk) and the
+   gate (scripts/check-menu-coverage.mjs, J) read what is worked out at the
+   end of this file: `page.primary`, `page.groups` and `page.links`.
+   `page.description` is the page's description for search engines and
+   link previews; the page itself shows no explanation.
+
    A section with `tool` is not in the header's row of section buttons:
    from 768 px it is an icon button at the right, among the tools, with
    its section's icon and the same panel (You, beside Settings: the
@@ -34,6 +49,11 @@
                of the phone menu ("Start typing", "Today's quote"), and
                are left out of that menu's Practice list;
      sheetTop  a link that heads its section's sheet (Next lesson);
+     pagePrimary
+               the filled button above the list on its section's page
+               (Start typing, Next lesson), and so not one of its rows;
+     pageBreak a link that begins a new group of rows on its section's
+               page (Settings);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
                is signed in);
@@ -61,6 +81,11 @@ const sections = [
     label: "Practice",
     icon: "keyboard",
     href: "/",
+    page: {
+      href: "/menu/practice/",
+      list: "all",
+      description: "Every way to practice typing here, in one list: the typing test, today's quote, letter practice, adaptive practice, endurance, dictation, and your texts.",
+    },
     /* One group since Games moved to Learn (the owner's decision of 1
        November, evening; plans/parity.md, section 11, item 2), so it
        goes without a name, as Library's and You's do. */
@@ -69,7 +94,7 @@ const sections = [
         id: "type",
         label: null,
         items: [
-          { label: "Start typing", href: "/", phoneTop: true, keywords: "test typing test start begin timed words quote zen tape" },
+          { label: "Start typing", href: "/", phoneTop: true, pagePrimary: true, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
           { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
@@ -91,6 +116,11 @@ const sections = [
        owner's decision of 1 November, evening): Next lesson, then
        Lessons, Drills, Challenges and Games, each to its own page. */
     sheet: "groups",
+    page: {
+      href: "/menu/learn/",
+      list: "groups",
+      description: "Your next lesson, and the lessons, drills, challenges, and games, in one list.",
+    },
     groups: [
       {
         id: "lessons",
@@ -101,7 +131,7 @@ const sections = [
              lesson of the course; once every lesson is passed the link is
              hidden. Worked out from this browser's progress, storing
              nothing (decision 43). */
-          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", sheetTop: true, keywords: "continue course next lesson" },
+          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", sheetTop: true, pagePrimary: true, keywords: "continue course next lesson" },
           { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
         ],
       },
@@ -146,6 +176,11 @@ const sections = [
        instead of going to /library/ (the owner's request of 1 November):
        the bar's other tabs reach a hub, and Library has fourteen. */
     sheet: true,
+    page: {
+      href: "/menu/library/",
+      list: "all",
+      description: "Everything in the library to read and type, in one list: books, stories, speeches, quotes, poems, songs, word lists, and facts.",
+    },
     /* Four groups since Speeches and Songs came (8 November 2026): a
        panel holds at most eight links in one group, or fourteen in four
        of at most five (scripts/check-menu-coverage.mjs). Wikipedia's
@@ -212,6 +247,11 @@ const sections = [
     icon: "trophy",
     href: "/leaderboards/",
     sheet: true,
+    page: {
+      href: "/menu/compete/",
+      list: "all",
+      description: "The leaderboards, the ranked runs, and the site totals, in one list.",
+    },
     groups: [
       {
         id: "compete",
@@ -232,6 +272,11 @@ const sections = [
     icon: "circle-user",
     href: "/stats/",
     tool: true,
+    page: {
+      href: "/menu/you/",
+      list: "all",
+      description: "Your stats, personal bests, highlights and notes, achievements, and settings, in one list.",
+    },
     groups: [
       {
         id: "you",
@@ -245,7 +290,7 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", headerButton: "settings", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
           ] : []),
@@ -269,20 +314,46 @@ const footer = [
   { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list" },
 ];
 
-/* What a tab's sheet lists (see `sheet` above). A group's own page is
-   its one link to an address of its own, such as /drills/. */
+/* A group's own page is its one link to an address of its own, such as
+   /drills/, named as the group is: "All drills" reads "Drills". */
+const ownPages = (s) => s.groups.map((g) => {
+  const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
+  return own && { ...own, label: g.label, sheetTop: false };
+}).filter(Boolean);
+
+/* What a tab's sheet lists (see `sheet` above). */
 for (const s of sections) {
   if (!s.sheet) continue;
   const all = s.groups.flatMap((g) => g.items);
   s.sheetItems = s.sheet === "groups"
-    ? [
-      ...all.filter((i) => i.sheetTop),
-      ...s.groups.map((g) => {
-        const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
-        return own && { ...own, label: g.label, sheetTop: false };
-      }).filter(Boolean),
-    ]
+    ? [...all.filter((i) => i.sheetTop), ...ownPages(s)]
     : all;
+}
+
+/* What a section's page holds (see `page` above): the filled button,
+   the groups of rows, and both as one list of links, the button first.
+   No link is written twice: each is one of the section's own. */
+for (const s of sections) {
+  if (!s.page) continue;
+  const all = s.groups.flatMap((g) => g.items);
+  const primary = all.find((i) => i.pagePrimary) || null;
+  const listed = s.page.list === "groups"
+    ? [{ id: s.id, label: null, items: ownPages(s) }]
+    : s.groups.map((g) => ({ id: g.id, label: g.label, items: g.items }));
+  /* A group's rows, cut into a new group without a name at each link
+     marked pageBreak. A group left with no rows is not shown. */
+  const groups = [];
+  for (const g of listed) {
+    let rows = null;
+    for (const i of g.items.filter((x) => !x.pagePrimary)) {
+      if (!rows) groups.push({ id: g.id, label: g.label, items: rows = [] });
+      else if (i.pageBreak) groups.push({ id: `${g.id}-${groups.length + 1}`, label: null, items: rows = [] });
+      rows.push(i);
+    }
+  }
+  s.page.primary = primary;
+  s.page.groups = groups;
+  s.page.links = [...(primary ? [primary] : []), ...groups.flatMap((g) => g.items)];
 }
 
 const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
@@ -317,6 +388,9 @@ export default {
     ...allItems().map((i) => ({ title: i.label, url: i.href, section: i.section.label, keywords: i.keywords || "" })),
     ...footer.map((i) => ({ title: i.label, url: i.href, section: "More", keywords: i.keywords || "" })),
   ],
+  /* The sections that have a page of their own, for src/menu.njk, the
+     site map and the gates: four with accounts off, five with them on. */
+  sectionPages: sections.filter((s) => s.page),
   /* For the templates: the section a page belongs to, from its path. */
   sectionOf,
   /* For the templates: an item page's parent, or null. */
