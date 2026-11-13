@@ -183,8 +183,10 @@ for (const theme of THEMES) {
   chk(bg["profile-select"] === bg["set-language"], `/settings/ [${theme}] F9: #profile-select has the same fill as its siblings`, bg["profile-select"]);
   chk(bg["theme-builder-paste"] === bg["set-language"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as its siblings`, bg["theme-builder-paste"]);
 
-  const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /The rest of the site stays in/i.test(t)) || "");
-  chk(hint.length > 0, `/settings/ [${theme}] the typing-font hint sentence is present`, hint.slice(0, 80));
+  /* The sentence left the Settings page for the guide with the other
+     hints (plans/quiet.md, decision 3); what it must say is unchanged. */
+  const hint = ((await import("node:fs")).readFileSync(new URL("../src/_includes/partials/guide/settings.md", import.meta.url), "utf8").match(/[^.]*The rest of the site stays in[^.]*\./) || [""])[0];
+  chk(hint.length > 0, `/guide/ [${theme}] the typing-font sentence is present`, hint.slice(0, 80));
   chk(!/Lora/i.test(hint), `/settings/ [${theme}] the hint no longer names a font that isn't served`, hint);
   chk(/EB Garamond/i.test(hint), `/settings/ [${theme}] the hint names the font actually served`, hint);
 

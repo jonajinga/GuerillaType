@@ -88,3 +88,31 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 /* ---- One level down: a sub-page of a category ---- */
 .settings-sub__title{margin:var(--space-6) 0 var(--space-3);padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .settings-sub__title:focus{outline:none}
+
+/* ---- Typing test, While you type, Text and cursor (their own rows) ---- */
+/* A slider with Automatic (text size, line width, the text's layout):
+   the name and the value now set on one line, the slider and the
+   button under them. */
+.settings__row.glist__row[data-auto]{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:0 var(--space-3)}
+.settings__row.glist__row[data-auto] > .field__out{margin:0;text-align:right;color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.settings__row.glist__row[data-auto] > input[type="range"]{width:100%;max-width:none;margin:0}
+.settings__row.glist__row[data-auto] > .btn{margin:0}
+/* The kinds of practice difficulty and the minimums also apply to: a
+   switch each, under the row's name. */
+.settings__row--block .settings-checks__list{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}
+.settings__row--block .settings-check{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);font-weight:var(--fw-regular)}
+.settings__row--block .settings-check + .settings-check{border-top:1px solid var(--sep)}
+.settings__row--block .settings-check__name{flex:1 1 auto;min-width:0}
+/* Finding a font, and a font file of your own. */
+.settings__row--block > .font-find{box-sizing:border-box;width:100%;max-width:none;height:var(--tap-target);margin:0;padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-0);font:inherit}
+.settings__row--block > .font-find__count{color:var(--fg-2);font-size:var(--fs-200)}
+.settings__row--block > .font-find__count:empty{display:none}
+.settings__row--block > .own-font{display:flex;flex-direction:column;gap:var(--space-1);padding-bottom:6px}
+.own-font__status{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.own-font__status:empty{display:none}
+/* A color of your own for the cursor: what the check says, then the color. */
+.settings__row.glist__row > .cursor-contrast{flex:0 1 auto;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200);text-align:right}
+.settings__row.glist__row > .cursor-contrast + input[type="color"]{margin-left:0}
+/* A row that opens the next level: the chevron keeps to the right edge. */
+.settings__row.glist__row > .glist__chevron{flex:none}
+.settings__row--block .settings-check .toggle{margin:0}

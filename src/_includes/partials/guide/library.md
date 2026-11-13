@@ -41,7 +41,7 @@ In a book, a poem, a parable, an idiom, or one of your texts, three actions help
 - **Skip sentence** (`Shift + Enter`) moves on to the next sentence without typing the rest of this one.
 - **Skip paragraph** (`Ctrl + Enter`, or `Cmd + Enter` on a Mac) moves on to the next paragraph.
 
-In a poem each line is a paragraph, and a sentence ends at the end of its line at most. A skipped part shows struck through and counts toward nothing: not your speed, your accuracy, or your keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much you skipped. Backspace, or Restart paragraph, brings a skipped part back to type. Confidence mode, which takes backspace away, takes Restart paragraph away too.
+In a poem each line is a paragraph, and a sentence ends at the end of its line at most. A skipped part shows struck through and counts toward nothing: not your speed, your accuracy, or your keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much you skipped. Backspace, or Restart paragraph, brings a skipped part back to type. Backspace set to Inside the word or to Off, in Settings, takes Restart paragraph away too.
 
 ### First lines and last lines
 

@@ -46,7 +46,7 @@
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
@@ -94,6 +94,25 @@ console.log("\nC. the setting");
   const values = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
   chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
+  /* A row is a name and a value (plans/quiet.md, decision 3): the hints
+     of Typing test, While you type and Text and cursor are in the guide,
+     so no control there is described by one. What is still described is
+     described by something on the page: a status line a script fills,
+     or a modifier's one line in the picker. */
+  const builtSettings = resolve(ROOT, "_site/settings/index.html");
+  if (existsSync(builtSettings)) {
+    const html = readFileSync(builtSettings, "utf8");
+    /* The built page is minified: an attribute may have lost its quotes. */
+    const ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
+    const at = (id) => html.search(new RegExp(`\\sid="?${id}["\\s>]`));
+    const from = at("typing-test"), to = at("look");
+    const mine = html.slice(from, to) + html.slice(at("text-and-cursor"), at("sound"));
+    const refs = [...mine.matchAll(/aria-describedby=(?:"([^"]+)"|([^\s>]+))/g)].flatMap((m) => (m[1] || m[2]).split(/\s+/));
+    const dangling = refs.filter((id) => !ids.has(id));
+    const hints = refs.filter((id) => /-hint$/.test(id) && !/^pref-mod-/.test(id));
+    chk(from > 0 && to > from && dangling.length === 0, `in the typing settings, every aria-describedby names something on the page (${refs.length})`, dangling.slice(0, 8).join(", "));
+    chk(hints.length === 0 && !/class="?field__hint/.test(mine), "and none names a hint: the hints left the page for the guide", hints.slice(0, 8).join(", "));
+  } else console.log("  SKIP  no _site/settings/index.html: build first");
 }
 
 const B = process.env.BASE_URL;
@@ -299,19 +318,18 @@ if (!B) {
     const dialog = page.getByRole("dialog", { name: "Test rules" });
     chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
     const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
-    chk(/^These rules are standard\.$/.test(desc.trim()), "and is described by the level in force", desc.trim());
-    const groups = [];
-    /* Names matched exactly: "Difficulty and minimums in practice" (the
-       kinds of practice they also apply to) holds the words of two others. */
-    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g, exact: true }).count()]);
-    chk(groups.every(([, n]) => n === 1), "each set of choices is a named group", JSON.stringify(groups));
+    chk(/^No assists, at Normal difficulty\. Each level keeps its own personal bests\.$/.test(desc.replace(/\s+/g, " ").trim()), "and is described by the level in force", desc.trim());
+    /* The five levels are one named group of radios (plans/quiet.md,
+       S7); the rules behind them are in Settings, which Customize opens. */
+    chk(await dialog.getByRole("group", { name: "Level", exact: true }).count() === 1, "the levels are one named group");
     const named = [];
-    for (const [role, name] of [["checkbox", /^Forgive errors/], ["checkbox", /^Space skips words/], ["checkbox", /^Ignore capitalization/], ["checkbox", /^Skip punctuation/], ["checkbox", /^Lazy mode/], ["checkbox", /^Strict space/],
-      ["radio", "Normal"], ["radio", /^Expert/], ["radio", /^Master/], ["radio", "Type past them"], ["radio", /^Fix each word/], ["radio", /^Fix each letter/],
-      ["radio", "Allowed"], ["radio", /^Only within the word/], ["radio", "None"], ["spinbutton", "Speed (wpm)"], ["spinbutton", "Accuracy (%)"], ["spinbutton", "Burst (wpm)"]]) {
-      named.push([String(name), await dialog.getByRole(role, { name }).count()]);
-    }
-    chk(named.every(([, n]) => n === 1), "every switch, choice and number reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    for (const name of ["Standard", /^Assisted/, "Strict", "Expert", "Master"]) named.push([String(name), await dialog.getByRole("radio", { name }).count()]);
+    chk(named.every(([, n]) => n === 1), "each of the five levels reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    chk(await dialog.getByRole("radio", { name: "Standard" }).isChecked() && await dialog.getByRole("radio", { name: /^Assisted/ }).isDisabled(), "Standard is the one chosen, and Assisted cannot be chosen with no assist on");
+    const custom = dialog.getByRole("link", { name: "Customize" });
+    chk(await custom.count() === 1 && (await custom.getAttribute("href")) === "/settings/#typing-test", "Customize is a link to Typing test in Settings");
+    const wired = await page.evaluate(() => [...document.querySelectorAll("#tt-rules-dialog [aria-describedby]")].length);
+    chk(wired === 0, "no control in it is described by a hint: the hints are in the guide", wired);
     chk(await dialog.getByRole("button", { name: "Close" }).count() === 1, "and Close is a named button");
     await page.keyboard.press("Escape");
   }

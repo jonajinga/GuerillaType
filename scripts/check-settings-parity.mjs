@@ -392,8 +392,10 @@ if (!MODS) {
   await page.waitForSelector('#tt-stage[data-state="ready"]');
   const moving = await page.evaluate(() => getComputedStyle(document.getElementById("tt-text")).animationName);
   chk(moving === "gt-mod-spin", "C. and turns otherwise", moving);
-  const dlg = await page.evaluate(() => [...document.querySelectorAll("#tt-mods-form legend")].map((l) => l.textContent.trim()));
-  chk(dlg.includes("Motion") && /Warning/.test(await page.evaluate(() => document.getElementById("tt-mods-motion-hint").textContent)), "C. the dialog puts the motion modifiers under a warning", dlg.join(", "));
+  /* The picker's Motion group keeps its warning as its one footnote
+     (plans/quiet.md, S6). */
+  const dlg = await page.evaluate(() => [...document.querySelectorAll("#tt-mods-form .mods__title")].map((l) => l.textContent.trim()));
+  chk(dlg.includes("Motion") && /^Warning/.test(await page.evaluate(() => (document.querySelector('#tt-mods-form [data-mods-group="motion"] .mods__footnote') || {}).textContent || "")), "C. the dialog puts the motion modifiers under a warning", dlg.join(", "));
 }
 
 /* ---- D ---- */
