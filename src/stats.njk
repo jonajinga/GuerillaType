@@ -70,6 +70,21 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
 </div>
 
+{# Now (stats/now-view.js; release 20): this month against last month,
+   and, when Settings asks for it, a few sentences in plain words. Every
+   figure has its place before the script fills it. #}
+<section class="stats-section" id="now" data-contents-level="1">
+  <div class="stats-section__title"><h2 id="now-title" tabindex="-1">This month</h2></div>
+  <div class="stats-now__words" id="now-words" hidden></div>
+  <div class="stats-grid" id="now-tiles">
+    <div class="stats-tile"><span class="stats-tile__label">Average speed</span><span class="stats-tile__value" data-now="wpm">None yet</span><span class="stats-tile__sub muted" data-now="wpmSub">&nbsp;</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Average accuracy</span><span class="stats-tile__value" data-now="acc">None yet</span><span class="stats-tile__sub muted" data-now="accSub">&nbsp;</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Time typed</span><span class="stats-tile__value" data-now="hours">None yet</span><span class="stats-tile__sub muted" data-now="hoursSub">&nbsp;</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Words typed</span><span class="stats-tile__value" data-now="words">0</span><span class="stats-tile__sub muted" data-now="wordsSub">&nbsp;</span></div>
+    <div class="stats-tile"><span class="stats-tile__label">Days practiced</span><span class="stats-tile__value" data-now="days">0</span><span class="stats-tile__sub muted" data-now="daysSub">&nbsp;</span></div>
+  </div>
+</section>
+
 {# Level and XP (engine/skill.js): what they measure, and what changed.
    Filled by stats/skill-view.js; hidden until there is a run. #}
 <section class="stats-section" id="level" hidden data-contents-level="1">
@@ -170,6 +185,25 @@ description: "Your progress: totals, your speed over time, a calendar of the day
       <span class="muted" id="trend-note"></span>
     </div>
     <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
+  </section>
+
+  {# Progress over time (stats/now-view.js): the average speed and
+     accuracy of each day, week or month, a new personal best marked. #}
+  <section class="stats-section" id="progress-time" data-contents-level="2">
+    <div class="stats-section__title">
+      <h3 id="progress-over-time" tabindex="-1">Progress over time</h3>
+      <span class="contrib-toggle" role="group" aria-label="Group runs by">
+        <button type="button" class="contrib-toggle__btn" data-unit="day" aria-pressed="false">Day</button>
+        <button type="button" class="contrib-toggle__btn" data-unit="week" aria-pressed="true">Week</button>
+        <button type="button" class="contrib-toggle__btn" data-unit="month" aria-pressed="false">Month</button>
+      </span>
+    </div>
+    <p class="stats-section__lede" id="progress-sum">The average speed of your runs in each period. A ring marks a period in which a test set a new personal best.</p>
+    <div class="chart stats-progress"><svg id="progress-svg" class="chart__svg" viewBox="0 0 640 220" role="img" aria-labelledby="progress-over-time progress-sum"></svg></div>
+    <details class="stats-progress__table">
+      <summary>Show as a table</summary>
+      <table class="stats-table"><thead><tr><th scope="col">Period</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th><th scope="col">New best</th></tr></thead><tbody id="progress-rows"></tbody></table>
+    </details>
   </section>
 
   <section class="stats-section" id="lesson-trends" data-contents-level="2">
@@ -295,6 +329,14 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   {# Not "history": the heading keeps that id, the one the old contents
      list gave it, and two elements with one id make the anchor ambiguous
      (the trap the note on the bigram chord's section describes). #}
+  {# The timeline of records (stats/now-view.js): each new personal best
+     and each achievement, newest first. #}
+  <section class="stats-section" id="records" data-contents-level="2">
+    <div class="stats-section__title"><h3 id="timeline-of-records" tabindex="-1">Timeline of records</h3></div>
+    <p class="stats-section__lede">Each new personal best among the runs kept, and each achievement, newest first.</p>
+    <ol class="stats-timeline stats-empty" id="records-list"><li>No records yet. A test that beats your best of its kind shows here.</li></ol>
+  </section>
+
   <section class="stats-section" id="history-section" data-contents-level="2">
     <div class="stats-section__title"><h3 id="history" tabindex="-1">History</h3></div>
     <p class="stats-section__lede">Every run kept, up to a thousand.</p>

@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 20 (2026-11-13): this month, progress over time, and the timeline of records
+
+- Stats opens with **This month**: average speed and accuracy, time typed, words typed and days practiced, each beside last month's.
+- **Summary in words**, in Settings under After a run, adds a few plain sentences above them: how this month compares with last month, and the key you miss most often. Off by default.
+- **Progress over time**, under Progress: the average speed of each day, week or month as a line, with a ring where a test set a new personal best, and the same as a table.
+- **Timeline of records**, under Runs and bests: each new personal best and each achievement, newest first.
+
 ## Release 19 (2026-11-13): site totals
 
 - A public page, **Site totals**, under Compete: runs finished, runs ended early, restarts, characters, keystrokes and time typed, for today, the last seven days, this year and all time; the runs of each of the last 30 days; the kinds of practice, word lists and layouts in use; and how speed and accuracy are spread.

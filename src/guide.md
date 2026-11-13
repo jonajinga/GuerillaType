@@ -518,13 +518,19 @@ Stats, under Level and XP, shows what changed in your last run, which keys are s
 
 {% endif %}## Stats
 
-The [stats page](/stats/) shows everything you have typed, in nine parts: Level and XP, Accuracy, Totals, Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. On a wide screen the parts are listed on the left, and the one you are reading is marked. On a phone or tablet, **Sections**, in the bar under the header, names the part you are in and opens the list.
+The [stats page](/stats/) shows everything you have typed, in eleven parts: This month, Level and XP, Accuracy, Totals, This year, Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. On a wide screen the parts are listed on the left, and the one you are reading is marked. On a phone or tablet, **Sections**, in the bar under the header, names the part you are in and opens the list.
 
 Choose Stats from the You menu, the phone's menu, a results card, or with `Alt + S`. It opens over the page you are on. A test you were typing is paused, not ended, and goes on with your next key. Close, Escape or Back returns you to it. The address /stats/ opens the page on its own, and so does a middle click or a Ctrl click.
 
 ### Lifetime tiles
 
 Four numbers: runs completed, best speed, average accuracy and your streak. Best speed counts only tests that could set a personal best.
+
+### This month
+
+Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each beside last month's. Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
+
+**Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
 
 ### Accuracy
 
@@ -541,6 +547,10 @@ A flagged run enters none of these.
 
 Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
+### This year
+
+The month's goal and the year's three ladders from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
+
 ### Daily goal
 
 Today's count against your daily goal, with a thin bar, when you have set one under Settings → After a run → Daily goal.
@@ -554,6 +564,10 @@ From the keyboard, Tab reaches the grid once. The arrow keys move a day (up and 
 ### Speed trend
 
 Your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note by the heading says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+
+### Progress over time
+
+The average speed of your runs in each day, week or month, as a line, from the runs the profile keeps. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period's runs, speed and accuracy.
 
 ### Lesson trends
 
@@ -594,6 +608,10 @@ One for each setup of a timed, word or quote test: its length, word list, punctu
 The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
 
 Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
+
+### Timeline of records
+
+Each new personal best among the runs the profile keeps, in the order you set it, and each achievement on the day you earned it, newest first.
 
 ### History
 

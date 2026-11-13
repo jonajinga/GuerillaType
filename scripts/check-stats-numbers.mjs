@@ -416,7 +416,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
       charSub: (title(/Character report/) || {}).textContent || "",
       firstSlow: ([...document.querySelectorAll("#perkey-svg g title")].map((x) => x.textContent)[0] || "").slice(0, 3),
       finger: document.getElementById("perfinger-svg").textContent,
-      views: [...document.querySelectorAll(".contrib-toggle__btn")].map((x) => x.textContent.trim()),
+      views: [...document.querySelectorAll(".contrib-toggle__btn[data-view]")].map((x) => x.textContent.trim()),
     };
   });
   /* Since the test mode (1 November 2026) the panel lists the bests per
@@ -427,7 +427,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
   /* Daily goal (release 8) sits beside Progress; the order around it holds. */
   { const t = h.toc.filter((x) => x !== "Daily goal"); h.toc = t; }
-  chk(h.toc.length > 6 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Accuracy" && h.toc[2] === "Totals" && h.toc[3] === "This year" && h.toc[4] === "Progress" && h.toc[5] === "Daily activity", "the page contents start at Level and XP, Accuracy, Totals and This year (release 18), then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 6).join(" | "));
+  chk(h.toc.length > 7 && !h.toc.includes("Typing statistics") && h.toc[0] === "This month" && h.toc[1] === "Level and XP" && h.toc[2] === "Accuracy" && h.toc[3] === "Totals" && h.toc[4] === "This year" && h.toc[5] === "Progress" && h.toc[6] === "Daily activity", "the page contents start at This month (release 20), Level and XP, Accuracy, Totals and This year (release 18), then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 7).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);

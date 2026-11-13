@@ -129,6 +129,9 @@ const DEFAULT_PREFERENCES = {
   liveFade: 100,              // 100 | 75 | 50 | 25 percent
   showDecimals: false,
   graphsFromZero: true,
+  /* A few sentences in plain words at the top of Stats (stats/now-view.js),
+     off until chosen (the owner's decision of 12 November 2026). */
+  statsSummary: false,
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
   /* How the text looks (group 3; util/text-look.js). Every one off.
      highlightWord was a switch for the current word and is now a choice

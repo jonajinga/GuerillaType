@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/* check-stats-now: the top of Stats, progress over time and the timeline
+   of records (stats/now-view.js; release 20).
+
+   Node:
+     A. This month and last month: speed and accuracy from each month's
+        runs, flagged ones left out; time, words and days from the day
+        buckets.
+     B. The summary in words says only what the numbers say, and nothing
+        with too few runs.
+     C. Progress over time groups runs by day, week (from Monday) and
+        month, and marks a period with a new personal best.
+     D. The timeline: each new best in order, a practice run or a flagged
+        one never a best, and achievements by their dates, newest first.
+   Browser (BASE_URL):
+     E. Stats shows a seeded profile's month; the summary is off until
+        Settings turns it on; the progress table and its Day, Week and
+        Month buttons; the timeline lists the bests and achievements.
+
+   Usage: node scripts/check-stats-now.mjs
+          BASE_URL=http://127.0.0.1:8765 node scripts/check-stats-now.mjs */
+
+import { nowSummary, plainWords, progressSeries, recordBests, recordsTimeline, mostMissedKey } from "../src/assets/js/stats/now-view.js";
+
+const B = process.env.BASE_URL || "";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + x}`);
+  ok ? pass++ : fail++;
+};
+
+/* A profile on 13 November 2026, local time: six runs this month, six
+   last month, one flagged run, and day buckets. */
+const NOW = new Date(2026, 10, 13, 12);
+const at = (m, d, h = 10) => new Date(2026, m, d, h).toISOString();
+const run = (id, m, d, wpm, acc, extra = {}) => ({ id, at: at(m, d), mode: "time", duration: 30, wpm, acc, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty", ...extra });
+const sessions = [
+  run("a1", 9, 3, 50, 95), run("a2", 9, 5, 52, 95), run("a3", 9, 9, 51, 96), run("a4", 9, 12, 55, 94), run("a5", 9, 20, 49, 95), run("a6", 9, 28, 53, 96),
+  run("b1", 10, 2, 56, 97), run("b2", 10, 3, 58, 97), run("b3", 10, 4, 54, 96), run("b4", 10, 9, 60, 98), run("b5", 10, 10, 57, 97), run("b6", 10, 11, 59, 97),
+  run("x1", 10, 12, 300, 100, { suspect: true }),
+  run("p1", 10, 12, 90, 99, { noBest: "practice" }),
+].reverse();
+const daily = { "2026-10-03": { sessions: 2, timeMs: 3600000, chars: 10000 }, "2026-11-02": { sessions: 3, timeMs: 1800000, chars: 6000 }, "2026-11-04": { sessions: 1, timeMs: 600000, chars: 1000, games: 1, gameMs: 60000, gameChars: 500 } };
+const P = { sessions, daily, perKey: { e: { n: 400, errors: 40 }, t: { n: 300, errors: 3 }, q: { n: 10, errors: 9 } }, achievementDates: { "first-session": at(9, 3), "ten-k-chars": at(10, 4, 23) } };
+
+console.log("\n## A. This month and last month");
+const sum = nowSummary(P, NOW);
+{
+  chk(sum.month.runs === 7 && Math.abs(sum.month.wpm - (56 + 58 + 54 + 60 + 57 + 59 + 90) / 7) < 1e-9, "this month's speed is its runs' average, the flagged run left out", JSON.stringify(sum.month));
+  chk(sum.last.runs === 6 && Math.abs(sum.last.wpm - 310 / 6) < 1e-9, "last month's is its own", String(sum.last.wpm));
+  chk(sum.month.words === 1500 && Math.abs(sum.month.hours - 2460000 / 3600000) < 1e-9 && sum.month.days === 2, "time, words and days come from the day buckets", JSON.stringify(sum.month));
+  chk(sum.last.words === 2000 && sum.last.days === 1, "and last month's from its own");
+  const jan = nowSummary({ sessions: [run("j", 11, 30, 40, 90)], daily: {} }, new Date(2027, 0, 5));
+  chk(jan.last.runs === 1 && jan.month.runs === 0, "in January, last month is December of the year before");
+}
+
+console.log("\n## B. The summary in words");
+{
+  const sp = (w) => `${Math.round(w)} wpm`;
+  const lines = plainWords(P, sum, sp);
+  chk(lines[0] === `Your average speed this month is ${sp(sum.month.wpm - sum.last.wpm)} higher than last month's, at ${sp(sum.month.wpm)}.`, "it says how speed changed", lines[0]);
+  chk(lines.some((l) => /^Your accuracy is \d+\.\d points higher, at \d+\.\d%\.$/.test(l)), "and accuracy", lines.join(" | "));
+  chk(lines[lines.length - 1] === "You miss the e key most often, about 10 times in 100.", "and the key missed most, a key typed under 50 times left out", lines[lines.length - 1]);
+  chk(mostMissedKey({ perKey: { e: { n: 400, errors: 2 } } }) === null, "a key missed under 2 times in 100 is not named");
+  const few = nowSummary({ sessions: sessions.slice(0, 3), daily: {} }, NOW);
+  chk(plainWords({}, few, sp).length === 0, "with fewer than five runs this month it says nothing");
+}
+
+console.log("\n## C. Progress over time");
+{
+  const weeks = progressSeries(P, "week", 99);
+  chk(weeks.every((w) => new Date(w.key + "T12:00:00").getDay() === 1), "each week starts on a Monday", weeks.map((w) => w.key).join(" "));
+  chk(weeks.reduce((n, w) => n + w.runs, 0) === 13, "every counted run is in one week, the flagged one in none");
+  const months = progressSeries(P, "month", 99);
+  chk(months.length === 2 && months[0].key === "2026-10" && months[1].runs === 7, "months, oldest first", JSON.stringify(months.map((m) => [m.key, m.runs])));
+  chk(months.every((m) => m.best), "a month with a new best is marked");
+  chk(progressSeries(P, "day", 3).length === 3, "at most the latest periods asked for");
+}
+
+console.log("\n## D. The timeline of records");
+{
+  const bests = recordBests(P);
+  chk(JSON.stringify(bests.map((b) => b.id)) === '["a1","a2","a4","b1","b2","b4"]', "each run faster than every earlier one of its setup, in order", bests.map((b) => b.id).join(" "));
+  chk(bests[0].first && !bests[1].first, "the first run of a setup is its first best");
+  const tl = recordsTimeline(P, (id) => (id === "first-session" ? "First keystroke" : id === "ten-k-chars" ? "Ten thousand" : null));
+  chk(tl[0].kind === "best" && tl[0].best.id === "b4" && tl[1].kind === "achievement" && tl[1].name === "Ten thousand" && tl[2].best.id === "b2", "newest first, achievements among the bests by date", tl.slice(0, 2).map((t) => t.name || t.best.id).join(" "));
+  chk(tl.length === 8, "six bests and two achievements", String(tl.length));
+  chk(recordsTimeline(P, () => null).every((t) => t.kind === "best"), "an achievement with no name is left out");
+}
+
+if (B) {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const b = await chromium.launch();
+  const errors = [];
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  const now = new Date();
+  const mk = (id, minsAgo, wpm) => { const d = new Date(now.getTime() - minsAgo * 60000); return { id, at: d.toISOString(), mode: "time", duration: 30, wpm, acc: 96, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" }; };
+  const runs = [mk("r1", 1, 61), mk("r2", 2, 58), mk("r3", 3, 55)];
+  async function seed(prefs, runs) {
+    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.evaluate(async ({ runs, prefs }) => {
+      localStorage.clear();
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((x) => {
+        x.sessions = runs;
+        x.achievementDates = { "first-session": runs[2].at };
+        x.achievements = ["first-session"];
+        x.preferences = { ...(x.preferences || {}), ...prefs };
+        return x;
+      });
+    }, { runs, prefs });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForTimeout(700);
+  }
+
+  console.log("\n## E. The stats page");
+  await seed({}, runs);
+  let got = await p.evaluate(() => ({
+    wpm: document.querySelector('[data-now="wpm"]').textContent,
+    words: !document.getElementById("now-words").hidden,
+    rows: [...document.querySelectorAll("#progress-rows tr")].map((r) => r.textContent),
+    pressed: document.querySelector('#progress-time [aria-pressed="true"]').textContent,
+    records: [...document.querySelectorAll("#records-list li")].map((li) => li.textContent.trim()),
+    toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
+  }));
+  chk(got.wpm === "58 wpm", "this month's average speed", got.wpm);
+  chk(!got.words, "the summary in words is off at first");
+  chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
+  chk(got.records.length === 4 && /New best, 30 seconds.*: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best/.test(got.records[2]), "the timeline lists each best, newest first, and the achievement", got.records.join(" | "));
+  chk(got.records.some((r) => /Achievement: First keystroke/.test(r)), "the achievement by name", got.records.join(" | "));
+  await p.click('#progress-time [data-unit="day"]');
+  const pressed = await p.evaluate(() => document.querySelector('#progress-time [aria-pressed="true"]').textContent);
+  chk(pressed === "Day", "Day groups by day");
+  await seed({ statsSummary: true }, runs);
+  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
+  chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);
+  await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
+  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
+  chk(got.shown && got.text === "This month your runs average 56 wpm at 96.0% accuracy.", "with five runs it says their average", got.text);
+  chk(!errors.length, "no page errors", errors.join(" | "));
+  await b.close();
+} else {
+  console.log("\n(BASE_URL not set: the browser checks E are skipped)");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
