@@ -1,0 +1,19 @@
+## Profiles
+
+Multiple profiles per device. Each profile has its own:
+
+- Settings (theme, layout, language, freedom, cursor style)
+- Lifetime totals (runs, characters, time, best speed, streaks), and a personal best for each setup
+- Per-key and per-bigram timing model
+- Run history (last 1,000)
+- Daily activity buckets
+- Achievements
+- Saved texts
+
+Switch profiles in Settings. The practice page reads from and writes to the active profile.
+
+To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each (see [Accounts, leaderboards and public profiles](#accounts-leaderboards-and-public-profiles)).{% else %} There is no sync between devices, by design.{% endif %}
+
+### Backups
+
+Your profiles are kept in this browser's storage, so clearing your browser data deletes them. Export JSON, under Settings → Profile and data, saves every profile in one file: make one now and then, and before you change browsers or computers. The file holds your highlights and notes too. It does not hold your texts or keystroke replays, which stay in the browser they were made in. Importing never throws runs away: a profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both.{% if site.accounts.enabled %} A profile you add to your account is kept the same on every device you sign in on. That is a convenience, not a backup: delete the profile and it is deleted everywhere. Keep making the file.{% endif %}

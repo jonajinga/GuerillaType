@@ -1,0 +1,25 @@
+## Troubleshooting
+
+### The practice text is blurry
+
+Click the text or press any key. The input has lost focus. The blur is intentional so you know to refocus.
+
+### Why is paste blocked?
+
+Pasting would let you "type" thousands of words instantly and skew your stats, and the keys you actually press are what builds the adaptive model. So the typing test refuses a paste. To type a text of your own, paste it on the [your texts page](/custom/) instead.
+
+### My run was flagged as "suspect"
+
+Runs over 250 wpm are flagged and excluded from "best" totals. If you're genuinely that fast, [tell me](/contact/).
+
+### The heatmap shows the wrong keys
+
+Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any other layout in the list, from your physical keys, and the heatmap matches by construction.
+
+### My data disappeared
+
+Browser data clears can delete localStorage. Always Export JSON if you want a backup. Switching browsers also means a fresh start (bring your JSON across).
+
+### The site won't load
+
+Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](/contact/) with the error text and your browser version.

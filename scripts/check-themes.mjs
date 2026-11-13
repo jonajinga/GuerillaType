@@ -37,6 +37,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pageSource } from "./lib/page-source.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -139,7 +140,7 @@ const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/heade
 /* The themes are chosen in Settings (decision 8 of 31 October); the
    header keeps only the light and dark switch, and no list of its own. */
 ok(header.includes('id="header-theme"') && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the light and dark switch and no theme list of its own");
-const settings = fs.readFileSync(path.join(root, "src/settings.njk"), "utf8");
+const settings = pageSource("src/settings.njk");
 ok(settings.includes('id="theme-grid"') && settings.includes("{%- for t in themes %}") && settings.includes("--sw-bg:{{ t.tokens['bg-0'] }}") && !settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
   "the theme grid in Settings is generated from the data file, a swatch per theme with its colors inline, in place of the old select");
 const base = fs.readFileSync(path.join(root, "src/_includes/layouts/base.njk"), "utf8");

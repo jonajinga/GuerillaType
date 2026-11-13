@@ -144,11 +144,11 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has ten. */
+       the bar's other tabs reach a hub, and Library has fourteen. */
     sheet: true,
     /* Four groups since Speeches and Songs came (8 November 2026): a
-       panel holds at most eight links in one group, or twelve in four of
-       at most four (scripts/check-menu-coverage.mjs). Wikipedia's
+       panel holds at most eight links in one group, or fourteen in four
+       of at most five (scripts/check-menu-coverage.mjs). Wikipedia's
        articles are typed a page at a time, as books and speeches are, so
        they sit with the long texts; songs sit with the poems they are
        most like. Self-talk joined the short texts and Facts the word

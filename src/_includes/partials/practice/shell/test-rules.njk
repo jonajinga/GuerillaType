@@ -1,0 +1,98 @@
+  {# Test rules (the owner's decision of 1 November 2026; notes/
+     test-mode-proposal.md, 4.2): the switches that decide how a test
+     judges your keys, one press from the test. They write the very
+     profile fields the Settings page writes, so the two cannot
+     disagree. Opened from the rules button in the bar (and the phone
+     sheet) and from More; a change starts the test again, with the same
+     words when it had not begun. Every control is a native one, so the
+     arrow keys move inside each group and Escape closes. #}
+  <dialog class="rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      <button type="button" class="rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body" id="tt-rules-form" method="dialog" novalidate>
+      <p class="rules-dialog__now" id="tt-rules-now" aria-live="polite">These rules are <strong data-rules-now>standard</strong>.</p>
+      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert, and master. Settings has the same switches.</p>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
+        <legend>Assists</legend>
+        <p class="rules-dialog__hint" id="tt-rules-assists-hint">Any assist makes a test assisted.</p>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Forgive errors</span><span class="rules-row__hint">Miss a letter and type the next one, and the test counts the miss and carries on.</span></span><span class="toggle"><input type="checkbox" name="forgiveErrors"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Space skips words</span><span class="rules-row__hint">A space in the middle of a word jumps to the next one.</span></span><span class="toggle"><input type="checkbox" name="spaceSkipsWords"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Ignore capitalization</span><span class="rules-row__hint">A and a count as the same key.</span></span><span class="toggle"><input type="checkbox" name="ignoreCapitalization"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Skip punctuation</span><span class="rules-row__hint">Punctuation in the text is typed for you.</span></span><span class="toggle"><input type="checkbox" name="skipPunctuation"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Lazy mode</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-diff-hint">
+        <legend>Difficulty</legend>
+        <p class="rules-dialog__hint" id="tt-rules-diff-hint">For tests, and for the practice you add below.</p>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>Normal</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>Expert: fail on a word left with an error</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>Master: fail on the first wrong key</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Mistakes</legend>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="off"><span>Type past them</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="word"><span>Fix each word before you leave it</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="letter"><span>Fix each letter: the cursor waits for the right key</span></label>
+      </fieldset>
+
+      {# The input extras (plans/parity.md, sections 6 and 12;
+         typing-engine.js): a wrong key that erases itself, and capitals
+         judged by their Shift. The same fields Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-erase-hint">
+        <legend>Delete on error</legend>
+        <p class="rules-dialog__hint" id="tt-rules-erase-hint">A wrong key still counts as a mistake, and then erases itself, so you type it again.</p>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="off"><span>Off</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letterBefore"><span>Erase the wrong letter and the one before it</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letterHard"><span>Erase the wrong letter and the one before it, and a wrong first letter jumps back to the word before</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="word"><span>Erase the word typed so far</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="wordHard"><span>Erase the word, and a wrong first letter jumps back to the word before</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Capitals</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Opposite-hand Shift</span><span class="rules-row__hint">A capital counts only when you hold the Shift on the other hand from its letter. A test with it is strict, unless it is assisted, expert or master.</span></span><span class="toggle"><input type="checkbox" name="oppositeShift"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Backspace</legend>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="off"><span>Allowed</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="on"><span>Only within the word you are typing</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="max"><span>None</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-min-hint">
+        <legend>Minimums</legend>
+        <p class="rules-dialog__hint" id="tt-rules-min-hint">A test, or practice you add below, fails when it falls under one, and is not saved. Empty is off.</p>
+        <div class="rules-nums">
+          <label class="rules-num"><span>Speed (<span data-speed-unit>wpm</span>)</span><input type="number" name="minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Accuracy (%)</span><input type="number" name="minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Burst (<span data-speed-unit>wpm</span>)</span><input type="number" name="minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+        </div>
+      </fieldset>
+
+      {# Where difficulty and the minimums apply besides tests (the
+         owner's decision of 2 November 2026; engine/test-rules.js,
+         RULE_GROUPS, through _data/ruleGroups.js). One switch per kind
+         of practice, the same field Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-also-hint">
+        <legend>Difficulty and minimums in practice</legend>
+        <p class="rules-dialog__hint" id="tt-rules-also-hint">They always apply to tests. Check any practice they should apply to as well.</p>
+        {%- for g in ruleGroups %}
+        <label class="rules-choice"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
+        {%- endfor %}
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Spaces</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Strict space</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>
+    </form>
+  </dialog>

@@ -46,6 +46,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+import { pageSource } from "./lib/page-source.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -528,7 +529,7 @@ console.log("\nthe rest");
 chk(/"command-line":\s*"node scripts\/check-command-line\.mjs"/.test(read("package.json")), "npm run command-line runs this gate");
 /* By its heading, not its place: newer entries go above it. */
 chk(/^## .*[Cc]ommand line/m.test(read("CHANGELOG.md")), "the changelog says so");
-chk(/Search is also a command line\./.test(read("src/guide.md")) && /a setting you change there waits until the run ends/.test(read("src/guide.md")), "the guide says what it does, and that a run is left alone");
+chk(/Search is also a command line\./.test(pageSource("src/guide.md")) && /a setting you change there waits until the run ends/.test(pageSource("src/guide.md")), "the guide says what it does, and that a run is left alone");
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));
 
 await browser.close();

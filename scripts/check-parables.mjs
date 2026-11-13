@@ -34,6 +34,7 @@ import {
 import { moralCredit } from "../src/assets/js/engine/moral-credit.js";
 import { moralLabel } from "../lib/og/card.js";
 import { typesetProse, typedOk } from "./lib/typeset.mjs";
+import { pageSource } from "./lib/page-source.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -218,7 +219,7 @@ chk(creditOff.length === 0, "the page and the card credit each moral alike: noth
    request of 7 November 2026; check-layouts types a fable to its end
    and reads both places). */
 const bootSrc = readFileSync(resolve("src/assets/js/pages/practice-boot.js"), "utf8");
-const shellSrc = readFileSync(resolve("src/_includes/partials/practice/typing-shell.njk"), "utf8");
+const shellSrc = pageSource("src/_includes/partials/practice/typing-shell.njk");
 const captionSrc = (bootSrc.match(/function captionParts\(\)[\s\S]*?\n}\n/) || [""])[0];
 const cardSrc = (bootSrc.match(/function sourceCreditLines\(\)[\s\S]*?\n}\n/) || [""])[0];
 chk(captionSrc.length > 0 && !/moral/i.test(captionSrc) && !/tt-attribution__moral|Moral from|written for this site/.test(shellSrc),

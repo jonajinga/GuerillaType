@@ -1,0 +1,90 @@
+{# ═══════════════════════════ Modifiers ═══════════════════════════ #}
+{#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):
+    the switches of the Modifiers dialog beside a test, from the same
+    list (src/_data/modifiers.js), saved the same way (util/
+    mods-pref.js, through pages/settings-mods.js), one group for each
+    kind. The choices some of them take are in each group's fold. Its
+    own category since 7 November 2026 (notes/settings-stats-sections.md):
+    the largest group on the page, and the one people look for by name.
+    The section keeps the id the group had, so /settings/#modifiers
+    still lands here. -#}
+<section class="settings-section" id="modifiers" aria-labelledby="modifiers-title" data-contents-level="1" data-keywords="modifier mods fun challenge">
+<header class="settings-section__head">
+  <h2 id="modifiers-title" tabindex="-1">Modifiers</h2>
+  <p class="settings-section__sub">Change a test's words, its view, its keys, or how the words reach you. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
+</header>
+  <p class="visually-hidden" id="settings-mods-note" role="status"></p>
+  {%- for g in modifiers.groups %}
+
+  <div class="settings__group settings-group" id="modifiers-{{ g.kind }}" data-contents-level="2">
+    <h3 class="settings-group__title">{{ g.title }}</h3>
+    <p class="settings-group__sub">{{ g.sub }}</p>
+    {%- for m in g.items %}
+    <div class="settings__row">
+      <span><span id="pref-mod-{{ m.id }}-name">{{ m.name }}</span><span class="field__hint" id="pref-mod-{{ m.id }}-hint">{{ m.hint }}</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-mod-{{ m.id }}" data-mod="{{ m.id }}" aria-labelledby="pref-mod-{{ m.id }}-name" aria-describedby="pref-mod-{{ m.id }}-hint"><span class="toggle__track"></span></label>
+    </div>
+    {%- endfor %}
+    {%- if g.kind == "words" %}
+    <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLetter">A letter held back: the letter</label>
+        <select id="pref-modLetter" data-mod-option="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <span class="field__hint">With or without an accent: holding back e holds back é too.</span>
+      </div>
+    </div>
+    {%- for n in modifiers.slots %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modList{{ n }}">Mixed languages: word list {{ n }}</label>
+        <select id="pref-modList{{ n }}" data-mod-option="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select>
+        {%- if n == 1 %}
+        <span class="field__hint">Two lists or more. Each word comes from one of them, in turn.</span>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endfor %}
+    </details>
+    {%- elif g.kind == "view" %}
+    <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modAhead">Next words hidden: words shown after the one you are on</label>
+        <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modReadAhead">Read ahead: words hidden</label>
+        <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    </details>
+    {%- elif g.kind == "layout" %}
+    <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
+    {%- for n in modifiers.slots %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLayout{{ n }}">Layout cycling: layout {{ n }}</label>
+        <select id="pref-modLayout{{ n }}" data-mod-option="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select>
+        {%- if n == 1 %}
+        <span class="field__hint">Two layouts or more, in the order they come.</span>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endfor %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLayoutEvery">Layout cycling: when the layout changes</label>
+        <select id="pref-modLayoutEvery" data-mod-option="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    </details>
+    {%- endif %}
+  </div>
+  {%- endfor %}
+</section>

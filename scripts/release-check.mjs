@@ -170,7 +170,11 @@ function gatesFor(files) {
     /* Otherwise: every gate whose source names this file, or the page it
        builds. A module's name ("practice-boot", "settings.js") or a page's
        path ("/stats/") in a gate is how a gate says what it covers. */
-    const base = f.split("/").pop().replace(/\.(m?js|css|njk|md|json|html)$/, "");
+    /* A part of a page kept in parts (scripts/lib/page-source.mjs)
+       chooses what its page chooses: partials/settings/look.njk is
+       settings.njk, not every gate with "look" in it. */
+    const page = /^src\/_includes\/partials\/(?:(settings)|practice\/(shell)|(guide))\//.exec(f);
+    const base = page ? (page[1] || (page[2] && "typing-shell") || page[3]) : f.split("/").pop().replace(/\.(m?js|css|njk|md|json|html)$/, "");
     const needles = [];
     if (base && base !== "index" && base.length > 3) needles.push(base);
     if ((m = /^src\/([^_/][^/]*)\//.exec(f)) && !["assets", "data"].includes(m[1])) needles.push(`/${m[1]}/`);

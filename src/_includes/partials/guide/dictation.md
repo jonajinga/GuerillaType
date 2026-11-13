@@ -1,0 +1,7 @@
+## Dictation
+
+The [dictation page](/dictation/) has a voice on your device read a quote or a list of words aloud, a part at a time, while the text stays hidden. You type what you hear. A letter shows once you type it right, and a wrong letter shows as a red mark, without the letter. Choose a sentence at a time, with a long one cut every 12 words, or a few words at a time, five at most; a word list is always read a few words at a time.
+
+**Say it again**, or <kbd>Shift</kbd> <kbd>Enter</kbd>, repeats the part. **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, for a word you cannot make out or one that sounds like another. At the end the card shows the whole text, with each word that had a mistake underlined and each word shown to you in italics, and counts the words typed with no mistake.
+
+A voice says neither punctuation nor capitals, so both are passed over for you unless you choose to type them. With them passed over, the run counts as assisted and keeps bests of its own. The speed counts the time you spend listening. The key hints on the keyboard and the hand guide stay off while the text is hidden. Only voices that run on your device are used, so the text never leaves it; choose the voice and its speed under [Spoken words](/settings/#spoken-words). A browser that cannot speak, or has no voice for the text's language, says so and shows the text instead.

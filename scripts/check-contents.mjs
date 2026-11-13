@@ -62,6 +62,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -76,7 +77,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 console.log("\nS. the source");
 {
   const stats = read("src/stats.njk");
-  const settings = read("src/settings.njk");
+  const settings = pageSource("src/settings.njk");
   for (const [name, src] of [["Stats", stats], ["Settings", settings]]) {
     chk(/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(src), `${name} includes the shared contents`);
     chk(!/page-toc\.njk|data-toc-root|settings-nav__|settings-bar__panel/.test(src), `${name} keeps no other contents list`);

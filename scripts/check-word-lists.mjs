@@ -26,6 +26,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);   // src/_data/wordlists.js resolves its paths off cwd
@@ -227,7 +228,7 @@ chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-
 const src = (p) => readFileSync(join(ROOT, p), "utf8");
 const LIC = src("src/license.md");
 chk(LIC.includes("https://tatoeba.org") && LIC.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "/license/ credits Tatoeba and links the CC BY 2.0 FR deed");
-const SHELL = src("src/_includes/partials/practice/typing-shell.njk");
+const SHELL = pageSource("src/_includes/partials/practice/typing-shell.njk");
 const creditLine = (SHELL.match(/<template id="tt-list-credits">[\s\S]*?<\/template>/) || [""])[0];
 const BOOT = src("src/assets/js/pages/practice-boot.js");
 chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
@@ -241,7 +242,7 @@ chk(["wordfreq", "frequencywords", "wikipedia"].every((k) => creditLine.includes
 chk(["https://github.com/rspeer/wordfreq", "https://github.com/hermitdave/FrequencyWords", "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words", "https://creativecommons.org/licenses/by-sa/4.0/", "SUBTLEX"].every((u) => LIC.includes(u)),
   "/license/ credits wordfreq (with SUBTLEX), FrequencyWords and Wikipedia under CC BY-SA 4.0");
 chk(/tatoeba/i.test(src("src/humans.txt")) && !/Content is public domain\./.test(src("src/humans.txt")), "/humans.txt credits Tatoeba and no longer calls all content public domain");
-const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(src(p)));
+const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(pageSource(p)));
 chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Tatoeba's sentences, not our pages)", few(relLicence));
 
 /* Tatoeba's regulars (Tom, Mary and friends) star in a large share of its
@@ -298,7 +299,7 @@ console.log("\n## H. Lists held back stay off the site, and the people who used 
     "a saved setting or address naming one gets English 1k and a one-time note that history and bests are kept");
   chk(/wordlistsHidden/.test(src("src/stats.njk")), "the stats page can still name a best set on one");
   chk(/setLang\.value = "en-1k"/.test(src("src/assets/js/pages/settings-boot.js")), "Settings shows English 1k for a profile that still names one");
-  const counts = ["src/guide.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(src(p)));
+  const counts = ["src/guide.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(pageSource(p)));
   chk(counts.length === 0, "no page counts or lists the languages from languages.js, which includes held-back lists", few(counts));
   /* The built site, when there is one (npm run build): nothing of a
      hidden list is published. */

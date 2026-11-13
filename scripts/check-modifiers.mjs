@@ -46,6 +46,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -208,12 +209,12 @@ console.log("\nG. defaults");
   chk(M.MODIFIER_IDS.every((id) => defs.includes(`"pref-mod-${id}": false,`)), "Settings has a default for every switch");
   const slot = (k, i) => `"pref-${k}${i + 1}": "${(k === "modList" ? d.modLists : d.modLayouts)[i] || ""}"`;
   chk([0, 1, 2, 3].every((i) => defs.includes(slot("modList", i)) && defs.includes(slot("modLayout", i))) && defs.includes(`"pref-modLayoutEvery": "${d.modLayoutEvery}"`) && defs.includes(`"pref-modLetter": "${d.modLetter}"`), "and for every choice, the engine's");
-  const page = read("src/settings.njk");
+  const page = pageSource("src/settings.njk");
   chk(/id="modifiers"/.test(page) && /pref-mod-\{\{ m\.id \}\}/.test(page) && /for g in modifiers\.groups/.test(page), "the Settings group is drawn from the one list");
-  chk(/for g in modifiers\.groups/.test(read("src/_includes/partials/practice/typing-shell.njk")), "and so is the dialog");
+  chk(/for g in modifiers\.groups/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")), "and so is the dialog");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
   chk(/\/settings\/#modifiers/.test(read("src/assets/js/search.js")), "site search finds the modifiers");
-  chk(/## .*[Mm]odifiers/.test(read("src/guide.md")), "the guide has a section on them");
+  chk(/## .*[Mm]odifiers/.test(pageSource("src/guide.md")), "the guide has a section on them");
   chk(/^## .*[Mm]odifiers/m.test(read("CHANGELOG.md")), "the changelog has an entry for them");
 }
 

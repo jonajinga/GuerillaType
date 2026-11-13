@@ -36,7 +36,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { pageSource } from "./lib/page-source.mjs";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 
@@ -160,7 +160,7 @@ await browser.close();
 
 console.log("\nthe guide");
 {
-  const guide = readFileSync(resolve("src/guide.md"), "utf8");
+  const guide = pageSource("src/guide.md");
   chk(!/The first time you visit, a service worker stores/i.test(guide) && !/HTML for every main page/i.test(guide),
     "F. the guide does not promise every page on the first visit");
   chk(/Pages you have never opened need a connection/i.test(guide), "F. it says that pages never opened need a connection");

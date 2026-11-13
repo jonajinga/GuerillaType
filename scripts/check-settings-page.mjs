@@ -57,6 +57,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -70,7 +71,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 /* ── S. the source ──────────────────────────────────────────────────── */
 console.log("\nS. the source");
 {
-  const page = read("src/settings.njk");
+  const page = pageSource("src/settings.njk");
   const js = read("src/assets/js/util/settings-meta.js");
   /* The Modifiers group draws its rows from the modifiers' list
      (src/_data/modifiers.js): its templated ids are read as the ids they

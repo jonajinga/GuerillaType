@@ -1,0 +1,291 @@
+{# ═══════════════════════════ Look ═══════════════════════════ #}
+<section class="settings-section" id="look" aria-labelledby="look-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="look-title" tabindex="-1">Look</h2>
+  <p class="settings-section__sub">The colors of the whole site, and a picture behind it.</p>
+</header>
+
+  <div class="settings__group settings-group" id="theme" data-contents-level="2">
+    <h3 class="settings-group__title">Theme</h3>
+    <div class="settings__row">
+      <span>Light / dark<span class="field__hint">Switches between your light theme and your dark theme, as the button in the header does. Each keeps the theme you last chose for it.</span></span>
+      <button type="button" class="btn btn--small" onclick="window.toggleTheme && window.toggleTheme()">Toggle</button>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-themeFollowSystem-name">Follow my system</span><span class="field__hint" id="pref-themeFollowSystem-hint">When your device switches between light and dark, the site switches to your light theme or your dark theme with it.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-themeFollowSystem" aria-labelledby="pref-themeFollowSystem-name" aria-describedby="pref-themeFollowSystem-hint"><span class="toggle__track"></span></label>
+    </div>
+  {#- The theme grid is one setting: the row above it says which theme is
+      in use, and carries its changed marker and Reset (settings-page.js);
+      Reset puts on the site's own Light or Dark. -#}
+  <div class="settings__row settings__row--block settings-theme" id="settings-theme-row">
+    <p class="settings-theme__now"><span id="settings-theme-label">Theme in use</span>: <strong id="settings-theme-name"></strong></p>
+    {# Generated from src/_data/themes.js, as the contrast gate reads it.
+       The themes are chosen here (decision 8 of 31 October); the header
+       only switches light and dark. Each swatch carries its theme's five
+       colors inline, the expanded tokens the theme's own file holds, so
+       the grid needs none of the 188 theme files (only Light and Dark are
+       in global.css). settings-themes.js wires the keys, the filter and
+       the stars. #}
+    {% svgSymbol "star", "theme-star" %}
+    <div class="theme-grid" id="theme-grid" data-toc-skip>
+      <div class="theme-grid__tools">
+        <div class="theme-grid__filters" role="group" aria-label="Show">
+          <button type="button" class="tag-chip" data-theme-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tag-chip" data-theme-filter="light" aria-pressed="false">Light</button>
+          <button type="button" class="tag-chip" data-theme-filter="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="tag-chip" data-theme-filter="favorites" aria-pressed="false">Favorites</button>
+        </div>
+        <input type="search" id="theme-grid-search" class="theme-grid__search" placeholder="Find a theme" aria-label="Find a theme by name" autocomplete="off">
+      </div>
+      <p class="field__hint" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
+      <p class="theme-grid__status" id="theme-grid-status" role="status"></p>
+      <div class="theme-grid__scroll">
+      {% for mode in ["light", "dark"] %}
+      <h4 class="theme-grid__heading" id="theme-grid-{{ mode }}" data-theme-section="{{ mode }}">{{ "Light" if mode == "light" else "Dark" }}</h4>
+      <ul class="theme-grid__list" data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint">
+        {%- for t in themes %}{% if t.mode == mode %}
+        <li class="theme-card" data-theme-id="{{ t.id }}" data-mode="{{ mode }}"><button type="button" class="theme-card__pick" aria-pressed="false" tabindex="-1"><span class="theme-card__swatch" style="--sw-bg:{{ t.tokens['bg-0'] }};--sw-fg:{{ t.tokens['fg-0'] }};--sw-mute:{{ t.tokens['fg-2'] }};--sw-ac:{{ t.tokens.accent }};--sw-2:{{ t.tokens.secondary }}" aria-hidden="true"><span class="theme-card__typed">ty</span><span class="theme-card__cursor"></span><span class="theme-card__untyped">pe</span><span class="theme-card__chips"><span></span><span></span></span></span><span class="theme-card__name">{{ t.name }}</span></button><button type="button" class="theme-card__star" aria-pressed="false" tabindex="-1" aria-label="Favorite: {{ t.name }}"><svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg></button></li>
+        {%- endif %}{% endfor %}
+      </ul>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-randomTheme">Random theme after each run</label>
+        <select id="pref-randomTheme" aria-describedby="pref-randomTheme-hint">
+          <option value="off">Off</option>
+          <option value="any">Any theme</option>
+          <option value="light">A light theme</option>
+          <option value="dark">A dark theme</option>
+          <option value="favorites">One of my favorites</option>
+        </select>
+        <span class="field__hint" id="pref-randomTheme-hint">Each time a run is saved, the site changes to a theme picked at random from this set. With Follow my system on, it picks only themes of the kind your system shows.</span>
+      </div>
+    </div>
+  </div>
+
+  {# Background picture (plans/parity.md, section 10; dozens of pictures
+     at the owner's request of 1 November 2026). The list, the kinds, the
+     credits and the dimming and blur choices come from
+     engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
+     is the select #pref-background, hidden from sight and from screen
+     readers: the grid below is how it is chosen (background-picker.js,
+     wired by settings-boot.js), and the select is what the page's
+     search, its changed marker, its Reset and links to the setting
+     know. Saved per profile like every preference here; look.js shows
+     the picture, live on this page too. Off by default. The dimming and
+     blur rows show only once a picture is chosen. #}
+  <div class="settings__group settings-group" id="background-settings" data-contents-level="2">
+    <h3 class="settings-group__title">Background</h3>
+    <div class="settings__row settings__row--block" id="pref-background-row">
+      <div class="field">
+        <label id="pref-background-label" for="pref-background">Picture behind the page</label>
+        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
+          {#- None first: a new profile's select shows it before any script. -#}
+          <option value="">None</option>
+          <option value="own">Your picture</option>
+          <option value="url">A picture from an address</option>
+          {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
+          {% endfor %}
+          <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
+        </select>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. Then {{ spaceBackgrounds.length }} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.</span>
+        <div class="bg-grid" id="bg-grid" data-toc-skip>
+          <div class="bg-grid__tools">
+            <div class="bg-grid__filters" role="group" aria-label="Show">
+              <button type="button" class="tag-chip" data-bg-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="tag-chip" data-bg-filter="light" aria-pressed="false">Light pictures</button>
+              <button type="button" class="tag-chip" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
+            </div>
+            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
+          </div>
+          <p class="field__hint" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
+          <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
+          {#- Filled by background-picker.js. The box has a fixed height, so
+              filling it moves nothing else on the page. -#}
+          <div class="bg-grid__scroll" id="bg-grid-scroll" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint"></div>
+        </div>
+        {#- Your picture (own-picture.js; plans/parity.md, section 12,
+            item 10). Wired by settings-boot.js. -#}
+        <div class="own-picture" id="own-picture">
+          <p class="field__hint" id="own-picture-hint">Your picture: a file from this device, behind every page. A {{ backgrounds.ownTypes }} file of up to {{ backgrounds.ownMaxMb }} MB, made smaller in this browser to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side. It is kept in this browser only, for this profile: it is never uploaded or synced, and it is left out of backups and of the settings file. On another device this profile has no picture until you choose one there.</p>
+          <div class="own-picture__actions">
+            <button type="button" class="btn btn--small" id="own-picture-choose" aria-describedby="own-picture-hint">Choose a picture</button>
+            <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
+            <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
+          </div>
+          <p class="field__hint own-picture__status" id="own-picture-status" role="status"></p>
+        </div>
+        {% for b in backgrounds %}
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
+        {% endfor %}
+        {#- A Space picture's credit line, exactly as its source gives it,
+            then its source page and its license. -#}
+        {% for b in spaceBackgrounds %}
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}. Credit: {{ b.creditLine }} <a href="{{ b.page }}" rel="noopener">{{ b.sourceName }}</a>, {% if b.licenseUrl %}<a href="{{ b.licenseUrl }}" rel="noopener license">{{ b.license }}</a>{% else %}{{ b.license }}{% endif %}.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {# A random picture after each run (the owner's request of 2 November
+       2026): look.js puts it on when a run is saved. Shown with or
+       without a picture, since it can put one on. #}
+    <div class="settings__row" id="pref-randomBackground-row">
+      <div class="field">
+        <label for="pref-randomBackground">Random picture after each run</label>
+        <select id="pref-randomBackground" aria-describedby="pref-randomBackground-hint">
+          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+        </select>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundDim-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundDim">Dimming</label>
+        <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundBlur-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundBlur">Blur</label>
+        <select id="pref-backgroundBlur" aria-describedby="pref-backgroundBlur-hint">
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundBlur-hint">Softens the picture, so it pulls the eye away from the text less.</span>
+      </div>
+    </div>
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    <div class="settings__row" id="pref-backgroundBrightness-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundBrightness">Brightness</label>
+        <select id="pref-backgroundBrightness" aria-describedby="pref-backgroundBrightness-hint">
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundBrightness-hint">Makes the picture darker or brighter.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundSaturation-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundSaturation">Saturation</label>
+        <select id="pref-backgroundSaturation" aria-describedby="pref-backgroundSaturation-hint">
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundSaturation-hint">How strong the picture's colors are, from gray to much richer.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundOpacity-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundOpacity">Opacity</label>
+        <select id="pref-backgroundOpacity" aria-describedby="pref-backgroundOpacity-hint">
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundOpacity-hint">Lets the page color show through the picture, under the dimming. Text keeps its contrast whatever you choose here, except under None.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundFit-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundFit">Fit</label>
+        <select id="pref-backgroundFit" aria-describedby="pref-backgroundFit-hint">
+          <option value="cover" selected>Cover: fill the window, cutting off what does not fit</option>
+          <option value="contain">Contain: the whole picture, with the page color around it</option>
+          <option value="stretch">Stretch: fill the window, out of proportion</option>
+        </select>
+        <span class="field__hint" id="pref-backgroundFit-hint">How the picture fits the window.</span>
+      </div>
+    </div>
+    {# A picture from an address (the owner's decision of 9 November
+       2026): off unless chosen, and the line under it says what that
+       costs. backdrop.js shows it with no referrer. #}
+    <div class="settings__row" id="pref-backgroundUrl-row">
+      <div class="field">
+        <label for="pref-backgroundUrl">A picture from an address</label>
+        <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-hint">
+        <p class="own-picture__actions"><button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button></p>
+        <span class="field__hint" id="pref-backgroundUrl-hint">The address of a picture on another site, starting https://. Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit. This site never sees the picture.</span>
+        <p class="field__hint" id="pref-backgroundUrl-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group" id="own-theme" data-contents-level="2">
+    <h3 class="settings-group__title">Your own theme</h3>
+    <p class="settings-group__sub">Build a palette of your own. The page changes as you pick the colors; save it when you like what you see.</p>
+  <details class="settings-more" id="theme-builder-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Build a theme</summary>
+    <div class="theme-builder" id="theme-builder">
+      <div class="theme-builder__grid">
+        <label class="theme-builder__swatch">
+          <span>Background</span>
+          <input type="color" data-token="--bg-0" value="#14161e">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Surface</span>
+          <input type="color" data-token="--bg-1" value="#1c1f29">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Raised</span>
+          <input type="color" data-token="--bg-2" value="#252834">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Text</span>
+          <input type="color" data-token="--fg-0" value="#ecedef">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Muted text</span>
+          <input type="color" data-token="--fg-2" value="#9ba0a8">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Accent</span>
+          <input type="color" data-token="--accent" value="#e58060">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Success</span>
+          <input type="color" data-token="--good" value="#5fb878">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Error</span>
+          <input type="color" data-token="--bad" value="#c0392b">
+        </label>
+      </div>
+
+      <p class="theme-builder__warn" id="theme-builder-warn" hidden></p>
+
+      <div class="theme-builder__preview" aria-label="Live preview">
+        <p>"<em>The quick brown fox</em>" is sample text in the chosen palette.</p>
+        <div class="theme-builder__preview-row">
+          <button type="button" class="btn btn--small btn--primary">Primary</button>
+          <button type="button" class="btn btn--small">Default</button>
+          <span class="theme-builder__pill theme-builder__pill--good">good</span>
+          <span class="theme-builder__pill theme-builder__pill--bad">error</span>
+        </div>
+      </div>
+
+      <div class="theme-builder__actions">
+        <input type="text" id="theme-builder-name" maxlength="40" placeholder="Theme name" class="theme-builder__name">
+        <button type="button" class="btn btn--small btn--primary" id="theme-builder-save">Save theme</button>
+        <button type="button" class="btn btn--small" id="theme-builder-reset">Reset preview</button>
+        <button type="button" class="btn btn--small btn--ghost" id="theme-builder-export">Copy JSON</button>
+      </div>
+
+      <div class="theme-builder__import">
+        <label for="theme-builder-paste">Paste a theme JSON to import</label>
+        <textarea id="theme-builder-paste" rows="2" placeholder='{"name":"My theme","tokens":{"--bg-0":"#14161e",...}}'></textarea>
+        <button type="button" class="btn btn--small" id="theme-builder-import">Import</button>
+      </div>
+
+      <div class="theme-builder__saved" id="theme-builder-saved" hidden>
+        <h4>Your themes</h4>
+        <ul id="theme-builder-saved-list"></ul>
+      </div>
+    </div>
+  </details>
+  </div>
+
+</section>
