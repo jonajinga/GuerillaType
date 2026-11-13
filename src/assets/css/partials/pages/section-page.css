@@ -1,0 +1,6 @@
+/* The section pages, /menu/practice/ and its four siblings (plans/quiet.md,
+   decisions 6 and N7). Their own rules go here; the rows are the grouped
+   list (components/grouped-list.css), the title is the page title block
+   (components/page-title.css) and the main action is .btn--primary
+   .btn--block. Registered in eleventy.config.js as the "section" bundle,
+   which every address under /menu/ links. */

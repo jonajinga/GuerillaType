@@ -152,7 +152,7 @@
   border-radius:0;cursor:pointer;flex-shrink:0;
 }
 .results__testimonial-dismiss:hover{color:var(--fg-0);background:var(--bg-2)}
-@media (max-width:480px){
+@media (max-width:479.98px){
   .results__testimonial-prompt{
     padding:.55rem .7rem;font-size:.78rem;
   }
@@ -217,7 +217,7 @@
 .thanks-card p{margin:0;color:var(--fg-0);line-height:1.5;font-size:var(--fs-300)}
 .thanks-card__byline{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin-top:auto}
 
-@media (max-width: 640px) {
+@media (max-width:639.98px) {
   .reviews-grid, .thanks-wall{grid-template-columns:1fr}
   .corpus-suggest-cta{flex-direction:column;align-items:flex-start}
 }

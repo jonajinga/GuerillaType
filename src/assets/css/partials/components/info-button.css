@@ -1,0 +1,25 @@
+/* The information button (plans/quiet.md, decision 3; notes/components.md).
+
+   What it is for: fuller help. A control shows its name and its value,
+   a group may carry one footnote, and anything longer lives in the
+   guide. This button opens it: put one at the right of a group's title
+   or of a dialog's title row, as a link to the guide's chapter or a
+   button that opens it.
+
+     <a class="info-btn" href="/guide/#test-rules" aria-label="About test rules">
+       {% inlineSvg "info" %}
+     </a>
+
+   The target is 44 by 44 px; the drawing is the 18 px Lucide "info" in
+   the muted ink. It always has an aria-label that names what it
+   explains. Beside a line of text it hangs outside the line with
+   .info-btn--hang, so a 20 px title row does not grow to 44 px. */
+.info-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0;padding:0;
+  border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);
+  cursor:pointer;text-decoration:none;
+}
+.info-btn .icon{width:18px;height:18px}
+.info-btn:hover,.info-btn:focus-visible,.info-btn[aria-expanded="true"]{background:var(--bg-2);color:var(--fg-0)}
+.info-btn--hang{margin-block:-12px}

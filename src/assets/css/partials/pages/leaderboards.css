@@ -64,7 +64,7 @@
 .lb-report__reasons label{display:flex;gap:var(--space-2);align-items:center;min-height:44px;cursor:pointer}
 .lb-report__note{color:var(--fg-2);font-size:var(--fs-200);max-width:52ch}
 
-@media (max-width:640px){
+@media (max-width:639.98px){
   .lb__table .lb__wide{display:none}
   .lb__table td,.lb__table th{padding:.5rem .45rem;text-transform:none;letter-spacing:normal}
   .lb__actions .btn{margin:.15rem 0 .15rem .25rem}
@@ -97,10 +97,10 @@
 .lb__step-acc{color:var(--fg-2);font-size:var(--fs-200)}
 .lb__table td.lb__num{font-variant-numeric:tabular-nums}
 .lb__verified{font-size:var(--fs-200);color:var(--fg-2);margin-right:.5rem}
-.lb__pin{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem .75rem;margin-top:var(--space-2);background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lb__pin{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem .75rem;margin-top:var(--space-2);background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);font-variant-numeric:tabular-nums}
 .lb__pin[hidden]{display:none}
 @media (max-width:600px){.lb__verified{display:none}.lb__step-wpm{font-size:var(--fs-400)}}
-@media (max-width:767px){.lb__pin{bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 8px)}}
+@media (max-width:767.98px){.lb__pin{bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 8px)}}
 /* Phones: a compact row of rank, handle, speed and its buttons; the
    handle keeps one line, and the buttons stack. */
 @media (max-width:600px){

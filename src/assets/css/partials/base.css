@@ -31,7 +31,7 @@ button,input,select,textarea{font-size:var(--fs-300)}
 a{color:var(--fg-0);text-decoration-thickness:1px;text-underline-offset:3px;transition:color var(--t-fast) var(--ease)}
 a:hover{color:var(--accent-deep)}
 
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--fg-0);color:var(--bg-0);padding:.75rem 1.25rem;z-index:100;font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--fg-0);color:var(--bg-0);padding:.75rem 1.25rem;z-index:var(--z-skip);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
 .skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--focus);outline-offset:2px}
 hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
 
@@ -60,7 +60,7 @@ button, a.btn, [role="button"], summary{min-height:44px}
 button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
 
 /* iOS auto-zoom guard: any focused control below 16 px zooms the page. */
-@media (max-width:767px),
+@media (max-width:767.98px),
        (hover:none) and (pointer:coarse){
   input, select, textarea{font-size:16px !important}
 }
@@ -79,7 +79,7 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
   padding:.7rem .85rem;background:var(--bg-0);
   border:1px solid var(--rule);border-radius:0;
   box-shadow:var(--shadow-2);
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:65;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:calc(var(--z-popover) + 5);
   opacity:0;transform:translateY(8px);
   transition:opacity .2s var(--ease), transform .2s var(--ease);
 }

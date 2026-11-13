@@ -25,7 +25,7 @@
   font-size:var(--fs-200);color:var(--fg-2);font-weight:600;
   margin-top:.5em;font-family:var(--font-sans);white-space:nowrap;text-transform:none;letter-spacing:normal}
 
-@media (max-width:640px){
+@media (max-width:639.98px){
   .live-stats{gap:var(--space-4)}
   .live-stats__value{font-size:var(--fs-600)}
   .live-stats__metric + .live-stats__metric::before{display:none}

@@ -303,7 +303,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 /* The keys of a lesson are keys to press: the typing font, upright. */
 .tt-lesson-keys__set{font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em}
 
-@media (max-width:768px){
+@media (max-width:767.98px){
   /* Mobile reader sits at --fs-400 (~1-1.125 rem). Still above
      the WCAG AA floor and comfortable for phone reading without
      pushing each line to just 4-5 words. */
@@ -725,7 +725,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    long lessons; .tt-text--reader for literary content) MUST stay
    full-height on mobile too or the cursor advances past visible text
    and the user can never reach the end of the quote. */
-@media (max-width:640px){
+@media (max-width:639.98px){
   .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(var(--text-lh, 1.55) * 4em)}
   /* Only the bar carets get the shorter phone height. This was a bare
      .tt-caret rule, which came after every shape rule at the same
@@ -737,7 +737,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
    any mismatch puts the caret in the wrong position when lines wrap. */
-@media (max-width:480px){
+@media (max-width:479.98px){
   .tt-stage{padding:var(--space-2) 0;margin-block:var(--space-3)}
   /* Nudge the line-caret down by half the leading so it visually
      centers on the glyph rather than pinning to the line-box top

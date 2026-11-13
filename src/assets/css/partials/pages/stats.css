@@ -72,19 +72,6 @@
 .stats-category__sub{margin:0;max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .stats-category > .stats-section:first-of-type{margin-top:var(--space-5)}
 .stats-section__title h3{margin:0}
-/* Mode-toggle bars inside stats sections (kb-toggle, contrib-toggle,
-   tabs__btn rows) -- on mobile they should slide horizontally rather
-   than wrap to a second line, matching the practice toolbar. */
-.kb-toggle, .contrib-toggle, .tabs{
-  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-  max-width:100%;
-}
-.kb-toggle::-webkit-scrollbar,
-.contrib-toggle::-webkit-scrollbar,
-.tabs::-webkit-scrollbar{display:none}
-.kb-toggle > *, .contrib-toggle > *, .tabs > *{flex-shrink:0;white-space:nowrap}
 .stats-section__actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 /* Buttons inside section action rows share a min-width AND a fixed
    flex basis so a long primary label and a short secondary one render
@@ -189,7 +176,7 @@
 }
 td .session-row__link{justify-content:flex-end}
 
-@media (max-width:640px){
+@media (max-width:639.98px){
   .session-row__head{grid-template-columns:auto 1fr auto auto;gap:.5rem}
   .session-row__mode{display:none}
   .session-row__share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -279,7 +266,7 @@ td .session-row__link{justify-content:flex-end}
 .day-panel__dur{color:var(--fg-3);font-size:.72rem;font-variant-numeric:tabular-nums;text-align:right;min-width:3em}
 .day-panel__chars{color:var(--fg-3);font-size:.72rem;font-variant-numeric:tabular-nums;text-align:right;min-width:5em}
 
-@media (max-width:640px){
+@media (max-width:639.98px){
   .day-panel__row{
     grid-template-columns:auto 1fr auto;
     grid-template-rows:auto auto;
@@ -322,7 +309,7 @@ td .session-row__link{justify-content:flex-end}
   font-family:var(--font-sans);font-size:.72rem;color:var(--fg-3);
   letter-spacing:.04em;white-space:nowrap;
 }
-@media (max-width:640px){
+@media (max-width:639.98px){
   .missed-word{grid-template-columns:1fr auto;gap:.3rem .55rem}
   .missed-word__bar{grid-column:1 / -1;order:99}
   .missed-word__age{font-size:.68rem}
@@ -454,7 +441,6 @@ td .session-row__link{justify-content:flex-end}
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 .stats-tile,.stats-section .chart,.stats-empty,.mode-bests{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
-.contrib-toggle,.kb-toggle{background:var(--bg-2);border-color:transparent;border-radius:var(--radius)}
 
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */

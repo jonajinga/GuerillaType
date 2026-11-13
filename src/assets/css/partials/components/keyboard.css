@@ -15,6 +15,5 @@
 .kb-footer{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-3)}
 .kb-summary{font-size:var(--fs-200);color:var(--fg-2);margin:0;font-family:var(--font-sans);text-align:right}
 
-.kb-toggle{display:inline-flex;gap:.25rem;background:transparent;border:1px solid var(--rule);padding:.25rem}
-.kb-toggle__btn{padding:.4rem .7rem;font-size:var(--fs-200);color:var(--fg-2)}
-.kb-toggle__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+/* .kb-toggle, the choice of what the map shows, is the segmented
+   control (components/segmented.css). */

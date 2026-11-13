@@ -13,7 +13,7 @@
   min-height:720px;
   border:0;background:var(--bg-0);
 }
-@media (max-width:768px){
+@media (max-width:767.98px){
   .umami-embed iframe{
     height:min(1400px, calc(100vh - 160px));
     min-height:560px;
