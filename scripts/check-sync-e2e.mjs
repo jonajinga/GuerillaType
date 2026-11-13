@@ -131,7 +131,10 @@ async function device(name) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors[name].push(String(e)));
   page.on("request", (r) => {
-    try { const u = new URL(r.url()); if (u.origin === apiUrl.origin) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
+    /* The site totals' anonymous count (release 19) goes from every
+       visitor, signed in or not, without a cookie; it is checked by
+       check-site-totals and left out here. Any other request counts. */
+    try { const u = new URL(r.url()); if (u.origin === apiUrl.origin && !(r.method() === "POST" && u.pathname === "/totals/run" && !r.headers()["cookie"])) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
   });
   return { name, ctx, page };
 }

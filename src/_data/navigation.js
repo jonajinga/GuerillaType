@@ -73,6 +73,8 @@ const sections = [
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
           { label: "Letter practice", href: "/practice/?mode=letters", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
+          /* Endurance (release 25): long runs with splits. */
+          { label: "Endurance", href: "/endurance/", keywords: "endurance long run stamina hour minutes splits marathon" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
         ],
       },

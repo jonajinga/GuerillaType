@@ -223,7 +223,7 @@ console.log("\n## E. The public summary");
     collections: [{ name: "a list name" }],
   };
   const s = buildSummary(profile, now);
-  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "skill", "streakDays"]), "exactly the listed keys: no old xp or level", Object.keys(s).join(","));
+  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "show", "skill", "streakDays"]), "exactly the listed keys (with the parts shown, release 23): no old xp or level", Object.keys(s).join(","));
   chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }), "the level, its XP, layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
   const json = JSON.stringify(s);
   chk(!/secret|list name|1234/.test(json), "never the profile's name, a list name, or the old XP");
@@ -241,7 +241,7 @@ console.log("\n## E. The public summary");
   chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()) && s.activity[today] === 3, "activity: the last 365 days, today included, days with sessions only");
   chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
-  chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {} }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
+  chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: false, achievements: false, favorites: false } }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
   const year = {};
   for (let i = 0; i < 365; i++) year[dayOff(now, -i)] = { sessions: 9999 };
   chk(JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length < 16 * 1024, "a session every day of the year fits the Worker's 16 KB");

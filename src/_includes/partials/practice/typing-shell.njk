@@ -753,6 +753,10 @@
        it never moves the text. practice-boot.js (renderCaption) fills it
        after each test, and the early script below fills it first. #}
     <p id="tt-caption" class="tt-caption" hidden></p>
+    {#- Endurance (pages/endurance-run.js; release 25): the last minute's
+        split, in a line whose room is kept from the first paint. -#}
+    <script>if(/[?&]endurance=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-endurance","")</script>
+    <p class="tt-endurance-note" id="tt-endurance-note"></p>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
     <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>

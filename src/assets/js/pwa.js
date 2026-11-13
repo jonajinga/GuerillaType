@@ -25,7 +25,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       .then((reg) => {
         // Check for updates whenever the user returns to the tab.
         document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") reg.update().catch(() => {});
+          if (document.visibilityState === "visible" && reg) reg.update().catch(() => {});
         });
         // When a new SW REPLACES an existing one, reload once so the
         // page picks up the freshly-cached HTML / CSS / JS it just

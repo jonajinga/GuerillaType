@@ -8,6 +8,7 @@
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
 import { sendRecord } from "../engine/site-totals.js";
+import { createEndurance } from "./endurance-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -864,6 +865,9 @@ const state = {
   lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
   drillId: publicParam(params.get("drill")),
 };
+/* Endurance mode (pages/endurance-run.js; release 25), for a run opened
+   with ?endurance=1. */
+let endurance = null;
 /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
    a test of its own: one line of words that slides past a still cursor.
    Since 1 November 2026 (the owner's request) it is for every test but
@@ -2192,6 +2196,8 @@ async function buildText() {
     // to the active language.
     return uniformText((await loadWordlist("en-1k")), 25);
   }
+  /* Endurance (release 25): a resumed run goes on from its own text. */
+  if (endurance && endurance.active) { const t = endurance.takeResumeText(); if (t) return t; }
   /* The first test's words, drawn before this module loaded (the inline
      script in typing-shell.njk), when they are this test's: the same
      mode, list and count, and no punctuation or numbers to add. Typed
@@ -2832,7 +2838,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => noteRun("runsStarted"),
+    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3193,6 +3199,9 @@ function handleFinish(result) {
   const modIds = state._mods || [];
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
+  /* Endurance (release 25): the whole run's numbers, a resumed part
+     included, its splits and its record, before anything reads them. */
+  result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
   if (srReader) srReader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
@@ -4998,6 +5007,7 @@ function renderResults(r) {
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
+    ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
@@ -5758,7 +5768,7 @@ function plainTest() {
 /* "Time · 30 s": the phone button's words for the current test. */
 function summaryLabel() {
   const m = barMode();
-  if (m === "time") return `Time · ${state.duration} s`;
+  if (m === "time") return `Time · ${state.duration >= 3600 && state.duration % 3600 === 0 ? `${state.duration / 3600} h` : state.duration >= 600 && state.duration % 60 === 0 ? `${state.duration / 60} min` : `${state.duration} s`}`;
   if (m === "words") return `Words · ${state.words}`;
   if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote.replace("-", " ") : "chosen")}`;
   if (m === "zen") return "Zen";
@@ -7383,4 +7393,5 @@ for (const el of quoteStepEls) {
   });
 }
 
+endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), esc: htmlEscape });
 boot();

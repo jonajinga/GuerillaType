@@ -387,8 +387,8 @@ chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})
 await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
 await p.goto(B + "/poetry/", { waitUntil: "load" });
 await p.click("#corpus-clear-marks");
-await p.waitForSelector("dialog[open], [role=dialog]", { timeout: 5000 });
-const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); return d ? d.textContent : ""; });
+await p.waitForSelector("dialog[open], [role=dialog]:not([hidden])", { timeout: 5000 });
+const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); return d ? d.textContent : ""; });
 chk(/read mark/.test(msg), "Clear all marks says it takes the read marks off", msg.replace(/\s+/g, " ").slice(0, 160));
 /* Clearing is for good, so the dialog asks for a typed word first. */
 await confirmOk(p);
@@ -399,10 +399,10 @@ await p.evaluate(async (s) => { const { markRead } = await import("/assets/js/en
 await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
 chk(await p.evaluate(() => !document.getElementById("book-read").hidden), "a book read to its end shows the read mark on its page");
 await p.click("#book-reset");
-await p.waitForSelector("dialog[open], [role=dialog]", { timeout: 5000 });
-const bmsg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); return d ? d.textContent : ""; });
+await p.waitForSelector("dialog[open], [role=dialog]:not([hidden])", { timeout: 5000 });
+const bmsg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); return d ? d.textContent : ""; });
 chk(/read mark stay/.test(bmsg), "Reset progress says the read mark stays", bmsg.replace(/\s+/g, " ").slice(0, 160));
-await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); [...d.querySelectorAll("button")].find((x) => /Reset progress/.test(x.textContent)).click(); });
+await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); [...d.querySelectorAll("button")].find((x) => /Reset progress/.test(x.textContent)).click(); });
 await p.waitForTimeout(300);
 chk(!!((await reading())[`book:${slug}`] || {}).done, "and it does stay");
 await p.goto(B + "/library/", { waitUntil: "load" });

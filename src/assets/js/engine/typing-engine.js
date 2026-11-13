@@ -1402,8 +1402,19 @@ export class TypingEngine {
         if (this.mode === "time" || this.mode === "tape" || this.timed) {
           const remain = Math.max(0, this.duration - (ms || 0));
           const secs = Math.ceil(remain / 1000);
-          tel.textContent = String(secs);
-          if (tlb) tlb.textContent = secs === 1 ? "second left" : "seconds left";
+          /* A long run (endurance, release 25) reads as a clock: 29:45,
+             or 1:59:12 past an hour; a test of under ten minutes keeps
+             its seconds. */
+          if (this.duration >= 600000) {
+            const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), sec = secs % 60;
+            const two = (n) => String(n).padStart(2, "0");
+            const txt = h ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
+            if (tel.textContent !== txt) tel.textContent = txt;
+            if (tlb && tlb.textContent !== "left") tlb.textContent = "left";
+          } else {
+            tel.textContent = String(secs);
+            if (tlb) tlb.textContent = secs === 1 ? "second left" : "seconds left";
+          }
         } else if (this.mode === "words") {
           /* The words left (plans/app.md, decision 15): the words not yet
              finished, the one under the cursor included. */

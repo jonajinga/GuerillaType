@@ -90,6 +90,21 @@ console.log("\nB. the word lists");
     if (hits.length) bad.push(`${file}: ${few(hits, 4)}`);
   }
   chk(bad.length === 0, "no word list holds a blocked word", few(bad, 4));
+  /* The frozen copies the daily boards type (release 22;
+     scripts/build-ranked-lang-words.mjs), each by its own language. */
+  const rdir = join(ROOT, "src/assets/js/engine/ranked-words");
+  const rbad = [];
+  let rn = 0;
+  for (const file of readdirSync(rdir).filter((x) => /^[a-z]{2,3}\.js$/.test(x) && x !== "all.js")) {
+    const lang = file.slice(0, -3);
+    const other = BLOCKED_BY_LANG[lang];
+    if (!other) { rbad.push(`${file}: no list for ${lang}`); continue; }
+    const words = (await import(pathToFileURL(join(rdir, file)).href)).default;
+    rn++;
+    const hits = words.flatMap((w) => f.blockedIn(w, other));
+    if (hits.length) rbad.push(`${file}: ${few(hits, 4)}`);
+  }
+  chk(rn >= 40 && rbad.length === 0, `no daily board's word copy holds a blocked word, by its language (${rn} languages)`, few(rbad, 4));
 }
 
 console.log("\nC. lessons, drills and challenges");
@@ -160,7 +175,10 @@ console.log("\nD. the games' word pools");
 
 console.log("\nE. the site's own copy");
 {
-  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js)$/;
+  /* The daily boards' word copies are word lists, checked by their own
+     language under B; the year texts are passages, which the filter
+     never touches. */
+  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js|ranked-year-texts\.js|ranked-words\/[a-z]{2,3}\.js|ranked-words\/all\.js)$/;
   const SKIP_DIRS = new Set(["vendor", "content", "data", "books", "img", "fonts"]);
   const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(p, out); } else out.push(p); } return out; };
   const bad = [];

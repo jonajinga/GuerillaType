@@ -66,6 +66,7 @@
     "site-totals": "node scripts/check-site-totals.mjs",
     "stats-now": "node scripts/check-stats-now.mjs",
     "header-panels": "node scripts/check-header-panels.mjs",
+    "endurance": "node scripts/check-endurance.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",

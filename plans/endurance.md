@@ -85,6 +85,8 @@ Across all runs, keep the best average speed the person has held for 1, 5, 10, 2
 
 ## Decisions open
 
+Decided 13 November 2026 (release 25): 1, up to 24 hours and "until I stop"; 2, any pause, since paused time never counts and people typing for hours need breaks for food, sleep and a wash. 3 and 4 are still open.
+
 1. The longest length offered: 2 hours, or no limit with "until I stop".
 2. How long a pause a run may hold and still count for records (for example, no single pause over 2 minutes).
 3. Which lengths get leaderboards: 10 and 30 minutes, or 60 minutes as well.

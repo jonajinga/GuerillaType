@@ -324,6 +324,9 @@ export function newProfile(name = "Default") {
     /* The best run of each year's text: { "2026": { id, wpm, acc, at } }
        (engine/periodic.js). */
     yearText: {},
+    /* Endurance bests by length: { "t:1800": { wpm, acc, at } }
+       (pages/endurance-run.js). */
+    enduranceBests: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},
