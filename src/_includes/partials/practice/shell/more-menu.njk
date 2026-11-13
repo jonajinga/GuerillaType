@@ -1,0 +1,90 @@
+      <div class="test-bar__more">
+        <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
+        {# The rest of what a test can do (decision 17), as a menu:
+           Up and Down move, Escape closes, a choice closes it. Two
+           columns from 640 px: what a test can do, then Quick settings
+           (plans/parity.md, section 11, item 5); one on a phone. #}
+        <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
+          <div class="more-menu__col more-menu__col--main" role="none">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best.">
+            <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
+            <span class="more-menu__label">Pause</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
+            <span class="more-menu__icon">{% inlineSvg "square" %}</span>
+            <span class="more-menu__label">End test</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
+            <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
+            <span class="more-menu__label">Auto-advance</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-tape" tabindex="-1" hidden data-tip="<strong>Tape</strong><br>One line of words that slides past a still cursor, for any test but a ranked one.">
+            <span class="more-menu__icon">{% inlineSvg "move-horizontal" %}</span>
+            <span class="more-menu__label">Tape</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          {#- Search lives here and in the Menu, not in a phone's header
+              (the owner's request of 1 November 2026). Ctrl K and / open
+              it too. -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-search" tabindex="-1" onclick="window.openSearch && window.openSearch()">
+            <span class="more-menu__icon">{% inlineSvg "search" %}</span>
+            <span class="more-menu__label">Search</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-rules-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-rules-dialog">
+            <span class="more-menu__icon">{% inlineSvg "scale" %}</span>
+            <span class="more-menu__label">Test rules</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-mods-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-mods-dialog">
+            <span class="more-menu__icon">{% inlineSvg "wand-sparkles" %}</span>
+            <span class="more-menu__label">Modifiers</span>
+          </button>
+          <a class="more-menu__item" role="menuitem" href="/settings/#typing-test" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
+            <span class="more-menu__label">Typing settings</span>
+          </a>
+          {#- The guide, where the help window was (plans/parity.md, section
+              11, item 4). The ? key lists the keyboard shortcuts. -#}
+          <a class="more-menu__item" role="menuitem" id="tt-guide" href="/guide/" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "book-open" %}</span>
+            <span class="more-menu__label">Guide</span>
+          </a>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-feedback" tabindex="-1" onclick="window.openFeedbackModal && window.openFeedbackModal()">
+            <span class="more-menu__icon">{% inlineSvg "message-square" %}</span>
+            <span class="more-menu__label">Send feedback</span>
+          </button>
+          </div>
+          {#- Quick settings (plans/parity.md, section 11, item 5). Each item
+              opens a short list in its place, a submenu: Right, Enter or
+              Space opens it, Left or Escape closes it, and Escape again
+              closes the menu. The lists are drawn from the profile when
+              they open (quick-settings.js), and every choice writes the
+              setting Settings writes, through the same code. Not shown
+              while a run is going: a change of font, keyboard or readouts
+              would move the text under the person typing. -#}
+          {%- set quickSettings = [
+            { id: "theme", label: "Theme", icon: "palette" },
+            { id: "background", label: "Background picture", icon: "image" },
+            { id: "sound", label: "Sound", icon: "volume-2" },
+            { id: "font", label: "Typing font and size", icon: "a-large-small" },
+            { id: "readouts", label: "Live readouts", icon: "gauge" },
+            { id: "keyboard", label: "On-screen keyboard", icon: "keyboard" },
+            { id: "look", label: "How the text looks", icon: "highlighter" },
+            { id: "pace", label: "Pace cursor", icon: "text-cursor" }
+          ] %}
+          <div class="more-menu__col more-menu__col--quick" id="tt-qs" role="group" aria-labelledby="tt-qs-title">
+            <span class="more-menu__heading" id="tt-qs-title" aria-hidden="true">Quick settings</span>
+            {%- for q in quickSettings %}
+            <div class="qs-item" role="none" data-qs-item="{{ q.id }}">
+              <button type="button" class="more-menu__item qs-item__open" role="menuitem" id="tt-qs-{{ q.id }}" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-qs-{{ q.id }}-list">
+                <span class="more-menu__icon qs-item__icon">{% inlineSvg q.icon %}</span>
+                <span class="more-menu__icon qs-item__back">{% inlineSvg "chevron-left" %}</span>
+                <span class="more-menu__label">{{ q.label }}</span>
+                <span class="qs-item__chev">{% inlineSvg "chevron-right" %}</span>
+              </button>
+              <div class="qs-panel" id="tt-qs-{{ q.id }}-list" role="menu" aria-labelledby="tt-qs-{{ q.id }}" hidden></div>
+            </div>
+            {%- endfor %}
+          </div>
+        </div>
+      </div>

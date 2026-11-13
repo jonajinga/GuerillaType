@@ -1,0 +1,177 @@
+  {# ── The test bar ─────────────────────────────────────────────────
+     Above the text, in this order: the mode, the lengths for that mode
+     and a custom value, punctuation and numbers, the word list; then
+     restart, the keyboard, and More. Every group is a radio group (or,
+     for the two extras, a group of toggle buttons) whose arrow keys
+     move inside it, so a keyboard reaches each group with one Tab, all
+     before the text. practice-boot.js (the mode bar section) checks the
+     current choice, hides the groups a mode has no use for, and moves
+     the whole mode bar into the sheet on a phone. The markup states the
+     first test (decision 14: 30 seconds, timed); the inline script
+     under the stage corrects it to the remembered one before the first
+     paint. #}
+  <div class="test-bar" id="tt-bar" data-practice-bar>
+    {# The way back to where the test came from: the lessons, the
+       drills, a book, your texts. Filled before the first paint by the
+       script under the bar, and by practice-boot.js (renderBackLink)
+       after each test; hidden when the test came from nowhere in
+       particular. #}
+    <a id="tt-back-link" class="tt-back-link" hidden>{% inlineSvg "chevron-left" %}<span class="tt-back-link__label"></span></a>
+    <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
+      <span class="test-bar__summary-text" id="tt-mode-summary-text">Time · 30 s</span>
+      {% inlineSvg "chevron-down" %}
+    </button>
+    <div class="test-bar__modes" id="tt-mode-slot">
+      <div class="mode-bar" id="tt-mode-bar" data-mode="time">
+        <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
+          <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">time</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">words</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">quote</button>
+          {#- The three tests, then the two kinds of practice the bar also
+              starts (the owner's decision of 1 November 2026): zen,
+              adaptive and letters (9 November) set no test best, and
+              their tooltips say so. -#}
+          <span class="mode-bar__divider" aria-hidden="true"></span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-tip="<strong>Zen</strong><br>Practice: type with no clock, and press <kbd>Esc</kbd> to end. Zen sets no test best.">zen</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive" data-tip="<strong>Adaptive</strong><br>Practice: words chosen for the keys that slow you down. Adaptive sets no test best.">adaptive</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="letters" data-tip="<strong>Letters</strong><br>Practice: start with six letters, and unlock the next when they are all fast enough. The letter you are least sure of is in every word. Letters sets no test best.">letters</button>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="time">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-duration" data-group="duration">
+            <span class="mode-bar__label" id="tt-mb-duration">Seconds</span>
+            {% for n in [15, 30, 60, 120] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom length, in seconds, from 5 to 3,600" data-min="5" data-max="3600">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="words">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-words" data-group="words">
+            <span class="mode-bar__label" id="tt-mb-words">Words</span>
+            {% for n in [10, 25, 50, 100] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom number of words, from 1 to 1,000" data-min="1" data-max="1000">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="quote">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
+            <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
+            {#- "very long" is a passage of 400 characters or more from a
+                book, a story or a speech on the site (engine/quotes.js,
+                bucket); "any" is any of the other three. -#}
+            {% for q in (["short", "medium", "long", "very-long", "any"] if held.passages else ["short", "medium", "long", "any"]) %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}"{% if q == "very-long" %} data-tip="<strong>Very long</strong><br>A passage of 400 to 2,000 characters from a book, a story or a speech on this site."{% elif q == "any" %} data-tip="<strong>Any</strong><br>A short, medium or long quote."{% endif %}>{{ q | replace("-", " ") }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Punctuation and numbers: two switches, for time and words
+           tests only (a challenge builds its own text). Stored in
+           profile.settings, as they always were. #}
+        <div class="mode-bar__group mode-bar__group--extras" role="group" aria-labelledby="tt-mb-extras" data-group="extras" data-for="time words">
+          <span class="mode-bar__label" id="tt-mb-extras">Extras</span>
+          <button type="button" class="mode-bar__opt" id="tt-punct" aria-pressed="false" tabindex="0">punctuation</button>
+          <button type="button" class="mode-bar__opt" id="tt-nums" aria-pressed="false" tabindex="-1">numbers</button>
+        </div>
+
+        {# The word list. One native select with a group per kind,
+           because the registry carries some sixty language lists and a row
+           of buttons cannot; a native select also brings type-ahead and
+           the phone's own picker. Shown while the words come from a
+           list (time, words, zen, adaptive, letters). #}
+        {# Tape (decision 16): one line of words that slides past a
+           still cursor, for any test but a ranked run. A way of
+           showing the test, not a test of its own, so in the bar it
+           lives in More; this group is the phone sheet's copy of it,
+           and the bar hides it (test-bar.css). #}
+        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen quote adaptive letters">
+          <span class="mode-bar__label" id="tt-mb-display">Display</span>
+          <button type="button" class="mode-bar__opt" id="tt-tape-opt" aria-pressed="false" tabindex="0">tape</button>
+        </div>
+
+        <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive letters">
+          <span class="mode-bar__label" id="tt-mb-list">Word list</span>
+          <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
+            {% for g in wordlistGroups %}
+            <optgroup label="{{ g }}">
+              {% for w in wordlists %}{% if w.group == g %}
+              <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}" data-credit-kind="{{ w.source.type }}"{% endif %}>{{ w.name }}</option>
+              {% endif %}{% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+        </label>
+
+        {# The rules the test is judged by, in one word (engine/
+           test-rules.js: standard, assisted, expert or master), as a
+           quiet button after the word list; pressed, it opens the Test
+           rules dialog below (practice-boot.js, the rules section). #}
+        <div class="mode-bar__group mode-bar__group--rules" data-group="rules" data-for="time words quote zen adaptive letters">
+          <span class="mode-bar__label" id="tt-mb-rules">Rules</span>
+          <button type="button" class="mode-bar__opt mode-bar__rules" id="tt-rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard" data-tip="<strong>Test rules</strong><br>How this test judges your keys. Each rule level keeps its own personal bests.">{% inlineSvg "scale" %}<span class="mode-bar__rules-word" id="tt-rules-word">standard</span></button>
+        </div>
+
+        {# Test modifiers (plans/parity.md, section 2; engine/
+           modifiers.js): the Lucide wand after the rules, with the
+           number of modifiers on beside it when there are any; pressed,
+           it opens the Modifiers dialog below (pages/practice-mods.js).
+           In the phone sheet it is a row that names them. #}
+        <div class="mode-bar__group mode-bar__group--mods" data-group="mods" data-for="time words quote zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-mods">Modifiers</span>
+          <button type="button" class="mode-bar__opt mode-bar__mods" id="tt-mods" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none" data-tip="<strong>Modifiers</strong><br>Change the words, the view or the keys. A run with a modifier sets no personal best.">{% inlineSvg "wand-sparkles" %}<span class="mode-bar__mods-count" id="tt-mods-count"></span><span class="mode-bar__mods-word" id="tt-mods-word">none</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-bar__actions" role="group" aria-label="Test actions">
+      {#- Pause and End test, while a run is going: in a phone's header
+          (plans/parity.md, section 11, item 3), where the mode button
+          gives way to them, beside Restart, and on a computer, where the
+          mode controls give way to them (the owner's request of 8
+          November 2026). They go again when the run ends (test-bar.css
+          shows them; nothing else in the row moves). They call what
+          Pause and End test in More call: window.ttPause, and the stop
+          wiring every [data-tt-stop] gets (practice-boot.js). Their tips
+          say what they do and which keys do the same. -#}
+      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best."><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">{% inlineSvg "square" %}</button></span>
+      {#- Read (the owner's request of 2 November 2026): for a text from
+          the library, the text to read in its place, from where the
+          cursor is; pressed again, typing goes on from there. A toggle
+          button, unavailable while a run is going (practice-boot.js,
+          the Read section). Shown only for a text from the library, by
+          html[data-read-text], which the head sets from the address
+          (early-data.njk) before anything is drawn, so it never arrives
+          late. -#}
+      {#- The actions of this kind of text (the owner's request of 8
+          November 2026: with the mode, not in More). Previous and Next
+          quote and Search quotes (pages/quote-search.js) in a quote test
+          (html[data-quote-test]); Restart
+          paragraph, Skip sentence and Skip paragraph in a long text, a
+          book, a poem, a parable, an idiom or one of your texts
+          (html[data-long-text]). The head sets both from the address
+          before anything is drawn (early-data.njk) and practice-boot.js
+          keeps them right. Here, beside Restart, from 768 px; on a phone,
+          whose header has no room, the script under the bar moves the
+          group to a row of its own over the text (#tt-mode-row). -#}
+      <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">{% inlineSvg "skip-back" %}</button>
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-search-quote" aria-haspopup="dialog" aria-label="Search quotes" data-tip="<strong>Search quotes</strong><br>Find a quote by its words, its author, its work or its year, and type it.">{% inlineSvg "search" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">{% inlineSvg "undo-2" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">{% inlineSvg "step-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">{% inlineSvg "fast-forward" %}</button>
+      </span>
+      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
+      <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
+      {#- The background sound (bg-sound-ui.js; notes/reading-features-plan.md,
+          part C): plays and pauses the sound chosen in Sound. Shown only
+          while one is chosen, by html[data-bg-sound], which the head sets
+          from tt:bg before anything is drawn, so it never arrives late. -#}
+      <button type="button" class="test-bar__btn test-bar__bg" id="tt-bg-btn" data-bg-control aria-label="Background sound" aria-pressed="false" data-tip="<strong>Background sound</strong><br>Press to play."><span class="bg-btn__icon bg-btn__icon--on">{% inlineSvg "volume-2" %}</span><span class="bg-btn__icon bg-btn__icon--off">{% inlineSvg "volume-x" %}</span></button>
+{% include "partials/practice/shell/more-menu.njk" %}    </div>
+  </div>
