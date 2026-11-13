@@ -107,6 +107,8 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .you-head__handle{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
 .you-head__sub{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .you-head-signin{margin:0 0 var(--space-5)}
+/* Whose run it is, on a watched run (/r/). */
+.run-by{margin:var(--space-3) 0 var(--space-4)}
 
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}

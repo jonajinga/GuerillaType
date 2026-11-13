@@ -22,5 +22,11 @@ export function mountRunBy(by) {
   /* On your own run there is nobody to follow. */
   if (signedInHandle() === by) for (const el of box.querySelectorAll("[data-signed-out-only], [data-follow]")) el.remove();
   else mountFollow(box.querySelector("[data-follow]"), by, box.querySelector("[data-follow-note]"));
+  /* The line under the heading says nothing but the numbers is in the
+     link. With a handle in it, that would be false: it says both. */
+  const sub = document.getElementById("tt-shared-sub");
+  if (sub) sub.textContent = sub.textContent
+    .replace("Their numbers are in the link. Nothing else about them is.", "Their numbers and their handle are in the link. Nothing else about them is.")
+    .replace("Their numbers are in the link; nothing else about them is.", "Their numbers and their handle are in the link; nothing else about them is.");
   box.hidden = false;
 }
