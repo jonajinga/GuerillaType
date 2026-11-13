@@ -85,6 +85,8 @@ Across all runs, keep the best average speed the person has held for 1, 5, 10, 2
 
 ## Decisions open
 
+Built in release 25 (13 November 2026) on the recommendation given to the owner: 1, two hours and "until I stop"; 2, no single pause over two minutes. 3 and 4 are still open.
+
 1. The longest length offered: 2 hours, or no limit with "until I stop".
 2. How long a pause a run may hold and still count for records (for example, no single pause over 2 minutes).
 3. Which lengths get leaderboards: 10 and 30 minutes, or 60 minutes as well.

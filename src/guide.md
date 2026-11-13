@@ -176,6 +176,14 @@ A single line of words that scrolls left as the cursor advances, like a ticker. 
 
 An idiom (with its meaning) or a public-domain poem is typed from its page: press Type on any entry on the [idioms](/idioms/) or [poetry](/poetry/) page.
 
+## Endurance
+
+The [endurance page](/endurance/) starts a long run: 5, 10, 20, 30 or 45 minutes, an hour, two hours, or until you stop. The words come from the word list chosen in the test bar, without end. Every minute of typing gives a split, that minute's speed and accuracy, and a quiet line under the text says how the last one went against the one before. Paused time never counts, and hiding the tab pauses the run. The screen stays on while you type, where your browser allows it.
+
+The run is saved in this browser every few seconds. If the page closes or reloads, open the same length again within a day and press **Resume**: the run goes on from the same character with the time it had left, and its card counts the whole run. The card shows each minute as a bar and in a table, and says whether your second half was faster than your first, a negative split.
+
+Your endurance best for each length is set by a run typed to its end with no single pause over two minutes. A run you stop, or one with a longer pause, is still saved and counts toward your stats.
+
 ## Games
 
 The [games page](/games/) holds the site's four typing games, and each keeps your personal best in every mode. It is in the Learn menu, with the lessons, drills, and challenges. Press **Play a random game** there if you cannot choose.

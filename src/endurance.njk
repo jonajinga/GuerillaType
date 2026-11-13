@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "Endurance"
+description: "Long typing runs, from five minutes to two hours or until you stop, with the speed and accuracy of every minute, saved as you go."
+---
+<header class="page__head">
+  <h1>Endurance</h1>
+  <p class="page__hint">Long runs, with the speed and accuracy of every minute.</p>
+</header>
+
+{# Endurance (plans/endurance.md, phase 1; release 25). Each length opens
+   a timed test with ?endurance=1, or zen for until you stop
+   (pages/endurance-run.js); the bests are drawn by the script below. #}
+{%- set LENGTHS = [[300, "5 minutes"], [600, "10 minutes"], [1200, "20 minutes"], [1800, "30 minutes"], [2700, "45 minutes"], [3600, "1 hour"], [7200, "2 hours"]] %}
+<div class="endurance">
+  <p>Choose a length. The words come from the word list chosen in the test bar, without end. Every minute of typing gives a split, its speed and accuracy, and a quiet line under the text says how the last minute went. Paused time never counts, and hiding the tab pauses the run.</p>
+  <p>The run is saved as it goes. If the page closes or reloads, open the same length again within a day and press Resume: it goes on from the same character, with the time it had left. The screen stays on while you type, where your browser allows it.</p>
+  <ul class="endurance__lengths">
+    {%- for l in LENGTHS %}
+    <li><a class="btn" href="/practice/?mode=time&amp;duration={{ l[0] }}&amp;endurance=1">{{ l[1] }}</a> <span class="endurance__best" data-best="t:{{ l[0] }}"></span></li>
+    {%- endfor %}
+    <li><a class="btn" href="/practice/?mode=zen&amp;endurance=1">Until I stop</a> <span class="endurance__best">Ends when you press Esc or End test.</span></li>
+  </ul>
+  <p>Your endurance best for a length is set by a run typed to its end with no single pause over two minutes. A run you stop yourself, or one with a longer pause, is still saved and counts toward your stats.</p>
+</div>
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  const p = getActive() || {};
+  const b = p.enduranceBests || {};
+  for (const el of document.querySelectorAll("[data-best]")) {
+    const r = b[el.dataset.best];
+    el.textContent = r ? `Your best: ${speedText(r.wpm, speedUnit(p))} at ${Math.round(r.acc)}%` : "";
+  }
+</script>

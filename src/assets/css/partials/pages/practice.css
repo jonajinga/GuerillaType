@@ -42,3 +42,18 @@
    a book page). It was 880 px, centered, inside a wider column. */
 .practice-page > #tt-results{max-width:var(--tt-col)}
 @media (max-width:640px){.practice-page > #tt-results{max-width:none}}
+
+/* Endurance (pages/endurance-run.js; release 25): the split line under
+   the text, its room kept from the first paint; the offer to resume, at
+   the foot of the window, where it moves nothing; and the card's bars. */
+.tt-endurance-note{display:none}
+html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5rem 0 0;color:var(--fg-2);font-size:var(--fs-300);max-width:none;text-align:center}
+.endurance-resume{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:80;width:min(32rem,calc(100vw - 32px));display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 1rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);box-shadow:0 8px 24px rgb(0 0 0 / .15)}
+.endurance-resume p{margin:0;flex:1 1 100%;max-width:none}
+@media (max-width:767px){.endurance-resume{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}}
+.endurance-bars{display:flex;align-items:flex-end;gap:2px;height:4rem;margin:.5rem 0;border-bottom:1px solid var(--rule)}
+.endurance-bars__bar{flex:1 1 0;min-width:2px;height:calc(var(--h) * 100%);background:var(--accent);border-radius:2px 2px 0 0}
+.endurance__lengths{list-style:none;margin:var(--space-3) 0;padding:0;display:grid;gap:.5rem}
+.endurance__lengths li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.endurance__lengths .btn{min-width:9rem;justify-content:center}
+.endurance__best{color:var(--fg-1);font-size:var(--fs-300)}

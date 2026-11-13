@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 25 (2026-11-13): Endurance
+
+- A new page, **Endurance**, under Practice: runs of 5, 10, 20, 30 or 45 minutes, an hour, two hours, or until you stop, from the word list chosen in the test bar.
+- Every minute of typing gives a split, its speed and accuracy, and a quiet line under the text says how the last one went. Paused time never counts, a hidden tab pauses the run, and the screen stays on where the browser allows it.
+- The run saves itself every few seconds. After a reload or a closed tab, open the same length within a day and press Resume: it goes on from the same character with the time it had left, and the card counts the whole run.
+- The card shows each minute as a bar and in a table, and says whether your second half was faster than your first. Your endurance best for each length is set by a run typed to its end with no single pause over two minutes.
+
 ## Release 24 (2026-11-13): Training on the lessons page
 
 - The lessons page offers two ways to learn: **Course**, the lessons, shown first, and **Training**, which builds each lesson from your own letters. The page remembers your choice.
