@@ -77,7 +77,9 @@ if (card) {
       rm.textContent = "Remove";
       rm.dataset.passkeyRemove = p.id;
       rm.setAttribute("aria-label", `Remove the passkey ${p.name}, added ${day(p.createdAt)}`);
-      li.append(name, ` · added ${day(p.createdAt)} · ${used} `, rm);
+      const what = document.createElement("span");
+      what.append(name, ` · added ${day(p.createdAt)} · ${used}`);
+      li.append(what, " ", rm);
       pkList.append(li);
     }
     pkList.hidden = !list.length;

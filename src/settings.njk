@@ -106,16 +106,14 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <p id="account-status" class="settings-card__notice" role="status" hidden></p>
 
     <div id="account-signed-out">
-      <div class="settings-card__actions" role="group" aria-label="Sign in with a provider">
+      <div class="settings-card__actions" role="group" aria-label="Ways to sign in">
         <button type="button" class="btn btn--small" id="signin-google">Continue with Google</button>
         <button type="button" class="btn btn--small" id="signin-github">Continue with GitHub</button>
-      </div>
-      {#- Passkeys (release 28; auth/passkey.js). Shown only where the
-          browser supports them: the line after the card's markup shows
-          these before the first paint, and account-panel.js does the
-          same when Settings opens as a dialog. -#}
-      <div class="settings-card__actions" role="group" aria-label="Sign in with a passkey" data-needs-passkey hidden>
-        <button type="button" class="btn btn--small" id="signin-passkey">Sign in with a passkey</button>
+        {#- Passkeys (release 28; auth/passkey.js). Shown only where the
+            browser supports them: the line after the card's markup shows
+            it before the first paint, and account-panel.js does the same
+            when Settings opens as a dialog. -#}
+        <button type="button" class="btn btn--small" id="signin-passkey" data-needs-passkey hidden>Sign in with a passkey</button>
       </div>
       <form id="signin-email-form" class="settings-card__inline" novalidate>
         <label for="signin-email" class="settings-card__label">Or get a sign-in link by email</label>

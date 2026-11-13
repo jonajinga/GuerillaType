@@ -398,7 +398,8 @@ try {
     chk(k.rows.length === 1 && /· last used [A-Z][a-z]+ \d{1,2}, \d{4}/.test(k.rows[0]), "the list says when it was last used", k.rows[0]);
     await page.click("#passkeys-list [data-passkey-remove]");
     await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
-    const ask = await page.evaluate(() => { const d = document.querySelector("dialog[open]"); const box = d.querySelector("[data-typed]:not([hidden]) [data-typed-input]"); return { text: d.textContent, word: box ? box.dataset.word : null, off: d.querySelector("[data-ok]").disabled }; });
+    await page.waitForFunction(() => { const i = document.querySelector("dialog[open] [data-typed-input]"); return !!i && !!i.dataset.word && i.offsetParent !== null; }, null, { timeout: 5000 }).catch(() => {});
+    const ask = await page.evaluate(() => { const d = document.querySelector("dialog[open]"); const box = d.querySelector("[data-typed]:not([hidden]) [data-typed-input]"); const ok = d.querySelector("[data-ok]"); return { word: box ? box.dataset.word : null, off: ok.disabled || ok.getAttribute("aria-disabled") === "true", text: d.textContent.replace(/\s+/g, " ") }; });
     chk(ask.word === "delete" && ask.off && /for good/.test(ask.text), "Remove asks for the typed word first, and says it is for good", JSON.stringify(ask).slice(0, 160));
     await confirmOk(page, "dialog[open] [data-ok]");
     await page.waitForFunction(() => /^No passkeys yet\.$/.test(document.getElementById("passkeys-status").textContent), null, { timeout: 10000 }).catch(() => {});
