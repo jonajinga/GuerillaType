@@ -1,0 +1,83 @@
+## Practice modes
+
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen, adaptive and letters, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, strict, expert, or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide, and feedback.
+
+More also holds **Quick settings**: the theme, the background picture, the sound (the key sound and the background sound, each with its volume), the typing font and size, the live readouts, the on-screen keyboard, how the text looks, and the pace cursor. Each opens a short list in its place, with the common choices; Settings has all of them. A choice there is the same setting as in Settings, saved and shown at once. Quick settings is in the menu before and after a run, not during one, so nothing moves under your fingers. With the keyboard, the right arrow opens a list, Escape closes it, and Escape again closes the menu.
+
+The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
+
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart. Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+
+### Tests and practice
+
+A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, letters, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP, and streak, but it never sets a personal best. Difficulty and the minimums in **Test rules** apply to tests only, unless you add a kind of practice to them (see Test behavior, below).
+
+A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
+
+Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, British spelling, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of five words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty; otherwise *strict* with Opposite-hand Shift on, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. Every best kept before November 1, 2026, was removed, because those were kept by mode and length alone and runs that were not tests could set them. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
+
+A quote also keeps a best of its own, for each set of rules and each layout. The same rules decide it, with one difference: **Repeat** may set it, since typing the same quote again is how you beat your time on it. The results card says your best on the quote, and the stats page lists each quote's best under **Quotes**, by its first words and its author.
+
+### Time
+
+Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
+
+Use this mode to measure your current speed.
+
+### Words
+
+Type a fixed count of words: 10, 25, 50 or 100, or a custom count from 1 to 1,000. Ends after you finish the last word.
+
+Use this mode when you want a defined finish line rather than a clock.
+
+### Quote
+
+{% if held.passages %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), very long, or any. **Very long** is a passage of 400 to about 2,000 characters from a book, a story or a speech on this site, chosen to read well on its own; **any** is a short, medium or long quote.{% else %}Type a curated literary quote. Lengths: short (under 80 characters), medium (under 200), long (under 400), or any.{% endif %} One quote a day is the same for everyone: Today's quote, in the Practice menu.
+
+**Previous quote** and **Next quote** sit beside Restart, and on a phone in a row over the quote. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
+
+**Search quotes**, the magnifying glass beside them (or "search quotes" in Search), finds a quote by its words, its author, its work or its year, with a length filter and **Only my favorites**. Choose one and it starts at once. From the box, Down moves into the list, Up and Down move along it, Enter types the quote, and Esc closes.
+
+A restart picks another quote of your length. With Settings → Restart → **Repeat quotes** on, a restart in the middle of a quote brings the same quote back instead, as a fresh try that can set a best; before the first key, or once the quote is finished, a restart still moves on.
+
+Use this mode when you want a more rewarding text than random words.
+
+### Zen
+
+Untimed and endless. Stops only when you press `Escape` or close the page. No score pressure, no goal.
+
+Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is practice, so it sets no personal best.
+
+### Custom
+
+Type your own text. Paste a chapter, or add a plain-text, Markdown, Word, OpenDocument, RTF, web page, EPUB or PDF file. It is split by chapter where headings can be found, and into segments of about 500 characters at the ends of sentences. Up to 12 million characters per text and 60 million in total.
+
+Use this when you want to practice on something you actually want to read.
+
+### Adaptive
+
+The engine watches every keystroke you've ever typed on this device and generates words biased toward the keys and bigrams you struggle with most. Cold start (no data yet) falls back to uniform sampling.
+
+Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
+
+The model keeps a rolling average of your speed and errors for every character and every pair of letters, and a key with few samples is smoothed toward the average so one slip does not dominate. After a few runs the heatmap on the [stats page](/stats/) shows the keys you struggle with, and adaptive words lean on those keys.
+
+### Letters
+
+[Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words. The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run lasts about 45 seconds at first: as many words as your unlocked letters take that long at your own speed, and **Lesson length** in Settings changes it. Its results card says which letters gained confidence this time and how many still stand between you and the next letter, and **Next lesson** starts the next one. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
+
+- **The order.** The letters unlock in the order your language uses them most, read from its word list. The first six are the common letters that make the most real words together, with a little preference for the home row of your keyboard layout, so the order differs between QWERTY, Dvorak and Colemak.
+- **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.
+- **Confidence.** Under the text, each unlocked letter has a bar for its confidence: its speed as a share of your target speed, held back when its accuracy is under your target accuracy. A full bar means the letter is ready. A letter needs 25 presses before it is judged, and the last 60 presses of each letter count, the newest most. The focus letter is underlined; the locked letters are faint.
+- **The target.** 35 wpm and 95% accuracy for every letter at first. Change them in [Settings](/settings/#letters), in your own speed unit. There too, **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six.
+- **Language and layout.** Progress is kept for each language and each layout in each profile, and syncs with your account if you have one. The word list in the mode bar picks the language; a list that is not a language, such as code or numbers, uses English.
+
+The results card says when a letter unlocks, which letter is next, and lists each unlocked letter's speed, accuracy and confidence under **Each letter**.
+
+### Tape
+
+A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive or letter practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
+
+### Idioms and poems
+
+An idiom (with its meaning) or a public-domain poem is typed from its page: press Type on any entry on the [idioms](/idioms/) or [poetry](/poetry/) page.
