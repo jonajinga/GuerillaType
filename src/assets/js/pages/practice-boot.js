@@ -5253,6 +5253,7 @@ function renderResults(r) {
     details.addEventListener("toggle", () => {
       if (!details.isConnected) return;
       rememberResultDetails(details.open);
+      if (details.open && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
       mountReplayHere();
     });
     mountReplayHere();
@@ -5333,7 +5334,8 @@ function wireCardMenu() {
       let tries = 0;
       const watch = () => {
         const sheet = document.querySelector("dialog.share-sheet[open]");
-        if (!sheet) { if (++tries < 40 && btn.isConnected) setTimeout(watch, 50); return; }
+        /* The sheet's script may still be on its way: ten seconds. */
+        if (!sheet) { if (++tries < 200 && btn.isConnected) setTimeout(watch, 50); return; }
         sheet.addEventListener("close", () => setTimeout(() => {
           const a = document.activeElement;
           if (btn.isConnected && (!a || a === document.body || a === item)) btn.focus({ preventScroll: true });
@@ -5597,7 +5599,10 @@ function drawSessionChart(svg, wpms) {
   /* Drawn in the person's unit, with a margin of 5 wpm above. */
   const samples = wpms.map((w) => toUnit(w, unitNow));
   const pad = toUnit(5, unitNow);
-  const W = 700, H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  /* Drawn at the width it is shown at, so its tick text is its own
+     12 px on a phone too (plans/quiet.md, standard 3). In a closed
+     Details it has no width yet, and is drawn again as Details opens. */
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   /* From zero, or fitted to the words' speeds (Settings > After a run >
      Charts start at zero; util/number-look.js). */
   const min = axisFloor(samples, graphsFromZero(prefs));

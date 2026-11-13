@@ -257,7 +257,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    It goes with the bar while a run is going (test-bar.css). */
 .tt-back-link{
   display:inline-flex;align-items:center;gap:.15rem;flex:0 1 auto;min-width:0;
-  min-height:36px;margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
+  min-height:var(--tap-target);margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   transition:color var(--t-fast),background var(--t-fast);

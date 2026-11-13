@@ -200,7 +200,12 @@
    opens upward so that it is in view wherever the card ends. */
 .results__more-wrap{position:relative;margin-left:auto}
 .results .results__menu{top:auto;bottom:calc(100% + 4px)}
-@media (max-width:639.98px){.results .results__menu{bottom:0}}
+/* On a phone too it stays on the card, above More and as wide as it:
+   the card arrives with an animation, and a box fixed to the screen
+   inside an animated one is placed by that box, under the tab bar. */
+@media (max-width:639.98px){
+  .results .results__menu{position:absolute;left:0;right:0;bottom:calc(100% + 4px);max-height:none;padding:4px;border-top:0;border-radius:var(--radius);animation:none}
+}
 /* Details is offered only where the layout shows it. */
 .results__parts:has(> .results__details[data-off]) #tt-card-details{display:none}
 /* On a phone the actions stack, the first one first. */
@@ -236,7 +241,7 @@
 .results__achievement-name{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
 .results__achievement-desc{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 
-.results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft);scroll-margin-top:calc(var(--header-h, 58px) + var(--space-3))}
 /* Closed, Details is a row of More, and takes no room on the card;
    open, its heading closes it. Where the layout hides the actions, and
    More with them, the heading stays, so Details can still be opened. */
@@ -275,9 +280,12 @@
 .results__details .results__xp{margin:0}
 /* Where the text came from (practice-boot.js, sourceCreditLines): the
    word list's credit, quiet, in Details rather than under the text. */
-.results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.9;color:var(--fg-2)}
 .results__credit + .results__credit{margin-top:var(--space-2)}
-.results__credit a{color:inherit}
+/* A link in the line: 24 px tall to press, with the line's own space around it. */
+.results__credit a{color:inherit;padding-block:4px}
+/* A short word in Each word is still 44 px wide. */
+.results .run-words__word{min-width:var(--tap-target);text-align:center}
 
 /* Tags for the run (marks-ui.js), laid out as a row of Details. */
 .results__row--tags:empty{display:none}

@@ -515,8 +515,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
      opens to the ones the run earned. */
   chk(js.includes('${earned.length} new achievement${earned.length === 1 ? "" : "s"}'),
       "J2 the achievements line counts without a mark or a dash");
-  chk(js.includes('data-tip="Achievements this run earned'),
-      "J2 the achievements data-tip survived");
+  /* The line shows its name, so it has no tooltip (plans/quiet.md,
+     decision 3: a control shows its name, and fuller help is in the
+     guide). */
+  chk(!js.includes('data-tip="Achievements this run earned'),
+      "J2 the achievements line shows its name and has no tooltip");
 
   /* The weak-keys label: a class, no inline style at all, data-tip kept. */
   const m = js.match(/<strong([^>]*)>Keys that slowed you down<\/strong>/);
@@ -527,8 +530,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
     chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
     chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
-    chk(/data-tip="The keys you were slowest on/.test(attrs),
-        "J2 the weak-keys data-tip survived");
+    chk(!/data-tip=/.test(attrs),
+        "J2 the weak-keys label shows its name and has no tooltip");
   }
   const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
   chk(weakClassCount === 1, "J2 the class is printed exactly once", String(weakClassCount));

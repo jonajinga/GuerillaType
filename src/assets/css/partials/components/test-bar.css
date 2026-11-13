@@ -208,7 +208,7 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .mode-bar__mods-count{display:none}
 /* The word list: a native select at the right of its row. */
 /* A label, so the site's label rule gave it a bottom margin. */
-.mode-bar__pick{margin-bottom:0}
+.mode-bar__pick{margin-bottom:0;padding-block:0}
 .mode-bar select.mode-bar__select{
   field-sizing:content;flex:0 1 auto;min-width:0;
   height:var(--tap-target);min-height:0;max-width:62%;margin:0 0 0 auto;padding:0 .25rem 0 .4rem;
