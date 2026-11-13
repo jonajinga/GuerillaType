@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 21 (2026-11-13): sound and theme panels in the header
+
+- A speaker in the header opens a small Sound panel: the key sound and its volume, the error sound, and the background sound with Play or Pause and its own volume, then a link to all sound settings.
+- The sun or moon now opens a Theme panel: Light or Dark, Follow my system, the theme for each side with favorites and recent themes first, a search of every theme, and Random theme after each run.
+- On a phone, the menu has Sound and Theme buttons that open the same panels from the bottom of the screen. Esc or a click outside closes a panel.
+- Search in the header is an icon at every width. From 768 px there is no separate sign-in button: the You button on the far right shows a check mark when you are signed in.
+- Fixes: the hand guide no longer shows above the results card, and the typing text no longer joins letters such as "ff" into one shape.
+
 ## Release 20 (2026-11-13): this month, progress over time, and the timeline of records
 
 - Stats opens with **This month**: average speed and accuracy, time typed, words typed and days practiced, each beside last month's.

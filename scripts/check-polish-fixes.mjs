@@ -32,6 +32,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-polish-fixes.mjs
    (needs _site served; an OG_SKIP=1 build is fine) */
+import { switchSide } from "./lib/theme-side.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -147,7 +148,7 @@ console.log("\nD. the header's light and dark button and a theme built in Settin
   await p.reload({ waitUntil: "load" });
   const bg = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase());
   chk(await bg() === "#123456", "the built theme is painted on load", await bg());
-  await p.click("#header-theme");
+  await switchSide(p);
   await p.waitForTimeout(150);
   const chosen = await p.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0") }));
   chk(chosen.theme === "dark" && !chosen.inline, "switching to dark takes the built theme off", JSON.stringify(chosen));
@@ -157,7 +158,7 @@ console.log("\nD. the header's light and dark button and a theme built in Settin
     return { theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0"), pref: m.getActive().preferences.theme || null };
   });
   chk(after.theme === "dark" && !after.inline && after.pref === null, "and the choice outlasts a reload: the built theme is no longer selected", JSON.stringify(after));
-  await p.click("#header-theme");
+  await switchSide(p);
   await p.waitForTimeout(150);
   chk(await bg() === "#123456", "switching back to light puts the built theme back", await bg());
   await p.reload({ waitUntil: "load" });

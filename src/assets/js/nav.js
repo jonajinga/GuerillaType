@@ -317,6 +317,19 @@ function syncThemeSwitch() {
   });
 }
 syncThemeSwitch();
+/* The header's sound and theme panels, and the phone menu's sheet of
+   them (header-panels.js, loaded at the first press). */
+doc.querySelectorAll("[data-header-pop] > .header-pop__button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const kind = b.parentElement.dataset.headerPop;
+    import("./header-panels.js").then((m) => m.togglePanel(kind, b)).catch(() => {});
+  });
+});
+doc.querySelectorAll("[data-panel-sheet]").forEach((b) => {
+  b.addEventListener("click", () => {
+    import("./header-panels.js").then((m) => m.togglePanel(b.dataset.panelSheet, b, { sheet: true })).catch(() => {});
+  });
+});
 new MutationObserver(syncThemeSwitch).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 
 /* ---------------------------------------------------------------- *

@@ -63,7 +63,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)). **Built 13 November.** The year's ladders are words, hours and days; books finished waits for a finish date in the profile. The text of the year's board comes with release 22 (owner, 13 November).
 19. Site totals, public: runs, characters, words, time typed, runs started and restarts, books finished and the rest, from accounts and from the anonymous end-of-run record, nothing under 10 shown ([stats plan](plans/stats-and-profiles.md), section 4). **Built 13 November:** every visitor's anonymous end-of-run record, counted by the Worker (`/totals`). Not yet: totals worked out from synced profiles (achievements held, books finished, hardest pairs), and challenge counts.
 20. Stats: the numbers that matter now, progress over time, the timeline of records; the plain-words summary, off by default. **Built 13 November.** Levels are not yet in the timeline: the profile keeps no date for a level.
-21. The header's sound panel and theme panel (0b).
+21. The header's sound panel and theme panel (0b). **Built 13 November**, with a speaker button of its own (owner's choice); Quick settings keeps its short lists for typing and phones.
 22. Leaderboards: the new design with the reset countdown for each language ([leaderboards plan](plans/leaderboards.md), sections 10 and 11).
 23. Profiles: sections the owner chooses, records with Watch, the library, achievements.
 24. Training on the Learn page: the choice of Course or Training, the keyboard map, the summary after each lesson ([adaptive training](plans/adaptive-training.md)).
@@ -91,6 +91,12 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 
 The order can change at any time; the owner says which release comes next.
 
+## 0c. Owner's ideas for later (13 November 2026)
+
+- **Race notices.** When someone races one of your shared runs, you hear of it in an inbox on the site, with a switch to turn it off. People would find friends to follow this way, and race each other on their own time. Fits the social plan's phase 2 (release 35: "beat my run" links and duels).
+- **Profiles you can shape.** Choose what a profile shows: your keyboard and layout, your language, a favorite book, quote, poem or other text from the site, favorite modifiers, settings, and more. Fits release 23 and the profiles plan.
+- **More badges, and better-looking ones.** Many more achievements, so progress feels good, drawn as badges in the manner of GitHub's achievement badges, in the colors of the person's chosen theme.
+
 ## 0a. Paused work (9 November 2026; resume here)
 
 Ten branches were paused part-way when the owner ran out of usage. Each is pushed to GitHub, none is on main, and each branch's last commit message is a handoff: what is done, which gates ran, and the next steps (`git log -1 origin/task/<name>`). Most were never built, because ten builds at once filled the disk: run three or four at a time. Accounts are now on, so run each branch's gates on an accounts-on build too (`npm run release-check` builds both) and `npm run upgrade` for any branch that stores new data.
@@ -110,8 +116,8 @@ Owner answers of 12 November: Delete on error's Letter stays as it is, and erasi
 
 ## 0b. Header sound and theme buttons (added 2026-11-09, not started)
 
-- [ ] The sound button in the header opens a small panel instead of only switching sound on and off: key sounds (on or off, the sound set, volume), the error sound, and background sound (the track, play and pause, volume), with a link to the full Sound settings. It must work from the keyboard and with a screen reader, close with Esc or a click outside, and fit a phone. Build it after `task/music-continuity` lands, since both touch background sound.
-- [ ] The theme button in the header opens a small panel instead of only switching light and dark: light, dark or follow my system; the theme for each side with favorites, recent themes and a search; random theme after a run; and a link to the full Look settings. Same keyboard, screen reader and phone rules. Check that it and the Quick settings menu do not duplicate each other in a confusing way.
+- [x] (Release 21.) The sound button in the header opens a small panel instead of only switching sound on and off: key sounds (on or off, the sound set, volume), the error sound, and background sound (the track, play and pause, volume), with a link to the full Sound settings. It must work from the keyboard and with a screen reader, close with Esc or a click outside, and fit a phone. Build it after `task/music-continuity` lands, since both touch background sound.
+- [x] (Release 21.) The theme button in the header opens a small panel instead of only switching light and dark: light, dark or follow my system; the theme for each side with favorites, recent themes and a search; random theme after a run; and a link to the full Look settings. Same keyboard, screen reader and phone rules. Check that it and the Quick settings menu do not duplicate each other in a confusing way.
 
 ## 0. Where work stopped (2 November 2026; read this first)
 

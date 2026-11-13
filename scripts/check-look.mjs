@@ -19,6 +19,7 @@
    throwing before any gesture.
 
    Usage: BASE_URL=http://localhost:8782 node scripts/check-look.mjs */
+import { switchSide } from "./lib/theme-side.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
@@ -82,22 +83,24 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await page.goto(BASE + "/privacy/");
   const btn = await page.evaluate(() => {
     const b = document.getElementById("header-theme");
-    return { tag: b.tagName, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
+    return { tag: b.tagName, name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
   });
-  chk(btn.tag === "BUTTON" && btn.name === "Dark theme" && btn.pressed === "true" && !btn.picker, "the header has one Dark theme button, pressed in Nord, and no theme list", JSON.stringify(btn));
-  await page.click("#header-theme");
-  const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), pressed: document.getElementById("header-theme").getAttribute("aria-pressed") }));
-  chk(toLight.theme === "light" && toLight.pressed === "false", "from Nord it switches to Light", JSON.stringify(toLight));
+  /* Since release 21 the button opens the theme panel, whose Light and
+     Dark switch sides as the button did (header-panels.js). */
+  chk(btn.tag === "BUTTON" && btn.name === "Theme" && btn.popup === "dialog" && !btn.picker, "the header has one Theme button, which opens a panel, and no menu of themes", JSON.stringify(btn));
+  await switchSide(page, "light");
+  const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
+  chk(toLight.theme === "light", "from Nord it switches to Light", JSON.stringify(toLight));
   await page.goto(BASE + "/privacy/");
   chk(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "and Light survives the next page");
-  await page.click("#header-theme");
+  await switchSide(page, "dark");
   // Nord is a file of its own: the button switches once it has loaded.
   await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 5000 }).catch(() => {});
   const back = await page.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
-    return { theme: document.documentElement.getAttribute("data-theme"), preset: m.getActive().preferences.themePreset, pressed: document.getElementById("header-theme").getAttribute("aria-pressed") };
+    return { theme: document.documentElement.getAttribute("data-theme"), preset: m.getActive().preferences.themePreset };
   });
-  chk(back.theme === "nord" && back.preset === "nord" && back.pressed === "true", "and back to Nord, not plain Dark: the chosen theme is kept", JSON.stringify(back));
+  chk(back.theme === "nord" && back.preset === "nord", "and back to Nord, not plain Dark: the chosen theme is kept", JSON.stringify(back));
   await page.evaluate(() => { try { localStorage.removeItem("tt:theme-pair"); } catch {} });
   await page.evaluate(() => { try { localStorage.removeItem("tt:theme"); } catch {} });
 }

@@ -109,9 +109,9 @@ console.log("\nA. the header's Search");
       icon: !!b.querySelector("svg.icon--search"),
     };
   });
-  chk(s.icon && s.labelShown && s.label === "Search" && s.keyShown && s.key === "Ctrl K", "at 1440 px: the icon, \"Search\" and the shortcut", JSON.stringify({ label: s.label, key: s.key }));
-  chk(s.fill !== "rgba(0, 0, 0, 0)" && s.border === "1px" && s.borderColor === s.rule && s.outline === "none" && s.shadow === "none", "in the light theme, a tinted fill with the field's boundary line (--rule), no outline or shadow", JSON.stringify({ fill: s.fill, border: s.border, color: s.borderColor, rule: s.rule, outline: s.outline, shadow: s.shadow }));
-  chk(s.keyFill === "rgba(0, 0, 0, 0)" && s.keyBorder === "0px" && s.keyShadow === "none", "no key cap drawn round the shortcut", JSON.stringify({ fill: s.keyFill, border: s.keyBorder }));
+  /* An icon at every width since 13 November 2026 (the owner's
+     request); the tip names the shortcut. */
+  chk(s.icon && !s.labelShown && !s.keyShown && s.border === "0px", "at 1440 px: the icon alone, with no field drawn", JSON.stringify({ label: s.labelShown, key: s.keyShown, border: s.border }));
   chk(s.name === "Search" && s.h >= 44, "named Search, 44 px tall", JSON.stringify({ name: s.name, h: s.h }));
   await ctx.close();
 

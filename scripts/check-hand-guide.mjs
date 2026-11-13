@@ -266,6 +266,21 @@ console.log("B. The hands on the practice page");
   await p3.waitForTimeout(300);
   s = await state(p3);
   chk(s && s.shown && s.finger === (H.handTarget(s.next, "qwerty") || {}).finger, "In every test shows them in a timed test", JSON.stringify(s));
+  /* The results card takes the hands' place (the owner's report of 13
+     November 2026): a ten-word run to its end, then the card. */
+  await p3.goto(BASE + "/practice/?mode=words&words=10");
+  await ready(p3);
+  {
+    const t = await p3.evaluate(() => window.__tt.target);
+    await p3.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+    await p3.keyboard.type(t, { delay: 70 });
+    await p3.waitForFunction(() => { const r = document.getElementById("tt-results"); return r && !r.hidden; }, null, { timeout: 15000 }).catch(() => {});
+    s = await state(p3);
+    chk(s && !s.shown, "the hands go when the results card shows", JSON.stringify(s));
+    /* Each letter its own shape: no ligature joins two (same report). */
+    const lig = await p3.evaluate(() => { const cs = getComputedStyle(document.getElementById("tt-text")); return `${cs.fontVariantLigatures}|${cs.fontFeatureSettings}`; });
+    chk(/^none\|/.test(lig) && /"liga" 0/.test(lig) && /"calt" 0/.test(lig), "the typing text draws no ligatures", lig);
+  }
   /* A capital, told to the drawing as the page tells it a key. */
   await p3.goto(BASE + "/practice/?mode=words&words=10");
   await ready(p3);

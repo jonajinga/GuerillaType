@@ -94,13 +94,19 @@
         <span class="header-search__label" aria-hidden="true">Search</span>
         <kbd class="header-search__key" aria-hidden="true" data-shortcut-key>Ctrl K</kbd>
       </button>
-      {#- Light and dark, keeping the theme chosen for each (main.js
-          toggleTheme). The themes themselves are in Settings. -#}
-      <button type="button" class="header-button header-theme" id="header-theme" aria-label="Dark theme" aria-pressed="false" data-tip="Dark theme" data-theme-switch
-              onclick="window.toggleTheme && window.toggleTheme()">
-        <span class="theme-toggle__moon">{% inlineSvg "moon" %}</span>
-        <span class="theme-toggle__sun">{% inlineSvg "sun" %}</span>
-      </button>
+      {#- Sound and Theme (release 21; header-panels.js): each opens a
+          small panel under it. The sun or moon shows the side on screen. -#}
+      <div class="header-pop" data-header-pop="sound">
+        <button type="button" class="header-button header-theme header-pop__button" id="header-sound" aria-label="Sound" data-tip="Sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-sound-panel">{% inlineSvg "volume-2" %}</button>
+        <div class="hpanel" id="header-sound-panel" role="dialog" aria-labelledby="hpanel-sound-title" hidden></div>
+      </div>
+      <div class="header-pop" data-header-pop="theme">
+        <button type="button" class="header-button header-theme header-pop__button" id="header-theme" aria-label="Theme" data-tip="Theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-theme-panel">
+          <span class="theme-toggle__moon">{% inlineSvg "moon" %}</span>
+          <span class="theme-toggle__sun">{% inlineSvg "sun" %}</span>
+        </button>
+        <div class="hpanel" id="header-theme-panel" role="dialog" aria-labelledby="hpanel-theme-title" hidden></div>
+      </div>
       {#- Settings: a link, so a middle click opens it in a new tab; a plain
           click opens it over the page (panel-links.js). Current on
           /settings/ and while it is open over a page (nav.js). -#}
@@ -125,7 +131,7 @@
                 aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
                 {% if here == s.id and not onButton %}aria-current="true"{% endif %}
                 {% if s.id == "you" %}data-you-button{% endif %}>
-          {% inlineSvg s.icon %}
+          {%- if s.id == "you" and site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg s.icon %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg s.icon %}{% endif %}
         </button>
 {{ sectionPanel(s, page.url, true) }}
       </div>

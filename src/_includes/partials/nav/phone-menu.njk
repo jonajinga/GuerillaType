@@ -64,6 +64,11 @@
         <span class="phone-menu__switch-label">Dark theme</span>
         <span class="phone-menu__track" aria-hidden="true"><span class="phone-menu__knob"></span></span>
       </button>
+      {#- The header's panels, as a sheet (header-panels.js). -#}
+      <div class="phone-menu__panels">
+        <button type="button" class="btn btn--small" data-panel-sheet="sound" aria-haspopup="dialog">{% inlineSvg "volume-2" %}<span>Sound</span></button>
+        <button type="button" class="btn btn--small" data-panel-sheet="theme" aria-haspopup="dialog">{% inlineSvg "palette" %}<span>Theme</span></button>
+      </div>
       {#- Shown only while the browser offers to install the site
           (pwa.js); hidden where it does not, and once installed. -#}
       <button type="button" class="phone-menu__install" data-install-app hidden>

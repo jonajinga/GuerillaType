@@ -169,12 +169,15 @@
    on the html attribute the head sets (no move). The last icon on a
    phone, so it hangs like Menu. */
 .header-link.header-signin{display:inline-flex;margin-right:calc((20px - 44px) / 2)}
-.header-signin span{display:contents}
+.header-signin span,.header-tool__button > .header-signin__in{display:contents}
 .header-signin__on{display:none !important}
 html[data-signed-in] .header-signin__in{display:none !important}
 html[data-signed-in] .header-signin__on{display:contents !important}
 @media (min-width:768px){
-  .header-link.header-signin{margin-right:0}
+  /* From 768 px the You button on the far right is the account button:
+     its icon gains a check mark when signed in (the owner's request of
+     13 November 2026), so the sign-in button is not shown twice. */
+  .header-link.header-signin{display:none}
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
   .header-theme,.header-link{display:inline-flex}
@@ -182,17 +185,8 @@ html[data-signed-in] .header-signin__on{display:contents !important}
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
-  .header-search{gap:.5rem;padding:0 .875rem 0 .75rem;background:var(--bg-1);min-width:12rem;justify-content:flex-start}
-  /* In a light theme the tint alone barely parts from the paper (the
-     owner's request of 1 November 2026), so the field takes the
-     boundary line every field has (--rule, 3:1 or more on paper). A
-     dark theme's tint stands out on its own, and keeps no line. A
-     browser without light-dark() keeps the transparent border. */
-  .header-search{border:1px solid transparent;border-color:light-dark(var(--rule), transparent)}
-  .header-search:hover{background:var(--bg-2)}
-  .header-search .icon{width:18px;height:18px;color:var(--fg-2)}
-  .header-search__label{display:inline;color:var(--fg-2)}
-  .header-search__key{display:inline;margin-left:auto}
+  /* Search is an icon at every width (the owner's request of 13
+     November 2026); its tip names the shortcut. */
 }
 /* Phones and small tablets: the mark alone where room is short. */
 @media (max-width:479px){
@@ -470,3 +464,13 @@ html:has(.phone-menu[open]){overflow:hidden}
 @media print{
   .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}
 }
+
+/* The header's sound and theme buttons (release 21): their panels'
+   styles come with header-panels.js, which brings them at the first
+   press, to keep this sheet within its budget. */
+.header-pop{position:relative;display:contents}
+@media (min-width:768px){.header-pop{display:block}}
+.hpanel[hidden]{display:none}
+.phone-menu__panels{display:flex;gap:.5rem;margin-top:var(--space-2)}
+.phone-menu__panels .btn{flex:1;justify-content:center;min-height:44px}
+.phone-menu__panels .icon{width:1.1em;height:1.1em}

@@ -73,6 +73,11 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   line-height:var(--text-lh, 1.55);
   color:var(--fg-2);
   letter-spacing:var(--text-ls, 0);
+  /* Every letter keeps a place of its own: no ligature ("ff", "fi",
+     a coding font's "->") and no contextual form joins two letters, so
+     the cursor never sits inside one shape (the owner's report of 13
+     November 2026). */
+  font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0;
   word-spacing:0;
   word-break:keep-all;
   overflow-wrap:normal;
