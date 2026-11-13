@@ -320,7 +320,7 @@ async function compareChapter(label) {
   chk(got === want, `F. ${label}: chapter one, page one, character for character`, got === want ? `${got.length} characters` : `preview ${JSON.stringify(want.slice(0, 80))} / typed ${JSON.stringify(got.slice(0, 80))}`);
 }
 async function compareSegment(label) {
-  await page.check('input[name="preview-by"][value="segment"]');
+  await page.click('label.seg__opt:has(input[name="preview-by"][value="segment"])');
   await page.selectOption("#preview-pick", "1").catch(() => {});
   await page.waitForFunction(() => { const t = document.getElementById("preview-text"); return t.dataset.view === "segment" && t.dataset.index === document.getElementById("preview-pick").value; });
   const ix = Number(await page.getAttribute("#preview-text", "data-index"));

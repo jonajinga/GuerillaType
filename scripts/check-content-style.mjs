@@ -419,13 +419,13 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     // The minifier drops quotes, sorts class names and leaves out a </p>
     // it may, so no pattern here assumes any of those.
     const pEnd = String.raw`(?:<\/p>|(?=<(?:div|script|p)\b)|$)`;
-    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
+    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|page-title|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
     if (head == null) { extras.push(`${path}: no heading`); continue; }
     const left = head
       .replace(/<h1[\s\S]*?<\/h1>/, "")
       .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
       .replace(/<script[\s\S]*?<\/script>/g, "")
-      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|page-title__actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
       .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
