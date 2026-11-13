@@ -151,7 +151,8 @@ async function closeWith(p, how) {
 
 /* The ways in. Each answers the kind it should open. */
 const WAYS = {
-  async headerSettings(p) { await p.click("#header-settings"); return "settings"; },
+  /* Settings is a link of You's panel (plans/quiet.md, N6). */
+  async headerSettings(p) { await p.click("#section-button-you"); await p.click("#section-panel-you #header-settings"); return "settings"; },
   async headerStats(p) { await p.click("#section-button-you"); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
   async quickSettings(p) {
     await p.click("#tt-more");
@@ -305,17 +306,16 @@ console.log("\nC. links to a part open there, with focus there");
   await ctx.close();
 }
 
-/* The header's Settings button: current while Settings is open, focus
-   back on it after. */
+/* Settings in You's panel (plans/quiet.md, N6): the panel closes as
+   Settings opens, and focus comes back to You after. */
 {
   const { ctx, p } = await open("/practice/");
-  const before = await p.$eval("#header-settings", (a) => a.getAttribute("aria-current"));
-  await p.click("#header-settings");
+  await WAYS.headerSettings(p);
   await ready(p, "settings");
-  const during = await p.$eval("#header-settings", (a) => a.getAttribute("aria-current"));
+  const during = await p.evaluate(() => document.getElementById("section-panel-you").hidden);
   await closeWith(p, "esc");
-  const after = await p.evaluate(() => ({ current: document.getElementById("header-settings").getAttribute("aria-current"), focus: document.activeElement && document.activeElement.id }));
-  chk(before === null && during === "page" && after.current === null && after.focus === "header-settings", "the header's Settings is current while Settings is open, and focus comes back to it", JSON.stringify({ before, during, after }));
+  const after = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement && document.activeElement.id }));
+  chk(during && after.hidden && after.focus === "section-button-you", "You's Settings closes the panel as Settings opens, and focus comes back to You", JSON.stringify({ during, after }));
   await ctx.close();
 }
 
@@ -378,7 +378,8 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
 {
   const { ctx, p } = await open("/practice/");
   for (const [how, opts] of [["a middle click", { button: "middle" }], ["a Ctrl click", { modifiers: ["Control"] }]]) {
-    const link = "#header-settings";
+    const link = "#section-panel-you #header-settings";
+    await p.click("#section-button-you");
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
     /* A new tab starts as about:blank, whose load is over at once: wait
@@ -387,6 +388,7 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
     const s = await state(p);
     chk(!!tab && tab.url().endsWith("/settings/") && !s.open && s.address === "/practice/" && href === "/settings/", `${how} opens Settings in a new tab and leaves this page alone`, `${tab && tab.url()} ${JSON.stringify(s)}`);
     if (tab) await tab.close();
+    await p.keyboard.press("Escape");
   }
   await ctx.close();
 }
