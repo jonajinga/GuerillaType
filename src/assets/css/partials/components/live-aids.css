@@ -103,7 +103,7 @@
    text away. A narrow screen gets less room around it and larger
    labels, in the drawing's own units, so a key's letter stays readable
    when the whole board is a few hundred pixels wide. */
-@media (max-width:640px){
+@media (max-width:639.98px){
   .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
   .live-kb__lbl{font-size:26px}
   .live-kb__lbl--big{font-size:28px}
@@ -147,7 +147,7 @@
   border-radius:0;
   animation:tickerPulse 90ms ease-out;
 }
-@media (max-width:480px){
+@media (max-width:479.98px){
   .live-ticker{padding:.5rem;gap:.5rem}
   .live-ticker__wpm{min-width:5em;font-size:.7rem}
 }
@@ -211,7 +211,7 @@
 /* A one-handed layout (the one-handed Dvoraks, the numpad): the hand
    that does not type is faint. */
 .hands[data-only="left"] .hand--right,.hands[data-only="right"] .hand--left{opacity:.35}
-@media (max-width:640px){
+@media (max-width:639.98px){
   .hands{width:min(260px, 72vw);margin-top:var(--space-2)}
 }
 @media (orientation:landscape) and (max-height:540px){

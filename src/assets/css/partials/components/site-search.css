@@ -77,7 +77,7 @@
 /* Phones: the whole screen, the field where the header was, and the
    list ending above the phone's keyboard (search.js sets --search-vh
    from the visible part of the screen). */
-@media (max-width:767px){
+@media (max-width:767.98px){
   .site-search{
     inset:0 0 auto 0;width:100%;height:var(--search-vh, 100dvh);
     margin:0;border-radius:0;box-shadow:none;
@@ -101,7 +101,7 @@
 /* The field stays at the top of the window, under the header, on a
    strip of the page's own color so results scroll beneath it. */
 .search-page__bar{
-  position:sticky;top:calc(var(--header-h, 56px));z-index:5;
+  position:sticky;top:calc(var(--header-h, 56px));z-index:var(--z-sticky);
   padding:var(--space-2) 0;background:var(--bg-0);
 }
 .search-page__field{

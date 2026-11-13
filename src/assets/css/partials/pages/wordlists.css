@@ -24,7 +24,7 @@
 .wordlist-detail__bar{
   display:flex;align-items:center;gap:var(--space-3);
   padding:var(--space-2) 0;margin-bottom:var(--space-3);
-  background:var(--bg-0);position:sticky;top:var(--header-h, 58px);z-index:5;
+  background:var(--bg-0);position:sticky;top:var(--header-h, 58px);z-index:var(--z-sticky);
 }
 .wordlist-detail__count{margin:0;max-width:none;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The words in plain columns: no chip around each. */

@@ -55,7 +55,7 @@ html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
 /* What the word under the pointer or the focus was: its speed, and
    what was typed when it had an error. */
 .run-words__detail{margin:.5em 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);min-height:1.5em;overflow-wrap:anywhere}
-@media (max-width:640px){
+@media (max-width:639.98px){
   .run-detail__chart{height:160px}
   .run-detail__chars{gap:.3em .8em}
 }

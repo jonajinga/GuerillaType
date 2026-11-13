@@ -1,16 +1,46 @@
-/* Buttons — two styles: outline and solid. Ink on paper; hover inverts.
-   Both colours flip with the theme, so contrast holds in light and dark. */
+/* The button (plans/quiet.md, standards 2 and 8; notes/components.md).
+
+   What it is for: something that happens when pressed. A place to go is
+   a link or a row of a grouped list; a value that is on or off is a
+   switch. One class, .btn, on a <button> or an <a>.
+
+   Weights, one of each:
+     .btn                 the plain button: a tinted fill. Most buttons.
+     .btn--primary        the one main action of a screen: filled with
+                          the ink (decision N1: Start typing, Next lesson).
+                          At most one on a screen.
+     .btn--quiet          no fill until pointed at: an action of little
+                          weight beside others.
+     .btn--icon           an icon alone, 44 by 44 px, with an aria-label.
+
+   Sizes. Every size has a target at least 44 px tall and 44 px wide:
+     .btn                 44 px tall.
+     .btn--big            48 px tall, 16 px text: a primary button that
+                          stands alone above a list, usually with
+                          .btn--block (the whole width).
+     .btn--small          looks 34 px tall, for a button inside a row or
+                          beside a field, and its target is still 44 px:
+                          an ::after of its own reaches 5 px above and
+                          below it. So a small button needs 10 px of
+                          clear space from the control above or below
+                          it, and must not be given overflow:hidden.
+
+   Until 13 November 2026 .btn--small set min-height:0 and was 30 px
+   tall, on some 170 buttons.
+
+   Names kept for the markup that has them, each the plain button:
+   .btn--secondary, .btn--ghost and .btn--danger. New markup does not
+   use them. */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
-  padding:.7em 1.4em;border:1px solid var(--fg-0);
-  background:transparent;color:var(--fg-0);
-  text-decoration:none;font-weight:var(--fw-semibold);font-size:.9375rem;line-height:1.1;letter-spacing:.02em;
-  min-height:44px;cursor:pointer;white-space:nowrap;border-radius:0;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  min-width:var(--tap-target);min-height:var(--tap-target);padding:.7em 1.4em;
+  border:1px solid transparent;border-radius:var(--radius);
+  background:var(--bg-2);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.1;letter-spacing:0;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-  font-family:var(--font-sans);
-  position:relative;
 }
-.btn:hover{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
 .btn:active{transform:translateY(1px)}
 .btn svg{width:1em;height:1em;flex-shrink:0}
 /* .btn sets display:inline-flex, which beats the UA sheet's
@@ -20,43 +50,21 @@
    pattern every other component in this directory already uses
    (.vkbd[hidden], .live-kb[hidden], .seg-picker[hidden] ...). */
 .btn[hidden]{display:none}
-
-/* Primary — solid ink. */
-.btn--primary{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
-.btn--primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
-a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
-
-/* Secondary and ghost — the outline look, slightly quieter border. */
-.btn--secondary{border-color:var(--fg-0);color:var(--fg-0)}
-.btn--secondary:hover{background:var(--fg-0);color:var(--bg-0)}
-.btn--ghost{border-color:var(--rule);color:var(--fg-1);background:transparent}
-.btn--ghost:hover{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
-
-/* Danger keeps its functional red: it is the one button that destroys. */
-.btn--danger{background:transparent;color:var(--bad);border-color:var(--bad)}
-.btn--danger:hover{background:var(--bad);border-color:var(--bad);color:#fff}
-
-.btn--big{padding:.9em 1.8em;font-size:1rem}
-.btn--small{padding:.45em .9em;min-height:0;font-size:var(--fs-200)}
-/* A small primary button is a row action (Open, Type this) repeated
-   down a list; solid ink forty times over is a wall. Outline at rest,
-   solid on hover, like every other button. */
-.btn--small.btn--primary{background:transparent;color:var(--fg-0)}
-.btn--small.btn--primary:hover{background:var(--fg-0);color:var(--bg-0)}
-.btn--block{display:flex;width:100%}
 .btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;pointer-events:none}
 
-.site-footer a.btn--primary{color:var(--bg-0)}
+/* Primary: filled with the ink. Both colors flip with the theme. */
+.btn--primary,a.btn--primary,a.btn--primary:visited,.site-footer a.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
 
-/* The flat and quiet look (the owner's decisions of 31 October 2026,
-   plans/app.md 3 to 5), folded in from look.css on 1 November. */
-.btn{border:1px solid transparent;background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius);letter-spacing:0;font-weight:var(--fw-medium)}
-.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
-.btn--primary{background:var(--fg-0);color:var(--bg-0)}
-.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
-.btn--small{border-radius:var(--radius-sm)}
-.btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
-.btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+/* Quiet: no fill at rest. */
+.btn--quiet{background:transparent;color:var(--fg-1)}
+.btn--quiet:hover,.btn--quiet:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+
+/* Sizes. */
+.btn--big{min-height:var(--tap-row);padding:.9em 1.8em;font-size:1rem;font-weight:var(--fw-semibold)}
+.btn--small{min-height:34px;padding:.45em .9em;border-radius:var(--radius-sm);font-size:var(--fs-200)}
+.btn--small::after{content:"";position:absolute;inset:-6px -1px}
+.btn--block{display:flex;width:100%}
 
 /* An icon button, for a secondary action beside a primary one (the
    library's pages, 1 November 2026): no fill until pointed at, a 44 px

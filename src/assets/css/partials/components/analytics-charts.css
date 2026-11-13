@@ -98,7 +98,7 @@
   color:var(--fg-2);font-variant-numeric:tabular-nums;
   min-width:3.5em;text-align:right;
 }
-@media (max-width:640px){
+@media (max-width:639.98px){
   .ac-donut{grid-template-columns:1fr;gap:var(--space-3)}
   .ac-donut__chart{justify-content:center}
 }
@@ -152,7 +152,7 @@
   color:var(--fg-2);letter-spacing:.02em;
   line-height:1.45;margin-top:auto;
 }
-@media (max-width:1024px){
+@media (max-width:1023.98px){
   .ac-summary__cards{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width:560px){
@@ -218,6 +218,6 @@
 
 .ac-prose{margin-top:var(--space-5)}
 
-@media (max-width:768px){
+@media (max-width:767.98px){
   .ac-panel{padding:var(--space-4);min-height:300px}
 }

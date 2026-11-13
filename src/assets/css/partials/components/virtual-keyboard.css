@@ -9,7 +9,7 @@
 .vkbd{
   position:fixed;
   left:0;right:0;bottom:0;
-  z-index:40;   /* under the header's menus and sheets (50 and up) */
+  z-index:var(--z-keyboard);   /* under the header's menus and sheets (50 and up) */
   box-sizing:border-box;
   max-width:900px;margin:0 auto;
   display:flex;flex-direction:column;gap:0;

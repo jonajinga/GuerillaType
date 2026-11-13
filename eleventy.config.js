@@ -97,12 +97,23 @@ const CSS_ORDER = [
   "utilities.css",
   "layout.css",
   "navigation.css",
+  /* The component set of the quiet redesign (plans/quiet.md, standard 8;
+     notes/components.md): one button scale, one information button, one
+     switch, one segmented control, one grouped list, one page title
+     block, one dialog and one sheet. Each partial's first comment says
+     what it is for and when to use it. */
   "components/buttons.css",
+  "components/info-button.css",
   "components/forms.css",
+  "components/switch.css",
   "components/cards.css",
+  "components/grouped-list.css",
+  "components/page-title.css",
   "components/tabs.css",
+  "components/segmented.css",
   "components/badges.css",
   "components/dialog.css",
+  "components/sheet.css",
   "components/share-sheet.css",
   "components/toast.css",
   /* The background sound's button, on any page (bg-sound-ui.js). */
@@ -150,12 +161,16 @@ const CSS_ORDER = [
   "pages/drills.css",
   "pages/custom.css",
   "pages/stats.css",
+  /* Phase 6's summary of Stats (a stub until then). */
+  "pages/stats-summary.css",
   "components/xp.css",
   "pages/public-profile.css",
   /* The contents of Stats and Settings: a component, kept with the page
      partials so that only those two pages load it. */
   "pages/contents.css",
   "pages/settings.css",
+  /* Phase 4's Settings as grouped lists (a stub until then). */
+  "pages/settings-list.css",
   "pages/background-picker.css",
   "pages/legal.css",
   "pages/404.css",
@@ -176,7 +191,9 @@ const CSS_ORDER = [
   "pages/leaderboards.css",
   /* /totals/, built with accounts only (src/totals.njk). */
   "pages/totals.css",
-  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
+  /* Phase 6's You pages and public profile (a stub until then). */
+  "pages/profile.css",
+  /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
   "pages/section-page.css",
   "components/social.css",
   "components/analytics-charts.css",
@@ -213,10 +230,10 @@ const CSS_ORDER = [
 const PAGE_BUNDLES = {
   totals: ["pages/totals.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
-  leaderboards: ["pages/leaderboards.css"],
+  leaderboards: ["pages/leaderboards.css", "pages/profile.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/public-profile.css", "pages/quotes.css"],
+  profile: ["pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
@@ -230,8 +247,8 @@ const PAGE_BUNDLES = {
   item: ["pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
-  stats: ["pages/stats.css", "pages/contents.css"],
-  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/background-picker.css"],
+  stats: ["pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
+  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/custom.css"],
   contact: ["pages/contact.css"],
   lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
@@ -240,7 +257,7 @@ const PAGE_BUNDLES = {
   walls: ["pages/stats.css"],
   article: ["pages/article.css"],
   notfound: ["pages/404.css"],
-  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
+  /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
@@ -281,7 +298,6 @@ const PAGE_CSS_RULES = [
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
-  /* TEMPORARY (dropped at merge; task/quiet-components registers it). */
   [/^\/menu\//, "section"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];

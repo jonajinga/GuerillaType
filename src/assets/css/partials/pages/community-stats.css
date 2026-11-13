@@ -17,7 +17,7 @@
   display:flex;flex-direction:column;gap:.25rem;
   min-height:148px;
 }
-@media (max-width:1024px){
+@media (max-width:1023.98px){
   .community-hero__cards{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width:560px){
@@ -124,7 +124,7 @@
   border:1px solid var(--rule-soft);border-radius:0;
 }
 
-@media (max-width:640px){
+@media (max-width:639.98px){
   .community-stat{padding:var(--space-4)}
   .cs-bar{
     grid-template-columns:minmax(5rem, 10ch) 1fr minmax(2.5rem, auto);

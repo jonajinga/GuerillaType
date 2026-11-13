@@ -49,7 +49,7 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 }
 .lc-sheet__foot .btn{flex:1 1 0;min-height:44px}
 
-@media (max-width:767px){
+@media (max-width:767.98px){
   .lc-bar .lc-fields,.lc-bar .lc-bar__row > .lc-field--sort{display:none}
   .lib-tools__row > .lc-bar__open{display:inline-flex;width:auto;padding:0 .85rem}
   .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
