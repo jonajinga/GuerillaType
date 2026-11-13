@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Two sentences put right (2026-11-13)
+
+- Stats, under Personal bests: two links had run together, so the line read "Which runs count.which runs set a best." It is one sentence again: "Which runs count and which runs set a best."
+
 ## Release 28 (2026-11-13): Passkeys
 
 - With accounts on, the Account card has **Passkeys**. Signed in, **Add a passkey** makes one on your device, and after that **Sign in with a passkey** signs you in with your fingerprint, face or screen lock, with no email to wait for and no name to type.
