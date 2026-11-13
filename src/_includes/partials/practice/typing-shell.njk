@@ -1273,7 +1273,13 @@
               draw(text, "tt-text--full", "", "lesson");
               window.__ttFirst = { variant: "lesson", id: lid, target: text };
               listen();
-            } else showHands();
+            } else {
+              /* A lesson whose words are made by practice-boot.js has a
+                 box of fixed height, so the keyboard and the hands under
+                 it keep their room now, in that order. */
+              showKb();
+              showHands();
+            }
             caption(parts);
           }).catch(function () {});
           return;

@@ -9,7 +9,8 @@
    phone or tablet held upright: touch, a mobile viewport) and at 1024
    and 1440 px (a computer), in a dark theme and, for the two broadest
    combinations, a light one, on a word test, a timed test, today's
-   quote and a book page, with a run going, Caps Lock on, and then the
+   quote, a book page and the first lesson (with the hand guide), with a
+   run going, Caps Lock on, and then the
    results card:
 
      - the page never scrolls sideways;
@@ -64,7 +65,10 @@ const TESTS = [
   ["time", "/practice/?mode=time&duration=30", "time"],
   ["quote", "/practice/?mode=quote&quote=daily", "quote"],
   ["book", "/practice/?book=pride-and-prejudice&ch=0&page=0", "book"],
-].slice(0, QUICK ? 1 : 4);
+  /* The first lesson shows the hand guide (release 17) under the text,
+     with or without the on-screen keyboard. */
+  ["lesson", "/practice/?lesson=1", "lesson"],
+].slice(0, QUICK ? 1 : 5);
 /* COMBO_ONLY="390,everything, text" narrows the run to the cases whose
    label holds every comma-separated part, for looking into one. */
 const ONLY = (process.env.COMBO_ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -152,6 +156,7 @@ const MEASURE = () => {
   add(document.querySelector(".tt-live-end"), "control");
   document.querySelectorAll("#tt-bar button, #tt-bar select, #tt-bar a").forEach((e) => add(e, "control"));
   add(document.getElementById("tt-live-keyboard"), "aid");
+  add(document.getElementById("tt-hands"), "aid");
   add(document.getElementById("tt-live-ticker"), "aid");
   add(document.getElementById("tt-caption"), "aid");
   add(document.getElementById("tt-font-notice"), "aid");
@@ -192,7 +197,7 @@ const MEASURE = () => {
 };
 const POS = () => {
   const r = (id) => { const e = document.getElementById(id) || document.querySelector(id); if (!e) return null; const b = e.getBoundingClientRect(); return { t: Math.round(b.top + scrollY), h: Math.round(b.height) }; };
-  return { text: r("tt-text"), row: r(".tt-live-row"), live: r("tt-live"), kb: r("tt-live-keyboard") };
+  return { text: r("tt-text"), row: r(".tt-live-row"), live: r("tt-live"), kb: r("tt-live-keyboard"), hands: r("tt-hands") };
 };
 
 async function setUp(page, combo, theme) {
@@ -248,7 +253,7 @@ async function runCase(page, vp, combo, theme, test) {
   await page.keyboard.type(target[3] === "q" ? "z" : "q", { delay: 50 });
   await page.waitForTimeout(450);
   const after = await page.evaluate(POS);
-  for (const k of ["text", "row", "live", "kb"]) {
+  for (const k of ["text", "row", "live", "kb", "hands"]) {
     if (before[k] && after[k] && (before[k].t !== after[k].t || before[k].h !== after[k].h)) problems.push(`the run start moved ${k}: ${JSON.stringify(before[k])} -> ${JSON.stringify(after[k])}`);
   }
   const m = await page.evaluate(MEASURE);
