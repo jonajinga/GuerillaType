@@ -1,0 +1,228 @@
+{# ═══════════════════════════ While you type ═══════════════════════════ #}
+<section class="settings-section" id="while-you-type" aria-labelledby="while-you-type-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="while-you-type-title" tabindex="-1">While you type</h2>
+  <p class="settings-section__sub">What the screen shows during a test, besides the text.</p>
+</header>
+
+  <div class="settings__group settings-group" id="live-numbers" data-contents-level="2">
+    <h3 class="settings-group__title">Live numbers</h3>
+    {# Speed units (plans/parity.md, section 4; util/speed-unit.js). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speedUnit">Speed unit</label>
+        <select id="pref-speedUnit" aria-describedby="pref-speedUnit-hint">
+          <option value="wpm" selected>wpm: words per minute</option>
+          <option value="cpm">cpm: characters per minute</option>
+          <option value="wps">wps: words per second</option>
+          <option value="cps">cps: characters per second</option>
+          <option value="wph">wph: words per hour</option>
+        </select>
+        <span class="field__hint" id="pref-speedUnit-hint">The unit for every speed the site shows you, from the readout above the text to your stats and history. A word is five characters. What you share, its text, picture and video, stays in wpm. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="set-live-wpm-name">Show live speed during test</span><span class="field__hint" id="set-live-wpm-hint">The speed readout above the text while you type. Off by default, so the time or the words left is all that shows.</span></span>
+      <label class="toggle"><input type="checkbox" id="set-live-wpm" aria-labelledby="set-live-wpm-name" aria-describedby="set-live-wpm-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showLiveAccuracy-name">Show live accuracy</span><span class="field__hint" id="pref-showLiveAccuracy-hint">The accuracy readout next to it. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showLiveAccuracy" aria-labelledby="pref-showLiveAccuracy-name" aria-describedby="pref-showLiveAccuracy-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showLiveBurst-name">Show live burst</span><span class="field__hint" id="pref-showLiveBurst-hint">Your speed over the last two seconds, next to the run average. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showLiveBurst" aria-labelledby="pref-showLiveBurst-name" aria-describedby="pref-showLiveBurst-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveBurst">Live burst measures</label>
+        <select id="pref-liveBurst" aria-describedby="pref-liveBurst-hint">
+          <option value="seconds" selected>The last two seconds</option>
+          <option value="word">The last word</option>
+        </select>
+        <span class="field__hint" id="pref-liveBurst-hint">What the live burst is: your speed over the last two seconds, or the speed of the last word you finished, which is what Minimum burst judges.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-showAverage">Recent average</label>
+        <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
+          <option value="off" selected>Off</option>
+          <option value="speed">Speed</option>
+          <option value="acc">Accuracy</option>
+          <option value="both">Speed and accuracy</option>
+        </select>
+        <span class="field__hint" id="pref-showAverage-hint">The average of your latest runs in the mode you are typing, up to ten, shown beside the timer. Nothing shows until that mode has a run.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-timerStyle">Timer and progress</label>
+        <select id="pref-timerStyle">
+          <option value="both">Bar and text: the thin bar and the seconds or percent readout</option>
+          <option value="bar">Bar only</option>
+          <option value="text">Text only</option>
+          <option value="off">Off: no clock on the surface</option>
+        </select>
+        <span class="field__hint">How the clock (or progress through the text) is shown while you type.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-timerFlash-name">Flash the timer</span><span class="field__hint" id="pref-timerFlash-hint">During a run the timer and its bar stay hidden, and show for a moment and a half at each mark: every 15 seconds of a timed test, every 10 words of a word test, and every quarter of any other text. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-timerFlash" aria-labelledby="pref-timerFlash-name" aria-describedby="pref-timerFlash-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveStyle">Readout style</label>
+        <select id="pref-liveStyle" aria-describedby="pref-liveStyle-hint">
+          <option value="text" selected>Text: the numbers with their labels</option>
+          <option value="bar">Bar: each number over a short bar that fills</option>
+          <option value="corner">Corner: small numbers at the right end of the line</option>
+        </select>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed, and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (<span data-speed-wpm="100">100 wpm</span> before its first run), and the accuracy bar shows the percent.</span>
+      </div>
+    </div>
+    {# The timer and live numbers' color and strength (plans/parity.md,
+       section 12, item 9; util/number-look.js). Kept in the first paint
+       (tt:first-test lc, lo). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveColor">Timer and live numbers color</label>
+        <select id="pref-liveColor" aria-describedby="pref-liveColor-hint">
+          <option value="accent" selected>Accent: the theme's own color</option>
+          <option value="text">Text: the color of the text</option>
+          <option value="faint">Faint: the theme's faint text color</option>
+        </select>
+        <span class="field__hint" id="pref-liveColor-hint">The color of the time, speed and accuracy above the text, of their bars, and of the timer bar. In the Corner style the small numbers use the text color in place of the accent, which can be hard to read that small.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveFade">Timer and live numbers strength</label>
+        <select id="pref-liveFade" aria-describedby="pref-liveFade-hint">
+          <option value="100" selected>100%, full strength</option>
+          <option value="75">75%</option>
+          <option value="50">50%</option>
+          <option value="25">25%, faintest</option>
+        </select>
+        <span class="field__hint" id="pref-liveFade-hint">How strongly the numbers and the timer bar show, so they catch the eye less. At 50% and 25% they are hard to read on some themes. A high contrast mode always shows them at full strength.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-reportFrequency">Update speed and accuracy every</label>
+        <select id="pref-reportFrequency">
+          <option value="word" selected>Word: refresh after every word</option>
+          <option value="line">Line: refresh once per line break</option>
+          <option value="page">Page: refresh only at the end of a run</option>
+        </select>
+        <span class="field__hint">How often the speed and accuracy above the text refresh. The time keeps counting either way. Tape is one line, so there Line waits for the end, as Page does.</span>
+      </div>
+    </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-fpsLimit">Frame rate</label>
+        <select id="pref-fpsLimit" aria-describedby="pref-fpsLimit-hint">
+          <option value="0" selected>As fast as the screen draws</option>
+          <option value="60">At most 60 a second</option>
+          <option value="30">At most 30 a second</option>
+          <option value="15">At most 15 a second</option>
+        </select>
+        <span class="field__hint" id="pref-fpsLimit-hint">How often the live numbers, the timer bar and the pace cursor are drawn during a run. A lower rate can help an old or busy computer keep up. Your keys and the clock are read the same either way. Kept on this device.</span>
+      </div>
+    </div>
+  </details>
+  </div>
+
+  <div class="settings__group settings-group" id="pace-cursor" data-contents-level="2">
+    <h3 class="settings-group__title">Pace cursor</h3>
+    <p class="settings-group__sub">A second cursor that moves at a speed you choose, to type against.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-paceCaret">Pace cursor</label>
+        <select id="pref-paceCaret">
+          <option value="off">Off</option>
+          <option value="average">My average: the mean of my last 20 runs in this mode</option>
+          <option value="best">My personal best in this mode</option>
+          <option value="last">My last run in this mode</option>
+          <option value="today">My average today: the mean of today's runs in this mode</option>
+          <option value="tag">My best among runs with a tag I choose</option>
+          <option value="custom">A speed I choose</option>
+        </select>
+        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded. With no run to measure yet, it moves at <span data-speed-wpm="40">40 wpm</span>.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-paceCaretWpm-row">
+      <div class="field">
+        <label for="pref-paceCaretWpm">Pace cursor speed (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric" data-speed-input>
+      </div>
+    </div>
+    {# The tag a "best among runs with a tag" pace cursor measures. The
+       options are the result tags (engine/social.js TAGS), filled in by
+       settings-boot.js. #}
+    <div class="settings__row" id="pref-paceCaretTag-row" hidden>
+      <div class="field">
+        <label for="pref-paceCaretTag">Pace cursor tag</label>
+        <select id="pref-paceCaretTag" aria-describedby="pref-paceCaretTag-hint"></select>
+        <span class="field__hint" id="pref-paceCaretTag-hint">The pace cursor moves at your best speed among the runs in this mode that carry this tag. Put tags on a run from its results card.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-paceCaretStyle">Pace cursor style</label>
+        <select id="pref-paceCaretStyle" aria-describedby="pref-paceCaretStyle-hint">
+          <option value="line" selected>Line: thin vertical bar</option>
+          <option value="thick">Thick: a bold bar</option>
+          <option value="block">Block: a faint rectangle over its character</option>
+          <option value="outline">Outline: a hollow rectangle around its character</option>
+          <option value="underline">Underline: thin bar under its character</option>
+          <option value="dot">Dot: a small dot under its character</option>
+        </select>
+        <span class="field__hint" id="pref-paceCaretStyle-hint">How the pace cursor looks. It keeps a faint color of its own, so it is never taken for your cursor.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-paceRepeat-name">Race your last try on Repeat</span><span class="field__hint" id="pref-paceRepeat-hint">When you press Repeat, a pace cursor moves at the speed of the try you just finished, in place of the one chosen above, for that run only. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group" id="around-the-text" data-contents-level="2">
+    <h3 class="settings-group__title">Around the text</h3>
+    <div class="settings__row">
+      <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the whole bar above the text: the mode, Restart, and More. <kbd>Esc</kbd> still ends a test, and <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts it.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-hideUI" aria-labelledby="pref-hideUI-name" aria-describedby="pref-hideUI-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-autoScroll-name">Auto-scroll</span><span class="field__hint" id="pref-autoScroll-hint">On long passages (books, your texts, poems) the page eases down a line at a time so the cursor stays in the middle band of the screen. Off: the page stays put and you scroll by hand.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-autoScroll" aria-labelledby="pref-autoScroll-name" aria-describedby="pref-autoScroll-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-capsLockWarning-name">Caps Lock warning</span><span class="field__hint" id="pref-capsLockWarning-hint">A line above the text, in place of the numbers there, while Caps Lock is on, before a test or during one. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-focusWarning-name">Out-of-focus warning</span><span class="field__hint" id="pref-focusWarning-hint">If the text loses the keyboard during a run (a click somewhere else, another window), a line above the text says so until you click or press a key. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-focusWarning" aria-labelledby="pref-focusWarning-name" aria-describedby="pref-focusWarning-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showKeyTips-name">Key tips</span><span class="field__hint" id="pref-showKeyTips-hint">The line under the text that names the keys to restart and to end a test. On by default. The keys work either way.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showKeyTips" aria-labelledby="pref-showKeyTips-name" aria-describedby="pref-showKeyTips-hint" checked><span class="toggle__track"></span></label>
+    </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <span><span id="pref-hideToolbar-name">Hide the mode bar</span><span class="field__hint" id="pref-hideToolbar-hint">Hides only the mode, length, and word list above the text. Restart and More stay. Implied when "Hide UI" is on.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">A strip under the text marks each of your last 40 keys, green for right and red for wrong, beside your speed so far.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showTicker" aria-labelledby="pref-showTicker-name" aria-describedby="pref-showTicker-hint"><span class="toggle__track"></span></label>
+    </div>
+  </details>
+  </div>
+</section>

@@ -1,0 +1,304 @@
+{# ═══════════════════════════ Typing test ═══════════════════════════ #}
+<section class="settings-section" id="typing-test" aria-labelledby="typing-test-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="typing-test-title" tabindex="-1">Typing test</h2>
+  <p class="settings-section__sub">What you type, and how strict a test is. Each profile keeps its own choices. The rules here are also in Test rules, beside a test: press the rule word after the word list, or choose Test rules in More.</p>
+</header>
+
+  <div class="settings__group settings-group" id="words">
+    <div class="settings__row">
+      <div class="field">
+        <label for="set-language">Word list</label>
+        <select id="set-language">
+          {# Auto-populated from the wordlists registry so every list
+             registered in src/_data/wordlists.js shows up here without
+             a second source-of-truth. #}
+          {% for g in wordlistGroups %}
+          <optgroup label="{{ g }}">
+            {% for w in wordlists %}{% if w.group == g %}
+            <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %}: {{ w.flavor }}{% endif %}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, <strong>adaptive</strong> and <strong>letters</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
+      </div>
+    </div>
+    {# British spelling (plans/parity.md, sections 6 and 12): the map is
+       src/data/spelling/en-gb.json, from VarCon (THIRD-PARTY-NOTICES.md). #}
+    <div class="settings__row">
+      <span><span id="pref-britishSpelling-name">British spelling</span><span class="field__hint" id="pref-britishSpelling-hint">An English list's words in British spelling, in timed, word, zen and adaptive tests: <code>colour</code>, <code>organise</code>, <code>centre</code>, <code>travelled</code>. A word whose spelling depends on its meaning, like <code>practice</code> or <code>check</code>, stays as it is. A test in British spelling keeps personal bests of its own. Lessons, drills, challenges and texts keep their own spelling.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-britishSpelling" aria-labelledby="pref-britishSpelling-name" aria-describedby="pref-britishSpelling-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  {#- Letter practice (engine/letters.js; pages/settings-letters.js): the
+      target every unlocked letter must reach, and the progress of the
+      word list's language on the layout chosen under Keyboard. -#}
+  <div class="settings__group settings-group" id="letters" data-contents-level="2">
+    <h3 class="settings-group__title">Training</h3>
+    <p class="settings-group__sub"><strong>Training</strong>, on the lessons page, and <strong>Letters</strong>, in the mode bar, start you on six letters and unlocks the next when every unlocked letter is fast and accurate enough. The letter you are least sure of is in every word. Each profile keeps its progress for each language and layout.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersWpm">Target speed for each letter (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-lettersWpm" min="10" max="150" step="1" value="35" inputmode="numeric" data-speed-input aria-describedby="pref-lettersWpm-hint">
+        <span class="field__hint" id="pref-lettersWpm-hint">How fast every unlocked letter must be before the next one unlocks. A letter's speed is the average time you take to press it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersAcc">Target accuracy for each letter</label>
+        <select id="pref-lettersAcc" aria-describedby="pref-lettersAcc-hint">
+          <option value="90">90%</option>
+          <option value="95" selected>95%</option>
+          <option value="97">97%</option>
+          <option value="98">98%</option>
+          <option value="100">100%</option>
+        </select>
+        <span class="field__hint" id="pref-lettersAcc-hint">How often every unlocked letter must be right before the next one unlocks.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersSeconds">Lesson length</label>
+        <select id="pref-lettersSeconds" aria-describedby="pref-lettersSeconds-hint">
+          <option value="30">About 30 seconds</option>
+          <option value="45" selected>About 45 seconds</option>
+          <option value="60">About a minute</option>
+          <option value="90">About a minute and a half</option>
+          <option value="120">About two minutes</option>
+        </select>
+        <span class="field__hint" id="pref-lettersSeconds-hint">How long one lesson of Training lasts: as many words as your unlocked letters take that long at your own speed.</span>
+      </div>
+    </div>
+    <div class="settings__row settings__row--letters" id="letters-progress-row">
+      <div class="field">
+        <span class="settings-letters__status" id="letters-status" role="status">Your letter progress shows here.</span>
+        <span class="field__hint" id="letters-progress-hint">For the word list and layout chosen on this page. Unlock every letter to practice with all of them now; reset to start again from six.</span>
+        <span class="settings-letters__actions">
+          <button type="button" class="btn btn--small" id="letters-unlock-all" aria-describedby="letters-progress-hint">Unlock every letter</button>
+          <button type="button" class="btn btn--small" id="letters-reset" aria-describedby="letters-progress-hint">Reset letter progress</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {#- id="test-behaviour": the old Test behavior card's address, which
+      the guide and older links use. -#}
+  <div class="settings__group settings-group" id="test-behaviour" data-contents-level="2">
+    <h3 class="settings-group__title">Mistakes</h3>
+    <p class="settings-group__sub">What counts as a wrong key, what it does, and how it shows.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-stopOnErrorMode">Stop on error</label>
+        <select id="pref-stopOnErrorMode">
+          <option value="off" selected>Off: type past mistakes</option>
+          <option value="word">Word: fix the word before you can leave it</option>
+          <option value="letter">Letter: the cursor waits for the right key</option>
+        </select>
+        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right. Neither lets "Forgive errors" or "Space skips words" leave a mistake behind you.</span>
+      </div>
+    </div>
+    {# The input extras (plans/parity.md, sections 6 and 12;
+       engine/typing-engine.js). Test rules beside a test has both. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-deleteOnError">Delete on error</label>
+        <select id="pref-deleteOnError" aria-describedby="pref-deleteOnError-hint">
+          <option value="off" selected>Off: a wrong key stays</option>
+          <option value="letter">Letter: the wrong letter erases itself</option>
+          <option value="letterBefore">Letter and the one before: the wrong letter and the one before it erase themselves</option>
+          <option value="letterHard">Letter, hard: and a wrong first letter jumps back to the word before</option>
+          <option value="word">Word: the word typed so far erases itself</option>
+          <option value="wordHard">Word, hard: and a wrong first letter jumps back to the word before</option>
+        </select>
+        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. Letter takes back the wrong letter; Letter and the one before takes back the letter before it as well. The hard choices go further on a word's first letter: they also take back the space before it, so the cursor is at the end of the word before. Confidence mode keeps the word before. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-oppositeShift-name">Opposite-hand Shift</span><span class="field__hint" id="pref-oppositeShift-hint">A capital counts only when you hold the Shift on the other hand from its letter: the right Shift for A, the left Shift for J. A capital typed with Caps Lock counts as wrong. Judged on a physical keyboard, by the hand your keyboard layout gives each letter. A test with it is strict, with personal bests of its own, unless it is assisted, expert or master. Off while "Ignore capitalization" is on.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-oppositeShift" aria-labelledby="pref-oppositeShift-name" aria-describedby="pref-oppositeShift-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-indicateTypos">Indicate typos</label>
+        <select id="pref-indicateTypos">
+          <option value="replace">Replace: show what you typed in place of the letter</option>
+          <option value="below" selected>Below: keep the letter, show what you typed under it</option>
+          <option value="both">Both: show what you typed in place of the letter, and the letter under it</option>
+          <option value="off">Off: color only</option>
+        </select>
+        <span class="field__hint">What a wrong key looks like on the surface.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-blindMode-name">Blind mode</span><span class="field__hint" id="pref-blindMode-hint">No right-or-wrong coloring while you type. Mistakes are still counted and shown on the results card.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-blindMode" aria-labelledby="pref-blindMode-name" aria-describedby="pref-blindMode-hint"><span class="toggle__track"></span></label>
+    </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <span><span id="pref-stopOnError-name">Stop cursor on error</span><span class="field__hint" id="pref-stopOnError-hint">Cursor refuses to advance until you hit the right key.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-stopOnError" aria-labelledby="pref-stopOnError-name" aria-describedby="pref-stopOnError-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">On, a wrong key turns red and the cursor moves on. Off is Stop on error set to Letter: the cursor waits for the right key.</span></span>
+      <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-confidenceMode">Confidence mode</label>
+        <select id="pref-confidenceMode">
+          <option value="off" selected>Off</option>
+          <option value="on">On: backspace stops at the start of the word</option>
+          <option value="max">Max: no backspace at all</option>
+        </select>
+        <span class="field__hint">Commit to what you typed.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-strictSpace-name">Strict space</span><span class="field__hint" id="pref-strictSpace-hint">A space inside a word is always a mistake on that letter. Overrides "Space skips words", and "Forgive errors" will not forgive a space.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-strictSpace" aria-labelledby="pref-strictSpace-name" aria-describedby="pref-strictSpace-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# The configurable test's remaining input settings (9 November 2026;
+       engine/typing-engine.js). Each default is the test as it was. #}
+    <div class="settings__row">
+      <span><span id="pref-ignoreLeadSpace-name">Ignore a space before a word</span><span class="field__hint" id="pref-ignoreLeadSpace-hint">A space typed before a word's first letter does nothing, as in other typing tests whose strict space is off. Off, it is a mistake, as it has always been here. Strict space on overrides it.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-ignoreLeadSpace" aria-labelledby="pref-ignoreLeadSpace-name" aria-describedby="pref-ignoreLeadSpace-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-lockCorrectWords-name">Lock words typed right</span><span class="field__hint" id="pref-lockCorrectWords-hint">Backspace stops at the start of a word when the word before it was typed right, so you can only go back into a word with a mistake in it. Off, Backspace goes back into any word, as it always has.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-lockCorrectWords" aria-labelledby="pref-lockCorrectWords-name" aria-describedby="pref-lockCorrectWords-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-quickEnd-name">Quick end</span><span class="field__hint" id="pref-quickEnd-hint">A word test, a quote or any other text ends as soon as you type its last letter, right or wrong. Off, when the last word has a mistake in it the cursor waits at the end: press Space to finish as it is, or Backspace to put it right. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-quickEnd" aria-labelledby="pref-quickEnd-name" aria-describedby="pref-quickEnd-hint" checked><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-hideExtraLetters-name">Hide extra letters</span><span class="field__hint" id="pref-hideExtraLetters-hint">A letter typed where a space belongs is not drawn under the space. The space still turns red, and the mistake still counts.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-hideExtraLetters" aria-labelledby="pref-hideExtraLetters-name" aria-describedby="pref-hideExtraLetters-hint"><span class="toggle__track"></span></label>
+    </div>
+  </details>
+  </div>
+
+  <div class="settings__group settings-group" id="difficulty" data-contents-level="2">
+    <h3 class="settings-group__title">Difficulty</h3>
+    <p class="settings-group__sub">What fails a test, and any practice you add below. Nothing does unless you choose it. Expert and master each keep personal bests of their own.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-difficulty">Difficulty</label>
+        <select id="pref-difficulty">
+          <option value="normal" selected>Normal</option>
+          <option value="expert">Expert: fail on a word left with an error</option>
+          <option value="master">Master: fail on the first wrong key</option>
+        </select>
+        <span class="field__hint">For tests, and for the practice you add below. A failed run shows its results and is then dropped: no run is saved, no best is set, nothing is cleared.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minWpm">Minimum speed (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail a test, or practice you add below, if your speed drops under this. Checked at the end of each word from the third word on. 0 or empty is off.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minAcc">Minimum accuracy (%)</label>
+        <input type="number" id="pref-minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail a test, or practice you add below, if your accuracy drops under this. Same timing as minimum speed.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minBurst">Minimum burst (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail a test, or practice you add below, if any single word is typed slower than this.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minBurstMode">Minimum burst for long words</label>
+        <select id="pref-minBurstMode" aria-describedby="pref-minBurstMode-hint">
+          <option value="fixed" selected>Fixed: the same for every word</option>
+          <option value="flex">Flex: lower for long words</option>
+        </select>
+        <span class="field__hint" id="pref-minBurstMode-hint">With Flex, a word longer than five letters may be 10 percent slower than the minimum burst for each letter over five, down to half of it.</span>
+      </div>
+    </div>
+    {# Where the four above apply besides tests (the owner's decision of
+       2 November 2026; engine/test-rules.js, RULE_GROUPS). One switch
+       per kind of practice, the same field Test rules writes. The
+       hidden input holds the row's value as one list ("lessons drills"),
+       so the changed marker and Reset treat the row as one setting;
+       settings-boot.js keeps it and the boxes in step. #}
+    <div class="settings__row" id="fail-rules-also">
+      <div class="field settings-checks" role="group" aria-labelledby="pref-failRulesAlso-name" aria-describedby="pref-failRulesAlso-hint">
+        <span class="settings-checks__name" id="pref-failRulesAlso-name">Difficulty and minimums in practice</span>
+        <input type="hidden" id="pref-failRulesAlso" value="">
+        <span class="settings-checks__list">
+          {%- for g in ruleGroups %}
+          <label class="settings-check"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
+          {%- endfor %}
+        </span>
+        <span class="field__hint" id="pref-failRulesAlso-hint">They always apply to tests. Check any practice they should apply to as well. Lessons keep their own pass mark, {{ course.passAcc }}% accuracy at <span data-speed-wpm="{{ course.passWpm }}">{{ course.passWpm }} wpm</span>, either way.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group" id="assists" data-contents-level="2">
+    <h3 class="settings-group__title">Assists</h3>
+    <p class="settings-group__sub">Help that makes a test more forgiving. Any of these makes a test assisted, and an assisted test keeps personal bests of its own.</p>
+    <div class="settings__row">
+      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Miss a letter and type the next one, and the test counts the miss and carries on. Off while Stop on error is set to Letter.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-forgiveErrors" aria-labelledby="pref-forgiveErrors-name" aria-describedby="pref-forgiveErrors-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word. Off while Stop on error is set to Letter.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-ignoreCapitalization-name">Ignore capitalization</span><span class="field__hint" id="pref-ignoreCapitalization-hint">Treat <code>A</code> and <code>a</code> as equivalent. Useful when shift fatigue distorts your real speed.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-ignoreCapitalization" aria-labelledby="pref-ignoreCapitalization-name" aria-describedby="pref-ignoreCapitalization-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-skipPunctuation-name">Skip punctuation</span><span class="field__hint" id="pref-skipPunctuation-hint">Auto-skip <code>.</code> <code>,</code> <code>;</code> <code>:</code> <code>?</code> <code>!</code> <code>'</code> <code>"</code> in source text.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-skipPunctuation" aria-labelledby="pref-skipPunctuation-name" aria-describedby="pref-skipPunctuation-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-lazyMode-name">Lazy mode</span><span class="field__hint" id="pref-lazyMode-hint">Accents are optional: typing <code>e</code> counts for <code>é</code>. The text keeps its accents.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-lazyMode" aria-labelledby="pref-lazyMode-name" aria-describedby="pref-lazyMode-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group" id="restart" data-contents-level="2">
+    <h3 class="settings-group__title">Restart</h3>
+    <p class="settings-group__sub">The keys that start a test or a paragraph again, and what a restart brings back.</p>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-quickRestart">Quick restart</label>
+        <select id="pref-quickRestart">
+          <option value="off" selected>Off: Tab then Enter</option>
+          <option value="tab">Tab</option>
+          <option value="esc">Esc (Esc no longer ends and saves the run)</option>
+          <option value="enter">Enter</option>
+        </select>
+        <span class="field__hint">One key to restart a test. Tab then Enter keeps working whichever you pick.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-paragraphRestart">Restart paragraph</label>
+        <select id="pref-paragraphRestart" aria-describedby="pref-paragraphRestart-hint">
+          <option value="tab" selected>Tab</option>
+          <option value="off">Off: Tab works as Quick restart says</option>
+        </select>
+        <span class="field__hint" id="pref-paragraphRestart-hint">In a book, a poem or one of your texts, Tab takes the cursor back to the start of the paragraph and keeps what you typed before it. Tab then Enter restarts the whole text. Shift+Enter skips a sentence, and Ctrl+Enter (Cmd+Enter on a Mac) skips a paragraph, whichever you pick.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-repeatQuotes-name">Repeat quotes</span><span class="field__hint" id="pref-repeatQuotes-hint">Restart in the middle of a quote and the same quote comes back. Off, a restart picks another quote. A finished quote always moves on.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-repeatQuotes" aria-labelledby="pref-repeatQuotes-name" aria-describedby="pref-repeatQuotes-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+</section>

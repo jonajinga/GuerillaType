@@ -1,0 +1,121 @@
+{# ═══════════════════════════ Profile and data ═══════════════════════════ #}
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="profile-and-data-title" tabindex="-1">Profile and data</h2>
+  <p class="settings-section__sub">Your profiles on this device, presets, backups, and starting over.</p>
+</header>
+
+  <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
+    <header class="settings-card__head">
+      <h3 class="settings-group__title">Profiles</h3>
+      <p class="settings-card__sub">Each profile keeps its own data on this device.</p>
+    </header>
+
+    <div class="settings-card__field">
+      <label for="profile-select" class="settings-card__label">Active profile</label>
+      <div class="settings-card__select-row">
+        <select id="profile-select" class="settings-card__select"><option>Default</option></select>
+        <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
+      </div>
+    </div>
+
+    <div class="settings-card__actions" role="group" aria-label="Profile actions">
+      <button type="button" class="btn btn--small" id="profile-add">+ New profile</button>
+      <button type="button" class="btn btn--small" id="profile-rename">Rename</button>
+      <button type="button" class="btn btn--small" id="profile-delete">Delete</button>
+    </div>
+  </div>
+
+  {# Presets (M9). Wired by pages/settings-personal.js. A preset has
+     no name anybody types: it is called by its slot letter, or after
+     the test it is for, both from fixed lists (engine/social.js). What
+     it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
+     sentence below names them. #}
+  <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
+    <header class="settings-card__head">
+      <h3 class="settings-group__title">Presets</h3>
+      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
+    </header>
+    <div class="presets__save" role="group" aria-label="Save a preset">
+      <label class="presets__field"><span>Slot</span>
+        <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label class="presets__field"><span>For</span>
+        <select id="preset-practice">
+          <option value="time-15">time 15s</option>
+          <option value="time-30" selected>time 30s</option>
+          <option value="time-60">time 60s</option>
+          <option value="time-120">time 120s</option>
+          <option value="words-10">10 words</option>
+          <option value="words-25">25 words</option>
+          <option value="words-50">50 words</option>
+          <option value="words-100">100 words</option>
+          <option value="quote">quote</option>
+          <option value="adaptive">adaptive</option>
+          <option value="zen">zen</option>
+        </select>
+      </label>
+      <label class="presets__field"><span>Call it</span>
+        <select id="preset-naming">
+          <option value="letter">by its letter (Preset A)</option>
+          <option value="auto">after its test (time 30s)</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn--small btn--primary" id="preset-save">Save preset</button>
+    </div>
+    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
+    <p class="settings-card__sub" id="preset-status" role="status"></p>
+  </div>
+
+  <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
+    <div class="settings-card__backup">
+      <div class="settings-card__backup-text">
+        <h3 class="settings-group__title">Backup and transfer</h3>
+        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result{% if site.accounts.enabled %}, or add a profile to your account{% endif %}. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>
+        {# A button, not a label: a label for a hidden input cannot take
+           focus, so Import was mouse-only. #}
+        <button type="button" class="btn btn--small" id="profile-import-button">Import JSON</button>
+        <input id="profile-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    <div class="settings-card__backup" id="settings-file">
+      <div class="settings-card__backup-text">
+        <h4 class="settings-file__title">Settings file</h4>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme. Your own background picture stays out too: it never leaves this browser.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
+        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
+        <input id="settings-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
+    <div class="settings-card__quota">
+      <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
+      <p class="settings-card__quota-text" id="quota-hint"></p>
+    </div>
+  </div>
+
+  <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
+    <h3 class="settings-group__title">Start over</h3>
+    <p class="settings-group__sub">These cannot be undone.</p>
+    <div class="settings__row">
+      <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
+      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
+    </div>
+    <div class="settings__row">
+      <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
+      <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>
+    </div>
+    <div class="settings__row">
+      <span>Delete everything this site keeps in this browser</span>
+      <button type="button" class="btn btn--small" id="reset-all">Delete everything</button>
+    </div>
+  </div>
+</section>
