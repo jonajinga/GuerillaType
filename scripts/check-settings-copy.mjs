@@ -148,26 +148,31 @@ if (!existsSync(built)) {
   const rows = index.rows.filter((r) => !r.mod);
   const unknown = rows.filter((r) => !controls[r.id]).map((r) => r.id);
   chk(rows.length >= 150 && unknown.length === 0, `the page has no setting the data lacks (${rows.length} settings, the modifiers' switches aside)`, few(unknown));
-  const plain = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  /* The build sets the page's quotation marks and apostrophes curly
+     (eleventy.config.js, smartQuotes); the data writes them straight.
+     Both are read straight here, so the words are compared and the
+     typesetting is not. */
+  const straight = (s) => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  const plain = (s) => straight(s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim());
   const named = [], listed = [];
   for (const r of rows) {
     const c = controls[r.id];
     if (!c) continue;
     const name = c.label + (c.unit === "speed" ? " (wpm)" : "") + (c.spoken || "");
-    if (r.name !== plain(name)) named.push(`${r.id}: "${r.name}", not "${plain(name)}"`);
+    if (straight(r.name) !== plain(name)) named.push(`${r.id}: "${r.name}", not "${plain(name)}"`);
     if (c.choices && !c.choicesFrom) {
-      const want = c.choices.map((o) => `${o.value}=${plain(o.label)}${o.group ? ` [${o.group}]` : ""}`).join("|");
-      const got = (r.options || []).map((o) => `${o.value}=${o.label}${o.group ? ` [${o.group}]` : ""}`).join("|");
+      const want = c.choices.map((o) => `${o.value}=${plain(o.label)}${o.group ? ` [${plain(o.group)}]` : ""}`).join("|");
+      const got = (r.options || []).map((o) => `${o.value}=${straight(o.label)}${o.group ? ` [${straight(o.group)}]` : ""}`).join("|");
       if (want !== got) listed.push(r.id);
     } else if (c.choices) {
-      const got = new Map((r.options || []).map((o) => [o.value, o.label]));
+      const got = new Map((r.options || []).map((o) => [o.value, straight(o.label)]));
       if (c.choices.some((o) => got.get(o.value) !== plain(o.label))) listed.push(r.id);
     }
   }
   chk(named.length === 0, "each setting's name on the page is the data's", few(named));
   chk(listed.length === 0, "each list's choices on the page are the data's", few(listed));
   const titles = [...index.sections.map((s) => [s.id, s.title]), ...index.groups.map((g) => [g.id, g.title])]
-    .filter(([id, t]) => { const row = groups[id] || categories.find((c) => c.id === id); return row && row.title && plain(row.title) !== t; }).map(([id]) => id);
+    .filter(([id, t]) => { const row = groups[id] || categories.find((c) => c.id === id); return row && row.title && plain(row.title) !== straight(t); }).map(([id]) => id);
   chk(titles.length === 0, "each category's and group's heading on the page is the data's", few(titles));
 }
 
