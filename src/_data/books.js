@@ -28,6 +28,9 @@ import { opening } from "../../scripts/lib/book-parts.mjs";
 import { countWords } from "../assets/js/util/time-text.js";
 import { pickSimilar, bookRule } from "../../scripts/lib/similar.mjs";
 import { GENRES } from "../../scripts/lib/book-facts.mjs";
+/* The book's first and last lines, for /first-lines/ and /last-lines/
+   (scripts/lib/book-lines.mjs; release 27). */
+import { firstLine, lastLine } from "../../scripts/lib/book-lines.mjs";
 
 const DIR = path.resolve("src/data/books");
 
@@ -54,6 +57,10 @@ function outline(b) {
     tags: src && Array.isArray(src.genre) ? src.genre.map(String) : [],
     chapters,
     first: opening(b.chapters[0], chapters[0] ? chapters[0].pages : [0]),
+    /* { text, ch, p, words } or null; the genre is the page's own
+       (bookFacts), so a play or a book of verse has neither. */
+    firstLine: firstLine({ ...b, genre: bookFacts(b, bookMeta[b.slug]).genre }),
+    lastLine: lastLine({ ...b, genre: bookFacts(b, bookMeta[b.slug]).genre }),
   };
 }
 

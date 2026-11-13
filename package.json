@@ -68,6 +68,7 @@
     "header-panels": "node scripts/check-header-panels.mjs",
     "endurance": "node scripts/check-endurance.mjs",
     "dictation": "node scripts/check-dictation.mjs",
+    "book-lines": "node scripts/check-book-lines.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",

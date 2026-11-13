@@ -1,0 +1,11 @@
+---
+pagination:
+  data: dailyPicks
+  size: 1
+  alias: dm
+permalink: "/data/daily/{{ dm.month }}.json"
+eleventyExcludeFromCollections: true
+---
+{#- Today's picks for one month (src/_data/dailyPicks.js; release 27): the
+    book, passage, fact and speech of each day, read by assets/js/today.js. -#}
+{{ dm.days | dump | safe }}

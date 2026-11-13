@@ -162,6 +162,9 @@ const sections = [
           { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
           { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
+          /* First and last lines of the books (release 27): one link, the
+             page switches between the two lists. */
+          { label: "First and last lines", href: "/first-lines/", keywords: "first lines last lines opening sentences closing sentences how books begin end famous openings" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
         ],
       },
