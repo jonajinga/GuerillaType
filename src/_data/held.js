@@ -16,5 +16,5 @@
      guide's words.
    - handGuide: the animated hand guide (release 17). Without it the
      practice page has no #tt-hands box, so nothing shows or keeps room. */
-export default { similar: true, passages: true, teasing: false, modifiers: false, rtl: false, handGuide: false };
+export default { similar: true, passages: true, teasing: true, modifiers: true, rtl: false, handGuide: false };
 

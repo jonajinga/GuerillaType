@@ -85,7 +85,7 @@ reason "modified"), and earns no speed achievement.
 | Shaking text | Shaking text | A small tremble, no flashing, under the motion warning, still with reduced motion. |
 | Turning letters | motion | Untyped letters turn in place. | yes; none with reduced motion |
 | A moving background | A moving background | Soft drifting bands, under the motion warning, still with reduced motion. |
-| Spoken words | listen | The browser's speech says each word as the cursor reaches it. | none |
+| Hear each word | listen | The browser's speech says each word as the cursor reaches it. | none |
 | Listen only | listen | The same, and a letter shows only once typed. | none |
 | Mirrored keys | layout | Each key of the number row and the three letter rows types the key across from it. | none |
 | No spaces | No spaces | The spaces stay in the text for the engine and a screen reader, and are passed for you as a sign no key types is, so the run stays measurable. |
@@ -97,7 +97,7 @@ of a test's words (random letters, symbols, characters, binary, hex,
 the two addresses, arrows, poems, Wikipedia, weak keys, common words
 more often), each of those with made-up words, mixed languages or a
 letter held back; any two that decide every letter's case; Morse code
-with anything that changes case, marks or numbers; spoken words with
+with anything that changes case, marks or numbers; hear each word with
 listen only; no spaces with underscores; mirrored keys with layout
 cycling; and swaying, turning and shaking text with one another.
 
@@ -122,7 +122,7 @@ undoes itself or hides every word.
 | Swaying text | Swaying text | Built 9 November 2026 under the motion warning, off by default, still with reduced motion. |
 | Spinning text | Turning text | The same: a slow full turn, under the motion warning, still with reduced motion. |
 | Words spoken aloud, not shown | Listen only | The browser's own speech; a browser that cannot speak says so in the caption. |
-| Words spoken aloud as well as shown | Spoken words | The same, with the words shown. |
+| Words spoken aloud as well as shown | Hear each word | The same, with the words shown. |
 | Spinning letters | Turning letters | Under the motion warning, still with reduced motion. |
 | Arrow keys in place of letters | Arrow keys | The arrow keys type arrow characters, so the engine reads them as any key. |
 | Random capitals | Random capitals | Letters capitalized at random, about one in three. |

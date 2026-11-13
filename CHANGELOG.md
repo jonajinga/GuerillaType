@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 16 (2026-11-13): thirty more modifiers, and teasing remarks
+
+- Thirty more test modifiers, 48 in all, in the wand on the mode bar and in Settings under Typing test. New kinds: text that moves (five, each behind a warning, and none moves when your device asks for less motion), words said aloud (**Hear each word** and **Listen only**, with your device's own voices), and changes to the keys (mirrored keys, no spaces, underscores for spaces). New word sources include all capitals, alternating case, random letters and characters, binary, hex, Morse code, ROT13, poems and Wikipedia articles. **No restart** turns off the restart keys during a run.
+- The modifier that speaks each word is named **Hear each word**, so it is not confused with Spoken words under Accessibility, which reads the text in more ways and with a voice you choose.
+- **Teasing remarks**, in Settings under After a run: a short joke about the run under the numbers. It teases the run, never you. Off by default.
+
 ## Release 15 (2026-11-13): book passages as very long quotes
 
 - A fifth quote length, **very long**: 983 passages of 400 to 2,000 characters from the books, stories and speeches on this site, each chosen to read well on its own. Choose it in the mode bar after quote. Each passage names the work it comes from.
