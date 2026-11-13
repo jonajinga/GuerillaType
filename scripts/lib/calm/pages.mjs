@@ -110,13 +110,16 @@ export const PAGES = [
  *   at      the sizes it is measured at, where the way in differs
  *
  * Borrowed from the gates that already reach these: check-bottom-bar
- * (the phone menu, the sheets), check-quick-menu (More and a quick
- * setting), check-rules-scope and check-modifiers (the two dialogs),
+ * (the phone menu, the sheets), check-quick-menu (More),
+ * check-mode-bar (Options), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
  * (Settings over the page, and its Sections sheet), check-header-panels
  * (Sound, on a computer and in the phone menu), check-search (search). */
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
+const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
+const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
+const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
 const phoneMenu = { press: "#tab-bar [data-tab='menu']", opens: "#phone-menu[open]" };
 const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
 
@@ -145,27 +148,33 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
   { slug: "open-more", name: "the test's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-more-menu",
     at: { 390: { depth: 1, steps: [moreMenu] }, 1440: { depth: 1, steps: [moreMenu] } } },
-  { slug: "open-quick-setting", name: "a quick setting in More (Background)", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-qs-background-list",
-    at: {
-      390: { depth: 2, steps: [moreMenu, { press: "#tt-qs-background", opens: "#tt-qs-background-list:not([hidden])" }] },
-      1440: { depth: 2, steps: [moreMenu, { press: "#tt-qs-background", opens: "#tt-qs-background-list:not([hidden])" }] },
-    } },
+  /* Options in the test bar (plans/quiet.md, S5): punctuation, numbers,
+     the word list, the rules and the modifiers. On a phone it is part
+     of the test's setup, above. Test rules and Modifiers open from it;
+     on a phone the sheet closes as the dialog opens, so one dialog is
+     open at a time. (Quick settings in More went on 13 November 2026.) */
+  { slug: "open-options", name: "Options, in the test bar", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-options-panel",
+    at: { 1440: { depth: 1, steps: [options] } } },
   { slug: "open-test-rules", name: "Test rules", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-rules-dialog",
     at: {
-      390: { depth: 2, steps: [moreMenu, { press: "#tt-rules-item", opens: "#tt-rules-dialog[open]" }] },
-      1440: { depth: 1, steps: [{ press: "#tt-rules", opens: "#tt-rules-dialog[open]" }] },
+      390: { depth: 2, steps: [testSetup, { press: "#tt-mode-sheet #tt-rules", opens: "#tt-rules-dialog[open]" }] },
+      1440: { depth: 2, steps: [options, { press: "#tt-rules", opens: "#tt-rules-dialog[open]" }] },
     } },
   { slug: "open-modifiers", name: "Modifiers", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mods-dialog",
     at: {
-      390: { depth: 2, steps: [moreMenu, { press: "#tt-mods-item", opens: "#tt-mods-dialog[open]" }] },
-      1440: { depth: 1, steps: [{ press: "#tt-mods", opens: "#tt-mods-dialog[open]" }] },
+      390: { depth: 2, steps: [testSetup, { press: "#tt-mode-sheet #tt-mods", opens: "#tt-mods-dialog[open]" }] },
+      1440: { depth: 2, steps: [options, { press: "#tt-mods", opens: "#tt-mods-dialog[open]" }] },
     } },
   { slug: "results-card", name: "the results card, after ten words", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results",
     at: { 390: { depth: 0, steps: [{ run: true }] }, 1440: { depth: 0, steps: [{ run: true }] } } },
+  /* The card's More menu (S8) holds Share, Details and Edit this card;
+     Details opens under the card when its row is pressed. */
+  { slug: "results-more", name: "the results card's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-card-menu",
+    at: { 390: { depth: 1, steps: [{ run: true }, cardMore] }, 1440: { depth: 1, steps: [{ run: true }, cardMore] } } },
   { slug: "results-details", name: "the results card's Details", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results-details",
     at: {
-      390: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
-      1440: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
+      390: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-card-details", opens: "#tt-results-details[open]" }] },
+      1440: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-card-details", opens: "#tt-results-details[open]" }] },
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {

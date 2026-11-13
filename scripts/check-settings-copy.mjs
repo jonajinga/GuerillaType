@@ -5,7 +5,7 @@
    A setting's name, its explanation and its choices are written once,
    in src/assets/js/util/settings-copy.js, and every place that shows
    them reads that file: the Settings page (through
-   src/_data/settingsCopy.js), Test rules, Quick settings, the header's
+   src/_data/settingsCopy.js), Test rules, the header's
    panels. This gate keeps it the only source.
 
      A. the data: every control with a default (util/settings-meta.js,
@@ -223,9 +223,9 @@ console.log("\nE. the other readers");
 {
   const data = read("src/_data/settingsCopy.js");
   chk(/from "\.\.\/assets\/js\/util\/settings-copy\.js"/.test(data), "src/_data/settingsCopy.js hands the file to the templates");
-  const qs = read("src/assets/js/pages/quick-settings.js");
-  chk(/import\("\.\.\/util\/settings-copy\.js"\)/.test(qs) && !/^import [^\n]*settings-copy\.js/m.test(qs) && (qs.match(/\b(?:named|title|choices?)\("/g) || []).length >= 35,
-    "Quick settings names its settings from it, and asks for it only when the menu opens");
+  /* Quick settings named its settings from it too, until it went on
+     13 November 2026 (plans/quiet.md, S3). */
+  chk(!existsSync(join(ROOT, "src/assets/js/pages/quick-settings.js")), "Quick settings is gone, so nothing else in the test's menu names a setting");
   const hp = read("src/assets/js/header-panels.js");
   chk(/from "\.\/util\/settings-copy\.js"/.test(hp) && (hp.match(/\$\{(?:named|titleOf)\("/g) || []).length >= 8, "the header's panels name their settings from it");
   const rules = read("src/_includes/partials/practice/shell/test-rules.njk");

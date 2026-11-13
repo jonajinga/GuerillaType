@@ -360,8 +360,8 @@ console.log("C. Shape, labels and key count");
   await ctx.close();
 }
 
-/* ---- D. Settings, Quick settings, the profile, sync and the first paint ---- */
-console.log("D. Settings, Quick settings, the profile, sync and the first paint");
+/* ---- D. Settings, the profile, sync and the first paint ---- */
+console.log("D. Settings, the profile, sync and the first paint");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await newPage(ctx);
@@ -415,21 +415,7 @@ console.log("D. Settings, Quick settings, the profile, sync and the first paint"
   await p.waitForTimeout(200);
   const ft2 = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
   chk(ft2.kv === G.viewBoxFor("qwertz", look) && ft2.kl === G.boxKey("qwertz", look), "D. a new layout in Settings gives the first paint its box too", JSON.stringify([ft2.kv, ft2.kl]));
-  /* Quick settings. */
-  await p.goto(BASE + "/practice/?mode=time&duration=30");
-  await ready(p);
-  await p.click("#tt-more");
-  await p.click("#tt-qs-keyboard");
-  await p.waitForTimeout(150);
-  const qs = await p.evaluate(() => [...document.querySelectorAll("#tt-qs-keyboard-list [data-qs-id]")].map((b) => b.dataset.qsId));
-  const wantQs = [...G.KB_SHAPES.map((v) => "shape:" + v), ...G.KB_LABELS.map((v) => "labels:" + v), ...G.KB_KEYS.map((v) => "keys:" + v)];
-  chk(wantQs.every((id) => qs.includes(id)), "D. Quick settings' On-screen keyboard list has every shape, label style and key count", qs.join(" "));
-  for (const id of ["shape:matrix", "labels:shift", "keys:full"]) { await p.click(`[data-qs-id="${id}"]`); await p.waitForTimeout(120); }
-  const viaQuick = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences);
-  chk(viaQuick.keyboardShape === "matrix" && viaQuick.keyboardLabels === "shift" && viaQuick.keyboardKeys === "full", "D. Quick settings writes the very fields Settings writes, with the same values", JSON.stringify([viaQuick.keyboardShape, viaQuick.keyboardLabels, viaQuick.keyboardKeys]));
-  const checked = await p.evaluate(() => ["shape:matrix", "labels:shift", "keys:full"].map((id) => document.querySelector(`[data-qs-id="${id}"]`).getAttribute("aria-checked")).join(","));
-  chk(checked === "true,true,true", "D. and shows them chosen", checked);
-  await p.keyboard.press("Escape");
+  /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
   await p.keyboard.press("Escape");
   await p.waitForTimeout(500);
   const redrawn = await p.evaluate(() => document.getElementById("tt-live-keyboard").dataset.shape + "/" + document.getElementById("tt-live-keyboard").dataset.keys);
@@ -644,16 +630,14 @@ console.log("E. The typing keyboard");
     await p.waitForTimeout(300);
     const closed = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly, active: document.activeElement && document.activeElement.id, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}").tk }));
     chk(!closed.kb && closed.pref === false && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
-    /* Quick settings turns it back on. */
-    await p.click("#tt-more");
-    await p.click("#tt-qs-keyboard");
-    await p.waitForTimeout(150);
-    await p.click('[data-qs-id="kb:type"]');
-    await p.keyboard.press("Escape");
-    await p.keyboard.press("Escape");
+    /* Turned back on (in Settings; Quick settings did it from the test
+       until 13 November 2026), the next test is drawn with it. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.mobileKeyboard = true; return pr; }); });
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
     await p.waitForTimeout(600);
     const back = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard }));
-    chk(back.kb && back.pref === true, "E. Quick settings' Type on it by touch turns it back on, and the test is drawn with it", JSON.stringify(back));
+    chk(back.kb && back.pref === true, "E. turned back on, the test is drawn with it", JSON.stringify(back));
     /* The first paint keeps the phone's keyboard closed from the first tap. */
     await p.goto(BASE + "/practice/?mode=time&duration=30");
     const early = await p.evaluate(() => ({ im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").hasAttribute("readonly") }));

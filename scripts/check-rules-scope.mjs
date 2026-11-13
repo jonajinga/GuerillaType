@@ -45,6 +45,8 @@
    Usage: node scripts/check-rules-scope.mjs                  (node half)
           BASE_URL=http://127.0.0.1:8765 npm run rules-scope  (both) */
 import { readFileSync } from "node:fs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openOptions } from "./lib/test-bar.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
@@ -324,6 +326,7 @@ console.log("\nG. Test rules and Settings write the same field");
 await prefs(STRICT);
 await open("/practice/?mode=time&duration=30");
 {
+  await openOptions(page);
   await page.click("#tt-rules");
   await page.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
   const dlg = await page.evaluate(() => {
@@ -357,6 +360,7 @@ await open("/practice/?mode=time&duration=30");
   chk(same(R.failRulesAlso(p2.preferences.failRulesAlso), { drills: true }), "Settings writes the same field: drills on, lessons off", JSON.stringify(p2.preferences.failRulesAlso));
   await page.goto(B + "/practice/?mode=time&duration=30");
   await page.waitForSelector('#tt-stage[data-state="ready"]');
+  await openOptions(page);
   await page.click("#tt-rules");
   await page.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
   const back = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#tt-rules-dialog input[name="failRulesAlso"]')].map((b) => [b.value, b.checked])));

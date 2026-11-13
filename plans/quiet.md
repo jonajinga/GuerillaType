@@ -111,7 +111,7 @@ There is no phase 5. Words are cut with each surface as it is rebuilt, not in a 
 
 ## 5. The gate: `npm run calm`
 
-`scripts/check-calm.mjs` opens every kind of page (`scripts/lib/calm/pages.mjs`, one address for each, marked with the builds that have it) as a new visitor at 390x844 (touch, a mobile viewport) and at 1440x900. It also opens what sits over a page, a press at a time, the way a person reaches it: the phone menu, search, the tab bar's sheets, the header's Library panel, Sound, the test's setup on a phone, the test's More menu and a quick setting in it, Test rules, Modifiers, the results card after a ten-word run and its Details, Settings opened over the page, and its Sections sheet. Each of those is measured by itself.
+`scripts/check-calm.mjs` opens every kind of page (`scripts/lib/calm/pages.mjs`, one address for each, marked with the builds that have it) as a new visitor at 390x844 (touch, a mobile viewport) and at 1440x900. It also opens what sits over a page, a press at a time, the way a person reaches it: the phone menu, search, the tab bar's sheets, the header's Library panel, Sound, the test's setup on a phone, Options in the test bar, the test's More menu, Test rules, Modifiers, the results card after a ten-word run, its More menu and its Details, Settings opened over the page, and its Sections sheet. Each of those is measured by itself.
 
 It runs in both builds; release-check runs it against each, and so does any `--changed` run. It takes about two minutes a build, four pages at a time in one browser.
 

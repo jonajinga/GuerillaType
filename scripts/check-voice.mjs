@@ -20,9 +20,8 @@
      C. the menus (src/_data/navigation.js): the header and its panels,
         the bottom bar, the phone menu and the footer;
      D. the practice page's toolbar, tooltips, mode bar and keyboard;
-     E. the short list of keyboard shortcuts that ? opens, and Quick
-        settings in the test's More menu (they took the place of the
-        "How it works" window on 1 November 2026);
+     E. the short list of keyboard shortcuts that ? opens (it took the
+        place of the "How it works" window on 1 November 2026);
      F. every toast, confirmation, prompt, and error a reader sees;
      G. the results card;
      H. every other page and template, front matter and macro
@@ -33,7 +32,7 @@
         account scripts (1 November 2026): not only their messages, as
         in F, but their table cells, tooltips, empty states and labels;
      N. the words of every setting (src/assets/js/util/settings-copy.js,
-        13 November 2026): the Settings page, Test rules, Quick settings
+        13 November 2026): the Settings page, Test rules
         and the header's panels print each name, explanation and choice
         from that file, so they are read there, and its headings are
         read with the other headings in K.
@@ -262,8 +261,8 @@ area("their labels and tooltips keep the voice", ["typing-shell", "live-stats", 
   return [p, templateCopy(pageSource(p, read))];
 }));
 
-console.log("\nE. the shortcuts list and Quick settings");
-area("the keyboard shortcuts list and Quick settings keep the voice", ["src/assets/js/shortcuts.js", "src/assets/js/pages/quick-settings.js"].map((p) => [p.replace("src/assets/js/", ""), strings(read(p)).filter(isCopy).map(htmlText).join("\n")]));
+console.log("\nE. the shortcuts list");
+area("the keyboard shortcuts list keeps the voice", ["src/assets/js/shortcuts.js"].map((p) => [p.replace("src/assets/js/", ""), strings(read(p)).filter(isCopy).map(htmlText).join("\n")]));
 
 console.log("\nF. messages, confirmations and errors");
 {

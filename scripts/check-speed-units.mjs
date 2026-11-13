@@ -224,27 +224,8 @@ console.log("\nC. Settings");
   await ctx.close();
 }
 
-/* ── D ── */
-console.log("\nD. Quick settings");
-{
-  const { ctx, p } = await context();
-  await p.goto(B + "/privacy/");
-  await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await practiceReady(p);
-  await p.click("#tt-more");
-  await p.waitForTimeout(200);
-  await p.click("#tt-qs-readouts");
-  await p.waitForTimeout(200);
-  const opts = await p.evaluate(() => [...document.querySelectorAll('#tt-qs-readouts-list [data-qs-id^="unit:"]')].map((o) => ({ id: o.dataset.qsId, on: o.getAttribute("aria-checked"), text: o.textContent.trim() })));
-  chk(opts.map((o) => o.text).join(",") === "wpm,cpm,wps,cps,wph" && opts[0].on === "true", "D. Live readouts lists the five units, wpm checked", JSON.stringify(opts.map((o) => o.text + ":" + o.on)));
-  await p.click('[data-qs-id="unit:cps"]');
-  await p.waitForTimeout(300);
-  const after = await p.evaluate(() => ({ label: document.querySelector("#tt-live .live-stats__metric--wpm .live-stats__label").textContent, reserve: document.querySelector("#tt-live [data-live='wpm']").getAttribute("data-reserve"), mirror: localStorage.getItem("tt:speed-unit"), checked: document.querySelector('[data-qs-id="unit:cps"]').getAttribute("aria-checked") }));
-  const pr = await prof(p);
-  chk(pr.preferences.speedUnit === "cps" && after.mirror === "cps", "D. a choice saves the unit, as Settings does", JSON.stringify([pr.preferences.speedUnit, after.mirror]));
-  chk(after.label === "cps" && after.reserve === "00.0" && after.checked === "true", "D. and the readout is in cps at once, with room for its number", JSON.stringify(after));
-  await ctx.close();
-}
+/* ── D ── was Quick settings, which offered the five units under Live
+   readouts until it went on 13 November 2026 (plans/quiet.md, S3). ── */
 
 /* ── E, F, G, H in cps, one browser ── */
 console.log("\nE, F. a run in cps");

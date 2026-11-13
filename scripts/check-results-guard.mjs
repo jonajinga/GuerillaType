@@ -56,7 +56,10 @@ const cardState = (p) => p.evaluate(() => {
     state: document.getElementById("tt-stage").dataset.state,
     guard: !!r && r.hasAttribute("data-guard"),
     actionsOpacity: acts ? Number(getComputedStyle(acts).opacity) : null,
-    editOpacity: r && r.querySelector(".results__edit") ? Number(getComputedStyle(r.querySelector(".results__edit")).opacity) : null,
+    /* More, which holds Share, Details and Edit this card, is one of
+       the actions (plans/quiet.md, S8), so it is dimmed with them. */
+    moreOpacity: r && r.querySelector("#tt-card-more") ? Number(getComputedStyle(r.querySelector("#tt-card-more").closest(".results__actions")).opacity) : null,
+    menuOpen: !!r && !!r.querySelector("#tt-card-menu") && !r.querySelector("#tt-card-menu").hidden,
     anim: r ? getComputedStyle(r).animationName : "",
   };
 });
@@ -165,13 +168,13 @@ console.log("\nF. any layout keeps the guard");
   const { ctx, p } = await openTest();
   await finishRun(p);
   const s0 = await cardState(p);
-  chk(s0.guard && s0.editOpacity !== null && s0.editOpacity < 0.9, "F. Edit is dimmed while the card is guarded", String(s0.editOpacity));
-  const box = await p.evaluate(() => { const r = document.getElementById("tt-card-edit").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  chk(s0.guard && s0.moreOpacity !== null && s0.moreOpacity < 0.9, "F. More, which holds Edit this card, is dimmed while the card is guarded", String(s0.moreOpacity));
+  const box = await p.evaluate(() => { const r = document.getElementById("tt-card-more").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.mouse.click(box.x, box.y);
   await p.waitForTimeout(300);
   const s1 = await cardState(p);
   const open = await p.evaluate(() => !!document.querySelector(".gt-panel[open]"));
-  chk(s1.shown && !open, "F. a click on Edit in that moment does nothing", JSON.stringify({ ...s1, open }));
+  chk(s1.shown && !open && !s1.menuOpen, "F. a click on More in that moment does nothing", JSON.stringify({ ...s1, open }));
   await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((pr) => { pr.preferences.resultsCard = "custom"; pr.preferences.cardParts = ["actions:off", "chart", "details"]; return pr; });

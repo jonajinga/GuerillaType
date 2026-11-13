@@ -5326,6 +5326,22 @@ function wireCardMenu() {
     const item = e.target.closest(".more-menu__item");
     if (!item) return;
     closeCardMenu(false);
+    /* Share opens its sheet (share/share-sheet.js), which gives focus
+       back to what opened it when it closes; that row is in the closed
+       menu by then, so focus goes to More, which holds it. */
+    if (item.id === "tt-share") {
+      let tries = 0;
+      const watch = () => {
+        const sheet = document.querySelector("dialog.share-sheet[open]");
+        if (!sheet) { if (++tries < 40 && btn.isConnected) setTimeout(watch, 50); return; }
+        sheet.addEventListener("close", () => setTimeout(() => {
+          const a = document.activeElement;
+          if (btn.isConnected && (!a || a === document.body || a === item)) btn.focus({ preventScroll: true });
+        }, 0), { once: true });
+      };
+      watch();
+      return;
+    }
     if (item.id !== "tt-card-details") return;
     const details = document.getElementById("tt-results-details");
     if (!details) return;
@@ -6122,7 +6138,13 @@ function bindModeBar() {
     if (e.target.closest("#tt-options")) { toggleOptions(); return; }
     const decor = e.target.closest("#tt-punct, #tt-nums");
     /* Focus stays on the switch, so the other one can be set too. */
-    if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", true); return; }
+    if (decor) {
+      /* The new test takes the keyboard for a moment as it is drawn;
+         Options stays open through that. */
+      optionsHold = true;
+      Promise.resolve(window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", true)).finally(() => { optionsHold = false; });
+      return;
+    }
     /* A dialog takes the panel's place; focus comes back to Options
        (or, from the phone sheet, to the button that opens it). */
     if (e.target.closest("#tt-rules")) { closeOptions(false); openRules(optionsBtn, viaKeyboard); return; }
@@ -6162,6 +6184,7 @@ function bindModeBar() {
    panel is always shown (test-bar.css) and the button is not there. */
 const optionsBtn = document.getElementById("tt-options");
 const optionsPanel = document.getElementById("tt-options-panel");
+let optionsHold = false;
 function closeOptions(returnFocus) {
   if (!optionsPanel || optionsPanel.hidden) return;
   optionsPanel.hidden = true;
@@ -6185,7 +6208,7 @@ if (optionsBtn && optionsPanel) {
   /* Focus that leaves for the text (a key typed) or for anything else
      closes it; a native list that is open keeps the focus inside. */
   group.addEventListener("focusout", (e) => {
-    if (e.relatedTarget && !group.contains(e.relatedTarget)) closeOptions(false);
+    if (!optionsHold && e.relatedTarget && !group.contains(e.relatedTarget)) closeOptions(false);
   });
   document.addEventListener("pointerdown", (e) => {
     if (!optionsPanel.hidden && !group.contains(e.target)) closeOptions(false);

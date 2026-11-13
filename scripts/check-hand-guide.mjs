@@ -25,8 +25,9 @@
      C. Phones: at 320, 390 and 430 px it fits the width, sits under
         the text, is no taller than 120 px and makes no sideways scroll;
         lesson 1 loads with no layout shift.
-     D. Settings and Quick settings: the list with its default, saved,
-        found by search; Quick settings offers it.
+     D. Settings: the list with its default, saved, found by search.
+        (Quick settings offered it too, until it went on 13 November
+        2026: plans/quiet.md, S3.)
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-hand-guide.mjs
           (npm run hand-guide; needs _site served, an OG_SKIP=1 build is
@@ -130,7 +131,7 @@ if (!BASE) {
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 /* Held for release 17 (src/_data/held.js): until then, a first lesson
-   has no hands, no room kept for them, and Quick settings no row. */
+   has no hands and no room kept for them. */
 {
   const { pathToFileURL: toUrl } = await import("node:url");
   const held = (await import(toUrl(new URL("../src/_data/held.js", import.meta.url).pathname).href)).default;
@@ -336,7 +337,7 @@ console.log("C. Phones");
   }
 }
 
-/* ---- D. Settings and Quick settings ---- */
+/* ---- D. Settings ---- */
 console.log("D. Settings");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -359,18 +360,6 @@ console.log("D. Settings");
   await p.waitForTimeout(400);
   const found = await p.evaluate(() => { const r = document.getElementById("pref-handGuide").closest(".settings__row"); return !!r && !r.hidden && r.offsetParent !== null; });
   chk(found, "searching for hands finds it");
-  await p.goto(BASE + "/practice/?mode=time&duration=30");
-  await ready(p);
-  await p.click("#tt-more");
-  await p.click("#tt-qs-keyboard");
-  await p.waitForTimeout(150);
-  const ids = await p.evaluate(() => [...document.querySelectorAll("#tt-qs-keyboard-list [data-qs-id]")].map((b) => b.dataset.qsId));
-  await p.click('[data-qs-id="hands:off"]');
-  await p.waitForTimeout(150);
-  const viaQuick = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.handGuide);
-  const qs = ["hands:lessons", "hands:on", "hands:off"].every((id) => ids.includes(id)) && viaQuick === "off";
-  chk(qs, "Quick settings offers the hand guide beside the on-screen keyboard, and saves the same field", `${ids.join(" ")} ${viaQuick}`);
-  await p.keyboard.press("Escape");
   await ctx.close();
 }
 

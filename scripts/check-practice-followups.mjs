@@ -287,7 +287,10 @@ const readSession = (pg) => pg.evaluate(() => {
   }, KEY.toString());
 
   await runToTheEnd();
-  chk(await page.isVisible("#tt-share"), "B. the results card has a Share button");
+  /* Since the quiet redesign (plans/quiet.md, S8) Share and Details are
+     rows of the card's More menu: Tab reaches More, Enter opens it on
+     Share, and the arrows reach Details. */
+  chk(!!(await page.$("#tt-card-menu #tt-share")) && await page.isVisible("#tt-card-more"), "B. the results card has Share, in its More menu");
 
   /* B0. The card takes the keyboard when it appears, and Tab walks it.
      Nothing here uses page.focus(): a user cannot call that, and using
@@ -322,8 +325,7 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(JSON.stringify(walked) === JSON.stringify(cardOrder),
     "B. Tab alone walks every action in the card, in order",
     `walked ${JSON.stringify(walked)} wanted ${JSON.stringify(cardOrder)}`);
-  chk(walked.includes("card/tt-share"), "B. Share is reachable by Tab alone");
-  chk(walked.includes("card/SUMMARY:Details"), "B. so is the card's Details section", JSON.stringify(walked));
+  chk(walked.includes("card/tt-card-more"), "B. More, which holds Share and Details, is reachable by Tab alone", JSON.stringify(walked));
   chk(walked.some((k) => /^card\/.*(Next test|Next segment|Next page|Next quote|Back to|All )/.test(k)),
     "B. and so is the next/back action", JSON.stringify(walked));
   chk(walked.every((k) => k.startsWith("card/")), "B. and Tab never left the card", JSON.stringify(walked));
@@ -357,8 +359,10 @@ const readSession = (pg) => pg.evaluate(() => {
     for (let i = at; i > to; i--) await page.keyboard.press("Shift+Tab");
     at = to;
   };
-  await tabTo("tt-share");
-  chk((await active()).id === "tt-share", "B. Tab reaches the Share button");
+  await tabTo("tt-card-more");
+  chk((await active()).id === "tt-card-more", "B. Tab reaches More");
+  await page.keyboard.press("Enter");
+  chk((await active()).id === "tt-share", "B. Enter opens it, on Share", JSON.stringify(await active()));
   await page.keyboard.press("Enter");
   /* Each step waits for the sheet to open or close, not a fixed 300 or
      400 ms. Closing waits for the dialog's close event, whose handler
@@ -379,14 +383,16 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); window.__sheetClosed = d ? new Promise((r) => d.addEventListener("close", () => setTimeout(r, 0), { once: true })) : null; });
   await page.keyboard.press("Escape");
   await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
-  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-card-more"; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !d || !d.open;
   }), "B. Escape closes the sheet");
-  chk((await active()).id === "tt-share", "B. and focus comes back to the Share button", JSON.stringify(await active()));
+  chk((await active()).id === "tt-card-more", "B. and focus comes back to More, which holds Share", JSON.stringify(await active()));
 
   // B3. Space activates it too -- a button's other keyboard press.
+  await page.keyboard.press(" ");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "tt-share", null, { timeout: 2000 }).catch(() => {});
   await page.keyboard.press(" ");
   await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
@@ -396,7 +402,7 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); window.__sheetClosed = d ? new Promise((r) => d.addEventListener("close", () => setTimeout(r, 0), { once: true })) : null; });
   await page.keyboard.press("Escape");
   await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
-  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-card-more"; }, null, { timeout: 5000 }).catch(() => {});
 
   // B4. Enter on Details opens it, and Tab then reaches Send feedback,
   //     which Enter presses. Send feedback lives in Details since the
@@ -404,12 +410,15 @@ const readSession = (pg) => pg.evaluate(() => {
   //     test filled in since the contact page of the same day.
   const fbSel = '#tt-results button[onclick*="openFeedbackModal"]';
   chk(!(await page.isVisible(fbSel)), "B. Send feedback is not on the first screen, with Details closed");
-  /* Tab from the Share button, which still has focus after Escape. */
-  await tabTo("SUMMARY:Details");
-  chk((await active()).key === "card/SUMMARY:Details", "B. Tab reaches Details", JSON.stringify((await active()).key));
+  /* From More, which still has focus after Escape: Enter opens the
+     menu, Down reaches Details, and Enter opens it. */
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  chk((await active()).id === "tt-card-details", "B. Down in More reaches Details", JSON.stringify((await active()).key));
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
   chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on Details opens it");
+  chk((await active()).key === "card/SUMMARY:Details", "B. and focus is on its heading", JSON.stringify((await active()).key));
   chk(await page.isVisible(fbSel), "B. and the card's Send feedback button is there");
   /* The replay in Details is built as it opens; count after it is in. */
   await page.waitForSelector("#tt-results-replay [data-replay]", { timeout: 5000 }).catch(() => {});

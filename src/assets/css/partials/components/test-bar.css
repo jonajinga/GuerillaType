@@ -159,6 +159,14 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .mode-bar__opt[aria-checked="true"],
 .mode-bar__opt[aria-expanded="true"]{color:var(--accent);background-color:var(--bg-2)}
 
+/* Between 1024 and 1200 px the choices sit a little closer, so a quote
+   test, with five lengths and its own three actions, stays on one line. */
+@media (max-width:1199.98px){
+  .test-bar__modes .mode-bar__opt{padding:0 .3rem}
+  .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
+  .test-bar__modes .mode-bar__divider{margin:0 2px}
+}
+
 /* Zen, adaptive and letters, after a thin line: practice the bar also
    starts (the owner's decision of 1 November 2026). */
 .mode-bar__divider{display:inline-block;flex:none;width:1px;height:16px;margin:0 4px;background:var(--rule-soft)}

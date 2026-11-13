@@ -33,7 +33,7 @@
      D. Highlight: off, the current word, and the next one, two or three
         words, drawn on the band with no letter moving and no layout
         shift; the first paint has it; an old profile's true is the
-        current word; Quick settings writes it.
+        current word.
      E. Settings and Test rules: each control has its default, writes
         the profile, comes back after a reload, counts as changed and
         resets; search finds each by other words; Test rules writes the
@@ -501,17 +501,6 @@ console.log("\nD. Highlight");
   const old = await bands();
   chk(old.look === "word", "D. an old profile's true is the current word", old.look);
 
-  /* Quick settings writes the same field. */
-  await page.click("#tt-more");
-  await page.waitForTimeout(200);
-  await page.evaluate(() => [...document.querySelectorAll("#tt-qs .qs-item__open")].find((b) => /How the text looks/.test(b.textContent)).click());
-  await page.waitForTimeout(200);
-  const radios = await page.evaluate(() => [...document.querySelectorAll('[data-qs-id^="hl:"]')].map((b) => [b.dataset.qsId, b.getAttribute("aria-checked")]));
-  chk(same(radios.map((r) => r[0]), ["hl:off", "hl:current", "hl:next", "hl:next2", "hl:next3"]) && radios.find((r) => r[0] === "hl:current")[1] === "true", "D. Quick settings offers the five, with the current word checked", JSON.stringify(radios));
-  await page.click('[data-qs-id="hl:next3"]');
-  await page.waitForTimeout(200);
-  chk((await profile()).preferences.highlightWord === "next3", "D. and choosing one writes the profile", (await profile()).preferences.highlightWord);
-  await page.keyboard.press("Escape");
 }
 
 /* ---- E. Settings ---- */

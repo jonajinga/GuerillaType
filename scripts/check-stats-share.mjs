@@ -446,7 +446,7 @@ await waitOr((t) => page.waitForSelector(".tt-char", { timeout: t }), "B. the qu
 await page.click(".tt-stage").catch(() => {});
 await typeRealRun();
 await page.keyboard.press("Escape");
-await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), "B. the card is up after Esc");
+await waitOr((t) => page.waitForSelector("#tt-share", { state: "attached", timeout: t }), "B. the card is up after Esc");
 const quoteCardSrc = qOf(await page.getAttribute("#tt-share", "data-share-short-url")).get("src");
 const quoteSession = await newestSession();
 chk(await waitForReplay(quoteSession.id) > 0, "B. the quote run's keystrokes reached the store");
@@ -495,7 +495,7 @@ for (const [url, want, label] of [
   await page.click(".tt-stage").catch(() => {});
   await typeRealRun();
   await page.keyboard.press("Escape");
-  const carded = await page.waitForSelector("#tt-share", { timeout: 12000 }).then(() => true).catch(() => false);
+  const carded = await page.waitForSelector("#tt-share", { state: "attached", timeout: 12000 }).then(() => true).catch(() => false);
   if (!carded) { chk(false, `B2. ${label}: the card came up after Esc`); continue; }
   const cardSrc = qOf(await page.getAttribute("#tt-share", "data-share-short-url")).get("src");
   const cardOk = qOf(await page.getAttribute("#tt-share", "data-share-short-url")).get("ok");
@@ -617,7 +617,7 @@ await page.goto(`${B}/practice/?mode=custom&custom=${CORPUS_TEXT_ID}&seg=0`, { w
     await page.click(".tt-stage").catch(() => {});
     await typeRealRun();
     await page.keyboard.press("Escape");
-    await page.waitForSelector("#tt-share", { timeout: 12000 }).catch(() => {});
+    await page.waitForSelector("#tt-share", { state: "attached", timeout: 12000 }).catch(() => {});
     const sess = await newestSession();
     await waitForReplay(sess.id);
     const rec = await page.evaluate(async (id) => {

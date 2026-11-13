@@ -44,6 +44,8 @@
    Usage: node scripts/check-modifiers.mjs                  (node half)
           BASE_URL=http://127.0.0.1:8780 npm run modifiers  (both) */
 import { readFileSync, existsSync } from "node:fs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openOptions } from "./lib/test-bar.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
@@ -482,6 +484,7 @@ try {
   {
     const { ctx, p } = await open("/practice/?mode=time&duration=30", { viewport: { width: 1024, height: 768 } });
     await ready(p);
+    await openOptions(p);
     await p.click("#tt-mods");
     await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
     chk(await p.evaluate(() => document.getElementById("tt-mods-dialog").open && document.getElementById("tt-mods").getAttribute("aria-expanded") === "true"), "the wand opens the dialog");
@@ -521,6 +524,7 @@ try {
     await ctx.close();
     const st = await open("/practice/?mode=quote&quote=short", { prefs: { modifiers: { backward: true, memory: true } } });
     await ready(st.p);
+    await openOptions(st.p);
     await st.p.click("#tt-mods");
     const idle = await st.p.evaluate(() => [...document.querySelectorAll("#tt-mods-form [data-mod] .mods-row__idle")].filter((e) => !e.hidden).map((e) => e.textContent));
     chk(idle.includes("A quote keeps its own words."), "on a quote, a words modifier says it does nothing here", idle.join(" | "));

@@ -505,8 +505,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 
   /* What must be there instead -- exact strings, so a sweep cannot pass
      by deleting the eyebrows altogether. */
-  chk(js.includes('<p class="results__eyebrow">Finished</p>'),
-      "J2 the eyebrow is exactly >Finished< (copy plan glossary: no \"session\")");
+  /* Since the quiet redesign (plans/quiet.md, S8) the card has no
+     eyebrow at all: the numbers come first, and its heading is for a
+     screen reader. */
+  chk(!js.includes("results__eyebrow") && js.includes('<h2 class="results__heading sr-only">Here\'s how you did</h2>'),
+      "J2 the card has no eyebrow, and its heading (no \"session\") is for a screen reader");
   /* Since the results card of 31 October (plans/app.md, decision 22)
      the new achievements are one line, "3 new achievements", that
      opens to the ones the run earned. */
@@ -571,13 +574,17 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
        matches the fixed markup cannot measure the defect. */
     const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
       .find((e) => e.textContent.trim() === "Keys that slowed you down") || null;
-    const eb = vis(".results__eyebrow");
+    /* The label under a number stands where the eyebrow stood: the
+       card's small muted words, which the weak-keys label must match. */
+    const eb = vis("#tt-results .results__head .results__label");
+    const intro = [...document.querySelectorAll("#tt-results .results__intro > *")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 2).map((e) => e.textContent.trim());
     const ach = vis(".results__achievements-eyebrow");
     return {
       weakHasClass: lbl ? lbl.classList.contains("results__weaklabel") : null,
       hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
       meta: vis(".results__meta") ? vis(".results__meta").textContent.trim() : "",
       eyebrow: eb ? eb.textContent.trim() : null,
+      intro,
       eyebrowStyle: styleOf(eb),
       weak: lbl ? lbl.textContent.trim() : null,
       weakStyle: styleOf(lbl),
@@ -589,10 +596,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(card.hidden === false, "J3 a real 15 s run shows the results card", `hidden=${card.hidden}`);
   chk(!/flagged/.test(card.meta), "J3 the run was not flagged suspect", card.meta);
 
-  chk(card.eyebrow === "Finished",
-      "J3 the eyebrow renders exactly Finished", JSON.stringify(card.eyebrow));
-  chk(card.eyebrow !== null && !/^[—–-]/.test(card.eyebrow),
-      "J3 the eyebrow has no leading dash", JSON.stringify(card.eyebrow));
+  chk(card.intro.length === 0 && card.eyebrow === "accuracy",
+      "J3 no words stand above the numbers, and a number's label is a plain word", JSON.stringify([card.intro, card.eyebrow]));
 
   chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
   chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
@@ -609,7 +614,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     chk(!(card.weakStyle.ls / card.weakStyle.size > 0.02),
         "J3 the weak-keys label is not tracked out", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
     chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
-        "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
+        "J3 the weak-keys label is the same muted ink as a number's label", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
     chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));
   }
 
