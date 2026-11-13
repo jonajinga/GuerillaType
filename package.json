@@ -190,7 +190,8 @@
     "release-check": "node scripts/release-check.mjs",
     "swipe": "node scripts/check-swipe.mjs",
     "texts-extras": "node scripts/check-texts-extras.mjs",
-    "calm": "node scripts/check-calm.mjs"
+    "calm": "node scripts/check-calm.mjs",
+    "anchors": "node scripts/check-anchors.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
