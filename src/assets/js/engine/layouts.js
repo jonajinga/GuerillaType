@@ -113,9 +113,12 @@ function build(entry) {
   for (const code of Object.keys(entry.extra || {})) {
     extra[code] = { base: entry.extra[code][0], shift: entry.extra[code][1], finger: 8, row: 3 };
   }
+  /* A key the layout leaves blank (a modifier, on Neo) types nothing:
+     its cap is drawn empty and emulation passes it by. */
+  for (const code of entry.blank || []) if (codes[code]) { codes[code].base = ""; codes[code].shift = ""; }
   return {
     id: entry.id, name: entry.name, family: entry.family, note: entry.note || "",
-    form: entry.intl ? "iso" : "ansi", dead: entry.dead || "", codes, extra,
+    form: entry.intl ? "iso" : "ansi", dead: entry.dead || "", deadMap: entry.deadMap || {}, codes, extra,
   };
 }
 

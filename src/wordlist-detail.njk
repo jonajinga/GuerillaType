@@ -56,7 +56,7 @@ eleventyComputed:
     </label>
     <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite">{{ list.count | num }} words</p>
   </div>
-  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}>
+  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
     {% for w in list.words %}<li class="wordlist-detail__word">{{ w }}</li>{% endfor %}
   </ul>
 </section>

@@ -170,9 +170,12 @@ const DEFAULT_PREFERENCES = {
   /* Its look (the owner's request of 2 November 2026), read through
      keyboardLook() in viz/keyboard-geometry.js, which turns anything
      else into these defaults: the board the site always drew. */
-  keyboardShape: "staggered", // staggered | split | matrix | split-matrix
+  keyboardShape: "staggered", // staggered | split | matrix | split-matrix | alice | steno | steno-matrix
   keyboardLabels: "lower",    // lower | upper | blank | shift
   keyboardKeys: "numbers",    // letters | numbers | full
+  /* The layout it draws: "" follows the keyboard layout (drawnLayout()
+     in viz/keyboard-geometry.js); a layout id draws that one instead. */
+  keyboardLayout: "",
   /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
      util/mods-pref.js). None on: a map of switches, one per modifier,
      so sync settles each one on its own. The choices below are

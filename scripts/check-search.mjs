@@ -363,9 +363,11 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   const outside = await p.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement && document.activeElement.id }));
   chk(!outside.open && outside.focus === "header-search", "F. a click on the dimmed page closes it, focus back on Search", JSON.stringify(outside));
 
-  /* D. Enter opens the highlighted result. */
+  /* D. Enter opens the highlighted result. "Privacy" alone now finds
+     Settings' Privacy section first (release 11), so the query names
+     the page. */
   await p.click("#header-search");
-  await p.keyboard.type("Privacy");
+  await p.keyboard.type("privacy policy");
   await p.waitForTimeout(400);
   await Promise.all([p.waitForURL(/\/privacy\/$/, { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
   chk(/\/privacy\/$/.test(p.url()), "D. Enter opens the highlighted result", p.url());

@@ -208,6 +208,8 @@ function buildSvg(layoutName) {
       attrs["data-base"] = cap.base;
       attrs["data-shift"] = cap.shift;
     }
+    /* Alice turns each half inward (keyboard-geometry.js). */
+    if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
     if (cap.notch) {
       /* The tall ISO Enter: full width in the top row, narrower below. */

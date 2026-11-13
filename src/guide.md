@@ -187,7 +187,7 @@ The [games page](/games/) holds the site's four typing games, and each keeps you
 
 In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race). Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard). A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
-Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
+Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
 
 ## Test behavior
 
@@ -628,7 +628,7 @@ The pool the engine pulls from in **time**, **words**, **zen**, **adaptive** and
 - **British spelling**, under the word list, shows an English list's words in British spelling in timed, word, zen, and adaptive tests: `colour`, `organise`, `centre`, `travelled`. A word whose spelling depends on its meaning, such as `practice` or `check`, stays as it is. A test in British spelling is a setup of its own, with its own personal bests. The spellings come from VarCon, by Kevin Atkinson and Benjamin Titze.
 {#- The count, the names and the number with a 5k come from src/_data/languagesShown.js: lists held back are not counted. -#}
 {%- set fiveK = [] -%}{%- for l in languagesShown -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
-- **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found.
+- **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found. Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right, and the cursor moves left.
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
 - **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
@@ -724,7 +724,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 #### Keyboard layout
 
-Thirty-one layouts and a numpad, grouped as QWERTY, national, Cyrillic, Dvorak, Colemak, and alternative layouts. The layout decides how the heatmap, the on-screen keyboard, and the finger report are drawn, and which finger each key belongs to.
+{{ layouts.length - 1 }} layouts and a numpad, grouped as {% for f in layoutFamilies %}{% if f != "Pad" %}{% if loop.revindex == 2 %}and {% endif %}{{ f if f in ["QWERTY", "Cyrillic", "Greek", "Hebrew", "Dvorak", "Colemak"] or f == "Arabic script" else f | lower }}{% if loop.revindex > 2 %}, {% endif %}{% endif %}{% endfor %} layouts. BÉPO, Neo and Bone are among the alternatives. The layout decides how the heatmap, the on-screen keyboard, and the finger report are drawn, and which finger each key belongs to.
 
 **Emulate this layout** (off by default) goes further: each physical key types the chosen layout's character, whatever your operating system is set to, so you can learn Dvorak or Colemak on a QWERTY machine without installing anything. It covers the plain and Shift layers and composes the layout's dead keys. AltGr characters, phone keyboards, input methods, and the games keep using your system layout.
 
@@ -735,13 +735,14 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
 - **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
-- **Keyboard shape** draws the keys in staggered rows, as on most keyboards, split in two halves, in straight columns (an ortholinear board), or split in straight columns. It changes the drawing only, not what a key types.
+- **Keyboard shape** draws the keys in staggered rows, as on most keyboards, split in two halves, in straight columns (an ortholinear board), split in straight columns, as an Alice board (split, each half turned inward), or as a steno board: the keys a stenography program such as Plover uses, in staggered rows or straight columns. It changes the drawing only, not what a key types.
+- **Layout the keyboard draws** is the keyboard layout unless you choose another. Choose Dvorak while you type on QWERTY, for example, to see where each key you press sits on Dvorak. The keyboard lights each key where the drawn layout has it.
 - **Key labels:** lowercase, capitals, blank keys for practice without reading them, or labels that follow the Shift key, showing each key's Shift character while you hold Shift.
 - **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter, and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 {% if held.handGuide %}- **Hand guide** draws two hands under the text and lights the finger that types the next key. The finger moves from where it rests toward the key, and the key is named above it; a capital or a Shift character lights the other hand's little finger too, which holds Shift. At first it shows only in the lessons that teach the keys; choose every test, or off, here or under On-screen keyboard in Quick settings. It shows with or without the on-screen keyboard and follows your layout, the one-handed Dvoraks and the numpad included. If your device asks for less motion, the finger is lit where it rests and does not move. On a phone it is drawn small, and it steps aside for the typing keyboard.{% endif %}
 
-The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks, and the national and Cyrillic layouts among them, shows what its keys type.
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.
 
 ### After a run
 
@@ -847,7 +848,7 @@ Every list in the library has a **Suggest a…** button that opens the contact p
 Especially welcome:
 
 - A native speaker's eye on the word lists. Most of the non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
-- Keyboard layouts that are still missing, such as BÉPO or Neo.
+- Keyboard layouts that are still missing.
 - Word lists for languages not covered yet.
 - Bug reports with the steps that make the bug happen.
 
@@ -932,7 +933,7 @@ Runs over 250 wpm are flagged and excluded from "best" totals. If you're genuine
 
 ### The heatmap shows the wrong keys
 
-Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any of thirty-one layouts, from your physical keys, and the heatmap matches by construction.
+Set Settings → Keyboard → Keyboard layout to the layout your operating system uses: if your system is set to Dvorak, set the layout to Dvorak too. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any other layout in the list, from your physical keys, and the heatmap matches by construction.
 
 ### My data disappeared
 

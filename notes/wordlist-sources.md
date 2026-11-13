@@ -305,3 +305,19 @@ Of the 94 graded lists: **76 proven, 12 acceptable with a fix, 6 not proven and 
 - The stoplists for the rebuilt lists come from one reading each, with a dictionary as a hint. A native speaker's eye, as the FAQ already asks for, would still help, most of all for Malay, which had no dictionary.
 
 **7 November 2026.** The owner asked for Taiwan back in the countries list, with Taipei in capitals: 196 entries, and the description now names what the list holds (every member and observer state of the United Nations, and Taiwan) with the count read from the data.
+
+## 9. The languages of 2026-11-09
+
+The owner asked for more languages (plans/parity.md, section 3). Seven passed the bar of section 2; the rest of the order (Chinese, Japanese, Korean, the Indic scripts and Thai) needs input-method work and is left for a later branch.
+
+| List | From | Strength of the last word | Read with | Grade |
+|---|---|---|---|---|
+| sl-1k, sl-5k | wordfreq "sl" | Zipf 4.89, 4.25 | the Slovenian Hunspell dictionary (dictionary-sl 3.0.0) as a lookup: 197 names, places, demonyms, abbreviations and foreign words stopped | P |
+| sq-1k | FrequencyWords "sq" | 857 occurrences | read by eye (no dictionary): subtitle spellings without ë or ç (nje, eshte, cfare) and names stopped | P |
+| bs-1k | FrequencyWords "bs" | 7,004 occurrences | the Croatian Hunspell dictionary (dictionary-hr 2.0.0; dictionary-bs on npm is an HTML page): ekavian forms (gde, vreme) and words without diacritics (sta, zasto) stopped | P |
+| ar-1k | wordfreq "ar" | Zipf 5.02 | read by eye: names, places, hamza-less spellings (انا, الى), dialect (اللي, مش) stopped | P |
+| he-1k | wordfreq "he" | Zipf 5.02 | read by eye: names, places, abbreviations stopped | P |
+| fa-1k | wordfreq "fa" | Zipf 5.1 | read by eye: names, places, pieces written apart with a zero-width non-joiner (ها, می) stopped | P |
+| ur-1k | wordfreq "ur" | Zipf 5.04 | read by eye: politicians, places, letters of abbreviations (پی, ٹی), pieces (گردی) stopped | P |
+
+Arabic and Hebrew script have no capitals, so the Tatoeba vote cannot find names there and no Tatoeba list is written for them (the build skips it); their lists come from wordfreq and were read by hand, and a native speaker's eye would help most here. Persian and Urdu words written with the zero-width non-joiner are left out, since the character is invisible on screen. Afrikaans, Breton, Kazakh and Armenian have fewer than 15,000 words in FrequencyWords and too few Tatoeba sentences; FrequencyWords' Georgian is Cyrillic subtitles decoded as Georgian; Malagasy has neither. They stay out until a source passes the bar.

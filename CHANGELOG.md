@@ -22,6 +22,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - **Similar books** under each book's page: up to six, by the same author, on the same subjects (the Standard Ebooks edition's tags), of the same genre, from the same years or of a like length, each with the reason that counted most. Worked out when the site is built, the same for everyone. Stories and speeches list similar stories and speeches.
 - **Recommended for you** at the top of the library: six short, well-known books at first; once you have typed part of a book or read one to its end, books like those, worked out in your browser. Nothing about what you read is sent.
 
+## Release 13 (2026-11-12): Slovenian, Albanian and Bosnian, and 34 more layouts
+
+- Three more languages: Slovenian (1,000 and 5,000 words), Albanian and Bosnian (1,000 words each). Each list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0) and credited on its page, and the word filter covers all three.
+- 34 more keyboard layouts, 65 and a numpad in all, each with its finger map, emulation and drawing: US International, Canadian French and Multilingual, AZERTY for Belgium and AFNOR, Swiss German and Swiss French, Portuguese, Latin American Spanish, Icelandic, Estonian, Lithuanian, Slovak, Croatian, Romanian, Turkish F, Albanian and Esperanto; Belarusian, Bulgarian (BDS and phonetic), Serbian and Macedonian; Greek; UK, Spanish, Swedish (Svorak) and Norwegian Dvorak; Colemak-DH for ISO boards; BÉPO, Neo, Bone, and Carpalx QGMLWY and QGMLWB. Drills that follow your layout follow these too. The license page credits the bépo project and its CC BY-SA license, and the Neo project.
+- Settings, On-screen keyboard: **Layout the keyboard draws** shows another layout than the one you type on, and lights each key where that layout has it.
+- Three more keyboard shapes: Alice (split, each half turned inward), and steno in staggered rows or in straight columns.
+- Arabic, Hebrew, Persian and Urdu, typed right to left, and their layouts are written but held back for their own release.
+
 ## Release 12 (2026-11-12): spoken words
 
 - Spoken words, in Settings under Accessibility: your browser reads the text aloud as you type, in a voice on your device. Choose each word as you reach it, each key and the finger that types it ("f, left index") in lessons and drills or in every test, or each sentence before you type it. Pick the voice for your word list's language, how fast it speaks and how loud, and hear a sample. Only voices that run on the device are used, so nothing you type leaves it, and a language with no voice is named rather than read wrongly. It is off until you turn it on.

@@ -248,7 +248,7 @@ const LISTS = {
         { kind: "check", id: "kb:type", label: "Type on it by touch", checked: p.mobileKeyboard === true, pick: (on) => save("mobileKeyboard", on) },
       ] },
       { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
-      row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"]]),
+      row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"], ["alice", "Alice"], ["steno", "Steno"], ["steno-matrix", "Steno columns"]]),
       row("Labels", "keyboardLabels", "labels", [["lower", "Lowercase"], ["upper", "Capitals"], ["shift", "Shift"], ["blank", "Blank"]]),
       row("Keys", "keyboardKeys", "keys", [["letters", "Letters"], ["numbers", "Number row"], ["full", "Full"]]),
       /* The hand guide (viz/hand-guide.js), as Settings words it, shorter;

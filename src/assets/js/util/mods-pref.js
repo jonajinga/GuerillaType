@@ -20,6 +20,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { LAYOUT_LIST } from "../engine/layouts.js";
+import { dirForList } from "../engine/text-direction.js";
 import { setFromPrefs, turnOn, SLOTS } from "../engine/modifiers.js";
 
 const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -109,6 +110,10 @@ export function fillSlotSelect(sel) {
   if (!src) return;
   for (const child of src.children) {
     const copy = child.cloneNode(true);
+    /* A list written right to left cannot share a line with one written
+       left to right, so Mixed languages does not offer it. */
+    if (copy.tagName === "OPTION" && dirForList(copy.value) === "rtl") continue;
+    for (const o of copy.querySelectorAll ? [...copy.querySelectorAll("option")] : []) if (dirForList(o.value) === "rtl") o.remove();
     for (const o of copy.querySelectorAll ? copy.querySelectorAll("option") : []) o.removeAttribute("selected");
     if (copy.tagName === "OPTION") copy.removeAttribute("selected");
     sel.appendChild(copy);
