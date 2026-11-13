@@ -36,7 +36,15 @@ export class Renderer {
     this.blind = !!options.blind;
     // Below is the default (1 November 2026): the letter stays, and the
     // wrong key shows under it. "replace" paints the wrong key instead.
-    this.typos = options.typos === "off" || options.typos === "replace" ? options.typos : "below";
+    /* "both" (9 November 2026): the typed character in the letter's
+       place, as replace, and the letter it should have been under it. */
+    this.typos = options.typos === "off" || options.typos === "replace" || options.typos === "both" ? options.typos : "below";
+    /* Hide extra letters: a letter typed where a space belongs is not
+       drawn under the space (the space still shows the mistake). */
+    this.hideExtra = !!options.hideExtra;
+    /* Tape by word: the tape moves once a word is begun, not with each
+       letter; the cursor walks along the word. */
+    this.tapeWord = !!options.tapeWord;
     /* Settings > How the text looks > Highlight the current word: the
        word the cursor is in carries .tt-word--current (_markWord). Off,
        nothing is written. */
@@ -85,6 +93,8 @@ export class Renderer {
     this.setWordEffect(options.wordEffect);
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
+    if (this.hideExtra) container.dataset.hideExtra = "true";
+    else delete container.dataset.hideExtra;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
        rAF loop in _startFollowAnim is the only thing that writes
        window.scrollY, and every keystroke does its band arithmetic
@@ -746,7 +756,7 @@ export class Renderer {
     c.el.classList.add("tt-char--incorrect");
     if (c.isSpace) {
       c.el.dataset.typed = typedCh || "";
-    } else if (this.typos !== "replace") {
+    } else if (this.typos !== "replace" && this.typos !== "both") {
       /* No glyph swap: record what was typed and let CSS decide whether
          to show it. A whitespace typo has nothing to draw. */
       c.el.dataset.typed = typedCh && /\S/.test(typedCh) ? typedCh : "";
@@ -845,7 +855,15 @@ export class Renderer {
     if (cont.classList.contains("tt-text--tape")) {
       // contX is already the char's untransformed x, so the old
       // char0-delta bookkeeping (_tapeChar0X) is no longer needed.
-      this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
+      /* By word: the slide is set by the first letter of the word the
+         cursor is in, so the line holds still while a word is typed. */
+      let anchorX = contX;
+      if (this.tapeWord && !past) {
+        let w = i;
+        while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
+        anchorX = this._innerOffX + this._pos[w * 4];
+      }
+      this._tapeTarget = Math.max(0, anchorX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
       /* A placement that is not a key (the first one, a reflow) puts the

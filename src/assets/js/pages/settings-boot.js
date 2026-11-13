@@ -313,6 +313,11 @@ export async function mountSettings({ signal } = {}) {
     /* The results card's decimals, off, and the speed charts from zero,
        on (util/number-look.js; DEFAULT_ON below). */
     "showDecimals", "graphsFromZero",
+    /* The configurable test's remaining settings (9 November 2026), each
+       off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
+    "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
+    "timerFlash", "showKeyTips", "focusWarning", "glarses",
+    "errorSoundAlone", "teasing",
   ];
   const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
     /* M7a look and feel. */
@@ -346,11 +351,17 @@ export async function mountSettings({ signal } = {}) {
     /* The unit every speed is shown in (util/speed-unit.js). */
     "speedUnit",
     /* The timer and live numbers' color (util/number-look.js). */
-    "liveColor"];
+    "liveColor",
+    /* 9 November 2026: the burst minimum's kind, live burst, the tape,
+       the background picture's fit, and the command line's list. */
+    "minBurstMode", "liveBurst", "tapeBy", "backgroundFit", "commandList"];
   /* Lists whose values are numbers, saved as numbers: the timer and live
      numbers' strength, and the background picture's brightness,
      saturation and opacity, in percent. 100 when not chosen. */
   const PREF_NUMBERS = ["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity"];
+  /* Lists whose values are numbers, saved as numbers, 0 when not chosen:
+     the frame-rate limit (0 is none). */
+  const PREF_COUNTS = ["fpsLimit"];
   /* The three minimums: number inputs where empty or 0 means off. The
      two speeds are typed in the person's unit and kept in wpm. */
   const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
@@ -406,7 +417,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -430,6 +441,12 @@ export async function mountSettings({ signal } = {}) {
       const n = Number(prefs[k]);
       const v = String(prefs[k] != null && Number.isFinite(n) ? n : 100);
       el.value = [...el.options].some((o) => o.value === v) ? v : "100";
+    });
+    PREF_COUNTS.forEach((k) => {
+      const el = document.getElementById(`pref-${k}`);
+      if (!el) return;
+      const v = String(Number(prefs[k]) || 0);
+      el.value = [...el.options].some((o) => o.value === v) ? v : "0";
     });
     const vol = document.getElementById("pref-soundVolume");
     /* 0 is a volume (silence), not a missing one. */
@@ -484,6 +501,7 @@ export async function mountSettings({ signal } = {}) {
   PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_NUMBERS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => { const n = Number(v); return v !== "" && Number.isFinite(n) ? n : 100; }));
+  PREF_COUNTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => Number(v) || 0));
   /* The practice page draws its first paint before any module loads,
      from tt:first-test; a change made here reaches that record at once
      (util/first-test.js). */
@@ -512,6 +530,26 @@ export async function mountSettings({ signal } = {}) {
   const textLayoutSettings = mountTextLayoutSettings({ signal });
   /* Settings > After a run > Daily goal (settings-goal.js). */
   mountGoalSettings();
+  /* Settings > Privacy > Count my visits: this device's own answer, kept
+     in tt:count-visits, which the Umami loader reads before it loads
+     anything (partials/analytics/umami.njk). umami.disabled is the
+     tracker's own switch, so a tracker already loaded on this page stops
+     at once too. */
+  {
+    const cv = document.getElementById("pref-countVisits");
+    if (cv) {
+      let on = true;
+      try { on = localStorage.getItem("tt:count-visits") !== "0"; } catch {}
+      cv.checked = on;
+      cv.addEventListener("change", () => {
+        try {
+          localStorage.setItem("tt:count-visits", cv.checked ? "1" : "0");
+          if (cv.checked) localStorage.removeItem("umami.disabled");
+          else localStorage.setItem("umami.disabled", "1");
+        } catch {}
+      });
+    }
+  }
   /* Settings > After a run > Results card (settings-card.js). A move
      changes no control, so it asks for the changed markers itself. */
   let pageForCard = null;
@@ -761,9 +799,10 @@ export async function mountSettings({ signal } = {}) {
           errorSound: (document.getElementById("pref-errorSound") || {}).value || "thud",
           volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
           haptics: !!(document.getElementById("pref-haptics") || {}).checked,
+          errorAlone: !!(document.getElementById("pref-errorSoundAlone") || {}).checked,
         });
         apply();
-        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics"].forEach((id) => {
+        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
         });
@@ -946,10 +985,10 @@ export async function mountSettings({ signal } = {}) {
          target, before any of this was listening. */
       if (document.activeElement === pick && draw()) pick.dispatchEvent(new Event("focus"));
     }
-    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity"];
+    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity", "pref-backgroundFit"];
     const sync = () => {
       const on = !!pick.value;
-      ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
       document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
       coverCredit();
@@ -984,6 +1023,48 @@ export async function mountSettings({ signal } = {}) {
       });
     });
     sync();
+    /* A picture from an address (the owner's decision of 9 November
+       2026): saved, and chosen, only when the person presses Use this
+       picture; an address that is not https is refused, and the line
+       says why. */
+    {
+      const urlIn = document.getElementById("pref-backgroundUrl");
+      const useBtn = document.getElementById("pref-backgroundUrl-use");
+      const urlSay = document.getElementById("pref-backgroundUrl-status");
+      if (urlIn) urlIn.value = (getActive().preferences || {}).backgroundUrl || "";
+      /* Emptied (by hand, or Reset): the address is forgotten, and the
+         picture from it goes. */
+      if (urlIn) urlIn.addEventListener("change", () => {
+        if (urlIn.value.trim()) return;
+        const p = getActive().preferences || {};
+        if (!p.backgroundUrl && p.background !== "url") return;
+        writePreference("backgroundUrl", "");
+        if (p.background === "url") {
+          writePreference("background", "");
+          pick.value = "";
+          sync();
+          if (picker) picker.refresh();
+        }
+        applyPreference("background");
+        if (urlSay) urlSay.textContent = "";
+      });
+      if (useBtn && urlIn) useBtn.addEventListener("click", () => {
+        let u = null;
+        try { u = new URL(urlIn.value.trim()); } catch {}
+        if (!u || u.protocol !== "https:") {
+          if (urlSay) urlSay.textContent = "That is not an address starting https://. Paste the whole address of the picture, then press Use this picture.";
+          return;
+        }
+        writePreference("backgroundUrl", u.href);
+        writePreference("background", "url");
+        ensureBackgroundOption(pick, "url");
+        pick.value = "url";
+        sync();
+        if (picker) picker.refresh();
+        applyPreference("background");
+        if (urlSay) urlSay.textContent = "Behind every page now. If no picture shows, the address may not be a picture, or its site may not allow it.";
+      });
+    }
     syncBackground = () => {
       const now = (getActive().preferences || {}).background || "";
       ensureBackgroundOption(pick, now);

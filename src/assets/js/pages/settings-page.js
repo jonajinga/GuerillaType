@@ -730,9 +730,11 @@ function mountPreview({ signal, later = setTimeout } = {}) {
       const wrong = done && i === WRONG && !blind;
       c.classList.toggle("tt-char--correct", done && !wrong);
       c.classList.toggle("tt-char--incorrect", wrong);
-      c.textContent = wrong && typos === "replace" ? TYPED_WRONG : SAMPLE[i];
+      c.textContent = wrong && (typos === "replace" || typos === "both") ? TYPED_WRONG : SAMPLE[i];
       if (wrong) c.dataset.typed = TYPED_WRONG;
       else delete c.dataset.typed;
+      if (wrong && typos === "both") c.dataset.target = SAMPLE[i];
+      else delete c.dataset.target;
     });
   }
   function paint() {

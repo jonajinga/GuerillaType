@@ -35,7 +35,14 @@
  * /data/cover-files.json (engine/cover-backgrounds.js). Like a museum
  * picture it may hold anything from white to black, so its text colors
  * are worked out the same way. A key the list does not have (a cover
- * since removed) counts as none. */
+ * since removed) counts as none.
+ *
+ * A picture from an address (background "url", the address in
+ * backgroundUrl; the owner's decision of 9 November 2026) is loaded by
+ * the browser straight from that site, with no referrer, only when the
+ * person has chosen it, and only an https address. Its colors are
+ * worked out as a cover's are. The fit (backgroundFit: cover, contain or
+ * stretch) applies to every picture, through data-backdrop-fit. */
 
 import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, isOwnBackground, isCoverBackground, pictureFilters, pictureExtremes } from "./engine/backgrounds.js";
 import { getActiveId } from "./profiles.js";
@@ -183,8 +190,34 @@ function showCover(id, url) {
   el.replaceChildren(img);
 }
 
+/* A picture from an address: one img, no referrer sent with it. */
+function showUrl(url) {
+  const el = layer();
+  const key = "url:" + url;
+  if (el.dataset.picture === key) return;
+  freeOwn();
+  el.dataset.picture = key;
+  const img = pictureImg();
+  img.referrerPolicy = "no-referrer";
+  img.crossOrigin = null;
+  img.src = url;
+  el.replaceChildren(img);
+}
+export function safeUrl(v) {
+  try {
+    const u = new URL(String(v || ""));
+    return u.protocol === "https:" ? u.href : null;
+  } catch { return null; }
+}
+function setFit(p) {
+  const fit = p && (p.backgroundFit === "contain" || p.backgroundFit === "stretch") ? p.backgroundFit : "";
+  if (fit) root.setAttribute("data-backdrop-fit", fit);
+  else root.removeAttribute("data-backdrop-fit");
+}
+
 function clear() {
   current = null;
+  root.removeAttribute("data-backdrop-fit");
   freeOwn();
   if (observer) { observer.disconnect(); observer = null; }
   const el = document.querySelector("body > .backdrop");
@@ -204,6 +237,18 @@ function clear() {
 export async function applyBackdrop(prefs) {
   const call = ++asked;
   const p = prefs || {};
+  setFit(p);
+  if (p.background === "url") {
+    const url = safeUrl(p.backgroundUrl);
+    if (!url || !document.body) { clear(); return; }
+    const filters = pictureFilters(p);
+    current = { id: "url", dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
+    root.setAttribute("data-backdrop", "url");
+    showUrl(url);
+    paint();
+    watchTheme();
+    return;
+  }
   if (isOwnBackground(p.background)) {
     const { loadOwnPicture } = await import("./own-picture.js");
     const rec = await loadOwnPicture(getActiveId());

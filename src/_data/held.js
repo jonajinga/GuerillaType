@@ -5,6 +5,11 @@
    - passages: book passages as very long quotes (release 15). They wait
      in src/data/held/passages.json; releasing them means moving them back
      into src/data/quotes.json and quote-sources.json.
+   - teasing: teasing remarks after a run (release 16; engine/teasing.js
+     has TEASING_RELEASED too).
+   - modifiers: the thirty modifiers of 9 November 2026 (release 16),
+     which wait in HELD_MODIFIERS (src/assets/js/engine/modifiers.js);
+     this switch picks the guide's and privacy page's words for them.
    - handGuide: the animated hand guide (release 17). Without it the
      practice page has no #tt-hands box, so nothing shows or keeps room. */
-export default { similar: false, passages: false, handGuide: false };
+export default { similar: false, passages: false, teasing: false, modifiers: false, handGuide: false };

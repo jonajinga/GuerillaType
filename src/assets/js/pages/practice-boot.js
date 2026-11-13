@@ -43,11 +43,11 @@ import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdN
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
-import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor } from "../engine/modifiers.js";
+import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
 import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
-import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton } from "./practice-mods.js";
+import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton, speakWord, stopSpeaking, speechAvailable } from "./practice-mods.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -361,6 +361,8 @@ import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUn
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
+/* Teasing remarks wait for release 16 (src/_data/held.js). */
+import { TEASING_RELEASED } from "../engine/teasing.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -522,6 +524,8 @@ function applyLookPrefs() {
     live.setAttribute("data-style", liveStyleOf(prefs));
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
+  /* The line of keys under the text (Settings > Around the text). */
+  body.classList.toggle("is-hide-keytips", prefs.showKeyTips === false);
   /* The timer and live numbers' color and strength (util/number-look.js),
      as the inline script in live-stats.njk put them before the first
      paint. */
@@ -600,6 +604,22 @@ if (capsEl) {
   document.addEventListener("keydown", fromKey, true);
   document.addEventListener("keyup", fromKey, true);
 }
+/* Out-of-focus warning (Settings > While you type > Around the text,
+   off by default): while a run is going and the text has lost the
+   keyboard, a line says so where the readouts are, until it has the
+   keyboard back or the run ends. */
+const focusLostEl = document.getElementById("tt-focus-lost");
+function showFocusLost(on) {
+  if (!focusLostEl) return;
+  const want = !!on && ((getActive() || profile).preferences || {}).focusWarning === true;
+  const text = want ? "Out of focus. Click or press a key to carry on." : "";
+  if (focusLostEl.textContent !== text) focusLostEl.textContent = text;
+}
+inputEl.addEventListener("blur", () => setTimeout(() => {
+  if (engine && engine.running && !engine.finished && document.activeElement !== inputEl) showFocusLost(true);
+}, 150));
+inputEl.addEventListener("focus", () => showFocusLost(false));
+
 /* The recent average beside the timer (Settings > Practice > Recent
    average): the last ten runs in this mode, recorded before this one,
    as one readout, "54 wpm · 86%", labeled "last 10". Its room is kept
@@ -669,6 +689,29 @@ let paceCaret = null;
    trimmed to the window, so the cost per tick is constant. */
 const burstQ = [];
 let warned = false;
+/* Flash the timer (Settings, 9 November 2026): while a run is going the
+   time hides, and shows for a moment and a half at each mark: every 15
+   seconds of a timed test, every 10 words of a word test, every quarter
+   of any other text. */
+let flashMark = -1, flashTimerId = 0;
+function flashTheTimer(ms) {
+  if (prefs.timerFlash !== true || !engine || !engine.running) return;
+  const e = engine;
+  let mark;
+  if (e.mode === "time" || e.mode === "tape" || e.timed) mark = Math.floor((ms || 0) / 15000);
+  else if (e.mode === "words") mark = Math.floor((e._wordsDone || 0) / 10);
+  else mark = e.targetArr && e.targetArr.length ? Math.floor((4 * e.cursor) / e.targetArr.length) : 0;
+  if (mark === flashMark) return;
+  flashMark = mark;
+  document.body.dataset.timerFlash = "show";
+  clearTimeout(flashTimerId);
+  flashTimerId = setTimeout(() => { if (engine && engine.running) document.body.dataset.timerFlash = "hide"; }, 1500);
+}
+function stopFlash() {
+  flashMark = -1;
+  clearTimeout(flashTimerId);
+  delete document.body.dataset.timerFlash;
+}
 function onEngineTick({ wpm, accuracy, ms }) {
   updateTickerWpm(wpm);
   if (!engine) return;
@@ -676,7 +719,13 @@ function onEngineTick({ wpm, accuracy, ms }) {
      write unless the number changed (an identical textContent write
      still replaces the text node and invalidates style). */
   const burstEl = prefs.showLiveBurst && liveEl ? liveEl.querySelector("[data-live='burst']") : null;
-  if (burstEl) {
+  flashTheTimer(ms);
+  if (burstEl && prefs.liveBurst === "word") {
+    /* Burst by word (Settings): the speed of the last word finished. */
+    const pw = engine.perWordWpm;
+    const v = pw && pw.length ? spv(pw[pw.length - 1]) : null;
+    if (v !== null && burstEl.textContent !== v) burstEl.textContent = v;
+  } else if (burstEl) {
     burstQ.push({ ms, chars: engine.correctChars });
     while (burstQ.length > 1 && ms - burstQ[0].ms > 2000) burstQ.shift();
     const first = burstQ[0];
@@ -2156,6 +2205,7 @@ async function buildText() {
      (modText, below). */
   if (changesWords(state._mods)) {
     await loadModPools(state._modSet, state._mods);
+    await loadModSource(state._mods);
     if (state.mode === "time" || state.mode === "words") state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
     if (state.mode === "adaptive") return modText(60, modPicker());
     return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
@@ -2221,6 +2271,62 @@ async function loadModPools(set, ids) {
   modPools = { key, pools };
   return pools;
 }
+/* Poems and Wikipedia (engine/modifiers.js, TEXT_SOURCES): the words
+   of a text, in order. The source is kept from run to run, so the next
+   run goes on where the last one stopped, and only a change of modifier
+   starts a new one. A poem is from the library (/data/poetry.json); an
+   article is one of the vital articles, fetched through this site's
+   Wikipedia relay, as the Wikipedia page fetches one, and credited
+   under the text. If it cannot be had, the run uses the word list, and
+   says so. */
+let modSource = null;   // { kind, next(n), credit() }
+async function loadModSource(ids) {
+  const kind = textSourceOf(ids);
+  if (!kind) { modSource = null; return; }
+  if (modSource && modSource.kind === kind) return;
+  try {
+    if (kind === "poems") {
+      const res = await fetch("/data/poetry.json", { cache: "default" });
+      const all = await res.json();
+      const order = all.slice().sort(() => Math.random() - 0.5);
+      const words = [], marks = [];
+      for (const p of order) {
+        if (!p || typeof p.text !== "string") continue;
+        marks.push({ at: words.length, title: p.title || "", author: p.author || "" });
+        words.push(...textWords(p.text));
+      }
+      const next = orderedSource(words);
+      let handed = 0;
+      modSource = {
+        kind,
+        next: (n) => { const out = next(n); handed += out.length; return out; },
+        /* The poems whose words this run has reached. */
+        credit: () => {
+          const used = marks.filter((m) => m.at < Math.min(handed, words.length)).slice(-3);
+          return used.length ? `Poems: ${used.map((m) => `${htmlEscape(m.title)}${m.author ? ` by ${htmlEscape(m.author)}` : ""}`).join("; ")}.` : "";
+        },
+      };
+      return;
+    }
+    const [{ loadArticle, articleUrl, LICENSE_URL }, { typeable }] = await Promise.all([import("../wikipedia/client.js"), import("../wikipedia/clean.js")]);
+    const vital = await (await fetch("/data/wikipedia/vital-en.json", { cache: "default" })).json();
+    const pick = vital[Math.floor(Math.random() * vital.length)];
+    const { article } = await loadArticle("en", pick[0]);
+    const words = [];
+    for (const c of article.chapters || []) for (const para of c.paragraphs || []) words.push(...textWords(para.text).filter((w) => typeable(w)));
+    if (words.length < 20) throw new Error("short");
+    const href = articleUrl("en", article.key || article.title);
+    modSource = {
+      kind,
+      next: orderedSource(words),
+      credit: () => `From the Wikipedia article <a href="${htmlEscape(href)}" rel="noopener">${htmlEscape(article.title)}</a>, <a href="${htmlEscape(LICENSE_URL)}" rel="noopener license">CC BY-SA 4.0</a>.`,
+    };
+  } catch (err) {
+    console.warn("[modifiers] text", kind, err);
+    modSource = null;
+    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list.");
+  }
+}
 /* The word filter, in the language of the list a word came from. */
 function modBlocked(word, listId) {
   /* A person's own words are theirs, whatever a modifier makes of them. */
@@ -2234,7 +2340,11 @@ function modBlocked(word, listId) {
 function modText(n, base = null) {
   const pools = (modPools && modPools.pools) || [];
   const extras = state.mode === "time" || state.mode === "words" ? extrasNow() : {};
-  return modWords(n, state._mods || [], { pools, base, extras, blocked: modBlocked, locale: runLocale() }).words.join(" ");
+  const ids = state._mods || [];
+  /* Weak keys: adaptive practice's own draw, in any test. */
+  if (!base && ids.includes("weakKeys")) base = modPicker();
+  const textSource = modSource && ids.includes(modSource.kind) ? modSource.next : null;
+  return modWords(n, ids, { pools, base, extras, blocked: modBlocked, locale: runLocale(), textSource }).words.join(" ");
 }
 /* Adaptive practice's own draw, from the run's first list. */
 function modPicker() {
@@ -2515,6 +2625,7 @@ function startEngine(target) {
     requestAnimationFrame(() => {
       if (!engine || !engine.targetArr) return;
       if (cycle) cycleStep();
+      if (spokenAt !== null) speakStep();
       /* The key that types it: a hyphen for a dash, ' for a curly
          apostrophe, e for an é in a library text (engine/plain-keys.js). */
       const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
@@ -2570,6 +2681,7 @@ function startEngine(target) {
     skipPunctuation: rc.skipPunctuation,
     lazyMode: rc.lazyMode,
     strictSpace: rc.strictSpace,
+    quickEndOff: rc.quickEnd === false,
   };
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
   /* The rule level this run is typed under (engine/test-rules.js):
@@ -2586,10 +2698,14 @@ function startEngine(target) {
   if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
   burstQ.length = 0;
   warned = false;
+  stopFlash();
   applySpeedUnit();
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
-    autoSkip: isWiki() && state._keyless ? state._keyless : null,
+    autoSkip: runAutoSkip(modIds),
+    /* Underscores for spaces (engine/modifiers.js): "_" is the key
+       between words. */
+    underscoreSpace: modIds.includes("underscores"),
     host: stage,
     inputEl,
     textEl,
@@ -2605,9 +2721,13 @@ function startEngine(target) {
     minWpm: rc.minWpm,
     minAcc: rc.minAcc,
     minBurst: rc.minBurst,
+    minBurstMode: rc.minBurstMode,
     confidenceMode: rc.confidenceMode,
     lazyMode: rc.lazyMode,
     strictSpace: rc.strictSpace,
+    ignoreLeadSpace: rc.ignoreLeadSpace,
+    lockCorrectWords: rc.lockCorrectWords,
+    quickEnd: rc.quickEnd,
     blindMode: rc.blindMode,
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is
@@ -2641,6 +2761,13 @@ function startEngine(target) {
     cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
     /* Settings > How the text looks > Finished words. */
     wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
+    /* Settings > Mistakes > Hide extra letters, and Text and cursor >
+       the tape by word. Display only. */
+    hideExtraLetters: ((getActive() || profile).preferences || {}).hideExtraLetters === true,
+    tapeBy: ((getActive() || profile).preferences || {}).tapeBy === "word" ? "word" : "letter",
+    /* Settings > While you type > Frame rate: the live numbers' and the
+       timer bar's redraws a second, 0 for as many as the screen draws. */
+    fpsLimit: Number(((getActive() || profile).preferences || {}).fpsLimit) || 0,
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
     /* The input extras (plans/parity.md, section 6): a capital typed
@@ -2660,14 +2787,14 @@ function startEngine(target) {
     /* As the run is configured (runConfig): a challenge turns both off. */
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
-    ...layoutInputOptions(),
+    ...modKeys(layoutInputOptions(), modIds),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
     onBegin: () => noteRun("runsStarted"),
     onResume: () => paintPauseButton(engine),
-    onRestart: () => { keepQuoteOnRestart(); boot(); },
+    onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
       // Esc commits a session and pops the results modal, even if
       // the user never typed a single keystroke. The previous logic
@@ -2725,6 +2852,11 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target, { before: spotBefore() });
+  /* Spoken words and Listen only: the first word is said now (a browser
+     that waits for a key says it with the first one). */
+  stopSpeaking();
+  spokenAt = modIds.includes("speak") || modIds.includes("listenOnly") ? -1 : null;
+  if (spokenAt !== null) speakStep();
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
@@ -2973,6 +3105,9 @@ function quietAids() {
 function handleFinish(result) {
   roundRun(result);
   quietAids();
+  stopFlash();
+  showFocusLost(false);
+  stopSpeaking();
   /* The recorder and the card's parts load once the first text is
      drawn (loadLate); a run that ends before they arrive, an Escape
      pressed in the first second, waits for them. */
@@ -4128,7 +4263,14 @@ function modsCaption() {
   const parts = [`${note.charAt(0).toUpperCase()}${note.slice(1)}.`];
   if (cycle) parts.push(`Layout: ${layoutName(cycle.layout)}.`);
   if (state._memorySecs) parts.push(`The words hide ${state._memorySecs} seconds after they appear.`);
+  if ((ids.includes("speak") || ids.includes("listenOnly")) && !speechAvailable()) parts.push("This browser cannot speak, so no word is said aloud.");
   return parts.join(" ");
+}
+/* The credit for a poem's or an article's words, as HTML (a link and
+   its license for Wikipedia). */
+function modsCredit() {
+  const ids = state._mods || [];
+  return modSource && ids.includes(modSource.kind) ? modSource.credit() : "";
 }
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
@@ -4136,6 +4278,8 @@ function renderCaption() {
   const parts = captionParts();
   const mods = modsCaption();
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
+  const credit = modsCredit();
+  if (credit) parts.push(["tt-mods-note tt-mods-credit", credit]);
   const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
@@ -4764,6 +4908,14 @@ function renderResults(r) {
   const detailsOpen = resultDetailsOpen();
   const credits = sourceCreditLines();
   /* A riddle's answer, once the riddle is typed to its end (notes/rhymes.md). */
+  /* Settings > After a run: a teasing remark (engine/teasing.js), and
+     Results in the console, which hides the card's numbers and writes
+     them to the browser's console. Both off by default. */
+  const cardPrefs = ((getActive() || profile).preferences) || {};
+  /* Held for release 16 (src/_data/held.js): Settings has no switch for
+     it yet, so nothing turns it on. */
+  const teasingOn = TEASING_RELEASED && cardPrefs.teasing === true && !(r.failed && r.failed.reason === "short");
+  const glarsesOn = cardPrefs.glarses === true;
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -4783,6 +4935,8 @@ function renderResults(r) {
       <a class="btn btn--small results__edit" id="tt-card-edit" href="/settings/#results-card" aria-label="Edit the results card" data-tip="Choose what this card shows, and in what order.">${ICONS.sliders}<span>Edit</span></a>
     </header>
     <div class="results__head"></div>
+    ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
+    ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
@@ -4875,6 +5029,24 @@ function renderResults(r) {
      button, and wireResultShare(null) only clears the previous run's
      local card. */
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
+  if (glarsesOn) {
+    resultsEl.dataset.glarses = "true";
+    try {
+      console.log("[GuerillaType] Results", {
+        speed: `${speedValue(r.wpm, unitNow)} ${unitNow}`, raw: `${speedValue(r.raw, unitNow)} ${unitNow}`,
+        accuracy: `${Math.round(Number(r.accuracy) || 0)}%`, consistency: `${Math.round(Number(r.consistency) || 0)}%`,
+        time: timeText, test: testLine, failed: r.failed ? r.failed.reason : null,
+      });
+    } catch {}
+  } else delete resultsEl.dataset.glarses;
+  if (teasingOn) {
+    import("../engine/teasing.js").then((T) => {
+      const el = document.getElementById("tt-tease");
+      if (!el) return;
+      el.textContent = T.teasingLine({ wpm: r.wpm, accuracy: r.accuracy, failed: !!r.failed, newBest: !!meta.newBest });
+      el.hidden = false;
+    }).catch(() => {});
+  }
   resultsEl.dataset.guard = "";
   cardArmed = false;
   resultsEl.hidden = false;
@@ -5329,6 +5501,69 @@ function layoutInputOptions() {
     });
   }
   return out;
+}
+
+/* ── The keys a modifier changes (engine/modifiers.js) ─────────────
+   No spaces: the cursor passes each space for you, as it passes a sign
+   no key types in a Wikipedia article. Arrow keys: each arrow key types
+   its arrow. Mirrored keys: a key of the letter rows or the number row
+   types what the key across from it types, on the layout in use. */
+function runAutoSkip(ids) {
+  const keyless = isWiki() && state._keyless ? state._keyless : null;
+  if (!(ids || []).includes("noSpace")) return keyless;
+  return keyless ? (ch) => ch === " " || keyless(ch) : (ch) => ch === " ";
+}
+function modKeys(opts, ids) {
+  const on = new Set(ids || []);
+  if (!on.has("arrows") && !on.has("mirrorKeys")) return opts;
+  const inner = opts.emulateKey || null;
+  let mirror = null;
+  if (on.has("mirrorKeys")) {
+    const emu = createEmulator({ getLayoutId: () => state.layout || "qwerty", isEnabled: () => true }).translate;
+    mirror = (e) => {
+      const to = MIRROR_CODES[e.code];
+      if (!to || e.ctrlKey || e.metaKey || e.altKey) return null;
+      /* The same press, on the key across the board. */
+      return emu({ key: e.key, code: to, shiftKey: e.shiftKey, ctrlKey: false, metaKey: false, altKey: false, isComposing: e.isComposing, keyCode: e.keyCode, getModifierState: (k) => (e.getModifierState ? e.getModifierState(k) : false) });
+    };
+  }
+  return {
+    ...opts,
+    emulateKey: (e) => {
+      if (on.has("arrows") && ARROW_KEYS[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) return ARROW_KEYS[e.key];
+      if (mirror) { const out = mirror(e); if (out !== null && out !== undefined) return out; }
+      return inner ? inner(e) : null;
+    },
+  };
+}
+/* Spoken words (practice-mods.js): the word the cursor is in, said once
+   as the cursor reaches it, in the language of the run's list. */
+let spokenAt = null;
+function speakStep() {
+  if (!engine || !engine.targetArr) return;
+  const t = engine.targetArr;
+  let a = Math.min(engine.cursor, t.length - 1);
+  if (a < 0) return;
+  if (t[a] === " ") a++;
+  while (a > 0 && t[a - 1] !== " ") a--;
+  if (a === spokenAt) return;
+  let b = a;
+  while (b < t.length && t[b] !== " ") b++;
+  const word = t.slice(a, b).join("");
+  if (word && speakWord(word, runLocale())) spokenAt = a;
+}
+
+/* No restart: while a run is going, Restart does nothing, and says so
+   once. Esc and End test still end the run. */
+let refusedToldAt = 0;
+function restartRefused() {
+  if (!engine || !engine.running || engine.finished || !(state._mods || []).includes("noRestart")) return false;
+  const now = Date.now();
+  if (now - refusedToldAt > 4000) {
+    refusedToldAt = now;
+    toast("No restart is on, so this run cannot be restarted. Press Esc or End test to end it.");
+  }
+  return true;
 }
 
 /* ── Layout cycling (engine/modifiers.js) ──────────────────────────
@@ -6470,6 +6705,7 @@ function keepQuoteOnRestart() {
 }
 
 window.ttRestart = (why) => {
+  if (restartRefused()) return;
   resultsEl.hidden = true;
   /* Previous and Next quote come through here too, and go where they
      say whatever Repeat quotes says. */

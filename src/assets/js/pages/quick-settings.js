@@ -139,12 +139,15 @@ const LISTS = {
     /* A cover chosen in Settings shows here as one choice, by what it
        is: its title is in a list this menu does not fetch. */
     const cover = isCoverBackground(p.background);
-    const now = backgroundById(p.background) || own || cover ? p.background : "";
+    /* A picture from an address, chosen in Settings, shows as one choice. */
+    const fromUrl = p.background === "url" && !!p.backgroundUrl;
+    const now = backgroundById(p.background) || own || cover || fromUrl ? p.background : "";
     const shown = picturesToShow(now);
-    if (now && !own && !cover) shown.unshift(backgroundById(now));
+    if (now && !own && !cover && !fromUrl) shown.unshift(backgroundById(now));
     const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
     const first = own || ownKept ? [pick(OWN_BACKGROUND, OWN_BACKGROUND_NAME)] : [];
     if (cover) first.push(pick(now, "The cover you chose"));
+    if (fromUrl) first.push(pick("url", "Your picture from an address"));
     const groups = [{ label: "Picture", hideLabel: true, items: [...first, pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
     /* The dimming matters only with a picture, as in Settings. Its
        choices come from the same list. */
