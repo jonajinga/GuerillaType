@@ -199,7 +199,12 @@ export function mountSettingsPage({ signal } = {}) {
     }).catch(() => { copyAsked = false; });
   }
   function keywordsOf(it) {
-    const ids = [it.el.id, it.group.id].concat([...it.el.querySelectorAll("input, select, button, a")].map((c) => c.id)).filter(Boolean);
+    /* A row that opens a picker answers for what the picker holds
+       (Choose a picture, Use this picture), by their search words. */
+    const opener = it.el.querySelector("[data-settings-open]");
+    const page = opener && document.getElementById(opener.dataset.settingsOpen);
+    const inside = page ? [...page.querySelectorAll("button[id], input[id]")].filter((c) => !c.closest(".settings__row")) : [];
+    const ids = [it.el.id, it.group.id].concat([...it.el.querySelectorAll("input, select, button, a"), ...inside].map((c) => c.id)).filter(Boolean);
     if (it.custom && it.custom.words && it.words == null) it.words = it.custom.words();
     return [it.el.dataset.keywords || "", it.group.dataset ? it.group.dataset.keywords || "" : "", it.words || ""]
       .concat(ids.map((id) => KEYWORDS[id] || ""))
