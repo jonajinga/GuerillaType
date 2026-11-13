@@ -318,6 +318,9 @@ export function newProfile(name = "Default") {
     /* The daily and weekly challenges cleared: { d: { "YYYY-MM-DD": id },
        w: { "YYYY-Www": id } } (engine/catalog.js). */
     dailyChallenges: { d: {}, w: {} },
+    /* The best run of each year's text: { "2026": { id, wpm, acc, at } }
+       (engine/periodic.js). */
+    yearText: {},
     lessonResults: [],
     sessionsByLesson: {},
     bookProgress: {},

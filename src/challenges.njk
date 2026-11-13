@@ -29,6 +29,27 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
   <p class="ch-daily__item" data-daily-week><span class="ch-daily__when">This week</span> <a class="ch-daily__link" href="/challenges/" data-daily-link></a> <span class="ch-daily__state" data-daily-state></span></p>
 </section>
 
+{# The month's goal, the year's three ladders and the text of the year
+   (engine/periodic.js), the same for everyone, added up from the
+   visitor's own days. The build writes them as they stand on its day
+   (src/_data/periodic.js), and pages/challenges-boot.js brings them up
+   to the visitor's date and progress; each line's height is kept, so
+   nothing moves when it does. #}
+{%- set P = periodic -%}
+{%- set LABEL = { words: "Words", hours: "Hours", days: "Days" } -%}
+<section class="ch-daily ch-period" aria-label="This month and this year" data-period>
+  <noscript><style>.ch-period{display:none}</style></noscript>
+  <p class="ch-daily__item" data-month><span class="ch-daily__when">This month</span> <span class="ch-period__goal" data-month-goal>{{ P.month.text }}</span> <span class="ch-daily__state" data-month-done>{{ P.month.done }}.</span> <span class="ch-daily__state" data-month-ends>{{ P.month.ends }}</span></p>
+  <p class="ch-daily__item" data-year><span class="ch-daily__when">This year</span> <span class="ch-daily__state" data-year-ends>{{ P.yearEnds }}</span></p>
+  {%- for l in P.ladders %}
+  <p class="ch-daily__item ch-period__ladder" data-ladder="{{ l.kind }}"><span class="ch-daily__when ch-period__kind">{{ LABEL[l.kind] }}</span> <span class="ch-period__goal" data-ladder-done>{{ l.done }}</span> <span class="ch-daily__state" data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></p>
+  {%- endfor %}
+  {%- if P.text %}
+  <p class="ch-daily__item ch-period__text" data-year-text="{{ P.text.id }}"><span class="ch-daily__when">Text of the year</span> <a class="ch-daily__link" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ P.text.id | urlencode }}" data-year-text-link>{% if P.text.source %}{% if P.text.part %}“{{ P.text.source }}”{% else %}<i>{{ P.text.source }}</i>{% endif %}, by {% endif %}{{ P.text.author }}</a></p>
+  <p class="ch-daily__item" data-year-text-best><span class="ch-daily__when" aria-hidden="true"></span> <span class="ch-daily__state" data-year-best>A passage everyone types this year. Your best run of it is kept here.</span></p>
+  {%- endif %}
+</section>
+
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 <ul class="lib-list lc-list">
@@ -54,3 +75,10 @@ description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed 
 </ul>
 {{ lc.tail(cfg) }}
 </div>
+
+{# Earlier years, each kept readable after it ends: drawn by
+   pages/challenges-boot.js when this profile practiced in one. #}
+<section class="ch-past" aria-labelledby="ch-past-title" data-past hidden>
+  <h2 class="ch-past__title" id="ch-past-title">Earlier years</h2>
+  <ul class="ch-past__list" data-past-list></ul>
+</section>

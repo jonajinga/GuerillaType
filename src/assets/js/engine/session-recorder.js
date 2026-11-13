@@ -314,6 +314,17 @@ export function recordSession(result, modelSerialized, link) {
        may beat its own quote. `quoteId` comes from the page that knew
        which of the site's quotes this was; the record keeps the
        quote's opening words and author to name it by. */
+    /* The text of the year (engine/periodic.js): the year's best run of
+       it, by the same rule as a quote's own best. */
+    if (countsForQuoteBest(entry, noBest) && result.quoteId && /^\d{4}$/.test(String(result.yearText || ""))) {
+      const y = String(result.yearText);
+      p.yearText = p.yearText && typeof p.yearText === "object" ? p.yearText : {};
+      const cur = p.yearText[y];
+      if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
+        p.yearText[y] = { id: String(result.quoteId), wpm: entry.wpm, acc: entry.acc, at: entry.at };
+        meta.newYearTextBest = true;
+      }
+    }
     if (countsForQuoteBest(entry, noBest) && result.quoteId) {
       const qkey = quoteBestKey({ id: String(result.quoteId), rule: entry.rule, layout: entry.layout });
       if (qkey) {

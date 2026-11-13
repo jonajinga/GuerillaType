@@ -3,6 +3,7 @@
    are now unlocked but weren't before, so callers can fire celebration
    toasts. */
 
+import { bestYearTotal, allMonthsMet } from "./periodic.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
 import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
 
@@ -320,6 +321,32 @@ export const ACHIEVEMENTS = [
     test: (p) => drillFamilyDone(p, "pairs") },
   { id: "drill-yours", name: "Your own keys", desc: "Finish a drill made from your own weakest keys, pairs or missed words.", group: "Drills",
     test: (p) => drillFamilyDone(p, "yours") },
+  /* The month's goal and the year's ladders (engine/periodic.js), added
+     up from the day buckets, so any calendar year counts. */
+  { id: "monthly-1", name: "A month's goal", desc: "Meet the month's goal on the challenges page.", group: "Challenges",
+    test: (p) => allMonthsMet(p) >= 1 },
+  { id: "monthly-6", name: "Six months' goals", desc: "Meet the month's goal in six different months.", group: "Challenges",
+    test: (p) => allMonthsMet(p) >= 6 },
+  { id: "monthly-12", name: "Twelve months' goals", desc: "Meet the month's goal in twelve different months.", group: "Challenges",
+    test: (p) => allMonthsMet(p) >= 12 },
+  { id: "year-words-100k", name: "A hundred thousand words", desc: "Type 100,000 words in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "words") >= 100000 },
+  { id: "year-words-500k", name: "Half a million words", desc: "Type 500,000 words in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "words") >= 500000 },
+  { id: "year-words-1m", name: "A million words", desc: "Type 1,000,000 words in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "words") >= 1000000 },
+  { id: "year-hours-25", name: "Twenty-five hours", desc: "Type for 25 hours in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "hours") >= 25 },
+  { id: "year-hours-100", name: "A hundred hours", desc: "Type for 100 hours in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "hours") >= 100 },
+  { id: "year-hours-250", name: "Two hundred fifty hours", desc: "Type for 250 hours in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "hours") >= 250 },
+  { id: "year-days-100", name: "A hundred days", desc: "Practice on 100 days in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "days") >= 100 },
+  { id: "year-days-200", name: "Two hundred days", desc: "Practice on 200 days in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "days") >= 200 },
+  { id: "year-days-300", name: "Three hundred days", desc: "Practice on 300 days in one calendar year.", group: "Challenges",
+    test: (p) => bestYearTotal(p, "days") >= 300 },
   { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
     test: (p) => weeksWon(p) >= 4 },
 

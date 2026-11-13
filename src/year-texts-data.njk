@@ -1,0 +1,11 @@
+---
+permalink: /data/year-texts.json
+eleventyExcludeFromCollections: true
+---
+{#- The text of each year (engine/periodic.js): a passage from the books,
+    stories and speeches, the same for everyone. src/_data/yearTexts.json
+    pins each year's pick, so a passage taken off the site later never
+    changes a year already under way. The challenges page names the
+    year's text from this file, and the practice page reads it to keep
+    the year's best run (engine/session-recorder.js). -#}
+{{ periodic.textsJson | safe }}

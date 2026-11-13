@@ -35,4 +35,15 @@
 .ch-daily__link{color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .ch-daily__state{display:inline-flex;align-items:center;gap:.25rem;color:var(--fg-2)}
 .ch-daily__state .icon{width:1em;height:1em;vertical-align:-.125em;color:var(--good)}
+/* The month and the year (engine/periodic.js): the same quiet lines.
+   The text of the year's line is the build's own words, so it may wrap
+   as it needs to. */
+.ch-period{margin-top:calc(-1 * var(--space-2))}
+.ch-period__kind{font-weight:var(--fw-regular);color:var(--fg-1)}
+.ch-period__goal{color:var(--fg-0)}
+.ch-period__text{height:auto}
+.ch-past{max-width:var(--col-list);margin:var(--space-5) auto 0}
+.ch-past__title{font-size:var(--fs-400);margin:0 0 var(--space-2)}
+.ch-past__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:var(--fs-300);color:var(--fg-1)}
+.ch-past__list strong{color:var(--fg-0)}
 @media (forced-colors:active){.ch-tier.is-cleared::before{background:CanvasText}}

@@ -427,7 +427,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
   /* Daily goal (release 8) sits beside Progress; the order around it holds. */
   { const t = h.toc.filter((x) => x !== "Daily goal"); h.toc = t; }
-  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Accuracy" && h.toc[2] === "Totals" && h.toc[3] === "Progress" && h.toc[4] === "Daily activity", "the page contents start at Level and XP, Accuracy and Totals, then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 5).join(" | "));
+  chk(h.toc.length > 6 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Accuracy" && h.toc[2] === "Totals" && h.toc[3] === "This year" && h.toc[4] === "Progress" && h.toc[5] === "Daily activity", "the page contents start at Level and XP, Accuracy, Totals and This year (release 18), then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 6).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);

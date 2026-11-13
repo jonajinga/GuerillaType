@@ -4,7 +4,7 @@
      release 14 (13 November 2026).
    - passages: book passages as very long quotes, released in release 15
      (13 November 2026); they are in src/data/quotes.json again.
-   - teasing: teasing remarks after a run, released in release 16 ( engine/teasing.js
+   - teasing: teasing remarks after a run, released in release 16 (engine/teasing.js
      has TEASING_RELEASED too).
    - modifiers: the thirty modifiers of 9 November 2026 (release 16),
      which wait in HELD_MODIFIERS (src/assets/js/engine/modifiers.js);

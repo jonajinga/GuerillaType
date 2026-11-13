@@ -385,6 +385,15 @@ const spv = (wpm) => speedValue(wpm, unitNow);
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
 const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
 
+/* The text of each year, { "2026": { id, ... } } (/data/year-texts.json,
+   engine/periodic.js), fetched once when a quote test starts, so the
+   run's end can tell whether it typed this year's text. */
+let _yearTexts = null, _yearTextsAsked = false;
+function loadYearTexts() {
+  if (_yearTextsAsked) return;
+  _yearTextsAsked = true;
+  fetch("/data/year-texts.json").then((r) => (r.ok ? r.json() : null)).then((j) => { _yearTexts = j && typeof j === "object" ? j : {}; }).catch(() => { _yearTexts = {}; });
+}
 let _challengesCache = null;
 async function loadChallenges() {
   if (_challengesCache) return _challengesCache;
@@ -1524,6 +1533,8 @@ async function buildText() {
     let q;
     /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
        by its id, whatever the address or the length chosen. */
+    /* Whichever way the quote comes, it may be the text of the year. */
+    loadYearTexts();
     const fromTrail = state._quoteFromTrail || null;
     state._quoteFromTrail = null;
     if (fromTrail) q = await quoteById(fromTrail);
@@ -3468,6 +3479,11 @@ function handleFinish(result) {
     const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
     result.quoteId = qm && typeof qm.sourceId === "string" ? qm.sourceId : null;
     result.quoteBy = qm && typeof qm.author === "string" ? qm.author : null;
+    /* The text of the year (engine/periodic.js): its best run of the
+       year is kept when this quote is it. */
+    const yr = String(new Date().getFullYear());
+    const yt = _yearTexts && _yearTexts[yr];
+    result.yearText = result.quoteId && yt && yt.id === result.quoteId ? yr : null;
   }
   /* A Wikipedia run is its own mode in history and on the stats page
      (the owner's answers of 7 November 2026): it counts toward the
