@@ -9,7 +9,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated handle and the profiles you choose to keep in your account; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address. Signed in, your profiles also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed. Settings, under Privacy, turns it off for your device.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous count of each run for the [site totals](#site-totals). Signed in, your profiles also go to your own account, so your other devices can have them, and a ranked run goes to a leaderboard only if you press Submit.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed. Settings, under Privacy, turns it off for your device.
 
 ## What stays on your device
 
@@ -48,7 +48,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 <h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
 
-{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device. Signed in, sync is the other way, and it goes only to your own account.{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
+{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device, apart from the anonymous count of each run for the [site totals](#site-totals), which carries nothing you typed. Signed in, sync is the other way, and it goes only to your own account.{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
 **What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration, and character counts, and for a words test how many words it had. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed, or for a Wikipedia article its number, the version and the page of it. That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
 
@@ -100,7 +100,15 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
-Umami is the only analytics this site runs.
+{% if site.accounts.enabled %}<h2 id="site-totals">Site totals</h2>
+
+The [site totals](/totals/) page shows what everyone has typed here together. When a run ends, or is begun again before its end, your browser sends the account service a short record: how the run ended, its kind (a timed test, a quote, a lesson and so on), its word list and keyboard layout, how many characters and keystrokes it had and how many seconds it took, and its speed and accuracy rounded into bands (60 to 69 wpm, 97% to under 98%). It carries no name, no account, no cookie and nothing you typed, and it is sent the same way whether you are signed in or not.
+
+The service adds the record to that day's counters at once and does not keep it. Your address is used only to stop one device from sending a flood of records, by a limit that forgets it within a minute, and it is never stored. No figure from fewer than ten runs is shown, and the shares on the page leave out the current day.
+
+Nothing is sent when Count my visits is off in Settings, under Privacy, or when your browser asks sites not to track you (Do Not Track or Global Privacy Control).
+
+{% endif %}Umami is the only analytics this site runs.
 
 {% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
 

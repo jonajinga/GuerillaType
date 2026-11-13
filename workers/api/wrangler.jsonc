@@ -82,7 +82,8 @@
     // Public profiles, leaderboards, follows and blocks: per account when
     // signed in, per address for the public reads (src/social/common.ts).
     // A board page is one read; a ranked run is a ticket and a submit.
-    { "name": "SOCIAL_LIMIT", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+    { "name": "SOCIAL_LIMIT", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
+    { "name": "TOTALS_LIMIT", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } }
   ]
 
   // Custom domain, enable once DNS is ready:

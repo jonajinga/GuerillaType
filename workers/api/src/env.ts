@@ -7,6 +7,9 @@ export interface Env {
   /* Limiter for public profiles, leaderboards, follows and blocks: keyed by
      account when signed in, by client address for the public reads. */
   SOCIAL_LIMIT?: RateLimit;
+  /* Limiter for the site totals' anonymous records (totals/routes.ts),
+     keyed by client address and kept only by the limiter itself. */
+  TOTALS_LIMIT?: RateLimit;
 
   APP_ORIGIN: string;
   SESSION_TTL_DAYS?: string;

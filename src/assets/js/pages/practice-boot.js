@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { sendRecord } from "../engine/site-totals.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { setPaused } from "../util/run-state.js";
@@ -3194,6 +3195,14 @@ function handleFinish(result) {
     stopped,
   });
   if (stopped) Analytics.sessionStopped({ mode: state.mode, wpm, acc });
+  /* Site totals (engine/site-totals.js): an anonymous record, without
+     credentials, unless Count my visits is off or the browser asks not
+     to be tracked. A run flagged as faster than a person types is not
+     counted, as it counts toward nothing else. */
+  if (!result.suspect) {
+    sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy });
+  }
   // Bucketed distribution events feeding /community-stats/. Wrapped
   // in try/catch + Analytics.custom fallback so a stale cached
   // analytics.js (without these named helpers) can't crash the
@@ -6550,7 +6559,7 @@ modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail
 async function boot() {
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") noteRun("restarts");
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();
