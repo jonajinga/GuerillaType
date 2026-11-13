@@ -4,7 +4,7 @@
      release 14 (13 November 2026).
    - passages: book passages as very long quotes, released in release 15
      (13 November 2026); they are in src/data/quotes.json again.
-   - teasing: teasing remarks after a run (release 16; engine/teasing.js
+   - teasing: teasing remarks after a run, released in release 16 ( engine/teasing.js
      has TEASING_RELEASED too).
    - modifiers: the thirty modifiers of 9 November 2026 (release 16),
      which wait in HELD_MODIFIERS (src/assets/js/engine/modifiers.js);
@@ -14,7 +14,8 @@
      src/_data/languages.js and the layouts wait in HELD_LAYOUTS
      (src/assets/js/engine/layout-registry.js); this switch picks the
      guide's words.
-   - handGuide: the animated hand guide (release 17). Without it the
+   - handGuide: the animated hand guide, released in release 17 (13
+     November 2026). Without it the
      practice page has no #tt-hands box, so nothing shows or keeps room. */
-export default { similar: true, passages: true, teasing: true, modifiers: true, rtl: false, handGuide: false };
+export default { similar: true, passages: true, teasing: true, modifiers: true, rtl: false, handGuide: true };
 

@@ -57,7 +57,7 @@ Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **
 14. Similar books and Recommended for you (`task/library-extras`, second half). **Built 13 November.**
 15. Book passages as very long quotes (`task/texts-extras`, second half). **Built 13 November.**
 16. The 30 new modifiers and teasing remarks (`task/settings-parity`, second half). Note: the held modifier "Spoken words" (speak) shares its name with release 12's Accessibility setting; rename it or fold it into that setting first. **Built 13 November:** renamed **Hear each word**.
-17. The animated hand guide (`task/speech-hands`, second half).
+17. The animated hand guide (`task/speech-hands`, second half). **Built 13 November.**
 
 ### Tier 3: new features of middle size (M)
 18. Monthly and yearly challenges, and the text of the year ([challenges plan](plans/challenges-drills.md)).
