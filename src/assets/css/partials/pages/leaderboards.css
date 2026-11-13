@@ -73,3 +73,39 @@
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */
 .lb__table th{text-transform:none;letter-spacing:normal}
+
+/* Release 22 (plans/leaderboards.md, section 11): one header with the
+   reset, a summary first, the first three on a small podium, your own
+   row pinned while it is off screen, tabular figures. */
+.lb__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
+.lb__reset{margin:0;color:var(--fg-1);font-size:var(--fs-300);max-width:none}
+.lb__summary{margin:.25rem 0 .5rem;color:var(--fg-0);max-width:none;min-height:1.6em}
+.lb__how{margin:0 0 var(--space-3);color:var(--fg-1)}
+.lb__how summary{cursor:pointer}
+.lb__how p{max-width:none}
+.lb__lang{display:inline-flex;align-items:center;gap:.5rem}
+.lb__lang select{min-height:2.25rem}
+.lb__podium{list-style:none;margin:var(--space-3) 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);align-items:end}
+.lb__podium[hidden]{display:none}
+.lb__step{display:grid;justify-items:center;gap:.15rem;padding:var(--space-3) var(--space-2);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);font-variant-numeric:tabular-nums;text-align:center;min-width:0}
+.lb__step--1{order:2;padding-top:var(--space-5)}
+.lb__step--2{order:1;padding-top:var(--space-4)}
+.lb__step--3{order:3}
+.lb__step-rank{font-weight:var(--fw-semibold);color:var(--fg-1)}
+.lb__step-who{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb__step-wpm{font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.lb__step-acc{color:var(--fg-2);font-size:var(--fs-200)}
+.lb__table td.lb__num{font-variant-numeric:tabular-nums}
+.lb__verified{font-size:var(--fs-200);color:var(--fg-2);margin-right:.5rem}
+.lb__pin{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem .75rem;margin-top:var(--space-2);background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lb__pin[hidden]{display:none}
+@media (max-width:600px){.lb__verified{display:none}.lb__step-wpm{font-size:var(--fs-400)}}
+@media (max-width:767px){.lb__pin{bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 8px)}}
+/* Phones: a compact row of rank, handle, speed and its buttons; the
+   handle keeps one line, and the buttons stack. */
+@media (max-width:600px){
+  .lb__table .lb__acc,.lb__table thead th:nth-child(4){display:none}
+  .lb__who{max-width:9.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb__actions{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  .lb__step-wpm{font-size:var(--fs-300);white-space:nowrap}
+}

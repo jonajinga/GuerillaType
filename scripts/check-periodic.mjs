@@ -125,6 +125,24 @@ console.log("\n## D. Achievements and the merge");
   chk(merged && merged.yearText && merged.yearText["2026"].wpm === 72 && merged.yearText["2027"].wpm === 50, "a merge keeps the faster best of each year's text", JSON.stringify(merged && (merged.yearText || merged.error)));
 }
 
+console.log("\n## D2. The year's board (release 22)");
+{
+  const { rankedText, yearText } = await import("../src/assets/js/engine/ranked.js");
+  const { verifyRun } = await import("../src/assets/js/engine/verify.js");
+  const bad = [];
+  for (const [y, id] of Object.entries(pinned)) {
+    const t = rankedText("year", Number(y));
+    if (!yearText(y) || yearText(y).id !== id || t.replace(/\s+/g, " ") !== byId.get(id).text.replace(/\s+/g, " ").trim()) { bad.push(`${y}: not its pinned passage`); continue; }
+    /* Typed with plain keys: straight quotes and a hyphen for a dash, at
+       an uneven human pace. */
+    const plain = t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2014\u2013]/g, "-");
+    let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const v = verifyRun({ target: t, log: [...plain].map((c, i) => [c, i ? 90 + Math.floor(r() * 140) : 0]), board: "year" });
+    if (v.flags.length || v.acc !== 100) bad.push(`${y}: ${v.flags.join(",")} ${v.acc}`);
+  }
+  chk(!bad.length, "each year's board text is its pinned passage, and a run of it typed with plain keys replays clean", bad.join(" | "));
+}
+
 if (B) {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const b = await chromium.launch();

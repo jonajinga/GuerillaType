@@ -139,4 +139,4 @@ The free Cloudflare plan should carry sections 1, 2, 4, 5 and 9 if every board i
 2. Whether the rating counts only quote and passage runs, or the timed tests too.
 3. How long a person's runs stay on a closed seasonal board after they delete their account (today, deleting the account removes everything at once; keeping that is the default).
 4. Whether group boards come before or after the school features in the lessons plan.
-5. When each language's daily board resets: all at 00:00 UTC (one clock for the site), or at midnight in each language's main time zone.
+5. ~~When each language's daily board resets~~: decided 13 November 2026, all at 00:00 UTC.

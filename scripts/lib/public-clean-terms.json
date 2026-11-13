@@ -73,7 +73,7 @@
     "repo": [
       "src/data/**",
       "src/content/**",
-      "src/assets/vendor/**",
+      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "src/assets/vendor/**",
       "src/assets/fonts/licenses/**",
       "**/package-lock.json",
       "scripts/fixtures/*lejournal*",
@@ -117,7 +117,7 @@
       "idioms/**",
       "wordlists/**",
       "wikipedia/**",
-      "assets/vendor/**",
+      "assets/js/engine/ranked-words/**", "assets/js/engine/ranked-year-texts.js", "assets/vendor/**",
       "assets/fonts/licenses/**"
     ]
   }

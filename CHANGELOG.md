@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 22 (2026-11-13): a daily board for each language, and the boards redesigned
+
+- A daily board for each of the 40 other languages with a 1,000-word list, each with its own daily text, beside English. Choose the language under Daily; the page remembers it.
+- A board for the text of the year: the year's passage, typed as a ranked run, the board starting empty on January 1.
+- Every daily board resets at 00:00 UTC. The board says when, in your own time: "Resets in 15 h 3 min, at 12:00 AM your time."
+- The board page opens with one line saying where you stand ("You are 10th of 230 on today's Polish board"), then your best, the distance to the next place and the share of the board you are faster than. The first three stand on a small podium, every entry is marked Verified, and the table shows consistency. While your row is off screen, it stays pinned at the bottom with Show me. A short note says how ranking works, and Yesterday opens the day before.
+
 ## Release 21 (2026-11-13): sound and theme panels in the header
 
 - A speaker in the header opens a small Sound panel: the key sound and its volume, the error sound, and the background sound with Play or Pause and its own volume, then a link to all sound settings.

@@ -22,7 +22,8 @@
    to type in, Block takes one press. Every action that changes anything
    is a request the person made by pressing its button. */
 
-import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl } from "../lb/boards.js";
+import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl, dailyLanguage } from "../lb/boards.js";
+import { dailyBoardFor, boardSpec } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 
@@ -32,6 +33,14 @@ const el = {
   play: $("lb-play"),
   day: $("lb-day"),
   today: $("lb-today"),
+  yesterday: $("lb-yesterday"),
+  lang: $("lb-lang"),
+  reset: $("lb-reset"),
+  summary: $("lb-summary"),
+  podium: $("lb-podium"),
+  pin: $("lb-pin"),
+  pinText: $("lb-pin-text"),
+  pinShow: $("lb-pin-show"),
   date: $("lb-date"),
   filters: $("lb-filters"),
   friends: $("lb-friends"),
@@ -60,6 +69,10 @@ let account = null;         // the account module
 let api = null;             // net/lb-api.js
 let seq = 0;                // the newest board request; older answers are dropped
 let current = null;         // the board on screen, as the server sent it
+let skew = 0;               // the service's clock minus this device's, in ms
+const isDaily = (b) => !!(boardSpec(b) && boardSpec(b).daily);
+/* The daily board's language, remembered in this browser. */
+const LANG_KEY = "tt:lb-lang";
 
 function validDay(v) {
   if (!v || !DAY_RE.test(v)) return null;
@@ -96,15 +109,16 @@ function fmtDate(iso) {
 function writeAddress() {
   const q = new URLSearchParams();
   q.set("board", board);
-  if (board === "daily" && day) q.set("day", day);
+  if (isDaily(board) && day) q.set("day", day);
   try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
 }
 
 function paintControls() {
-  for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board));
+  for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board || (b.dataset.board === "daily" && isDaily(board))));
   el.play.setAttribute("href", `/practice/?ranked=${encodeURIComponent(board)}`);
-  el.play.textContent = board === "daily" ? "Play today's daily run" : `Play ranked: ${boardName(board, "short")}`;
-  el.day.hidden = board !== "daily";
+  el.play.textContent = isDaily(board) ? `Play today's daily run in ${dailyLanguage(board)}` : board === "year" ? "Play the text of the year" : `Play ranked: ${boardName(board, "short")}`;
+  el.day.hidden = !isDaily(board);
+  if (el.lang) el.lang.value = isDaily(board) ? (board === "daily" ? "en" : board.slice(6)) : el.lang.value;
   el.date.max = todayUtc();
   el.date.value = day || todayUtc();
   el.filters.hidden = !signedIn();
@@ -124,11 +138,13 @@ async function load() {
   try {
     const lb = await loadApi();
     const data = await lb.getBoard(board, {
-      period: board === "daily" ? (day || undefined) : undefined,
+      period: isDaily(board) ? (day || undefined) : undefined,
       friends: signedIn() && friends,
     });
     if (mine !== seq) return;
     current = data;
+    const t = Date.parse(data.now);
+    if (Number.isFinite(t)) skew = t - Date.now();
     say("");
     render(data);
   } catch (err) {
@@ -138,28 +154,74 @@ async function load() {
   }
 }
 
+/* "Resets in 4 h 12 min, at 7:00 PM your time.", by the service's clock. */
+function paintReset() {
+  const at = current && Date.parse(current.resetsAt);
+  if (!Number.isFinite(at)) { el.reset.hidden = true; return; }
+  const left = at - (Date.now() + skew);
+  if (left <= 0) { el.reset.hidden = true; day = null; load(); return; }
+  const mins = Math.ceil(left / 60000);
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  const time = new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  el.reset.textContent = d
+    ? `Resets in ${d} ${d === 1 ? "day" : "days"}, on ${new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric" })} at ${time} your time.`
+    : `Resets in ${h ? `${h} h ` : ""}${m} min, at ${time} your time.`;
+  el.reset.hidden = false;
+}
+setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
+
+const ordinal = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  const daily = data.board === "daily";
+  const daily = isDaily(data.board);
   const isToday = daily && data.period === todayUtc();
   el.heading.textContent = daily
-    ? `${boardName("daily")}, ${data.period}${isToday ? " (today)" : ""}`
-    : boardName(data.board);
+    ? `${boardName(data.board)}, ${data.period}${isToday ? " (today)" : ""}`
+    : data.board === "year" ? `${boardName("year")}, ${data.period}` : boardName(data.board);
+  paintReset();
+  const total = Number(data.total) || entries.length;
+  const where = daily ? `${isToday ? "today's" : "this day's"} ${dailyLanguage(data.board)} board` : data.board === "year" ? `the board of ${data.period}'s text` : `the ${boardName(data.board).toLowerCase()} board`;
+  el.summary.textContent = data.me && !friends
+    ? `You are ${ordinal(data.me.rank)} of ${total.toLocaleString("en-US")} on ${where}.`
+    : total ? `${total.toLocaleString("en-US")} ${total === 1 ? "person is" : "people are"} on ${where}.` : "";
   if (friends) el.heading.textContent += ": you and your friends";
 
   const me = myHandle();
   if (signedIn()) {
     const m = data.me;
     el.me.hidden = false;
+    /* Your best, the way to the next place, and the share of the board
+       you are faster than. */
+    let next = "";
+    if (m && m.rank > 1) {
+      const above = entries.find((x) => x.rank === m.rank - 1);
+      if (above) next = ` ${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}.`;
+    }
+    const beat = m && total > 1 ? Math.round(((total - m.rank) / (total - 1)) * 100) : null;
     el.me.textContent = m
-      ? `Your entry: rank ${m.rank}${friends ? " among your friends" : ""}, ${preciseText(m.wpm, UNIT)} at ${fmt1(m.acc)}% accuracy.`
+      ? `Your best here: ${preciseText(m.wpm, UNIT)} at ${fmt1(m.acc)}% accuracy, ${ordinal(m.rank)}${friends ? " among your friends" : ""}.${next}${beat != null && !friends ? ` Faster than ${beat}% of the others on this board.` : ""}`
       : (daily && !isToday ? "You have no entry on this day's board." : "You are not on this board yet.");
   } else {
     el.me.hidden = true;
   }
 
+  /* The first three on a small podium, everyone from fourth in the
+     table. The table keeps all of them for a screen reader, which hears
+     the board in order; the podium is drawn for the eye. */
+  el.podium.innerHTML = "";
+  for (const e of entries.slice(0, 3)) {
+    const li = document.createElement("li");
+    li.className = `lb__step lb__step--${e.rank}`;
+    li.setAttribute("aria-hidden", "true");
+    li.innerHTML = `<span class="lb__step-rank">${ordinal(e.rank)}</span><span class="lb__step-who"></span><span class="lb__step-wpm">${preciseText(e.wpm, UNIT)}</span><span class="lb__step-acc">${fmt1(e.acc)}%</span>`;
+    li.querySelector(".lb__step-who").textContent = e.handle;
+    el.podium.appendChild(li);
+  }
+  el.podium.hidden = entries.length < 3;
   el.rows.textContent = "";
   for (const e of entries) el.rows.appendChild(row(e, me));
+  paintPin(data.me);
   el.empty.hidden = entries.length > 0;
   el.empty.textContent = friends
     ? "Nobody you follow, who follows you back, is on this board yet."
@@ -215,11 +277,17 @@ function row(e, me) {
   tr.appendChild(who);
   tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
   tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
-  tr.appendChild(cell(fmt1(e.raw), "lb__num lb__wide"));
+  tr.appendChild(cell(`${Math.round(Number(e.consistency) || 0)}%`, "lb__num lb__wide"));
   tr.appendChild(cell(fmtDate(e.at), "lb__wide"));
 
   const act = document.createElement("td");
   act.className = "lb__actions";
+  /* Every entry was measured by the service from its keystrokes. */
+  const v = document.createElement("span");
+  v.className = "lb__verified";
+  v.title = "Verified: the account service replayed this run's keystrokes and measured it.";
+  v.textContent = "Verified";
+  act.appendChild(v);
   if (e.proof) act.appendChild(button("Watch", "lb__watch", (ev) => watch(e, ev.currentTarget)));
   if (signedIn() && !mine) {
     act.appendChild(button("Report", "lb__report", () => report(e)));
@@ -311,11 +379,48 @@ async function removeMine() {
   }
 }
 
+/* Your row, pinned to the bottom of the window while it is off screen. */
+let pinObserver = null;
+function paintPin(m) {
+  if (pinObserver) { pinObserver.disconnect(); pinObserver = null; }
+  el.pin.hidden = true;
+  if (!m || friends) return;
+  el.pinText.textContent = `You: ${ordinal(m.rank)}, ${preciseText(m.wpm, UNIT)}`;
+  const tr = el.rows.querySelector("tr.is-me");
+  if (!tr) { el.pin.hidden = false; el.pinShow.hidden = true; return; }
+  el.pinShow.hidden = false;
+  if (typeof IntersectionObserver !== "function") return;
+  pinObserver = new IntersectionObserver(([x]) => { el.pin.hidden = x.isIntersecting; }, { threshold: 0.5 });
+  pinObserver.observe(tr);
+}
+
 function wire() {
+  el.pinShow.addEventListener("click", () => {
+    const tr = el.rows.querySelector("tr.is-me");
+    if (!tr) return;
+    tr.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const link = tr.querySelector("a, button");
+    if (link) link.focus({ preventScroll: true });
+  });
+  el.lang.addEventListener("change", () => {
+    try { localStorage.setItem(LANG_KEY, el.lang.value); } catch {}
+    board = dailyBoardFor(el.lang.value);
+    writeAddress();
+    paintControls();
+    if (signedIn() || asked) load();
+  });
+  el.yesterday.addEventListener("click", () => {
+    day = todayUtc(Date.now() + skew - 86400000);
+    writeAddress();
+    paintControls();
+    if (signedIn() || asked) load();
+  });
   for (const b of el.tabs) {
     b.addEventListener("click", () => {
-      if (b.dataset.board === board) return;
+      if (b.dataset.board === board || (b.dataset.board === "daily" && isDaily(board))) return;
       board = b.dataset.board;
+      /* Daily opens the language last chosen here. */
+      if (board === "daily") { let l = null; try { l = localStorage.getItem(LANG_KEY); } catch {} board = dailyBoardFor(l); }
       writeAddress();
       paintControls();
       if (signedIn() || asked) load();

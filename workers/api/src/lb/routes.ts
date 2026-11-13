@@ -4,7 +4,11 @@ import { DAY_MS, nowIso } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { TICKET_TTL_MS, issueTicket, readTicket } from "./ticket.js";
-import { boardSpec, periodFor, rankedText, utcDay } from "../../../../src/assets/js/engine/ranked.js";
+import { boardSpec, periodFor, rankedText, utcDay, useRankedWords } from "../../../../src/assets/js/engine/ranked.js";
+import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
+
+/* Every language's frozen words, for its daily board (release 22). */
+for (const [lang, list] of Object.entries(ALL_WORDS)) useRankedWords(lang, list as string[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import type { Env } from "../env.js";
@@ -201,6 +205,12 @@ async function rankOf(env: Env, board: string, period: string, wpm: number, at: 
 function periodParam(url: URL, board: string): string {
   const spec = boardSpec(board)!;
   const asked = url.searchParams.get("period");
+  if (spec.yearly) {
+    const year = utcDay(Date.now()).slice(0, 4);
+    const p = asked ?? year;
+    if (!/^\d{4}$/.test(p) || p < "2026" || p > year) throw new HttpError(400, "bad_period", "The year's board's period is a year, YYYY.");
+    return p;
+  }
   if (!spec.daily) {
     if (asked !== null && asked !== "all") throw new HttpError(400, "bad_period", "This board has one period: all.");
     return "all";
@@ -280,7 +290,18 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
     entries = rows.map(({ r, rank }) => entryOf(r, rank, boardId, period));
   }
 
-  const out: Record<string, unknown> = { board: boardId, period, entries };
+  /* How many are on this board and period (for "of 230" and the
+     percentile), the service's own time, and when the board resets, so
+     the page counts down by this clock and not the visitor's
+     (plans/leaderboards.md, section 10). */
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
+  const spec = boardSpec(boardId)!;
+  const nowMs = Date.now();
+  const today = utcDay(nowMs);
+  let resetsAt: string | null = null;
+  if (spec.daily && period === today) resetsAt = new Date(Date.parse(today + "T00:00:00Z") + DAY_MS).toISOString();
+  if (spec.yearly && period === today.slice(0, 4)) resetsAt = `${Number(period) + 1}-01-01T00:00:00.000Z`;
+  const out: Record<string, unknown> = { board: boardId, period, entries, total: count?.n ?? entries.length, now: new Date(nowMs).toISOString(), resetsAt };
   if (session) out.me = mine;
   return json(out, request, env, { headers: cacheHeaders(!!session) });
 }
