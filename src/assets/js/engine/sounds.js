@@ -156,6 +156,7 @@ export const ERROR_SOUNDS = [
   { id: "thud", name: "Thud", note: "low and short (default)" },
   { id: "buzz", name: "Buzz", note: "a brief raspberry" },
   { id: "tick", name: "Tick", note: "a quiet high tick" },
+  { id: "drop", name: "Drop", note: "a soft falling note" },
   { id: "off", name: "Off", note: "keys still sound; errors do not" },
 ];
 
@@ -165,6 +166,10 @@ let errorSound = "thud";
    decision of 31 October 2026, plans/app.md 38). Off unless the person
    turns it on in Settings; independent of the sound theme. */
 let haptics = false;
+/* The error sound on its own, with the key sounds off (Settings > Sound,
+   9 November 2026). Off unless chosen: before it, the error sound needed
+   a sound theme, and a profile from then keeps that. */
+let errorAlone = false;
 let volume = 0.5;
 let hummer = 0; // running index for the "hum" theme's melody
 
@@ -181,6 +186,7 @@ export function setSoundPrefs(prefs) {
   if (typeof prefs.errorSound === "string") errorSound = prefs.errorSound;
   if (typeof prefs.volume === "number") volume = Math.max(0, Math.min(1, prefs.volume));
   if (typeof prefs.haptics === "boolean") haptics = prefs.haptics;
+  if (typeof prefs.errorAlone === "boolean") errorAlone = prefs.errorAlone;
   setKeySoundsOn(theme !== "off");
   /* A recorded set starts loading the moment it is the chosen one, so
      it is usually ready by the first keystroke. Nothing is fetched for
@@ -200,11 +206,12 @@ export function soundPrefsOf(prefs) {
     errorSound: typeof p.errorSound === "string" && p.errorSound ? p.errorSound : "thud",
     volume: typeof p.soundVolume === "number" && Number.isFinite(p.soundVolume) ? p.soundVolume : 0.5,
     haptics: p.haptics === true,
+    errorAlone: p.errorSoundAlone === true,
   };
 }
 
 export function getSoundPrefs() {
-  return { theme, errorSound, volume, haptics };
+  return { theme, errorSound, volume, haptics, errorAlone };
 }
 
 /* Schedule one tone: oscillator -> gain envelope -> destination.
@@ -593,7 +600,11 @@ export function playKey() {
 
 export function playMistake() {
   if (haptics) { try { if (navigator.vibrate) navigator.vibrate(18); } catch {} }
-  if (theme === "off" || volume <= 0 || errorSound === "off") return;
+  if (volume <= 0 || errorSound === "off" || (theme === "off" && !errorAlone)) return;
+  if (errorSound === "drop") {
+    tone({ freq: 520, type: "sine", attack: 0.003, release: 0.12, peak: 0.2, slide: 260 });
+    return;
+  }
   if (errorSound === "buzz") {
     tone({ freq: 120, type: "sawtooth", attack: 0.002, release: 0.09, peak: 0.16 });
     tone({ freq: 123, type: "square", attack: 0.002, release: 0.09, peak: 0.06 });

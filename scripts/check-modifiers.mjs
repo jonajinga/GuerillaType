@@ -74,7 +74,7 @@ console.log("\nA. the list");
   chk(ids.length >= 16 && new Set(ids).size === ids.length, `${ids.length} modifiers, each once`);
   const bad = M.MODIFIERS.filter((m) => !m.name || !m.hint || !/^[A-Z]/.test(m.name) || /[–—]/.test(m.name + m.hint + m.label) || /\bsession\b|caret/i.test(m.hint) || !/\.$/.test(m.hint));
   chk(!bad.length, "each has a name and a one-sentence hint, no dashes, no 'session' or 'caret'", bad.map((m) => m.id).join(", "));
-  chk(M.MODIFIERS.every((m) => /^[a-zA-Z]+$/.test(m.id)), "ids are letters only, so a profile's map of switches survives the settings file (profiles.js FILE_KEY)");
+  chk(M.MODIFIERS.every((m) => /^[a-zA-Z][a-zA-Z0-9]*$/.test(m.id)), "ids are letters and digits only, starting with a letter, so a profile's map of switches survives the settings file (profiles.js FILE_KEY)");
   const notes = existsSync(join(ROOT, "notes/modifiers.md")) ? read("notes/modifiers.md") : "";
   /* The notes' table of what other typing tests offer: 48 rows, each
      saying what this site does about it and why. */
@@ -423,7 +423,16 @@ try {
     const reduced = await dur("reduce");
     chk(full >= 0.3 && reduced < 0.01, "with motion the words fade; with reduced motion they go at once", `${full}s, ${reduced}s`);
     const css = read("src/assets/css/partials/components/modifiers.css");
-    chk(!/animation|@keyframes/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "no modifier animates, flashes or shakes");
+    /* Only the motion modifiers move (9 November 2026): their keyframes
+       turn, sway or drift and never touch opacity or color, so nothing
+       flashes; and reduced motion stops each of them. */
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const frames = [...bare.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)];
+    chk(frames.length === 5 && frames.every((f) => /^gt-mod-/.test(f[1]) && !/opacity|color|visibility/.test(f[2])), "the only animations are the five motion modifiers', and none flashes", frames.map((f) => f[1]).join(", "));
+    const users = [...bare.matchAll(/([^{}]+)\{[^{}]*\banimation:[^;}]*gt-mod-/g)].map((m) => m[1]);
+    chk(users.length >= 5 && users.every((sel) => /data-mods~="(sway|spin|shake|spinLetters|drift)"/.test(sel)), "each is used only by its motion modifier", users.length);
+    const rm = (bare.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\}\s*\}/g) || []).join(" ");
+    chk(["sway", "spin", "shake", "drift", "spinLetters"].every((id) => rm.includes(`data-mods~="${id}"`)) && /animation:none !important/.test(rm), "and reduced motion stops all five");
   }
 
   /* ── N ── */

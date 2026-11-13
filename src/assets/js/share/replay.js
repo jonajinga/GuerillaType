@@ -177,6 +177,7 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", pr
     skipPunctuation: !!prefs.skipPunctuation,
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
+    quickEnd: !prefs.quickEndOff,
     /* The word list's case-folding locale (Turkish has two i's), as
        the typist's engine had it. The query names a list only for
        the word-stream modes, which are the only ones the practice

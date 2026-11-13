@@ -223,7 +223,7 @@
            In the phone sheet it is a row that names them. #}
         <div class="mode-bar__group mode-bar__group--mods" data-group="mods" data-for="time words quote zen adaptive">
           <span class="mode-bar__label" id="tt-mb-mods">Modifiers</span>
-          <button type="button" class="mode-bar__opt mode-bar__mods" id="tt-mods" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none" data-tip="<strong>Modifiers</strong><br>Change the words, the view or the layout. A run with a modifier sets no personal best.">{% inlineSvg "wand-sparkles" %}<span class="mode-bar__mods-count" id="tt-mods-count"></span><span class="mode-bar__mods-word" id="tt-mods-word">none</span></button>
+          <button type="button" class="mode-bar__opt mode-bar__mods" id="tt-mods" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none" data-tip="<strong>Modifiers</strong><br>Change the words, the view or the keys. A run with a modifier sets no personal best.">{% inlineSvg "wand-sparkles" %}<span class="mode-bar__mods-count" id="tt-mods-count"></span><span class="mode-bar__mods-word" id="tt-mods-word">none</span></button>
         </div>
       </div>
     </div>
@@ -599,8 +599,10 @@
         <legend>Delete on error</legend>
         <p class="rules-dialog__hint" id="tt-rules-erase-hint">A wrong key still counts as a mistake, and then erases itself, so you type it again.</p>
         <label class="rules-choice"><input type="radio" name="deleteOnError" value="off"><span>Off</span></label>
-        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter and the one before it</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letterHard"><span>Erase the wrong letter and the one before it, and a wrong first letter jumps back to the word before</span></label>
         <label class="rules-choice"><input type="radio" name="deleteOnError" value="word"><span>Erase the word typed so far</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="wordHard"><span>Erase the word, and a wrong first letter jumps back to the word before</span></label>
       </fieldset>
 
       <fieldset class="rules-dialog__set">
@@ -664,7 +666,7 @@
     </div>
     <form class="rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
       <p class="rules-dialog__now" id="tt-mods-now" aria-live="polite">No modifiers are on.</p>
-      <p class="rules-dialog__lede">A modifier changes the words, the view or the keyboard layout. A run with any modifier on is labeled with it and sets no personal best. Settings has the same switches.</p>
+      <p class="rules-dialog__lede">A modifier changes the words, the view, the keys, or how the words reach you. A run with any modifier on is labeled with it and sets no personal best. Settings has the same switches.</p>
       {%- for g in modifiers.groups %}
       <fieldset class="rules-dialog__set" aria-describedby="tt-mods-{{ g.kind }}-hint">
         <legend>{{ g.title }}</legend>
@@ -726,6 +728,9 @@
          once, politely; it floats in this line, so the text never
          moves. #}
       <p id="tt-caps" class="tt-caps" role="status"></p>
+      {# Out-of-focus warning (Settings, off by default): filled while a
+         run is going and the text has lost the keyboard. #}
+      <p id="tt-focus-lost" class="tt-focus-lost" role="status"></p>
       {# A phone has no Esc key, and while a run is going the bar has
          scrolled away with the header. #}
       <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>

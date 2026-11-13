@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 11 (2026-11-12): a Privacy switch, and the remaining settings
+
+- Settings has a **Privacy** section. **Count my visits**, on at first, is the one thing this site counts; turned off, this device does not load Umami at all. The section also says what is kept and what is not. The privacy page and the guide say so.
+- Typing test: **Delete on error** has a new choice, **Letter and the one before**, which takes back the letter before the wrong one too; **Letter** is unchanged. Two hard choices also jump back to the word before on a wrong first letter. **Indicate typos** has Both. New under More settings: **Ignore a space before a word**, **Lock words typed right**, **Quick end** (on at first), **Hide extra letters**, and Flex for the minimum burst of long words.
+- While you type: live burst can measure the last word; **Flash the timer**; an **out-of-focus warning**; a switch for the line of **key tips**; and a **frame rate** limit, kept on the device.
+- The tape can move word by word. The error sounds have a fourth, Drop, and can play with the key sounds off. A background picture can be fitted Cover, Contain or Stretch, and can come from an address on another site, off unless chosen, with a line saying that site then sees your IP address.
+- After a run: **Results in the console** hides the card's numbers and writes them to the browser's console.
+- The command line in Search can list settings as menus: the sections, then their settings, then the choices.
+- Every new setting starts as the site was before it, so nothing changes until you choose.
+
 ## Release 10 (2026-11-12): source and author links, and the Authors page
 
 - A new page, [Authors](/authors/), lists everyone with two texts or more here, with a search and a filter for what they wrote. Choose a name to see their books, short stories, poems and speeches, each linked to its page, and links to their quotes, songs, rhymes, fables and self-talk lines in those lists. The library page links it (Browse by author), and so do the site map and the search, which finds authors by name.

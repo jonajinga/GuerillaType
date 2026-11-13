@@ -140,6 +140,16 @@
 
 /* A lesson's or a challenge's verdict, under the numbers. */
 .results__note{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+/* A teasing remark (Settings, off by default): a quiet line. */
+.results__tease{color:var(--fg-2);font-style:italic}
+/* Results in the console (Settings, off by default): the numbers, the
+   chart and the parts that show them are hidden; the actions stay. */
+.results[data-glarses] .results__head,
+.results[data-glarses] .results__chart,
+.results[data-glarses] .results__xp-part,
+.results[data-glarses] .results__missed,
+.results[data-glarses] #tt-quote-best,
+.results[data-glarses] .results__details{display:none !important}
 .results__challenge{
   display:flex;align-items:center;gap:.45rem;margin:0 0 var(--space-3);padding:.5rem .75rem;
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;

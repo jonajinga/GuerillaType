@@ -100,13 +100,11 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
   </div>
 </section>
 
-<h2>Saved texts</h2>
-<div id="saved-list" class="saved-list"></div>
-
 {#- Your word lists (engine/own-lists.js; pages/word-lists-ui.js; the
     owner's request of 9 November 2026): words or phrases typed at
     random in a time or word test, chosen from the practice page's Word
-    list menu. Kept in this browser, like the texts above. -#}
+    list menu. Kept in this browser, like the texts below. Above the saved texts,
+    which are drawn after load, so nothing here moves when they arrive. -#}
 <section class="word-lists" id="word-lists" aria-labelledby="word-lists-title">
   <h2 id="word-lists-title">Your word lists</h2>
   <p class="word-lists__lead">A list of your own words or phrases, typed in a time test or a word test like any of the site's word lists: shuffled, drawn at random, or in the order you wrote them, with punctuation and numbers if you like. Each list keeps its own personal bests. Your lists stay in this browser.</p>
@@ -152,3 +150,8 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
   </form>
   <div class="word-lists__saved" id="wl-saved" aria-live="polite"></div>
 </section>
+
+<h2>Saved texts</h2>
+<div id="saved-list" class="saved-list"></div>
+
+

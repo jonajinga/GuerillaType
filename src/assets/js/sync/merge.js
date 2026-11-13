@@ -110,6 +110,8 @@ export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
    uploaded or overwritten. */
 export const DEVICE_SETTINGS = ["layout"];
 export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate",
+  /* A frame-rate limit suits one screen and one machine. */
+  "fpsLimit",
   /* M7a: the name of a font installed on this machine means nothing
      on another one. */
   "typingFontLocal",

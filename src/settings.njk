@@ -451,9 +451,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-deleteOnError" aria-describedby="pref-deleteOnError-hint">
           <option value="off" selected>Off: a wrong key stays</option>
           <option value="letter">Letter: the wrong letter erases itself</option>
+          <option value="letterBefore">Letter and the one before: the wrong letter and the one before it erase themselves</option>
+          <option value="letterHard">Letter, hard: and a wrong first letter jumps back to the word before</option>
           <option value="word">Word: the word typed so far erases itself</option>
+          <option value="wordHard">Word, hard: and a wrong first letter jumps back to the word before</option>
         </select>
-        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
+        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. Letter takes back the wrong letter; Letter and the one before takes back the letter before it as well. The hard choices go further on a word's first letter: they also take back the space before it, so the cursor is at the end of the word before. Confidence mode keeps the word before. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -466,6 +469,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-indicateTypos">
           <option value="replace">Replace: show what you typed in place of the letter</option>
           <option value="below" selected>Below: keep the letter, show what you typed under it</option>
+          <option value="both">Both: show what you typed in place of the letter, and the letter under it</option>
           <option value="off">Off: color only</option>
         </select>
         <span class="field__hint">What a wrong key looks like on the surface.</span>
@@ -499,6 +503,24 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-strictSpace-name">Strict space</span><span class="field__hint" id="pref-strictSpace-hint">A space inside a word is always a mistake on that letter. Overrides "Space skips words", and "Forgive errors" will not forgive a space.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-strictSpace" aria-labelledby="pref-strictSpace-name" aria-describedby="pref-strictSpace-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# The configurable test's remaining input settings (9 November 2026;
+       engine/typing-engine.js). Each default is the test as it was. #}
+    <div class="settings__row">
+      <span><span id="pref-ignoreLeadSpace-name">Ignore a space before a word</span><span class="field__hint" id="pref-ignoreLeadSpace-hint">A space typed before a word's first letter does nothing, as in other typing tests whose strict space is off. Off, it is a mistake, as it has always been here. Strict space on overrides it.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-ignoreLeadSpace" aria-labelledby="pref-ignoreLeadSpace-name" aria-describedby="pref-ignoreLeadSpace-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-lockCorrectWords-name">Lock words typed right</span><span class="field__hint" id="pref-lockCorrectWords-hint">Backspace stops at the start of a word when the word before it was typed right, so you can only go back into a word with a mistake in it. Off, Backspace goes back into any word, as it always has.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-lockCorrectWords" aria-labelledby="pref-lockCorrectWords-name" aria-describedby="pref-lockCorrectWords-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-quickEnd-name">Quick end</span><span class="field__hint" id="pref-quickEnd-hint">A word test, a quote or any other text ends as soon as you type its last letter, right or wrong. Off, when the last word has a mistake in it the cursor waits at the end: press Space to finish as it is, or Backspace to put it right. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-quickEnd" aria-labelledby="pref-quickEnd-name" aria-describedby="pref-quickEnd-hint" checked><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-hideExtraLetters-name">Hide extra letters</span><span class="field__hint" id="pref-hideExtraLetters-hint">A letter typed where a space belongs is not drawn under the space. The space still turns red, and the mistake still counts.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-hideExtraLetters" aria-labelledby="pref-hideExtraLetters-name" aria-describedby="pref-hideExtraLetters-hint"><span class="toggle__track"></span></label>
     </div>
   </details>
   </div>
@@ -536,6 +558,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-minBurst">Minimum burst (<span data-speed-unit>wpm</span>)</label>
         <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
         <span class="field__hint">Fail a test, or practice you add below, if any single word is typed slower than this.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minBurstMode">Minimum burst for long words</label>
+        <select id="pref-minBurstMode" aria-describedby="pref-minBurstMode-hint">
+          <option value="fixed" selected>Fixed: the same for every word</option>
+          <option value="flex">Flex: lower for long words</option>
+        </select>
+        <span class="field__hint" id="pref-minBurstMode-hint">With Flex, a word longer than five letters may be 10 percent slower than the minimum burst for each letter over five, down to half of it.</span>
       </div>
     </div>
     {# Where the four above apply besides tests (the owner's decision of
@@ -628,7 +660,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 <section class="settings-section" id="modifiers" aria-labelledby="modifiers-title" data-contents-level="1" data-keywords="modifier mods fun challenge">
 <header class="settings-section__head">
   <h2 id="modifiers-title" tabindex="-1">Modifiers</h2>
-  <p class="settings-section__sub">Change a test's words, its view or its keyboard layout. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
+  <p class="settings-section__sub">Change a test's words, its view, its keys, or how the words reach you. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
 </header>
   <p class="visually-hidden" id="settings-mods-note" role="status"></p>
   {%- for g in modifiers.groups %}
@@ -743,6 +775,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     <div class="settings__row">
       <div class="field">
+        <label for="pref-liveBurst">Live burst measures</label>
+        <select id="pref-liveBurst" aria-describedby="pref-liveBurst-hint">
+          <option value="seconds" selected>The last two seconds</option>
+          <option value="word">The last word</option>
+        </select>
+        <span class="field__hint" id="pref-liveBurst-hint">What the live burst is: your speed over the last two seconds, or the speed of the last word you finished, which is what Minimum burst judges.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
         <label for="pref-showAverage">Recent average</label>
         <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
           <option value="off" selected>Off</option>
@@ -764,6 +806,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         </select>
         <span class="field__hint">How the clock (or progress through the text) is shown while you type.</span>
       </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-timerFlash-name">Flash the timer</span><span class="field__hint" id="pref-timerFlash-hint">During a run the timer and its bar stay hidden, and show for a moment and a half at each mark: every 15 seconds of a timed test, every 10 words of a word test, and every quarter of any other text. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-timerFlash" aria-labelledby="pref-timerFlash-name" aria-describedby="pref-timerFlash-hint"><span class="toggle__track"></span></label>
     </div>
     {# Readouts and basics (plans/parity.md, section 1, group 1). #}
     <div class="settings__row">
@@ -814,6 +860,21 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">How often the speed and accuracy above the text refresh. The time keeps counting either way. Tape is one line, so there Line waits for the end, as Page does.</span>
       </div>
     </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-fpsLimit">Frame rate</label>
+        <select id="pref-fpsLimit" aria-describedby="pref-fpsLimit-hint">
+          <option value="0" selected>As fast as the screen draws</option>
+          <option value="60">At most 60 a second</option>
+          <option value="30">At most 30 a second</option>
+          <option value="15">At most 15 a second</option>
+        </select>
+        <span class="field__hint" id="pref-fpsLimit-hint">How often the live numbers, the timer bar and the pace cursor are drawn during a run. A lower rate can help an old or busy computer keep up. Your keys and the clock are read the same either way. Kept on this device.</span>
+      </div>
+    </div>
+  </details>
   </div>
 
   <div class="settings__group settings-group" id="pace-cursor" data-contents-level="2">
@@ -883,6 +944,14 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-capsLockWarning-name">Caps Lock warning</span><span class="field__hint" id="pref-capsLockWarning-hint">A line above the text, in place of the numbers there, while Caps Lock is on, before a test or during one. On by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-focusWarning-name">Out-of-focus warning</span><span class="field__hint" id="pref-focusWarning-hint">If the text loses the keyboard during a run (a click somewhere else, another window), a line above the text says so until you click or press a key. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-focusWarning" aria-labelledby="pref-focusWarning-name" aria-describedby="pref-focusWarning-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showKeyTips-name">Key tips</span><span class="field__hint" id="pref-showKeyTips-hint">The line under the text that names the keys to restart and to end a test. On by default. The keys work either way.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showKeyTips" aria-labelledby="pref-showKeyTips-name" aria-describedby="pref-showKeyTips-hint" checked><span class="toggle__track"></span></label>
     </div>
   <details class="settings-more">
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
@@ -987,11 +1056,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {#- None first: a new profile's select shows it before any script. -#}
           <option value="">None</option>
           <option value="own">Your picture</option>
+          <option value="url">A picture from an address</option>
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
           <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. Then {{ spaceBackgrounds.length }} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. Then {{ spaceBackgrounds.length }} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {{ coverSheets.total | num }} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -1086,6 +1156,29 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
         <span class="field__hint" id="pref-backgroundOpacity-hint">Lets the page color show through the picture, under the dimming. Text keeps its contrast whatever you choose here, except under None.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundFit-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundFit">Fit</label>
+        <select id="pref-backgroundFit" aria-describedby="pref-backgroundFit-hint">
+          <option value="cover" selected>Cover: fill the window, cutting off what does not fit</option>
+          <option value="contain">Contain: the whole picture, with the page color around it</option>
+          <option value="stretch">Stretch: fill the window, out of proportion</option>
+        </select>
+        <span class="field__hint" id="pref-backgroundFit-hint">How the picture fits the window.</span>
+      </div>
+    </div>
+    {# A picture from an address (the owner's decision of 9 November
+       2026): off unless chosen, and the line under it says what that
+       costs. backdrop.js shows it with no referrer. #}
+    <div class="settings__row" id="pref-backgroundUrl-row">
+      <div class="field">
+        <label for="pref-backgroundUrl">A picture from an address</label>
+        <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-hint">
+        <p class="own-picture__actions"><button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button></p>
+        <span class="field__hint" id="pref-backgroundUrl-hint">The address of a picture on another site, starting https://. Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit. This site never sees the picture.</span>
+        <p class="field__hint" id="pref-backgroundUrl-status" role="status"></p>
       </div>
     </div>
   </div>
@@ -1597,6 +1690,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-tapeMargin-hint">On the tape, where the cursor stays, in percent of the width from the left. The words start there and slide past it as you type.</span>
       </div>
     </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-tapeBy">How the tape moves</label>
+        <select id="pref-tapeBy" aria-describedby="pref-tapeBy-hint">
+          <option value="letter" selected>Letter by letter: the cursor stays still</option>
+          <option value="word">Word by word: the cursor walks along each word</option>
+        </select>
+        <span class="field__hint" id="pref-tapeBy-hint">On the tape, whether the line slides with each letter you type, or once for each word, when you start it.</span>
+      </div>
+    </div>
   </details>
   </div>
 </section>
@@ -1640,8 +1743,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off. Backspace in the try-it box above plays it.</span>
+        <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off, unless the switch below is on. Backspace in the try-it box above plays it.</span>
       </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-errorSoundAlone-name">Error sound with the key sounds off</span><span class="field__hint" id="pref-errorSoundAlone-hint">Plays the error sound on a wrong key even when the sound theme is Off, so only mistakes make a sound. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-errorSoundAlone" aria-labelledby="pref-errorSoundAlone-name" aria-describedby="pref-errorSoundAlone-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
@@ -2068,6 +2175,17 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <span><span id="pref-graphsFromZero-name">Speed charts start at zero</span><span class="field__hint" id="pref-graphsFromZero-hint">The speed charts on the results card and on the stats page start their scale at 0 wpm. Off, each chart starts a little under its slowest speed, so small changes look larger. On by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-graphsFromZero" aria-labelledby="pref-graphsFromZero-name" aria-describedby="pref-graphsFromZero-hint"><span class="toggle__track"></span></label>
     </div>
+    {# Two extras on the card (9 November 2026), both off by default: a
+       teasing remark (engine/teasing.js; the owner's exception to the
+       voice, plans/copy.md), and the numbers in the console only. #}
+    {% if held.teasing %}<div class="settings__row">
+      <span><span id="pref-teasing-name">Teasing remarks</span><span class="field__hint" id="pref-teasing-hint">A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-teasing" aria-labelledby="pref-teasing-name" aria-describedby="pref-teasing-hint"><span class="toggle__track"></span></label>
+    </div>{% endif %}
+    <div class="settings__row">
+      <span><span id="pref-glarses-name">Results in the console</span><span class="field__hint" id="pref-glarses-hint">The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-glarses" aria-labelledby="pref-glarses-name" aria-describedby="pref-glarses-hint"><span class="toggle__track"></span></label>
+    </div>
   </div>
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9
@@ -2140,6 +2258,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <span><span id="pref-singleKeyShortcutsOff-name">Turn off the one-key shortcuts</span><span class="field__hint" id="pref-singleKeyShortcutsOff-hint">When you are not typing, the ? key opens the list of keyboard shortcuts and the / key opens search. Turn this on if they get in your way, or if you use speech input. Ctrl+/ still opens the list, and Ctrl+K still opens search.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-singleKeyShortcutsOff" aria-labelledby="pref-singleKeyShortcutsOff-name" aria-describedby="pref-singleKeyShortcutsOff-hint"><span class="toggle__track"></span></label>
     </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-commandList">Command line list</label>
+        <select id="pref-commandList" aria-describedby="pref-commandList-hint">
+          <option value="flat" selected>One list: every setting and choice, found as you type</option>
+          <option value="menus">Menus: the sections of Settings first, then their settings, then a setting's choices</option>
+        </select>
+        <span class="field__hint" id="pref-commandList-hint">How the command line in Search (Ctrl+K) lists settings. With Menus, the empty field lists the sections; choose one to see its settings, and a list to see its choices. Typing still finds any setting by name.</span>
+      </div>
+    </div>
   </div>
 
   {#- Links, not copies: every setting lives in one place, and these
@@ -2154,6 +2282,25 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <li><a href="#theme">Theme</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
       <li><a href="#set-smooth-caret">Smooth cursor motion</a><span class="field__hint">Turn it off and the cursor jumps from letter to letter instead of gliding.</span></li>
     </ul>
+  </div>
+</section>
+
+{# ═══════════════════════════ Privacy ═══════════════════════════ #}
+{#- The honest answer to other sites' cookie banners (the owner's
+    decision of 9 November 2026): this site sets no tracking cookie, so
+    there is nothing to consent to; what it does count can be turned off
+    here, for this device (partials/analytics/umami.njk reads it). -#}
+<section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-contents-level="1" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
+<header class="settings-section__head">
+  <h2 id="privacy-title" tabindex="-1">Privacy</h2>
+  <p class="settings-section__sub">What this site counts, and what it keeps.</p>
+</header>
+  <div class="settings__group settings-group" id="privacy-counting">
+    <div class="settings__row">
+      <span><span id="pref-countVisits-name">Count my visits</span><span class="field__hint" id="pref-countVisits-hint">This site counts visits with Umami: the page, the kind of browser and screen, the country, and which tests and settings are used, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted. Kept on this device only.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-countVisits" aria-labelledby="pref-countVisits-name" aria-describedby="pref-countVisits-hint" checked><span class="toggle__track"></span></label>
+    </div>
+    <p class="settings-group__sub" id="privacy-kept">What is kept: your profiles, runs, settings and texts, in this browser's storage on this device{% if site.accounts.enabled %}, and in your account too if you sign in{% endif %}. What is not: {% if site.accounts.enabled %}no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else){% else %}no cookies of any kind{% endif %}, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.</p>
   </div>
 </section>
 

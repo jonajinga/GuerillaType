@@ -108,6 +108,10 @@ The site's own rules:
 
 A test for any sentence: read it aloud, as if to the person across the table. If you would not say it that way, rewrite it.
 
+### The owner's exception: teasing remarks
+
+On 9 November 2026 the owner decided that the results card may carry a teasing remark, for those who turn on Settings > After a run > Teasing remarks (off by default). Those lines, and only those (src/assets/js/engine/teasing.js), may joke and may break rules 1 to 23 above, the "I" voice and the plain manner among them. They keep the rest: American spelling, no dashes, no exclamation marks, no swearing, nothing crude or cruel, and they tease the run (its speed, its accuracy, how it went), never the person: nothing about anyone's body, identity, intelligence or any group. Every line is written for this site. `npm run voice` leaves that one file out on purpose; `npm run settings-parity` holds its lines to what can be checked.
+
 ## Typography
 
 The voice above is Strunk and White's. How the words are set comes from the [Standard Ebooks Manual of Style](https://standardebooks.org/manual) (version 1.9.1), and where both are silent, from the Chicago Manual of Style, as the manual itself does. My thanks to Standard Ebooks for the manual, which its makers dedicate to the public domain; the review that led here is `notes/style-review.md`.
