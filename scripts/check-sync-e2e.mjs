@@ -462,7 +462,9 @@ try {
      delete below met a 429. A minute's pause gives E a fresh allowance,
      as a person would have. */
   await new Promise((r) => setTimeout(r, 61000));
-  await openSettings(phone);
+  /* Delete profile is on Settings, under Profile and data. */
+  await phone.page.goto(B + "/settings/", { waitUntil: "load" });
+  await settle(1500);
   const deleted = phone.page.waitForResponse((res) => res.request().method() === "DELETE" && /\/sync\//.test(res.url()), { timeout: 20000 }).catch(() => null);
   await phone.page.click("#profile-delete");
   await phone.page.waitForSelector("[data-ok]:visible");

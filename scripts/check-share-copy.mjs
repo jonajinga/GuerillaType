@@ -304,7 +304,7 @@ const MUST = [
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "Four things do: the name of the profile, the names you give to saved history filters, the names of your quote collections, and your notes.", "on"],
-  ["/privacy/", "by typing a handle exactly: there is no search and no list of anyone's handles to browse.", "on"],
+  ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
