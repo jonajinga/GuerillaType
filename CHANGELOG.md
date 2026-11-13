@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 24 (2026-11-13): Training on the lessons page
+
+- The lessons page offers two ways to learn: **Course**, the lessons, shown first, and **Training**, which builds each lesson from your own letters. The page remembers your choice.
+- Training draws your keyboard: the focus letter outlined, each unlocked letter with its confidence as a number and a fill, and the locked letters hatched. A line says how many letters are unlocked, which one is next and what it needs.
+- A training lesson lasts about 45 seconds: as many words as your unlocked letters take that long at your own speed. **Lesson length**, in Settings under Training, makes it 30 seconds to two minutes.
+- After each lesson the card says which letters gained confidence and how many still stand before the next letter, and **Next lesson** starts the next one at once.
+
 ## Release 23 (2026-11-13): profiles you shape
 
 - Under Settings, Account, a public profile now has Show on my page: switch each part on or off. Best runs and the year of activity stay on, as before; the library, achievements and favorites start off.

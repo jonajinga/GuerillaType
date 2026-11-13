@@ -2225,7 +2225,7 @@ async function buildText() {
   }
   /* Letter practice draws from the open letters alone, and modifiers
      have no say in it (engine/letters.js). */
-  if (state.mode === "letters") return lettersText(Letters.RUN_WORDS);
+  if (state.mode === "letters") return lettersText(lettersWords);
   const list = await testWords(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
@@ -2408,11 +2408,20 @@ async function lettersSetup() {
   const target = Letters.lettersTarget(p.preferences);
   return { list, lang, layout, key, order: ctx.order, model: ctx.model, rec, target, focus: Letters.focusLetter(rec, target), fellBack: list !== state.language };
 }
+/* A lesson of about the chosen length (Settings, Training, Lesson length;
+   about 45 seconds at first): as many words as the person's open letters
+   take that long at their own speed (engine/letters.js lessonWords). */
+function lettersWords(L) {
+  const p = getActive() || {};
+  const rows = L && L.rec ? Letters.letterRows(L.rec, L.order, L.target) : [];
+  return Letters.lessonWords(rows, Letters.lessonSeconds(p.preferences));
+}
 async function lettersText(n) {
   const L = await lettersSetup();
   state._letters = L;
   const blocked = await lettersBlocked(L.lang);
-  return Letters.makeWords(L.model, L.rec.open, L.focus, n, { blocked }).join(" ");
+  const count = typeof n === "function" ? n(L) : n;
+  return Letters.makeWords(L.model, L.rec.open, L.focus, count, { blocked }).join(" ");
 }
 /* A finished letter run into the profile: its presses into each
    letter's window, and the next letter opened when every open letter is
@@ -2425,9 +2434,11 @@ function saveLettersRun() {
     const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
     const target = Letters.lettersTarget(p.preferences);
     const rec = Letters.cleanProgress(all[L.key], L.order);
+    const before = Letters.letterRows(rec, L.order, target);
     const { rec: next, added } = Letters.applyRun(rec, runPresses, L.order, target);
     p.letters = { ...all, [L.key]: next };
-    out = { added, target, rows: Letters.letterRows(next, L.order, target), next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target) };
+    const rows = Letters.letterRows(next, L.order, target);
+    out = { added, target, rows, next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target), gains: Letters.confidenceGains(before, rows) };
     /* What the caption shows until the next run is drawn (a Repeat
        types the same words again). */
     Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target) });
@@ -2486,11 +2497,20 @@ function lettersCardHtml(out) {
   else if (out.next) line = `Next letter: ${out.next}. It unlocks when every unlocked letter reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
   else line = `Every letter is unlocked.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
   const open = out.rows.filter((r) => r.state !== "locked");
+  /* The lesson's summary (release 24): the keys that gained, and how
+     many still stand between this and the next letter. */
+  const under = open.filter((r) => !r.ready).length;
+  const gained = (out.gains || []).slice(0, 4).map((g) => `${g.ch} (up ${g.points} ${g.points === 1 ? "point" : "points"})`);
+  const summary = [
+    gained.length ? `Gained confidence: ${gained.join(", ")}.` : "No letter gained confidence this time.",
+    out.next ? (under ? `${under} ${under === 1 ? "letter is" : "letters are"} still under the target before ${out.next} unlocks.` : `Every unlocked letter is at the target: ${out.next} unlocks next.`) : "",
+  ].filter(Boolean).join(" ");
   const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked letter</caption><thead><tr><th scope="col">Letter</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   return `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
       <h3 class="results__letters-title" id="tt-letters-title">${out.added ? "A new letter" : "Your letters"}</h3>
       <p class="results__note" id="tt-letters-line">${htmlEscape(line)}</p>
+      <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
       ${lettersStrip(out.rows, { card: true })}<p class="sr-only">${htmlEscape(lettersSaid(out.rows))}</p>
       <details class="results__letters-more"><summary>Each letter</summary>${table}<p class="results__letters-hint">Confidence is how close a letter is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
     </section>`;
@@ -4813,6 +4833,8 @@ function renderResults(r) {
       return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
     }
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
+    /* Training (the letters mode; release 24): the next lesson at once. */
+    if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
     if (state.mode === "quote") {
       /* Next quote goes on through the quotes of this visit after a
          Previous quote, as the one in More does (ttQuoteStep), and past

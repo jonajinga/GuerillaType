@@ -1,3 +1,31 @@
 /* /lessons/: the stages, each a calm list (quotes.css), with the list
    controls (list-controls.css). */
 .lessons-reading a{color:var(--fg-1)}
+
+/* Course or Training (release 24). The view not chosen is hidden; the
+   head's line sets html[data-learn] before paint, so nothing moves. */
+.learn-switch{max-width:var(--col-list);margin:0 auto var(--space-4)}
+.learn-training{max-width:var(--col-list);margin:0 auto}
+html:not([data-learn="training"]) [data-learn-view="training"],
+html[data-learn="training"] [data-learn-view="course"]{display:none}
+.learn-training__lede,.learn-training__status{max-width:none}
+.learn-training__status{min-height:3.2em;color:var(--fg-0)}
+.learn-training__actions{display:flex;flex-wrap:wrap;gap:.5rem;max-width:none}
+/* The keyboard map: the person's layout, each letter key with its state
+   and confidence. State is shown by more than color: a thick outline for
+   the focus letter, a number for an unlocked one, hatching for a locked
+   one. Its rows keep their room before the script fills them. */
+.train-map{display:grid;gap:4px;margin:var(--space-3) 0;min-height:calc(4 * 2.75rem + 12px);font-variant-numeric:tabular-nums}
+.train-map__row{display:flex;gap:4px}
+.train-key{position:relative;flex:0 0 auto;width:calc((100% - 13 * 4px) / 14);min-width:0;height:2.75rem;border:1px solid var(--rule);border-radius:var(--radius-sm);display:grid;place-items:center;align-content:center;background:var(--bg-0);overflow:hidden;font-family:var(--font-typing, var(--font-mono));color:var(--fg-0)}
+.train-key__ch{font-size:var(--fs-400);line-height:1}
+.train-key__pct{font-size:.65rem;color:var(--fg-1);font-family:var(--font-sans)}
+.train-key__fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--conf, 0) * 100%);background:var(--accent);opacity:.18}
+.train-key--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--bg-2) 5px 7px)}
+.train-key--other{border-style:dashed;color:var(--fg-2)}
+.train-key--focus{border:3px solid var(--fg-0)}
+.train-map__key{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:var(--fs-200);color:var(--fg-1);max-width:none}
+.train-map__sample{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border:1px solid var(--rule);border-radius:var(--radius-sm);font-family:var(--font-typing, var(--font-mono));margin-left:.6rem}
+.train-map__sample--focus{border:3px solid var(--fg-0)}
+.train-map__sample--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 4px,var(--bg-2) 4px 6px)}
+@media (max-width:600px){.train-key{height:2.25rem}.train-key__pct{display:none}.train-map{min-height:calc(4 * 2.25rem + 12px)}}

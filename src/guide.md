@@ -158,7 +158,7 @@ The model keeps a rolling average of your speed and errors for every character a
 
 ### Letters
 
-[Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words. The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run is 25 words. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
+[Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words. The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run lasts about 45 seconds at first: as many words as your unlocked letters take that long at your own speed, and **Lesson length** in Settings changes it. Its results card says which letters gained confidence this time and how many still stand between you and the next letter, and **Next lesson** starts the next one. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
 
 - **The order.** The letters unlock in the order your language uses them most, read from its word list. The first six are the common letters that make the most real words together, with a little preference for the home row of your keyboard layout, so the order differs between QWERTY, Dvorak and Colemak.
 - **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.
@@ -245,6 +245,8 @@ Runs never pause while you're typing: the engine refuses any pause request withi
 Five hundred lessons in twenty-eight stages take you from two-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, code, prose, poetry, and speeches.
 
 Early lessons use only the keys they have introduced. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings, weighted toward the keys you miss. Later lessons are fixed text. A lesson counts as cleared at 90% accuracy and 18 wpm. Nothing is locked: every lesson opens whenever you like.
+
+The [lessons page](/lessons/) offers two ways to learn: **Course**, these lessons, and **Training**, which builds each lesson from your own letters, as [letters](#letters) does. Training's page draws your keyboard with each letter as the focus letter, unlocked with its confidence, or still locked, and **Start training** begins a lesson. You can switch between them at any time and lose neither; both count toward your stats, XP and daily goal alike.
 
 How the curriculum runs:
 
@@ -666,9 +668,9 @@ The pool the engine pulls from in **time**, **words**, **zen**, **adaptive** and
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-#### Letter practice
+#### Training
 
-The target every unlocked letter must reach before the next one unlocks in [letters](#letters): 35 wpm and 95% accuracy at first, the speed in your own unit. Under them, the progress for the word list's language on your keyboard layout, with **Unlock every letter** and **Reset letter progress**. A reset asks first, and keeps your runs, stats and XP.
+The target every unlocked letter must reach before the next one unlocks in [letters](#letters) and Training: 35 wpm and 95% accuracy at first, the speed in your own unit. **Lesson length** is how long one lesson lasts, about 45 seconds at first. Under them, the progress for the word list's language on your keyboard layout, with **Unlock every letter** and **Reset letter progress**. A reset asks first, and keeps your runs, stats and XP.
 
 Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, letter practice, and facts. The books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 

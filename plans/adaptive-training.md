@@ -82,6 +82,8 @@ Once every letter is unlocked, training goes on the same way through stages the 
 
 ## Decisions open
 
+Decided 13 November 2026 (release 24): 1, 35 wpm and 95%; 2, about 45 seconds; 3, the Course first. Question 4 is still open.
+
 1. The default target: 35 wpm and 95%, or something gentler for beginners (for example 25 wpm).
 2. The default lesson length: about 45 seconds, or 40 words.
 3. Which the Learn page suggests first to a new visitor: Course or Training.

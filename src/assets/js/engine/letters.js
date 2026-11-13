@@ -71,6 +71,35 @@ export const LETTER_CAP = 60;
 export const MIN_PRESSES = 25;
 /* Words in one run. */
 export const RUN_WORDS = 25;
+/* A training lesson's length (release 24; the owner's decision of 13
+   November 2026: about 45 seconds), in seconds, and the choices. */
+export const LESSON_SECONDS = [30, 45, 60, 90, 120];
+export const DEFAULT_LESSON_SECONDS = 45;
+export function lessonSeconds(prefs) {
+  const v = Number(prefs && prefs.lettersSeconds);
+  return LESSON_SECONDS.includes(v) ? v : DEFAULT_LESSON_SECONDS;
+}
+/* How many words fill `secs` at the person's speed on their open
+   letters (their average, or 20 wpm before any is known), at least 10
+   and at most 80. A word is five characters and a space, as in wpm. */
+export function lessonWords(rows, secs = DEFAULT_LESSON_SECONDS) {
+  const speeds = (rows || []).filter((r) => r.state !== "locked" && r.wpm != null).map((r) => r.wpm);
+  const wpm = speeds.length ? speeds.reduce((a, b) => a + b, 0) / speeds.length : 20;
+  /* Made-up words are short, about four letters and a space: five
+     characters each, so a word here is near a wpm word. */
+  return Math.max(10, Math.min(80, Math.round((wpm * secs) / 60)));
+}
+/* The letters whose confidence rose in a lesson, in whole points, the
+   most first: [{ ch, points }]. A letter judged for the first time
+   counts from zero. */
+export function confidenceGains(before, after) {
+  const was = new Map((before || []).map((r) => [r.ch, r.conf == null ? 0 : r.conf]));
+  return (after || [])
+    .filter((r) => r.state !== "locked" && r.conf != null)
+    .map((r) => ({ ch: r.ch, points: Math.round((r.conf - (was.get(r.ch) || 0)) * 100) }))
+    .filter((g) => g.points >= 1)
+    .sort((a, b) => b.points - a.points);
+}
 /* How many of the most frequent letters the first set is chosen from. */
 const START_POOL = 12;
 /* How much each home-row letter adds to a first set's score. */

@@ -49,6 +49,7 @@ function where() {
 export function mountLettersSettings() {
   const wpm = $("pref-lettersWpm");
   const acc = $("pref-lettersAcc");
+  const secs = $("pref-lettersSeconds");
   const status = $("letters-status");
   const unlock = $("letters-unlock-all");
   const reset = $("letters-reset");
@@ -59,6 +60,7 @@ export function mountLettersSettings() {
     setSpeedInput(wpm, speedUnit(), Letters.WPM_MIN, Letters.WPM_MAX);
     if (document.activeElement !== wpm) wpm.value = inputValue(t.wpm, speedUnit());
     acc.value = String(t.acc);
+    if (secs) secs.value = String(Letters.lessonSeconds(prefs()));
   };
   /* Typed in the person's speed unit, kept in wpm. */
   const saveWpm = () => {
@@ -70,6 +72,8 @@ export function mountLettersSettings() {
   wpm.addEventListener("input", saveWpm);
   wpm.addEventListener("change", () => { saveWpm(); sync(); });
   acc.addEventListener("change", () => { writePreference("lettersAcc", Number(acc.value)); paint(); });
+  /* Training's lesson length (release 24). */
+  if (secs) secs.addEventListener("change", () => { writePreference("lettersSeconds", Number(secs.value)); });
 
   let painting = 0;
   async function paint() {
