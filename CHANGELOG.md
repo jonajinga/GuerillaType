@@ -20,6 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Two sentences put right (2026-11-13)
 
 - Stats, under Personal bests: two links had run together, so the line read "Which runs count.which runs set a best." It is one sentence again: "Which runs count and which runs set a best."
+- Settings, under Typing test: Training and Letters "start you on six letters and unlock the next." The line said "unlocks."
 
 ## Release 28 (2026-11-13): Passkeys
 
