@@ -135,6 +135,7 @@ console.log("\nD. the games' word pools");
      that is blocked only in English. */
   globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
   const G = await mod("src/assets/js/games/words.js");
+  const { RTL_LANGS } = await mod("src/assets/js/engine/text-direction.js");
   const es = BLOCKED_BY_LANG.es;
   const sample = ["casa", "mierda", "shit", "negro", "tarde", "Casa", "l'eau", "dos"];
   chk(JSON.stringify(G.cleanWords(sample, { lang: "es", other: es })) === JSON.stringify(["casa", "negro", "tarde", "dos"]), "a game in Spanish drops Spanish and English blocked words, capitals and marks, and keeps \"negro\" (black)", JSON.stringify(G.cleanWords(sample, { lang: "es", other: es })));
@@ -147,6 +148,8 @@ console.log("\nD. the games' word pools");
     const pool = G.cleanWords(words(`${lang}-1k`), { lang, other: BLOCKED_BY_LANG[lang] || null });
     const hit = pool.filter((w) => f.isBlocked(w, BLOCKED_BY_LANG[lang] || new Set()));
     if (hit.length) dirty.push(`${lang}: ${hit.join(",")}`);
+    // A language written right to left plays in English (loadWords, "rtl").
+    if (RTL_LANGS.has(lang)) continue;
     for (const game of ["catch", "race", "boss"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
   }
   chk(langs.length > 30 && dirty.length === 0, `every language a game can draw from is clean (${langs.length} languages)`, dirty.join(" | "));

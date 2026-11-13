@@ -130,6 +130,10 @@ const SOURCES = {
   ms: tatoeba("zsm"), sw: tatoeba("swh"), oc: tatoeba("oci"),
   mk: tatoeba("mkd"), sr: tatoeba("srp"), bg: tatoeba("bul"), be: tatoeba("bel"),
   el: tatoeba("ell"), la: tatoeba("lat"),
+  // Added 2026-11-09. Their lists are ranked by wordfreq or FrequencyWords;
+  // Tatoeba only votes names out (sources in languages.js).
+  sl: tatoeba("slv"), sq: tatoeba("sqi"), bs: tatoeba("bos"),
+  ar: tatoeba("ara"), he: tatoeba("heb"), fa: tatoeba("pes"), ur: tatoeba("urd"),
   // English, added 2026-11-02: see ENGLISH below.
   en: tatoeba("eng"),
 };
@@ -184,6 +188,14 @@ const MIN_COUNT_5K = 5;
 const DEFAULT_POLICY = { apostrophe: "drop", hyphen: "drop", joiner: "", proper: true, fold: [], syllabic: "", keep: [], stop: [] };
 
 const words = (s) => s.split(/\s+/).filter(Boolean);
+/* Folds that delete: the Arabic harakat, shadda, sukun, superscript
+   alef and tatweel (U+064B to U+0652, U+0670, U+0640), and the Hebrew
+   niqqud and cantillation (U+0591 to U+05C7, but not the maqaf U+05BE,
+   which is punctuation). Written as code points: they are invisible on
+   their own. */
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const ARABIC_MARKS = [...range(0x64b, 0x652), 0x670, 0x640].map((cp) => [String.fromCodePoint(cp), ""]);
+const HEBREW_MARKS = range(0x591, 0x5c7).filter((cp) => cp !== 0x5be).map((cp) => [String.fromCodePoint(cp), ""]);
 
 const POLICY = {
   // English: "i" survives the vote (it is always capitalized); the English
@@ -321,6 +333,93 @@ const POLICY = {
   el: {
     keep: words("γαλλικά γερμανικά ισπανικά ιταλικά ιαπωνικά γιαπωνέζικα δευτέρα τρίτη τετάρτη πέμπτη παρασκευή σάββατο κυριακή φυσικά"),
     stop: words("μιά ποιός ποιά ποιό ποιοί ποιές ποιούς τί γιά πιά πιό τες στε μαι γι απ"),
+  },
+  // ---- Added 2026-11-09 ----
+  /* Names, places, demonyms (capitalized in Slovenian), abbreviations and
+     foreign words, found by reading the wordfreq list with the Slovenian
+     Hunspell dictionary as a lookup (2026-11-09). */
+  sl: {
+    syllabic: "r",
+    stop: words(
+      "john maribor david michael evrope james paul celje nemčiji slovenci san kranj slovencev daniel italiji martin richard don " +
+      "ljubljane robert charles avstriji andrej nemčija jože simon thomas van evropo adam arthur carl ed ameriki jones ljubljano " +
+      "celju janeza lee franc ptuj tomaž franciji borut jesenice petra američani jean pariz scott bill kamnik kranju marie smith " +
+      "alan anton evropa milan rusija andreja dunaju ana joe matej miha parizu avstrije italija jugoslavije londonu ben igor marjan " +
+      "bistrica jackson patrick louis matjaž avstrija elizabeth nemci velenje brian johna leo tim bojan italijo johnson nemčijo aleš " +
+      "gradec ivana maria brežice jordan jurij rusi boris boštjan carlos gregor jan rusijo triglav ameriko avstrijo king marije novak " +
+      "primož španiji alp id jane martina albert britaniji domžale kristus miller nina norman tina trbovlje viktor eva oliver amerika " +
+      "jožef margaret mojca alpe clark francis gradcu joseph jožeta kevin iv kočevje maribora paula sarah zagrebu " +
+      "postojna škofja alenka antona davis dunaj franca mateja mitja rimu ross " +
+      "ljubljana ljubljani slovenija sloveniji slovenije slovenijo " +
+      "npr oz dr zda itd ii iii al ih rtv rs prof pr str ipd el anna roger chris steve online eric victor anne gordon google jacob kim pro harold alice ma op jennifer"
+    ),
+  },
+  /* Subtitles often drop the diacritics (nje for një, eshte for është);
+     those spellings, abbreviations and names, found by reading the
+     FrequencyWords list (2026-11-09). */
+  sq: {
+    stop: words(
+      "eshte eshtë nje per une mire kete ketë ketu cfare cfarë çfare jane nese keshtu vetem gjithe dicka gje asgje jete kohe " +
+      "bere bej tjeter vertete vertet shum shume ate tende keto here ndonje cdo asnje jashte shtepi shkojme gjithcka pare dite kane " +
+      "falemnderit zoteri jesh kesh nesh jem tu mu nju xhon xhek krisht jezus kan beje qene atehere"
+    ),
+  },
+  /* Bosnian is written in the ijekavian form (gdje, vrijeme); the
+     subtitles labeled Bosnian carry ekavian forms (gde, vreme) and words
+     without their diacritics (sta, zasto), which are taken out with a
+     few names and abbreviations. Found by reading the FrequencyWords
+     list with the Croatian Hunspell dictionary as a lookup (2026-11-09). */
+  bs: {
+    syllabic: "r",
+    stop: words(
+      "ovde gde uvek vreme lepo mesto čovek čoveče hteo verujem dve razumem verovatno dete deo videla devojka devojke nedelje ceo " +
+      "videti negde osećam voleo htela sta ce cu zasto jos nesto cemo znas vec nece mozda nista mozes necu zelim moze ces mislis cemu " +
+      "ceš imas cekaj hocu hoces jel ajde gđo gdine jack isuse mozemo želeo john sedi pomoci"
+    ),
+  },
+  /* The right-to-left languages. Short vowels and other diacritics are
+     removed (everyday text leaves them out, and a word must not count
+     twice), and so is the tatweel, a stretch stroke. Persian and Urdu
+     write keh and yeh with their own letters, and Urdu heh too, so the
+     Arabic forms are folded onto them. */
+  /* The stoplists below come from reading each list (2026-11-09): names
+     and places (there is no capital letter to vote them out), brands,
+     the letters of abbreviations spelled out, pieces of words written
+     apart (Persian ها, Urdu گردی), and in Arabic the spellings that drop
+     the hamza (انا for أنا, الى for إلى), which are common in quick
+     typing but not the standard spelling the list teaches. */
+  ar: {
+    fold: ARABIC_MARKS,
+    stop: words(
+      "ان انا انت انه انها انك الان الى فى اذا او اي احد اكثر افضل الي الا الذى التى شئ اللي مش سي دي ال داعش تويتر وان اخر ايضا " +
+      "محمد أحمد عمر حسن خالد حسين يوسف إبراهيم محمود عبدالله جون " +
+      "السعودية مصر اليمن العراق إيران سوريا الكويت لبنان إسرائيل المغرب أمريكا روسيا القاهرة الصين تركيا فلسطين قطر " +
+      "البحرين أفريقيا نيويورك عمان أوروبا الإمارات الهند غزة تونس الجزائر الرياض دمشق فرنسا السودان اليابان الأردن"
+    ),
+  },
+  he: {
+    fold: HEBREW_MARKS,
+    stop: words(
+      "ישראל בישראל לישראל ירושלים בירושלים תל בתל חיפה יורק אירופה משה דוד יהודה יצחק יוסף יעקב שלמה כהן אברהם לוי מאיר שמואל שמעון " +
+      "דה עמ וכו"
+    ),
+  },
+  fa: {
+    fold: [...ARABIC_MARKS, ["ك", "ک"], ["ي", "ی"], ["ى", "ی"]],
+    stop: words(
+      "ها های می نمی تر ترین ای اش ام اند ست اس ان بن " +
+      "ایران تهران آمریکا اصفهان ترکیه عراق افغانستان سوریه اروپا روسیه تبریز مشهد عربستان شیراز خراسان فارس چین " +
+      "علی محمد حسین حسن رضا احمد مهدی سید عباس آلمان تلگرام العاده فرانسه"
+    ),
+  },
+  ur: {
+    fold: [...ARABIC_MARKS, ["ك", "ک"], ["ي", "ی"], ["ى", "ی"], ["ه", "ہ"]],
+    stop: words(
+      "پی ٹی ایم ایس بی ڈی این آف آر ایل ایف ای ایچ جے یو اے سی او اینڈ ٹاؤن نیوز نیب پیپلز طالبان گردی الاقوامی الدین الحق اپ لیئے " +
+      "نواز عمران شریف زرداری بھٹو شہباز مودی آصف مریم فضل اقبال چوہدری خواجہ سنگھ یوسف رضا خان علی محمد حسین احمد حسن محمود فیصل " +
+      "پرویز جاوید اکبر مرزا نوازشریف عباس مدینہ الرحمن " +
+      "پاکستان پنجاب لاہور امریکہ کراچی بھارت کشمیر سندھ ایران افغانستان ہندوستان سعودی دہلی لندن اسرائیل بلوچستان برطانیہ امریکا روس یمن ترکی پشاور خیبر انڈیا"
+    ),
   },
 };
 
@@ -667,6 +766,8 @@ function countWords(tsv, lang, policy) {
 // Ranking.
 // ---------------------------------------------------------------------------
 function vowelTest(lang, policy) {
+  // Arabic and Hebrew script do not write short vowels: no test.
+  if (lang.script === "Arab" || lang.script === "Hebr") return () => true;
   // A letter is a vowel if stripping its accents leaves one. This covers
   // every Latin alphabet in the table without a hand-kept list per language.
   const latin = new Set([..."aeiouyæœøıə"]);
@@ -873,7 +974,11 @@ for (const lang of [...languages, ENGLISH]) {
     const file = await fetchCorpus(source);
     const tsv = bunzip2(fs.readFileSync(file)).toString("utf8");
     const counted = countWords(tsv, lang, policy);
-    const tatoebaIds = lang.code === "en" ? lang.lists.filter((id) => !ext[id]) : [`${lang.code}-1k`, `${lang.code}-5k`].filter((id) => !ext[id]);
+    /* A script without capital letters (Arabic, Hebrew) gives the vote no
+       way to find names, so no Tatoeba list is written for it: its lists
+       come from `sources`, read by hand. */
+    const caseless = lang.script === "Arab" || lang.script === "Hebr";
+    const tatoebaIds = lang.code === "en" ? lang.lists.filter((id) => !ext[id]) : caseless ? [] : [`${lang.code}-1k`, `${lang.code}-5k`].filter((id) => !ext[id]);
     // English loses words to the dictionary after ranking, so it ranks more.
     const tatoebaMax = Math.ceil(Math.max(1000, ...tatoebaIds.map(sizeOf)) * (lang.code === "en" ? 1.3 : 1));
     const ranked = rankWords(counted.stats, lang, policy, tatoebaMax);

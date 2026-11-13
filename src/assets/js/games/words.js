@@ -7,7 +7,8 @@
    of the lengths a game asks for (WORD_NEEDS, below), the game falls
    back to English 1k and says so on its start screen: Vietnamese words
    are short, so Catch the Word and Boss Battle are in English for it.
-   The word filter applies to the games as it does to every word list
+   A language written right to left plays in English too, and the start
+   screen says so. The word filter applies to the games as it does to every word list
    (CLAUDE.md), in the words' own language.
 
    Mixed in, when the profile has at least eight, are the words this
@@ -24,6 +25,7 @@
 import { isBlocked } from "../engine/wordfilter.js";
 import { getActive } from "../profiles.js";
 import { typesAs, baseLetter } from "../engine/plain-keys.js";
+import { RTL_LANGS } from "../engine/text-direction.js";
 
 const FALLBACK = [
   "about", "after", "again", "air", "also", "always", "answer", "around", "away", "back",
@@ -121,11 +123,15 @@ export function chosenList() {
    wanted, why }. `lang` is the language the words are in, `wanted` the
    language of the person's list, and `why` says why they differ:
    "small" (the list has too few words of the lengths this game asks
-   for) or "unread" (it could not be read). Never rejects. */
+   for), "unread" (it could not be read) or "rtl" (it is written right
+   to left). Never rejects. */
 export async function loadWords(game) {
   const wanted = listLang(chosenList());
   let why = null;
-  if (wanted !== "en") {
+  /* The games draw their words left to right; a language written the
+     other way (Arabic, Hebrew, Persian, Urdu) plays in English. */
+  if (RTL_LANGS.has(wanted)) why = "rtl";
+  else if (wanted !== "en") {
     const own = await wordsOf(wanted);
     if (own && fits(own, game)) return { words: own, lang: wanted, wanted, why };
     why = own ? "small" : "unread";

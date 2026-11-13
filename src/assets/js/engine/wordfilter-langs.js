@@ -202,6 +202,41 @@ export const BLOCKED_BY_LANG = {
     cinaedi scortum scorta scorti meretrix meretricem meretrices meretricis lupanar lupanaria culus culum
     culi merda merdam caco cacat cacare landica verpa coleus colei coleos stuprum stupri stuprare
     stupravit stuprata scortator moechus moecha moechari penis sexus sexualis pornographia`),
+  /* ---- Added 2026-11-09. ---- */
+  /* Slovenian "rit" (backside) is left out like English "bottom"; "drek"
+     is the vulgar word for dung. */
+  sl: L(`
+    kurac kurca kurcu pička pičke pičko pizda pizde jebem jebati jebi jebe jebeno jebena jebeni fukati fuka
+    sranje sranja srati drek kurba kurbe kurbin peder pederji pedri joški cigan cigani čefur čefurji zamorec
+    zamorci seks seksa seksu seksualni seksualno seksi porno pornografija penis vagina posiliti posilil
+    posilstvo posiljena`),
+  sq: L(`
+    kar kari karin pidh pidhi pidhin qij qifsha qire qirje qirja mut muti mutin bythë bytha bythën
+    kurvë kurva kurvën lavire lavirja pirdhu peder pederi pederët jevg jevgj magjup magjupë seks seksi
+    seksual seksuale porno penis vaginë përdhunim përdhunoj përdhunuar përdhunoi`),
+  /* As Croatian, and the slur for Bosniaks. */
+  bs: L(`
+    kurac kurca kurcu kurčina pička pičke piču pizda pizdu jebem jebati jebe jebote jebiga jebo jeben
+    jebeno jebena jebeni jebi zajebati zajebao sjebati sranje sranja srati serem govno govna šupak šupčina
+    guzica guzicu dupe kurva kurve kurvo kurvin drolja drolje peder pederi pederu ciganin cigani ciganka
+    crnčuga šiptar šiptari balija balije drkati drkadžija seks seksa seksu seksualni seksualno seksi porno
+    pornografija penis vagina silovati silovao silovanje`),
+  /* Arabic "جنسية" (nationality) stays; "جنس" means sex as well as kind,
+     and goes. Written without short vowels, as the lists are. */
+  ar: L(`
+    كس كسك كسها زب زبي طيز طيزك نيك ينيك نياك منيوك منيوكة متناك شرموطة شرموط شراميط قحبة قحاب عاهرة
+    عاهرات لوطي خول زنجي جنس الجنس جنسي الجنسي جنسيا سكس إباحي إباحية اغتصاب مغتصب اغتصبها`),
+  /* Hebrew "כוס" is also a cup and "תחת" also "under": both stay. */
+  he: L(`
+    זונה זונות זין זיון לזיין מזדיין מזדיינת שרמוטה שרמוטות מניאק חרא ישבן בולבול ציצים פורנו סקס
+    אונס אנס לאנוס נאנסה כושי כושים הומו`),
+  /* Persian "کس" alone is "person" (هیچ کس, nobody) and stays. */
+  fa: L(`
+    کیر کیری کون کونی جنده کسکش کصکش کسخل مادرجنده حرامزاده گاییدن گاییدم بگا لاشی عن گوه ریدم
+    سکس سکسی جنسی پورن`),
+  ur: L(`
+    چوتیا چوتیے بھڑوا بھڑوے بھوسڑی رنڈی رنڈیاں گانڈ گانڈو لنڈ لن حرامی حرامزادہ حرامزادے کتی کتیا کنجر
+    کنجری گشتی چود چودنا بہنچود مادرچود سیکس جنسی ریپ`),
 };
 
 /* Lists with no language list of their own (the code lists, country

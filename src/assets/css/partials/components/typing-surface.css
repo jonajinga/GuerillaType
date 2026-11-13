@@ -213,7 +213,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
      fast typing stays buttery. The words start where the cursor
      stays: 30 percent across, or Settings > Cursor place on the tape
      (--tt-tape-at, util/cursor-look.js). */
-  padding-left:var(--tt-tape-at, 30%);
+  padding-inline-start:var(--tt-tape-at, 30%);
   will-change:transform;
 }
 .tt-text.tt-text--tape .tt-word{
