@@ -419,8 +419,8 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       target every unlocked letter must reach, and the progress of the
       word list's language on the layout chosen under Keyboard. -#}
   <div class="settings__group settings-group" id="letters" data-contents-level="2">
-    <h3 class="settings-group__title">Letter practice</h3>
-    <p class="settings-group__sub"><strong>Letters</strong>, in the mode bar, starts you on six letters and unlocks the next when every unlocked letter is fast and accurate enough. The letter you are least sure of is in every word. Each profile keeps its progress for each language and layout.</p>
+    <h3 class="settings-group__title">Training</h3>
+    <p class="settings-group__sub"><strong>Training</strong>, on the lessons page, and <strong>Letters</strong>, in the mode bar, start you on six letters and unlocks the next when every unlocked letter is fast and accurate enough. The letter you are least sure of is in every word. Each profile keeps its progress for each language and layout.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-lettersWpm">Target speed for each letter (<span data-speed-unit>wpm</span>)</label>
@@ -439,6 +439,19 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="100">100%</option>
         </select>
         <span class="field__hint" id="pref-lettersAcc-hint">How often every unlocked letter must be right before the next one unlocks.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-lettersSeconds">Lesson length</label>
+        <select id="pref-lettersSeconds" aria-describedby="pref-lettersSeconds-hint">
+          <option value="30">About 30 seconds</option>
+          <option value="45" selected>About 45 seconds</option>
+          <option value="60">About a minute</option>
+          <option value="90">About a minute and a half</option>
+          <option value="120">About two minutes</option>
+        </select>
+        <span class="field__hint" id="pref-lettersSeconds-hint">How long one lesson of Training lasts: as many words as your unlocked letters take that long at your own speed.</span>
       </div>
     </div>
     <div class="settings__row settings__row--letters" id="letters-progress-row">

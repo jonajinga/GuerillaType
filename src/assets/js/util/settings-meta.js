@@ -257,6 +257,7 @@ export const DEFAULTS = {
   "pref-cardChartHeight": "medium",
   "pref-lettersWpm": "35",
   "pref-lettersAcc": "95",
+  "pref-lettersSeconds": "45",
 };
 for (const k of ["time", "words", "quote", "adaptive", "letters", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
@@ -298,6 +299,7 @@ export const KEYWORDS = {
   "pref-paceCaretWpm": "pace caret wpm speed",
   "pref-lettersWpm": "letters unlock unlocked new letter guided lesson target goal threshold wpm speed per key",
   "pref-lettersAcc": "letters unlock unlocked new letter guided lesson target goal threshold accuracy per key",
+  "pref-lettersSeconds": "training lesson length long seconds minute letters short",
   "letters": "letters letter practice unlock locked new letter focus letter guided lessons progressive reset start over",
   "letters-progress-row": "letters unlock all every letter reset progress start over",
   "set-freedom": "freedom forward",

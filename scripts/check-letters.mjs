@@ -233,6 +233,16 @@ console.log("\n## E. Sync");
 }
 
 /* ── The browser ─────────────────────────────────────────────────── */
+console.log("\n## E2. Training's lessons (release 24)");
+{
+  chk(L.lessonSeconds({}) === 45 && L.lessonSeconds({ lettersSeconds: 90 }) === 90 && L.lessonSeconds({ lettersSeconds: 7 }) === 45, "a lesson is about 45 seconds unless another length is chosen");
+  chk(L.lessonWords([], 45) === 15, "before any letter is judged, 45 seconds at 20 wpm is 15 words", String(L.lessonWords([], 45)));
+  const fast = [{ state: "open", wpm: 60 }, { state: "focus", wpm: 40 }, { state: "locked", wpm: 200 }];
+  chk(L.lessonWords(fast, 60) === 50 && L.lessonWords(fast, 120) === 80 && L.lessonWords([{ state: "open", wpm: 5 }], 30) === 10, "at the open letters' own speed, between 10 and 80 words", `${L.lessonWords(fast, 60)} ${L.lessonWords(fast, 120)}`);
+  const g = L.confidenceGains([{ ch: "e", conf: 0.5 }, { ch: "t", conf: null }, { ch: "a", conf: 0.9 }], [{ ch: "e", state: "open", conf: 0.62 }, { ch: "t", state: "focus", conf: 0.3 }, { ch: "a", state: "open", conf: 0.88 }, { ch: "x", state: "locked", conf: null }]);
+  chk(JSON.stringify(g) === '[{"ch":"t","points":30},{"ch":"e","points":12}]', "the gains: each letter that rose, in whole points, the most first; a fall is left out", JSON.stringify(g));
+}
+
 const B = process.env.BASE_URL;
 if (!B) {
   console.log("\n(no BASE_URL: the browser sections F to H are skipped)");
@@ -289,14 +299,18 @@ if (!B) {
   const first = await textNow();
   const ws = first.trim().split(/\s+/);
   const focus = cap.focus[0];
-  chk(ws.length === L.RUN_WORDS && ws.every((w) => w.includes(focus) && [...w].every((c) => cap.open.includes(c))), `${L.RUN_WORDS} words, each with the focus letter "${focus}", none with a locked letter`, ws.slice(0, 10).join(" "));
+  /* A first lesson of about 45 seconds, at 20 wpm before any letter is
+     judged (release 24). */
+  chk(ws.length === L.lessonWords([], 45) && ws.every((w) => w.includes(focus) && [...w].every((c) => cap.open.includes(c))), `${L.lessonWords([], 45)} words, each with the focus letter "${focus}", none with a locked letter`, ws.slice(0, 10).join(" "));
 
   console.log("\n## G. A run is saved");
   await typeAll(3);
   const card = await p.evaluate(() => {
     const s = document.getElementById("tt-letters-card");
-    return s ? { line: s.querySelector("#tt-letters-line").textContent, keys: s.querySelectorAll(".letter-strip__key").length, rows: s.querySelectorAll("tbody tr").length, link: !!s.querySelector('a[href="/settings/#letters"]') } : null;
+    return s ? { line: s.querySelector("#tt-letters-line").textContent, summary: (s.querySelector("#tt-letters-summary") || {}).textContent || "", next: ((document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "").trim(), keys: s.querySelectorAll(".letter-strip__key").length, rows: s.querySelectorAll("tbody tr").length, link: !!s.querySelector('a[href="/settings/#letters"]') } : null;
   });
+  chk(!!card && /^(Gained confidence: .+\.|No letter gained confidence this time\.)( \d+ letters? (is|are) still under the target before . unlocks\.| Every unlocked letter is at the target: . unlocks next\.)?$/.test(card.summary), "the card sums up the lesson: what gained, and how many letters stand before the next", card && card.summary);
+  chk(!!card && card.next === "Next lesson", "and its first button is Next lesson", card && card.next);
   chk(!!card && /^(Next letter|New letter unlocked)/.test(card.line) && card.keys >= 26 && card.rows >= 6 && card.link, "the card says what is next and lists the letters, with a link to the target", JSON.stringify(card));
   let pr = await prof();
   const s0 = pr.sessions[0];
@@ -340,6 +354,34 @@ if (!B) {
   await ready();
   const fb = await p.evaluate(() => (document.querySelector("#tt-caption .tt-letters-list") || {}).textContent || "");
   chk(/needs a language's word list, so this run uses English 1k/.test(fb), "a code list falls back to English 1k and says so", fb);
+
+  console.log("\n## I. Training on the Learn page (release 24)");
+  {
+    await p.goto(B + "/lessons/", { waitUntil: "load" });
+    let v = await p.evaluate(() => ({ course: getComputedStyle(document.querySelector('[data-learn-view="course"]')).display !== "none", training: getComputedStyle(document.querySelector('[data-learn-view="training"]')).display !== "none", pressed: document.querySelector('[data-learn][aria-pressed="true"]').textContent }));
+    chk(v.course && !v.training && v.pressed === "Course", "the Learn page shows the Course first", JSON.stringify(v));
+    await p.click('[data-learn="training"]');
+    await p.waitForFunction(() => document.querySelectorAll("#train-map .train-key").length > 30, null, { timeout: 10000 }).catch(() => {});
+    v = await p.evaluate(() => ({
+      addr: location.search, training: getComputedStyle(document.querySelector('[data-learn-view="training"]')).display !== "none",
+      focus: [...document.querySelectorAll("#train-map .train-key--focus .train-key__ch")].map((e) => e.textContent),
+      open: document.querySelectorAll("#train-map .train-key--open, #train-map .train-key--focus").length,
+      status: document.getElementById("train-status").textContent,
+      start: document.getElementById("train-start").getAttribute("href"),
+    }));
+    chk(v.addr === "?view=training" && v.training && v.focus.length === 1 && v.open === 7, "Training draws the keyboard: one focus letter and the seven unlocked of en:qwerty", JSON.stringify(v));
+    chk(/^7 of \d+ letters unlocked; the focus letter is .\. . unlocks when every unlocked letter reaches 35 wpm at 95% accuracy\. A lesson lasts about 45 seconds\.$/.test(v.status) && v.start === "/practice/?mode=letters", "it says where the letters stand and how long a lesson lasts, and Start training opens one", v.status);
+    const c390 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    await c390.addInitScript(() => { window.__ls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} });
+    const q = await c390.newPage();
+    q.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
+    await q.goto(B + "/lessons/?view=training", { waitUntil: "load" });
+    await q.waitForTimeout(1500);
+    await q.waitForFunction(() => document.querySelectorAll("#train-map .train-key").length > 30, null, { timeout: 10000 }).catch(() => {});
+    const m = await q.evaluate(() => ({ keys: document.querySelectorAll("#train-map .train-key").length, shown: getComputedStyle(document.querySelector('[data-learn-view="training"]')).display !== "none", wide: document.documentElement.scrollWidth > innerWidth + 1, shift: window.__ls }));
+    chk(m.shown && m.keys > 30 && !m.wide && m.shift < 0.01, "at 390 px the address opens Training, its map drawn, with no sideways scroll and no layout shift", JSON.stringify(m));
+    await c390.close();
+  }
 
   console.log("\n## H. Settings");
   await p.goto(B + "/settings/#letters", { waitUntil: "domcontentloaded" });
