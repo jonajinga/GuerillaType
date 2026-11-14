@@ -735,6 +735,29 @@ const WHILE_YOU_TYPE = {
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
       },
     },
+    {
+      /* Break reminders (release 40; engine/breaks.js). One group with
+         labels only (plans/endurance.md, Quiet standard); the help is in
+         the guide, under While you type. */
+      id: "breaks",
+      title: "Breaks",
+      sub: null,
+      footnote: null,
+      guide: "while-you-type-settings",
+      controls: {
+        "pref-breakReminder": {
+          label: "Break reminder",
+          hint: null,
+          guide: "while-you-type-settings",
+          oldNames: [],
+          choices: [
+            { value: "off", label: "Off" },
+            { value: "10", label: "Every 10 minutes of typing" },
+            { value: "25", label: "Every 25 minutes of typing" },
+          ],
+        },
+      },
+    },
   ],
 };
 

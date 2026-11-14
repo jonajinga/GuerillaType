@@ -367,6 +367,10 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
+/* Break reminders (release 40): the count, and the card's row and
+   stretch screen. */
+import { countRun } from "../engine/breaks.js";
+import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -497,6 +501,7 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
 // isn't on this page. Bail out cleanly instead of crashing.
@@ -4858,6 +4863,10 @@ function renderResults(r) {
      saved (engine/daily-goal.js): the card is drawn after the save, so
      today's count already holds this run. */
   const goal = r.failed || r._notSaved ? null : goalToday();
+  /* A break reminder that fell due during this run waits for its end,
+     as a row of the card (engine/breaks.js). Counted once per run, even
+     when the card is drawn again. */
+  if (!r._breakCounted) { r._breakCounted = true; r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms); }
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -5081,6 +5090,7 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
+    ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
