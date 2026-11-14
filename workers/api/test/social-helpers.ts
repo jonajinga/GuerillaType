@@ -2,7 +2,7 @@ import { SELF, env } from "cloudflare:test";
 import { resolveUser } from "../src/db.js";
 import { mintSession } from "../src/auth/session.js";
 import { issueTicket } from "../src/lb/ticket.js";
-import { BOARDS, rankedText } from "../../../src/assets/js/engine/ranked.js";
+import { boardSpec, rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { encodeLog, toBase64Url, MARK_BACKSPACE } from "../../../src/assets/js/share/codec.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
@@ -62,7 +62,7 @@ export function typeRun(target: string, board: string, opts: { seed?: number; er
   const rng = mulberry32(opts.seed ?? 7);
   const gap = opts.gap ?? ((r) => 80 + Math.floor(r() * 180));
   const errRate = opts.errRate ?? 0.01;
-  const spec = BOARDS[board as keyof typeof BOARDS];
+  const spec = boardSpec(board)!;
   const limit = spec.mode === "time" ? spec.duration * 1000 : Infinity;
   const out: Entry[] = [];
   let t = 0;
@@ -90,7 +90,7 @@ export const pack = (log: Entry[]) => toBase64Url(encodeLog(log, { quantum: 1 })
    is the bell plus a frame. */
 export function claimFor(log: Entry[], board: string, seed: number) {
   const v = verifyRun({ target: rankedText(board, seed), log, board });
-  const spec = BOARDS[board as keyof typeof BOARDS];
+  const spec = boardSpec(board)!;
   return { wpm: v.wpm, raw: v.raw, acc: v.acc, ms: spec.mode === "time" ? spec.duration * 1000 + 12 : v.ms };
 }
 

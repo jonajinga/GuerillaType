@@ -5159,6 +5159,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
@@ -5431,6 +5432,24 @@ function paintPercentile(r) {
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
       layoutCard();
     })
+    .catch(() => {});
+}
+
+/* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
+   board in the card's More, and Submit for a run the server would take,
+   third on the card when it would make the top ten and in More
+   otherwise (lb/quote-board.js). Only once the account service has
+   answered for the quote's board, so a build without accounts, or an
+   older service, shows nothing new. */
+function paintQuoteBoard(r) {
+  const quoteId = resultQuoteId();
+  if (ranked || !quoteId || !document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved) return;
+  const card = resultsEl._card;
+  import("../lb/quote-board.js")
+    .then((m) => m.decorateQuoteCard({
+      resultsEl, r, quoteId, stopped: !!(engine && engine._stopped), prefsMask: prefsMask(runPrefs),
+      isCurrent: () => resultsEl._card === card && !resultsEl.hidden,
+    }))
     .catch(() => {});
 }
 
