@@ -656,7 +656,7 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary" && r.current.join() === "#summary", "/stats/ opens on the summary, and nothing else is shown", JSON.stringify(r));
       chk(r.nav && r.sticky, "on a wide screen the reports are a sidebar that stays in view");
       const rows = await p.evaluate(() => [...document.querySelectorAll("#stats-nav a.glist__row")].map((a) => a.getAttribute("href") + "=" + (a.querySelector(".glist__value") || { textContent: "" }).textContent.trim()));
-      chk(rows.length === 7 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the six reports are listed after the summary, with a figure where there is one", rows.join(" | "));
+      chk(rows.length === 8 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the seven reports (Endurance since release 33) are listed after the summary, with a figure where there is one", rows.join(" | "));
       await p.click('#stats-nav a[href="#progress"]');
       await p.waitForTimeout(300);
       r = await state(p);
@@ -685,7 +685,7 @@ try {
       chk(t.view === "progress" && t.top >= t.header - 2 && t.top < t.header + 140, "a later change of address goes there", JSON.stringify(t));
       await p.emulateMedia({ media: "print" });
       const printed = await p.evaluate(() => [...document.querySelectorAll("[data-stats-view]")].filter((v) => getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 40).length + ":" + getComputedStyle(document.getElementById("stats-nav")).display);
-      chk(printed === "7:none", "on paper every report is printed, and the list of reports is not", printed);
+      chk(printed === "8:none", "on paper every report is printed, and the list of reports is not", printed);
       await ctx.close();
     }
     {

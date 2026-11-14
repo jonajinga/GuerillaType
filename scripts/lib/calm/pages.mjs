@@ -34,7 +34,7 @@ export const PAGES = [
   { slug: "endurance", url: "/endurance/", builds: BOTH },
   /* A long run in full (release 33, plans/boards.md E1): as a new
      visitor meets it, with no run kept in the browser. */
-  { slug: "endurance-run", url: "/endurance/run/", builds: BOTH },
+  { slug: "long-run", url: "/long-run/", builds: BOTH },
   { slug: "dictation", url: "/dictation/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */

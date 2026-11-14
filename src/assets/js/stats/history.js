@@ -89,7 +89,7 @@ export function buildRows(sessions) {
       suspect: !!s.suspect,
       tags: cleanTags(s.tags),
       /* A long run (pages/endurance-run.js): its row opens the run in
-         full (/endurance/run/; release 33, E1 and E6). */
+         full (/long-run/; release 33, E1 and E6). */
       long: Array.isArray(s.sp) && s.sp.length > 0,
       /* The rest of the setup (engine/test-rules.js): the extras and the
          rule level, in words, and why the run set no best. A run from
@@ -423,7 +423,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
     return `<tr data-history-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
-      <td>${r.long && r.id ? `<a class="history__long" href="/endurance/run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
+      <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(250, unit)}">⚠</span>` : ""}</td>

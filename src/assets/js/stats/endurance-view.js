@@ -2,7 +2,7 @@
    plans/boards.md, E7 to E9): the best average speed held for 1, 5, 10,
    20, 30 and 60 minutes, as one curve and as six rows, each a record of
    its own; then the long runs, newest first, each opening its page
-   (/endurance/run/). The report has its own range, all time at first.
+   (/long-run/). The report has its own range, all time at first.
    Every figure is worked out from the runs kept
    (engine/endurance-analysis.js). */
 
@@ -66,7 +66,7 @@ export function mountEndurance({ root = document, profile, sp, spv, fromZero = t
     const runs = longRuns(sessions, from);
     const list = $("endurance-runs");
     if (list) {
-      list.innerHTML = runs.slice(0, LIST).map((s) => `<li><a class="glist__row" href="/endurance/run/?id=${encodeURIComponent(s.id || "")}"><span class="glist__label">${esc(lengthName(s.mode === "time" ? Number(s.duration) || 0 : 0).replace(/^u/, "U"))}<span class="glist__sub">${esc(dateText(s.at))}</span></span><span class="glist__value">${esc(sp(s.wpm))}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("");
+      list.innerHTML = runs.slice(0, LIST).map((s) => `<li><a class="glist__row" href="/long-run/?id=${encodeURIComponent(s.id || "")}"><span class="glist__label">${esc(lengthName(s.mode === "time" ? Number(s.duration) || 0 : 0).replace(/^u/, "U"))}<span class="glist__sub">${esc(dateText(s.at))}</span></span><span class="glist__value">${esc(sp(s.wpm))}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("");
       list.closest(".glist").hidden = !runs.length;
     }
     const empty = $("endurance-runs-empty");

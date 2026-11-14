@@ -1,6 +1,6 @@
 ## Stats
 
-The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are six reports: Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
+The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are seven reports: Progress, Endurance, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
 
 The buttons above the summary choose 7 days, 30 days, 12 months or all time. The line under your speed compares it with the same length of time before. The choice changes the summary only; each report keeps its own range.
 

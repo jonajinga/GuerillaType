@@ -32,7 +32,7 @@
            for 30 minutes), set by a run typed to its end, breaks and all.
    READING Release 33 (plans/boards.md, E1 to E6): the card shows the
            fatigue and the minutes as bars, and opens the run in full on
-           a page of its own (/endurance/run/, pages/long-run.js). The
+           a page of its own (/long-run/, pages/long-run.js). The
            keys that tired are read here as the run goes, from the
            keystroke log, and kept with the run with its breaks
            (engine/endurance-analysis.js). */
@@ -282,7 +282,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     const note = (t) => (t ? `<p class="results__note">${esc(t)}</p>` : "");
     let rest;
     if (id) {
-      rest = `<div class="glist results__endurance-open"><div class="glist__rows"><a class="glist__row" id="tt-endurance-open" href="/endurance/run/?id=${encodeURIComponent(id)}"><span class="glist__label">This run in full</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></div></div>`;
+      rest = `<div class="glist results__endurance-open"><div class="glist__rows"><a class="glist__row" id="tt-endurance-open" href="/long-run/?id=${encodeURIComponent(id)}"><span class="glist__label">This run in full</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></div></div>`;
     } else {
       const rows = o.splits.map((s, i) => `<tr><th scope="row">${i + 1}</th><td class="r">${esc(speedText(s.wpm))}</td><td class="r">${s.acc}%</td></tr>`).join("");
       rest = note(typedLine(o)) + (o.splits.length ? `<details class="results__letters-more"><summary>Each minute</summary><table class="letters-table"><caption class="sr-only">Speed and accuracy of each minute</caption><thead><tr><th scope="col">Minute</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th></tr></thead><tbody>${rows}</tbody></table></details>` : "");

@@ -18,7 +18,7 @@
         first paint, and saves itself as it goes.
      D. A reload offers Resume; Resume goes on from the same character,
         and the card counts the whole run. Its row opens the run in full
-        (/endurance/run/), with each minute and the breaks, read again
+        (/long-run/), with each minute and the breaks, read again
         from what was kept with the run.
      E. Hiding the tab pauses the run.
 
@@ -182,7 +182,7 @@ if (B) {
 
   /* The run in full (E1, E6): its page, read again from the profile. */
   const id = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions[0].id);
-  chk(card.open === `/endurance/run/?id=${id}`, "the row opens this run's page", card.open);
+  chk(card.open === `/long-run/?id=${id}`, "the row opens this run's page", card.open);
   const en = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions[0].en);
   chk(en && en.b >= 2 && en.bm >= 0 && (!en.tk || Array.isArray(en.tk)), "the run keeps its breaks, and its tired keys when there were any (E6)", JSON.stringify(en));
   await p.click("#tt-endurance-open");
@@ -200,13 +200,13 @@ if (B) {
   await p.click("#long-run-back");
   await p.waitForURL(/\/practice\//, { timeout: 15000 });
   chk(true, "Back returns to the page that opened it");
-  await p.goto(B + "/endurance/run/?id=s_none", { waitUntil: "load" });
+  await p.goto(B + "/long-run/?id=s_none", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("long-run-missing").hidden && document.getElementById("long-run-body").hidden), "a run not kept in this browser says so, and where the kept ones are");
   /* Stats' Endurance report (E7): this run's row opens its page. */
   await p.goto(B + "/stats/#endurance-report", { waitUntil: "load" });
   await p.waitForFunction(() => document.querySelectorAll("#endurance-runs a").length > 0 && document.querySelectorAll("#endurance-curve-rows li").length === 6, null, { timeout: 15000 });
-  const rep = await p.evaluate(() => ({ href: document.querySelector("#endurance-runs a").getAttribute("href"), hist: !!document.querySelector(`#history-root a[href^="/endurance/run/"]`) }));
-  chk(rep.href === `/endurance/run/?id=${id}`, "Stats' Endurance report lists the run and opens its page", JSON.stringify(rep));
+  const rep = await p.evaluate(() => ({ href: document.querySelector("#endurance-runs a").getAttribute("href"), hist: !!document.querySelector(`#history-root a[href^="/long-run/"]`) }));
+  chk(rep.href === `/long-run/?id=${id}`, "Stats' Endurance report lists the run and opens its page", JSON.stringify(rep));
 
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

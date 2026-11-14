@@ -47,7 +47,7 @@ html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5
 .endurance-hero__value{font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .endurance-hero__line{font-size:var(--fs-300);color:var(--fg-1)}
 .results__endurance-open{margin-top:var(--space-2)}
-/* A long run in full (/endurance/run/, pages/long-run.js): three
+/* A long run in full (/long-run/, pages/long-run.js): three
    figures, the bars with the steadiest stretch solid, the keys that
    tired, and each minute behind a summary. */
 .long-run__missing{color:var(--fg-1)}
