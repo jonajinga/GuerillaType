@@ -20,8 +20,9 @@
         "Short books to start with" for a new visitor, and Recommended
         for you from a profile's typing and reading, leaving out what it
         has started, with nothing sent but the shared file.
-     F. The reader, a poem's and a parable's page, and the stories and
-        speeches lists show their times.
+     F. A poem's and a parable's page, and the stories and speeches
+        lists show their times; the reader shows none (the quiet sweep,
+        plans/quiet.md, section 7).
      G. The daily goal on the page: nothing with no goal; Settings chooses
         it; the practice page's line in the first paint; Stats; the
         results card after a run; and the count growing with the run.
@@ -278,14 +279,14 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
     const id = href.split("/").filter(Boolean).pop();
     const kind = list === "/poetry/" ? "poem" : "parable";
     await page.goto(`${B}/read/?${kind}=${id}`, { waitUntil: "networkidle" });
-    await page.waitForSelector(".reader__time", { timeout: 8000 }).catch(() => {});
-    const r = await page.textContent(".reader__time").catch(() => "");
-    chk(/to read · .* to type at 40 wpm$/.test(r), `F. the reader, a ${kind}: its time`, r);
+    /* The reader shows no time line (plans/quiet.md, section 7, the
+       quiet sweep): the text's own page has it. */
+    await page.waitForSelector(".reader__para", { timeout: 8000 }).catch(() => {});
+    chk(!(await page.$(".reader__time")), `F. the reader, a ${kind}: no time line`);
   }
   await page.goto(`${B}/read/?book=${BOOK}&ch=1`, { waitUntil: "networkidle" });
-  await page.waitForSelector(".reader__time--part", { timeout: 8000 }).catch(() => {});
-  const rc = await page.textContent(".reader__time--part").catch(() => "");
-  chk(/^This chapter: .* to read, .* to type\.$/.test(rc), "F. the reader, a book: the chapter's time", rc);
+  await page.waitForSelector(".reader__para", { timeout: 8000 }).catch(() => {});
+  chk(!(await page.$(".reader__time")), "F. the reader, a book: no time line");
   for (const [path, cls] of [["/stories/", ".story-row"], ["/speeches/", ".speech-row"]]) {
     await page.goto(B + path, { waitUntil: "networkidle" });
     const got = await page.$$eval(`${cls} .lib-item__line`, (ls) => [ls.length, ls.filter((l) => / to type$/.test(l.textContent)).length]);
