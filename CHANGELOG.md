@@ -27,6 +27,44 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The reader no longer shows how long a text takes to read and to type. The text's own page still does.
 - In the reader, a Wikipedia article's Type the introduction, Continue typing and Read it on Wikipedia are in More.
 
+### Books, stories and speeches
+
+- A book, story or speech now opens on its text: the title and the author on one line with the cover beside them, Continue and Read, and the page where you left off.
+- Press the cover to see it larger, along with the rest of the details: the author and year, the translator and edition, its length, how much you have typed, how long it takes to read and type, Share and Reset progress.
+- The chapter list and the page arrows are now under the page, beside Type this page.
+
+### Typing a book, a quote or a poem
+
+- When you type a book, a quote or a poem, it now looks like the typing test: no box, the same font and size, still shown in full. The reader keeps its book look.
+- Font for books and long texts now offers your typing font (the new default), EB Garamond as in the reader, or your typing font everywhere. If you chose the site's font before, you now type in EB Garamond.
+
+### Today
+
+- The home page is now just the typing test.
+- Today's picks have a page of their own, Today, at the top of the Library. Each shows its length and how long it takes to type, at your recent speed once you have a few runs.
+- Today's book is one paragraph to type on its own, with a link to the whole book. Today's speech is the whole speech when it is short, and otherwise one paragraph of it, with a link to the whole speech. Every pick takes at most about ten minutes at 40 wpm.
+
+### Compete
+
+- The leaderboards show the board as soon as you open the page, with no button first.
+- Compete has one row for ranked runs. It opens a short list of the five runs, with your best and your place on each, and a tap starts the run.
+- A ranked run starts at once, without a page of rules first. The rules are in the guide.
+- The privacy page says what opening the leaderboards asks for, and that nothing about you is kept.
+
+### Small pages
+
+- The not-found, expired-link, offline and reset pages each say one thing and offer one button.
+- A shared run has one button to type the same test; Share and your stats are under More.
+- The contact page opens on two choices, Report or suggest and Write to me; each opens its list of topics.
+- The search page shows nothing until you type.
+- Search, Wikipedia, Why contribute, Highlights, Reviews and the thanks wall have the new page title.
+
+### Sharing
+
+- Links to GuerillaType now share with a new tagline, "Power to the typists.", and the GuerillaType gorilla on the picture.
+- A shared run's card ends with "power to the typists".
+- The printed stats report's cover carries the tagline under the name.
+
 ## A quieter site (2026-11-14)
 
 ### The phone's bar and menu
