@@ -38,8 +38,9 @@
         never the sharer's, with no request off this site meanwhile. It
         sets no personal best, because its text came from a link.
      L. A timed run that reached ten words replays those ten and no
-        word past them, at rest and played, on the results card and on
-        /r/, and still plays every event to its clock and matches.
+        word past them, before and after Play, on the results card and on
+        /r/ (where the words at rest are hidden for the replay), and
+        still plays every event to its clock and matches.
 
    Usage:
      OG_SKIP=1 npm run build && npm run share-replay
@@ -583,12 +584,14 @@ console.log("\nD. a link with no replay in it");
     ready: !!(window.__ttReplay && window.__ttReplay.ready),
     played: window.__ttReplay ? window.__ttReplay.play(4) : "no namespace",
     text: (document.querySelector('[data-r="text"]').textContent || "").slice(0, 20),
+    textShown: !document.querySelector('[data-r="text"]').hidden && !!document.querySelector('[data-r="text"]').offsetParent,
     wpm: document.querySelector('[data-r="wpm"]').textContent,
   }));
   chk(d.rootHidden && !d.playVisible, "D. no Play button and no replay root",
     `root hidden=${d.rootHidden} button visible=${d.playVisible}`);
   chk(d.surfaces === 0, "D. and no replay surface was built at all", `${d.surfaces} found`);
   chk(d.ready === false && d.played === false, "D. __ttReplay answers no rather than throwing", String(d.played));
+  chk(d.textShown, "D. a link with no replay keeps the words at rest");
   chk(d.wpm === QUERY.get("wpm") && d.text.length > 5,
     "D. the page is otherwise exactly what D2 left: numbers and text", `${d.wpm} wpm, text "${d.text}"`);
   chk(dErrors.length === 0, "D. and it threw nothing", dErrors.join(" | "));
@@ -710,7 +713,7 @@ console.log("\nF. playback sends nothing anywhere");
 console.log("\nG. the player is not an input");
 {
   await pageB.evaluate(() => { window.__ttReplay.pause(); window.__ttReplay.seek(12); });
-  await pageB.evaluate(() => document.querySelector('[data-r="text"]').scrollIntoView());
+  await pageB.evaluate(() => document.getElementById("tt-replay-root").scrollIntoView());
   await pageB.mouse.click(400, 300);
   const before = await pageB.evaluate(() => Object.assign(window.__ttReplay.state(), {
     dom: document.querySelectorAll("[data-replay-surface] .tt-char--correct, [data-replay-surface] .tt-char--incorrect").length,
@@ -1199,9 +1202,9 @@ console.log("\nL. a timed run replays only the words it reached");
    out the whole drawn word list, dozens of lines nobody typed, under the
    eight that were. A 15-second test, then: nine words and the start of
    a tenth, then the keyboard left alone until the clock runs out. Every
-   place the run is shown (the results card's replay, the words at rest
-   on /r/ and its replay, before Play and after) holds those ten words
-   and nothing past them, and the replay still plays every event to the
+   replay of it (the results card's, and /r/'s before Play and after)
+   holds those ten words and nothing past them, the words at rest on /r/
+   step aside for the replay, and the replay still plays every event to the
    clock and still matches. */
 {
   const wordsOf = (s) => s.split(/\s+/).filter(Boolean);
@@ -1259,9 +1262,14 @@ console.log("\nL. a timed run replays only the words it reached");
   const pageL = await ctxL.newPage();
   await pageL.goto(url, { waitUntil: "networkidle" });
   await pageL.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
-  const atRest = wordsOf(await pageL.$eval("#tt-shared-text", (el) => el.textContent));
-  chk(JSON.stringify(atRest) === JSON.stringify(reached),
-    "L. on /r/ the words at rest are the ten reached", `${atRest.length} words`);
+  const block = await pageL.evaluate(() => {
+    const el = document.getElementById("tt-shared-text");
+    const label = document.querySelector('[data-r="text-label"]');
+    return { there: !!el, hidden: !!el && el.hidden && !el.offsetParent, labelHidden: !label || label.hidden };
+  });
+  chk(block.there && block.hidden && block.labelHidden,
+    "L. on /r/ the words at rest are hidden, since the replay shows them, and their block keeps its id",
+    JSON.stringify(block));
   const before = wordsOf(await surfaceText(pageL, "[data-replay-surface]"));
   chk(JSON.stringify(before) === JSON.stringify(reached),
     "L. and so is the replay before Play", `${before.length} words`);
