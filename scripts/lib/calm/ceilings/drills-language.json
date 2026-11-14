@@ -1,6 +1,6 @@
 {
   "page": "/drills/es/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 16, "screens": 16.7, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 16, "screens": 12.9 }

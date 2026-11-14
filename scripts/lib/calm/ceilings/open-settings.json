@@ -1,7 +1,7 @@
 {
   "opens": "Settings, opened over the page",
   "page": "/practice/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 32, "first": 12, "screens": 1, "depth": 2, "layers": 1 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 109, "first": 25, "screens": 1.6, "depth": 2, "layers": 1 }

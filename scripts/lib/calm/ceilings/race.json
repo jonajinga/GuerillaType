@@ -1,6 +1,6 @@
 {
   "page": "/practice/race/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 14, "screens": 1.4, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 13, "screens": 1.3 }

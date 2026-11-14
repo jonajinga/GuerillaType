@@ -1,6 +1,6 @@
 {
   "page": "/games/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 90, "first": 18, "screens": 1.8, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 21, "screens": 1.3 }
