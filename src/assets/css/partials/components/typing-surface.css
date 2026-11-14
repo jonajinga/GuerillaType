@@ -287,16 +287,29 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
-/* The caption: one quiet line under the text (it wraps on a phone) for
-   what passing takes, where the text is from, or how far through it
-   you are. Its parts sit side by side with room between them, no
-   separators to read aloud. Under the text, so it can fill in or grow
-   without moving the text. */
+/* The caption: one quiet line under the text, on a phone too (the quiet
+   sweep, plans/quiet.md, section 7, stream F), for what passing takes,
+   where the text is from, or how far through it you are. Its parts sit
+   side by side with room between them, no separators to read aloud.
+   Where they do not fit, the words give way and end in an ellipsis,
+   the work's name and an author first; a count, a goal and a lesson's
+   rule never do. A screen reader hears every word. The credit a license
+   asks for (a Wikipedia article's, the words of a poem or an article
+   under a modifier) and a line saying what happened instead of what
+   was asked are said in full, so with one of them the line may wrap.
+   Under the text, so it can fill in or grow without moving the text. */
 .tt-caption{
-  display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.15rem;
+  display:flex;flex-wrap:nowrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
   box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:var(--space-3) auto 0;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
+  white-space:nowrap;overflow:hidden;
 }
+.tt-caption > *{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tt-caption > :is(.tt-book-author,.tt-attribution__source,.tt-custom-author){flex-shrink:3}
+.tt-caption > :is(.tt-book-page,.tt-custom-seg,.tt-lesson-rule,.tt-letters){flex-shrink:0}
+.tt-caption a:focus-visible{outline-offset:-2px}
+.tt-caption:has(> :is(.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)){flex-wrap:wrap;white-space:normal}
+.tt-caption:has(> :is(.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)) > *{overflow:visible}
 .tt-caption[hidden]{display:none}
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
@@ -781,8 +794,11 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 .letter-strip__key--locked{color:var(--fg-3)}
 .letter-strip__key--locked .letter-strip__bar{background:none}
 .letter-strip__key--focus .letter-strip__ch{color:var(--accent);font-weight:var(--fw-semibold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
-.tt-letters{flex-basis:100%}
-.tt-letters__focus{font-family:var(--font-typing);color:var(--accent)}
+/* The letters in one line: all 26 fit a phone's column. */
+.tt-caption .letter-strip{flex-wrap:nowrap;gap:.15rem}
+.tt-caption .letter-strip__key{min-width:.7em}
+.tt-caption .letter-strip__bar{min-width:.6em}
+.tt-letters-list{flex-basis:100%}
 @media (forced-colors:active){
   .letter-strip__bar{forced-color-adjust:none;background:linear-gradient(to right,Highlight calc(var(--conf,0) * 100%),GrayText 0)}
   .letter-strip__key--ready .letter-strip__bar{background:Highlight}

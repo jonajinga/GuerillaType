@@ -149,7 +149,7 @@ if (!B) {
   chk(/^Lesson 9: /.test(head), "the title gives the lesson's number in the course", head);
   chk(/^Lesson 9: Top-row right$/.test(head), "and its title", head);
   chk(/Keys: y u i o p j k l h n m/.test(cap), "the caption gives its keys", cap);
-  chk(/Pass with 90% accuracy at 18 wpm or faster/.test(cap), "and the pass rule", cap);
+  chk(/Pass at 18 wpm and 90% accuracy\./.test(cap), "and the pass rule", cap);
 
   console.log("\nG. passing lesson 9 offers lesson 81 next");
   await passLesson();

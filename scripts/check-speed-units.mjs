@@ -318,9 +318,9 @@ let sharedQuery = "";
 
   /* Lessons, challenges and games. */
   await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
-  await p.waitForFunction(() => /Pass with/.test((document.querySelector(".tt-lesson-rule") || document.body).textContent), null, { timeout: 10000 }).catch(() => {});
-  const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass with/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
-  chk(lessonRule === `Pass with 90% accuracy at ${U.speedText(18, "cps")} or faster.`, "H. a lesson's pass mark is shown in cps", lessonRule);
+  await p.waitForFunction(() => /Pass at/.test((document.querySelector(".tt-lesson-rule") || document.body).textContent), null, { timeout: 10000 }).catch(() => {});
+  const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass at/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
+  chk(lessonRule === `Pass at ${U.speedText(18, "cps")} and 90% accuracy.`, "H. a lesson's pass mark is shown in cps", lessonRule);
   await p.goto(B + "/challenges/", { waitUntil: "load" });
   /* Each challenge is a tier of a ladder (8 November 2026): its goal is
      on the tier's mark, and the ladder's line says "the tier's speed"
