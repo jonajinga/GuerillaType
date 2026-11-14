@@ -94,6 +94,7 @@ const sheet = {
   beatRow: $("lb-entry-beat-row"),
   beat: $("lb-entry-beat"),
   watch: $("lb-entry-watch"),
+  race: $("lb-entry-race"),
   follow: $("lb-entry-follow"),
   note: $("lb-entry-note"),
   more: $("lb-entry-more"),
@@ -544,6 +545,11 @@ function openEntry(e, total) {
   sheet.watch.hidden = !e.proof;
   sheet.watch.disabled = false;
   sheet.watch.querySelector("span").textContent = "Watch";
+  if (sheet.race) {
+    sheet.race.hidden = !e.proof;
+    sheet.race.disabled = false;
+    sheet.race.querySelector("span").textContent = "Race";
+  }
   sheet.follow.hidden = mine;
   sheet.follow.disabled = false;
   paintFollow();
@@ -585,24 +591,30 @@ async function follow() {
 /* Watch: fetch the proof and open it on /r/, built the way a shared run
    is (lb/boards.js watchUrl), so the /r/ page plays it with nothing
    new. The proof is public, which is why it may go in a link. */
-async function watch() {
+/* Watch opens the entry's proof on /r/. Race (release 37; plans/
+   boards.md, Q4) opens the same page and starts its Type this test at
+   once: the same text, with this entry's run as a second, fainter
+   cursor. A race is practice (Q5): /r/ sends nothing to any board. */
+async function openProof(btn, word, race = false) {
   const e = shown;
-  if (!current || !e) return;
-  const label = sheet.watch.querySelector("span");
-  sheet.watch.disabled = true;
+  if (!current || !e || !btn) return;
+  const label = btn.querySelector("span");
+  btn.disabled = true;
   label.textContent = "Opening…";
   try {
     const lb = await loadApi();
     const proof = await lb.getProof(current.board, e.handle, current.period, current.layout || undefined);
-    const url = await watchUrl(proof, location.origin);
-    sheet.watch.dataset.url = url;
+    const url = (await watchUrl(proof, location.origin)).replace("/r/?", race ? "/r/?race=1&" : "/r/?");
+    btn.dataset.url = url;
     location.assign(url);
   } catch (err) {
     note(errorText(err));
-    sheet.watch.disabled = false;
-    label.textContent = "Watch";
+    btn.disabled = false;
+    label.textContent = word;
   }
 }
+const watch = () => openProof(sheet.watch, "Watch");
+const race = () => openProof(sheet.race, "Race", true);
 
 function report() {
   const e = shown;
@@ -725,6 +737,7 @@ function wire() {
   /* A press on the dimmed page behind closes the sheet. */
   el.entry.addEventListener("click", (ev) => { if (ev.target === el.entry) closeEntry(); });
   sheet.watch.addEventListener("click", watch);
+  if (sheet.race) sheet.race.addEventListener("click", race);
   sheet.follow.addEventListener("click", follow);
   sheet.report.addEventListener("click", report);
   sheet.block.addEventListener("click", block);

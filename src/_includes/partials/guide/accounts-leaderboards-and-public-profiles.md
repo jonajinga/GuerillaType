@@ -44,7 +44,7 @@ Each entry shows the keyboard layout its typist had chosen in Settings when the 
 
 Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. After you type the quote anywhere on the site, its results card offers Submit: third among the card's buttons when the run would make the top ten, and in More otherwise. Nothing is sent until you press it. See the board, in the quote's More in the reader and in the card's More, opens its board.
 
-A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
+A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Race, Follow, Report and Block. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
 
 After any run typed with a ranked run's setup, ranked or not, the results card can say how many people on that run's board you were faster than. It asks the service only for how the board's speeds are spread, with no names in it, and compares your run in your browser: your speed is not sent. A board with fewer than ten entries says nothing. On the [Compete](/menu/compete/) page, signed in, Leaderboards shows your best place.
 

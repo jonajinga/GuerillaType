@@ -562,6 +562,24 @@ try {
   }));
   chk(rPage.wpm === String(Math.round(best50.wpm)) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
 
+  /* Release 37 (plans/boards.md, Q4 and Q5): Race, beside Watch, opens
+     the same /r/ page with the race begun: the same text, the entry's
+     run as the ghost. /r/ has no Submit, so a race is never sent. */
+  console.log("\n## F2. Race the entry");
+  await pa.goto(`${B}/leaderboards/?board=words-50&period=all`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  await openRow(pa, handleA);
+  const raceBtn = await pa.evaluate(() => { const r = document.getElementById("lb-entry-race"); const w = document.getElementById("lb-entry-watch"); return r ? { shown: !r.hidden, beside: r.previousElementSibling === w, label: r.textContent.trim() } : null; });
+  chk(raceBtn && raceBtn.shown && raceBtn.beside && raceBtn.label === "Race", "the entry's sheet offers Race beside Watch (Q4)", JSON.stringify(raceBtn));
+  await Promise.all([
+    pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }),
+    pa.click("#lb-entry-race"),
+  ]);
+  await pa.waitForFunction(() => window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready, null, { timeout: 15000 }).catch(() => {});
+  const raced = await pa.evaluate(() => ({ race: new URL(location.href).searchParams.get("race"), ghost: !!(window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready), submit: !!document.querySelector("#tt-ranked-submit, #tt-quote-submit") }));
+  chk(raced.race === "1" && raced.ghost, "Race opens the run's /r/ page with the race begun", JSON.stringify(raced));
+  chk(!raced.submit, "and a race offers no Submit: it is practice (Q5)");
+
   /* ---- G ---- */
   console.log("\n## G. A stopped run cannot be submitted");
   const t2 = await startRanked(pa, "words-50");
