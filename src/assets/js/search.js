@@ -85,7 +85,7 @@ const PAGES = [
   { title: "Numpad math operators", url: "/practice/?drill=numpad-math", section: "Learn" },
   { title: "Numpad operator column", url: "/practice/?drill=numpad-operators", section: "Learn" },
   { title: "All challenges", url: "/challenges/", section: "Learn" },
-  { title: "Sprint challenge", url: "/practice/?mode=time&duration=60&challenge=sprint", section: "Learn" },
+  { title: "Sprint challenge", url: "/practice/?mode=time&duration=60&challenge=sp-60-60", section: "Learn" },
   { title: "Marathon challenge", url: "/practice/?mode=time&duration=300&challenge=marathon", section: "Learn" },
   { title: "Pangram run", url: "/practice/?mode=quote&challenge=pangram", section: "Learn" },
   { title: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", section: "Learn" },

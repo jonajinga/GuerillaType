@@ -134,7 +134,7 @@ const sections = [
         id: "challenges",
         label: "Challenges",
         items: [
-          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sprint", keywords: "sprint challenge 60 seconds" },
+          { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sp-60-60", keywords: "sprint challenge 60 seconds" },
           { label: "All challenges", href: "/challenges/", keywords: "goals speed accuracy stamina challenges" },
         ],
       },
