@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fixes (2026-11-14)
+
+- On Training, the keyboard map no longer jumps down while your letters load.
+- On a narrow phone, a book's way back no longer sits under Pause during a run.
+- After Share in the results card's More, closing the sheet returns the keyboard to More.
+- The guide no longer says the background sound can be chosen in More; it is chosen in Settings, or played with the sound button beside More.
+
 ## Release 29: right to left (2026-11-14)
 
 - Arabic, Hebrew, Persian and Urdu are here, with their word lists and the Arabic, Persian, Urdu (phonetic) and Hebrew layouts. Their tests run right to left: the words start at the right and the cursor moves left.
