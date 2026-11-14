@@ -315,6 +315,16 @@ try {
     chk(JSON.stringify((pI.itemFavorites || []).map((f) => f.id)) === JSON.stringify([`idiom:${idiom}`]) && pI.itemRatings && pI.itemRatings[`idiom:${idiom}`].r === 3,
       "they are kept as itemFavorites and itemRatings, named idiom:<id>", JSON.stringify({ f: pI.itemFavorites, r: pI.itemRatings }));
     chk(pI.favorites.length === 1 && pI.favorites[0].id === q1 && !(`idiom:${idiom}` in pI.ratings), "and the quotes' favourites and ratings are untouched", JSON.stringify(pI.favorites));
+    /* Its list marks it with the quotes list's heart, named Favorite. */
+    await ip.goto(`${B}/idioms/`, { waitUntil: "load" });
+    await ip.waitForFunction((id) => !!document.querySelector(`.lib-item[data-id="${id}"] .lib-item__mark--fav`), idiom, { timeout: 10000 }).catch(() => {});
+    const heart = await ip.evaluate((id) => {
+      const m = document.querySelector(`.lib-item[data-id="${id}"] .lib-item__mark--fav`);
+      return { on: !!m && m.getAttribute("role") === "img" && m.getAttribute("aria-label") === "Favorite" && /rated 3 of 5/.test(m.dataset.tip || ""), others: document.querySelectorAll(".lib-item__mark--fav").length };
+    }, idiom);
+    chk(heart.on && heart.others === 1, "the idioms list marks that idiom, and only it, with the heart the quotes list uses", JSON.stringify(heart));
+    await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
+    await ip.click("#corpus-more");
     await ip.click("#corpus-marks [data-quote-fav]");
     await ip.click('#corpus-marks [data-rate="3"]');
     const pJ = await profileOf(ip);
