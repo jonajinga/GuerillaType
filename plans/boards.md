@@ -45,6 +45,15 @@ Each answer is the board's question id and the letter chosen, with what it means
   4. No Board link on the Ranked runs rows, as built.
   5. "Faster than N%" compares with the all-time board, as built (the integrator's decision).
 
+## Release 32 (owner, 14 November)
+
+Release 32, Training's letters for every language and layout and the stages after them, had no board; it followed the standard directly ([adaptive training](adaptive-training.md), phases 3 and 4). The owner's answers on the built release:
+
+1. The stages (capitals, punctuation, numbers, symbols) start on, as built (`STAGE_DEFAULT` in engine/letters.js). This settles the adaptive training plan's open decision 4.
+2. In the punctuation and symbols stages the focus key is on every other word (the first, the third and so on, so a run is drawn the same way each time), not on every word; capitals and numbers keep it on every word. `check-letters` J holds it to at least half the words.
+3. The Course on a layout its lessons cannot be typed on (one in another script: Arabic, Hebrew, Cyrillic, Greek): the lessons page's Course and a Course lesson opened there say, in one sentence, that its lessons are for Latin keyboards, and offer Training as their one button (`courseTypes` and `COURSE_LATIN` in engine/letters.js; `check-course` L).
+4. Kept as built: the stage order, progress kept for each language and layout, and Unlock every letter opening only the letters.
+
 ## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
 
 - **E1, B.** The analysis shows on the results card and has a page of its own with Back, which also opens from History.

@@ -32,6 +32,12 @@
      J. The lessons page opens on its title and one line for beginners,
         linking the guide; the guide states the rule.
      K. Lesson trends label lesson id 10 as Lesson 175.
+     L. On a layout in another script (Arabic, Russian), which the
+        lessons' Latin letters cannot be typed on, the lessons page's
+        Course and a lesson opened there say so in one sentence and offer
+        Training as their one button (release 32; the owner's answer of
+        14 November 2026). Node checks the rule and the sentence; the
+        browser, the two pages.
 
    Usage: node scripts/check-course.mjs     (npm run course)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-course.mjs */
@@ -115,9 +121,19 @@ console.log("\nE. the menu's Next lesson starts at the first lesson of the cours
   chk(JSON.stringify(nav.courseOrder) === JSON.stringify(order), "the order the browser fetches is the course's order", `${nav.courseOrder.length} ids`);
 }
 
+console.log("\nL. the Course on a layout in another script (node)");
+const Letters = await mod("src/assets/js/engine/letters.js");
+{
+  const types = ["qwerty", "dvorak", "azerty", "numpad"].every((l) => Letters.courseTypes(l));
+  const not = ["arabic", "hebrew", "russian", "greek", "persian"].every((l) => !Letters.courseTypes(l));
+  chk(types && not, "the Course is for Latin layouts: QWERTY, Dvorak, AZERTY and the pad, not Arabic, Hebrew, Russian, Greek or Persian");
+  const src = readFileSync(resolve(ROOT, "src/lessons.njk"), "utf8");
+  chk(src.includes(`<p id="course-latin-line">${Letters.COURSE_LATIN}</p>`) && Letters.COURSE_LATIN.split(/[.!?]\s/).length === 1, "the lessons page says the same one sentence the practice page does", Letters.COURSE_LATIN);
+}
+
 const B = process.env.BASE_URL;
 if (!B) {
-  console.log("\n(F to K skipped: no BASE_URL. Serve _site and set BASE_URL to run them.)");
+  console.log("\n(F to L's browser half skipped: no BASE_URL. Serve _site and set BASE_URL to run them.)");
 } else {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
@@ -236,6 +252,37 @@ if (!B) {
   await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg text").length > 0, null, { timeout: 10000 }).catch(() => {});
   const titles = await page.$$eval("#lesson-trends-svg text", (ts) => ts.map((t) => t.textContent.trim()));
   chk(titles.includes("Lesson 175") && !titles.includes("Lesson 10"), "lesson id 10's panel is titled Lesson 175", titles.filter((t) => /^Lesson/.test(t)).join(","));
+
+  console.log("\nL. the Course on a layout in another script (browser)");
+  for (const lay of ["arabic", "russian"]) {
+    await setProfile("p.settings.layout = a;", lay);
+    await page.goto(B + "/lessons/", { waitUntil: "load" });
+    await page.waitForFunction(() => !document.getElementById("course-latin").hidden, null, { timeout: 10000 }).catch(() => {});
+    const lp = await page.evaluate(() => {
+      const box = document.getElementById("course-latin");
+      const view = document.querySelector('[data-learn-view="course"]');
+      const shown = (el) => !!el && el.getClientRects().length > 0;
+      return {
+        line: box.querySelector("p").textContent.trim(), shown: shown(box),
+        buttons: [...view.querySelectorAll("a.btn, button")].filter(shown).map((b) => [b.textContent.trim(), b.getAttribute("href")]),
+        lessons: [...view.querySelectorAll(".lesson-card")].filter(shown).length,
+      };
+    });
+    chk(lp.shown && lp.line === Letters.COURSE_LATIN && lp.buttons.length === 1 && lp.buttons[0][0] === "Start training" && lp.buttons[0][1] === "/practice/?mode=letters" && lp.lessons === 0, `${lay}: the Course says its lessons are for Latin keyboards, with Start training its one button and no lessons shown`, JSON.stringify(lp));
+    await page.goto(B + `/practice/?lesson=${order[0]}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector("#tt-caption .tt-lesson-latin"), null, { timeout: 10000 }).catch(() => {});
+    const pc = await page.evaluate(() => {
+      const c = document.querySelector("#tt-caption .tt-lesson-latin");
+      return c && { text: c.textContent.trim(), links: [...c.querySelectorAll("a")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.className]), keys: !!document.querySelector("#tt-caption .tt-lesson-keys") };
+    });
+    chk(!!pc && pc.text === `${Letters.COURSE_LATIN} Start training` && pc.links.length === 1 && pc.links[0][1] === "/practice/?mode=letters" && /btn--primary/.test(pc.links[0][2]) && !pc.keys, `${lay}: a lesson opened there says the same, with Start training`, JSON.stringify(pc));
+  }
+  await setProfile("p.settings.layout = 'qwerty';");
+  await page.goto(B + "/lessons/", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const back = await page.evaluate(() => ({ hidden: document.getElementById("course-latin").hidden, cards: document.querySelectorAll(".lesson-card").length }));
+  chk(back.hidden && back.cards > 400, "on QWERTY the Course lists its lessons and says nothing of it", JSON.stringify(back));
 
   chk(errors.length === 0, "no page errors", errors.join(" | "));
   await browser.close();

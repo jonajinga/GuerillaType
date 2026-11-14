@@ -28,6 +28,9 @@ export const PAGES = [
   /* A word list written right to left (release 29): Arabic, the script
      whose letters are drawn smallest. */
   { slug: "practice-rtl", url: "/practice/?mode=words&words=25&lang=ar-1k", builds: BOTH, test: true },
+  /* Training's letters (release 32): an Arabic list, whose 36 letters
+     are the longest strip under the text. */
+  { slug: "practice-letters", url: "/practice/?mode=letters&lang=ar-1k", builds: BOTH, test: true },
   /* A ranked run as a new visitor meets it: signed out (or, with accounts
      off, not available), the panel where the surface would be. */
   { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
@@ -39,6 +42,8 @@ export const PAGES = [
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
   { slug: "lessons", url: "/lessons/", builds: BOTH },
+  /* The lessons page's Training, with its keyboard map. */
+  { slug: "lessons-training", url: "/lessons/?view=training", builds: BOTH },
   { slug: "drills", url: "/drills/", builds: BOTH },
   { slug: "drills-language", url: "/drills/es/", builds: BOTH },
   { slug: "challenges", url: "/challenges/", builds: BOTH },
