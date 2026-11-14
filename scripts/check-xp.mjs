@@ -242,6 +242,18 @@ console.log("\n## E. The public summary");
   chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
   chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false } }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
+  /* Release 36: the speed-duration curve, only once chosen, as the
+     best speed held for each length that has one (Stats, Endurance). */
+  const runs = [
+    { id: "c1", at: new Date(now.getTime() - 86400000).toISOString(), mode: "time", duration: 60, wpm: 88.24, rule: "standard" },
+    { id: "c2", at: new Date(now.getTime() - 2 * 86400000).toISOString(), mode: "time", duration: 60, wpm: 80, rule: "standard" },
+    { id: "c3", at: new Date(now.getTime() - 3 * 86400000).toISOString(), mode: "time", duration: 300, wpm: 75, rule: "standard" },
+    { id: "c4", at: new Date(now.getTime() - 4 * 86400000).toISOString(), mode: "time", duration: 600, wpm: 99, rule: "standard", mods: ["backward"] },
+  ];
+  const curveOff = buildSummary({ ...profile, sessions: runs }, now);
+  chk(!("curve" in curveOff) && curveOff.show.curve === false && curveOff.show.ranks === false, "the curve and the places start off, and an unchosen curve is not sent", JSON.stringify(curveOff.show));
+  const curveOn = buildSummary({ ...profile, sessions: runs, preferences: { ...(profile.preferences || {}), publicShow: { curve: true, ranks: true } } }, now);
+  chk(same(curveOn.curve, { 1: 88.2, 5: 75 }) && curveOn.show.ranks === true && !("ranks" in curveOn), "chosen, the curve is each length's best, a run with modifiers left out; the places are a switch only", JSON.stringify({ curve: curveOn.curve, show: curveOn.show }));
   const year = {};
   for (let i = 0; i < 365; i++) year[dayOff(now, -i)] = { sessions: 9999 };
   chk(JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length < 16 * 1024, "a session every day of the year fits the Worker's 16 KB");
