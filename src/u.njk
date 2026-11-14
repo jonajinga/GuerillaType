@@ -114,6 +114,24 @@
         <p class="glist__footnote" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
       </section>
 
+      {#- Release 36, each hidden until its owner turns it on: the
+          speed-duration curve (Stats, Endurance), as recorded in the
+          owner's browser, and their places on the leaderboards, which
+          the account service counts itself. A part with nothing in it
+          stays hidden, and so do the places while the account service
+          is one from before release 36. -#}
+      <section class="glist__group" aria-labelledby="u-curve-h" data-u-part="curve" hidden>
+        <h2 class="glist__title" id="u-curve-h">Endurance</h2>
+        <dl class="glist__rows u-fav" id="u-curve"></dl>
+        <p class="glist__footnote">The best average speed held for each length, as recorded in the owner&rsquo;s browser.</p>
+      </section>
+
+      <section class="glist__group" aria-labelledby="u-ranks-h" data-u-part="ranks" hidden>
+        <h2 class="glist__title" id="u-ranks-h">Leaderboards</h2>
+        <dl class="glist__rows u-fav" id="u-ranks"></dl>
+        <p class="glist__footnote">Places on the boards as they stand: this week&rsquo;s, today&rsquo;s for a daily board, and this year&rsquo;s for the text of the year.</p>
+      </section>
+
       <section class="glist__group" aria-labelledby="u-activity-h" data-u-part="activity">
         <div class="u-title">
           <h2 class="glist__title" id="u-activity-h">Activity</h2>

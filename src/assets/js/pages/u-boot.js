@@ -169,6 +169,34 @@ function paint(data) {
   if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
+  if (sh.curve) paintCurve(s.curve);
+  if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
+}
+
+/* The speed-duration curve (release 36): each of the six lengths with a
+   best, shortest first. The account service keeps only those lengths. */
+const CURVE_MINUTES = [1, 5, 10, 20, 30, 60];
+function paintCurve(curve) {
+  const c = curve && typeof curve === "object" ? curve : {};
+  const rows = CURVE_MINUTES.map((m) => [m, num(c[String(m)], 0.1, 400)]).filter(([, v]) => v != null);
+  $("u-curve").innerHTML = rows.map(([m, v]) => `<div class="glist__row"><dt class="glist__label">${m === 60 ? "1 hour" : `${m} ${m === 1 ? "minute" : "minutes"}`}</dt><dd class="glist__value">${esc(speedValue(v, UNIT))} ${esc(UNIT)}</dd></div>`).join("");
+  $("u-curve").closest("section").hidden = !rows.length;
+}
+
+/* Places on the boards (release 36), counted by the account service.
+   One from before release 36 sends none, and the part stays hidden. */
+async function paintRanks(ranks) {
+  const list = Array.isArray(ranks) ? ranks.filter((r) => r && typeof r.board === "string" && num(r.rank, 1, 1e9) != null) : [];
+  const sec = $("u-ranks").closest("section");
+  if (!list.length) { sec.hidden = true; return; }
+  const { boardName, ordinal, isBoard, BOARD_ORDER } = await import("../lb/boards.js");
+  const at = (b) => { const i = BOARD_ORDER.indexOf(b); return i < 0 ? 1e9 : i; };
+  const rows = list.filter((r) => isBoard(r.board)).sort((a, b) => at(a.board) - at(b.board) || (a.board < b.board ? -1 : 1));
+  $("u-ranks").innerHTML = rows.map((r) => {
+    const total = num(r.total, 1, 1e9);
+    return `<div class="glist__row"><dt class="glist__label">${esc(boardName(r.board))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}</dd></div>`;
+  }).join("");
+  sec.hidden = !rows.length;
 }
 
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

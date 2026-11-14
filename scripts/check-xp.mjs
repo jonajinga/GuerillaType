@@ -241,7 +241,7 @@ console.log("\n## E. The public summary");
   chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()) && s.activity[today] === 3, "activity: the last 365 days, today included, days with sessions only");
   chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
-  chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: false, achievements: false, favorites: false } }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
+  chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false } }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
   const year = {};
   for (let i = 0; i < 365; i++) year[dayOff(now, -i)] = { sessions: 9999 };
   chk(JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length < 16 * 1024, "a session every day of the year fits the Worker's 16 KB");
