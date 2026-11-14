@@ -101,10 +101,11 @@ export function writeBookParts(srcDir, outDir, skip = new Set(), generic = new S
     const alone = titleAlone(index.title, index.author, generic);
     if (alone !== index.title) index.alone = alone;
     /* Where the practice page sends a reader back to: a short story's
-       page is /stories/<slug>/ and a speech's /speeches/<slug>/, not
+       page is /stories/<slug>/, a speech's /speeches/<slug>/ and a
+       play's /plays/<slug>/, not
        /library/<slug>/. Books carry none. */
     if (typeof book.home === "string" && book.home) index.home = book.home;
-    if (book.kind === "story" || book.kind === "speech") index.kind = book.kind;
+    if (book.kind === "story" || book.kind === "speech" || book.kind === "play") index.kind = book.kind;
     let cur = null, curBytes = 0, k = -1;
     const written = [];
     const flush = () => {

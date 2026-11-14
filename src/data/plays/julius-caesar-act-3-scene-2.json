@@ -1,0 +1,474 @@
+{
+  "slug": "julius-caesar-act-3-scene-2",
+  "kind": "play",
+  "title": "Julius Caesar, Act III, Scene II",
+  "play": "Julius Caesar",
+  "scene": "Act III, Scene II",
+  "author": "William Shakespeare",
+  "year": "1599",
+  "yearNum": 1599,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "julius-caesar",
+  "sourceTitle": "Julius Caesar",
+  "sourceRef": "Standard Ebooks, william-shakespeare_julius-caesar, text/act-3.xhtml#scene-3-2, commit 5df4c785a518",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/julius-caesar",
+  "sourceName": "Standard Ebooks",
+  "released": "2020-11-03",
+  "home": "/plays/julius-caesar-act-3-scene-2/",
+  "wordCount": 2290,
+  "chapterCount": 1,
+  "paragraphCount": 106,
+  "charCount": 12478,
+  "speakers": [
+    "ALL",
+    "ANTONY",
+    "BRUTUS",
+    "CITIZENS",
+    "FIRST CITIZEN",
+    "FOURTH CITIZEN",
+    "SECOND CITIZEN",
+    "SERVANT",
+    "SEVERAL CITIZENS",
+    "THIRD CITIZEN"
+  ],
+  "check": {
+    "sourceWords": 2196,
+    "bookWords": 2196,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "a17e34fd38d4dda1"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "The Forum."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Brutus and Cassius, and a throng of Citizens.]"
+        },
+        {
+          "id": "p2",
+          "text": "CITIZENS. We will be satisfied; let us be satisfied."
+        },
+        {
+          "id": "p3",
+          "text": "BRUTUS. Then follow me, and give me audience, friends.\nCassius, go you into the other street,\nAnd part the numbers.\nThose that will hear me speak, let ’em stay here;\nThose that will follow Cassius, go with him;\nAnd public reasons shall be rendered\nOf Caesar’s death."
+        },
+        {
+          "id": "p4",
+          "text": "FIRST CITIZEN. I will hear Brutus speak."
+        },
+        {
+          "id": "p5",
+          "text": "SECOND CITIZEN. I will hear Cassius; and compare their reasons,\nWhen severally we hear them rendered. [Exit Cassius, with some of the Citizens. Brutus goes into the pulpit.]"
+        },
+        {
+          "id": "p6",
+          "text": "THIRD CITIZEN. The noble Brutus is ascended: silence!"
+        },
+        {
+          "id": "p7",
+          "text": "BRUTUS. Be patient till the last. Romans, countrymen, and lovers! hear me for my cause, and be silent, that you may hear: believe me for mine honour, and have respect to mine honour, that you may believe: censure me in your wisdom, and awake your senses, that you may the better judge. If there be any in this assembly, any dear friend of Caesar’s, to him I say, that Brutus’ love to Caesar was no less than his."
+        },
+        {
+          "id": "p8",
+          "text": "If then that friend demand why Brutus rose against Caesar, this is my answer:—Not that I loved Caesar less, but that I loved Rome more. Had you rather Caesar were living and die all slaves, than that Caesar were dead, to live all free men? As Caesar loved me, I weep for him; as he was fortunate, I rejoice at it; as he was valiant, I honour him: but, as he was ambitious, I slew him. There is tears for his love; joy for his fortune; honour for his valour; and death for his ambition."
+        },
+        {
+          "id": "p9",
+          "text": "Who is here so base that would be a bondman? If any, speak; for him have I offended. Who is here so rude that would not be a Roman? If any, speak; for him have I offended. Who is here so vile that will not love his country? If any, speak; for him have I offended. I pause for a reply."
+        },
+        {
+          "id": "p10",
+          "text": "ALL. None, Brutus, none."
+        },
+        {
+          "id": "p11",
+          "text": "BRUTUS. Then none have I offended. I have done no more to Caesar than you shall do to Brutus. The question of his death is enrolled in the Capitol; his glory not extenuated, wherein he was worthy, nor his offences enforced, for which he suffered death."
+        },
+        {
+          "id": "p12",
+          "text": "[Enter Antony and others, with Caesar’s body.]"
+        },
+        {
+          "id": "p13",
+          "text": "Here comes his body, mourned by Mark Antony: who, though he had no hand in his death, shall receive the benefit of his dying, a place in the commonwealth; as which of you shall not? With this I depart—that, as I slew my best lover for the good of Rome, I have the same dagger for myself, when it shall please my country to need my death."
+        },
+        {
+          "id": "p14",
+          "text": "ALL. Live, Brutus! live, live!"
+        },
+        {
+          "id": "p15",
+          "text": "FIRST CITIZEN. Bring him with triumph home unto his house."
+        },
+        {
+          "id": "p16",
+          "text": "SECOND CITIZEN. Give him a statue with his ancestors."
+        },
+        {
+          "id": "p17",
+          "text": "THIRD CITIZEN. Let him be Caesar."
+        },
+        {
+          "id": "p18",
+          "text": "FOURTH CITIZEN. Caesar’s better parts\nShall be crown’d in Brutus."
+        },
+        {
+          "id": "p19",
+          "text": "FIRST CITIZEN. We’ll bring him to his house\nWith shouts and clamours."
+        },
+        {
+          "id": "p20",
+          "text": "BRUTUS. My countrymen—"
+        },
+        {
+          "id": "p21",
+          "text": "SECOND CITIZEN. Peace, silence! Brutus speaks."
+        },
+        {
+          "id": "p22",
+          "text": "FIRST CITIZEN. Peace, ho!"
+        },
+        {
+          "id": "p23",
+          "text": "BRUTUS. Good countrymen, let me depart alone,\nAnd, for my sake, stay here with Antony:\nDo grace to Caesar’s corpse, and grace his speech\nTending to Caesar’s glories; which Mark Antony,\nBy our permission, is allow’d to make.\nI do entreat you, not a man depart,\nSave I alone, till Antony have spoke. [Exit.]"
+        },
+        {
+          "id": "p24",
+          "text": "FIRST CITIZEN. Stay, ho! and let us hear Mark Antony."
+        },
+        {
+          "id": "p25",
+          "text": "THIRD CITIZEN. Let him go up into the public chair;\nWe’ll hear him. Noble Antony, go up."
+        },
+        {
+          "id": "p26",
+          "text": "ANTONY. For Brutus’ sake, I am beholding to you. [Goes into the pulpit.]"
+        },
+        {
+          "id": "p27",
+          "text": "FOURTH CITIZEN. What does he say of Brutus?"
+        },
+        {
+          "id": "p28",
+          "text": "THIRD CITIZEN. He says, for Brutus’ sake,\nHe finds himself beholding to us all."
+        },
+        {
+          "id": "p29",
+          "text": "FOURTH CITIZEN. ’Twere best he speak no harm of Brutus here."
+        },
+        {
+          "id": "p30",
+          "text": "FIRST CITIZEN. This Caesar was a tyrant."
+        },
+        {
+          "id": "p31",
+          "text": "THIRD CITIZEN. Nay, that’s certain:\nWe are blest that Rome is rid of him."
+        },
+        {
+          "id": "p32",
+          "text": "SECOND CITIZEN. Peace! let us hear what Antony can say."
+        },
+        {
+          "id": "p33",
+          "text": "ANTONY. You gentle Romans—"
+        },
+        {
+          "id": "p34",
+          "text": "CITIZENS. Peace, ho! let us hear him."
+        },
+        {
+          "id": "p35",
+          "text": "ANTONY. Friends, Romans, countrymen, lend me your ears;\nI come to bury Caesar, not to praise him.\nThe evil that men do lives after them;\nThe good is oft interred with their bones;\nSo let it be with Caesar. The noble Brutus\nHath told you Caesar was ambitious:\nIf it were so, it was a grievous fault,\nAnd grievously hath Caesar answer’d it.\nHere, under leave of Brutus and the rest—\nFor Brutus is an honourable man;\nSo are they all, all honourable men—\nCome I to speak in Caesar’s funeral."
+        },
+        {
+          "id": "p36",
+          "text": "He was my friend, faithful and just to me:\nBut Brutus says he was ambitious;\nAnd Brutus is an honourable man.\nHe hath brought many captives home to Rome,\nWhose ransoms did the general coffers fill:\nDid this in Caesar seem ambitious?\nWhen that the poor have cried, Caesar hath wept:\nAmbition should be made of sterner stuff:\nYet Brutus says he was ambitious;\nAnd Brutus is an honourable man.\nYou all did see that on the Lupercal\nI thrice presented him a kingly crown,"
+        },
+        {
+          "id": "p37",
+          "text": "Which he did thrice refuse: was this ambition?\nYet Brutus says he was ambitious;\nAnd, sure, he is an honourable man.\nI speak not to disprove what Brutus spoke,\nBut here I am to speak what I do know.\nYou all did love him once, not without cause:\nWhat cause withholds you then, to mourn for him?\nO judgment! thou art fled to brutish beasts,\nAnd men have lost their reason. Bear with me;\nMy heart is in the coffin there with Caesar,\nAnd I must pause till it come back to me."
+        },
+        {
+          "id": "p38",
+          "text": "FIRST CITIZEN. Methinks there is much reason in his sayings."
+        },
+        {
+          "id": "p39",
+          "text": "SECOND CITIZEN. If thou consider rightly of the matter,\nCaesar has had great wrong."
+        },
+        {
+          "id": "p40",
+          "text": "THIRD CITIZEN. Has he, masters?\nI fear there will a worse come in his place."
+        },
+        {
+          "id": "p41",
+          "text": "FOURTH CITIZEN. Mark’d ye his words? He would not take the crown;\nTherefore ’tis certain he was not ambitious."
+        },
+        {
+          "id": "p42",
+          "text": "FIRST CITIZEN. If it be found so, some will dear abide it."
+        },
+        {
+          "id": "p43",
+          "text": "SECOND CITIZEN. Poor soul! his eyes are red as fire with weeping."
+        },
+        {
+          "id": "p44",
+          "text": "THIRD CITIZEN. There’s not a nobler man in Rome than Antony."
+        },
+        {
+          "id": "p45",
+          "text": "FOURTH CITIZEN. Now mark him, he begins again to speak."
+        },
+        {
+          "id": "p46",
+          "text": "ANTONY. But yesterday the word of Caesar might\nHave stood against the world; now lies he there,\nAnd none so poor to do him reverence.\nO masters, if I were disposed to stir\nYour hearts and minds to mutiny and rage,\nI should do Brutus wrong, and Cassius wrong,\nWho, you all know, are honourable men:\nI will not do them wrong; I rather choose\nTo wrong the dead, to wrong myself and you,\nThan I will wrong such honourable men."
+        },
+        {
+          "id": "p47",
+          "text": "But here’s a parchment with the seal of Caesar;\nI found it in his closet, ’tis his will:\nLet but the commons hear this testament—\nWhich, pardon me, I do not mean to read—\nAnd they would go and kiss dead Caesar’s wounds\nAnd dip their napkins in his sacred blood,\nYea, beg a hair of him for memory,\nAnd, dying, mention it within their wills,\nBequeathing it as a rich legacy\nUnto their issue."
+        },
+        {
+          "id": "p48",
+          "text": "FOURTH CITIZEN. We’ll hear the will: read it, Mark Antony."
+        },
+        {
+          "id": "p49",
+          "text": "ALL. The will, the will! we will hear Caesar’s will."
+        },
+        {
+          "id": "p50",
+          "text": "ANTONY. Have patience, gentle friends, I must not read it;\nIt is not meet you know how Caesar loved you.\nYou are not wood, you are not stones, but men;\nAnd, being men, bearing the will of Caesar,\nIt will inflame you, it will make you mad:\n’Tis good you know not that you are his heirs;\nFor, if you should, O, what would come of it!"
+        },
+        {
+          "id": "p51",
+          "text": "FOURTH CITIZEN. Read the will; we’ll hear it, Antony;\nYou shall read us the will, Caesar’s will."
+        },
+        {
+          "id": "p52",
+          "text": "ANTONY. Will you be patient? will you stay awhile?\nI have o’ershot myself to tell you of it:\nI fear I wrong the honourable men\nWhose daggers have stabb’d Caesar; I do fear it."
+        },
+        {
+          "id": "p53",
+          "text": "FOURTH CITIZEN. They were traitors: honourable men!"
+        },
+        {
+          "id": "p54",
+          "text": "ALL. The will! the testament!"
+        },
+        {
+          "id": "p55",
+          "text": "SECOND CITIZEN. They were villains, murderers: the will! read the will."
+        },
+        {
+          "id": "p56",
+          "text": "ANTONY. You will compel me, then, to read the will?\nThen make a ring about the corpse of Caesar,\nAnd let me show you him that made the will.\nShall I descend? and will you give me leave?"
+        },
+        {
+          "id": "p57",
+          "text": "SEVERAL CITIZENS. Come down."
+        },
+        {
+          "id": "p58",
+          "text": "SECOND CITIZEN. Descend."
+        },
+        {
+          "id": "p59",
+          "text": "THIRD CITIZEN. You shall have leave. [Antony comes down.]"
+        },
+        {
+          "id": "p60",
+          "text": "FOURTH CITIZEN. A ring; stand round."
+        },
+        {
+          "id": "p61",
+          "text": "FIRST CITIZEN. Stand from the hearse, stand from the body."
+        },
+        {
+          "id": "p62",
+          "text": "SECOND CITIZEN. Room for Antony, most noble Antony."
+        },
+        {
+          "id": "p63",
+          "text": "ANTONY. Nay, press not so upon me; stand far off."
+        },
+        {
+          "id": "p64",
+          "text": "SEVERAL CITIZENS. Stand back; room; bear back."
+        },
+        {
+          "id": "p65",
+          "text": "ANTONY. If you have tears, prepare to shed them now.\nYou all do know this mantle: I remember\nThe first time ever Caesar put it on;\n’Twas on a summer’s evening, in his tent,\nThat day he overcame the Nervii:\nLook, in this place ran Cassius’ dagger through:\nSee what a rent the envious Casca made:\nThrough this the well-beloved Brutus stabb’d;\nAnd as he pluck’d his cursed steel away,\nMark how the blood of Caesar follow’d it,"
+        },
+        {
+          "id": "p66",
+          "text": "As rushing out of doors, to be resolved\nIf Brutus so unkindly knock’d, or no;\nFor Brutus, as you know, was Caesar’s angel:\nJudge, O you gods, how dearly Caesar loved him!\nThis was the most unkindest cut of all;\nFor when the noble Caesar saw him stab,\nIngratitude, more strong than traitors’ arms,\nQuite vanquish’d him: then burst his mighty heart;\nAnd, in his mantle muffling up his face,\nEven at the base of Pompey’s statua,"
+        },
+        {
+          "id": "p67",
+          "text": "Which all the while ran blood, great Caesar fell.\nO, what a fall was there, my countrymen!\nThen I, and you, and all of us fell down,\nWhilst bloody treason flourish’d over us.\nO, now you weep; and, I perceive, you feel\nThe dint of pity: these are gracious drops.\nKind souls, what, weep you when you but behold\nOur Caesar’s vesture wounded? Look you here,\nHere is himself, marr’d, as you see, with traitors."
+        },
+        {
+          "id": "p68",
+          "text": "FIRST CITIZEN. O piteous spectacle!"
+        },
+        {
+          "id": "p69",
+          "text": "SECOND CITIZEN. O noble Caesar!"
+        },
+        {
+          "id": "p70",
+          "text": "THIRD CITIZEN. O woeful day!"
+        },
+        {
+          "id": "p71",
+          "text": "FOURTH CITIZEN. O traitors, villains!"
+        },
+        {
+          "id": "p72",
+          "text": "FIRST CITIZEN. O most bloody sight!"
+        },
+        {
+          "id": "p73",
+          "text": "SECOND CITIZEN. We will be revenged."
+        },
+        {
+          "id": "p74",
+          "text": "ALL. Revenge! About! Seek! Burn! Fire! Kill! Slay! Let not a traitor live!"
+        },
+        {
+          "id": "p75",
+          "text": "ANTONY. Stay, countrymen."
+        },
+        {
+          "id": "p76",
+          "text": "FIRST CITIZEN. Peace there! hear the noble Antony."
+        },
+        {
+          "id": "p77",
+          "text": "SECOND CITIZEN. We’ll hear him, we’ll follow him, we’ll die with him."
+        },
+        {
+          "id": "p78",
+          "text": "ANTONY. Good friends, sweet friends, let me not stir you up\nTo such a sudden flood of mutiny.\nThey that have done this deed are honourable:\nWhat private griefs they have, alas, I know not,\nThat made them do it: they are wise and honourable,\nAnd will, no doubt, with reasons answer you.\nI come not, friends, to steal away your hearts:\nI am no orator, as Brutus is;\nBut, as you know me all, a plain blunt man,\nThat love my friend; and that they know full well"
+        },
+        {
+          "id": "p79",
+          "text": "That gave me public leave to speak of him:\nFor I have neither wit, nor words, nor worth,\nAction, nor utterance, nor the power of speech,\nTo stir men’s blood: I only speak right on;\nI tell you that which you yourselves do know;\nShow you sweet Caesar’s wounds, poor poor dumb mouths,\nAnd bid them speak for me: but were I Brutus,\nAnd Brutus Antony, there were an Antony\nWould ruffle up your spirits and put a tongue\nIn every wound of Caesar that should move\nThe stones of Rome to rise and mutiny."
+        },
+        {
+          "id": "p80",
+          "text": "ALL. We’ll mutiny."
+        },
+        {
+          "id": "p81",
+          "text": "FIRST CITIZEN. We’ll burn the house of Brutus."
+        },
+        {
+          "id": "p82",
+          "text": "THIRD CITIZEN. Away, then! come, seek the conspirators."
+        },
+        {
+          "id": "p83",
+          "text": "ANTONY. Yet hear me, countrymen; yet hear me speak."
+        },
+        {
+          "id": "p84",
+          "text": "ALL. Peace, ho! Hear Antony. Most noble Antony!"
+        },
+        {
+          "id": "p85",
+          "text": "ANTONY. Why, friends, you go to do you know not what:\nWherein hath Caesar thus deserved your loves?\nAlas, you know not: I must tell you then:\nYou have forgot the will I told you of."
+        },
+        {
+          "id": "p86",
+          "text": "ALL. Most true. The will! Let’s stay and hear the will."
+        },
+        {
+          "id": "p87",
+          "text": "ANTONY. Here is the will, and under Caesar’s seal.\nTo every Roman citizen he gives,\nTo every several man, seventy-five drachmas."
+        },
+        {
+          "id": "p88",
+          "text": "SECOND CITIZEN. Most noble Caesar! We’ll revenge his death."
+        },
+        {
+          "id": "p89",
+          "text": "THIRD CITIZEN. O royal Caesar!"
+        },
+        {
+          "id": "p90",
+          "text": "ANTONY. Hear me with patience."
+        },
+        {
+          "id": "p91",
+          "text": "ALL. Peace, ho!"
+        },
+        {
+          "id": "p92",
+          "text": "ANTONY. Moreover, he hath left you all his walks,\nHis private arbours and new-planted orchards,\nOn this side Tiber; he hath left them you,\nAnd to your heirs forever, common pleasures,\nTo walk abroad, and recreate yourselves.\nHere was a Caesar! when comes such another?"
+        },
+        {
+          "id": "p93",
+          "text": "FIRST CITIZEN. Never, never. Come, away, away!\nWe’ll burn his body in the holy place,\nAnd with the brands fire the traitors’ houses.\nTake up the body."
+        },
+        {
+          "id": "p94",
+          "text": "SECOND CITIZEN. Go fetch fire."
+        },
+        {
+          "id": "p95",
+          "text": "THIRD CITIZEN. Pluck down benches."
+        },
+        {
+          "id": "p96",
+          "text": "FOURTH CITIZEN. Pluck down forms, windows, anything. [Exeunt Citizens with the body.]"
+        },
+        {
+          "id": "p97",
+          "text": "ANTONY. Now let it work. Mischief, thou art afoot,\nTake thou what course thou wilt!"
+        },
+        {
+          "id": "p98",
+          "text": "[Enter a Servant.]"
+        },
+        {
+          "id": "p99",
+          "text": "How now, fellow!"
+        },
+        {
+          "id": "p100",
+          "text": "SERVANT. Sir, Octavius is already come to Rome."
+        },
+        {
+          "id": "p101",
+          "text": "ANTONY. Where is he?"
+        },
+        {
+          "id": "p102",
+          "text": "SERVANT. He and Lepidus are at Caesar’s house."
+        },
+        {
+          "id": "p103",
+          "text": "ANTONY. And thither will I straight to visit him:\nHe comes upon a wish. Fortune is merry,\nAnd in this mood will give us anything."
+        },
+        {
+          "id": "p104",
+          "text": "SERVANT. I heard him say, Brutus and Cassius\nAre rid like madmen through the gates of Rome."
+        },
+        {
+          "id": "p105",
+          "text": "ANTONY. Belike they had some notice of the people,\nHow I had moved them. Bring me to Octavius. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

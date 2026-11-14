@@ -53,6 +53,11 @@ export const PAGES = [
   { slug: "story", url: "/stories/a-case-of-identity/", builds: BOTH },
   { slug: "speeches", url: "/speeches/", builds: BOTH },
   { slug: "speech", url: "/speeches/gettysburg-address/", builds: BOTH },
+  /* The collections (release 41): their page, and the first of them,
+     plays (notes/plays.md): the list and a play's page. */
+  { slug: "collections", url: "/collections/", builds: BOTH },
+  { slug: "plays", url: "/plays/", builds: BOTH },
+  { slug: "play", url: "/plays/hamlet-act-3-scene-1/", builds: BOTH },
   { slug: "quotes", url: "/quotes/", builds: BOTH },
   /* No quote has a page of its own since 8 November 2026: a quote opens in the reader. */
   { slug: "quote", url: "/read/?quote=q-thousand-miles", builds: BOTH },

@@ -487,8 +487,11 @@ const isStory = () => !!(state._book && state._book.kind === "story");
 /* A speech likewise (src/_data/speeches.js), and its runs are their own
    mode in history and on the stats page, as Wikipedia's are. */
 const isSpeech = () => !!(state._book && state._book.kind === "speech");
+/* A play likewise (src/_data/plays.js, notes/plays.md): a scene or a
+   short play, typed as a story is, its runs a book's. */
+const isPlay = () => !!(state._book && state._book.kind === "play");
 /* What a text typed as a book is called on this page. */
-const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isSong() ? "song" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
+const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isPlay() ? "play" : isSong() ? "song" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -3795,7 +3798,7 @@ window.ttToggleAutoAdvance = () => {
   setAutoAdvance(next);
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
-  const what = key === "book" && (isStory() || isSpeech()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
+  const what = key === "book" && (isStory() || isSpeech() || isPlay()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
@@ -4943,10 +4946,10 @@ function renderResults(r) {
       row.push(wrap(ICONS.next, inPage ? "Next part" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, inPage ? "Move on to the next part of this page." : "Move on to the next page of this article.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isSong() || isRhyme() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
     }
-    if (isStory() || isSpeech()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
+    if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (isSong()) more.push(moreBtn("Back to the song", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the song in the reader."));
     else if (shortKind()) more.push(moreBtn(`Back to the ${SHORT_NOUN[shortKind()]}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${SHORT_NOUN[shortKind()]} in the reader.`));
@@ -5473,7 +5476,7 @@ function setupLinePlain(r) {
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
-  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
   else if (state.mode === "letters") what = `Letter practice · ${listName(lettersListId())}`;

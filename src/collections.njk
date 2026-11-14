@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+title: "Collections"
+description: "Collections of public-domain texts to type a page at a time, beginning with plays."
+---
+{#- Collections (src/_data/textCollections.js): a short page of the
+    collections, opened from Library, each a row to its list, with the
+    number of texts in it counted from its data. Set as a section page
+    is (src/menu.njk): the page title block, then the grouped list
+    (.glist), a label, a quiet count and a chevron in each row. -#}
+<div class="section-page">
+  <header class="page-title">
+    <h1 class="page-title__heading" id="collections-title">Collections</h1>
+  </header>
+  <div class="glist">
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="collections-title">
+        {#- Each collection's data, by the name its entry gives. #}
+        {%- set lists = { plays: plays } %}
+        {%- for c in textCollections %}
+        {%- set items = lists[c.data] or [] %}
+        <li>
+          <a class="glist__row" href="{{ c.href }}">
+            <span class="glist__label">{{ c.label }}</span>
+            <span class="glist__value">{{ items.length | num }} {{ c.one if items.length == 1 else c.many }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</div>

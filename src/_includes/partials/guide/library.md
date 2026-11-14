@@ -7,8 +7,6 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 - The cover, or the information button, opens the details: the source, the times, **Share** and **Reset progress**.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
-Books are long. A chapter or two at a sitting is plenty.
-
 <details class="article-more">
 <summary>Suggest a book</summary>
 
@@ -30,7 +28,7 @@ A book's details say how long it takes to read and to type. The lists of books, 
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
 
-Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings. On the lists of books, stories, speeches, poems, parables, songs and rhymes, **Shortest first** and **Longest first** sort by length, which is the same as sorting by time.
+Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings.
 
 {% if held.similar %}
 ### Similar books and recommendations

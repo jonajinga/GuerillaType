@@ -1,9 +1,12 @@
-{# The page of a library book, a short story or a speech: a header, the
+{# The page of a library book, a short story, a speech or a play: a header, the
    details sheet, the page itself, the bar under it that turns the page
    and chooses the chapter, and the reader script. Shared by
    library-detail.njk (books), story-detail.njk (short stories,
    notes/short-stories.md) and speech-detail.njk (speeches,
-   notes/speeches.md); `book` is the book, story or speech. A speech is
+   notes/speeches.md) and play-detail.njk (plays, notes/plays.md);
+   `book` is the book, story, speech or play. A play, a scene of a longer
+   one or a short one whole, is set as a speech is, with its scenes in
+   place of a speech's parts. A speech is
    set as a story is, with its parts in place of a story's sections, and
    details of their own: who gave it, when, where and on what occasion. A
    story is a book of one chapter, or of one per numbered section, so only
@@ -21,8 +24,8 @@
    is typed, the times, Share and Reset progress. #}
 {% import "partials/cover.njk" as covers %}
 {% import "partials/time.njk" as time %}
-{% set noun = "speech" if book.kind == "speech" else ("story" if book.kind == "story" else "book") %}
-{% set oneOrParts = book.kind == "story" or book.kind == "speech" %}
+{% set noun = "speech" if book.kind == "speech" else ("story" if book.kind == "story" else ("play" if book.kind == "play" else "book")) %}
+{% set oneOrParts = book.kind == "story" or book.kind == "speech" or book.kind == "play" %}
 {# The cover of the Standard Ebooks edition the text is typed from
    (lib/covers.js); a story shows its collection's, and says so. #}
 {% set cv = book | cover %}
@@ -61,6 +64,12 @@
   <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.dateText }}</p>
   {% if book.occasion %}<p class="book-details__meta">{{ book.occasion }}.</p>{% endif %}
   <p class="book-details__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} parts{% endif %}</p>
+  {% elif book.kind == "play" %}
+  {# Who wrote it and when, its kind and length, and the whole play in
+     the library when the library has it (scripts/lib/plays.json). #}
+  <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.year }}</p>
+  <p class="book-details__meta">{{ playKinds[book.playKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} scenes{% endif %}</p>
+  {% if book.library and book.scene %}<p class="book-details__meta">From {{ book.libraryTitle | workTitle | safe }}, which is in the <a href="/library/{{ book.library }}/">library</a> whole.</p>{% elif book.library %}<p class="book-details__meta">Also in {{ book.libraryTitle | workTitle | safe }}, in the <a href="/library/{{ book.library }}/">library</a>.</p>{% endif %}
   {% else %}
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
   <p class="book-details__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
@@ -70,7 +79,7 @@
      script, and where it first appeared. #}
   <p class="book-details__meta">{{ book.wordCount | num }} words</p>
   {% if book.firstPublished %}<p class="book-details__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
-  {% elif book.kind != "speech" %}
+  {% elif book.kind != "speech" and book.kind != "play" %}
   {# The book's length in characters is on the list of books. #}
   <p class="book-details__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs</p>
   {% endif %}
@@ -96,6 +105,10 @@
      collection's title. The rest are Project Gutenberg texts. #}
   {% if book.kind == "speech" %}
   <p class="book-details__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
+  {% elif book.kind == "play" %}
+  {# The edition, dated by its first release, and its translator with
+     the year of the translation (notes/plays.md). #}
+  <p class="book-details__credit">{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }} in {{ book.translated }}. {% endif %}Text from the <a href="{{ book.sourceUrl }}">Standard Ebooks edition</a>{% if book.sourceTitle != book.play %} of {{ book.sourceTitle | workTitle | safe }}{% endif %}, first released on {{ book.released | readableDate }}, which its makers dedicate to the public domain.</p>
   {% elif book.kind == "story" %}
   <p class="book-details__credit">Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}. It is in the public domain.</p>
   {% elif book.source and book.source.name == "Standard Ebooks" %}
@@ -113,7 +126,7 @@
         data-share-title="{{ book.title }} by {{ book.author }}"
         data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
         data-share-url="{{ site.url }}{{ page.url }}"
-        data-share-image="{{ site.url }}{% if book.kind == "speech" %}{{ site.ogImage }}{% else %}/og/{% if book.kind == "story" %}story{% else %}book{% endif %}/{{ book.slug }}.png{% endif %}"
+        data-share-image="{{ site.url }}{% if book.kind == "speech" or book.kind == "play" %}{{ site.ogImage }}{% else %}/og/{% if book.kind == "story" %}story{% else %}book{% endif %}/{{ book.slug }}.png{% endif %}"
         data-share-kind="book"><span class="glist__icon">{% inlineSvg "share-2" %}</span><span class="glist__label">Share</span></button></li>
       <li><button type="button" class="glist__row glist__row--danger" id="book-reset"><span class="glist__icon">{% inlineSvg "eraser" %}</span><span class="glist__label">Reset progress</span></button></li>
     </ul>

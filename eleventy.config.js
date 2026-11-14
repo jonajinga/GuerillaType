@@ -276,11 +276,11 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches)\/[^/]+\/$/, "item"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches|plays)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/wikipedia\/$/, "wikipedia"],
   [/^\/stats\/$/, "stats"],
@@ -307,6 +307,8 @@ const PAGE_CSS_RULES = [
   [/^\/menu\//, "section"],
   // Today's picks (src/today.njk): a short grouped list, as a section page is.
   [/^\/today\/$/, "section"],
+  // The collections (src/collections.njk): a short grouped list too.
+  [/^\/collections\/$/, "section"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r)\/$/, ""],
 ];
 export function pageCssFor(url) {
@@ -386,6 +388,7 @@ export default function (eleventyConfig) {
       const bookFile = path.join(src, "books") + path.sep;
       const storiesSrc = path.join(src, "stories");
       const speechesSrc = path.join(src, "speeches");
+      const playsSrc = path.join(src, "plays");
       const heldSrc = path.join(src, "held");
       fs.rmSync(path.join(dest, "held"), { recursive: true, force: true });
       fs.cpSync(src, dest, {
@@ -398,7 +401,7 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
@@ -480,6 +483,31 @@ export default function (eleventyConfig) {
       }
     } catch (e) {
       console.warn("[speeches] failed:", e.message);
+    }
+    /* A play is typed as a book too (src/_data/plays.js), as a speech
+       is: its outline and parts at /data/books/<slug>/, no whole file,
+       one shared link-preview card, and the pages of a play taken off
+       the list removed. */
+    try {
+      const playsDir = path.resolve("src/data/plays");
+      const booksOut = path.resolve("_site/data/books");
+      if (fs.existsSync(playsDir)) {
+        fs.mkdirSync(booksOut, { recursive: true });
+        writeBookParts(playsDir, booksOut, new Set(), libraryGenericTitles());
+        const live = new Set(fs.readdirSync(playsDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/plays");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            if (!["books", "stories", "speeches"].some((k) => fs.existsSync(path.resolve("src/data", k, `${d.name}.json`)))) {
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[plays] failed:", e.message);
     }
     /* Each book's outline and its text in parts, so a book page on the
        practice page fetches one chapter's part, not the whole book
