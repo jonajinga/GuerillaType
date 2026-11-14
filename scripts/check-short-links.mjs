@@ -632,6 +632,7 @@ await pageF.goto(clipE, { waitUntil: "domcontentloaded" });
 await pageF.waitForFunction(() => window.__ttReplay, null, { timeout: 15000 }).catch(() => {});
 posts.length = 0;
 await pageF.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+await pageF.click("#tt-shared-more"); // Share this is in More (stream G of the quiet sweep)
 await pageF.click("#tt-reshare");
 await pageF.waitForTimeout(600);
 const clipF = await pageF.evaluate(() => navigator.clipboard.readText());

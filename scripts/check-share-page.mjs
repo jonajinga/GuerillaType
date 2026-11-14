@@ -781,6 +781,7 @@ chk(!replayState.rootHidden && !replayState.btnHidden,
   `root hidden=${replayState.rootHidden} button hidden=${replayState.btnHidden}`);
 
 /* The re-share row hands on the whole link, fragment included. */
+await pageC.click("#tt-shared-more"); // Share this is in More (stream G of the quiet sweep)
 await pageC.click("#tt-reshare");
 await pageC.waitForTimeout(200);
 const reshare = await pageC.evaluate(() => {

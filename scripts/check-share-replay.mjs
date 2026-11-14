@@ -688,6 +688,7 @@ console.log("\nF. playback sends nothing anywhere");
   const mark = seen.length;
   await ctxB.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
   await pageB.evaluate(() => navigator.clipboard.writeText("__nothing__")).catch(() => {});
+  await pageB.click("#tt-shared-more"); // Share this is in More (stream G of the quiet sweep)
   await pageB.click("#tt-reshare");
   await pageB.waitForTimeout(500);
   const clip = await pageB.evaluate(() => navigator.clipboard.readText()).catch(() => "");
