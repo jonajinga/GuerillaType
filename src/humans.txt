@@ -4,6 +4,7 @@ Workman layout: The Workman Keyboard Layout created by OJ Bucao. https://workman
 bépo layout: by the bépo project. https://bepo.fr
 Neo and Bone layouts: by the Neo project. https://neo-layout.org
 Layouts added on 2026-11-09: read from xkeyboard-config. https://www.freedesktop.org/wiki/Software/XKeyboardConfig/
+Arabic and Hebrew letters: Noto Naskh Arabic and Noto Sans Hebrew, SIL Open Font License 1.1, via Bunny Fonts.
 
 /* SITE */
 The books, poems, quotes, idioms and parables are public domain; the word lists are not (see THANKS). See /license/.

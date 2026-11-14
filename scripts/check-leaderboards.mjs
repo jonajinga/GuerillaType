@@ -157,6 +157,7 @@ if (!API) {
   chk(panel && /not available/.test(panel.text), "ranked mode says ranked runs are not available here", panel && panel.text.trim().slice(0, 80));
   chk(panel && /mode=words&words=50/.test(panel.ordinary), "and offers the ordinary 50-word test", panel && panel.ordinary);
   chk(panel && panel.stageHidden, "no surface is offered for a ranked run that cannot be submitted");
+  chk(await page.evaluate(() => { const c = document.getElementById("tt-caption"); return !c || c.hidden || !/Ranked/.test(c.textContent); }), "and no line says Ranked");
   chk(!seen.some((u) => /\/assets\/js\/(account\.js|net\/api\.js|net\/lb-api\.js|auth\/session\.js)/.test(u)), "no account code was loaded");
   chk(!seen.some(looksLikeApi), "and nothing API-shaped was requested");
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
@@ -359,6 +360,8 @@ try {
   chk(onScreen === expected, "the text on the surface is rankedText of the ticket's seed", onScreen.slice(0, 60));
   const bar = await pa.evaluate(() => ({ pause: document.getElementById("tt-pause").hidden, list: document.getElementById("tt-wordlist-pick").hidden, auto: document.getElementById("tt-autoadvance").hidden }));
   chk(bar.pause && bar.list && bar.auto, "Pause, the word-list picker and Auto are off the bar", JSON.stringify(bar));
+  const cap50 = await pa.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.trim() : ""; });
+  chk(cap50 === "Ranked: 50 words", "one line under the text says the run is ranked and names its board", cap50);
   await typeHonestly(pa, expected, { seed: 11 });
   await pa.waitForSelector("#tt-ranked-result", { timeout: 15000 });
   const card = await pa.evaluate(() => ({
@@ -428,6 +431,8 @@ try {
   const tpl = await startRanked(pa, "daily-pl");
   const plText = rankedText("daily-pl", tpl.seed);
   const onPl = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
+  const capPl = await pa.evaluate(() => document.getElementById("tt-caption").textContent.trim());
+  chk(capPl === "Ranked: Daily, Polish", "a language's daily run names its language in the line", capPl);
   chk(tpl.board === "daily-pl" && onPl === plText && plText !== rankedText("daily", tpl.seed), "the Polish daily run types the Polish daily text", onPl.slice(0, 50));
   await typeHonestly(pa, plText, { seed: 13 });
   await pa.waitForSelector("#tt-ranked-submit", { timeout: 15000 });
@@ -529,6 +534,8 @@ try {
   const tapT = await tapTicket.json();
   await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 }).catch(() => {});
   chk(tapT.board === "time-60" && new URL(pa.url()).search === "?ranked=time-60" && (await pa.evaluate(() => !document.getElementById("tt-stage").hidden && document.getElementById("tt-ranked").hidden)), "one tap on 60 seconds opens the run, ticket in hand, ready to type", JSON.stringify(tapT).slice(0, 100));
+  const cap60 = await pa.evaluate(() => document.getElementById("tt-caption").textContent.trim());
+  chk(cap60 === "Ranked: 60 seconds", "and its line says Ranked: 60 seconds", cap60);
 
   /* ---- I ---- */
   console.log("\n## I. Another account: report, block, friends");

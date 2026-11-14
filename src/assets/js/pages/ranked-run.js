@@ -39,7 +39,7 @@
      account and offers Sign in and the ordinary test. */
 
 import { boardSpec, rankedText, useRankedWords, hasRankedWords, yearText } from "../engine/ranked.js";
-import { boardName, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
+import { boardName, dailyLanguage, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 
@@ -294,7 +294,11 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     return `Accepted, but your entry on ${where} is still faster: ${wpm(res.best.wpm)}, rank ${res.rank}. The board keeps your best run only.`;
   }
 
-  return { board, spec, applyState, engineConfig, nextText, started, decorateResults };
+  /* The board as the caption under the text names it: "60 seconds",
+     "Daily", "Daily, Polish", "Text of the year". */
+  const label = spec.lang ? `${boardName(board, "short")}, ${dailyLanguage(board)}` : boardName(board, "short");
+
+  return { board, spec, label, applyState, engineConfig, nextText, started, decorateResults };
 }
 
 export default { createRankedRun };

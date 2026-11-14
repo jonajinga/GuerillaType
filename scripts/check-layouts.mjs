@@ -56,8 +56,8 @@ const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian
   "icelandic", "estonian", "lithuanian", "slovak", "croatian", "romanian", "turkish-f", "albanian", "esperanto",
   "belarusian", "bulgarian", "bulgarian-phonetic", "serbian", "macedonian", "greek", "arabic", "persian", "urdu", "hebrew",
   "dvorak-uk", "dvorak-es", "svorak", "dvorak-no", "colemak-dh-iso", "bepo", "neo", "bone", "qgmlwy", "qgmlwb"];
-/* The four right-to-left layouts wait for release 29 (HELD_LAYOUTS in
-   layout-registry.js); until then they are not expected. */
+/* A layout held back for a later release (HELD_LAYOUTS in
+   layout-registry.js; empty since release 29) is not expected. */
 {
   const { HELD_LAYOUTS } = await import(new URL("../src/assets/js/engine/layout-registry.js", import.meta.url).href);
   if (HELD_LAYOUTS) for (const id of HELD_LAYOUTS) { const k = EXPECTED.indexOf(id); if (k >= 0) EXPECTED.splice(k, 1); }
@@ -102,6 +102,23 @@ const rejected = ids.filter((id) => {
 chk(rejected.length === 0, "share links accept every layout id", rejected.join(", "));
 const bogus = validate(new URLSearchParams({ v: "1", mode: "time", lay: "qwertx", wpm: "60", acc: "97" }));
 chk(!bogus || !bogus.lay, "and drop an id that is not a layout (the check can fail)");
+
+/* A right-to-left language's own layout types every letter of its list,
+   and the marks and digits a test with Punctuation and Numbers adds in
+   that language (wordpicker.js, LANG_MARKS). */
+{
+  const { readFileSync } = await import("node:fs");
+  const { LANG_MARKS } = await import("../src/assets/js/engine/wordpicker.js");
+  const latin = { comma: ",", question: "?", stop: ".", open: "\"", close: "\"" };
+  for (const [lang, lay] of [["ar", "arabic"], ["he", "hebrew"], ["fa", "persian"], ["ur", "urdu"]]) {
+    const raw = JSON.parse(readFileSync(new URL(`../src/data/words/${lang}-1k.json`, import.meta.url), "utf8"));
+    const words = Array.isArray(raw) ? raw : raw.words;
+    const m = LANG_MARKS[lang] || latin;
+    const want = new Set([...words.join(""), m.comma, m.question, m.stop, m.open, m.close, "!", ...(m.digits || "0123456789")]);
+    const miss = [...want].filter((c) => !L.keyCellFor(c, lay));
+    chk(miss.length === 0, `the ${lay} layout types every letter of ${lang}-1k and its test's marks and digits`, miss.join(" "));
+  }
+}
 
 console.log("\n## B. Fingers, emulation and case rules, as pure functions");
 chk(L.fingerForKey("o", "dvorak") === "L_ring" && L.fingerForKey("o", "qwerty") === "R_ring",
