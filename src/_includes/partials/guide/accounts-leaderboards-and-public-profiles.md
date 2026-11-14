@@ -20,6 +20,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 ### Ranked runs
 
+<details class="article-more"><summary>The rules</summary>
+
 [Ranked runs](/ranked/), under Compete, lists five: 15 seconds, 60 seconds, 50 words, Daily and Text of the year. Signed in, each row shows your best on its board and your place, and the daily row says when its board starts again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. **Board**, at the right of a row, opens its leaderboard. An account has to be a day old before it can play a ranked run.
 
 The daily run is the same text for everyone that day (the day is UTC), in the language last chosen on the leaderboards; its board starts again the next day. The text of the year is one text, the same all year.
@@ -27,6 +29,8 @@ The daily run is the same text for everyone that day (the day is UTC), in the la
 There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The card then shows your rank, or why it was refused.
 
 A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
+
+</details>
 
 ### How ranking works
 
