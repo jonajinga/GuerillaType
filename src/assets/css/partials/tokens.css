@@ -208,22 +208,23 @@
   --font-display: var(--font-sans);
   --font-reading: var(--font-serif);
   --font-sans: "Inter GT", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  /* The reading box of the typing test (a book page, a quote, a poem):
-     Inter, but only where it can be there from the first frame. Its
-     lines are long and break where the words fall, and no fallback,
-     however well scaled, breaks a paragraph where Inter does: when
-     Inter swapped in, a word left a line's end and the rest of the
-     paragraph moved (a book page at 1220 to 1920 px, layout shift 0.03
-     to 0.08; a quote at 320 px, 0.01). So the box never swaps. On a
-     return visit, a page the site's service worker controls, with the
-     fonts already fetched (base.njk sets data-fonts-cached), the box
-     asks for "Inter GT Text", Inter's
-     regular face with font-display: optional (written into global.css
-     from fonts-site.css by eleventy.config.js): used if it is ready
-     before the box first draws, which a cached file is, and otherwise
-     never. On a first visit the box keeps the size-matched fallback
-     the whole time, and the page asks for no font before it paints. */
-  --font-box: "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* The book face while typing (Settings > Reading > Font for books and
+     long texts: EB Garamond when typing; the owner's answer 9 of 14
+     November 2026): EB Garamond, but only where it can be there from the
+     first frame. A book page's lines are long and break where the words
+     fall, and no fallback, however well scaled, breaks a paragraph where
+     the real face does: when Inter swapped into the old reading box, a
+     word left a line's end and the rest of the paragraph moved (layout
+     shift 0.01 to 0.08). So the face never swaps. On a return visit, a
+     page the site's service worker controls, with the fonts already
+     fetched (base.njk sets data-fonts-cached), the text asks for "EB
+     Garamond GT Text", the regular face with font-display: optional
+     (written into global.css from fonts-site.css by eleventy.config.js):
+     used if it is ready before the text first draws, which a cached file
+     is, and otherwise never. On a first visit the text keeps the
+     size-matched fallback the whole time, and the page asks for no font
+     before it paints. */
+  --font-book: "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
   --font-mono: "JetBrains Mono GT", "JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Typing surface font — selectable in settings via data-typing-font
      on <html>. Defaults to JetBrains Mono. Each preset just rebinds
@@ -348,8 +349,8 @@
     --fs-display: 3.625rem;/* 58 px */
   }
 }
-/* The reading box in Inter, on a return visit (--font-box). */
-:root[data-fonts-cached]{--font-box: "Inter GT Text", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif}
+/* The book face while typing, on a return visit (--font-book). */
+:root[data-fonts-cached]{--font-book: "EB Garamond GT Text", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif}
 
 /* Paper / ink -- DARK: generated at build from src/_data/themes.js and
    spliced in right after this partial (see eleventy.config.js). Every

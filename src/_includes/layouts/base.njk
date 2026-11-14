@@ -294,8 +294,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    painted, which Lighthouse counts against the first paint.)
    A page this site's service worker controls is a return visit, with
    the fonts already fetched: data-fonts-cached, set before the first
-   paint, lets the typing test's reading box ask for Inter from the start
-   (tokens.css, --font-box). Nothing is stored for it. #}
+   paint, lets a text typed in the book face ask for EB Garamond from the
+   start (tokens.css, --font-book). Nothing is stored for it. #}
 {%- if site.accounts.enabled %}<script>try{if(localStorage.getItem("tt:session.v1"))document.documentElement.setAttribute("data-signed-in","")}catch(e){}</script>{% endif %}
 <script>(function(){var d=document;var w=navigator.serviceWorker;if(w&&w.controller)d.documentElement.setAttribute("data-fonts-cached","");requestAnimationFrame(function(){setTimeout(function(){var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>

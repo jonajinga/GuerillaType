@@ -7,7 +7,8 @@
    the practice page (highlights/practice-hl.js). Swipe to turn pages
    is the profile's swipePages, on unless it is false
    (util/page-swipe.js). The font for long texts (readingFont: "typing"
-   for the typing font in the reader too, "site" for Inter as you type)
+   for the typing font in the reader too, "site" for EB Garamond as you
+   type)
    is the profile's; the reader's width
    (readerWidth) stays on this device, as its text size does. Both are
    put on the page by look.js (applyTextLayout). */
@@ -24,8 +25,10 @@ const zenRemembered = () => { try { return localStorage.getItem(ZEN_KEY) === "1"
 const TYPING_SHOWS = ["hidden", "underline"];
 const WIDTHS = ["narrow", "medium", "wide", "wider"];
 /* The font for long texts: "test" (or nothing stored) is the default,
-   the typing font as you type; "site" was the default until 14 November
-   2026 and is kept for whoever chose it: Inter as you type. */
+   the typing font as you type; "site", the book face as you type (EB
+   Garamond, as in the reader), was the default until 14 November 2026,
+   when it meant Inter on the practice page, and is stored only for
+   whoever picked it; "typing", the typing font in the reader too. */
 const FONTS = ["test", "site", "typing"];
 
 export function mountReadingSettings() {

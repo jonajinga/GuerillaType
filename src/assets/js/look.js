@@ -223,9 +223,9 @@ window.applyTypingSizing = applyTypingSizing;
    And for long texts:
      readingFont    "typing": the reader's text in the typing font too;
                     "site": a book, a quote or a poem typed on the
-                    practice page in Inter, the book face it had until
-                    14 November 2026 (unset or "test": the typing
-                    font as you type, EB Garamond in the reader)
+                    practice page in the book face, EB Garamond, as
+                    in the reader (unset or "test": the typing font
+                    as you type, EB Garamond in the reader)
                                                               data-reading-font
      readerWidth    the reader's column: narrow, wide or wider
                     (medium, 26, is the stylesheet's)    --reader-cols

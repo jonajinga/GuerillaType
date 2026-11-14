@@ -121,9 +121,10 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    paragraphs running on in full (the rules above). The reader (/read/)
    keeps its own book look (pages/reader.css).
    Settings > Reading > Font for books and long texts may still ask for
-   the book face while typing (look.js, data-reading-font="site"): Inter,
-   never swapped in after the text has drawn (tokens.css, --font-box). */
-html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{font-family:var(--font-box)}
+   the book face while typing (look.js, data-reading-font="site"): EB
+   Garamond, as in the reader, never swapped in after the text has drawn
+   (tokens.css, --font-book). */
+html[data-reading-font="site"] .practice-page > .tt-stage > .tt-text--reader{font-family:var(--font-book)}
 
 /* Paragraph blocks — when the renderer gets an array, each paragraph
    becomes a `.tt-paragraph` div. Inter-paragraph space chars get the

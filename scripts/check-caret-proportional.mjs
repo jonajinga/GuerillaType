@@ -15,9 +15,9 @@
    with every further mistake.
 
    Since 14 November 2026 a book is typed in the typing font by default
-   (the owner's answer 9); Inter, proportional, is still a choice in
-   Settings (Font for books and long texts: Inter when typing), and this
-   check makes it first.
+   (the owner's answer 9); EB Garamond, proportional, is still a choice in
+   Settings (Font for books and long texts: EB Garamond), and this check
+   makes it first.
 
    Usage: node scripts/check-caret-proportional.mjs  (needs _site on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";

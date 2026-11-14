@@ -6,21 +6,27 @@
    fonts swap in after the first frame (base.njk). Each line of the
    monospace typing text is as wide in either font. A book page or a
    quote is typed in the same typing font (the owner's answer 9 of 14
-   November 2026). Settings may ask for it in Inter, a proportional font
-   that no fallback breaks where Inter does; that face never swaps: it
-   has Inter from its first frame on a return visit (a page the site's
-   service worker controls), and the fallback for the whole of a first
-   visit (tokens.css, --font-box). check-fonts-layout opens that choice.
+   November 2026). Settings may ask for it in the book face, EB Garamond,
+   a proportional font that no fallback breaks where it does; that face
+   never swaps: it has EB Garamond from its first frame on a return
+   visit (a page the site's service worker controls), and the fallback
+   for the whole of a first visit (tokens.css, --font-book).
 
      A. A first visit, with every font file 1.5 s late: the practice page
         in book, quote and words modes, on a phone (the CPU four times
         slower) and at computer widths, loads with layout shifts adding
         up to less than 0.005, measured until the fonts are in. The page
-        asks for no Inter face for the text (the optional one stays
+        asks for no book face for the text (the optional one stays
         unrequested), so nothing loads early to slow the first paint.
      B. The next visit, once the service worker is running and the fonts
         are cached: again less than 0.005, and a book or a quote is
         drawn in the typing font, as a word test is.
+     C. A book page with EB Garamond chosen for typing, on a phone and at
+        a computer width: on a visit without the service worker, with
+        the fonts late, under 0.005 and drawn in the size-matched
+        fallback the whole time; once the service worker runs, under
+        0.005 and drawn in EB Garamond ("EB Garamond GT Text") from the
+        start.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-font-shift.mjs
           (npm run font-shift; needs _site served, an OG_SKIP=1 build is fine) */
@@ -99,7 +105,7 @@ const read = (p) => p.evaluate(() => {
     ls: window.__ls || [],
     reader: !!ch,
     boxFont: ch ? getComputedStyle(ch).fontFamily.split(",")[0].replace(/["']/g, "").trim() : "",
-    textFace: face("Inter GT Text"),
+    textFace: face("EB Garamond GT Text"),
     interIn: face("Inter GT").includes("loaded"),
   };
 });
@@ -126,7 +132,7 @@ for (const size of SIZES) {
     chk(a.interIn && sum(a.ls) < 0.005, `A. ${name}, a first visit with the fonts ${LATE / 1000} s late: layout shift under 0.005`,
       `${sum(a.ls).toFixed(4)}${a.interIn ? "" : " (Inter never arrived)"} ${top(a.ls)}`);
     if (reader) chk(a.reader && a.textFace.length > 0 && a.textFace.every((s) => s === "unloaded"),
-      `A. ${name}: the text asks for no Inter face on a first visit`, JSON.stringify({ stack: a.boxFont, textFace: a.textFace }));
+      `A. ${name}: the text asks for no book face on a first visit`, JSON.stringify({ stack: a.boxFont, textFace: a.textFace }));
     await hold.send("Fetch.disable").catch(() => {});
     /* A return visit: the service worker is running, as it is after any
        visit that lasted a few seconds. */
@@ -147,6 +153,62 @@ for (const size of SIZES) {
     await ctx.close();
   }
 }
+/* C. EB Garamond chosen for typing (Settings > Font for books and long
+   texts). The choice is made on another page first, so the visit that
+   is measured in C1 has the service worker blocked: the page is not one
+   it controls, as on a first visit. */
+const BOOK = "/practice/?book=princess-of-mars&ch=0&page=0";
+async function chooseBookFace(p) {
+  await p.goto(B + "/privacy/", { waitUntil: "load", timeout: 60000 });
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((prof) => { prof.preferences = prof.preferences || {}; prof.preferences.readingFont = "site"; return prof; });
+  });
+}
+for (const size of SIZES.filter((x) => x.w === 390 || x.w === 1440)) {
+  console.log(`\nC. EB Garamond chosen, ${size.name}`);
+  const opts = size.phone
+    ? { viewport: { width: size.w, height: size.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: PHONE_UA }
+    : { viewport: { width: size.w, height: size.h } };
+  const errs = [];
+  /* C1. No service worker: the fallback, the fonts late. */
+  const c1 = await browser.newContext({ ...opts, serviceWorkers: "block" });
+  await c1.addInitScript(OBSERVE);
+  const p0 = await c1.newPage();
+  await chooseBookFace(p0);
+  await p0.close();
+  const p1 = await c1.newPage();
+  p1.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const hold = await holdFonts(c1, p1);
+  await p1.goto(B + BOOK, { waitUntil: "load", timeout: 60000 });
+  await settle(p1);
+  const a = await read(p1);
+  chk(sum(a.ls) < 0.005, `C1. a book page in EB Garamond, a visit without the service worker, the fonts late: layout shift under 0.005`, `${sum(a.ls).toFixed(4)} ${top(a.ls)}`);
+  chk(a.boxFont === "EB Garamond FB Georgia" && a.textFace.every((x) => x === "unloaded"),
+    "C1. drawn in the size-matched fallback, the book face never asked for", JSON.stringify({ stack: a.boxFont, textFace: a.textFace }));
+  await hold.send("Fetch.disable").catch(() => {});
+  await c1.close();
+  /* C2. The service worker running and the fonts cached. */
+  const c2 = await browser.newContext(opts);
+  await c2.addInitScript(OBSERVE);
+  const q0 = await c2.newPage();
+  await chooseBookFace(q0);
+  await q0.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {});
+  /* One visit to the page fetches the face, as any visit would. */
+  await q0.goto(B + BOOK, { waitUntil: "load", timeout: 60000 });
+  await settle(q0);
+  await q0.close();
+  const q1 = await c2.newPage();
+  q1.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await q1.goto(B + BOOK, { waitUntil: "load", timeout: 60000 });
+  await settle(q1);
+  const b = await read(q1);
+  chk(sum(b.ls) < 0.005, "C2. the next visit: layout shift under 0.005", `${sum(b.ls).toFixed(4)} ${top(b.ls)}`);
+  chk(b.boxFont === "EB Garamond GT Text" && b.textFace.includes("loaded"), "C2. drawn in EB Garamond from the start", JSON.stringify({ stack: b.boxFont, textFace: b.textFace }));
+  chk(errs.length === 0, "C. no page errors", errs.join(" | "));
+  await c2.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

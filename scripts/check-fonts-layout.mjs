@@ -35,8 +35,8 @@
         2026): a book page, a quote and a poem on the practice page have
         no box and the test's font, size and column; a poem keeps its
         lines; the reader keeps EB Garamond. Font for books and long
-        texts: "site", chosen before, still types them in Inter; the
-        default's choice in Settings is "test".
+        texts: "site" types them in the book face, EB Garamond, as in
+        the reader; the default's choice in Settings is "test".
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-fonts-layout.mjs
           (npm run fonts-layout; needs _site served; OG_SKIP=1 is fine) */
@@ -383,11 +383,11 @@ console.log("\n## J. One look while typing");
   await page.waitForSelector(".reader__p");
   const rf = await page.evaluate(() => getComputedStyle(document.querySelector(".reader__text")).fontFamily);
   chk(/EB Garamond/.test(rf.split(",")[0]), "the reader keeps EB Garamond", rf.slice(0, 40));
-  /* "site", the default until 14 November 2026: kept for whoever chose it. */
+  /* "site": the book face while typing, EB Garamond, as in the reader. */
   await setPrefs({ readingFont: "site" });
   await openPractice("/practice/?book=princess-of-mars&ch=0&page=0");
   const site = await look();
-  chk(/^Inter/.test(site.font) && site.border === "0px", "Font for books and long texts set to Inter as you type: the book page in Inter, with no box", JSON.stringify(site));
+  chk(/^EB Garamond/.test(site.font) && site.border === "0px", "Font for books and long texts set to EB Garamond: the book page in EB Garamond, with no box", JSON.stringify(site));
   await page.goto(B + "/read/?book=princess-of-mars");
   await page.waitForSelector(".reader__p");
   const rs = await page.evaluate(() => getComputedStyle(document.querySelector(".reader__text")).fontFamily);
@@ -396,8 +396,8 @@ console.log("\n## J. One look while typing");
   await page.goto(B + "/settings/");
   await page.waitForSelector("#pref-readingFont");
   await settingsReady();
-  const sel = await page.evaluate(() => { const s = document.getElementById("pref-readingFont"); return { value: s.value, options: [...s.options].map((o) => o.value) }; });
-  chk(sel.value === "test" && sel.options.join() === "test,site,typing", "Settings shows the new default, with Inter and the typing font to choose", JSON.stringify(sel));
+  const sel = await page.evaluate(() => { const s = document.getElementById("pref-readingFont"); return { value: s.value, options: [...s.options].map((o) => o.value), labels: [...s.options].map((o) => o.textContent.trim()) }; });
+  chk(sel.value === "test" && sel.options.join() === "test,site,typing" && sel.labels.join("|") === "Typing font|EB Garamond|Typing font, reader too", "Settings shows the new default, with EB Garamond and the typing font in the reader to choose", JSON.stringify(sel));
 }
 
 await browser.close();

@@ -73,18 +73,20 @@ const CSS_ENTRY = "src/assets/css/global.css";
    (tokens.css) and swaps when the fonts arrive. */
 const FONTS_ENTRY = "src/assets/css/fonts.css";
 const FONTS_ORDER = ["fonts-site.css"];
-/* The one exception: Inter's regular face again, as "Inter GT Text" with
-   font-display: optional, for the typing test's reading box (tokens.css,
-   --font-box). It is in global.css so that it exists when the box first
-   draws, which is the only time an optional face can be used. Only a
-   return visit names it (base.njk), so a first visit
-   asks for no font before it paints. Read from fonts-site.css, so it has
-   the same files and subsets. */
+/* The one exception: EB Garamond's regular face (upright and italic)
+   again, as "EB Garamond GT Text" with font-display: optional, for a book,
+   a quote or a poem typed in the book face (Settings > Font for books and
+   long texts; tokens.css, --font-book). It is in global.css so that it
+   exists when the text first draws, which is the only time an optional
+   face can be used. Only a return visit names it (base.njk), and only
+   that choice uses it, so a first visit asks for no font before it
+   paints. Read from fonts-site.css, so it has the same files and
+   subsets, which the reader has usually fetched already. */
 const textFaces = () => {
   const faces = fs.readFileSync(path.join(CSS_DIR, "fonts-site.css"), "utf8").split("\n")
-    .filter((l) => l.startsWith("@font-face{font-family:'Inter GT';font-style:normal;font-weight:400;font-display:swap;"))
-    .map((l) => l.replace("'Inter GT'", "'Inter GT Text'").replace("font-display:swap", "font-display:optional"));
-  if (!faces.length) throw new Error("fonts-site.css has no regular Inter faces for the reading box (textFaces in eleventy.config.js)");
+    .filter((l) => /^@font-face\{font-family:'EB Garamond GT';font-style:(normal|italic);font-weight:400;font-display:swap;/.test(l))
+    .map((l) => l.replace("'EB Garamond GT'", "'EB Garamond GT Text'").replace("font-display:swap", "font-display:optional"));
+  if (!faces.length) throw new Error("fonts-site.css has no regular EB Garamond faces for the book face while typing (textFaces in eleventy.config.js)");
   return faces.join("\n");
 };
 
