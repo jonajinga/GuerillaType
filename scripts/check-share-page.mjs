@@ -649,7 +649,10 @@ for (const [name, link] of Object.entries(built)) {
 console.log("\nC. /r/: the fragment never reaches the wire");
 const rawHtmlEarly = await fetch(`${B}/r/`).then((r) => r.text());
 const SHARE_Q = "v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=words&lang=en-1k&lay=qwerty&d=2026-09-16";
-const SHARE_TEXT = `the quick brown ${SECRET} fox jumps over it`;
+/* The secret is the first word: the words at rest show only as far as
+   the log's cursor reached (share/replay.js reachedText), and this log
+   reaches the second word. */
+const SHARE_TEXT = `${SECRET} the quick brown fox jumps over it`;
 const replay = await codec.packLog(MESSY_LOG, { quantum: 1 });
 const SHARE_FRAG = `v=1&t=${encodeURIComponent(SHARE_TEXT)}&o=3&${replay.key}=${replay.value}`;
 

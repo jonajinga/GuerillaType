@@ -23,7 +23,7 @@
    everywhere else (videoSupport). */
 
 import { readRunLink, runMsFor, testFromLink, testLabel } from "./run-link.js";
-import { HeadlessRun } from "./replay.js";
+import { HeadlessRun, reachedText } from "./replay.js";
 import { videoSupport } from "./share.js";
 
 export const SIZE = 720;
@@ -123,8 +123,11 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext("2d");
-  const head = new HeadlessRun({ entries, text: run.target, prefs: run.prefs, model: run.model });
-  const full = new HeadlessRun({ entries, text: run.target, prefs: run.prefs, model: run.model });
+  /* Only the text the typist reached, as every replay shows it
+     (replay.js reachedText). */
+  const shown = reachedText({ entries, text: run.target, prefs: run.prefs, model: run.model });
+  const head = new HeadlessRun({ entries, text: shown, prefs: run.prefs, model: run.model });
+  const full = new HeadlessRun({ entries, text: shown, prefs: run.prefs, model: run.model });
   const final = full.runToEnd() || {};
   full.destroy();
   const finalWpm = Math.round(run.model.wpm != null ? run.model.wpm : final.wpm || 0);
@@ -136,7 +139,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   ctx.font = `400 ${FS}px ${mono}`;
   const adv = ctx.measureText("M").width || FS * 0.6;
   const perLine = Math.max(8, Math.floor((SIZE - PAD * 2) / adv));
-  const lines = wrap(run.target, perLine);
+  const lines = wrap(shown, perLine);
   const LH = Math.round(FS * 1.6);
   const SHOW = Math.min(4, lines.length);
   /* The block sits in the middle of the frame, between the header and
@@ -177,7 +180,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     const t = Math.min(runT, runMs);
     const wpm = e && e.running && t > 0 ? Math.round((e.correctChars / 5) / (t / 60000)) : 0;
     drawHeader(wpm);
-    const cur = Math.min(head.cursor, run.target.length);
+    const cur = Math.min(head.cursor, shown.length);
     const curLine = lineOf(cur);
     const first = Math.max(0, Math.min(curLine - 1, lines.length - SHOW));
     ctx.font = `400 ${FS}px ${mono}`;
