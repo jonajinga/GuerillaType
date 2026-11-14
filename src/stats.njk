@@ -33,13 +33,39 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <h2 class="page-title__heading" id="{{ id }}" tabindex="-1">{{ title }}</h2>
 </header>
 {%- endmacro -%}
-{%- set reports = [
-  { id: "progress", label: "Progress" },
-  { id: "keys-and-fingers", label: "Keys and fingers" },
-  { id: "letters-and-words", label: "Letters and words" },
-  { id: "runs-and-bests", label: "Runs and bests" },
-  { id: "games", label: "Games" },
-  { id: "achievements", label: "Achievements" }
+{%- macro topi(id, title, guide, about) -%}
+<header class="page-title stats-view__head">
+  <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
+  <h2 class="page-title__heading" id="{{ id }}" tabindex="-1">{{ title }}</h2>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a></div>
+</header>
+{%- endmacro -%}
+{#- A report's own time range (T5, S9): the summary's four choices. -#}
+{%- macro range(report, name, on) -%}
+<div class="seg seg--full stats-range" data-report-range="{{ report }}" role="group" aria-label="Time range of {{ name }}">
+  {%- for r in [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]] %}
+  <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == on else "false" }}">{{ r[1] }}</button>
+  {%- endfor %}
+</div>
+{%- endmacro -%}
+{#- The reports, in three groups (S1). -#}
+{%- set groups = [
+  { title: "Speed and progress", reports: [
+    { id: "progress", label: "Progress" },
+    { id: "habits", label: "Habits" },
+    { id: "by-kind", label: "By kind of typing" }
+  ] },
+  { title: "Keys and errors", reports: [
+    { id: "keys-and-fingers", label: "Keys and fingers" },
+    { id: "errors", label: "Errors" },
+    { id: "letters-and-words", label: "Letters and words" }
+  ] },
+  { title: "Records", reports: [
+    { id: "runs-and-bests", label: "Runs and bests" },
+    { id: "library-stats", label: "Library" },
+    { id: "games", label: "Games" },
+    { id: "achievements", label: "Achievements" }
+  ] }
 ] -%}
 <div class="stats-app" id="stats-main" data-stats data-view="summary">
 
@@ -61,12 +87,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <nav class="stats-nav" id="stats-nav" aria-label="Stats reports">
   <h2 class="stats-nav__title" id="reports-title">Reports</h2>
   <div class="glist">
-    <ul class="glist__rows">
-      <li class="stats-nav__summary"><a class="glist__row" href="#summary" aria-current="page"><span class="glist__label">Summary</span></a></li>
-      {%- for r in reports %}
-      <li><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
-      {%- endfor %}
+    <ul class="glist__rows stats-nav__summary">
+      <li><a class="glist__row" href="#summary" aria-current="page"><span class="glist__label">Summary</span></a></li>
     </ul>
+    {%- for g in groups %}
+    <section class="glist__group" aria-labelledby="reports-{{ loop.index }}">
+      <h3 class="glist__title" id="reports-{{ loop.index }}">{{ g.title }}</h3>
+      <ul class="glist__rows">
+        {%- for r in g.reports %}
+        <li><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
     <div class="glist__rows">
       <button type="button" class="glist__row" id="stats-print" onclick="window.print()"><span class="glist__icon">{% inlineSvg "printer" %}</span><span class="glist__label">Print stats</span></button>
     </div>
@@ -225,6 +258,53 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 </section>
 
+{# ───────────── Habits (S4, S5; stats/reports-paint.js) ─────────────
+   When you type and how fast, by the browser's own clock: speed by
+   hour, then by day, then through a sitting. Each chart is a table for
+   a screen reader. #}
+<section class="stats-view stats-category" id="habits" data-stats-view data-off aria-labelledby="habits-title">
+  {{ topi("habits-title", "Habits", "habits-in-stats", "Habits") }}
+  {{ range("habits", "Habits", "30") }}
+  <p class="stats-report__empty" data-report-empty="habits" hidden>No runs in this time.</p>
+  <section class="stats-section" id="time-of-day">
+    {{ head("time-of-day-title", "Time of day") }}
+    <p class="stats-section__lede" id="habits-hour-line"></p>
+    <div class="stats-bars" aria-hidden="true"><svg id="habits-hours-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your runs and average speed by hour</caption><thead><tr><th scope="col">Hour</th><th scope="col">Runs</th><th scope="col">Speed</th></tr></thead><tbody id="habits-hours-rows"></tbody></table>
+  </section>
+  <section class="stats-section" id="day-of-week">
+    {{ head("day-of-week-title", "Day of the week") }}
+    <p class="stats-section__lede" id="habits-day-line"></p>
+    <div class="stats-bars" aria-hidden="true"><svg id="habits-days-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your runs and average speed by day of the week</caption><thead><tr><th scope="col">Day</th><th scope="col">Runs</th><th scope="col">Speed</th></tr></thead><tbody id="habits-days-rows"></tbody></table>
+  </section>
+  <section class="stats-section" id="through-a-sitting">
+    {{ head("through-a-sitting-title", "Through a sitting") }}
+    <p class="stats-section__lede" id="habits-sitting-line"></p>
+    <div class="stats-chart stats-sitting" aria-hidden="true"><svg id="habits-sitting-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your average speed at each run of a sitting</caption><thead><tr><th scope="col">Run</th><th scope="col">Sittings</th><th scope="col">Speed</th></tr></thead><tbody id="habits-sitting-rows"></tbody></table>
+  </section>
+</section>
+
+{# ───────────── By kind of typing (S6; stats/reports-paint.js) ─────────────
+   One choice above one list: by mode, by text, and, for someone who has
+   typed in more than one, by language and by layout. #}
+<section class="stats-view stats-category" id="by-kind" data-stats-view data-off aria-labelledby="by-kind-title">
+  {{ topi("by-kind-title", "By kind of typing", "by-kind-in-stats", "typing by kind") }}
+  {{ range("by-kind", "By kind of typing", "30") }}
+  <section class="stats-section" id="by-kind-section">
+    <div class="seg seg--full" id="by-kind-view" role="group" aria-label="Group your runs by">
+      <button type="button" class="seg__opt" data-kind-view="mode" aria-pressed="false">Mode</button>
+      <button type="button" class="seg__opt" data-kind-view="text" aria-pressed="true">Text</button>
+      <button type="button" class="seg__opt" data-kind-view="language" aria-pressed="false" hidden>Language</button>
+      <button type="button" class="seg__opt" data-kind-view="layout" aria-pressed="false" hidden>Layout</button>
+    </div>
+    <p class="stats-report__empty" data-report-empty="by-kind" hidden>No runs in this time.</p>
+    <div class="glist"><ul class="glist__rows" id="by-kind-list"></ul></div>
+    <p class="stats-section__note" id="by-kind-note"></p>
+  </section>
+</section>
+
 {# ───────────── Keys and fingers ───────────── #}
 <section class="stats-view stats-category" id="keys-and-fingers" data-stats-view data-off aria-labelledby="keys-and-fingers-title">
   {{ top("keys-and-fingers-title", "Keys and fingers") }}
@@ -258,6 +338,28 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <section class="stats-section" id="keys-at-a-glance">
     {{ head("keys-at-a-glance-title", "Keys at a glance") }}
     <div id="key-strip-host"></div>
+  </section>
+</section>
+
+{# ───────────── Errors (S3; stats/reports-paint.js) ─────────────
+   The six kinds of error, most first, each with its share and a bar; a
+   kind opens the mistakes it is made of. Counted only from runs that
+   kept their wrong keys (engine/error-kinds.js). #}
+<section class="stats-view stats-category" id="errors" data-stats-view data-off aria-labelledby="errors-title">
+  {{ topi("errors-title", "Errors", "errors-in-stats", "the kinds of error") }}
+  {{ range("errors", "Errors", "30") }}
+  <section class="stats-section" id="error-kinds">
+    <p class="stats-report__empty" data-report-empty="errors" hidden></p>
+    <div class="glist"><ul class="glist__rows stats-kinds" id="error-kinds-list"></ul></div>
+    <p class="stats-section__note" id="error-kinds-note"></p>
+  </section>
+  <section class="stats-section" id="early-and-late">
+    {{ head("early-and-late-title", "Early and late in a run") }}
+    <p class="stats-section__lede" id="error-halves-line"></p>
+    <div class="glist"><div class="glist__rows" id="error-halves">
+      {{ fig("First half", "halves", "early", "None yet") }}
+      {{ fig("Second half", "halves", "late", "None yet") }}
+    </div></div>
   </section>
 </section>
 
@@ -306,6 +408,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     {#- The names of the word lists (held-back ones too, whose bests are
         kept) and keyboard layouts, so a best can be
         named in words (pages/stats-boot.js). -#}
+    {#- Each word list's language, for By kind of typing (stats/reports-paint.js). -#}
+    <script type="application/json" id="list-langs">{ {%- for w in wordlists.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
     <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
   </section>
 
@@ -344,6 +448,26 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Runs finished", "total", "finished", "0") }}
       {{ fig("Restarts", "total", "restarts", "0") }}
     </div></div>
+  </section>
+</section>
+
+{# ───────────── Library (S7, S8; stats/reports-paint.js) ─────────────
+   Texts typed to their end, never those only read: the figures, the
+   longest book, then each text finished, newest first. All time at
+   first (S9). #}
+<section class="stats-view stats-category" id="library-stats" data-stats-view data-off aria-labelledby="library-stats-title">
+  {{ topi("library-stats-title", "Library", "library-in-stats", "the Library report") }}
+  {{ range("library-stats", "Library", "all") }}
+  <dl class="stats-figs stats-lib__figs">
+    <div class="stats-fig"><dt>Books typed</dt><dd data-lib="books">0</dd></div>
+    <div class="stats-fig"><dt>Paragraphs</dt><dd data-lib="paras">0</dd></div>
+    <div class="stats-fig"><dt>Time</dt><dd data-lib="time">None yet</dd></div>
+  </dl>
+  <p class="stats-section__lede stats-lib__longest" id="lib-longest" hidden></p>
+  <section class="stats-section" id="typed-to-the-end">
+    {{ head("typed-to-the-end-title", "Typed to the end") }}
+    <p class="stats-report__empty" data-report-empty="library-stats">No book, story or poem typed to its end in this time.</p>
+    <div class="glist"><ul class="glist__rows stats-lib__list" id="lib-finished"></ul></div>
   </section>
 </section>
 

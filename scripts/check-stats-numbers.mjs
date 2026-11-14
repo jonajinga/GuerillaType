@@ -432,9 +432,10 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(JSON.stringify(h.labels) === JSON.stringify(["30 seconds · English 1k", "25 words · English 5k · punctuation · assisted", "Short quote"]) && !h.labels.some((l) => /total|\||:/.test(l)),
     "every best is named in words, with no code ids", h.labels.join(" | "));
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
-  /* The page is a summary and six reports since 13 November 2026
-     (plans/quiet.md, T1); its list of reports names them, in order. */
-  chk(h.toc.join(" | ") === "Summary | Progress | Keys and fingers | Letters and words | Runs and bests | Games | Achievements", "the list of reports names the summary and the six reports, without the hidden print heading", h.toc.join(" | "));
+  /* The page is a summary and reports since 13 November 2026
+     (plans/quiet.md, T1), ten in three groups since release 30
+     (plans/boards.md, S1); its list of reports names them, in order. */
+  chk(h.toc.join(" | ") === "Summary | Progress | Habits | By kind of typing | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements", "the list of reports names the summary and the ten reports, without the hidden print heading", h.toc.join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "y", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
@@ -648,7 +649,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
   chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("games");
-  chk(i > 0 && v.order[i - 1] === "runs-and-bests" && v.order[i + 1] === "achievements", "Games comes after Runs and bests and before Achievements", v.order.join(","));
+  chk(i > 0 && v.order[i - 1] === "library-stats" && v.order[i + 1] === "achievements", "Games comes after Library and before Achievements", v.order.join(","));
   chk(v.contents.includes("#games=Games") && v.contents.indexOf("#games=Games") === v.contents.indexOf("#achievements=Achievements") - 1, "and the list of reports has it there", v.contents.join(" | "));
 
   await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g0", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }];`);

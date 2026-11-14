@@ -41,7 +41,7 @@ const sheetIndex = new Map(plan.sheets.map((s, i) => [s.id, i]));
    at a time), and the list controls draw every other book from this, in
    the same order (books.js), with the same words. Each book is
    [slug, title, author, year, genre, characters, paragraphs, sheet,
-   column, row]: year 0 when unknown (a year BC is negative), and sheet
+   column, row, words]: year 0 when unknown (a year BC is negative), and sheet
    -1 for a book without a picture, whose row keeps the space empty, as
    the page's own rows do. `sheets` are the library's thumbnail sheets,
    a hundred books to a sheet, as [address, columns, rows]; `shown` a
@@ -56,7 +56,7 @@ const libraryList = {
   books: books.map((b) => {
     const p = plan.at.library[b.slug];
     return [b.slug, curly(b.title), curly(b.author), b.pubYear || 0, b.genre || "", b.charCount, b.paragraphCount,
-      p ? libSheets.findIndex((s) => s.id === p.sheet) : -1, p ? p.col : 0, p ? p.row : 0];
+      p ? libSheets.findIndex((s) => s.id === p.sheet) : -1, p ? p.col : 0, p ? p.row : 0, b.wordCount || 0];
   }),
 };
 
