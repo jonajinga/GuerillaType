@@ -78,6 +78,12 @@ export const PAGES = [
   { slug: "wikipedia", url: "/wikipedia/", builds: BOTH },
   /* You */
   { slug: "stats", url: "/stats/", builds: BOTH },
+  /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
+     new visitor opens it by its address. */
+  { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },
+  { slug: "stats-habits", url: "/stats/#habits", builds: BOTH },
+  { slug: "stats-by-kind", url: "/stats/#by-kind", builds: BOTH },
+  { slug: "stats-library", url: "/stats/#library-stats", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
