@@ -35,6 +35,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); ok ? pass++ : fail++; };
 
+/* The topics sit under two titles that open in place (the owner's
+   answers of 14 November 2026, plans/quiet.md section 7, stream G): a
+   person presses a title, then a topic. */
+const openTopics = async (p, tap = false) => {
+  for (const s of await p.$$(".contact__topics:not([open]) > .contact__topics-head")) await (tap ? s.tap() : s.click());
+};
 const CHOICES = ["problem", "idea", "test", "type", "game", "review", "thanks", "question", "other"];
 const browser = await chromium.launch();
 async function fresh(js = true) {
@@ -55,6 +61,9 @@ console.log("\nA. each choice shows its own fields and no other's");
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(B + "/contact/", { waitUntil: "load" });
   chk(await page.locator('input[name="about"]').count() === 9, "nine choices");
+  const heads = await page.$$eval(".contact__topics", (ds) => ds.map((d) => ({ open: d.open, title: d.querySelector("summary").textContent.trim(), n: d.querySelectorAll('input[name="about"]').length })));
+  chk(heads.length === 2 && heads.every((h) => !h.open) && heads.map((h) => h.n).join() === "5,4", "under two titles, both closed until pressed", JSON.stringify(heads));
+  await openTopics(page);
   chk(!(await page.locator(".contact__common").isVisible()), "before a choice, no fields and no Send");
   for (const c of CHOICES) {
     await page.check(`input[name="about"][value="${c}"]`);
@@ -160,6 +169,7 @@ console.log("\nG. without a script");
 {
   const { ctx, page } = await fresh(false);
   await page.goto(B + "/contact/", { waitUntil: "load" });
+  await openTopics(page);
   await page.check('input[name="about"][value="problem"]');
   const shown = await page.evaluate(() => [...document.querySelectorAll("[data-for]")].filter((g) => g.offsetParent !== null).map((g) => g.dataset.for));
   chk(shown.length === 1 && shown[0] === "problem", "choosing shows that choice's fields", JSON.stringify(shown));
@@ -171,6 +181,7 @@ console.log("\nI. choosing a type goes to its first field");
 {
   const { ctx, page, sent } = await fresh();
   await page.goto(B + "/contact/", { waitUntil: "load" });
+  await openTopics(page);
   const focused = () => page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.name + ":" + document.activeElement.value));
   await page.click('.contact__choice:has(input[value="idea"])');
   await page.waitForTimeout(150);
@@ -199,6 +210,7 @@ console.log("\nI. choosing a type goes to its first field");
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block", reducedMotion: "reduce" });
   const p2 = await phone.newPage();
   await p2.goto(B + "/contact/", { waitUntil: "load" });
+  await openTopics(p2, true);
   await p2.tap('.contact__choice:has(input[value="game"])');
   await p2.waitForTimeout(300);
   const r = await p2.evaluate(() => {

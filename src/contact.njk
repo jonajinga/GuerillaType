@@ -33,25 +33,30 @@ pageSlug: contact
   <input type="hidden" name="redirect" value="https://guerillatype.com/contact-thanks/">
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-  {#- The topics, as the grouped list (plans/quiet.md, section 7, stream
-      G): each row a label around its radio, so a press anywhere on it
-      chooses. Three groups, in the order they always had: something to
-      fix, something to add, and a note. -#}
+  {#- The topics (the owner's answers of 14 November 2026, plans/quiet.md
+      section 7, stream G): the grouped list, under two titles, each
+      title a row that opens its topics in place. Both start closed, so
+      the page opens on two rows; a choice in the address opens its
+      group (contact-boot.js), and <details> opens without a script.
+      Each topic is a label around its radio, so a press anywhere on the
+      row chooses it. The order is the one the topics always had. -#}
   <fieldset class="contact__choices">
     <legend class="contact__legend">What would you like to do?</legend>
     {% set groups = [
-      [["problem", "Report a problem"], ["idea", "Suggest an idea"], ["test", "Give feedback on a test"]],
-      [["type", "Suggest something to type"], ["game", "Suggest a game"]],
-      [["review", "Leave a review"], ["thanks", "Say thank you"], ["question", "Ask a question"], ["other", "Something else"]]
+      ["Report or suggest", [["problem", "Report a problem"], ["idea", "Suggest an idea"], ["test", "Give feedback on a test"], ["type", "Suggest something to type"], ["game", "Suggest a game"]]],
+      ["Write to me", [["review", "Leave a review"], ["thanks", "Say thank you"], ["question", "Ask a question"], ["other", "Something else"]]]
     ] %}
     <div class="glist contact__list">
       {%- for g in groups %}
       <div class="glist__group">
-        <div class="glist__rows">
-          {%- for c in g %}
-          <label class="glist__row contact__choice"><span class="glist__label contact__choice-title">{{ c[1] }}</span><input type="radio" name="about" value="{{ c[0] }}"></label>
-          {%- endfor %}
-        </div>
+        <details class="glist__rows contact__topics">
+          <summary class="glist__row contact__topics-head"><span class="glist__label">{{ g[0] }}</span><span class="glist__chevron">{% inlineSvg "chevron-down" %}</span></summary>
+          <div>
+            {%- for c in g[1] %}
+            <label class="glist__row contact__choice"><span class="glist__label contact__choice-title">{{ c[1] }}</span><input type="radio" name="about" value="{{ c[0] }}"></label>
+            {%- endfor %}
+          </div>
+        </details>
       </div>
       {%- endfor %}
     </div>
