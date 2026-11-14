@@ -16,7 +16,8 @@
 .book-header__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
 .book-header__read[hidden]{display:none}
 .book-header__read > .icon{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:.2rem}
-.book-header__read-clear.btn--icon{width:32px;height:32px;min-height:32px;margin-left:.15rem;vertical-align:middle;color:var(--fg-2)}
+/* 44 px to press, hung in the line so the line keeps its height. */
+.book-header__read-clear.btn--icon{margin:-12px 0 -12px .15rem;vertical-align:middle;color:var(--fg-2)}
 .book-header__read-clear.btn--icon .icon{width:15px;height:15px}
 .book-header__actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 .book-header__actions .btn--primary{margin-right:var(--space-2)}
@@ -35,7 +36,7 @@
   display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3);
   padding:var(--space-2) 0;margin-bottom:var(--space-5);
   background:var(--bg-0);
-  position:sticky;top:var(--header-h, 58px);z-index:5;
+  position:sticky;top:var(--header-h, 58px);z-index:var(--z-sticky);
 }
 .book-reader__chapter-select{flex:1 1 16rem;min-width:0;width:auto;text-overflow:ellipsis}
 .book-reader__pager{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}

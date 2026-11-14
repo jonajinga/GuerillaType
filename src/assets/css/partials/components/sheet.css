@@ -1,0 +1,50 @@
+/* The sheet (plans/quiet.md, standards 6 and 8; notes/components.md).
+
+   What it is for: a few controls that belong to the page under them,
+   brought up from the bottom edge of a phone: the test's setup, a
+   list's filters. It is the phone's form of the dialog, and every
+   dialog becomes one under 640 px. A sheet never opens another sheet,
+   and a tab of the bar never opens one (decision 6): a list of places
+   is a page.
+
+     <dialog class="sheet" aria-labelledby="x-title">
+       <div class="sheet__grip" aria-hidden="true"></div>
+       <div class="sheet__head">
+         <h2 class="sheet__title" id="x-title">Test setup</h2>
+         <button type="button" class="sheet__close" aria-label="Close">{% inlineSvg "x" %}</button>
+       </div>
+       <div class="sheet__body"> ... </div>
+     </dialog>
+
+   The parts (the title row, the 44 px Close button, the body) are the
+   dialog's and are styled with it, in components/dialog.css; this file
+   is the frame: the whole width, at most 88% of the screen's height,
+   rounded at the top, clear of the home indicator, scrolling inside
+   itself. A grouped list inside a sheet takes .glist--inset only when
+   the sheet is tinted; on the paper it is plain .glist.
+
+   The older classes are the same component and keep their names:
+   .mode-sheet (the test's setup) and, under 640 px, .rules-dialog and
+   .shortcuts-overlay. The tab bar's .tab-sheet (navigation.css) goes in
+   phase 3. New markup uses .sheet. */
+.sheet,.mode-sheet{
+  position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;margin:0;
+  padding:0 0 env(safe-area-inset-bottom);border:0;border-radius:var(--radius) var(--radius) 0 0;
+  background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.sheet__grip,.mode-sheet__grip{width:36px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--rule-soft)}
+@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .sheet[open],.mode-sheet[open]{animation:sheet-in var(--t-fast) var(--ease)}
+}
+/* Under 640 px a dialog is a sheet. */
+@media (max-width:639.98px){
+  .dialog,.rules-dialog,.shortcuts-overlay{
+    position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;margin:0;
+    padding-bottom:env(safe-area-inset-bottom);border-radius:var(--radius) var(--radius) 0 0;
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
+  .dialog[open],.rules-dialog[open],.shortcuts-overlay[open]{animation:sheet-in var(--t-fast) var(--ease)}
+}

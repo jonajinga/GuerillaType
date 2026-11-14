@@ -42,7 +42,8 @@
   padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--rule);
 }
 .info-modal__title{margin:0;font-size:var(--fs-500)}
-.info-modal__close{width:36px;height:36px;font-size:1.3rem;line-height:1;border-radius:0;color:var(--fg-0);background:transparent;border:1px solid transparent}
+/* Its size (44 by 44 px) is the dialog's Close button (dialog.css). */
+.info-modal__close{font-size:1.3rem;line-height:1;border-radius:0;color:var(--fg-0);background:transparent;border:1px solid transparent}
 .info-modal__close:hover{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
 .info-modal__body{padding:var(--space-4);color:var(--fg-1)}
 /* Confirm + prompt modals (built by util/modal.js) ─────────────── */
@@ -88,7 +89,7 @@
 }
 .info-modal__optional{
   margin-left:.3rem;color:var(--fg-2);font-weight:400;
-  font-family:var(--font-sans);font-size:.85em;
+  font-family:var(--font-sans);font-size:max(.85em, var(--fs-100));
 }
 .feedback-modal__status{
   margin:.4rem 0 0;font-family:var(--font-sans);

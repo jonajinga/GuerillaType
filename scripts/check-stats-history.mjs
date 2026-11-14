@@ -13,6 +13,8 @@
    scripts/check-stats-history.mjs */
 
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openDetails } from "./lib/test-bar.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -71,7 +73,7 @@ const p = await ctx.newPage();
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
 async function seed(sessions, presets) {
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#history", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForTimeout(300);
@@ -356,7 +358,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
     [K("quote:short", "-", "-", "standard", "qwerty")]: rec(64, "2026-10-06T10:00:00.000Z"),
   };
   const panel = async (testBests, extra = {}) => {
-    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.goto(B + "/stats/#history", { waitUntil: "domcontentloaded" });
     await p.evaluate(() => localStorage.clear());
     await p.reload({ waitUntil: "domcontentloaded" });
     await p.evaluate(async ({ testBests, extra }) => {
@@ -422,7 +424,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
 }
 
 console.log("\n## Empty profile");
-await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/stats/#history", { waitUntil: "domcontentloaded" });
 await p.evaluate(() => localStorage.clear());
 await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForTimeout(700);
@@ -453,7 +455,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
      in its Details section (#results-detail), opened here. */
   const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
   chk(drawn, "the per-second chart is drawn on the card's first screen");
-  await p.click("#tt-results-details > summary");
+  await openDetails(p);
   const d = await p.evaluate(async () => {
     const host = document.getElementById("results-detail");
     const prof = await import("/assets/js/profiles.js");
@@ -525,9 +527,9 @@ console.log("\n## The results card and the /r/ page carry the run detail");
    the words and Share. The run typed just above is today's. */
 console.log("\n## The calendar's day: today's runs, each with its card and Share");
 {
-  await p.goto(B + "/stats/", { waitUntil: "networkidle" });
+  await p.goto(B + "/stats/#contribution", { waitUntil: "networkidle" });
   const today = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
-  const cell = await p.waitForSelector(`#contrib-svg [data-day="${today}"]`, { timeout: 15000 }).catch(() => null);
+  const cell = await p.waitForSelector(`#contrib-month [data-day="${today}"]`, { timeout: 15000 }).catch(() => null);
   chk(!!cell, "the calendar has a square for today, by the local date", today);
   if (cell) {
     await cell.click();
@@ -557,7 +559,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
      UTC+9: a run typed at 08:00 there is still the day before in UTC. */
   const tz = await b.newContext({ timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const tp = await tz.newPage();
-  await tp.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await tp.goto(B + "/stats/#contribution", { waitUntil: "domcontentloaded" });
   const seeded = await tp.evaluate(async () => {
     const now = new Date(); now.setHours(8, 0, 0, 0);
     const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -571,7 +573,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
     return iso;
   });
   await tp.reload({ waitUntil: "networkidle" });
-  const tcell = await tp.waitForSelector(`#contrib-svg [data-day="${seeded}"]`, { timeout: 15000 }).catch(() => null);
+  const tcell = await tp.waitForSelector(`#contrib-month [data-day="${seeded}"]`, { timeout: 15000 }).catch(() => null);
   const filled = tcell ? await tcell.evaluate((el) => el.getAttribute("fill") !== "var(--bg-2)") : false;
   chk(!!tcell && filled, "in Tokyo, today's square is today and is filled", seeded);
   if (tcell) {
@@ -590,7 +592,7 @@ console.log("\n## The calendar's day: today's runs, each with its card and Share
    errors. Each is typed perfectly here, shared, and read back. */
 console.log("\n## /r/ reads a shared poem and parable against the text the engine typed");
 for (const kind of ["poem", "parable"]) {
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#history", { waitUntil: "domcontentloaded" });
   const link = await p.evaluate(async (kind) => {
     const { poemToLines, parableParts, asTypedString } = await import("/assets/js/engine/piece-target.js");
     const { build } = await import("/assets/js/share/result-link.js");

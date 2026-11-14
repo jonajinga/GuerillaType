@@ -5,9 +5,8 @@ description: "Tongue twisters printed before 1931, from Peter Piper's book of 18
 ogImage: "/og/tongue-twisters.png"
 ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
 ---
-<header class="page__head">
-  <h1>Tongue twisters</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Tongue twisters", "rhymes-and-tongue-twisters", "the tongue twisters") }}
 
 {# The tongue twisters (notes/rhymes.md; the owner's decisions of 8
    November 2026), listed as the songs are (songs.njk): each row opens

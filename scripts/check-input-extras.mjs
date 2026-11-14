@@ -33,7 +33,7 @@
      D. Highlight: off, the current word, and the next one, two or three
         words, drawn on the band with no letter moving and no layout
         shift; the first paint has it; an old profile's true is the
-        current word; Quick settings writes it.
+        current word.
      E. Settings and Test rules: each control has its default, writes
         the profile, comes back after a reload, counts as changed and
         resets; search finds each by other words; Test rules writes the
@@ -131,7 +131,8 @@ if (!BASE) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+/* Through the gates' own browser, which lays out every group of Settings (lib/gate-browser.mjs). */
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
@@ -286,17 +287,18 @@ console.log("\nA. Opposite-hand Shift");
   chk(u === "strict" && word === "strict", "A. the first paint says strict, from tt:first-test", JSON.stringify({ u, word }));
   await early.context().close();
 
-  /* Test rules writes the same field. */
+  /* Test rules writes the same field: Strict, of its five levels, is
+     Opposite-hand Shift (plans/quiet.md, S7). */
   await setPrefs({ oppositeShift: false });
   await openPractice();
   await page.evaluate(() => document.getElementById("tt-rules").click());
   await page.waitForSelector("#tt-rules-dialog[open]");
-  await page.click('#tt-rules-form input[name="oppositeShift"] + .toggle__track').catch(async () => page.evaluate(() => document.querySelector('#tt-rules-form input[name="oppositeShift"]').click()));
-  const dlg = await page.evaluate(() => document.querySelector("[data-rules-now]").textContent);
+  await page.evaluate(() => document.querySelector('#tt-rules-form input[name="level"][value="strict"]').click());
+  const dlg = await page.evaluate(() => (document.querySelector('#tt-rules-form input[name="level"]:checked') || {}).value);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(400);
   const pr = await profile();
-  chk(pr.preferences.oppositeShift === true && dlg === "strict" && await ruleWordShown() === "strict", "A. Test rules turns it on, and says strict", JSON.stringify({ on: pr.preferences.oppositeShift, dlg }));
+  chk(pr.preferences.oppositeShift === true && dlg === "strict" && await ruleWordShown() === "strict", "A. Test rules turns it on, as the level Strict", JSON.stringify({ on: pr.preferences.oppositeShift, dlg }));
 }
 
 /* ---- B. Delete on error ---- */
@@ -382,15 +384,16 @@ console.log("\nB. Delete on error");
   chk(m.failed === "master", "B. master still fails on the first wrong key", m.failed);
   await setPrefs({ difficulty: "normal" });
 
-  /* Test rules writes the same field. */
-  await setPrefs({ deleteOnError: "off" });
+  /* It has one home, Settings: Test rules holds the five levels, and
+     Delete on error changes no level. */
+  await setPrefs({ deleteOnError: "word" });
   await openPractice();
   await page.evaluate(() => document.getElementById("tt-rules").click());
   await page.waitForSelector("#tt-rules-dialog[open]");
-  await page.evaluate(() => document.querySelector('#tt-rules-form input[name="deleteOnError"][value="word"]').click());
+  const rules = await page.evaluate(() => ({ here: !!document.querySelector('#tt-rules-form [name="deleteOnError"]'), level: (document.querySelector('#tt-rules-form input[name="level"]:checked') || {}).value }));
   await page.keyboard.press("Escape");
   await page.waitForTimeout(400);
-  chk((await profile()).preferences.deleteOnError === "word", "B. Test rules sets it to Word", (await profile()).preferences.deleteOnError);
+  chk(!rules.here && rules.level === "standard", "B. Test rules does not hold it, and a test with it is still standard", JSON.stringify(rules));
 }
 
 /* ---- C. British spelling ---- */
@@ -501,17 +504,6 @@ console.log("\nD. Highlight");
   const old = await bands();
   chk(old.look === "word", "D. an old profile's true is the current word", old.look);
 
-  /* Quick settings writes the same field. */
-  await page.click("#tt-more");
-  await page.waitForTimeout(200);
-  await page.evaluate(() => [...document.querySelectorAll("#tt-qs .qs-item__open")].find((b) => /How the text looks/.test(b.textContent)).click());
-  await page.waitForTimeout(200);
-  const radios = await page.evaluate(() => [...document.querySelectorAll('[data-qs-id^="hl:"]')].map((b) => [b.dataset.qsId, b.getAttribute("aria-checked")]));
-  chk(same(radios.map((r) => r[0]), ["hl:off", "hl:current", "hl:next", "hl:next2", "hl:next3"]) && radios.find((r) => r[0] === "hl:current")[1] === "true", "D. Quick settings offers the five, with the current word checked", JSON.stringify(radios));
-  await page.click('[data-qs-id="hl:next3"]');
-  await page.waitForTimeout(200);
-  chk((await profile()).preferences.highlightWord === "next3", "D. and choosing one writes the profile", (await profile()).preferences.highlightWord);
-  await page.keyboard.press("Escape");
 }
 
 /* ---- E. Settings ---- */
@@ -530,10 +522,15 @@ console.log("\nE. Settings");
     gb: document.getElementById("pref-britishSpelling").checked,
     hl: document.getElementById("pref-highlightWord").value,
     changed: ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].filter((id) => document.getElementById(id).closest(".settings__row").hasAttribute("data-changed")),
-    hints: ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].map((id) => (document.getElementById(id + "-hint") || {}).textContent || ""),
+    hints: ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].map((id) => { const g = document.getElementById(id).closest(".settings-section"); return !!document.getElementById(id + "-hint") || !g; }),
   }));
   chk(!defaults.shift && defaults.del === "off" && !defaults.gb && defaults.hl === "off" && !defaults.changed.length, "E. each shows its default, and none is marked changed", JSON.stringify(defaults));
-  chk(defaults.hints.every((h) => h.length > 30), "E. each has a hint");
+  /* A row is a name and a value (plans/quiet.md, decision 3): the
+     explanation is in the guide, which the settings data names. */
+  const copy = await import(pathToFileURL(resolve(ROOT, "src/assets/js/util/settings-copy.js")).href);
+  const guide = readFileSync(resolve(ROOT, "src/_includes/partials/guide/test-behavior.md"), "utf8") + readFileSync(resolve(ROOT, "src/_includes/partials/guide/settings.md"), "utf8");
+  chk(defaults.hints.every((h) => h === false) && ["pref-oppositeShift", "pref-deleteOnError", "pref-britishSpelling", "pref-highlightWord"].every((id) => copy.controls[id].hint === null && copy.controls[id].guide && guide.includes(`**${copy.controls[id].label}`)),
+    "E. none has a hint on the page: each is explained in the guide, by name");
   await sp.evaluate(() => document.getElementById("pref-oppositeShift").click());
   await sp.selectOption("#pref-deleteOnError", "word");
   await sp.evaluate(() => document.getElementById("pref-britishSpelling").click());

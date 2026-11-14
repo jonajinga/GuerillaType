@@ -1,0 +1,66 @@
+/* The switch (plans/quiet.md, standard 8; notes/components.md).
+
+   What it is for: a setting that is on or off and takes effect at once.
+   Use it for every such setting; a choice among three or more is a
+   segmented control or a list, and something that happens once is a
+   button.
+
+   Two ways to write it, one look:
+
+     A checkbox, where a form reads the value:
+       <label class="switch">
+         <input type="checkbox">
+         <span class="switch__track"></span>
+       </label>
+
+     A button, where one press acts (the phone menu's Dark theme):
+       <button type="button" class="glist__row" role="switch" aria-checked="false">
+         <span class="glist__label">Dark theme</span>
+         <span class="switch__track" aria-hidden="true"></span>
+       </button>
+
+   The track is 44 by 26 px: an outline and a muted knob when off, filled
+   with the ink when on, so on and off differ by more than a color. The target is the label or the button
+   around it, 44 by 44 px at least, and in a grouped list the whole row.
+   The name stands to the left, in the row; a switch has no words of its
+   own.
+
+   The older classes are the same component and keep their names, because
+   scripts and gates select them: .toggle and .toggle__track (Settings,
+   Test rules, Modifiers). New markup uses .switch. */
+.switch,.toggle{position:relative;flex:none;display:inline-flex;align-items:center;gap:.6rem;min-width:var(--tap-target);min-height:var(--tap-target);margin:0;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+/* The checkbox is there for the keyboard and for screen readers; the
+   press lands on the label, which works it. */
+.switch input,.toggle input{position:absolute;opacity:0;pointer-events:none}
+.switch__track,.toggle__track{
+  position:relative;flex:none;display:block;box-sizing:border-box;width:44px;height:26px;
+  border:1px solid var(--rule);border-radius:var(--radius-pill);background:transparent;
+  transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.switch__track::after,.toggle__track::after{
+  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:var(--fg-2);
+  transition:transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.switch input:checked + .switch__track,
+.toggle input:checked + .toggle__track,
+[aria-checked="true"] > .switch__track{background:var(--fg-0);border-color:var(--fg-0)}
+.switch input:checked + .switch__track::after,
+.toggle input:checked + .toggle__track::after,
+[aria-checked="true"] > .switch__track::after{transform:translateX(18px);background:var(--bg-0)}
+/* The checkbox is invisible, so its focus is shown on the track. */
+.switch input:focus-visible + .switch__track,
+.toggle input:focus-visible + .toggle__track{outline:2px solid var(--focus);outline-offset:2px}
+.switch input:disabled + .switch__track,
+.toggle input:disabled + .toggle__track{opacity:.5}
+.switch:has(input:disabled),.toggle:has(input:disabled){cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){
+  .switch__track,.toggle__track,
+  .switch__track::after,.toggle__track::after{transition:none}
+}
+/* Where the system draws its own colors, on and off must not depend on
+   a fill: the track gets an outline and the knob the text color. */
+@media (forced-colors:active){
+  .switch__track,.toggle__track{border-color:CanvasText}
+  .switch__track::after,.toggle__track::after{background:CanvasText}
+}

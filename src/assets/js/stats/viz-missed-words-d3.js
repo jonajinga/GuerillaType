@@ -65,7 +65,9 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
   const M = { top: 36, bottom: 8, left: 110 };
   const COUNT_W = 50;
   const LAST_W = 70;
-  const W = 720;
+  /* Drawn at the width of its own box, so its words are 12 px on a
+     phone as on a computer (plans/quiet.md, standard 3). */
+  const W = Math.round(Math.max(300, Math.min(900, (host.clientWidth || 748) - 28)));
   const BAR_END = W - COUNT_W - LAST_W - 16;
   const M_right = COUNT_W + LAST_W + 16;
   const H = M.top + top.length * ROW + M.bottom;
@@ -106,24 +108,24 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
     .attr("x", M.left - 8).attr("y", M.top - 16)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .attr("style", "font-size:10px;fill:var(--fg-3);letter-spacing:.08em;text-transform:uppercase")
+    .attr("style", "font-size:12px;fill:var(--fg-2)")
     .text("Word");
   sel.append("text")
     .attr("x", M.left + 6).attr("y", M.top - 16)
     .attr("class", "chart__tick")
-    .attr("style", "font-size:10px;fill:var(--fg-3);letter-spacing:.08em;text-transform:uppercase")
+    .attr("style", "font-size:12px;fill:var(--fg-2)")
     .text("Miss count");
   sel.append("text")
     .attr("x", W - LAST_W - 12).attr("y", M.top - 16)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .attr("style", "font-size:10px;fill:var(--fg-3);letter-spacing:.08em;text-transform:uppercase")
+    .attr("style", "font-size:12px;fill:var(--fg-2)")
     .text("Count");
   sel.append("text")
     .attr("x", W - 6).attr("y", M.top - 16)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .attr("style", "font-size:10px;fill:var(--fg-3);letter-spacing:.08em;text-transform:uppercase")
+    .attr("style", "font-size:12px;fill:var(--fg-2)")
     .text("Last");
 
   // Rows.
@@ -161,7 +163,7 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
     .attr("y", (d) => y(d.word) + y.bandwidth() / 2 + 4)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .attr("style", "font-size:11px;fill:var(--fg-2);font-family:var(--font-mono)")
+    .attr("style", "font-size:12px;fill:var(--fg-2);font-family:var(--font-mono)")
     .text((d) => formatAgo(d.ageMs));
   g.append("title")
     .text((d) => `${d.word}\nmissed ${d.n} time${d.n === 1 ? "" : "s"}\nlast missed ${formatAgo(d.ageMs)} ago\nrecency-weighted score: ${d.score.toFixed(2)}`);

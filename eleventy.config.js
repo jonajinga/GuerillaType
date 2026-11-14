@@ -97,12 +97,23 @@ const CSS_ORDER = [
   "utilities.css",
   "layout.css",
   "navigation.css",
+  /* The component set of the quiet redesign (plans/quiet.md, standard 8;
+     notes/components.md): one button scale, one information button, one
+     switch, one segmented control, one grouped list, one page title
+     block, one dialog and one sheet. Each partial's first comment says
+     what it is for and when to use it. */
   "components/buttons.css",
+  "components/info-button.css",
   "components/forms.css",
+  "components/switch.css",
   "components/cards.css",
+  "components/grouped-list.css",
+  "components/page-title.css",
   "components/tabs.css",
+  "components/segmented.css",
   "components/badges.css",
   "components/dialog.css",
+  "components/sheet.css",
   "components/share-sheet.css",
   "components/toast.css",
   /* The background sound's button, on any page (bg-sound-ui.js). */
@@ -150,12 +161,16 @@ const CSS_ORDER = [
   "pages/drills.css",
   "pages/custom.css",
   "pages/stats.css",
+  /* Phase 6's summary of Stats (a stub until then). */
+  "pages/stats-summary.css",
   "components/xp.css",
   "pages/public-profile.css",
   /* The contents of Stats and Settings: a component, kept with the page
      partials so that only those two pages load it. */
   "pages/contents.css",
   "pages/settings.css",
+  /* Phase 4's Settings as grouped lists (a stub until then). */
+  "pages/settings-list.css",
   "pages/background-picker.css",
   "pages/legal.css",
   "pages/404.css",
@@ -176,8 +191,11 @@ const CSS_ORDER = [
   "pages/leaderboards.css",
   /* /totals/, built with accounts only (src/totals.njk). */
   "pages/totals.css",
+  /* Phase 6's You pages and public profile (a stub until then). */
+  "pages/profile.css",
+  /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
+  "pages/section-page.css",
   "components/social.css",
-  "components/analytics-charts.css",
   "print.css",
 ];
 
@@ -191,8 +209,8 @@ const CSS_ORDER = [
 
    The cascade is exactly what it was. A bundle holds its partials and,
    after them, a copy of every partial that is not a page partial and
-   comes later in CSS_ORDER (components/xp.css, social.css,
-   analytics-charts.css and print.css), in CSS_ORDER's order. So
+   comes later in CSS_ORDER (components/xp.css, social.css and
+   print.css), in CSS_ORDER's order. So
    for any two rules on a page, the later one in CSS_ORDER is still the
    later one in what the browser reads, and wins as it always did; the
    duplicated rules are identical to the ones in global.css. look.css,
@@ -211,10 +229,10 @@ const CSS_ORDER = [
 const PAGE_BUNDLES = {
   totals: ["pages/totals.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
-  leaderboards: ["pages/leaderboards.css"],
+  leaderboards: ["pages/leaderboards.css", "pages/profile.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/public-profile.css", "pages/quotes.css"],
+  profile: ["pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
@@ -228,8 +246,8 @@ const PAGE_BUNDLES = {
   item: ["pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/quotes.css", "pages/wikipedia.css"],
-  stats: ["pages/stats.css", "pages/contents.css"],
-  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/background-picker.css"],
+  stats: ["pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
+  settings: ["pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/custom.css"],
   contact: ["pages/contact.css"],
   lessons: ["pages/lessons.css", "pages/quotes.css", "pages/list-controls.css"],
@@ -238,6 +256,8 @@ const PAGE_BUNDLES = {
   walls: ["pages/stats.css"],
   article: ["pages/article.css"],
   notfound: ["pages/404.css"],
+  /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
+  section: ["pages/section-page.css"],
 };
 /* Every page partial is one: none stays in global.css. */
 const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
@@ -273,10 +293,13 @@ const PAGE_CSS_RULES = [
   [/^\/totals\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
+  // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
+  [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
+  [/^\/menu\//, "section"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
 export function pageCssFor(url) {
@@ -854,6 +877,24 @@ export default function (eleventyConfig) {
       .trim()
       .replace(/\s+/g, "-")
   );
+  /* Every h2 and h3 of a Markdown page (the guide, the legal pages) is
+     built with its id (plans/quiet.md, phase 7), so a link into the
+     guide lands before any script has run. The id is the one
+     auto-toc.js gave the heading when the page loaded, by the same
+     rule (slugify, above; scripts/check-anchors.mjs holds the three
+     together), so no address changes. A heading whose words make no
+     id is left to auto-toc.js. */
+  eleventyConfig.amendLibrary("md", (md) => {
+    md.core.ruler.push("heading-ids", (state) => {
+      const t = state.tokens;
+      for (let i = 0; i < t.length - 1; i++) {
+        if (t[i].type !== "heading_open" || !/^h[23]$/.test(t[i].tag) || t[i].attrGet("id")) continue;
+        const words = (t[i + 1].children || []).filter((c) => c.type === "text" || c.type === "code_inline").map((c) => c.content).join("");
+        const id = words.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+        if (id) t[i].attrSet("id", id);
+      }
+    });
+  });
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
   /* How long a text takes to read and to type (util/time-text.js), as

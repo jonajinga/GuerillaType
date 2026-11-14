@@ -559,9 +559,12 @@ try {
      "Numpad" from the word lists and drills, so a substring test of the
      page could not see a layout dropped from the item. */
   const sm = await page.evaluate(() => {
+    /* The names are marked in the item (src/sitemap-human.njk), read
+       whether or not its section is open. */
     const a = document.querySelector('main a[href="/settings/#set-layout"]');
     const li = a && a.closest("li");
-    const tail = li ? li.textContent.replace(/\s+/g, " ").split("--").slice(1).join("--").trim().replace(/\.$/, "") : "";
+    const names = li && li.querySelector("[data-layout-names]");
+    const tail = names ? names.textContent.replace(/\s+/g, " ").trim() : "";
     const links = Array.from(document.querySelectorAll("main a[href^='/wordlists/']")).map((x) => x.getAttribute("href"));
     return { names: tail ? tail.split(/, (?![^(]*\))/).map((n) => n.trim()) : [], links };
   });

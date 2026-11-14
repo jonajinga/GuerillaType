@@ -25,22 +25,16 @@
         does nothing and Ctrl+/ still opens it, saying so. It never
         fires while typing: not in the typing input (the "?" is typed),
         not during a run with focus elsewhere, not in a field.
-     E. Quick settings, on a computer: eight items, each a submenu
-        (menuitem, aria-haspopup, aria-expanded, a labelled menu of
-        menuitemradio and menuitemcheckbox items). Each is opened and
-        used with the keyboard alone (Right or Enter opens, Up and Down
-        move, Enter chooses), a choice leaves the menu open, Escape
-        closes the list before the menu, and Left closes it too. Each
-        choice writes the profile field Settings writes, with the value
-        Settings writes (the same choices made in Settings, compared
-        field by field), is put on the page at once, and Settings shows
-        it on its next visit.
-     F. While a run is going the group is not in the menu, and opening
-        the menu does not pause or end the run.
-     G. Fit: at 320 px on a phone the menu and an open list fit the
-        width, scroll within themselves, every row is at least 44 px and
-        no label is cut off; on a computer (1024 and 1440 px) the menu
-        stays inside the window.
+     E. Quick settings is gone (plans/quiet.md, S3; 13 November 2026):
+        More has no second group and no submenu, and one Settings row,
+        a link, which opens Settings over the test at While you type
+        and leaves the test as it was; closed, the test is still there.
+     F. While a run is going, opening the menu does not pause or end
+        the run, and it holds the same rows.
+     G. Fit: at 320 px on a phone the menu fits the width, scrolls
+        within itself, every row is at least 44 px and no label is cut
+        off; on a computer (800, 1024 and 1440 px) the menu stays
+        inside the window, in one column.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-quick-menu.mjs
           (npm run quick-menu; needs _site served, an OG_SKIP=1 build is fine) */
@@ -217,21 +211,21 @@ console.log("\nC. The help window is gone; More links to the guide");
   await p.click("#tt-more");
   await p.waitForTimeout(200);
   const m = await p.evaluate(() => {
-    const items = [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((i) => !i.closest(".qs-panel"));
+    const items = [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((i) => i.getClientRects().length);
     const guide = items.find((i) => i.textContent.trim() === "Guide");
     return { labels: items.map((i) => i.textContent.trim()), guide: guide ? { tag: guide.tagName, href: guide.getAttribute("href"), role: guide.getAttribute("role") } : null,
       help: !!document.getElementById("tt-help"), fn: typeof window.openInfoModal, modal: !!document.getElementById("info-modal") };
   });
   chk(!m.labels.some((l) => /how it works/i.test(l)) && !m.help && m.fn === "undefined" && !m.modal, "C. no How it works in More, and nothing on the page opens the help window", JSON.stringify(m));
   chk(m.guide && m.guide.tag === "A" && m.guide.href === "/guide/" && m.guide.role === "menuitem", "C. More has a link to the guide, a menu item", JSON.stringify(m.guide));
-  const order = m.labels.indexOf("Guide") === m.labels.indexOf("Typing settings") + 1 && m.labels.indexOf("Send feedback") === m.labels.indexOf("Guide") + 1;
-  chk(order, "C. in the help window's old place, between Typing settings and Send feedback", m.labels.join(", "));
+  const order = m.labels.indexOf("Guide") === m.labels.indexOf("Settings") + 1 && m.labels.indexOf("Send feedback") === m.labels.indexOf("Guide") + 1;
+  chk(order, "C. in the help window's old place, between Settings and Send feedback", m.labels.join(", "));
   const main = await (await p.request.get(B + "/assets/js/main.js")).text();
   chk(!/info-modal/.test(main), "C. the site's script no longer loads the help window");
   const guide = await (await p.request.get(B + "/guide/")).text();
   const plain = guide.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && /Quick settings/.test(plain) && /gives way to Pause and End test/.test(plain),
-    "C. the guide no longer mentions the help window, and describes Quick settings and the header's Pause and End test");
+  chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && !/Quick settings/.test(plain) && /opens Settings over the test, at While you type/.test(plain) && /gives way to Pause and End test/.test(plain),
+    "C. the guide no longer mentions the help window or Quick settings, and describes More's Settings row and the header's Pause and End test");
   await p.goto(B + "/guide/#keyboard-shortcuts", { waitUntil: "load" });
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => { const h = document.getElementById("keyboard-shortcuts"); return !!h && h.textContent.trim() === "Keyboard shortcuts"; }), "C. the guide's shortcuts section answers to the address the list links to");
@@ -322,184 +316,50 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   await ctx.close();
 }
 
-/* ── E: Quick settings on a computer ─────────────────────────────── */
-console.log("\nE. Quick settings");
-const ITEMS = ["theme", "background", "sound", "font", "readouts", "keyboard", "look", "pace"];
-const LABELS = ["Theme", "Background picture", "Sound", "Typing font and size", "Live readouts", "On-screen keyboard", "How the text looks", "Pace cursor"];
-/* What each item chooses, as a list of [option id] pressed in turn, and
-   the profile fields it must leave, as Settings would. */
-const PLAN = {
-  theme: { picks: ["theme:dark"], fields: { themePreset: "dark" } },
-  background: { picks: ["bg:twilight", "dim:strong"], fields: { background: "twilight", backgroundDim: "strong" } },
-  sound: { picks: ["sound:thock", "vol:0.75"], fields: { soundTheme: "thock", soundVolume: 0.75 } },
-  font: { picks: ["font:fira-code", "size:2.4"], fields: { typingFont: "fira-code", fontSize: 2.4 } },
-  readouts: { picks: ["ro:speed", "ro:acc", "avg:both", "style:bar"], fields: { showLiveAccuracy: true, showAverage: "both", liveStyle: "bar" }, speed: true },
-  keyboard: { picks: ["kb:on", "kbm:react"], fields: { showVirtualKeyboard: true, keyboardMode: "react" } },
-  /* Highlight is a choice (the input extras, plans/parity.md section 12),
-     listed after the switches. */
-  look: { picks: ["look:flipColors", "look:colorfulWords", "look:smoothLines", "hl:current"], fields: { highlightWord: "current", flipColors: true, colorfulWords: true, smoothLines: true } },
-  pace: { picks: ["pace:custom", "pace:faster"], fields: { paceCaret: "custom", paceCaretWpm: 65 } },
-};
-const quickWrote = {};
+/* ── E: Quick settings is gone; one Settings row ─────────────────── */
+console.log("\nE. Quick settings is gone; More has one Settings row");
 {
-  const { ctx, p } = await fresh(DESK, { themeFavorites: { nord: true } });
+  const { ctx, p } = await fresh(DESK);
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
+  const words = await targetText(p);
   await p.click("#tt-more");
   await p.waitForTimeout(200);
-  const sem = await p.evaluate(() => {
-    const g = document.getElementById("tt-qs");
-    const items = [...g.querySelectorAll(".qs-item__open")];
-    return { group: g.getAttribute("role"), name: document.getElementById(g.getAttribute("aria-labelledby")).textContent,
-      items: items.map((b) => ({ role: b.getAttribute("role"), pop: b.getAttribute("aria-haspopup"), exp: b.getAttribute("aria-expanded"), label: b.querySelector(".more-menu__label").textContent, panel: document.getElementById(b.getAttribute("aria-controls"))?.getAttribute("role") })) };
+  const m = await p.evaluate(() => {
+    const menu = document.getElementById("tt-more-menu");
+    const row = document.getElementById("tt-settings");
+    return {
+      quick: !!menu.querySelector("#tt-qs, .qs-item, .qs-panel, [aria-haspopup='menu']"),
+      text: /quick settings/i.test(menu.textContent),
+      cols: new Set([...menu.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length).map((i) => Math.round(i.getBoundingClientRect().left))).size,
+      row: row ? { tag: row.tagName, role: row.getAttribute("role"), href: row.getAttribute("href"), label: row.textContent.trim() } : null,
+      settingsRows: [...menu.querySelectorAll(".more-menu__item")].filter((i) => /settings/i.test(i.textContent)).length,
+    };
   });
-  chk(sem.group === "group" && sem.name === "Quick settings", "E. Quick settings is a named group in the menu", JSON.stringify({ group: sem.group, name: sem.name }));
-  chk(JSON.stringify(sem.items.map((i) => i.label)) === JSON.stringify(LABELS), "E. with the owner's eight items, in order", sem.items.map((i) => i.label).join(", "));
-  chk(sem.items.every((i) => i.role === "menuitem" && i.pop === "menu" && i.exp === "false" && i.panel === "menu"), "E. each a menu item that opens a submenu", JSON.stringify(sem.items[0]));
+  chk(!m.quick && !m.text && m.cols === 1, "E. More has no Quick settings, no submenu, and one column", JSON.stringify(m));
+  chk(m.row && m.row.tag === "A" && m.row.role === "menuitem" && m.row.href === "/settings/#while-you-type" && m.row.label === "Settings" && m.settingsRows === 1, "E. one Settings row, a link to Settings at While you type", JSON.stringify(m.row));
+  const gone = await (await p.request.get(B + "/assets/js/pages/quick-settings.js")).status();
+  chk(gone === 404, "E. the site no longer ships quick-settings.js", String(gone));
+  await p.click("#tt-settings");
+  await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(600);
+  const over = await p.evaluate(() => {
+    const panel = document.getElementById("gt-panel");
+    const sec = panel && panel.querySelector("#while-you-type");
+    const r = sec && sec.getBoundingClientRect();
+    return { open: !!panel && panel.open, path: location.pathname + location.hash, section: !!sec, inView: !!r && r.top < innerHeight && r.bottom > 0,
+      /* Settings shows one group at a time; the gate's browser lays out
+         every group (gate-browser.mjs), so the shown group is the one
+         the shell marks current, wherever the layout puts it. */
+      current: !!sec && !!sec.closest(".settings-pane[data-current]"), menu: document.getElementById("tt-more-menu").hidden, test: !!document.querySelector("#tt-text .tt-char") };
+  });
+  chk(over.open && over.menu && over.test, "E. the row opens Settings over the test, and the menu closes", JSON.stringify(over));
+  chk(over.section && (over.inView || over.current) && /while-you-type/.test(over.path), "E. at While you type", JSON.stringify(over));
   await p.keyboard.press("Escape");
-
-  for (let n = 0; n < ITEMS.length; n++) {
-    const id = ITEMS[n], plan = PLAN[id];
-    /* By keyboard alone: open More from its button, go down to the item. */
-    await p.focus("#tt-more");
-    await p.keyboard.press("Enter");
-    await p.waitForTimeout(150);
-    let guard = 0;
-    while (guard++ < 30 && !(await p.evaluate((id) => document.activeElement && document.activeElement.id === "tt-qs-" + id, id))) await p.keyboard.press("ArrowDown");
-    chk(guard < 30, `E. ${LABELS[n]}: Down reaches it`);
-    await p.keyboard.press(n % 2 ? "Enter" : "ArrowRight");
-    await p.waitForTimeout(150);
-    const opened = await p.evaluate((id) => {
-      const b = document.getElementById("tt-qs-" + id), panel = document.getElementById(`tt-qs-${id}-list`);
-      const opts = [...panel.querySelectorAll(".qs-opt")];
-      return { exp: b.getAttribute("aria-expanded"), shown: !panel.hidden, label: document.getElementById(panel.getAttribute("aria-labelledby")).textContent.trim(), inside: panel.contains(document.activeElement),
-        roles: [...new Set(opts.map((o) => o.getAttribute("role")))], checks: opts.filter((o) => /radio|checkbox/.test(o.getAttribute("role"))).every((o) => /^(true|false)$/.test(o.getAttribute("aria-checked"))),
-        others: [...document.querySelectorAll(".qs-item")].filter((i) => i.dataset.qsItem !== id && i.getClientRects().length).length };
-    }, id);
-    chk(opened.exp === "true" && opened.shown && opened.inside && opened.label === LABELS[n] && opened.others === 0, `E. ${LABELS[n]}: ${n % 2 ? "Enter" : "Right"} opens its list in its place and moves into it`, JSON.stringify(opened));
-    chk(opened.checks && opened.roles.every((r) => ["menuitemradio", "menuitemcheckbox", "menuitem"].includes(r)), `E. ${LABELS[n]}: its choices are radio and checkbox menu items that say whether they are on`, opened.roles.join(", "));
-    if (id === "theme") {
-      const names = await p.evaluate(() => [...document.querySelectorAll("#tt-qs-theme-list .qs-opt")].map((o) => o.textContent.trim()));
-      chk(names.includes("Light") && names.includes("Dark") && names.includes("Nord") && names.includes("More themes"), "E. Theme: light and dark, the favorites by name, and More themes", names.join(", "));
-    }
-    for (const pick of plan.picks) {
-      let g = 0;
-      while (g++ < 30 && !(await p.evaluate((pick) => document.activeElement && document.activeElement.dataset.qsId === pick, pick))) await p.keyboard.press("ArrowDown");
-      if (!chk(g < 30, `E. ${LABELS[n]}: Down reaches ${pick}`)) break;
-      await p.keyboard.press(pick === "pace:faster" ? " " : "Enter");
-      await p.waitForTimeout(id === "theme" ? 400 : 200);
-    }
-    const after = await p.evaluate((id) => ({ menu: !document.getElementById("tt-more-menu").hidden, list: !document.getElementById(`tt-qs-${id}-list`).hidden, focusIn: document.getElementById(`tt-qs-${id}-list`).contains(document.activeElement) }), id);
-    chk(after.menu && after.list && after.focusIn, `E. ${LABELS[n]}: the menu and the list stay open after a choice, focus on it`, JSON.stringify(after));
-    const now = await prefsNow(p);
-    const wrote = Object.fromEntries(Object.keys(plan.fields).map((k) => [k, now.prefs[k]]));
-    chk(JSON.stringify(wrote) === JSON.stringify(plan.fields) && (!plan.speed || now.speed), `E. ${LABELS[n]}: writes ${Object.keys(plan.fields).join(", ")}${plan.speed ? " and live speed" : ""}`, JSON.stringify({ wrote, speed: now.speed }));
-    Object.assign(quickWrote, wrote);
-    if (plan.speed) quickWrote.__speed = now.speed;
-    /* Put on the page at once. */
-    const shown = await p.evaluate(async (id) => {
-      const root = document.documentElement, live = document.getElementById("tt-live"), stage = document.getElementById("tt-stage");
-      if (id === "theme") return root.getAttribute("data-theme") === "dark";
-      if (id === "background") return root.getAttribute("data-backdrop") === "twilight" && Number(root.getAttribute("data-backdrop-dim")) >= 0.94;
-      if (id === "sound") {
-        /* The page's own copy of the module, at the address it loaded. */
-        const url = performance.getEntriesByType("resource").map((r) => r.name).find((n) => /\/engine\/sounds\.js/.test(n)) || "/assets/js/engine/sounds.js";
-        const S = await import(url);
-        const s = S.getSoundPrefs();
-        return s.theme === "thock" && s.volume === 0.75;
-      }
-      if (id === "font") return root.getAttribute("data-typing-font-id") === "fira-code" && root.style.getPropertyValue("--fs-typing").trim() === "2.4rem";
-      if (id === "readouts") return live.getAttribute("data-show-wpm") === "true" && live.getAttribute("data-show-acc") === "true" && live.getAttribute("data-style") === "bar" && live.getAttribute("data-show-avg") === "true";
-      if (id === "look") return ["word", "flip", "colorful", "smooth"].every((t) => (stage.getAttribute("data-look") || "").split(" ").includes(t));
-      return true;
-    }, id);
-    chk(shown, `E. ${LABELS[n]}: the change is on the page at once`);
-    /* Escape: the list first, then the menu. (Left, from the first
-       item: in a row of short choices it moves along the row.) */
-    if (n === 3) {
-      await p.keyboard.press("ArrowLeft");
-      const along = await p.evaluate(() => document.activeElement.dataset.qsId);
-      chk(along === "size:1.8", "E. Typing font and size: in a row of sizes, Left moves to the size before", String(along));
-      await p.keyboard.press("Home");
-    }
-    await p.keyboard.press(n === 3 ? "ArrowLeft" : "Escape");
-    await p.waitForTimeout(100);
-    const esc1 = await p.evaluate((id) => ({ menu: !document.getElementById("tt-more-menu").hidden, list: !document.getElementById(`tt-qs-${id}-list`).hidden, focus: document.activeElement.id, exp: document.getElementById("tt-qs-" + id).getAttribute("aria-expanded") }), id);
-    chk(esc1.menu && !esc1.list && esc1.focus === "tt-qs-" + id && esc1.exp === "false", `E. ${LABELS[n]}: ${n === 3 ? "Left" : "Escape"} closes the list and goes back to its item`, JSON.stringify(esc1));
-    await p.keyboard.press("Escape");
-    await p.waitForTimeout(150);
-    const esc2 = await p.evaluate(() => ({ menu: !document.getElementById("tt-more-menu").hidden, focus: document.activeElement.id }));
-    chk(!esc2.menu && esc2.focus === "tt-more", `E. ${LABELS[n]}: Escape again closes the menu, back on More`, JSON.stringify(esc2));
-    if (id === "keyboard" || id === "pace") {
-      await p.waitForTimeout(400);
-      const drawn = await p.evaluate((id) => id === "keyboard" ? !document.getElementById("tt-live-keyboard").hidden && document.getElementById("tt-live-keyboard").getBoundingClientRect().height > 0 : !!window.__ttPaceCaret, id);
-      chk(drawn, `E. ${LABELS[n]}: once the menu closes, the test is drawn again with it`);
-    }
-  }
-  /* Tab closes the menu from a list. */
-  await p.focus("#tt-more");
-  await p.keyboard.press("Enter");
-  await p.waitForTimeout(100);
-  await p.focus("#tt-qs-look");
-  await p.keyboard.press("ArrowRight");
-  await p.keyboard.press("Tab");
-  await p.waitForTimeout(100);
-  chk(await p.evaluate(() => document.getElementById("tt-more-menu").hidden), "E. Tab closes the menu, from inside a list");
-  /* A mouse click on an item opens it; a click on it again closes it. */
-  await p.click("#tt-more");
-  await p.click("#tt-qs-sound");
-  await p.waitForTimeout(100);
-  const c1 = await p.evaluate(() => document.getElementById("tt-qs-sound").getAttribute("aria-expanded"));
-  await p.click("#tt-qs-sound");
-  await p.waitForTimeout(100);
-  const c2 = await p.evaluate(() => ({ exp: document.getElementById("tt-qs-sound").getAttribute("aria-expanded"), menu: !document.getElementById("tt-more-menu").hidden }));
-  chk(c1 === "true" && c2.exp === "false" && c2.menu, "E. a click opens a list, and a click on its item closes it again", JSON.stringify({ c1, c2 }));
-  await p.keyboard.press("Escape");
-
-  /* Settings shows every change on its next visit. */
-  await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
-  await p.waitForSelector("#pref-background");
+  await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return !d || !d.open; }, null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(500);
-  const s = await p.evaluate(() => {
-    const v = (id) => document.getElementById(id).value, c = (id) => document.getElementById(id).checked;
-    const card = document.querySelector('.theme-card[data-theme-id="dark"] .theme-card__pick');
-    return { theme: card && card.getAttribute("aria-pressed"), themeName: (document.getElementById("settings-theme-name") || {}).textContent, bg: v("pref-background"), dim: v("pref-backgroundDim"), dimRow: !document.getElementById("pref-backgroundDim-row").hidden,
-      sound: v("pref-soundTheme"), vol: v("pref-soundVolume"), font: v("pref-typingFont"), size: v("pref-fontSize"), sizeOut: document.getElementById("pref-fontSize-out").textContent,
-      speed: c("set-live-wpm"), acc: c("pref-showLiveAccuracy"), avg: v("pref-showAverage"), style: v("pref-liveStyle"), kb: c("pref-showVirtualKeyboard"), kbm: v("pref-keyboardMode"),
-      word: v("pref-highlightWord"), flip: c("pref-flipColors"), colorful: c("pref-colorfulWords"), smooth: c("pref-smoothLines"), pace: v("pref-paceCaret"), paceWpm: v("pref-paceCaretWpm") };
-  });
-  const want = { theme: "true", themeName: "Dark", bg: "twilight", dim: "strong", dimRow: true, sound: "thock", vol: "75", font: "fira-code", size: "2.4", sizeOut: "2.4 rem", speed: true, acc: true, avg: "both", style: "bar", kb: true, kbm: "react", word: "current", flip: true, colorful: true, smooth: true, pace: "custom", paceWpm: "65" };
-  const off = Object.keys(want).filter((k) => s[k] !== want[k]);
-  chk(off.length === 0, "E. Settings shows every change made in Quick settings", off.length ? JSON.stringify(Object.fromEntries(off.map((k) => [k, [s[k], want[k]]]))) : "");
-  await ctx.close();
-}
-{
-  /* The same choices made in Settings write the very same fields. */
-  const { ctx, p } = await fresh(DESK);
-  await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
-  await p.waitForSelector("#pref-background");
-  await p.waitForTimeout(400);
-  await p.click('.theme-card[data-theme-id="dark"] .theme-card__pick');
-  await p.waitForTimeout(300);
-  for (const [id, v] of [["pref-background", "twilight"], ["pref-backgroundDim", "strong"], ["pref-soundTheme", "thock"], ["pref-typingFont", "fira-code"], ["pref-showAverage", "both"], ["pref-liveStyle", "bar"], ["pref-keyboardMode", "react"], ["pref-paceCaret", "custom"], ["pref-highlightWord", "current"]]) {
-    await p.selectOption("#" + id, v);
-  }
-  await p.evaluate(() => {
-    const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
-    set("pref-soundVolume", "75"); set("pref-fontSize", "2.4"); set("pref-paceCaretWpm", "65");
-  });
-  for (const id of ["set-live-wpm", "pref-showLiveAccuracy", "pref-showVirtualKeyboard", "pref-flipColors", "pref-colorfulWords", "pref-smoothLines"]) {
-    await p.evaluate((id) => { const e = document.getElementById(id); if (!e.checked) { e.checked = true; e.dispatchEvent(new Event("change", { bubbles: true })); } }, id);
-  }
-  await p.waitForTimeout(300);
-  const now = await prefsNow(p);
-  const viaSettings = Object.fromEntries(Object.keys(quickWrote).filter((k) => k !== "__speed").map((k) => [k, now.prefs[k]]));
-  const quick = Object.fromEntries(Object.entries(quickWrote).filter(([k]) => k !== "__speed"));
-  const differ = Object.keys(quick).filter((k) => JSON.stringify(quick[k]) !== JSON.stringify(viaSettings[k]));
-  chk(differ.length === 0 && Object.keys(quick).length >= 17, `E. Settings, making the same choices, writes the same ${Object.keys(quick).length} fields with the same values`, differ.length ? JSON.stringify(Object.fromEntries(differ.map((k) => [k, [quick[k], viaSettings[k]]]))) : "");
-  chk(now.speed === true && quickWrote.__speed === true, "E. and live speed, kept in the profile's settings with its stamp, the same way");
+  await ready(p);
+  chk(await targetText(p) === words, "E. closed, the test is still there, with the same words");
   await ctx.close();
 }
 
@@ -515,16 +375,9 @@ console.log("\nF. During a run");
   await p.waitForTimeout(500);
   await p.tap("#tt-more");
   await p.waitForTimeout(250);
-  const r = await p.evaluate(() => ({ open: !document.getElementById("tt-more-menu").hidden, group: getComputedStyle(document.getElementById("tt-qs")).display, labels: [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => i.textContent.trim()), running: window.__tt.running, paused: !!window.__tt._pauseAt }));
-  chk(r.open && r.group === "none" && !r.labels.includes("Theme") && r.labels.includes("Pause") && r.labels.includes("End test"), "F. More opens as it did, without Quick settings", JSON.stringify(r.labels));
+  const r = await p.evaluate(() => ({ open: !document.getElementById("tt-more-menu").hidden, labels: [...document.querySelectorAll("#tt-more-menu .more-menu__item")].filter((i) => i.getClientRects().length).map((i) => i.textContent.trim()), running: window.__tt.running, paused: !!window.__tt._pauseAt }));
+  chk(r.open && r.labels.join(", ") === "Pause, End test, Auto-advance, Tape, Settings, Search, Guide, Send feedback", "F. More opens during a run, with the same rows (Search too, on a phone)", JSON.stringify(r.labels));
   chk(r.running && !r.paused, "F. and opening it neither pauses nor ends the run", JSON.stringify(r));
-  await p.tap("#tt-more");
-  await p.waitForTimeout(150);
-  await p.evaluate(() => window.ttFinish());
-  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
-  await p.tap("#tt-more");
-  await p.waitForTimeout(250);
-  chk(await p.evaluate(() => getComputedStyle(document.getElementById("tt-qs")).display !== "none"), "F. after the run Quick settings is back");
   await ctx.close();
 }
 
@@ -549,22 +402,6 @@ for (const theme of ["light", "dark"]) {
   chk(m0.l >= 0 && m0.r <= m0.vw + 0.5 && m0.sw <= m0.cw + 1 && m0.page <= m0.vw && m0.t >= m0.header - 0.5 && m0.b <= m0.vh + 0.5, `G. 320 px, ${theme}: the menu fits the screen, under the header`, JSON.stringify(m0));
   chk(m0.sh <= m0.ch || /auto|scroll/.test(m0.oy), `G. 320 px, ${theme}: what does not fit scrolls within the menu`, JSON.stringify({ sh: m0.sh, ch: m0.ch, oy: m0.oy }));
   chk(m0.small.length === 0 && m0.cut.length === 0, `G. 320 px, ${theme}: every row is 44 px or more, and no label is cut off`, JSON.stringify({ small: m0.small, cut: m0.cut }));
-  for (const id of ITEMS) {
-    await p.evaluate(() => { document.getElementById("tt-more-menu").scrollTop = 1e6; });
-    await p.tap("#tt-qs-" + id);
-    await p.waitForTimeout(200);
-    const m1 = await measure();
-    const bad = !(m1.l >= 0 && m1.r <= m1.vw + 0.5 && m1.sw <= m1.cw + 1 && m1.page <= m1.vw && m1.small.length === 0 && m1.cut.length === 0 && m1.b <= m1.vh + 0.5);
-    chk(!bad, `G. 320 px, ${theme}: ${id} opens in a list that fits, with 44 px rows`, bad ? JSON.stringify(m1) : "");
-    if (id === "theme") {
-      await p.tap('[data-qs-id="theme:dracula"]');
-      await p.waitForTimeout(500);
-      const t = await p.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), open: !document.getElementById("tt-more-menu").hidden, checked: document.querySelector('[data-qs-id="theme:dracula"]').getAttribute("aria-checked") }));
-      chk(t.theme === "dracula" && t.open && t.checked === "true", `G. 320 px, ${theme}: a tap on a favorite puts it on and marks it`, JSON.stringify(t));
-    }
-    await p.tap("#tt-qs-" + id);
-    await p.waitForTimeout(100);
-  }
   await ctx.close();
 }
 for (const [w, h] of [[1024, 768], [1440, 900], [800, 600]]) {
@@ -573,11 +410,10 @@ for (const [w, h] of [[1024, 768], [1440, 900], [800, 600]]) {
   await ready(p);
   await p.click("#tt-more");
   await p.waitForTimeout(250);
-  for (const id of ["", "background", "sound", "font", "readouts"]) {
-    if (id) { await p.click("#tt-qs-" + id); await p.waitForTimeout(150); }
-    const m = await p.evaluate(() => { const m = document.getElementById("tt-more-menu"); const r = m.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, vw: innerWidth, vh: innerHeight, sw: m.scrollWidth, cw: m.clientWidth, page: document.documentElement.scrollWidth }; });
-    chk(m.l >= 0 && m.r <= m.vw && m.b <= m.vh && m.sw <= m.cw + 1 && m.page <= m.vw, `G. ${w}x${h}: the menu${id ? " with " + id + " open" : ""} stays inside the window`, JSON.stringify(m));
-    if (id) { await p.click("#tt-qs-" + id); await p.waitForTimeout(100); }
+  {
+    const m = await p.evaluate(() => { const m = document.getElementById("tt-more-menu"); const r = m.getBoundingClientRect(); const rows = [...m.querySelectorAll(".more-menu__item")].filter((i) => i.getClientRects().length); return { l: r.left, r: r.right, t: r.top, b: r.bottom, vw: innerWidth, vh: innerHeight, sw: m.scrollWidth, cw: m.clientWidth, page: document.documentElement.scrollWidth, minH: Math.min(...rows.map((i) => i.getBoundingClientRect().height)), search: rows.some((i) => i.id === "tt-search") }; });
+    chk(m.l >= 0 && m.r <= m.vw && m.b <= m.vh && m.sw <= m.cw + 1 && m.page <= m.vw, `G. ${w}x${h}: the menu stays inside the window`, JSON.stringify(m));
+    chk(m.minH >= 44 && !m.search, `G. ${w}x${h}: every row is 44 px or more, and Search is left to the header`, JSON.stringify({ minH: m.minH, search: m.search }));
   }
   await ctx.close();
 }

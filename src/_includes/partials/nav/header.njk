@@ -1,19 +1,24 @@
-{#- The header (plans/navigation.md, sections 5 and 6).
+{#- The header (plans/navigation.md, sections 5 and 6; plans/quiet.md,
+    decisions 5 and N6).
 
     From 768 px: the mark and the name, three section buttons (Practice,
-    Learn, Library), then the tools at the right: Search, the light and
-    dark switch, Settings and You (the owner's request of 7 November
-    2026: You and Settings as buttons at the top right). Each section
-    button, You included, opens a panel of links on click, never on
-    hover (the disclosure pattern: a button that shows a list of links,
-    not an ARIA menu). Settings is a link that opens Settings over the
-    page (panel-links.js), so You's panel leaves it out. Below 768 px:
-    the mark, the typing test's controls on the pages that have one, and
-    a Menu button only where the bottom bar is not showing (in landscape
-    and on short screens); the bar's Menu tab is the menu button
-    otherwise. Search, Settings and You are not in a phone's header:
-    they are in the Menu, the bar and the test's More menu (the owner's
-    request of 1 November 2026).
+    Learn, Library), or four with accounts on (Compete, after Library),
+    then two tools at the right and no more: Search and You (N6, the
+    owner's answer of 13 November 2026, which reverses the requests of
+    7 and 13 November for buttons of their own). Each section button,
+    You included, opens a panel of links on click, never on hover (the
+    disclosure pattern: a button that shows a list of links, not an
+    ARIA menu). You's panel also holds what the header's own buttons
+    used to: Settings (a link, which opens Settings over the page,
+    panel-links.js), then Sound and Dark theme, each a switch that one
+    press works, and under each a link to its group in Settings, where
+    everything the old Sound and Theme panels offered still is.
+
+    Below 768 px: the mark and the name, Search, and the Menu button at
+    the top right, which opens the phone menu (decision 5). On the pages
+    with a typing test, the test's controls take the middle of the row,
+    the name gives way to them, and Search is in the menu. There is no
+    Sign in button: the Account row of the You page is the way in (N7).
 
     The header never fades or scrolls away, during a run or otherwise:
     letting it go moved the page when a run began.
@@ -23,12 +28,15 @@
     browser for the practice addresses whose query decides
     (assets/js/nav-current.js). -#}
 {%- set here = navigation.sectionOf(page.url) -%}
-{#- A page a header button of its own opens (/settings/) marks that
-    button, not the section around it. -#}
-{%- set onButton = navigation.headerButtonFor(page.url) -%}
-{#- A section's panel: its groups of links, less any link the header
-    shows as a button of its own. `end` anchors it to its button's
-    right edge, for a button at the right of the header. -#}
+{#- A section's panel: its groups of links. `end` anchors it to its
+    button's right edge, for a button at the right of the header, and
+    adds the rows that follow You's links: the two switches and the
+    link under each. A switch is a button, so the panel stays open when
+    it is pressed; its class makes it one of the rows the arrow keys
+    move through (nav.js). Both switches are the phone menu's: Sound
+    is the preference soundMuted (util/sound-switch.js; nav.js works every
+    [data-sound-switch]), and Dark theme is main.js's toggleTheme, kept
+    in step by nav.js on every [data-theme-switch]. -#}
 {%- macro sectionPanel(s, url, end) -%}
           <div class="section-panel section-panel--{{ s.groups.length }}{% if end %} section-panel--end{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
             <div class="section-panel__groups">
@@ -38,17 +46,34 @@
                 <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
                 {%- endif %}
                 <ul class="section-panel__list" aria-labelledby="{% if g.label %}section-group-{{ s.id }}-{{ g.id }}{% else %}section-button-{{ s.id }}{% endif %}">
-                  {%- for i in g.items %}{% if not i.headerButton %}
+                  {%- for i in g.items %}
                   <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
-                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.href == "/settings/" %} id="header-settings"{% endif %}{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
                     {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
                   </li>
-                  {%- endif %}{% endfor %}
+                  {%- endfor %}
                 </ul>
               </div>
               {%- endfor %}
             </div>
+            {%- if end %}
+            <ul class="section-panel__list section-panel__list--tools" aria-label="Sound and theme">
+              <li class="section-panel__row">
+                <button type="button" class="section-panel__link section-panel__switch" id="header-sound" role="switch" aria-checked="false" data-sound-switch>
+                  <span>Sound</span><span class="switch__track" aria-hidden="true"></span>
+                </button>
+              </li>
+              <li class="section-panel__row"><a class="section-panel__link" href="/settings/#sound">Sound settings</a></li>
+              <li class="section-panel__row">
+                <button type="button" class="section-panel__link section-panel__switch" id="header-theme" role="switch" aria-checked="false" data-theme-switch
+                        onclick="window.toggleTheme && window.toggleTheme()">
+                  <span>Dark theme</span><span class="switch__track" aria-hidden="true"></span>
+                </button>
+              </li>
+              <li class="section-panel__row"><a class="section-panel__link" href="/settings/#theme">Look settings</a></li>
+            </ul>
+            {%- endif %}
           </div>
 {%- endmacro -%}
 <header class="site-header" id="site-header">
@@ -94,48 +119,21 @@
         <span class="header-search__label" aria-hidden="true">Search</span>
         <kbd class="header-search__key" aria-hidden="true" data-shortcut-key>Ctrl K</kbd>
       </button>
-      {#- Sound and Theme (release 21; header-panels.js): each opens a
-          small panel under it. The sun or moon shows the side on screen. -#}
-      <div class="header-pop" data-header-pop="sound">
-        <button type="button" class="header-button header-theme header-pop__button" id="header-sound" aria-label="Sound" data-tip="Sound" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-sound-panel">{% inlineSvg "volume-2" %}</button>
-        <div class="hpanel" id="header-sound-panel" role="dialog" aria-labelledby="hpanel-sound-title" hidden></div>
-      </div>
-      <div class="header-pop" data-header-pop="theme">
-        <button type="button" class="header-button header-theme header-pop__button" id="header-theme" aria-label="Theme" data-tip="Theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-theme-panel">
-          <span class="theme-toggle__moon">{% inlineSvg "moon" %}</span>
-          <span class="theme-toggle__sun">{% inlineSvg "sun" %}</span>
-        </button>
-        <div class="hpanel" id="header-theme-panel" role="dialog" aria-labelledby="hpanel-theme-title" hidden></div>
-      </div>
-      {#- Settings: a link, so a middle click opens it in a new tab; a plain
-          click opens it over the page (panel-links.js). Current on
-          /settings/ and while it is open over a page (nav.js). -#}
-      {%- for b in navigation.headerButtons %}
-      <a class="header-button header-link" id="header-{{ b.headerButton }}" href="{{ b.href }}" aria-label="{{ b.label }}" data-tip="{{ b.label }}" data-header-link{% if page.url == b.href %} aria-current="page"{% endif %}>{% inlineSvg b.headerButton %}</a>
-      {%- endfor %}
-      {#- Sign in, where accounts are on: a plain link to the Account card
-          (opens over the page, panel-links.js). Signed in, the same
-          button is the account button: account.js changes its name, and
-          the html attribute set in the head swaps its icon, so nothing
-          moves. -#}
-      {%- if site.accounts.enabled %}
-      <a class="header-button header-link header-signin" id="header-signin" href="/settings/#account-card" aria-label="Sign in" data-tip="Sign in" data-header-signin>
-        <span class="header-signin__in">{% inlineSvg "log-in" %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>
-      </a>
-      {%- endif %}
       {#- You: its section's panel from an icon button, anchored to the
           button's right edge. -#}
       {%- for s in navigation.sections %}{% if s.tool %}
       <div class="section-nav__item header-tool" data-section="{{ s.id }}">
         <button type="button" class="header-button header-tool__button" id="section-button-{{ s.id }}" aria-label="{{ s.label }}" data-tip="{{ s.label }}"
                 aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
-                {% if here == s.id and not onButton %}aria-current="true"{% endif %}
+                {% if here == s.id %}aria-current="true"{% endif %}
                 {% if s.id == "you" %}data-you-button{% endif %}>
           {%- if s.id == "you" and site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg s.icon %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg s.icon %}{% endif %}
         </button>
 {{ sectionPanel(s, page.url, true) }}
       </div>
       {%- endif %}{% endfor %}
+      {#- The phone menu's button, below 768 px (nav.js opens the menu
+          from every [data-menu-open] and says so on it). -#}
       <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
               aria-expanded="false" aria-controls="phone-menu" data-menu-open>
         {% inlineSvg "menu" %}

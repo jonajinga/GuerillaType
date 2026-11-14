@@ -90,7 +90,7 @@ async function blockD3(on) {
    record shape, so a schema change breaks this loudly instead of
    letting it test a shape the app no longer uses. */
 async function seed(bg, tg, opts = {}) {
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#bigram-chord-svg", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForTimeout(300);
@@ -282,7 +282,7 @@ console.log("\n## The trigram store is fed by real typing, not only by this scri
     `recorded ${Object.keys(got).length} vs typed ${wantKeys.length}`);
 
   // End to end: the session that was just typed reaches the chart.
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#bigram-chord-svg", { waitUntil: "domcontentloaded" });
   await p.waitForSelector("#bigram-chord-svg[data-renderer]", { timeout: 20000 });
   await p.waitForTimeout(400);
   const live = await readChart();
@@ -423,7 +423,7 @@ console.log("\n## Anti-vacuity — the chart follows the data, it is not a fixed
 
 console.log("\n## The section is reachable from the nav and the search index");
 {
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#bigram-chord-svg", { waitUntil: "domcontentloaded" });
   const dup = await p.evaluate(() => {
     const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
     return ids.filter((id, i) => ids.indexOf(id) !== i);

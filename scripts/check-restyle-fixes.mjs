@@ -175,16 +175,22 @@ for (const theme of THEMES) {
   const bg = await p.evaluate((ids) => Object.fromEntries(ids.map((id) => {
     const el = document.getElementById(id);
     return [id, el ? getComputedStyle(el).backgroundColor : "MISSING"];
-  })), ["profile-select", "theme-builder-paste", "set-language", "set-layout", "pref-typingFont", "set-caret"]);
+  })), ["profile-select", "theme-builder-paste", "theme-builder-name", "set-language", "set-layout", "pref-typingFont", "set-caret"]);
   /* Since 31 October 2026 every field carries the flat look's tinted fill
      (plans/app.md, decision 3). What F9 guards is unchanged: these two
      fields look like their siblings. */
-  chk(bg["set-language"] !== "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: an ordinary field (#set-language) has the field fill, so the fill is a real signal here`, bg["set-language"]);
-  chk(bg["profile-select"] === bg["set-language"], `/settings/ [${theme}] F9: #profile-select has the same fill as its siblings`, bg["profile-select"]);
-  chk(bg["theme-builder-paste"] === bg["set-language"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as its siblings`, bg["theme-builder-paste"]);
+  /* A list is the value of a grouped-list row now (plans/quiet.md,
+     decision 3), with no fill of its own, and a field you type in keeps
+     the tinted fill. So #profile-select is held to the other lists, and
+     #theme-builder-paste to the fields you type in. */
+  chk(bg["theme-builder-name"] !== "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: a field you type in (#theme-builder-name) has the field fill, so the fill is a real signal here`, bg["theme-builder-name"]);
+  chk(bg["profile-select"] === bg["set-language"], `/settings/ [${theme}] F9: #profile-select looks like the other lists (#set-language)`, bg["profile-select"]);
+  chk(bg["theme-builder-paste"] === bg["theme-builder-name"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as the other fields you type in`, bg["theme-builder-paste"]);
 
-  const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /The rest of the site stays in/i.test(t)) || "");
-  chk(hint.length > 0, `/settings/ [${theme}] the typing-font hint sentence is present`, hint.slice(0, 80));
+  /* The sentence left the Settings page for the guide with the other
+     hints (plans/quiet.md, decision 3); what it must say is unchanged. */
+  const hint = ((await import("node:fs")).readFileSync(new URL("../src/_includes/partials/guide/settings.md", import.meta.url), "utf8").match(/[^.]*The rest of the site stays in[^.]*\./) || [""])[0];
+  chk(hint.length > 0, `/guide/ [${theme}] the typing-font sentence is present`, hint.slice(0, 80));
   chk(!/Lora/i.test(hint), `/settings/ [${theme}] the hint no longer names a font that isn't served`, hint);
   chk(/EB Garamond/i.test(hint), `/settings/ [${theme}] the hint names the font actually served`, hint);
 

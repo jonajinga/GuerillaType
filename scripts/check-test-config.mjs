@@ -40,7 +40,7 @@
         early end, a Repeat, a pause, a timed test left idle for its
         last 5 seconds, a test under 10 words, Practice my mistakes, a
         challenge and zen are saved, carry the reason, and set none,
-        and the card says why in place of "Saved to this profile". A
+        and the card says why in a line above the numbers. A
         run keeps its setup, and a word test longer than its list still
         has every word.
      Q. A best for each quote: a counted quote test sets its length's
@@ -59,6 +59,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+import { openOptions } from "./lib/test-bar.mjs";
 
 const TASK = "test-config";
 const PORT = Number(process.env.PORT)
@@ -387,7 +388,8 @@ await open("/practice/?mode=words&words=100");
 {
   const plain = await target();
   chk(/^[a-z ]+$/.test(plain), "J. default: a words test is lower-case words and nothing else");
-  chk(await page.isVisible("#tt-punct") && await page.isVisible("#tt-nums"), "J. both toggles are in the practice bar for a words test");
+  await openOptions(page);
+  chk(await page.isVisible("#tt-punct") && await page.isVisible("#tt-nums"), "J. both switches are in the test bar's Options for a words test");
   await page.click("#tt-punct");
   await until((old) => window.__tt.target !== old, plain);
   const p = await target();
@@ -396,10 +398,11 @@ await open("/practice/?mode=words&words=100");
   await page.click("#tt-nums");
   await until((old) => window.__tt.target !== old, p);
   chk(/\d/.test(await target()), "J. numbers: digits appear");
-  chk(await page.getAttribute("#tt-punct", "aria-pressed") === "true", "J. the toggle shows as on");
+  chk(await page.getAttribute("#tt-punct", "aria-checked") === "true", "J. the switch shows as on");
 }
 await open("/practice/?mode=quote");
-chk(await page.isHidden("#tt-punct") && await page.isHidden("#tt-nums"), "J. the toggles are hidden for a quote, where they do nothing");
+await openOptions(page);
+chk(await page.isHidden("#tt-punct") && await page.isHidden("#tt-nums"), "J. the switches are hidden for a quote, where they do nothing");
 
 // ================================================================== K
 console.log("\nK. practice my mistakes");
@@ -530,17 +533,23 @@ await page.waitForFunction(() => { const c = document.getElementById("settings-c
   chk(p.stopOnError === "word" && p.difficulty === "expert" && p.minAcc === 95, "O. the controls write the profile", JSON.stringify([p.stopOnError, p.difficulty, p.minAcc]));
   chk(!(await page.isChecked("#pref-stopOnError")), "O. and the old switch follows the select (word is not letter)");
 }
-/* Test rules, beside the test: the same fields, the same runs. */
+/* Settings opened over the test (Customize, in Test rules, opens it at
+   Typing test): the same fields, the same runs. The rules have one
+   home, so they are set there (plans/quiet.md, S7). */
 await open(WORDS);
 {
+  await openOptions(page);
   await page.click("#tt-rules");
   await seen("#tt-rules-dialog[open]");
-  await page.check('#tt-rules-dialog input[name="stopOnError"][value="letter"]');
-  await page.check('#tt-rules-dialog input[name="confidenceMode"][value="max"]');
+  await page.click("#tt-rules-customize");
+  await page.waitForSelector("dialog[open] #pref-stopOnErrorMode", { state: "attached", timeout: 15000 });
+  await page.waitForFunction(() => (document.querySelector("dialog[open] #settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.selectOption("dialog[open] #pref-stopOnErrorMode", "letter", { force: true });
+  await page.selectOption("dialog[open] #pref-confidenceMode", "max", { force: true });
   await page.keyboard.press("Escape");
   await until(() => window.__tt && window.__tt.freedom === false);
   const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
-  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Test rules writes the very fields Settings writes, as Settings writes them", JSON.stringify([p.stopOnError, p.confidenceMode]));
+  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Settings, opened from Test rules over the test, writes the fields, and the test takes them when it closes", JSON.stringify([p.stopOnError, p.confidenceMode]));
   const t = await target();
   await type(wrongFor(t[0]));
   chk(await eng("e.cursor") === 0 && await eng("e.errors") === 1, "O. letter, chosen there: the caret waits for the right key, as in B");
@@ -585,7 +594,7 @@ console.log("\nP. what sets a best");
   let r = await lastRun();
   chk(!!r && r.mode === "words" && r.noBest === null, "P. a 10-word test typed to its end counts", JSON.stringify(r));
   chk(await badge() === "New personal best", "P. and the card says it set a personal best", await badge());
-  chk(await line() === null && /^Saved to this profile/.test(await page.textContent("#tt-results .results__sub")), "P. with the usual saved line");
+  chk(await line() === null && !(await page.$("#tt-results .results__sub")), "P. with no line above the numbers: a run that counts needs none");
   const set = await bests();
   chk(set !== JSON.stringify({ tests: null, modes: null, best: 0 }) && JSON.parse(set).best > 0, "P. and the profile holds the best", set);
 

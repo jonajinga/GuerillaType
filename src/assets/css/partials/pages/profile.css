@@ -1,0 +1,113 @@
+/* The You pages and the public profile (plans/quiet.md, phase 6, P1 to
+   P6; the profiles board): /you/account/, its Passkeys page,
+   /you/friends/, /you/page/ and /u/<handle>. It rides in the "profile"
+   and "leaderboards" bundles after their own partials. The rows are the
+   grouped list, the title is the page title block, the dialogs are the
+   dialog; a person's disc and row are in components/social.css. Only
+   each page's own layout is here. */
+
+/* Hidden means hidden: a list that is a flex box would show anyway. */
+.you-page [hidden],.u-profile [hidden]{display:none !important}
+/* A row that is the list's own <li>, where the row holds controls. */
+.glist__rows > li.glist__row{padding:6px var(--space-3) 6px var(--space-4)}
+/* ---- the You pages: one centered column, as a section page is ---- */
+.you-page{--page-col:34rem;--btn-small-h:34px;width:100%;max-width:var(--page-col);margin-inline:auto}
+.you-page .page-title{margin-bottom:var(--space-4)}
+.you-notice{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-0)}
+.you-notice[data-kind="error"]{color:var(--bad)}
+/* The ways to sign in: three buttons, one under another. */
+.you-signin{display:flex;flex-direction:column;gap:var(--space-2)}
+.you-signin .btn{min-height:var(--tap-target)}
+/* A field and its button in one row. */
+.you-field{gap:var(--space-2);padding-block:5px}
+.you-field input{flex:1 1 auto;min-width:0;width:auto;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;box-shadow:none}
+.you-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.you-field input::placeholder{color:var(--fg-2)}
+.you-over{margin:0 0 2px}
+.you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+/* Delete account stands apart from the rest. */
+.you-apart{margin-top:var(--space-4)}
+/* A question sync asks: the words, then its buttons under them. */
+.you-asks{margin-top:var(--space-2)}
+.you-ask{flex-direction:column;align-items:stretch;gap:var(--space-2);padding-block:var(--space-3)}
+.you-ask p{margin:0;line-height:1.4}
+.you-ask__acts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-2);padding-block:5px}
+/* Fuller help, in a dialog: a term and what it means. */
+.you-help{margin:0;display:flex;flex-direction:column;gap:var(--space-3);font-size:var(--fs-200);line-height:1.5}
+.you-help > div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:var(--space-3)}
+.you-help dt{color:var(--fg-2)}
+.you-help dd{margin:0}
+.you-page .glist__row > select{min-height:var(--tap-target)}
+.friends__list[hidden]{display:none}
+.you-page .seg{margin-bottom:var(--space-2)}
+
+/* ---- the public profile (P1, P2, P6) ---- */
+.u-profile{--btn-small-h:34px;width:100%;max-width:34rem;margin-inline:auto;font-family:var(--font-sans)}
+.u-profile__missing{text-align:center;padding:var(--space-7) 0}
+.u-head{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin:0 0 var(--space-5);text-align:center}
+.u-head__handle{margin:var(--space-2) 0 0;max-width:100%;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.u-head__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-1) var(--space-2)}
+.u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1)}
+.u-head__badges[hidden]{display:none}
+.u-chip{padding:2px var(--space-2);border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-1);font-size:var(--fs-100);line-height:1.5}
+.u-head__acts{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
+.u-head__follow{min-width:9rem}
+.u-head__follow[aria-pressed="true"]{background:var(--bg-2);color:var(--fg-0)}
+.u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
+/* The figures: Inter with tabular figures (P6), the unit small beside. */
+.u-figs{display:flex;justify-content:center;gap:var(--space-2) var(--space-5);width:100%;margin:var(--space-4) 0 0}
+.u-fig{display:flex;flex-direction:column;align-items:center;min-width:0}
+.u-fig[hidden]{display:none}
+.u-fig dd{order:0;margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.u-fig dd small,.u-run__speed small{font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
+.u-fig dt{order:1;display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-100);color:var(--fg-2);white-space:nowrap}
+.u-fig__check .icon,.u-title__note .icon{width:14px;height:14px}
+.u-fig__check{display:inline-flex}
+.u-fig__check[hidden]{display:none}
+
+/* A group's title with a note at its right. */
+.u-title{display:flex;align-items:center;gap:var(--space-2);min-height:20px}
+.u-title .glist__title{flex:1 1 auto}
+.u-title__note{display:inline-flex;align-items:center;gap:4px;padding-right:var(--space-4);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.u-title .info-btn{margin-left:calc(var(--space-4) * -1)}
+.u-body [data-u-part][hidden]{display:none}
+/* A verified run: the test and its accuracy, the speed, Watch. */
+.u-run{padding-block:5px}
+.u-run__speed{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.u-run__speed strong{font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.u-bests__watch{flex:none;gap:6px}
+.u-bests__watch .icon{width:14px;height:14px}
+.u-bests__watch-note{flex-basis:100%;font-size:var(--fs-200);color:var(--fg-1)}
+.u-run:has(.u-bests__watch-note){flex-wrap:wrap}
+/* The year as 52 weekly bars (P2). */
+.u-weeks{padding:var(--space-4) var(--space-4) var(--space-2)}
+.u-weeks__bars{display:flex;align-items:flex-end;gap:2px;height:56px}
+.u-weeks__bar{flex:1 1 0;min-width:0;border-radius:1px;background:var(--fg-0)}
+.u-weeks__bar[data-empty]{height:2px;background:var(--rule-soft)}
+.u-weeks__months{display:flex;justify-content:space-between;margin-top:var(--space-1);font-size:var(--fs-100);color:var(--fg-2)}
+/* The three pinned achievements, side by side. */
+.u-pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0;padding:var(--space-4) var(--space-3) var(--space-3);list-style:none}
+.u-pins[hidden] + .glist__row::before{display:none}
+.u-pins .u-badge{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:0;border:0;background:none;text-align:center}
+.u-pins .u-badge__name{font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.25}
+.u-fav{margin:0}
+.u-fav dt,.u-fav dd{margin:0}
+.u-fav dd{white-space:normal}
+.u-fav dd a{color:inherit}
+
+/* One level down: the dialogs. */
+.u-wide{width:min(44rem, 92vw)}
+.u-days{overflow-x:auto}
+.u-days .contrib__svg{min-width:44rem}
+
+/* On a computer the header is a column at the left and the lists are
+   beside it, as the board draws it. */
+@media (min-width:1024px){
+  .u-profile{max-width:60rem}
+  .u-card{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-7);align-items:start}
+  .u-head{position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));margin:0}
+  .u-figs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--sep)}
+}
+/* A name inside a row is a shade heavier than the row, not bold. */
+.you-page .glist__label strong{font-weight:var(--fw-medium)}

@@ -3,48 +3,61 @@ layout: layouts/base.njk
 title: "Dictation"
 description: "Your device reads a quote or a list of words aloud, a part at a time, and you type what you hear. The text stays hidden until the end."
 ---
-<header class="page__head">
-  <h1>Dictation</h1>
-  <p class="page__hint">Your device reads the text aloud, and you type what you hear.</p>
-</header>
-
-{# Dictation (plans/content-modes.md, section 3; release 26). The form
-   opens a quote or a word test with ?dictation=1
-   (pages/dictation-run.js); the script below builds the address and
-   says which voice will read. #}
-<div class="dictation">
-  <p>The text stays hidden until the end. A voice on your device reads it a part at a time, and says each part as you reach it. A letter shows once you type it right. A wrong letter shows as a red mark, without the letter. At the end the card shows the whole text, with each word that had a mistake underlined.</p>
-  <p>To hear a part again, press <strong>Say it again</strong>, or <kbd>Shift</kbd> <kbd>Enter</kbd>. If a word will not come, press <strong>Show the word</strong>, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, and the card counts it. Some words sound alike, and Show the word settles which one is meant.</p>
+{# Dictation (plans/content-modes.md, section 3; release 26), as a setup
+   page of the quiet redesign (plans/quiet.md, decisions 2 and 3): the
+   page opens on its controls, a grouped list, and how dictation works
+   is told in the guide, behind the information button. The form opens
+   a quote or a word test with ?dictation=1 (pages/dictation-run.js);
+   the script below builds the address and says which voice will read. #}
+<div class="section-page dictation">
+  <header class="page-title">
+    <h1 class="page-title__heading">Dictation</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#dictation" aria-label="About dictation">{% inlineSvg "info" %}</a>
+    </div>
+    <p class="page-title__lede">Your device reads the text aloud, and you type what you hear.</p>
+  </header>
 
   <form class="dictation__form" id="dictation-form">
-    <fieldset>
-      <legend>What to type</legend>
-      <label><input type="radio" name="text" value="quote:short" checked> A short quote</label>
-      <label><input type="radio" name="text" value="quote:medium"> A medium quote</label>
-      <label><input type="radio" name="text" value="quote:long"> A long quote</label>
-      <label><input type="radio" name="text" value="words:10"> 10 words</label>
-      <label><input type="radio" name="text" value="words:25"> 25 words</label>
-      <label><input type="radio" name="text" value="words:50"> 50 words</label>
-    </fieldset>
-    <fieldset>
-      <legend>Read to me</legend>
-      <label><input type="radio" name="by" value="sentence" checked> A sentence at a time, a long one cut every 12 words</label>
-      <label><input type="radio" name="by" value="words"> A few words at a time, five at most</label>
-    </fieldset>
-    <fieldset>
-      <legend>Punctuation and capitals</legend>
-      <label><input type="radio" name="marks" value="0" checked> Pass over them for me</label>
-      <label><input type="radio" name="marks" value="1"> I type them</label>
-    </fieldset>
-    <p class="dictation__voice" id="dictation-voice" role="status"></p>
-    <div class="dictation__go">
-      <button type="submit" class="btn btn--primary">Start dictation</button>
-      <button type="button" class="btn" id="dictation-sample">Hear the voice</button>
+    <button type="submit" class="btn btn--primary btn--big btn--block">Start dictation</button>
+    <div class="glist">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <label class="glist__row">
+            <span class="glist__label">Text</span>
+            <select name="text" id="dictation-text">
+              <option value="quote:short" selected>A short quote</option>
+              <option value="quote:medium">A medium quote</option>
+              <option value="quote:long">A long quote</option>
+              <option value="words:10">10 words</option>
+              <option value="words:25">25 words</option>
+              <option value="words:50">50 words</option>
+            </select>
+          </label>
+          <div class="glist__row" role="radiogroup" aria-labelledby="dictation-by-label">
+            <span class="glist__label" id="dictation-by-label">Read</span>
+            <span class="seg">
+              <label class="seg__opt"><input type="radio" name="by" value="sentence" checked><span>A sentence</span></label>
+              <label class="seg__opt"><input type="radio" name="by" value="words"><span>A few words</span></label>
+            </span>
+          </div>
+          <label class="glist__row">
+            <span class="glist__label">Type punctuation and capitals</span>
+            <span class="switch"><input type="checkbox" name="marks" value="1"><span class="switch__track"></span></span>
+          </label>
+        </div>
+        <p class="glist__footnote">A word list is always read a few words at a time.</p>
+      </div>
+      <section class="glist__group" aria-labelledby="dictation-voice-title">
+        <h2 class="glist__title" id="dictation-voice-title">Voice</h2>
+        <ul class="glist__rows">
+          <li><button type="button" class="glist__row" id="dictation-sample"><span class="glist__label">Hear the voice</span></button></li>
+          <li><a class="glist__row" href="/settings/#spoken-words"><span class="glist__label">Voice and speed</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        </ul>
+        <p class="glist__footnote dictation__voice" id="dictation-voice" role="status"></p>
+      </section>
     </div>
   </form>
-
-  <p>The quotes are in English. The words come from the word list chosen in the test bar and are read in that list's language, always a few words at a time, since a list has no sentences. A browser with no voice for a language says so and shows the text instead.</p>
-  <p>A voice says neither punctuation nor capitals. With both passed over, a run counts as assisted and keeps bests of its own. The speed of a dictation counts the time you spend listening. Only voices that run on your device are used, so the text never leaves it. Choose the voice and its speed in <a href="/settings/#spoken-words">Settings, under Spoken words</a>.</p>
 </div>
 
 <script type="module">

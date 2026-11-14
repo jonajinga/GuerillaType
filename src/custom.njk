@@ -3,8 +3,15 @@ layout: layouts/base.njk
 title: "Your texts"
 description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Markdown or plain-text file. Whole books work, read by chapter or in short parts, and they stay in this browser."
 ---
-<header class="page__head">
-  <h1>Your texts</h1>
+{#- The quiet redesign (plans/quiet.md, decisions 2 and 3): the page
+    opens on the box that takes a text. What a file may be, how chapters
+    are found, what is changed on the way and where texts are kept is
+    told in the guide, behind the information buttons. -#}
+<header class="page-title">
+  <h1 class="page-title__heading">Your texts</h1>
+  <div class="page-title__actions">
+    <a class="info-btn" href="/guide/#your-texts" aria-label="About your texts">{% inlineSvg "info" %}</a>
+  </div>
 </header>
 
 <section class="custom-form" aria-labelledby="add-text">
@@ -19,7 +26,7 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
     <div class="uploader__row">
       {# A real button, so the file picker can be reached by keyboard. #}
       <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
-      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. A whole book is fine. You can also drop a file on the box.</span>
+      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. Or drop a file on the box.</span>
     </div>
     <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
     <p class="uploader__over" aria-hidden="true">Drop the file to read it</p>
@@ -38,10 +45,10 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
     <h3 class="preview__heading" id="preview-heading">What you will type</h3>
     <p class="preview__stats" id="preview-stats"></p>
     <p class="preview__chapters-line" id="chapter-notice" hidden></p>
-    <div class="preview__view" role="group" aria-label="Show the text">
-      <div class="preview__switch" id="preview-switch">
-        <label><input type="radio" name="preview-by" value="chapter" checked> By chapter</label>
-        <label><input type="radio" name="preview-by" value="segment"> By segment</label>
+    <div class="preview__view">
+      <div class="seg preview__switch" id="preview-switch" role="radiogroup" aria-label="Show the text">
+        <label class="seg__opt"><input type="radio" name="preview-by" value="chapter" checked><span>By chapter</span></label>
+        <label class="seg__opt"><input type="radio" name="preview-by" value="segment"><span>By segment</span></label>
       </div>
       <label class="preview__pick-label" for="preview-pick"><span class="visually-hidden">Which part to show</span>
         <select id="preview-pick" class="preview__pick"></select>
@@ -106,8 +113,10 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
     list menu. Kept in this browser, like the texts below. Above the saved texts,
     which are drawn after load, so nothing here moves when they arrive. -#}
 <section class="word-lists" id="word-lists" aria-labelledby="word-lists-title">
-  <h2 id="word-lists-title">Your word lists</h2>
-  <p class="word-lists__lead">A list of your own words or phrases, typed in a time test or a word test like any of the site's word lists: shuffled, drawn at random, or in the order you wrote them, with punctuation and numbers if you like. Each list keeps its own personal bests. Your lists stay in this browser.</p>
+  <div class="word-lists__head">
+    <h2 id="word-lists-title">Your word lists</h2>
+    <a class="info-btn" href="/guide/#your-word-lists" aria-label="About your word lists">{% inlineSvg "info" %}</a>
+  </div>
   <form class="word-lists__form" id="wl-form" novalidate>
     <h3 class="word-lists__heading" id="wl-form-title">Make a word list</h3>
     <div class="field">
@@ -117,7 +126,7 @@ description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Ma
     <div class="field">
       <label for="wl-words">Words or phrases</label>
       <textarea id="wl-words" class="word-lists__box" spellcheck="false" aria-describedby="wl-words-hint wl-count"></textarea>
-      <span class="field__hint" id="wl-words-hint">Type or paste them, or add a plain text file. To keep the words of a phrase together, choose how below: one phrase on each line, or a | between phrases, as in <code>good morning | thank you | see you soon</code>.</span>
+      <span class="field__hint" id="wl-words-hint">To keep a phrase together, give it a line of its own or put a | between phrases, and say which below.</span>
       <span class="field__hint" id="wl-count" aria-live="polite"></span>
     </div>
     <div class="word-lists__row">

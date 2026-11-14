@@ -653,8 +653,13 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     chk(false, "P. SKIPPED — every assertion below needs the physical-keyboard row");
   } else {
     const rowText = (await kb.$eval("#pref-physicalKeyboard", (el) => el.closest(".settings__row").textContent)) || "";
-    chk(/physical keyboard/i.test(rowText) && /takes your keys at once/i.test(rowText) && !/auto-advance will work/i.test(rowText),
-      "P. and it explains what turning it on does", JSON.stringify(rowText.replace(/\s+/g, " ").trim().slice(0, 120)));
+    /* Since the Settings shell (14 November 2026) a row shows its name
+       and value, and its explanation is kept in util/settings-copy.js
+       for the guide and the information button. */
+    const copy = readFileSync(new URL("../src/assets/js/util/settings-copy.js", import.meta.url), "utf8");
+    const entry = (copy.split('"pref-physicalKeyboard": {')[1] || "").split("},")[0];
+    chk(/physical keyboard/i.test(rowText) && /takes your keys at once/i.test(entry) && !/auto-advance will work/i.test(entry),
+      "P. and its words explain what turning it on does", JSON.stringify(rowText.replace(/\s+/g, " ").trim().slice(0, 120)));
     chk(!(await kb.isChecked("#pref-physicalKeyboard")), "P. the row starts unchecked");
     await kb.$eval("#pref-physicalKeyboard", (el) => el.closest("label").click());
     await kb.waitForTimeout(200);

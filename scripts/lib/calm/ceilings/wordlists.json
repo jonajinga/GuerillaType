@@ -1,0 +1,12 @@
+{
+  "page": "/wordlists/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 127, "first": 14, "screens": 13.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 136, "first": 17, "screens": 12.5 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 128, "first": 15, "screens": 13.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 137, "first": 18, "screens": 12.5 }
+  }
+}

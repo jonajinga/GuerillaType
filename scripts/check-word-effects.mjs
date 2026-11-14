@@ -311,19 +311,11 @@ console.log("G. The setting");
   await page.fill("#settings-search", "");
   const kept = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); return { preset: s.capturePreset(m.getActive(), "time-30", false, new Date().toISOString()).preferences.wordEffect, file: m.settingsFile().preferences.wordEffect }; });
   chk(kept.preset === "burn" && kept.file === "burn", "G. a preset and a settings file keep it", JSON.stringify(kept));
-  /* Quick settings, in the test's More menu. */
-  await setPrefs({ wordEffect: "keep" });
+  /* Set, a test opens with it, and the next word typed fades. (Quick
+     settings set it from the test's More menu until 13 November 2026.) */
+  await setPrefs({ wordEffect: "fade" });
   await openPractice("/practice/?mode=time&duration=30");
-  await page.click("#tt-more");
-  await page.waitForSelector("#tt-qs-look", { state: "visible" });
-  await page.click("#tt-qs-look");
-  await page.waitForSelector('[data-qs-id="wfx:fade"]', { state: "visible" });
-  await page.click('[data-qs-id="wfx:fade"]');
-  await page.waitForTimeout(100);
-  const q = await page.evaluate(async () => ({ pref: (await import("/assets/js/profiles.js")).getActive().preferences.wordEffect, stage: document.getElementById("tt-stage").getAttribute("data-word-fx") }));
-  chk(q.pref === "fade" && q.stage === "fade", "G. Quick settings > How the text looks sets it, on the page at once", JSON.stringify(q));
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
+  chk(await page.evaluate(() => document.getElementById("tt-stage").getAttribute("data-word-fx")) === "fade", "G. set to Fade, the test opens with it");
   const first = (await target()).split(" ")[0];
   await page.focus("#tt-input").catch(() => {});
   await page.keyboard.type(first + " ", { delay: 30 });

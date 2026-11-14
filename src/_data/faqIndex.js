@@ -2,7 +2,8 @@
    somebody chooses "Ask a question", the page offers the three most like
    what they are typing (pages/contact-boot.js).
 
-   Read from src/guide.md at build time, so the list can never drift from
+   Read from src/guide.md at build time, with each section's part in its
+   place (scripts/lib/page-source.mjs), so the list can never drift from
    the page. The FAQ became the guide's "Questions and answers" on
    8 November 2026, and its other answers joined the sections they
    repeated, so every heading of the guide is a candidate: the questions
@@ -13,11 +14,8 @@
    otherwise the one auto-toc.js gives it on the page (the same slug),
    so /guide/#<anchor> lands on it. `level` is 2 for a section and 3
    for a part of one; the site map lists the sections. */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { pageSource } from "../../scripts/lib/page-source.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const accounts = process.env.GT_ACCOUNTS === "1";
 
 const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
@@ -50,7 +48,7 @@ function forThisBuild(md) {
 }
 
 export default function () {
-  const md = forThisBuild(readFileSync(resolve(here, "..", "guide.md"), "utf8"));
+  const md = forThisBuild(pageSource("src/guide.md"));
   const heads = [];
   for (const line of md.split("\n")) {
     let m = /^(#{2,3}) (.+)$/.exec(line);

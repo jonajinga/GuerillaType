@@ -5,7 +5,7 @@
    every word keeps its contrast over any picture at that dimming; with
    no dimming (None) the text gets a thin edge instead, below. */
 .backdrop{
-  position:fixed;inset:0;z-index:-1;
+  position:fixed;inset:0;z-index:var(--z-below);
   overflow:hidden;pointer-events:none;
   background:var(--bg-0);
 }

@@ -1,15 +1,35 @@
-/* Canonical breakpoints — enforced as a comment. CSS custom properties
-   don't work inside @media queries; new responsive rules MUST snap to
-   one of these stops:
-     360  bp-xs   smallest phone (iPhone SE)
-     480  bp-sm   large phone portrait
-     640  bp-md   phone landscape / very small tablet portrait
-     768  bp-tab  tablet portrait
-     1024 bp-lg   tablet landscape / small laptop
-     1180 bp-xl   standard desktop
-     1280 bp-2xl  wide desktop (matches --max-width)
-   No ad-hoc values. Mobile-first; prefer min-width on multi-column
-   layouts. */
+/* The breakpoints (plans/quiet.md, phase 2). A CSS custom property
+   cannot be read inside @media, and the build has no custom-media step
+   (a theme file and each page bundle are minified alone, and the dev
+   build is not minified at all), so the scale is kept by hand. A
+   responsive rule snaps to one of these stops:
+
+     360   bp-xs    the smallest phone
+     480   bp-sm    a large phone, upright
+     640   bp-md    a phone on its side, a very small tablet
+     768   bp-tab   a tablet, upright; the phone bar and the phone
+                    header end here
+     1024  bp-lg    a tablet on its side, a small laptop
+     1280  bp-xl    a wide desktop (--max-width and the type scale step)
+
+   How to write them, so no width is styled twice and none is missed:
+
+     from a stop up:    @media (min-width:768px)
+     below a stop:      @media (max-width:767.98px)
+
+   "Below" is the stop less .02 px, never the stop less 1 (a window can
+   be 767.5 px wide at a browser zoom) and never the stop itself (at
+   exactly 768 px both rules would hold). The four near-doubles were made
+   one on 13 November 2026: 479 and 480 became 479.98, 639 and 640 became
+   639.98, 767 and 768 became 767.98, 1023 and 1024 became 1023.98.
+
+   Still off the scale, each to be snapped when its page is rebuilt:
+   max-width 360 (which should be 359.98), 400, 520, 560, 600 and 899,
+   and min-width 720. No new rule may use them. Mobile-first; prefer
+   min-width on a layout of several columns.
+
+   A pointer, not a width, decides a touch size: @media (pointer:coarse)
+   for a taller row, @media (hover:hover) for a hover fill. */
 
 /* ── Visual identity ──────────────────────────────────────────────
    Adopted from The Great Agnostic (thegreatagnostic.com) on
@@ -226,6 +246,13 @@
   /* Type scale — pure rem, no viewport units. Body is 18 px in the
      serif; the smallest UI text is 14 px; "large text" (WCAG 1.4.3)
      starts at 24 px. Display sizes step up by media query below. */
+  /* The floor (plans/quiet.md, standard 3): no text is drawn under
+     12 px. --fs-100 is the smallest size there is, for a chart's ticks,
+     a key cap's legend and a count beside a label; nothing may be set
+     smaller, in rem, px or em. --fs-150 is the small label between it
+     and the caption. */
+  --fs-100: 0.75rem;     /* 12 px — the floor: ticks, legends, counts */
+  --fs-150: 0.8125rem;   /* 13 px — small labels, a group's title */
   --fs-200: 0.875rem;    /* 14 px — captions, labels, fine print */
   --fs-300: 1rem;        /* 16 px — UI chrome, small body */
   --fs-400: 1.125rem;    /* 18 px — body */
@@ -270,11 +297,38 @@
   --t-med: 250ms;
   --t-slow: 400ms;
 
+  /* Targets (plans/quiet.md, standard 2): every control is at least
+     44 by 44 px, and a row on a touch screen is 48 px (--tap-row, used
+     under @media (pointer:coarse)). A link inside a sentence may be
+     24 px with clear space around it. */
   --tap-target: 2.75rem;
+  --tap-row: 3rem;
+
+  /* The hairline between the rows of a grouped list: the theme's own
+     rule color, thinned. */
+  --sep: color-mix(in srgb, var(--rule) 30%, transparent);
+
+  /* Layers. One scale for everything stacked over the page; a z-index
+     that is not on it is local (0 to 3, inside one component, which
+     makes its own stacking context). A dialog or a sheet opened with
+     showModal() is in the browser's top layer, above all of these, and
+     needs none. Between two steps, write calc(var(--z-bar) - 1): the
+     step says what it sits just under or over. */
+  --z-below: -1;       /* the page's backdrop picture, behind everything */
+  --z-sticky: 5;       /* a bar that sticks under the header inside a page */
+  --z-sticky-top: 20;  /* the contents bar, over the page's other sticky bars */
+  --z-keyboard: 40;    /* the on-screen keyboard */
+  --z-bar: 45;         /* the phone's tab bar, and a game's fixed arena */
+  --z-header: 50;      /* the site header */
+  --z-cover: 55;       /* what covers the header: a game's arena while playing */
+  --z-popover: 60;     /* a menu or a panel that drops from a control */
+  --z-notice: 80;      /* a note pinned over the page: Resume, a swipe hint */
+  --z-toast: 90;       /* a toast, over every notice */
+  --z-skip: 100;       /* the skip link */
 }
 
 /* Phones and tablets: the reading box's tighter inset. */
-@media (max-width: 768px) {
+@media (max-width:767.98px) {
   :root { --read-inset: calc(var(--space-4) + 1px); }
 }
 

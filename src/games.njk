@@ -5,41 +5,36 @@ description: "Four typing games for when drills start to feel like chores: falli
 permalink: /games/
 pageSlug: games
 ---
-<header class="page__head">
-  <h1>Games</h1>
-  <div class="page__head-actions">
-    <button type="button" class="btn btn--primary" id="games-random">{% inlineSvg "shuffle" %}Play a random game</button>
-  </div>
-</header>
-
-{#- The games are src/_data/games.js, shared with each game's page and the site map. -#}
-<div class="game-grid">
-  {%- for g in games %}
-  <article class="game-card" data-game-id="{{ g.id }}">
-    <div class="game-card__top">
-      <span class="game-card__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
-      <h2 class="game-card__title"><a href="{{ g.url }}">{{ g.title }}</a></h2>
+{#- The games page of the quiet redesign (plans/quiet.md, decisions 2
+    and 3): one filled button, then a grouped list for each game, a row
+    for each mode with your best as the row's value. A row opens the
+    game in that mode, so the card's own Play button, which opened the
+    first mode, is merged into the first row. Why the games exist, and
+    how each is played, is in the guide, behind the information button.
+    The games are src/_data/games.js, shared with each game's page and
+    the site map. -#}
+<div class="games-page">
+  <header class="page-title">
+    <h1 class="page-title__heading">Games</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#games" aria-label="About the games">{% inlineSvg "info" %}</a>
     </div>
-    <p class="game-card__desc">{{ g.hook }}</p>
-    <dl class="game-card__modes">
-      {%- for m in g.modes %}
-      <div class="game-card__mode">
-        <dt><a href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</a></dt>
-        <dd data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}>None yet</dd>
-      </div>
-      {%- endfor %}
-    </dl>
-    <a class="btn btn--primary game-card__play" href="{{ g.url }}">{% inlineSvg "play" %}Play {{ g.title }}</a>
-  </article>
-  {%- endfor %}
+  </header>
+  <button type="button" class="btn btn--primary btn--big btn--block games-page__primary" id="games-random">{% inlineSvg "shuffle" %}Play a random game</button>
+  <div class="glist game-grid">
+    {%- for g in games %}
+    <section class="glist__group game-card" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
+      <h2 class="glist__title" id="game-title-{{ g.id }}">{{ g.title }}</h2>
+      <ul class="glist__rows" aria-labelledby="game-title-{{ g.id }}">
+        {%- for m in g.modes %}
+        <li><a class="glist__row" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="glist__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="glist__value" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+      </ul>
+      <p class="glist__footnote">{{ g.hook }}</p>
+    </section>
+    {%- endfor %}
+  </div>
 </div>
-
-<section class="games-footer" id="why">
-  <h2>Why games?</h2>
-  <p>The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form, and each one leans on something tests can let you avoid: reacting to a word you did not expect (Catch the Word), holding a speed for a whole passage (Typing Race), staying accurate with a clock running (Boss Battle), and the punctuation keys (Punctuation Storm). Catch the Word and Boss Battle bring back the words you have missed in tests.</p>
-  <p>Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.</p>
-  <p>If you have an idea for a game you'd play, <a href="/contact/?about=game">pitch it on the contact page</a>. Tell me how one round goes, why it's fun, and what habit it builds.</p>
-</section>
 
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
@@ -51,10 +46,9 @@ document.querySelectorAll("[data-game-best]").forEach((el) => {
   const m = byMode[el.dataset.gameBest];
   const best = m && Number(m.highScore);
   if (!best) return;
-  el.textContent = el.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString();
-  el.classList.add("has-best");
+  el.textContent = "Best " + (el.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString());
 });
-const links = Array.from(document.querySelectorAll(".game-card__play"));
+const cards = Array.from(document.querySelectorAll(".game-card"));
 const btn = document.getElementById("games-random");
-if (btn && links.length) btn.addEventListener("click", () => { location.href = links[Math.floor(Math.random() * links.length)].getAttribute("href"); });
+if (btn && cards.length) btn.addEventListener("click", () => { location.href = cards[Math.floor(Math.random() * cards.length)].dataset.gameUrl; });
 </script>

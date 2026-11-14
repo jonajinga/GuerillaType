@@ -10,10 +10,10 @@ eleventyComputed:
   description: "{{ 'The first sentence of ' if bl.which == 'first' else 'The last sentence of ' }}{{ bl.rows.length | num }} books in the library. Read how each one {{ 'begins' if bl.which == 'first' else 'ends' }}, and type it."
 ---
 {% set FIRST = bl.which == "first" %}
-<header class="page__head">
-  <h1>{{ "First lines" if FIRST else "Last lines" }}</h1>
-  <p class="page__hint">How {{ bl.rows.length | num }} books {{ "begin" if FIRST else "end" }}.</p>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{% call lc.head("First lines" if FIRST else "Last lines", "first-lines-and-last-lines", "first and last lines") %}
+  <p class="page-title__lede">How {{ bl.rows.length | num }} books {{ "begin" if FIRST else "end" }}.</p>
+{% endcall %}
 
 {# First and last lines (plans/content-modes.md, section 1; release 27):
    the first sentence of each book's first paragraph and the last of its
@@ -38,7 +38,7 @@ eleventyComputed:
 {{ lc.wait(cfg) }}
 <ul class="lib-list" id="lines-list">
   {%- for r in bl.rows %}
-  <li class="lib-item lc-row short-row" data-id="{{ r.slug }}" data-f-genre="{{ r.genre }}" data-f-length="{{ 'short' if r.words < 15 else ('medium' if r.words < 40 else 'long') }}" data-s-length="{{ r.words }}" data-s-year="{{ r.pubYear }}" data-more="{{ r.title }} {{ r.author }}">
+  <li class="lib-item lib-item--type lc-row short-row" data-id="{{ r.slug }}" data-f-genre="{{ r.genre }}" data-f-length="{{ 'short' if r.words < 15 else ('medium' if r.words < 40 else 'long') }}" data-s-length="{{ r.words }}" data-s-year="{{ r.pubYear }}" data-more="{{ r.title }} {{ r.author }}">
     <div class="lib-item__main">
       <a class="lib-item__title short-row__text" id="ln-{{ r.slug }}" href="/library/{{ r.slug }}/">{{ r.text }}</a>
       <p class="lib-item__line"><cite>{{ r.title }}</cite>, {{ r.author }}{% if r.pubYear %} · {% if r.pubYear > 0 %}{{ r.pubYear }}{% else %}{{ -r.pubYear }} BC{% endif %}{% endif %}</p>

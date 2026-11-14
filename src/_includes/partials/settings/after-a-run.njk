@@ -1,0 +1,123 @@
+{# ═══════════════════════════ After a run ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+{#- One part of the results card: a handle to drag it by, its name, the
+    arrows that move it, and the switch that shows or hides it. -#}
+{% macro part(p, id) -%}
+      <li class="settings__row glist__row card-part" data-part="{{ p }}" data-kind="toggle">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text glist__label" id="{{ id }}-name">{{ settingsCopy.label(id) | safe }}</span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="{{ id }}" aria-labelledby="{{ id }}-name"><span class="toggle__track"></span></label>
+      </li>
+{%- endmacro %}
+<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title">
+<header class="settings-section__head">
+  <h2 id="after-a-run-title" tabindex="-1">{{ settingsCopy.title("after-a-run") | safe }}</h2>
+</header>
+
+  {#- The results card's layout opens one level down (plans/quiet.md,
+      phase 4), from this row. -#}
+  {{ row.group("after-a-run-card") }}
+    {{ row.opens("results-card-open", { label: settingsCopy.title("results-card"), sub: "results-card-page", value: "results-card-value" }) }}
+  {{ row.endgroup("after-a-run-card") }}
+
+  {{ row.group("auto-advance") }}
+    {{ row.toggle("pref-autoAdvance-time") }}
+    {{ row.toggle("pref-autoAdvance-words") }}
+    {{ row.toggle("pref-autoAdvance-quote") }}
+    {{ row.toggle("pref-autoAdvance-adaptive") }}
+    {{ row.toggle("pref-autoAdvance-letters") }}
+    {{ row.toggle("pref-autoAdvance-custom") }}
+    {{ row.toggle("pref-autoAdvance-book") }}
+    {{ row.toggle("pref-autoAdvance-lesson") }}
+    {{ row.toggle("pref-autoAdvance-drill") }}
+    {{ row.toggle("pref-autoAdvance-challenge") }}
+    {{ row.toggle("pref-autoAdvance-idiom") }}
+    {{ row.toggle("pref-autoAdvance-poem") }}
+    {{ row.toggle("pref-autoAdvance-parable") }}
+  {{ row.endgroup("auto-advance") }}
+
+  {# The results card's numbers and the speed charts (plans/parity.md,
+     section 12, item 9; util/number-look.js). #}
+  {{ row.group("results-numbers") }}
+    {{ row.toggle("pref-showDecimals") }}
+    {{ row.toggle("pref-graphsFromZero") }}
+    {{ row.toggle("pref-statsSummary") }}
+    {# Two extras on the card (9 November 2026), both off by default: a
+       teasing remark (engine/teasing.js; the owner's exception to the
+       voice, plans/copy.md), and the numbers in the console only. #}
+    {% if held.teasing %}{{ row.toggle("pref-teasing") }}{% endif %}
+    {{ row.toggle("pref-glarses") }}
+  {{ row.endgroup("results-numbers") }}
+
+  {# The daily goal (engine/daily-goal.js; the owner's request of 9
+     November 2026): off until chosen. pages/settings-goal.js saves both
+     lists and fills the second with the amounts for the kind chosen. #}
+  {{ row.group("daily-goal", { row: 'data-keywords="daily goal target aim minutes words runs per day today habit practice time"' }) }}
+    {{ row.select("pref-dailyGoal", { selected: "off" }) }}
+    {% call row.select("goal-amount", { attrs: "disabled" }) %}
+          {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
+          <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
+          {%- endfor %}
+    {% endcall %}
+  {{ row.endgroup("daily-goal") }}
+
+  {# Result tags (M9). The words come from a fixed list of 24
+     (engine/social.js TAGS); pages/settings-personal.js draws them. #}
+  {{ row.group("result-tags") }}
+    <div class="settings__row glist__row settings__row--block" data-kind="custom">
+      <div class="tag-chips" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
+    </div>
+    <p class="settings-note" id="tag-picker-status" role="status"></p>
+  {{ row.endgroup("result-tags") }}
+
+  {#- One level down: the results card's layout (the owner's request of
+      8 November 2026; util/results-layout.js). Every row is written out
+      here, so the search and the command line find each one;
+      pages/settings-card.js puts the parts in the profile's order, saves
+      each change and draws the preview. Edit on the card opens this
+      over the card (/settings/#results-card). -#}
+  {{ row.subpage("results-card-page", settingsCopy.title("results-card")) }}
+  <div class="settings__group settings-group glist__group card-editor" id="results-card" data-keywords="results card layout edit customize parts order top row headline">
+    <figure class="card-editor__preview">
+      <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
+      <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
+    </figure>
+    <div class="card-editor__controls">
+      <div class="glist__rows">
+        {{ row.select("pref-resultsCard", { selected: "standard" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-head-title">Top row</h4>
+      <div class="glist__rows">
+        {{ row.select("pref-cardHead1", { selected: "speed" }) }}
+        {{ row.select("pref-cardHead2", { selected: "accuracy" }) }}
+        {{ row.select("pref-cardHead3", { selected: "time" }) }}
+        {{ row.select("pref-cardHead4", { selected: "" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-parts-title">Parts</h4>
+      <ol class="card-parts glist__rows" id="card-parts" aria-labelledby="card-parts-title">
+      {{ part("speed", "pref-cardShow-speed") }}
+      {{ part("accuracy", "pref-cardShow-accuracy") }}
+      {{ part("raw", "pref-cardShow-raw") }}
+      {{ part("consistency", "pref-cardShow-consistency") }}
+      {{ part("time", "pref-cardShow-time") }}
+      {{ part("chart", "pref-cardShow-chart") }}
+      {{ part("xp", "pref-cardShow-xp") }}
+      {{ part("pb", "pref-cardShow-pb") }}
+      {{ part("missed", "pref-cardShow-missed") }}
+      {{ part("details", "pref-cardShow-details") }}
+      {{ part("actions", "pref-cardShow-actions") }}
+      </ol>
+      <h4 class="card-editor__title glist__title" id="card-chart-title">Chart</h4>
+      <div class="glist__rows">
+        {{ row.toggle("pref-cardChartSpeed") }}
+        {{ row.toggle("pref-cardChartRaw") }}
+        {{ row.toggle("pref-cardChartErrors") }}
+        {{ row.select("pref-cardChartSmooth", { selected: "light" }) }}
+        {{ row.select("pref-cardChartHeight", { selected: "medium" }) }}
+      </div>
+      <p class="visually-hidden" id="card-editor-status" role="status"></p>
+    </div>
+  </div>
+  {{ row.endsubpage() }}
+</section>

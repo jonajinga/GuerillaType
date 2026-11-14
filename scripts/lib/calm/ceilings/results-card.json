@@ -1,0 +1,13 @@
+{
+  "opens": "the results card, after ten words",
+  "page": "/practice/?mode=words&words=10",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 6, "screens": 0.7, "depth": 0, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 6, "screens": 0.5, "depth": 0, "layers": 0 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 34, "first": 6, "screens": 0.7, "depth": 0, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 6, "screens": 0.5, "depth": 0, "layers": 0 }
+  }
+}

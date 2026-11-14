@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+/* check-anchors: every address into Settings and the guide stays alive.
+
+   A link to a setting is /settings/#<an element's id>, and a link into
+   the guide is /guide/#<a heading's id>. The menus, the search, the
+   command line, other pages, the guide itself and people's bookmarks
+   hold such addresses. Both pages are about to be reworked by several
+   people at once, so the ids they had on 13 November 2026 are kept:
+
+     scripts/lib/anchors/settings-ids.json   every element id inside
+                                             <main> on /settings/
+     scripts/lib/anchors/guide-ids.json      the id of every heading (h2
+                                             and h3) in the guide's text
+
+   Each file has "ids" (on the page in both builds), "accountsOn" and
+   "accountsOff" (on the page in that build only), and "aliases".
+
+   What must hold, for the build in _site:
+     A. The lists and the built pages are read (floors, so a reader that
+        reads nothing cannot pass), and auto-toc.js still makes a
+        heading's id by the rule this gate uses.
+     B. Every id in a list is on its built page, or it is a key in that
+        file's "aliases" and the id it names is on the page. An alias
+        says: this id is gone, and its address now leads to that one.
+        The page's script has to make it so; the gate checks only that
+        the new id exists, and that an alias is for an id in the list.
+
+   So an id may be renamed or dropped only with an alias, and the alias
+   is where the next person learns that the old address must still work.
+
+   The ids outside <main> (the header, the menus, the bottom bar) are
+   the site's frame, the same on every page, and nobody links to them
+   on Settings; they are not kept. A guide heading with no id of its own
+   gets one from its words when the page loads (auto-toc.js, slugify):
+   the gate works that id out the same way, as src/_data/faqIndex.js
+   does at build time.
+
+   Usage: node scripts/check-anchors.mjs          after a build; Node only
+          SITE=<folder> node scripts/check-anchors.mjs     another build
+          node scripts/check-anchors.mjs --add <off> <on>
+              adds to the lists every id on those two builds (accounts
+              off, accounts on) that they lack. Nothing is ever taken
+              out, and the aliases are left alone. */
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve, join } from "node:path";
+import { parse } from "./lib/command-index.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const LISTS = join(ROOT, "scripts", "lib", "anchors");
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 600) : ""}`);
+}
+
+/* ── reading a built page ─────────────────────────────────────────── */
+function* inside(node) {
+  for (const k of node.kids) if (typeof k !== "string") { yield k; yield* inside(k); }
+}
+const words = (n) => n.kids.map((k) => (typeof k === "string" ? k : words(k))).join("");
+const hasClass = (n, c) => (" " + (n.attrs.class || "") + " ").includes(" " + c + " ");
+const within = (n, test) => { for (let x = n; x; x = x.parent) if (test(x)) return true; return false; };
+/* auto-toc.js, slugify(): change both together, or every link into the
+   guide breaks. */
+const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+
+const PAGES = [
+  {
+    name: "Settings", file: "settings-ids.json", path: "settings/index.html", floor: 700,
+    what: "Every element id inside <main> on the built /settings/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs). An id that leaves the page is listed under aliases, with the id its address now leads to.",
+    /* Every element inside <main> that has an id. */
+    ids(root) {
+      const main = [...inside(root)].find((n) => n.tag === "main");
+      return main ? [...inside(main)].filter((n) => n.attrs.id).map((n) => n.attrs.id) : [];
+    },
+  },
+  {
+    name: "the guide", file: "guide-ids.json", path: "guide/index.html", floor: 100,
+    what: "The id of every heading (h2 and h3) in the text of the built /guide/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs): its own id, or the one auto-toc.js makes from its words. An id that leaves the page is listed under aliases, with the id its address now leads to.",
+    /* The headings auto-toc.js lists, with the ids it leaves them. */
+    ids(root) {
+      const body = [...inside(root)].find((n) => hasClass(n, "article-body") || "data-toc-root" in n.attrs);
+      if (!body) return [];
+      const heads = [...inside(body)].filter((n) => (n.tag === "h2" || n.tag === "h3") && words(n).trim()
+        && !within(n, (x) => "data-toc-skip" in x.attrs || x.attrs["aria-hidden"] === "true" || hasClass(x, "print-only")));
+      return heads.map((h, i) => h.attrs.id || slugify(words(h)) || `s-${i}`);
+    },
+  },
+];
+
+function read(site, page) {
+  const file = join(site, page.path);
+  if (!existsSync(file)) return null;
+  const root = parse(readFileSync(file, "utf8"));
+  /* The build says whether accounts are on through the API tag in its head. */
+  const accounts = [...inside(root)].some((n) => n.tag === "meta" && n.attrs.name === "gt-api");
+  return { ids: [...new Set(page.ids(root))], accounts };
+}
+const load = (page) => {
+  const f = join(LISTS, page.file);
+  const empty = { page: "/" + page.path.replace(/index\.html$/, ""), what: page.what, ids: [], accountsOn: [], accountsOff: [], aliases: {} };
+  return existsSync(f) ? { ...empty, ...JSON.parse(readFileSync(f, "utf8")) } : empty;
+};
+
+/* ── --add: put the ids of two builds into the lists ──────────────── */
+const add = process.argv.indexOf("--add");
+if (add !== -1) {
+  const [off, on] = [process.argv[add + 1], process.argv[add + 2]].map((p) => p && resolve(p));
+  if (!off || !on) { console.error("check-anchors: --add needs two built sites: accounts off, then accounts on."); process.exit(2); }
+  mkdirSync(LISTS, { recursive: true });
+  for (const page of PAGES) {
+    const a = read(off, page), b = read(on, page);
+    if (!a || !b || a.accounts || !b.accounts) { console.error(`check-anchors: ${page.path} must be in both builds, the first with accounts off and the second with accounts on.`); process.exit(2); }
+    const list = load(page);
+    const known = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
+    const before = known.size;
+    const inOn = new Set(b.ids), inOff = new Set(a.ids);
+    for (const id of a.ids) if (!known.has(id)) { (inOn.has(id) ? list.ids : list.accountsOff).push(id); known.add(id); }
+    for (const id of b.ids) if (!known.has(id)) { (inOff.has(id) ? list.ids : list.accountsOn).push(id); known.add(id); }
+    writeFileSync(join(LISTS, page.file), JSON.stringify(list, null, 1) + "\n");
+    console.log(`${page.file}: ${known.size - before} ids added; ${list.ids.length} in both builds, ${list.accountsOn.length} with accounts on only, ${list.accountsOff.length} with accounts off only`);
+  }
+  process.exit(0);
+}
+
+/* ── the gate ─────────────────────────────────────────────────────── */
+const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
+const few = (a) => a.slice(0, 12).join(", ") + (a.length > 12 ? ` (+${a.length - 12})` : "");
+
+console.log("\nA. the lists and the built pages");
+const work = [];
+for (const page of PAGES) {
+  const list = load(page);
+  const built = read(SITE, page);
+  const kept = list.ids.length + list.accountsOn.length + list.accountsOff.length;
+  chk(list.ids.length >= page.floor, `the list for ${page.name} is read (${list.ids.length} ids, ${list.accountsOn.length} more with accounts on, ${list.accountsOff.length} with accounts off)`);
+  chk(new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]).size === kept, `and names no id twice`);
+  chk(!!built && built.ids.length >= page.floor, `the built page is read (${built ? `${built.ids.length} ids, accounts ${built.accounts ? "on" : "off"}` : `no ${page.path} in ${SITE}: build the site first`})`);
+  if (built) work.push({ page, list, built });
+}
+const toc = readFileSync(join(ROOT, "src", "assets", "js", "auto-toc.js"), "utf8");
+chk(toc.includes(`return String(s || "").toLowerCase().replace(/[^\\w\\s-]/g, "").trim().replace(/\\s+/g, "-");`) && toc.includes("if (!h.id) h.id = slugify(h.textContent) || `s-${i}`;"),
+  "auto-toc.js still makes a heading's id the way this gate works it out");
+
+console.log("\nB. every id kept is on its page, or has an alias that is");
+for (const { page, list, built } of work) {
+  const here = new Set(built.ids);
+  const want = [...list.ids, ...(built.accounts ? list.accountsOn : list.accountsOff)];
+  const gone = [], astray = [];
+  let byAlias = 0;
+  for (const id of want) {
+    if (here.has(id)) continue;
+    if (!Object.hasOwn(list.aliases, id)) gone.push(id);
+    else if (here.has(list.aliases[id])) byAlias++;
+    else astray.push(`${id} to ${list.aliases[id]}`);
+  }
+  chk(gone.length === 0, `${page.name}: each of the ${want.length} ids kept for this build is on the page${byAlias ? `, ${byAlias} through an alias` : ""}`,
+    gone.length ? `gone: ${few(gone)}. Put the id back, or list it under "aliases" in scripts/lib/anchors/${page.file} with the id its address now leads to.` : "");
+  chk(astray.length === 0, `${page.name}: every alias leads to an id on the page`, few(astray));
+  const kept = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
+  const stray = Object.keys(list.aliases).filter((id) => !kept.has(id));
+  chk(stray.length === 0, `${page.name}: every alias is for an id in the list`, few(stray));
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

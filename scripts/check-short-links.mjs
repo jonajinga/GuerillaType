@@ -70,6 +70,8 @@ import { readFile, stat, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openCardMore } from "./lib/test-bar.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 
 const PORT = Number(process.env.PORT) || 8782;
@@ -512,6 +514,7 @@ const [longQ, longF] = [new URL(runE.full).search.slice(1), new URL(runE.full).h
 await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 posts.length = 0;
 const markE = reqE.length;
+await openCardMore(pageE);
 await pageE.click("#tt-share");
 await pageE.waitForFunction(() => (document.getElementById("share-sheet") || {}).dataset && document.getElementById("share-sheet").dataset.link === "short", null, { timeout: 8000 }).catch(() => {});
 await pageE.waitForTimeout(300);
@@ -552,6 +555,7 @@ chk(store.has(`run:${codeE}`), "E. the store holds the run under that code");
 await pageE.keyboard.press("Escape");
 await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 posts.length = 0;
+await openCardMore(pageE);
 await pageE.click("#tt-share");
 await pageE.waitForTimeout(600);
 const clipE2 = await pageE.evaluate(() => navigator.clipboard.readText());
@@ -563,6 +567,7 @@ chk(clipE2 === clipE && posts.length === 0, "E. pressing Share again reuses the 
   await pageE.keyboard.press("Escape");
   await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
   posts.length = 0;
+  await openCardMore(pageE);
   await pageE.click("#tt-share");
   await pageE.waitForFunction(() => document.getElementById("share-sheet").dataset.link === "short", null, { timeout: 8000 }).catch(() => {});
   await pageE.waitForTimeout(400);
@@ -681,6 +686,7 @@ if (haveLine) {
 {
   const run = await typeRun(pageE);
   await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+  await openCardMore(pageE);
   await pageE.click("#tt-share");
   await pageE.waitForFunction(() => document.getElementById("share-sheet").dataset.link === "short", null, { timeout: 8000 }).catch(() => {});
   await pageE.waitForTimeout(250);
@@ -716,6 +722,7 @@ console.log("\nH. a run of your own text never leaves the device");
   chk(run.target.includes("velvetmoose"), "H. the text being typed is the visitor's own", run.target.slice(0, 30));
   chk(run.shorten === null, "H. its Share button may not make a short link", String(run.shorten));
   await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+  await openCardMore(pageE);
   await pageE.click("#tt-share");
   await pageE.waitForTimeout(800);
   const clip = await pageE.evaluate(() => navigator.clipboard.readText());
@@ -769,6 +776,7 @@ for (const [label, setup, sends] of [
   await pageI.evaluate(() => navigator.clipboard.writeText("__nothing__"));
   posts.length = 0;
   probes.length = 0;
+  await openCardMore(pageI);
   await pageI.click("#tt-share");
   await pageI.waitForTimeout(900);
   const clip = await pageI.evaluate(() => navigator.clipboard.readText());
@@ -791,6 +799,7 @@ for (const [label, setup, sends] of [
     await pageI.keyboard.press("Escape");
     posts.length = 0;
     probes.length = 0;
+    await openCardMore(pageI);
     await pageI.click("#tt-share");
     await pageI.waitForTimeout(500);
     chk(posts.length === 0 && probes.length === 0, "I. no store bound: the page stops asking after that answer", `${posts.length} POSTs, ${probes.length} HEADs`);
@@ -811,6 +820,7 @@ console.log("\nJ. a phone: the system share menu gets the short link");
   pageJ.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
   await typeRun(pageJ);
   posts.length = 0;
+  await openCardMore(pageJ);
   await pageJ.tap("#tt-share");
   await pageJ.waitForFunction(() => window.__shares.length > 0, null, { timeout: 5000 }).catch(() => {});
   await pageJ.waitForTimeout(300);

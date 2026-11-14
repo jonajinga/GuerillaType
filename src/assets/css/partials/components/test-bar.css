@@ -1,15 +1,18 @@
-/* The test bar, the phone sheet and the More menu (plans/app.md, 4a and
-   4b; decisions 13 to 19 of 31 October 2026). Markup in
-   partials/practice/typing-shell.njk, behavior in
-   pages/practice-boot.js (the mode bar section).
+/* The test bar, the phone sheet and the More menu (plans/quiet.md, S3
+   and S5; plans/app.md, 4a and 4b). Markup in
+   partials/practice/shell/ (test-bar.njk, more-menu.njk,
+   mode-sheet.njk), behavior in pages/practice-boot.js (the mode bar
+   section).
 
-   - One quiet line directly above the text: the mode, the lengths for
-     that mode and a custom value, punctuation and numbers, the word
-     list, then restart, the keyboard and More. Text in the muted grey
-     until hovered or focused; the current choice in the accent, on a
-     tinted fill, so it is told apart by more than its color.
+   - One quiet line directly above the text: the modes, the lengths for
+     the mode and a custom value, and one Options button (punctuation,
+     numbers, the word list, the rules, the modifiers); then Restart
+     and More. Every target is 44 px. Text in the muted grey until
+     hovered or focused; the current choice in the accent, on a tinted
+     fill, so it is told apart by more than its color.
    - Below 1024 px the mode bar folds into one button ("Time · 30 s")
-     that opens the same groups in a bottom sheet, as large rows.
+     that opens the same choices in a bottom sheet: the modes and the
+     lengths as large buttons, Options as two grouped lists.
    - While a run is going the bar is gone (decision 15); a mouse move,
      or focus inside it, brings it back.
    - When a run ends the results card takes the text's place. */
@@ -38,7 +41,7 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;
   transition:opacity var(--t-fast) var(--ease);
 }
-@media (max-width:480px){.test-bar{margin-top:var(--space-2)}}
+@media (max-width:479.98px){.test-bar{margin-top:var(--space-2)}}
 /* The narrowest phones: room for "Time · 30 s" in full beside the three buttons. */
 @media (max-width:360px){
   .test-bar{gap:var(--space-2)}
@@ -57,7 +60,7 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 /* The way back sits first (typing-surface.css styles it). Beside the
    phone button of a plain test (a quote opened from the quotes) there
    is room for its arrow only; its name stays for a screen reader. */
-@media (max-width:479px){
+@media (max-width:479.98px){
   .test-bar[data-plain="true"] .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .test-bar[data-plain="true"] .tt-back-link{margin-right:var(--space-1)}
 }
@@ -128,9 +131,10 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 
 /* ---- The mode bar ---- */
 .mode-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-width:0}
-.mode-bar__group,.mode-bar__cluster{display:inline-flex;align-items:center;gap:2px;flex:none}
-.mode-bar > * + *{margin-left:var(--space-2);padding-left:var(--space-2);border-left:1px solid var(--rule-soft)}
-/* Each mode shows only the groups it uses. */
+.mode-bar__group,.mode-bar__cluster{display:inline-flex;align-items:center;gap:0;flex:none}
+/* A short hairline between two groups, as tall as the one after Quote. */
+.mode-bar > * + *{margin-left:6px;padding-left:6px;border-left:1px solid;border-image:linear-gradient(transparent 14px, var(--rule-soft) 14px, var(--rule-soft) 30px, transparent 30px) 1}
+/* Each mode shows only what it uses. */
 .mode-bar[data-mode="time"] [data-for]:not([data-for~="time"]),
 .mode-bar[data-mode="words"] [data-for]:not([data-for~="words"]),
 .mode-bar[data-mode="quote"] [data-for]:not([data-for~="quote"]),
@@ -138,68 +142,80 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
 .mode-bar[data-mode="letters"] [data-for]:not([data-for~="letters"]),
 .mode-bar [hidden]{display:none}
-/* Tape is in More on a computer; this copy of it is for the phone sheet. */
-.test-bar__modes .mode-bar__group--display{display:none}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
+/* One choice: a 44 px target, with its fill drawn 4 px inside it. */
 .mode-bar__opt{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:32px;min-height:32px;padding:0 .55rem;margin:0;
-  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  box-sizing:border-box;min-width:var(--tap-target);min-height:var(--tap-target);padding:0 .5rem;margin:0;
+  border:solid transparent;border-width:4px 1px;border-radius:calc(var(--radius-sm) + 4px);background:transparent;background-clip:padding-box;color:var(--fg-2);
   font:inherit;font-weight:var(--fw-medium);white-space:nowrap;cursor:pointer;
   touch-action:manipulation;
-  transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+  transition:color var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease);
 }
-.mode-bar__opt:hover{color:var(--fg-0);background:var(--bg-1)}
-.mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.mode-bar__opt:hover{color:var(--fg-0);background-color:var(--bg-1)}
+.mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
 .mode-bar__opt[aria-checked="true"],
-.mode-bar__opt[aria-pressed="true"]{color:var(--accent);background:var(--bg-2)}
+.mode-bar__opt[aria-expanded="true"]{color:var(--accent);background-color:var(--bg-2)}
 
-/* Zen and adaptive, after a thin line: practice the bar also starts
-   (the owner's decision of 1 November 2026). */
+/* Between 1024 and 1200 px the choices sit a little closer, so a quote
+   test, with five lengths and its own three actions, stays on one line. */
+@media (max-width:1199.98px){
+  .test-bar__modes .mode-bar__opt{padding:0 .3rem}
+  .test-bar__modes .mode-bar > * + *{margin-left:3px;padding-left:3px}
+  .test-bar__modes .mode-bar__divider{margin:0 2px}
+}
+
+/* Zen, adaptive and letters, after a thin line: practice the bar also
+   starts (the owner's decision of 1 November 2026). */
 .mode-bar__divider{display:inline-block;flex:none;width:1px;height:16px;margin:0 4px;background:var(--rule-soft)}
 
-/* The rule level, after the word list: one more quiet choice, with the
-   Lucide scale before its word. */
-.mode-bar__rules{gap:.3rem}
-.mode-bar__rules .icon{width:15px;height:15px;flex:none}
-.mode-bar__rules[aria-expanded="true"]{color:var(--fg-0);background:var(--bg-1)}
-/* In the bar it sits right after the word list, with no line between,
-   and its word alone; and the bar's choices sit a little closer than
-   they did before it came, so the whole test, rules included, stays on
-   one line from 1024 px (the sheet takes over below that). */
-.test-bar__modes .mode-bar > .mode-bar__group--rules{margin-left:2px;padding-left:0;border-left:0}
-.test-bar__modes .mode-bar__rules .icon{display:none}
-.test-bar__modes .mode-bar__opt{padding:0 .4rem}
-.test-bar__modes .mode-bar > * + *{margin-left:6px;padding-left:6px}
-.test-bar__modes .mode-bar input.mode-bar__custom{width:4.25rem}
-
-/* The custom value: one more choice at rest ("custom"), a field once
+/* The custom value: one more choice at rest ("Custom"), a field once
    it has focus, and in the accent while the test uses it. */
 .mode-bar input.mode-bar__custom{
-  box-sizing:border-box;width:4.75rem;height:32px;min-height:0;margin:0 0 0 2px;padding:0 .4rem;line-height:30px;
-  border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;
+  box-sizing:border-box;width:4.5rem;height:var(--tap-target);min-height:0;margin:0;padding:0 .4rem;line-height:36px;
+  border:solid transparent;border-width:4px 1px;border-radius:calc(var(--radius-sm) + 4px);background:transparent;background-clip:padding-box;
   color:var(--fg-2);font:inherit;font-weight:var(--fw-medium);text-align:center;
 }
 .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-2);opacity:1}
-.mode-bar input.mode-bar__custom:hover{background:var(--bg-1)}
-.mode-bar input.mode-bar__custom:focus{background:var(--bg-0);border-color:var(--rule);color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.mode-bar input.mode-bar__custom:hover{background-color:var(--bg-1)}
+.mode-bar input.mode-bar__custom:focus{background-color:var(--bg-0);color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
 .mode-bar input.mode-bar__custom:focus::placeholder{color:transparent}
-.mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background:var(--bg-2)}
+.mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background-color:var(--bg-2)}
 
-/* The word list: a native select, dressed as one more quiet choice. */
-/* A label, so the site's label rule gave it a bottom margin that lifted
-   the word list 3 px above the buttons beside it. */
-.mode-bar__pick{position:relative;cursor:pointer;margin-bottom:0}
-.mode-bar select.mode-bar__select{
-  field-sizing:content;
-  height:32px;min-height:0;max-width:11rem;margin:0;padding:0 .4rem;
-  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
-  font:inherit;font-weight:var(--fw-medium);cursor:pointer;
+/* ---- Options (S5) ----
+   The button names the word list; its panel is a grouped list
+   (components/grouped-list.css): two switches, then the word list, the
+   rules and the modifiers, each with its value. On a computer the
+   panel drops down under the button, on the paper with a shadow, like
+   More. */
+.mode-bar__options{position:relative}
+.mode-bar__options-btn{color:var(--fg-0);background-color:var(--bg-1)}
+.mode-bar__options-btn:hover,.mode-bar__options-btn[aria-expanded="true"]{color:var(--fg-0);background-color:var(--bg-2)}
+.mode-bar__options-btn .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mode-bar__options-value{color:var(--fg-2);font-weight:var(--fw-regular);max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+.mode-bar__panel{
+  position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
+  box-sizing:border-box;width:19rem;max-width:calc(100vw - 2 * var(--space-4));gap:var(--space-2);padding:var(--space-2);
+  background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
-.mode-bar select.mode-bar__select:hover{background:var(--bg-1);color:var(--fg-0)}
-.mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+/* A row that is a button looks as a row does. */
+.mode-bar__panel button.glist__row{appearance:none;font:inherit;font-size:inherit}
+.mode-bar__panel .glist__value{text-transform:capitalize}
+/* The number of modifiers on is for the row's name (aria-label); the
+   row shows their names. */
+.mode-bar__mods-count{display:none}
+/* The word list: a native select at the right of its row. */
+/* A label, so the site's label rule gave it a bottom margin. */
+.mode-bar__pick{margin-bottom:0;padding-block:0}
+.mode-bar select.mode-bar__select{
+  field-sizing:content;flex:0 1 auto;min-width:0;
+  height:var(--tap-target);min-height:0;max-width:62%;margin:0 0 0 auto;padding:0 .25rem 0 .4rem;
+  border:0;border-radius:var(--radius-sm);background-color:transparent;color:var(--fg-2);
+  font:inherit;text-align:right;cursor:pointer;
+}
+.mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-2px}
 .mode-bar__select option,.mode-bar__select optgroup{color:var(--fg-0);background:var(--bg-0)}
 /* Open, the list looks like the header's menus (the owner's request of
    1 November 2026): a tinted panel with a faint shadow, small grey group
@@ -212,7 +228,7 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 @supports (appearance: base-select) {
   .mode-bar select.mode-bar__select,
   .mode-bar select.mode-bar__select::picker(select){appearance:base-select}
-  .mode-bar select.mode-bar__select{display:inline-flex;align-items:center;gap:.3rem;max-width:none}
+  .mode-bar select.mode-bar__select{display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem}
   .mode-bar select.mode-bar__select::picker-icon{
     content:"";width:16px;height:16px;flex:none;background:var(--fg-2);
     -webkit-mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
@@ -220,12 +236,12 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
     transition:rotate var(--t-fast) var(--ease);
   }
   .mode-bar select.mode-bar__select:open::picker-icon{rotate:180deg}
-  .mode-bar select.mode-bar__select:open{background:var(--bg-1);color:var(--fg-0)}
+  .mode-bar select.mode-bar__select:open{color:var(--fg-0)}
   .mode-bar .mode-bar__select::picker(select){
     border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);
     box-shadow:var(--shadow-2);padding:var(--space-2);margin-top:6px;
     min-width:max(14rem, anchor-size(width));max-height:min(30rem, calc(100dvh - 140px));
-    overflow-y:auto;overscroll-behavior:contain;
+    overflow-y:auto;overscroll-behavior:contain;text-align:left;
   }
   .mode-bar .mode-bar__select optgroup{
     display:block;margin:0;padding:0;background:transparent;
@@ -257,7 +273,7 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 .test-bar__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .test-bar__summary-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .test-bar__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
-@media (max-width:1023px){
+@media (max-width:1023.98px){
   .test-bar__summary{display:inline-flex}
   .test-bar__modes{display:none}
 }
@@ -265,11 +281,11 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 /* ---- Restart, the keyboard, More ---- */
 /* The last icon's box ends on the text's right edge: the button's
    padding hangs outside it (plans/design-system.md, "Alignment"). */
-.test-bar__actions{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto;margin-right:calc((18px - 36px) / 2)}
+.test-bar__actions{display:flex;align-items:center;gap:0;flex:none;margin-left:auto;margin-right:calc((18px - 44px) / 2)}
 .test-bar__btn{
   display:inline-flex;align-items:center;justify-content:center;
-  width:36px;height:36px;padding:0;margin:0;
-  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
+  width:var(--tap-target);height:var(--tap-target);padding:0;margin:0;
+  border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);
   cursor:pointer;touch-action:manipulation;
   transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
 }
@@ -308,7 +324,6 @@ html[data-bar-in-header][data-quote-test]:not([data-long-text]) .tt-head:has(+ .
 html[data-read-text] .test-bar__read{display:inline-flex}
 .test-bar__read[aria-disabled="true"]{opacity:.45;cursor:default}
 .test-bar__read[aria-disabled="true"]:hover{color:var(--fg-2);background:transparent}
-.site-header__slot .test-bar__read{width:44px;padding:0}
 .test-bar__read-word{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* The background sound (bg-sound-ui.js): only while a sound is chosen
    (html[data-bg-sound], set in the head). Its icon says whether it
@@ -318,20 +333,15 @@ html[data-read-text] .test-bar__read{display:inline-flex}
 .test-bar__bg{display:none}
 html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .test-bar__bg[data-bg-offer]{color:var(--accent)}
-/* Touch screens: every control at least 44 px (plans/app.md). */
-@media (hover:none) and (pointer:coarse){
-  .test-bar__btn{width:44px;height:44px}
-  .test-bar__actions{margin-right:calc((18px - 44px) / 2)}
-  .mode-bar__opt{min-height:44px}
-}
-
-/* ---- The More menu ---- */
+/* ---- The More menu (S3) ----
+   One column of what belongs to a run. The results card's More
+   (.results__menu, results-card.css) is the same menu. */
 .test-bar__more{position:relative}
 .more-menu{
-  position:absolute;right:0;top:calc(100% + 4px);z-index:60;
-  display:flex;flex-direction:column;min-width:15rem;padding:4px;
+  position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);
+  display:flex;flex-direction:column;min-width:14rem;padding:4px;
   background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
-  font-family:var(--font-sans);font-size:var(--fs-300);
+  font-family:var(--font-sans);font-size:var(--fs-300);overflow-y:auto;
 }
 .more-menu[hidden]{display:none}
 /* An item a test has no use for (Tape in a ranked run) is hidden. */
@@ -341,7 +351,7 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 }
 @keyframes more-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .more-menu__item{
-  display:flex;align-items:center;gap:.7rem;min-height:40px;padding:0 .75rem;margin:0;
+  display:flex;align-items:center;gap:.7rem;min-height:var(--tap-target);padding:0 .75rem;margin:0;
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);
   font:inherit;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap;
 }
@@ -357,171 +367,70 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .more-menu__icon--resume,
 #tt-pause[data-paused="true"] .more-menu__icon--pause{display:none}
 #tt-pause[data-paused="true"] .more-menu__icon--resume{display:inline-flex}
-/* On a phone the menu rises from the bottom, in large rows. */
-@media (max-width:639px){
+/* A hairline before the rows that change how a run goes, and before
+   Settings and what follows it. */
+.more-menu__item{position:relative}
+.more-menu__item--rule{margin-top:9px}
+.more-menu__item--rule::before{content:"";position:absolute;top:-5px;left:0;right:0;height:1px;background:var(--rule-soft);pointer-events:none}
+/* The rules and the modifiers are in Options; a lesson, a drill, a book
+   or a text of your own has no Options, so there they are here. */
+.test-bar[data-plain="true"] .more-menu__item--deep{display:none}
+/* Search is in the header on a computer. */
+@media (min-width:768px){.more-menu__item--phone{display:none}}
+/* On a phone the menu rises from the bottom, in large rows, and
+   scrolls within itself on a short screen. */
+@media (max-width:639.98px){
   .more-menu{
     position:fixed;left:0;right:0;top:auto;bottom:0;min-width:0;
+    max-height:calc(100dvh - var(--header-h, 56px) - 8px);
     padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
-    border-radius:var(--radius) var(--radius) 0 0;
+    border-top:1px solid var(--rule-soft);border-radius:var(--radius) var(--radius) 0 0;
   }
-  .more-menu__item{min-height:48px}
+  .more-menu__item{min-height:var(--tap-row)}
 }
-@media (prefers-reduced-motion:no-preference) and (max-width:639px){
+@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
   .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
 }
 
-/* ---- Two columns, and Quick settings (quick-settings.js) ----
-   From 640 px the menu drops down in two columns: what a test can do,
-   then Quick settings. On a phone it is one column, rising from the
-   bottom, and scrolls within itself on a short screen. An item of Quick
-   settings opens its list in its own place: the other items step aside
-   (on a phone, the first column too), and the item stays at the top of
-   its list, with an arrow back. While a run is going the group is
-   hidden and the menu is one column, as it was. */
-.more-menu__col{display:flex;flex-direction:column;min-width:0}
-.more-menu__col[hidden]{display:none}
-.more-menu__heading{display:block;padding:.55rem .75rem .3rem;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
-.qs-item{display:flex;flex-direction:column;min-width:0}
-.qs-item__chev{display:inline-flex;margin-left:auto;color:var(--fg-2)}
-.qs-item__chev .icon{width:16px;height:16px}
-.qs-item__back{display:none}
-.qs-item.is-open .qs-item__icon,
-.qs-item.is-open .qs-item__chev{display:none}
-.qs-item.is-open .qs-item__back{display:inline-flex;color:var(--fg-0)}
-.qs-item.is-open > .qs-item__open{font-weight:var(--fw-semibold)}
-.more-menu[data-qs-open] .qs-item:not(.is-open){display:none}
-.qs-panel{display:flex;flex-direction:column;padding:0 0 4px}
-.qs-panel[hidden]{display:none}
-.qs-group{display:flex;flex-direction:column;min-width:0}
-.qs-group + .qs-group{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
-.qs-group__label{display:block;padding:.35rem .75rem .2rem 2.65rem;font-size:var(--fs-200);color:var(--fg-2)}
-/* The choices line up under the item's name; a long one (a picture's
-   title) wraps rather than widen the menu. */
-.qs-panel .qs-opt{padding-left:2.65rem;white-space:normal;line-height:1.3}
-.qs-panel .qs-opt .more-menu__label{min-width:0;overflow-wrap:anywhere}
-.qs-panel .qs-opt--action:not(.qs-chip) .more-menu__icon{margin-left:-1.75rem;width:18px}
-.qs-opt__end{margin-left:auto}
-.qs-opt__end .icon{width:16px;height:16px}
-/* Short choices side by side (volume, size, dimming, readout style). */
-.qs-chips{display:flex;flex-wrap:wrap;gap:4px;padding:2px .75rem 4px 2.65rem}
-.qs-panel .qs-chip{flex:0 0 auto;justify-content:center;min-height:34px;padding:0 .55rem;background:var(--bg-1);color:var(--fg-1);line-height:1.2}
-.qs-panel .qs-chip:hover,.qs-panel .qs-chip:focus{background:var(--bg-2);color:var(--fg-0)}
-.qs-panel .qs-chip[aria-checked="true"],
-.qs-panel .qs-chip[aria-checked="true"]:hover,
-.qs-panel .qs-chip[aria-checked="true"]:focus{background:var(--fg-0);color:var(--bg-0)}
-.qs-panel .qs-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.qs-panel .qs-chip .more-menu__icon{color:inherit}
-@media (hover:none) and (pointer:coarse){
-  .qs-panel .qs-chip{min-height:44px;min-width:44px}
-}
-/* High contrast takes the fills away; the chosen short choice keeps a
-   frame. */
-@media (forced-colors:active){
-  .qs-panel .qs-chip{border:1px solid CanvasText}
-  .qs-panel .qs-chip[aria-checked="true"]{border:3px solid Highlight}
-}
-@media (min-width:640px){
-  .more-menu{flex-direction:row;align-items:stretch;overflow-y:auto}
-  .more-menu__col--main{min-width:14rem}
-  .more-menu__col--quick{width:18rem;margin-left:4px;padding-left:4px;border-left:1px solid var(--rule-soft)}
-  .qs-panel .more-menu__item{min-height:36px}
-}
-@media (max-width:639px){
-  .more-menu{max-height:calc(100dvh - var(--header-h, 56px) - 8px);overflow-y:auto;border-top:1px solid var(--rule-soft)}
-  .more-menu__col--quick{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
-  .more-menu[data-qs-open] .more-menu__col--main{display:none}
-  .more-menu[data-qs-open] .more-menu__col--quick{margin-top:0;padding-top:0;border-top:0}
-  .qs-panel .qs-chip{min-height:44px}
-}
-
 /* ---- The phone sheet ---- */
-.mode-sheet{
-  position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:85vh;margin:0;
-  padding:0 0 env(safe-area-inset-bottom);border:0;border-radius:var(--radius) var(--radius) 0 0;
-  background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
-  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-}
-.mode-sheet::backdrop{background:rgba(0,0,0,.35)}
-html:has(.mode-sheet[open]){overflow:hidden}
-@media (prefers-reduced-motion:no-preference){
-  .mode-sheet[open]{animation:sheet-in var(--t-fast) var(--ease)}
-}
-@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-.mode-sheet__grip{width:36px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--rule-soft)}
-.mode-sheet__top{display:flex;align-items:center;justify-content:space-between;padding:var(--space-1) max(var(--space-2), env(safe-area-inset-right)) var(--space-1) max(var(--space-4), env(safe-area-inset-left))}
-.mode-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
-.mode-sheet__close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
-.mode-sheet__close:hover{background:var(--bg-1);color:var(--fg-0)}
-.mode-sheet__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.mode-sheet__close .icon{width:22px;height:22px}
-.mode-sheet__body{padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left))}
-/* The mode bar, moved in: one group per row, a heading over each. */
-.mode-sheet .mode-bar{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
-.mode-sheet .mode-bar > * + *{margin:var(--space-3) 0 0;padding:var(--space-3) 0 0;border-left:0;border-top:1px solid var(--rule-soft)}
-.mode-sheet .mode-bar__cluster{display:flex;flex-direction:column;align-items:stretch}
-.mode-sheet .mode-bar__group{display:grid;grid-template-columns:repeat(auto-fill, minmax(5.5rem, 1fr));gap:var(--space-1)}
-.mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0 0 var(--space-1);clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-medium)}
-.mode-sheet .mode-bar__opt{min-height:48px;font-size:var(--fs-300);background:var(--bg-1);color:var(--fg-1)}
-.mode-sheet .mode-bar__opt[aria-checked="true"],
-.mode-sheet .mode-bar__opt[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
-.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:48px;line-height:46px;margin:var(--space-1) 0 0;background:var(--bg-1);border-color:var(--rule);font-size:var(--fs-300)}
-.mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background:var(--fg-0);color:var(--bg-0)}
-.mode-sheet .mode-bar__pick{display:flex;flex-direction:column;align-items:stretch}
-.mode-sheet .mode-bar select.mode-bar__select{width:100%;max-width:none;height:48px;background:var(--bg-1);border:1px solid var(--rule);color:var(--fg-0);font-size:var(--fs-300)}
-/* Zen and adaptive on a row of their own, under a line. */
-.mode-sheet .mode-bar__divider{grid-column:1 / -1;width:auto;height:1px;margin:var(--space-1) 0}
-/* The rules: one wide row that names the level. */
-.mode-sheet .mode-bar__group--rules{display:flex;flex-direction:column;align-items:stretch}
-.mode-sheet .mode-bar__rules{justify-content:flex-start;padding:0 var(--space-3)}
+/* .mode-sheet and its grip, title row, Close button and body are the
+   sheet (components/sheet.css and components/dialog.css). */
+/* The mode bar, moved in: the modes and the lengths as large buttons
+   under their names, then Options unfolded as two grouped lists. */
+.mode-sheet .mode-bar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:var(--space-4)}
+.mode-sheet .mode-bar > * + *{margin:0;padding:0;border:0;border-image:none}
+.mode-sheet .mode-bar__cluster{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);gap:var(--space-1)}
+.mode-sheet .mode-bar__cluster > .mode-bar__group{display:contents}
+.mode-sheet .mode-bar__group[data-group="mode"]{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:var(--space-1)}
+.mode-sheet .mode-bar__cluster[data-for="quote"]{grid-template-columns:repeat(auto-fit, minmax(5.5rem, 1fr))}
+.mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0;padding:0 0 2px;clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold)}
+.mode-sheet .mode-bar__opt{min-height:var(--tap-row);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-300);background-color:var(--bg-1);color:var(--fg-0)}
+.mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
+.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-row);line-height:var(--tap-row);border:0;border-radius:var(--radius);background-color:var(--bg-1);color:var(--fg-0);font-size:var(--fs-300)}
+.mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
+.mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0)}
+.mode-sheet .mode-bar__divider{display:none}
+/* Options: no button, and its panel in the sheet's own flow. */
+.mode-sheet .mode-bar__options{display:block}
+.mode-sheet .mode-bar__options-btn{display:none}
+.mode-sheet .mode-bar__panel,
+.mode-sheet .mode-bar__panel[hidden]{display:flex;position:static;width:auto;max-width:none;gap:var(--space-4);padding:0;background:none;border-radius:0;box-shadow:none}
+.mode-sheet .mode-bar[data-mode] .mode-bar__panel [data-for][hidden]{display:none}
 
 /* ---- Test rules (practice-boot.js, the rules section) ----
    A dialog over the page on a computer; on a phone it rises from the
    bottom, like the sheet, in large rows. */
-.rules-dialog{
-  width:min(32rem, 92vw);max-height:min(90vh, 52rem);padding:0;
-  border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
-  overflow-y:auto;overscroll-behavior:contain;
-}
-.rules-dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
-html:has(.rules-dialog[open]){overflow:hidden}
-.rules-dialog__top{
-  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
-  padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);background:var(--bg-0);
-}
-.rules-dialog__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
-.rules-dialog__close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
-.rules-dialog__close:hover{background:var(--bg-1);color:var(--fg-0)}
-.rules-dialog__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.rules-dialog__close .icon{width:22px;height:22px}
-.rules-dialog__body{padding:0 var(--space-4) var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300)}
-.rules-dialog__now{margin:0 0 var(--space-1)}
-.rules-dialog__lede,.rules-dialog__hint{margin:0 0 var(--space-2);color:var(--fg-2);font-size:var(--fs-200);line-height:1.45}
-.rules-dialog__set{margin:var(--space-3) 0 0;padding:var(--space-3) 0 0;border:0;border-top:1px solid var(--rule-soft);min-width:0}
-.rules-dialog__set legend{float:left;width:100%;margin:0 0 var(--space-1);padding:0;font-weight:var(--fw-semibold);font-size:var(--fs-300)}
-.rules-dialog__set legend + *{clear:left}
-.rules-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0;padding:var(--space-1) 0;cursor:pointer}
-.rules-row__text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rules-row__name{color:var(--fg-0)}
-.rules-row__hint{color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
-.rules-row .toggle{flex:none;min-height:44px}
-.rules-choice{display:flex;align-items:center;gap:.6rem;min-height:40px;margin:0;cursor:pointer}
-.rules-choice input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fg-0)}
-.rules-choice input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rules-nums{display:grid;grid-template-columns:repeat(auto-fill, minmax(8.5rem, 1fr));gap:var(--space-2)}
-.rules-num{display:flex;flex-direction:column;gap:4px;margin:0;color:var(--fg-1);font-size:var(--fs-200)}
-.rules-num input{box-sizing:border-box;width:100%;height:40px;padding:0 .6rem;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
-.rules-num input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.rules-dialog__foot{margin:var(--space-4) 0 0;font-size:var(--fs-200)}
-@media (max-width:639px){
-  .rules-dialog{
-    position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;margin:0;
-    padding-bottom:env(safe-area-inset-bottom);border-radius:var(--radius) var(--radius) 0 0;
-  }
-  .rules-choice{min-height:48px}
-}
-@media (prefers-reduced-motion:no-preference) and (max-width:639px){
-  .rules-dialog[open]{animation:sheet-in var(--t-fast) var(--ease)}
-}
+/* .rules-dialog and its title row, Close button and body are the dialog
+   (components/dialog.css), and under 640 px the sheet (components/sheet.css). */
+/* The five levels: a grouped list of radios, the row the target. */
+.rules-dialog__body.glist{gap:var(--space-4)}
+.rules-levels{margin:0;padding:0;border:0;min-width:0}
+.rules-level input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
+.rules-level input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rules-level:has(input:disabled){cursor:default;color:var(--fg-2)}
+.rules-level input:disabled{opacity:.35;cursor:default}
+.rules-level:has(input:disabled):hover{background:none}
+.rules-level [hidden]{display:none}
 
 /* ---- Search quotes (pages/quote-search.js) ----
    The Test rules dialog's frame (a sheet from the bottom on a phone),
@@ -547,7 +456,7 @@ html:has(.rules-dialog[open]){overflow:hidden}
 .quote-search__text{font-family:var(--font-reading);line-height:1.45}
 .quote-search__by{color:var(--fg-2);font-size:var(--fs-200)}
 .quote-search__more{margin:var(--space-3) 0 0}
-@media (max-width:639px){.quote-search{width:100%}.quote-search__item{min-height:48px}}
+@media (max-width:639.98px){.quote-search{width:100%}.quote-search__item{min-height:48px}}
 
 /* ---- The line above the text ---- */
 .tt-live-row{
@@ -564,7 +473,7 @@ html:has(.rules-dialog[open]){overflow:hidden}
 .tt-live-row .live-stats__metric + .live-stats__metric::before{display:none}
 .tt-live-row .live-stats__value{min-width:0;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em;text-align:left}
 .tt-live-row .live-stats__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal}
-.tt-live-row .live-stats__suffix{font-size:.7em}
+.tt-live-row .live-stats__suffix{font-size:max(.7em, var(--fs-100))}
 /* Room held for the widest value, so a number that grows or shrinks
    (9 to 10 words left, 100% to 98%, "second left" at the end) never
    moves a readout to another line, which would move the text. The
@@ -580,7 +489,7 @@ html:has(.rules-dialog[open]){overflow:hidden}
 /* Chosen, but no run in this mode yet: its room stays, empty, so the
    row is the same height for every mode. */
 .tt-live-row #tt-live[data-avg-empty="true"] .live-stats__metric--avg{visibility:hidden}
-@media (max-width:640px){
+@media (max-width:639.98px){
   .tt-live-row .live-stats{column-gap:var(--space-4)}
   .tt-live-row .live-stats__value{font-size:var(--fs-400)}
 }
@@ -653,6 +562,7 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:
 
 @media (prefers-reduced-motion:reduce){
   .test-bar,.mode-bar__opt,.test-bar__btn{transition:none}
+  .more-menu:not([hidden]){animation:none}
 }
 @media print{
   .test-bar,.mode-sheet,.more-menu{display:none!important}

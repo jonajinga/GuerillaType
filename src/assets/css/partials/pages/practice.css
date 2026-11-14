@@ -26,7 +26,7 @@
 .practice-page > #tt-bar[data-plain="true"]{padding-inline:0}
 .practice-page > .tt-stage > .tt-text--reader{max-width:var(--tt-col)}
 .practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
-@media (max-width:767px),(hover:none) and (pointer:coarse){
+@media (max-width:767.98px),(hover:none) and (pointer:coarse){
   .practice-page > .practice-page__bottom{display:none}
 }
 /* The key hints are for a word test's three lines. Beside a long text
@@ -41,22 +41,18 @@
    up by its box, so its edges are the column's (the reading box's, beside
    a book page). It was 880 px, centered, inside a wider column. */
 .practice-page > #tt-results{max-width:var(--tt-col)}
-@media (max-width:640px){.practice-page > #tt-results{max-width:none}}
+@media (max-width:639.98px){.practice-page > #tt-results{max-width:none}}
 
 /* Endurance (pages/endurance-run.js; release 25): the split line under
    the text, its room kept from the first paint; the offer to resume, at
    the foot of the window, where it moves nothing; and the card's bars. */
 .tt-endurance-note{display:none}
 html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5rem 0 0;color:var(--fg-2);font-size:var(--fs-300);max-width:none;text-align:center}
-.endurance-resume{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:80;width:min(32rem,calc(100vw - 32px));display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 1rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);box-shadow:0 8px 24px rgb(0 0 0 / .15)}
+.endurance-resume{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:var(--z-notice);width:min(32rem,calc(100vw - 32px));display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem 1rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);box-shadow:0 8px 24px rgb(0 0 0 / .15)}
 .endurance-resume p{margin:0;flex:1 1 100%;max-width:none}
-@media (max-width:767px){.endurance-resume{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}}
+@media (max-width:767.98px){.endurance-resume{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}}
 .endurance-bars{display:flex;align-items:flex-end;gap:2px;height:4rem;margin:.5rem 0;border-bottom:1px solid var(--rule)}
 .endurance-bars__bar{flex:1 1 0;min-width:2px;height:calc(var(--h) * 100%);background:var(--accent);border-radius:2px 2px 0 0}
-.endurance__lengths{list-style:none;margin:var(--space-3) 0;padding:0;display:grid;gap:.5rem}
-.endurance__lengths li{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
-.endurance__lengths .btn{min-width:9rem;justify-content:center}
-.endurance__best{color:var(--fg-1);font-size:var(--fs-300)}
 
 /* Dictation (pages/dictation-run.js; release 26). While the attribute is
    empty the text is hidden: a letter shows once it is typed right, and a
@@ -79,12 +75,10 @@ html[data-dictation=""] #tt-read-btn{display:none}
 .dictation-text{max-width:none;margin:.5rem 0 0;line-height:1.7;text-align:left}
 .dictation-miss{text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
 .dictation-told{font-style:italic;color:var(--fg-1)}
-.dictation__form{display:grid;gap:var(--space-3);margin:var(--space-3) 0}
-.dictation__form fieldset{border:0;margin:0;padding:0;display:grid;gap:.35rem}
-.dictation__form legend{padding:0;font-weight:600;margin-bottom:.25rem}
-.dictation__form label{display:flex;align-items:center;gap:.5rem}
-.dictation__voice{min-height:1.6em;color:var(--fg-2)}
-.dictation__go{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+/* /dictation/ and /endurance/: setup pages, each the section page's
+   column (pages/section-page.css) with a grouped list in it. */
+.dictation__form{display:grid;gap:var(--space-5);margin:0}
+.dictation__voice:empty{display:none}
 
 /* Today's picks on the home page (assets/js/today.js; release 27). Four
    lines, each one line high whatever it holds, so the block's height is
@@ -97,4 +91,4 @@ html[data-dictation=""] #tt-read-btn{display:none}
 .today__kind{display:inline-block;min-width:4.5em;color:var(--fg-2)}
 .today__list a{color:var(--fg-1)}
 .today__list cite{font-style:italic}
-@media (max-width:767px){.today__list{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767.98px){.today__list{grid-template-columns:minmax(0,1fr)}}

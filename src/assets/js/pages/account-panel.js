@@ -1,11 +1,18 @@
-/* The Account card on the settings page.
+/* The account's pages under You: /you/account/, its Passkeys page,
+   /you/friends/ and /you/page/ (plans/quiet.md, the profiles board).
+   Until the quiet redesign all of it was one Account card on Settings;
+   every control kept its id, and this file wires whichever of them the
+   page holds, so each page mounts the parts it has and nothing else.
 
    Sign-in is optional here and always will be. Anonymous typing is the
-   whole product, not a trial of it, so this card never blocks anything:
-   it reflects state and offers the choice.
+   whole product, not a trial of it, so these pages never block anything:
+   they reflect state and offer the choice.
 
-   settings-boot.js imports this only when the card is in the page, and
-   the card is only in builds that were given an API origin.
+   pages/you-boot.js mounts this on the You pages. settings-boot.js
+   still imports it when the short Account group is in Settings: there
+   it only sends an address to a control that moved (MOVED, below) on
+   to the control's new page. The markup is only in builds that were
+   given an API origin.
 
    Nothing in this file calls Analytics, on purpose. The privacy page says
    signing in does not change what analytics sees, and the simplest way to
@@ -26,27 +33,58 @@ import { confirmModal } from "../util/modal.js";
 import { setProfileShare } from "../share/profile-share.js";
 import { passkeysSupported, signInWithPasskey, addPasskey, listPasskeys, removePasskey } from "../auth/passkey.js";
 import { getMe } from "../net/api.js";
+import { icon } from "../util/icons.js";
+import { discNode, fillDisc } from "../social/person.js";
 
-/* Called by settings-boot.js each time the settings markup is wired:
-   once on /settings/, and each time the Settings dialog opens; `signal`
-   ends what this listens to when the dialog closes. */
+/* Where each id of the old Account card lives now. An address such as
+   /settings/#sync-now is in bookmarks, in the search and in other pages;
+   on /settings/ it is sent on to the same id on its new page
+   (scripts/lib/anchors/settings-ids.json lists each as an alias). */
+const MOVED = [
+  [/^(account-passkeys|passkeys-(status|list|about)|passkey-add)$/, "/you/account/passkeys/"],
+  [/^(account-public|account-public-.+)$/, "/you/page/"],
+  [/^(account-friends|friends-.+)$/, "/you/friends/"],
+  [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now))$/, "/you/account/"],
+];
+function sendOn() {
+  if (location.pathname !== "/settings/") return;
+  const params = new URLSearchParams(location.search);
+  /* The account service sends a failed sign-in back to /settings/ with
+     the reason; the sign-in page is the one that explains it. */
+  if (params.get("auth_error")) { location.replace("/you/account/?auth_error=" + encodeURIComponent(params.get("auth_error"))); return; }
+  const id = decodeURIComponent(location.hash.slice(1));
+  const to = id && MOVED.find(([re]) => re.test(id));
+  if (to) location.replace(to[1] + "#" + id);
+}
+
+/* Called by pages/you-boot.js on a You page, and by settings-boot.js
+   each time the settings markup is wired: once on /settings/, and each
+   time the Settings dialog opens; `signal` ends what this listens to
+   when the dialog closes. A You page is mounted once. */
+const mounted = new WeakSet();
 export function mountAccountPanel({ signal } = {}) {
-const card = $("#account-card");
-if (card) {
+const card = $("[data-account-root]");
+if (!card) { if ($("#account-card")) sendOn(); return; }
+if (mounted.has(card)) return;
+mounted.add(card);
+{
   const signedOut = $("#account-signed-out");
   const signedIn = $("#account-signed-in");
   const errBox = $("#account-error");
   const statusBox = $("#account-status");
+  /* Listen on a control this page may not hold. */
+  const listen = (sel, ev, fn) => { const el = typeof sel === "string" ? $(sel) : sel; if (el) el.addEventListener(ev, fn, { signal }); return el; };
 
   const showError = (msg) => { errBox.textContent = msg; errBox.hidden = !msg; if (msg) statusBox.hidden = true; };
   const showStatus = (msg) => { statusBox.textContent = msg; statusBox.hidden = !msg; if (msg) errBox.hidden = true; };
 
-  const PROVIDER_NAMES = { google: "Google", github: "GitHub", email: "an emailed link" };
-  function providersText(list) {
-    const names = (list || []).map((p) => PROVIDER_NAMES[p] || p);
-    if (!names.length) return "";
-    if (names.length === 1) return `Signs in with ${names[0]}.`;
-    return `Signs in with ${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}.`;
+  /* The ways this account signs in: a row for each, In use or Not in use. */
+  function paintProviders(list) {
+    const used = new Set(list || []);
+    for (const row of card.querySelectorAll("[data-provider]")) {
+      const st = row.querySelector("[data-provider-state]");
+      if (st) st.textContent = used.has(row.dataset.provider) ? "In use" : "Not in use";
+    }
   }
 
   let offline = false;
@@ -61,25 +99,36 @@ if (card) {
   const pkAdd = $("#passkey-add");
   const pkSignIn = $("#signin-passkey");
   const day = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); };
+  const pkCount = card.querySelector("[data-passkey-count]");
   let pkFor = null;
   function paintPasskeys(reply) {
     const list = (reply && reply.passkeys) || [];
     const max = (reply && reply.max) || 0;
+    /* On Account, the row to the Passkeys page says how many there are. */
+    if (pkCount) pkCount.textContent = String(list.length);
+    if (!pkList) return;
     pkList.textContent = "";
     for (const p of list) {
       const li = document.createElement("li");
+      const row = document.createElement("div");
+      row.className = "glist__row";
+      const what = document.createElement("span");
+      what.className = "glist__label";
       const name = document.createElement("strong");
       name.textContent = p.name;
       const used = p.lastUsedAt ? `last used ${day(p.lastUsedAt)}` : "not used yet";
+      const sub = document.createElement("span");
+      sub.className = "glist__sub";
+      sub.textContent = `Added ${day(p.createdAt)} · ${used}`;
+      what.append(name, sub);
       const rm = document.createElement("button");
       rm.type = "button";
       rm.className = "btn btn--small";
       rm.textContent = "Remove";
       rm.dataset.passkeyRemove = p.id;
       rm.setAttribute("aria-label", `Remove the passkey ${p.name}, added ${day(p.createdAt)}`);
-      const what = document.createElement("span");
-      what.append(name, ` · added ${day(p.createdAt)} · ${used}`);
-      li.append(what, " ", rm);
+      row.append(what, rm);
+      li.append(row);
       pkList.append(li);
     }
     pkList.hidden = !list.length;
@@ -90,12 +139,12 @@ if (card) {
   }
   async function loadPasskeys(session) {
     const id = session && session.user && session.user.id;
-    if (!id || pkFor === id) return;
+    if (!id || pkFor === id || !(pkList || pkCount)) return;
     pkFor = id;
-    pkStatus.textContent = "Checking your passkeys\u2026";
+    if (pkStatus) pkStatus.textContent = "Checking your passkeys\u2026";
     try { paintPasskeys(await listPasskeys()); } catch (e) {
       pkFor = null;
-      pkStatus.textContent = e && e.offline ? "Your passkeys could not be checked: the sign-in service could not be reached." : "Your passkeys could not be checked. Reload the page to try again.";
+      if (pkStatus) pkStatus.textContent = e && e.offline ? "Your passkeys could not be checked: the sign-in service could not be reached." : "Your passkeys could not be checked. Reload the page to try again.";
     }
   }
   if (pkAdd) pkAdd.addEventListener("click", async () => {
@@ -110,7 +159,7 @@ if (card) {
       if (pkFor) listPasskeys().then(paintPasskeys).catch(() => {});
     }
   }, { signal });
-  pkList.addEventListener("click", async (ev) => {
+  if (pkList) pkList.addEventListener("click", async (ev) => {
     const btn = ev.target.closest("[data-passkey-remove]");
     if (!btn) return;
     const name = btn.parentNode.querySelector("strong").textContent;
@@ -154,11 +203,11 @@ if (card) {
     if (!on) { pkFor = null; return; }
     paintHandle(session);
     loadPasskeys(session);
-    $("#account-email").textContent = session.user.email || "";
-    $("#account-providers").textContent = providersText(session.user.providers);
+    paintProviders(session.user.providers);
     // Be honest when this is a cached session the server has not just
     // confirmed.
     const note = $("#account-offline");
+    if (!note) return;
     note.hidden = !offline;
     note.textContent = offline ? "The server could not be reached to confirm this session. It will be checked again next time." : "";
   }
@@ -208,7 +257,7 @@ if (card) {
     try { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch { return ""; }
   }
   function paintSync(st) {
-    if (!st) return;
+    if (!st || !syncStatus) return;
     syncNowBtn.disabled = st.status === "syncing";
     const lines = {
       idle: "Checking your account\u2026",
@@ -241,6 +290,7 @@ if (card) {
   let asksDrawn = null;
   let refocus = null;     // { id, index } of the row whose button was pressed
   function paintAsks() {
+    if (!syncAsks) return;
     const all = getProfiles();
     const here = new Set(all.map((p) => p && p.id));
     const pending = lastPending.filter((q) => q && here.has(q.id));
@@ -267,12 +317,14 @@ if (card) {
     rows.forEach((r, index) => {
       const li = document.createElement("li");
       li.dataset.id = r.id;
+      li.className = "glist__row you-ask";
       const p = document.createElement("p");
+      p.className = "glist__label";
       const strong = document.createElement("strong");
       strong.textContent = r.name || "Default";
       p.append(strong, document.createTextNode(r.kind === "ask" ? " on this device has progress that is not in your account." : " is kept on this device only."));
       const acts = document.createElement("div");
-      acts.className = "settings-card__actions";
+      acts.className = "you-ask__acts";
       const buttons = r.kind === "ask"
         ? [["Add it to my account", "account"], ["Keep it on this device only", "local"]]
         : [["Add it to my account", "account"]];
@@ -311,6 +363,7 @@ if (card) {
   const SYNC_UNAVAILABLE = "Sync could not start on this page: part of the site could not be loaded. Your work is saved on this device. Press Sync now to reload the page and try again.";
   let syncUnavailable = false;
   function followSync(session) {
+    if (!syncStatus) return;
     if (!session) { engine = null; paintSync({ status: "off", pending: [] }); return; }
     loadSync().then((e) => {
       if (getAccount() !== session || (signal && signal.aborted)) return;
@@ -337,7 +390,7 @@ if (card) {
       look();
     });
   }
-  syncNowBtn.addEventListener("click", () => {
+  listen(syncNowBtn, "click", () => {
     if (engine) { engine.syncNow(); return; }
     if (syncUnavailable) { syncStatus.textContent = "Reloading…"; location.reload(); }
   });
@@ -363,6 +416,9 @@ if (card) {
     switchBtn: $("#account-public-switch"),
     shareRow: $("#account-public-share-row"),
     share: $("#account-public-share"),
+    path: card.querySelector("[data-public-path]"),
+    profile: $("#account-public-profile"),
+    profileName: card.querySelector("[data-public-profile]"),
   };
   let pubServer = null;      // the last answer from GET /me/public, or null
   /* What the page shows (release 23): the fieldset, filled once. */
@@ -376,32 +432,23 @@ if (card) {
     return p ? (p.name || "Default") : null;
   };
 
-  /* The handle on the card links to the public profile only while it
-     is on (TODO 5a); off, it is plain text. Built with DOM calls. */
+  /* The handle, on Account. The way to the public page is View your
+     page, on Your public page. */
   function paintHandle(session) {
     const el = $("#account-handle");
-    const handle = (session && session.user && session.user.handle) || "";
-    el.textContent = "";
-    if (handle && pubServer && pubServer.public) {
-      const a = document.createElement("a");
-      a.href = "/u/" + encodeURIComponent(handle);
-      a.textContent = handle;
-      el.append(a);
-    } else {
-      el.textContent = handle;
-    }
+    if (el) el.textContent = (session && session.user && session.user.handle) || "";
   }
 
   function paintPublic(session) {
+    if (!pub.toggle) return;
     const on = !!(pubServer && pubServer.public);
-    paintHandle(session);
     pub.toggle.checked = on;
     pub.toggle.disabled = !session || !pubServer;
     const handle = (session && session.user && session.user.handle) || (pubServer && pubServer.handle) || "";
     if (on && handle) {
       const path = "/u/" + encodeURIComponent(handle);
       pub.href.href = path;
-      pub.href.textContent = location.origin + path;
+      pub.path.textContent = path;
       pub.link.hidden = false;
       setProfileShare(pub.share, handle, location.origin + path);
       pub.shareRow.hidden = false;
@@ -412,10 +459,12 @@ if (card) {
     const active = getActiveId();
     const shown = on ? pubServer.profileId : null;
     pub.actions.hidden = !(on && shown !== active && profileName(active));
-    if (!pub.actions.hidden) pub.switchBtn.textContent = `Show “${profileName(active)}” instead`;
+    if (!pub.actions.hidden) pub.switchBtn.querySelector(".glist__label").textContent = `Show “${profileName(active)}” instead`;
     paintParts(on);
+    pub.profile.hidden = !on;
     if (on) {
       const name = profileName(shown);
+      pub.profileName.textContent = name || "On another device";
       pubSay(name
         ? `Showing the profile “${name}”. It is republished after each sync when it changes.`
         : "Showing a profile that is not in this browser. The device that holds it keeps it up to date.");
@@ -434,15 +483,15 @@ if (card) {
     const [{ ACHIEVEMENTS }, { MODIFIERS }, { REGISTRY }] = await Promise.all([import("../engine/achievements.js"), import("../engine/modifiers.js"), import("../engine/layout-registry.js")]);
     const earned = new Set(((getActive() || {}).achievements) || []);
     const achOpts = opt("", "None") + ACHIEVEMENTS.filter((a) => earned.has(a.id)).map((a) => opt(a.id, a.name)).join("");
-    parts.querySelectorAll("[data-pub-pin]").forEach((s) => { s.innerHTML = achOpts; });
-    for (const s of parts.querySelectorAll('[data-pub-fav^="mod"]')) s.innerHTML = opt("", "None") + MODIFIERS.map((m) => opt(m.id, m.name)).join("");
-    parts.querySelector('[data-pub-fav="layout"]').innerHTML = opt("", "None") + REGISTRY.map((l) => opt(l.id, l.name)).join("");
+    card.querySelectorAll("[data-pub-pin]").forEach((s) => { s.innerHTML = achOpts; });
+    for (const s of card.querySelectorAll('[data-pub-fav^="mod"]')) s.innerHTML = opt("", "None") + MODIFIERS.map((m) => opt(m.id, m.name)).join("");
+    card.querySelector('[data-pub-fav="layout"]').innerHTML = opt("", "None") + REGISTRY.map((l) => opt(l.id, l.name)).join("");
     let langs = {};
     try { langs = JSON.parse($("#account-public-langs").textContent); } catch {}
-    parts.querySelector('[data-pub-fav="lang"]').innerHTML = opt("", "None") + Object.entries(langs).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => opt(c, n)).join("");
+    card.querySelector('[data-pub-fav="lang"]').innerHTML = opt("", "None") + Object.entries(langs).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => opt(c, n)).join("");
     try {
       const j = await (await fetch("/data/library-list.json")).json();
-      parts.querySelector('[data-pub-fav="book"]').innerHTML = opt("", "None") + (j.books || []).slice().sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map((b) => opt(b[0], `${b[1]}, ${b[2]}`)).join("");
+      card.querySelector('[data-pub-fav="book"]').innerHTML = opt("", "None") + (j.books || []).slice().sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map((b) => opt(b[0], `${b[1]}, ${b[2]}`)).join("");
     } catch {}
     paintParts(true);
   }
@@ -457,20 +506,25 @@ if (card) {
     $("#account-public-pins").hidden = !show.achievements;
     $("#account-public-favs").hidden = !show.favorites;
     const pins = Array.isArray(pr.publicPinned) ? pr.publicPinned : [];
-    parts.querySelectorAll("[data-pub-pin]").forEach((s, i) => { s.value = pins[i] || ""; });
+    card.querySelectorAll("[data-pub-pin]").forEach((s, i) => { s.value = pins[i] || ""; });
     const f = pr.publicFav && typeof pr.publicFav === "object" ? pr.publicFav : {};
-    for (const s of parts.querySelectorAll("[data-pub-fav]")) {
+    for (const s of card.querySelectorAll("[data-pub-fav]")) {
       const k = s.dataset.pubFav;
       s.value = /^mod\d$/.test(k) ? ((Array.isArray(f.mods) ? f.mods : [])[Number(k.slice(3))] || "") : (f[k] || "");
     }
+    /* The rows that open the pickers say how many are chosen. */
+    const chosen = (sel) => [...card.querySelectorAll(sel)].filter((s) => s.value).length;
+    const pinsN = card.querySelector("[data-pins-count]"), favsN = card.querySelector("[data-favs-count]");
+    if (pinsN) pinsN.textContent = partsFilled ? String(chosen("[data-pub-pin]")) : String(Math.min(pins.length, MAX_PINNED));
+    if (favsN) { const n = chosen("[data-pub-fav]"); favsN.textContent = n ? `${n} chosen` : "None"; }
   }
   async function saveParts() {
     const show = {};
     for (const b of parts.querySelectorAll("[data-pub-part]")) show[b.dataset.pubPart] = b.checked;
-    const pins = [...new Set([...parts.querySelectorAll("[data-pub-pin]")].map((s) => s.value).filter(Boolean))].slice(0, MAX_PINNED);
+    const pins = [...new Set([...card.querySelectorAll("[data-pub-pin]")].map((s) => s.value).filter(Boolean))].slice(0, MAX_PINNED);
     const fav = {};
-    for (const s of parts.querySelectorAll("[data-pub-fav]")) if (s.value && !/^mod/.test(s.dataset.pubFav)) fav[s.dataset.pubFav] = s.value;
-    fav.mods = [...new Set([...parts.querySelectorAll('[data-pub-fav^="mod"]')].map((s) => s.value).filter(Boolean))].slice(0, MAX_FAV_MODS);
+    for (const s of card.querySelectorAll("[data-pub-fav]")) if (s.value && !/^mod/.test(s.dataset.pubFav)) fav[s.dataset.pubFav] = s.value;
+    fav.mods = [...new Set([...card.querySelectorAll('[data-pub-fav^="mod"]')].map((s) => s.value).filter(Boolean))].slice(0, MAX_FAV_MODS);
     const ok = writePreference("publicShow", show) && writePreference("publicPinned", pins) && writePreference("publicFav", fav);
     if (!ok) { showError("Not saved: this browser has no room left for it."); return; }
     paintParts(true);
@@ -484,7 +538,9 @@ if (card) {
       showError(explain(e, "Your choice is saved, but the page could not be updated yet. It will be at the next sync."));
     }
   }
-  if (parts) parts.addEventListener("change", saveParts);
+  /* The switches are in the group; the pins and the favorites are in
+     their pickers, which are dialogs beside it. */
+  if (parts) for (const el of [parts, $("#page-pins"), $("#page-favs")]) listen(el, "change", saveParts);
 
   /* The server says it is off (perhaps turned off on another device):
      drop this browser's note that it was on, so no page loads the
@@ -502,6 +558,7 @@ if (card) {
   }
 
   async function followPublic(session) {
+    if (!pub.toggle) return;
     pubServer = null;
     pubFor = session || null;
     const seq = ++pubSeq;
@@ -530,7 +587,7 @@ if (card) {
     paintPublic(pubFor);
   }
 
-  pub.toggle.addEventListener("change", async () => {
+  listen(pub.toggle, "change", async () => {
     const session = getAccount();
     if (!session) return;
     const want = pub.toggle.checked;
@@ -556,7 +613,7 @@ if (card) {
     paintPublic(getAccount());
   });
 
-  pub.switchBtn.addEventListener("click", async () => {
+  listen(pub.switchBtn, "click", async () => {
     const session = getAccount();
     if (!session) return;
     pub.switchBtn.disabled = true;
@@ -599,6 +656,7 @@ if (card) {
     followers: $("#friends-followers"),
     blocked: $("#friends-blocked"),
     counts: { following: $("#friends-following-count"), followers: $("#friends-followers-count"), blocked: $("#friends-blocked-count") },
+    more: $("#friends-more"),
   };
   const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
   let frSeq = 0;
@@ -613,51 +671,92 @@ if (card) {
   };
   const frExplain = (e, fallback) => (e && FR_ERRORS[e.code]) || explain(e, fallback);
 
-  /* One row: the handle (a link to their public page when they have
-     one), a "friend" mark for a mutual follow, and its buttons. Built
-     with DOM calls, never innerHTML: a handle is generated and safe,
-     but this card should not have to rely on that. */
-  function frRow(handle, { mutual = false, pub = false } = {}, buttons = []) {
+  /* The three lists sit behind one segmented control: one shows at a time. */
+  const frTabs = [...card.querySelectorAll("[data-friends-tab]")];
+  function showList(which) {
+    for (const t of frTabs) t.setAttribute("aria-pressed", String(t.dataset.friendsTab === which));
+    for (const ul of card.querySelectorAll("[data-friends-list]")) ul.hidden = ul.dataset.friendsList !== which;
+  }
+  for (const t of frTabs) listen(t, "click", () => showList(t.dataset.friendsTab));
+
+  /* One row (P4): a disc with the handle's first letter, the handle (a
+     link to their public page when they have one), "Friend" under it
+     for a follow returned, one button, and, where the person can be
+     blocked, three dots that open Block and Report. Built with DOM
+     calls, never innerHTML: a handle is generated and safe, but this
+     page should not have to rely on that. `button` is [label, action,
+     fn]; the action names the button for the gates. */
+  function frRow(handle, { mutual = false, pub = false, more = false } = {}, button) {
     const li = document.createElement("li");
-    li.className = "friends__row";
+    li.className = "friends__row glist__row person";
     li.dataset.handle = handle;
+    const what = document.createElement("span");
+    what.className = "glist__label";
     let name;
     if (pub) {
+      /* The link's target is the whole row; the buttons sit over it. */
       name = document.createElement("a");
       name.href = "/u/" + encodeURIComponent(handle);
+      name.classList.add("glist__hit");
     } else {
       name = document.createElement("span");
     }
-    name.className = "friends__handle";
+    name.classList.add("friends__handle");
     name.textContent = handle;
-    li.append(name);
+    what.append(name);
     if (mutual) {
       const tag = document.createElement("span");
-      tag.className = "friends__mutual";
-      tag.textContent = "friend";
-      tag.title = "You follow each other.";
-      li.append(tag);
+      tag.className = "friends__mutual glist__sub";
+      tag.textContent = "Friend";
+      what.append(tag);
     }
-    const acts = document.createElement("span");
-    acts.className = "friends__acts";
-    for (const [label, fn, kind] of buttons) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn--small" + (kind ? " " + kind : "");
-      b.textContent = label;
-      b.dataset.action = label.toLowerCase().replace(/\s+/g, "-");
-      b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
-      acts.append(b);
+    li.append(discNode(handle), what);
+    const [label, action, fn] = button;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn--small";
+    b.textContent = label;
+    b.dataset.action = action;
+    if (action === "unfollow") { b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", `Following ${handle}. Press to unfollow.`); }
+    b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
+    li.append(b);
+    if (more) {
+      const m = document.createElement("button");
+      m.type = "button";
+      m.className = "btn btn--quiet btn--icon friends__more";
+      m.dataset.action = "more";
+      m.setAttribute("aria-label", `More for ${handle}`);
+      m.setAttribute("aria-haspopup", "dialog");
+      m.innerHTML = icon("ellipsis");
+      m.addEventListener("click", () => openMore(handle));
+      li.append(m);
     }
-    li.append(acts);
     return li;
   }
   function frEmpty(ul, text) {
     const li = document.createElement("li");
-    li.className = "friends__empty";
+    li.className = "friends__empty glist__row";
     li.textContent = text;
     ul.append(li);
   }
+
+  /* Behind the three dots: Block, and Report (the contact form). One
+     dialog serves every row, so it is told whose it is as it opens. */
+  let moreFor = "";
+  function openMore(handle) {
+    if (!fr.more) return;
+    moreFor = handle;
+    fr.more.querySelector("[data-person-handle]").textContent = handle;
+    fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
+    fr.more.showModal();
+  }
+  if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {
+    const h = moreFor;
+    /* The confirmation is a dialog too, and one never opens over
+       another (plans/quiet.md, standard 6): this one closes first. */
+    fr.more.close();
+    if (h) await block(h);
+  });
 
   async function act(fn, done, fallback) {
     try {
@@ -684,11 +783,14 @@ if (card) {
   }
 
   async function followFriends(session, { keepStatus = false } = {}) {
+    if (!fr.following) return;
     const seq = ++frSeq;
     if (!keepStatus) frSay("");
-    for (const ul of [fr.following, fr.followers, fr.blocked]) ul.textContent = "";
-    for (const c of Object.values(fr.counts)) c.textContent = "";
-    if (!session) return;
+    if (!session) {
+      for (const ul of [fr.following, fr.followers, fr.blocked]) ul.textContent = "";
+      for (const c of Object.values(fr.counts)) c.textContent = "";
+      return;
+    }
     let friends, blocks;
     try {
       const api = await loadSocial();
@@ -702,36 +804,31 @@ if (card) {
     const following = Array.isArray(friends && friends.following) ? friends.following : [];
     const followers = Array.isArray(friends && friends.followers) ? friends.followers : [];
     const blocked = Array.isArray(blocks && blocks.blocked) ? blocks.blocked : [];
+    /* The lists are replaced only now, with the answer in hand, so a
+       press on a row does not blank the page while the server is asked. */
     for (const ul of [fr.following, fr.followers, fr.blocked]) ul.textContent = "";
     // Friends first, then the rest, each in the order they were followed.
     const sorted = [...following.filter((f) => f.mutual), ...following.filter((f) => !f.mutual)];
     for (const f of sorted) {
-      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public }, [
-        ["Unfollow", () => unfollow(f.handle)],
-        ["Block", () => block(f.handle), "btn--ghost"],
-      ]));
+      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
     }
     /* A follower is { handle, public }; a Worker from before release 5
        sent the handle alone, which stays plain text. */
     for (const f of followers) {
       const h = typeof f === "string" ? f : (f && f.handle) || "";
       if (!h) continue;
-      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public }, [
-        ["Follow back", () => follow(h)],
-        ["Block", () => block(h), "btn--ghost"],
-      ]));
+      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, more: true }, ["Follow", "follow-back", () => follow(h)]));
     }
-    for (const h of blocked) fr.blocked.append(frRow(h, {}, [["Unblock", () => unblock(h)]]));
+    for (const h of blocked) fr.blocked.append(frRow(h, {}, ["Unblock", "unblock", () => unblock(h)]));
     if (!sorted.length) frEmpty(fr.following, "Nobody yet.");
     if (!followers.length) frEmpty(fr.followers, "Nobody you do not already follow.");
     if (!blocked.length) frEmpty(fr.blocked, "Nobody.");
-    const mutual = sorted.filter((f) => f.mutual).length;
-    fr.counts.following.textContent = sorted.length ? `(${sorted.length}${mutual ? `, ${mutual} ${mutual === 1 ? "friend" : "friends"}` : ""})` : "";
-    fr.counts.followers.textContent = followers.length ? `(${followers.length})` : "";
-    fr.counts.blocked.textContent = blocked.length ? `(${blocked.length})` : "";
+    fr.counts.following.textContent = String(sorted.length);
+    fr.counts.followers.textContent = String(followers.length);
+    fr.counts.blocked.textContent = String(blocked.length);
   }
 
-  fr.form.addEventListener("submit", async (ev) => {
+  listen(fr.form, "submit", async (ev) => {
     ev.preventDefault();
     const handle = fr.input.value.trim();
     if (!HANDLE_RE.test(handle)) {
@@ -745,6 +842,7 @@ if (card) {
       const res = await api.followHandle(handle);
       fr.input.value = "";
       frSay(res && res.mutual ? `You and ${res.handle} follow each other: you are friends.` : `You follow ${handle}. You become friends when they follow you back.`);
+      showList("following");
     } catch (e) {
       frSay(frExplain(e, "That handle could not be followed. Please try again."));
     } finally {
@@ -772,8 +870,10 @@ if (card) {
     if (r && r.fresh) showStatus("You are signed in.");
   });
 
-  $("#signin-google").addEventListener("click", () => beginLogin("google", "/settings/"));
-  $("#signin-github").addEventListener("click", () => beginLogin("github", "/settings/"));
+  /* A sign-in comes back to the sign-in page, which says "You are
+     signed in" and shows the account. */
+  listen("#signin-google", "click", () => beginLogin("google", "/you/account/"));
+  listen("#signin-github", "click", () => beginLogin("github", "/you/account/"));
 
   /* A Worker running locally (its APP_ORIGIN on http://) sends no mail
      and hands the link back in its reply instead: that is how sign-in
@@ -787,6 +887,7 @@ if (card) {
     return /^http:\/\//.test((m && m.getAttribute("content")) || "");
   })();
   function showDevLink(url) {
+    if (!devBox) return;
     devBox.textContent = "";
     devBox.hidden = true;
     if (!url || !apiIsLocal) return;
@@ -803,7 +904,7 @@ if (card) {
   const form = $("#signin-email-form");
   const input = $("#signin-email");
   const send = $("#signin-email-send");
-  form.addEventListener("submit", async (ev) => {
+  listen(form, "submit", async (ev) => {
     ev.preventDefault();
     const email = input.value.trim();
     if (!email || !input.checkValidity()) {
@@ -813,7 +914,7 @@ if (card) {
     }
     send.disabled = true;
     try {
-      const reply = await requestEmailLink(email, "/settings/");
+      const reply = await requestEmailLink(email, "/you/account/");
       // Said the same way whether or not the address has an account:
       // the API does not tell us, and neither should this.
       showStatus(`If ${email} can receive mail, a sign-in link is on its way. It works once and expires in 15 minutes.`);
@@ -826,7 +927,7 @@ if (card) {
     }
   });
 
-  $("#account-reroll").addEventListener("click", async (ev) => {
+  listen("#account-reroll", "click", async (ev) => {
     const btn = ev.currentTarget;
     btn.disabled = true;
     try {
@@ -844,13 +945,13 @@ if (card) {
   /* Signing out and deleting hide the part of the card the button was
      in, and the browser then drops focus to the page itself: a keyboard
      or screen reader user had to find their way back from the top. Focus
-     goes to the card's heading instead, just above what is now shown. */
+     goes to the page's heading instead, just above what is now shown. */
   const focusCard = () => {
     const a = document.activeElement;
-    if (!a || a === document.body || signedIn.contains(a)) $("#account-title").focus();
+    if (!a || a === document.body || signedIn.contains(a)) $("#you-title").focus();
   };
 
-  $("#signout").addEventListener("click", async () => {
+  listen("#signout", "click", async () => {
     // Revoking is best effort: if the server cannot be reached the session
     // still ends on this device, and expires on its own on the server.
     try { await apiLogout(); } catch { /* see above */ }
@@ -860,7 +961,7 @@ if (card) {
     toast("Signed out. Your progress stays on this device.");
   });
 
-  $("#signout-all").addEventListener("click", async () => {
+  listen("#signout-all", "click", async () => {
     const ok = await confirmModal({
       title: "Sign out everywhere?",
       message: "Ends your session on every device you have signed in from. Your progress is not affected.",
@@ -881,7 +982,7 @@ if (card) {
     toast("Signed out on every device.");
   });
 
-  $("#account-delete").addEventListener("click", async () => {
+  listen("#account-delete", "click", async () => {
     /* The handle is the word to type: it names the account that goes. */
     const s = getAccount();
     const handle = (s && s.user && s.user.handle) || "delete";

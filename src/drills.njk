@@ -3,9 +3,8 @@ layout: layouts/base.njk
 title: "Drills"
 description: "Short drills on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words in many languages."
 ---
-<header class="page__head">
-  <h1>Drills</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Drills", "drills", "the drills") }}
 
 {# One row per drill (the owner's request of 8 November 2026): its name,
    what it drills, its kind and keys, your best, and Start. The list
@@ -18,8 +17,7 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
 {% set L = modeLists.drills %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<p class="lc-note">The filters for rows, hands and fingers follow the keyboard layout chosen in <a href="/settings/#keyboard">Settings</a>. A drill is done at 95% accuracy over at least 20 keys.</p>
-<p class="lc-note" data-touch-note>Drills of rows, hands, fingers and single keys are hidden on a touch screen, where there are no keys under the fingers. <button type="button" class="lib-summary__link" data-touch-show>Show them</button></p>
+<p class="lc-note" data-touch-note><span>Drills of rows, hands, fingers and single keys are hidden on a touch screen.</span> <button type="button" class="btn" data-touch-show>Show them</button></p>
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 {{ dl.rows(L) }}

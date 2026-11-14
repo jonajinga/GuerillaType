@@ -411,9 +411,24 @@ export class TypingEngine {
       this.host.dataset.mobileWaiting = "true";
       this.host.dataset.focused = "false";
       this.setHint("");
-    } else {
+    } else if (this.focusIsFree()) {
       this.capture.focus();
     }
+  }
+
+  /* Focus is the engine's to take when it is on nothing (the body of
+     a fresh page) or already in the typing area: the text, or the
+     test's own controls around it (the page's <main>, and the test bar
+     where it sits in the header's slot), whose press asked for this
+     test. Anywhere else, a person put it there: on a slow load they
+     may have opened a header panel, the search or Settings before the
+     engine started, and taking focus then closed it under them. */
+  focusIsFree() {
+    const a = document.activeElement;
+    if (!a || a === document.body || a === document.documentElement) return true;
+    if (a === this.inputEl || this.host.contains(a)) return true;
+    const area = this.host.closest("main");
+    return !!(area && area.contains(a)) || !!a.closest("#header-slot");
   }
 
   /* "Nothing here can type without a tap first." Touch-first hardware

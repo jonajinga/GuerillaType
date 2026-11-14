@@ -7,9 +7,8 @@
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
 
-const KEY_W = 38;
-const KEY_H = 38;
 const GAP = 4;
+const isLetter = (ch) => /\p{L}/u.test(ch);
 
 export function renderKeyboard(svg, keys, opts = {}) {
   const perKey = keys || {};
@@ -19,16 +18,31 @@ export function renderKeyboard(svg, keys, opts = {}) {
      key widths, so an ISO board (one more cap in the bottom row, the
      Backslash cap moved down beside Enter) draws from the same loop as
      an ANSI one. An unknown id falls back to QWERTY inside layoutRows. */
-  const rows = layoutRows(LAYOUTS[layout] ? layout : "qwerty");
-  const widest = Math.max(...rows.map((r) => r[r.length - 1].x + 1));
-
+  const full = layoutRows(LAYOUTS[layout] ? layout : "qwerty");
   const isNumpad = layout === "numpad";
+  /* Drawn at the width of its own box, so a key's label is its true
+     size (plans/quiet.md, standard 3). In a box too narrow for the whole
+     board at a legible size (a phone), one layer is drawn at a time: the
+     letters with the space bar ("abc"), or everything else ("123"), each
+     row closed up and centered, and each key 44 px tall. */
+  const avail = Math.max(240, Math.round(opts.width || (svg.parentElement && svg.parentElement.clientWidth) || svg.clientWidth || 640));
+  const fullWidest = Math.max(...full.map((r) => r[r.length - 1].x + 1));
+  const layered = !isNumpad && !!opts.layer && avail < fullWidest * 34;
+  const rows = layered
+    ? full.map((r) => r.filter((c) => isLetter(c.ch) === (opts.layer === "abc"))).filter((r) => r.length)
+        .map((r, _, all) => { const most = Math.max(...all.map((x) => x.length)); return r.map((c, i) => ({ ...c, x: (most - r.length) / 2 + i })); })
+    : full;
+  svg.dataset.layered = layered ? opts.layer : "";
+  const widest = Math.max(...rows.map((r) => r[r.length - 1].x + 1));
+  const KEY_W = isNumpad ? 44 : Math.max(18, Math.min(52, (avail - GAP) / widest - GAP));
+  const KEY_H = layered ? 44 : Math.max(34, Math.min(48, KEY_W));
+  const spaceRow = !layered || opts.layer === "abc";
   const W = isNumpad
     ? 4 * (KEY_W + GAP) - GAP + 2 * GAP
     : widest * (KEY_W + GAP) + GAP;
   const H = isNumpad
     ? 5 * (KEY_H + GAP) - GAP + 2 * GAP
-    : rows.length * (KEY_H + GAP) + (KEY_H + GAP) /* space row */ + GAP;
+    : rows.length * (KEY_H + GAP) + (spaceRow ? KEY_H + GAP : 0) + GAP;
 
   // Compute scores. Threshold drops to 2 samples for visualization (the
   // adaptive engine still uses ≥5 for scoring decisions).
@@ -117,13 +131,14 @@ export function renderKeyboard(svg, keys, opts = {}) {
     });
   });
 
+  if (!spaceRow) return;
   // Space bar
   const spaceY = rows.length * (KEY_H + GAP) + GAP;
-  const spaceX = (KEY_W + GAP) * 4 + GAP;
-  const spaceW = (KEY_W + GAP) * 5;
+  const spaceW = (KEY_W + GAP) * 5 - GAP;
+  const spaceX = layered ? (W - spaceW) / 2 : (KEY_W + GAP) * 4 + GAP;
   const spV = scores[" "];
   const spaceFill = spV != null && max > 0 ? mix(Math.min(1, spV / max)) : null;
-  const sp = el("rect", { x: spaceX, y: spaceY, width: spaceW, height: KEY_H, class: "kb__key" });
+  const sp = el("rect", { x: spaceX, y: spaceY, width: spaceW, height: KEY_H, class: "kb__key", "data-ch": " " });
   if (spaceFill) sp.style.fill = spaceFill;
   sp.setAttribute("data-tip", tipFor("space", perKey[" "]));
   svg.appendChild(sp);

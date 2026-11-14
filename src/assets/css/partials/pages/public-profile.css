@@ -1,59 +1,40 @@
-/* /u/<handle>: somebody's public profile (src/u.njk, pages/u-boot.js).
-   Built from the stats page's own pieces (tiles, sections, the
-   contribution grid), so a profile looks like the stats page it was
-   published from, with two additions: the labels that say where each
-   number came from, and the bests table. */
+/* /u/<handle>: what sits one level down on a public profile (src/u.njk,
+   pages/u-boot.js): the whole table of best runs with the label that
+   says where each number came from, every achievement as a badge, and
+   the library with its covers. Each is in a dialog a row opens. The
+   page itself, its header and its lists, is pages/profile.css. */
 
-.u-profile{max-width:960px;margin:var(--space-6) auto var(--space-7);padding:0 var(--space-4)}
-.u-profile__missing{text-align:center;padding:var(--space-7) var(--space-4)}
 .u-profile__missing h1{margin-top:var(--space-2)}
-.u-profile__head{margin-bottom:var(--space-5)}
-.u-profile__handle{margin:var(--space-1) 0 var(--space-2);overflow-wrap:anywhere}
-.u-profile__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);margin:0}
-.u-profile__badges{list-style:none;display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--space-3) 0 0;padding:0}
-.u-profile__share{margin:var(--space-3) 0 0}
-.u-profile__badges li{
-  font-family:var(--font-sans);font-size:.72rem;
-  padding:.2rem .55rem;border:1px solid var(--accent);color:var(--accent);text-transform:none;letter-spacing:normal}
-
-.u-profile__label{margin:var(--space-2) 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.u-profile__foot{margin-top:var(--space-6);font-size:var(--fs-200);line-height:1.7}
 
 /* Where a number came from. Two kinds, and they must never look alike:
    a filled tag for what the server checked, an outlined one for what a
    browser said. */
 .u-tag{
-  display:inline-block;font-family:var(--font-sans);font-size:.68rem;letter-spacing:.06em;
-  padding:.1rem .45rem;border:1px solid var(--rule);color:var(--fg-2);white-space:nowrap;
+  display:inline-block;font-family:var(--font-sans);font-size:var(--fs-100);
+  padding:.1rem .45rem;border:1px solid var(--rule);border-radius:var(--radius-sm);color:var(--fg-2);white-space:nowrap;
 }
-.u-tag--verified{background:var(--accent);border-color:var(--accent);color:var(--bg-0, #fff)}
+.u-tag--verified{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
 .u-tag--self{border-style:dashed}
 
 .u-bests{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300)}
 .u-bests th{
-  text-align:left;font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);padding:.4rem .5rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
-.u-bests td{padding:.5rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;vertical-align:baseline}
-@media (max-width:560px){
-  .u-bests th:nth-child(4), .u-bests td:nth-child(4){display:none}
-  .u-bests td:first-child .u-tag{display:inline-block;margin-top:.2rem}
-}
+  text-align:left;font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);padding:.4rem .5rem;border-bottom:1px solid var(--sep);text-transform:none;letter-spacing:normal}
+.u-bests td{padding:.6rem .5rem;border-bottom:1px solid var(--sep);font-variant-numeric:tabular-nums;vertical-align:middle}
+.u-bests td:last-child{white-space:nowrap}
 .u-bests__src-inline{display:none}
-@media (max-width:560px){ .u-bests__src-inline{display:block} }
+@media (max-width:560px){
+  .u-bests th:nth-child(4), .u-bests td:nth-child(4) .u-tag{display:none}
+  .u-bests__src-inline{display:block;width:max-content;margin-top:.2rem}
+}
 
-/* The parts the owner chooses (release 23): favorites, achievements as
-   badges in the theme's own colors, and the library with its covers. */
-.u-fav{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem;margin:0}
-.u-fav dt{color:var(--fg-1)}
-.u-fav dd{margin:0;color:var(--fg-0)}
-.u-ach__group{font-size:var(--fs-300);color:var(--fg-1);margin:var(--space-4) 0 var(--space-2)}
+/* Achievements as badges, by group, and the library with its covers. */
+.u-ach__group{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2);margin:var(--space-4) 0 var(--space-2)}
+.u-ach__group:first-child{margin-top:0}
 .u-badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:var(--space-2)}
-.u-badges--pinned{margin-bottom:var(--space-3)}
-.u-badges[hidden]{display:none}
-.u-badge{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.65rem;align-items:center;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1)}
-.u-badge__mark{grid-row:1 / span 2;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--accent);color:var(--bg-0)}
+.u-badge{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.65rem;align-items:center;padding:.6rem .75rem;border-radius:var(--radius);background:var(--bg-1)}
+.u-badge__mark{grid-row:1 / span 2;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--bg-3);color:var(--fg-0)}
 .u-badge__mark .icon{width:1.1rem;height:1.1rem}
 .u-badge__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .u-badge__desc{font-size:var(--fs-200);color:var(--fg-1)}
-.u-badge--pinned{border-color:var(--accent);border-width:2px}
 .u-badge--pinned .u-badge__mark{width:2.75rem;height:2.75rem}
 .u-lib .lib-item{grid-template-columns:auto 1fr}

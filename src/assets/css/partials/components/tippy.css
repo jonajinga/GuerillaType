@@ -20,7 +20,7 @@
   background:var(--bg-2);padding:.05em .3em;border-radius:0;
 }
 .tippy-box[data-theme~="guerilla"] kbd{
-  font-size:.85em;
+  font-size:max(.85em, var(--fs-100));
   background:var(--bg-2);border:1px solid var(--rule);
   padding:.05em .3em;border-radius:0;
   margin:0 .15em;

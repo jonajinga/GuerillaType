@@ -4,13 +4,13 @@
 .chart__line{fill:none;stroke:var(--accent);stroke-width:1.5}
 .chart__area{fill:var(--accent);opacity:.12}
 .chart__axis{stroke:var(--rule);stroke-width:1}
-.chart__tick{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2)}
+.chart__tick{font-family:var(--font-sans);font-size:12px;fill:var(--fg-2)}
 .chart__bar{fill:var(--accent)}
 .chart__bar--mute{fill:var(--bg-3)}
 .chart__bar--bad{fill:var(--bad)}
 .chart__bar--warn{fill:color-mix(in oklab, var(--bad) 55%, var(--accent))}
 .chart__bar--ok{fill:var(--good, var(--accent))}
-.chart__bar-label{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2);dominant-baseline:central}
+.chart__bar-label{font-family:var(--font-sans);font-size:12px;fill:var(--fg-2);dominant-baseline:central}
 .chart__dot{fill:var(--accent)}
 /* Lesson-trends small multiples. .chart__line above sets stroke, and a
    CSS property beats an SVG presentation attribute, so a per-series
@@ -37,7 +37,7 @@
 .char-table tbody tr:hover{background:var(--bg-2)}
 .char-table th{
   font-family:var(--font-sans);
-  color:var(--fg-2);font-weight:600;cursor:pointer;user-select:none;font-size:.72rem;
+  color:var(--fg-2);font-weight:600;cursor:pointer;user-select:none;font-size:var(--fs-100);
   background:var(--bg-0);position:sticky;top:0;z-index:1;
   border-bottom:2px solid var(--rule);text-transform:none;letter-spacing:normal}
 .char-table th:hover{color:var(--fg-0);background:var(--bg-2)}
@@ -52,7 +52,7 @@
 .key-strip{display:flex;flex-direction:column;gap:var(--space-3)}
 .key-strip__legend{
   display:flex;flex-wrap:wrap;gap:var(--space-3);margin:0;
-  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.04em;
+  font-family:var(--font-sans);font-size:var(--fs-100);letter-spacing:.04em;
   color:var(--fg-2);
 }
 .key-strip__legend-item{display:inline-flex;align-items:center;gap:.4rem}

@@ -38,6 +38,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -97,7 +98,7 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
   {
     const f = "src/guide.md";
-    const said = readFileSync(resolve(ROOT, f), "utf8").match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    const said = pageSource(f).match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
     chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
@@ -178,15 +179,21 @@ if (!B) {
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForTimeout(1500);
   const none = await nextHrefs();
-  /* Three links: the Learn panel, the phone menu and, since 1 November,
-     the Learn tab's sheet (plans/navigation.md, section 13). */
-  chk(none.length === 3 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel, the phone menu and the Learn sheet offer Lesson 1", JSON.stringify(none));
+  /* One link on every page since the quiet redesign (14 November 2026):
+     the header's Learn panel. The phone menu no longer lists the
+     sections and the Learn tab's sheet is gone; the Learn tab opens
+     /menu/learn/, which offers it as its first row (checked below). */
+  chk(none.length === 1 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the Learn panel offers Lesson 1", JSON.stringify(none));
+  await page.goto(B + "/menu/learn/", { waitUntil: "load" });
+  await page.waitForTimeout(1000);
+  const page1 = await nextHrefs();
+  chk(page1.length >= 1 && page1.every((h) => h === "/practice/?lesson=1"), "and so does the Learn page", JSON.stringify(page1));
   await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
   const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
   const nine = await nextHrefs();
-  chk(nine.length === 3 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
+  chk(nine.length === 1 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
   await page.click("#section-button-learn");
   const label = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
   chk(label === "Next lesson" && !/unlock/i.test(label), "the link says Next lesson, with no unlocking", label);
@@ -196,15 +203,15 @@ if (!B) {
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
   const all = await nextHrefs();
-  chk(all.length === 3 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
+  chk(all.length === 1 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
   await setProfile("p.lessonBests = {};");
 
   console.log("\nJ. the lessons page");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
   const lp = await page.evaluate(() => ({
-    hint: [...document.querySelectorAll(".page__hint")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
+    hint: [...document.querySelectorAll(".page-title__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
     card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
-    reading: [...document.querySelectorAll(".page__head a")].map((a) => a.getAttribute("href")),
+    reading: [...document.querySelectorAll(".page-title a")].map((a) => a.getAttribute("href")),
   }));
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */

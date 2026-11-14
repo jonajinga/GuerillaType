@@ -763,7 +763,7 @@ await new Promise((res, rej) => {
    for this page. */
 const shellHtml = await (await fetch(BASE + "/custom/")).text();
 const hasId = (id) => new RegExp(`id=["']?${id}["'\\s>]`).test(shellHtml);
-chk(/<h1>Your texts<\/h1>/.test(shellHtml) && hasId("ocr-panel"),
+chk(/<h1[^>]*>Your texts<\/h1>/.test(shellHtml) && hasId("ocr-panel"),
   `the page answering ${BASE}/custom/ is this project's custom-text page`,
   shellHtml.slice(0, 80).replace(/\n/g, " "));
 chk(hasId("ocr-clean") && hasId("paste-text") && shellHtml.includes("ocr-panel__hint"),

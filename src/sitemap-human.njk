@@ -1,26 +1,50 @@
 ---
-layout: layouts/article.njk
+layout: layouts/base.njk
 title: "Sitemap"
 permalink: /sitemap/
 description: "Every page and section on GuerillaType, in one list."
 ---
 
-<div class="sitemap-page">
+{# The site map (plans/quiet.md, the standard, 2 and 6): sections that
+   open in place, the first two open and the rest one press away, so
+   the page opens on fourteen rows and not on three thousand links.
+   Inside a section every line is one link, stretched over its row
+   (toc.css), 44 px tall at least; what a line says after the link is
+   words. A line never holds two links. The browser's own find opens a
+   closed section when it finds a word in it.
+
+   The page is on the base layout, not the article's: its sections are
+   its own table of contents, so "On this page" would list them twice. #}
+<header class="page-title sitemap-head">
+  <h1 class="page-title__heading">{{ title }}</h1>
+</header>
+<article class="article-body sitemap-page">
   <div class="sitemap-page__controls">
-    <button type="button" class="btn btn--small" id="sitemap-expand-all">Expand all</button>
-    <button type="button" class="btn btn--small btn--ghost" id="sitemap-collapse-all">Collapse all</button>
+    <button type="button" class="btn" id="sitemap-expand-all">Expand all</button>
+    <button type="button" class="btn btn--quiet" id="sitemap-collapse-all">Collapse all</button>
   </div>
 
   <details class="sitemap-section" open>
-    <summary><h2>Top of site</h2></summary>
+    <summary><h2>Top of site</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/">Home</a>: the typing test.</li>
       <li><a href="/practice/">Practice</a>: the same test, and every lesson, drill, book, and text you open to type.</li>
     </ul>
   </details>
 
+  {# The section pages (plans/quiet.md, N7), from src/_data/navigation.js:
+     four with accounts off, five with them on. #}
   <details class="sitemap-section" open>
-    <summary><h2>Practice (deep links)</h2></summary>
+    <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
+    <ul>
+      {% for s in navigation.sectionPages %}
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, in one list.</li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <details class="sitemap-section">
+    <summary><h2>Practice (deep links)</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Time mode</h3>
     <ul>
       <li><a href="/practice/?mode=time&duration=15">15-second sprint</a></li>
@@ -47,40 +71,40 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Lessons (full curriculum)</h2></summary>
-    <p><a href="/lessons/">Lessons index</a>: the full progressive curriculum.</p>
+  <details class="sitemap-section">
+    <summary><h2>Lessons (full curriculum)</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/lessons/">Lessons index</a>: the full progressive curriculum.</li>
       {% for lesson in lessons %}
       <li><a href="/practice/?lesson={{ lesson.id }}">Lesson {{ lesson.id }}: {{ lesson.title }}</a></li>
       {% endfor %}
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Drills</h2></summary>
-    <p><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</p>
+  <details class="sitemap-section">
+    <summary><h2>Drills</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</li>
       {% for drill in drills %}
-      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name }}</a>{% if drill.desc %} -- {{ drill.desc }}{% endif %}</li>
+      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name }}</a>{% if drill.desc %}: {{ drill.desc }}{% endif %}</li>
       {% endfor %}
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Challenges</h2></summary>
-    <p><a href="/challenges/">All challenges</a>: bests tracked locally.</p>
+  <details class="sitemap-section">
+    <summary><h2>Challenges</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/challenges/">All challenges</a>: bests tracked locally.</li>
       {% for c in challenges %}
-      <li><a href="/practice/?{% if c.mode == 'time' %}mode=time&duration={{ c.durationSec or 60 }}{% elif c.mode == 'words' %}mode=words&words={{ c.words or 25 }}{% else %}mode={{ c.mode or 'quote' }}{% endif %}&challenge={{ c.id }}">{{ c.name }}</a>{% if c.blurb %} -- {{ c.blurb }}{% endif %}</li>
+      <li><a href="/practice/?{% if c.mode == 'time' %}mode=time&duration={{ c.durationSec or 60 }}{% elif c.mode == 'words' %}mode=words&words={{ c.words or 25 }}{% else %}mode={{ c.mode or 'quote' }}{% endif %}&challenge={{ c.id }}">{{ c.name }}</a>{% if c.blurb %}: {{ c.blurb }}{% endif %}</li>
       {% endfor %}
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Games</h2></summary>
-    <p><a href="/games/">All games</a>: each keeps your best score.</p>
+  <details class="sitemap-section">
+    <summary><h2>Games</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/games/">All games</a>: each keeps your best score.</li>
       {% for g in games %}
       <li><a href="{{ g.url }}">{{ g.title }}</a>: {{ g.hook }}</li>
       {% endfor %}
@@ -90,10 +114,10 @@ description: "Every page and section on GuerillaType, in one list."
   {# Only in builds with accounts: the boards live in the account
      service, and a build without it has no /leaderboards/ page. #}
   {% if site.accounts.enabled %}
-  <details class="sitemap-section" open>
-    <summary><h2>Leaderboards</h2></summary>
-    <p><a href="/leaderboards/">All leaderboards</a>: ranked runs, replayed and measured by the server, submitted only by choice.</p>
+  <details class="sitemap-section">
+    <summary><h2>Leaderboards</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/leaderboards/">All leaderboards</a>: ranked runs, replayed and measured by the server, submitted only by choice.</li>
       <li><a href="/practice/?ranked=time-15">Ranked 15-second test</a>: needs an account.</li>
       <li><a href="/practice/?ranked=time-60">Ranked 60-second test</a>: needs an account.</li>
       <li><a href="/practice/?ranked=words-50">Ranked 50-word test</a>: needs an account.</li>
@@ -102,12 +126,13 @@ description: "Every page and section on GuerillaType, in one list."
   </details>
   {% endif %}
 
-  <details class="sitemap-section" open>
-    <summary><h2>Library</h2></summary>
+  <details class="sitemap-section">
+    <summary><h2>Library</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Collections</h3>
     <ul>
       <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
-      <li><a href="/first-lines/">First lines</a> and <a href="/last-lines/">last lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin and how {{ bookLines[1].rows.length | num }} end, one sentence each.</li>
+      <li><a href="/first-lines/">First lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin, one sentence each.</li>
+      <li><a href="/last-lines/">Last lines</a>: how {{ bookLines[1].rows.length | num }} of the books end, one sentence each.</li>
       <li><a href="/authors/">Authors</a>: {{ authorIndex.authors.length | num }} authors with two texts or more here, each with everything of theirs in one place.</li>
       <li><a href="/stories/">Short stories</a>: {{ stories.length | num }} public-domain stories, each whole.</li>
       <li><a href="/speeches/">Speeches</a>: {{ speeches.length | num }} speeches from Pericles to the present, a page at a time: every one published before 1930, or given by an official of the United States government in office.</li>
@@ -182,13 +207,16 @@ description: "Every page and section on GuerillaType, in one list."
     {% endfor %}
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>You</h2></summary>
+  <details class="sitemap-section">
+    <summary><h2>You</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Stats</h3>
     <ul>
       <li><a href="/stats/">Stats</a>: heatmap, trend, daily activity, lifetime totals.</li>
       <li><a href="/stats/#level">Level and XP</a>: your level on each keyboard layout, and what moved it.</li>
-      <li><a href="/stats/#progress">Progress</a>, <a href="/stats/#keys-and-fingers">Keys and fingers</a>, <a href="/stats/#letters-and-words">Letters and words</a>, and <a href="/stats/#runs-and-bests">Runs and bests</a>: the stats page's sections.</li>
+      <li><a href="/stats/#progress">Progress</a></li>
+      <li><a href="/stats/#keys-and-fingers">Keys and fingers</a></li>
+      <li><a href="/stats/#letters-and-words">Letters and words</a></li>
+      <li><a href="/stats/#runs-and-bests">Runs and bests</a></li>
       <li><a href="/stats/#achievements-grid">Achievements</a>: every unlockable badge.</li>
       <li><a href="/stats/#mode-bests">Personal bests</a>: one for each test setup, and one for each quote.</li>
       <li><a href="/stats/#heatmap">Keyboard heatmap</a>: speed and accuracy by key.</li>
@@ -203,29 +231,44 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Settings</h3>
     <ul>
       <li><a href="/settings/">Settings</a>: profiles, theme, layout, JSON export.</li>
-      <li><a href="/settings/#start-here">Start here</a>, <a href="/settings/#typing-test">Typing test</a>, <a href="/settings/#modifiers">Modifiers</a>, <a href="/settings/#while-you-type">While you type</a>, <a href="/settings/#look">Look</a>, <a href="/settings/#reading">Reading</a>, <a href="/settings/#text-and-cursor">Text and cursor</a>, <a href="/settings/#sound">Sound</a>, <a href="/settings/#keyboard">Keyboard</a>, <a href="/settings/#after-a-run">After a run</a>, <a href="/settings/#accessibility">Accessibility</a>, <a href="/settings/#privacy">Privacy</a>, and <a href="/settings/#profile-and-data">Profile and data</a>{% if site.accounts.enabled %}, then <a href="/settings/#account">Account</a>{% endif %}: its categories.</li>
-      <li><a href="/settings/#pref-typingFont">Typing fonts</a> ({{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}), <a href="/settings/#own-font">your font file</a>, and <a href="/settings/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
+      <li><a href="/settings/#start-here">Start here</a></li>
+      <li><a href="/settings/#typing-test">Typing test</a></li>
+      <li><a href="/settings/#modifiers">Modifiers</a></li>
+      <li><a href="/settings/#while-you-type">While you type</a></li>
+      <li><a href="/settings/#look">Look</a></li>
+      <li><a href="/settings/#reading">Reading</a></li>
+      <li><a href="/settings/#text-and-cursor">Text and cursor</a></li>
+      <li><a href="/settings/#sound">Sound</a></li>
+      <li><a href="/settings/#keyboard">Keyboard</a></li>
+      <li><a href="/settings/#after-a-run">After a run</a></li>
+      <li><a href="/settings/#accessibility">Accessibility</a></li>
+      <li><a href="/settings/#privacy">Privacy</a></li>
+      <li><a href="/settings/#profile-and-data">Profile and data</a></li>
+      {% if site.accounts.enabled %}<li><a href="/settings/#account">Account</a></li>{% endif %}
+      <li><a href="/settings/#pref-typingFont">Typing fonts</a>: {{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+      <li><a href="/settings/#own-font">Your font file</a></li>
+      <li><a href="/settings/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
       {# Every keyboard layout, from src/_data/layouts.js, with the
          setting that selects it: the only page that names them all. #}
-      <li><a href="/settings/#set-layout">Keyboard layouts</a> ({{ layouts | length }}, drawn and emulated) --
-        {% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+      <li><a href="/settings/#set-layout">Keyboard layouts</a>: {{ layouts | length }}, drawn and emulated.
+        <span data-layout-names>{% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>.</li>
     </ul>
   </details>
 
   {#- The guide's sections, read from src/guide.md (src/_data/faqIndex.js),
       so a section cannot be added there without showing up here. -#}
-  <details class="sitemap-section" open>
-    <summary><h2>User guide</h2></summary>
-    <p><a href="/guide/">User guide</a>: how to use every part of the site, what it is, and answers to common questions.</p>
+  <details class="sitemap-section">
+    <summary><h2>User guide</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
+      <li><a href="/guide/">User guide</a>: how to use every part of the site, what it is, and answers to common questions.</li>
       {% for h in faqIndex %}{% if h.level == 2 %}
       <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
       {% endif %}{% endfor %}
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Contact</h2></summary>
+  <details class="sitemap-section">
+    <summary><h2>Contact</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Get in touch</h3>
     <ul>
       <li><a href="/contact/">Contact</a>: one form for everything below.</li>
@@ -245,8 +288,8 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Legal</h2></summary>
+  <details class="sitemap-section">
+    <summary><h2>Legal</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/privacy/">Privacy</a></li>
       <li><a href="/terms/">Terms</a></li>
@@ -254,8 +297,8 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
   </details>
 
-  <details class="sitemap-section" open>
-    <summary><h2>Utility</h2></summary>
+  <details class="sitemap-section">
+    <summary><h2>Utility</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/search/">Search</a>: search every page on the site.</li>
       <li><a href="/offline/">Offline page</a>: shown when the network is down.</li>
@@ -264,7 +307,7 @@ description: "Every page and section on GuerillaType, in one list."
   </details>
 
   <details class="sitemap-section">
-    <summary><h2>For machines</h2></summary>
+    <summary><h2>For machines</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/sitemap.xml">/sitemap.xml</a>: XML sitemap for search-engine crawlers.</li>
       <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
@@ -273,7 +316,10 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
     <h3>Data files (JSON, public)</h3>
     <ul>
-      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog, <a href="/data/quotes-list.json">/data/quotes-list.json</a>: the quotes list's rows, <a href="/data/quotes-passages.json">/data/quotes-passages.json</a>: the whole words of each passage, and <a href="/data/quote-sources.json">/data/quote-sources.json</a>: where each was found.</li>
+      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog.</li>
+      <li><a href="/data/quotes-list.json">/data/quotes-list.json</a>: the quotes list's rows.</li>
+      <li><a href="/data/quotes-passages.json">/data/quotes-passages.json</a>: the whole words of each passage.</li>
+      <li><a href="/data/quote-sources.json">/data/quote-sources.json</a>: where each quote was found.</li>
       <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
       <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
@@ -292,7 +338,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/words/scrabble.json">/data/words/scrabble.json</a></li>
     </ul>
   </details>
-</div>
+</article>
 
 <script type="module">
   document.getElementById("sitemap-expand-all").addEventListener("click", () => {

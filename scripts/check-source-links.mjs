@@ -16,8 +16,10 @@
         pages it reads names an author whose entry lists that page's work
         (or is their list); every link a source makes opens a page that
         was built; a poem whose source matches nothing has no link round
-        it; /authors/ lists every author once; the library page, the site
-        map and the search's list reach it.
+        it; a row of a list names its author and its work in plain words
+        (the whole row is one link, plans/quiet.md, and the page it opens
+        links them); /authors/ lists every author once; the library page,
+        the site map and the search's list reach it.
      C. In a browser (with BASE_URL): an author's entry, its links and the
         quotes list it opens; a quote's author and work under the text on
         the practice page, with names a screen reader can say, reached by
@@ -143,7 +145,18 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
     if (!fs.existsSync(dir)) continue;
     for (const s of fs.readdirSync(dir)) if (s !== "page" && fs.existsSync(path.join(dir, s, "index.html"))) files.push([`/${d}/${s}/`, path.join(dir, s, "index.html")]);
   }
-  for (const d of ["quotes", "self-talk", "songs", "rhymes", "poetry", "stories", "speeches"]) files.push([`/${d}/`, path.join(SITE, d, "index.html")]);
+  /* A row of a list is one link, to the piece: its second line names
+     the author and the work in plain words (the owner's decision of 13
+     November 2026, plans/quiet.md, the standard, 2). The piece's own
+     page, the reader's byline and the practice page link them. */
+  const inRows = [];
+  for (const d of ["quotes", "self-talk", "songs", "rhymes", "poetry", "stories", "speeches"]) {
+    const f = path.join(SITE, d, "index.html");
+    if (!fs.existsSync(f)) { inRows.push(`/${d}/: not built`); continue; }
+    const n = srcLinks(fs.readFileSync(f, "utf8")).length;
+    if (n) inRows.push(`/${d}/: ${n}`);
+  }
+  chk(inRows.length === 0, "a list's rows name the author and the work without a link inside the row's link", some(inRows));
   let nAuthor = 0, nWork = 0;
   const badA = [], badW = [], notListed = [];
   for (const [url, f] of files) {
@@ -175,7 +188,9 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
   }
   chk(nAuthor > 1000 && badA.length === 0, "every author link in the pages names an author with an entry", `${nAuthor} links${badA.length ? "; " + some(badA) : ""}`);
   chk(notListed.length === 0, "on a work's own page, its author's entry lists that work", some(notListed));
-  chk(nWork > 100 && badW.length === 0, "every work link in the pages opens a page that was built", `${nWork} links${badW.length ? "; " + some(badW) : ""}`);
+  /* Few since 13 November 2026: a list's rows no longer link a work, so
+     these are the bylines of the poems and parables whose book is here. */
+  chk(nWork > 0 && badW.length === 0,"every work link in the pages opens a page that was built", `${nWork} links${badW.length ? "; " + some(badW) : ""}`);
   const poems = read("src/data/poetry.json");
   const plainPoem = poems.find((p) => p.source && !sourceHref(L, p.source, p.author, `poem:${p.id}`));
   const linkedPoem = poems.find((p) => p.source && sourceHref(L, p.source, p.author, `poem:${p.id}`));

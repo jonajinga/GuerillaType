@@ -1,0 +1,12 @@
+{
+  "page": "/sitemap/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 21, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 12, "first": 21, "screens": 1.7 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 14, "first": 22, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 23, "screens": 1.8 }
+  }
+}

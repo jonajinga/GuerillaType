@@ -189,7 +189,10 @@
     "highlights": "node scripts/check-highlights.mjs",
     "release-check": "node scripts/release-check.mjs",
     "swipe": "node scripts/check-swipe.mjs",
-    "texts-extras": "node scripts/check-texts-extras.mjs"
+    "texts-extras": "node scripts/check-texts-extras.mjs",
+    "calm": "node scripts/check-calm.mjs",
+    "anchors": "node scripts/check-anchors.mjs",
+    "settings-copy": "node scripts/check-settings-copy.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

@@ -99,7 +99,7 @@ if (B) {
   const mk = (id, minsAgo, wpm) => { const d = new Date(now.getTime() - minsAgo * 60000); return { id, at: d.toISOString(), mode: "time", duration: 30, wpm, acc: 96, chars: 200, correctChars: 190, errors: 5, lang: "en-1k", layout: "qwerty" }; };
   const runs = [mk("r1", 1, 61), mk("r2", 2, 58), mk("r3", 3, 55)];
   async function seed(prefs, runs) {
-    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.goto(B + "/stats/#progress", { waitUntil: "domcontentloaded" });
     await p.evaluate(async ({ runs, prefs }) => {
       localStorage.clear();
       const prof = await import("/assets/js/profiles.js");
@@ -121,7 +121,7 @@ if (B) {
     wpm: document.querySelector('[data-now="wpm"]').textContent,
     words: !document.getElementById("now-words").hidden,
     rows: [...document.querySelectorAll("#progress-rows tr")].map((r) => r.textContent),
-    pressed: document.querySelector('#progress-time [aria-pressed="true"]').textContent,
+    pressed: document.querySelector('#speed-by [aria-pressed="true"]').textContent,
     records: [...document.querySelectorAll("#records-list li")].map((li) => li.textContent.trim()),
     toc: document.querySelector("#now-title") && document.querySelector("#now-title").textContent,
   }));
@@ -130,8 +130,8 @@ if (B) {
   chk(got.pressed === "Week" && got.rows.length === 1 && /New best|Yes$/.test(got.rows[0]), "progress is by week at first, with its best marked", got.rows.join(" | "));
   chk(got.records.length === 4 && /New best, 30 seconds.*: 61 wpm at 96%$/.test(got.records[0].replace(/\s+/g, " ")) && /First best/.test(got.records[2]), "the timeline lists each best, newest first, and the achievement", got.records.join(" | "));
   chk(got.records.some((r) => /Achievement: First keystroke/.test(r)), "the achievement by name", got.records.join(" | "));
-  await p.click('#progress-time [data-unit="day"]');
-  const pressed = await p.evaluate(() => document.querySelector('#progress-time [aria-pressed="true"]').textContent);
+  await p.click('#speed-by [data-unit="day"]');
+  const pressed = await p.evaluate(() => document.querySelector('#speed-by [aria-pressed="true"]').textContent);
   chk(pressed === "Day", "Day groups by day");
   await seed({ statsSummary: true }, runs);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));

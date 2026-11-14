@@ -37,11 +37,14 @@ export async function renderPerFingerD3(svg, perFinger) {
     };
   });
 
-  const W = 720, H = 320;
+  /* Drawn at the width of its own box, so its words are 12 px on a
+     phone as on a computer (plans/quiet.md, standard 3). */
+  const W = Math.round(Math.max(300, Math.min(900, svg.clientWidth || 720))), H = 320;
+  const narrow = W < 560;
   // Right margin is wide enough to fit the longest value label
   // ("X.X% · 999ms · 99999") without the trailing chars getting
   // clipped at the SVG's right edge.
-  const M = { top: 12, right: 170, bottom: 28, left: 96 };
+  const M = { top: 12, right: narrow ? 150 : 170, bottom: 28, left: narrow ? 84 : 96 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = "";
   const sel = d3.select(svg);
@@ -100,7 +103,7 @@ export async function renderPerFingerD3(svg, perFinger) {
     .attr("x", (d) => Math.max(M.left + 6, x(d.errorRate)) + 6)
     .attr("y", (d) => y(d.id) + y.bandwidth() / 2 + 4)
     .attr("class", "chart__tick")
-    .text((d) => d.n > 0 ? `${d.errorRate.toFixed(1)}%  ·  ${d.avgMs}ms  ·  ${d.n}` : "no data");
+    .text((d) => d.n > 0 ? `${d.errorRate.toFixed(1)}%  ·  ${d.avgMs} ms  ·  ${d.n}` : "no data");
 
   // Title on each bar group for hover tooltip.
   bar.append("title")
@@ -112,5 +115,5 @@ export async function renderPerFingerD3(svg, perFinger) {
     .attr("y", H - 6)
     .attr("text-anchor", "middle")
     .attr("class", "chart__tick")
-    .text("Error rate (%). The darker a bar, the slower that finger's average press.");
+    .text(narrow ? "Error rate (%)" : "Error rate (%). The darker a bar, the slower that finger's average press.");
 }

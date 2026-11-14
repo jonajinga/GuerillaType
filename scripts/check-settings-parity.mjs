@@ -147,7 +147,8 @@ if (!BASE) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+/* Through the gates' own browser, which lays out every group of Settings (lib/gate-browser.mjs). */
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts });
@@ -392,8 +393,10 @@ if (!MODS) {
   await page.waitForSelector('#tt-stage[data-state="ready"]');
   const moving = await page.evaluate(() => getComputedStyle(document.getElementById("tt-text")).animationName);
   chk(moving === "gt-mod-spin", "C. and turns otherwise", moving);
-  const dlg = await page.evaluate(() => [...document.querySelectorAll("#tt-mods-form legend")].map((l) => l.textContent.trim()));
-  chk(dlg.includes("Motion") && /Warning/.test(await page.evaluate(() => document.getElementById("tt-mods-motion-hint").textContent)), "C. the dialog puts the motion modifiers under a warning", dlg.join(", "));
+  /* The picker's Motion group keeps its warning as its one footnote
+     (plans/quiet.md, S6). */
+  const dlg = await page.evaluate(() => [...document.querySelectorAll("#tt-mods-form .mods__title")].map((l) => l.textContent.trim()));
+  chk(dlg.includes("Motion") && /^Warning/.test(await page.evaluate(() => (document.querySelector('#tt-mods-form [data-mods-group="motion"] .mods__footnote') || {}).textContent || "")), "C. the dialog puts the motion modifiers under a warning", dlg.join(", "));
 }
 
 /* ---- D ---- */

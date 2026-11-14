@@ -257,7 +257,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    It goes with the bar while a run is going (test-bar.css). */
 .tt-back-link{
   display:inline-flex;align-items:center;gap:.15rem;flex:0 1 auto;min-width:0;
-  min-height:36px;margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
+  min-height:var(--tap-target);margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   transition:color var(--t-fast),background var(--t-fast);
@@ -303,7 +303,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 /* The keys of a lesson are keys to press: the typing font, upright. */
 .tt-lesson-keys__set{font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em}
 
-@media (max-width:768px){
+@media (max-width:767.98px){
   /* Mobile reader sits at --fs-400 (~1-1.125 rem). Still above
      the WCAG AA floor and comfortable for phone reading without
      pushing each line to just 4-5 words. */
@@ -335,14 +335,14 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    so it takes no room in the line and cannot move a character: the
    renderer's position cache stays valid. */
 .tt-text[data-typos="below"] .tt-char{position:relative}
-.tt-text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
+.tt-text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* "both" (9 November 2026): what was typed in the letter's place, as
    replace draws it, and under it the letter it should have been, in a
    quiet color. A letter typed where a space belongs hangs under the
    space, as with below. */
 .tt-text[data-typos="both"] .tt-char{position:relative}
-.tt-text[data-typos="both"] .tt-char--incorrect[data-target]::after{content:attr(data-target);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none}
-.tt-text[data-typos="both"] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
+.tt-text[data-typos="both"] .tt-char--incorrect[data-target]::after{content:attr(data-target);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none}
+.tt-text[data-typos="both"] .tt-char--space.tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* Hide extra letters: nothing drawn under a space typed wrong; its tint
    still marks the mistake. */
 /* As specific as the rules above, which it must beat: a letter typed
@@ -713,19 +713,12 @@ html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px 
 .tt-focus-prompt{display:none}
 html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
 
-/* Toolbar above the surface */
-.tt-toolbar{display:flex;justify-content:center;align-items:center;gap:.65rem;flex-wrap:wrap;color:var(--fg-2);font-size:var(--fs-200);margin-bottom:var(--space-3)}
-
-/* Below-surface action row */
-.tt-actions{display:flex;justify-content:center;align-items:center;gap:.6rem;margin-top:var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
-.tt-actions kbd{font-family:var(--font-mono);background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:.85em}
-
 /* Mobile sizing. The 4-line clamp is scoped to short-text standard
    mode -- long-form modes (.tt-text--full for quotes, books, custom,
    long lessons; .tt-text--reader for literary content) MUST stay
    full-height on mobile too or the cursor advances past visible text
    and the user can never reach the end of the quote. */
-@media (max-width:640px){
+@media (max-width:639.98px){
   .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(var(--text-lh, 1.55) * 4em)}
   /* Only the bar carets get the shorter phone height. This was a bare
      .tt-caret rule, which came after every shape rule at the same
@@ -737,7 +730,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
    any mismatch puts the caret in the wrong position when lines wrap. */
-@media (max-width:480px){
+@media (max-width:479.98px){
   .tt-stage{padding:var(--space-2) 0;margin-block:var(--space-3)}
   /* Nudge the line-caret down by half the leading so it visually
      centers on the glyph rather than pinning to the line-box top

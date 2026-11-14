@@ -37,6 +37,26 @@ if (tocEl && body) {
     if (wrap) wrap.style.display = "none";
   } else {
     const links = new Map();
+    /* A long contents (the guide has over a hundred headings) lists its
+       sections, and shows the headings under a section only while that
+       section is the one in view or the one last chosen (toc.css). Each
+       link knows its section: the h2 it is, or the h2 it stands under. */
+    const grouped = heads.length > 24;
+    let section = "";
+    const showGroup = (id) => {
+      if (!grouped) return;
+      const group = (links.get(id) || {}).dataset ? links.get(id).dataset.group : "";
+      links.forEach((l) => { if (l.dataset.level === "3") l.hidden = l.dataset.group !== group; });
+    };
+    /* The link of the section in view, kept in sight inside the list
+       when the list scrolls by itself (the sidebar), without moving the page. */
+    const keepInSight = (a) => {
+      const box = a.closest(".article-toc");
+      if (!box || narrow.matches || box.scrollHeight <= box.clientHeight) return;
+      const b = box.getBoundingClientRect(), r = a.getBoundingClientRect();
+      if (r.top < b.top + 44) box.scrollTop += r.top - b.top - 44;
+      else if (r.bottom > b.bottom - 8) box.scrollTop += r.bottom - b.bottom + 8;
+    };
     heads.forEach((h, i) => {
       if (!h.id) h.id = slugify(h.textContent) || `s-${i}`;
       const a = document.createElement("a");
@@ -44,9 +64,13 @@ if (tocEl && body) {
       a.textContent = h.textContent;
       a.dataset.level = h.tagName === "H3" ? "3" : "2";
       a.dataset.target = h.id;
+      if (h.tagName === "H2") section = h.id;
+      a.dataset.group = section;
+      if (grouped && h.tagName === "H3") a.hidden = true;
       a.addEventListener("click", (e) => {
         e.preventDefault();
         closeBar();
+        showGroup(h.id);
         scrollToHeading(h);
         history.replaceState(null, "", `#${h.id}`);
       });
@@ -62,7 +86,7 @@ if (tocEl && body) {
       if (!visible.length) return;
       links.forEach((l) => l.classList.remove("is-active"));
       const a = links.get(visible[0].target.id);
-      if (a) { a.classList.add("is-active"); setNow(a.textContent); }
+      if (a) { a.classList.add("is-active"); setNow(a.textContent); showGroup(visible[0].target.id); keepInSight(a); }
     }, { rootMargin: `-${HEADER_OFFSET}px 0px -65% 0px`, threshold: 0 });
     heads.forEach((h) => obs.observe(h));
 
@@ -72,9 +96,16 @@ if (tocEl && body) {
     let raf = 0;
     const nowUpdate = () => {
       raf = 0;
-      if (!narrow.matches) return;
       let cur = null;
       for (const h of heads) { if (h.getBoundingClientRect().top <= HEADER_OFFSET + 20) cur = h; else break; }
+      /* Above the first heading no section is in view: the contents go
+         back to their top, with no row marked and no section open. */
+      if (!cur) {
+        links.forEach((l) => { l.classList.remove("is-active"); if (grouped && l.dataset.level === "3") l.hidden = true; });
+        const box = tocEl.closest(".article-toc");
+        if (box && !narrow.matches) box.scrollTop = 0;
+      }
+      if (!narrow.matches) return;
       setNow(cur ? cur.textContent : "");
     };
     addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(nowUpdate); }, { passive: true });
@@ -83,7 +114,7 @@ if (tocEl && body) {
     // If the URL already has a hash, jump to it after layout settles.
     if (location.hash) {
       const target = body.querySelector(decodeURI(location.hash));
-      if (target) setTimeout(() => scrollToHeading(target), 80);
+      if (target) { showGroup(target.id); setTimeout(() => scrollToHeading(target), 80); }
     }
   }
 

@@ -209,13 +209,15 @@ const PAGES = [
 
   /* The library's lists, and since 8 November 2026 the lists of
      challenges, drills, lessons and word lists (one set of list
-     controls): a narrow column, its head as wide. */
+     controls): a narrow column, its head as wide. Since 13 November
+     2026 the head is the page title block (.page-title), its title at
+     the column's left edge. */
   ...["library", "stories", "poetry", "parables", "quotes", "idioms", "challenges", "drills", "lessons", "wordlists"].map((n) => ({
     name: n, url: `/${n}/`,
     checks: () => [
-      { side: "left", items: [["the head", ".page__head", "box"], ["the tools", ".lib-tools", "box"], ["the count", ".lib-summary__count", "text"]] },
-      { side: "right", items: [["the head", ".page__head", "box"], ["the tools", ".lib-tools", "box"]] },
-      { side: "center", items: [COL, ["the head", ".page__head", "box"]] },
+      { side: "left", items: [["the head", ".page-title", "box"], ["the title", ".page-title__heading", "text"], ["the tools", ".lib-tools", "box"], ["the count", ".lib-summary__count", "text"]] },
+      { side: "right", items: [["the head", ".page-title", "box"], ["the tools", ".lib-tools", "box"]] },
+      { side: "center", items: [COL, ["the head", ".page-title", "box"]] },
     ] })),
   { name: "contact", url: "/contact/", checks: () => [
     { side: "left", items: [["the head", ".page__head", "box"], ["the form", ".contact", "box"], ["the question", ".contact__legend", "text"]] },
@@ -227,9 +229,9 @@ const PAGES = [
   /* Full-column pages: the head's hairline and the content on the column. */
   ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,
-    checks: () => [{ side: "left", items: [COL, ["the head", ".page__head", "box"], ["the content", sel, kind]] },
-      { side: "right", items: [COL, ["the head", ".page__head", "box"]] }] })),
-  { name: "games", url: "/games/", checks: () => [{ side: "left", items: [COL, ["the head", ".page__head", "box"]] }, { side: "right", items: [COL, ["the head", ".page__head", "box"]] }] },
+    checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the content", sel, kind]] },
+      { side: "right", items: [COL, ["the head", ".page-title", "box"]] }] })),
+  { name: "games", url: "/games/", checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }, { side: "right", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }] },
   { name: "wordlist", url: "/wordlists/capitals/", checks: () => [
     { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] },
     { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] }] },

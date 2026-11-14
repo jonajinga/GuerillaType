@@ -1,0 +1,30 @@
+{#- Who you are, at the top of the You section page (plans/quiet.md, the
+    profiles board; src/menu.njk includes this for You alone). Only in
+    builds with accounts: with them off there is nobody to name, and the
+    page is its list.
+
+    Signed in: the disc with the first letter of the handle (P4), the
+    handle, and this browser's level and streak, written by
+    pages/you-boot.js. Signed out: one quiet Sign in row and nothing
+    else; signing in is optional and locks nothing. Which of the two
+    shows is the stylesheet's doing (components/social.css reads
+    html[data-signed-in], set before the first paint), so neither
+    flashes. -#}
+{% if site.accounts.enabled %}
+<div class="you-head" data-you-head data-signed-in-only>
+  <span class="disc disc--big" data-you-disc aria-hidden="true"></span>
+  <div class="you-head__text">
+    <p class="you-head__handle" data-you-handle></p>
+    <p class="you-head__sub" data-you-sub hidden></p>
+  </div>
+</div>
+<div class="glist you-head-signin" data-signed-out-only>
+  <div class="glist__rows">
+    <a class="glist__row" href="/you/account/">
+      <span class="glist__label">Sign in</span>
+      <span class="glist__value">Optional</span>
+      <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+    </a>
+  </div>
+</div>
+{% endif %}

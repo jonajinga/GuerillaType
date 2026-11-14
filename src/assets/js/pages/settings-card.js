@@ -33,6 +33,7 @@ const ICON = {
   next: svg(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
   repeat: svg(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
   target: svg(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`),
+  more: svg(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
   share: svg(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
 };
 
@@ -101,7 +102,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
     const missed = Array.isArray(data.missed) ? data.missed : [];
     stage.innerHTML = `
       <div class="results results--preview">
-        <header class="results__intro"><p class="results__eyebrow">Finished</p><p class="results__heading">Here's how you did</p></header>
         <div class="results__head"></div>
         <div class="results__parts">
           <div class="results__chart" data-part="chart"></div>
@@ -113,7 +113,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
             <span class="btn btn--primary results__btn">${ICON.next}<span class="results__btn-label">Next test</span></span>
             <span class="btn results__btn">${ICON.repeat}<span class="results__btn-label">Repeat</span></span>
             <span class="btn results__btn">${ICON.target}<span class="results__btn-label">Practice my mistakes</span></span>
-            <span class="btn results__btn">${ICON.share}<span class="results__btn-label">Share</span></span>
+            <span class="results__more-wrap"><span class="btn btn--quiet results__btn">${ICON.more}<span class="results__btn-label">More</span></span></span>
           </div>
           <div class="results__details" data-part="details"><p class="results__details-summary"><span>Details</span>${ICON.chevron}</p></div>
         </div>

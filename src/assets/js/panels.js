@@ -254,7 +254,15 @@ async function fill(kind, hash, my) {
   main.innerHTML = page.html;
   holdIds();
   const signal = current.ac.signal;
-  /* The contents beside the page: mounted here, since its own script tag
+  /* Settings is its list of groups, the same list the page has
+     (plans/quiet.md, S1): one group shows at a time, and the list is
+     the way between them, so nothing here is deeper than two levels.
+     The page's two small scripts do not run in the dialog; this says
+     what they say, so no group is drawn before settings-page.js has
+     chosen the one to show. */
+  const shell = main.querySelector("#settings-shell");
+  if (shell) { shell.setAttribute("data-ready", ""); shell.setAttribute("data-pending", ""); }
+  /* The contents beside Stats: mounted here, since its own script tag
      does not run in the dialog. */
   for (const bar of main.querySelectorAll("[data-contents]")) contentsOf(bar, { signal });
   try {

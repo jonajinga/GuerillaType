@@ -15,8 +15,11 @@
      browser's progress, storing nothing (decision 43).
    - The line beside Stats (streak, level, best speed; decisions 12 and
      44).
-   - The phone menu, a native modal dialog.
-   - The bottom bar and every rule for stepping aside (section 7).
+   - The phone menu, a native modal dialog, and its two switches,
+     Sound and Dark theme (plans/quiet.md, N4 and N5).
+   - The bottom bar and every rule for stepping aside (section 7). Its
+     tabs are plain links to the section pages (decisions 5 and 6), so
+     no tab opens a sheet.
    - The header while a test runs: it stays (the owner's request of 1
      November 2026; it used to fade or scroll away, and the page moved);
      a mouse move marks it awake, which brings a computer's test bar
@@ -28,7 +31,7 @@ import { getActive } from "./profiles.js";
 import { mainTrack } from "./engine/skill-summary.js";
 import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
-import { swipeToClose } from "./util/sheet-swipe.js";
+import { soundIsOn, setSoundOn } from "./util/sound-switch.js";
 import { speedUnit, speedText } from "./util/speed-unit.js";
 
 const doc = document;
@@ -70,18 +73,17 @@ function markCurrent() {
     if (item.dataset.section === here && !onButton) btn.setAttribute("aria-current", "true");
     else btn.removeAttribute("aria-current");
   });
-  doc.querySelectorAll(".tab-bar__tab[data-tab]").forEach((tab) => {
-    if (tab.dataset.tab === "menu") return;
-    if (tab.dataset.tab !== here) { tab.removeAttribute("aria-current"); return; }
-    /* A tab that opens a sheet (Learn, Library) is current on every page
-       of its section: it is not itself a page. */
-    if (tab.tagName === "BUTTON") { tab.setAttribute("aria-current", "true"); return; }
+  /* A tab, and its section's row in the phone menu where the bar does
+     not show: the page itself on its section's page, and current on
+     every other page of the section. */
+  doc.querySelectorAll(".tab-bar__tab[data-tab], .phone-menu [data-menu-section]").forEach((tab) => {
+    if ((tab.dataset.tab || tab.dataset.menuSection) !== here) { tab.removeAttribute("aria-current"); return; }
     tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
   });
   /* A link is the current page when it names this path and query, and
      the same #part or none: /stats/ is Stats, /stats/#mode-bests is
      Personal bests. */
-  doc.querySelectorAll(".section-panel__link, .phone-menu__link, .phone-menu__action, .tab-sheet__link, .site-footer__links a").forEach((a) => {
+  doc.querySelectorAll(".section-panel__link, .phone-menu a.glist__row:not([data-menu-section]), .site-footer__links a").forEach((a) => {
     let u;
     try { u = new URL(a.getAttribute("href"), location.href); } catch { return; }
     const same = u.pathname + u.search === key && u.hash === location.hash;
@@ -317,20 +319,40 @@ function syncThemeSwitch() {
   });
 }
 syncThemeSwitch();
-/* The header's sound and theme panels, and the phone menu's sheet of
-   them (header-panels.js, loaded at the first press). */
-doc.querySelectorAll("[data-header-pop] > .header-pop__button").forEach((b) => {
-  b.addEventListener("click", () => {
-    const kind = b.parentElement.dataset.headerPop;
-    import("./header-panels.js").then((m) => m.togglePanel(kind, b)).catch(() => {});
-  });
-});
-doc.querySelectorAll("[data-panel-sheet]").forEach((b) => {
-  b.addEventListener("click", () => {
-    import("./header-panels.js").then((m) => m.togglePanel(b.dataset.panelSheet, b, { sheet: true })).catch(() => {});
-  });
-});
 new MutationObserver(syncThemeSwitch).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+
+/* ---------------------------------------------------------------- *
+ * The Sound switch                                                   *
+ * ---------------------------------------------------------------- */
+/* Every sound on or off with one press (plans/quiet.md, N5;
+   util/sound-switch.js): the preference soundMuted, which Settings,
+   Sound shows as Mute all sounds. Any control marked data-sound-switch is one: the phone
+   menu's row, and the You panel's from 768 px. It shows what the
+   profile holds, read straight from storage, and follows a change made
+   anywhere: here, in Settings, in another tab. */
+const soundSwitches = () => doc.querySelectorAll("[data-sound-switch]");
+function syncSoundSwitch() {
+  const p = storedProfile();
+  const on = soundIsOn((p && p.preferences) || {});
+  soundSwitches().forEach((el) => {
+    if (el.type === "checkbox") el.checked = on;
+    else el.setAttribute(el.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed", on ? "true" : "false");
+  });
+}
+syncSoundSwitch();
+window.addEventListener("gt:profiles-saved", syncSoundSwitch);
+window.addEventListener("storage", (e) => { if (e.key === "tt:profiles" || e.key === "tt:active-profile") syncSoundSwitch(); });
+doc.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest("[data-sound-switch]");
+  if (!el || el.type === "checkbox") return;
+  const on = el.getAttribute(el.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed") !== "true";
+  setSoundOn(on).then(syncSoundSwitch).catch(syncSoundSwitch);
+});
+doc.addEventListener("change", (e) => {
+  const el = e.target;
+  if (!el || el.type !== "checkbox" || !el.matches("[data-sound-switch]")) return;
+  setSoundOn(el.checked).then(syncSoundSwitch).catch(syncSoundSwitch);
+});
 
 /* ---------------------------------------------------------------- *
  * The phone menu                                                     *
@@ -356,6 +378,10 @@ window.closePhoneMenu = closeMenu;
 
 if (menu) {
   openers.forEach((b) => b.addEventListener("click", () => openMenu(b)));
+  /* Widened past a phone, where the Menu button is not shown: the menu
+     goes with it. */
+  const wide = window.matchMedia("(min-width: 768px)");
+  wide.addEventListener("change", () => { if (wide.matches) closeMenu(); });
   menu.addEventListener("close", () => {
     openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
     const back = menuOpener;
@@ -386,82 +412,10 @@ if (menu) {
   });
 }
 
-/* ---------------------------------------------------------------- *
- * A tab's sheet (Learn, Library)                                     *
- * ---------------------------------------------------------------- */
-/* The Library tab opens a sheet of the section's six links (the owner's
-   request of 1 November; plans/navigation.md, section 12), and the Learn
-   tab one of Next lesson, Lessons, Drills, Challenges and Games (the
-   owner's decision of 1 November, evening; section 13). A native
-   modal dialog: the page behind is inert, focus stays inside, Escape
-   closes it. On top of that: a tap outside it, a swipe down, the Close
-   button, and Back (the button or the gesture) close it too. Back works
-   through one history entry added when the sheet opens and taken away
-   when it closes any other way, so the history is the same afterwards
-   as before. A link in the sheet replaces that entry with its page, so
-   Back from there returns to the page the sheet was opened on. Focus
-   goes back to the tab on close. */
-const SHEET_SWIPE = 64;   // px down that closes it on release
-const sheetPhone = window.matchMedia("(max-width: 767px) and (min-height: 500px)");
-function wireSheet(sheet) {
-  const tab = doc.querySelector(`[data-sheet-open="${sheet.id}"]`);
-  const inner = sheet.querySelector(".tab-sheet__inner");
-  if (!tab || !inner) return;
-  let entry = false;      // our history entry is the current one
-  let leaving = false;    // a link is taking the page away
-
-  const open = () => {
-    if (sheet.open) return;
-    leaving = false;
-    sheet.showModal();
-    tab.setAttribute("aria-expanded", "true");
-    inner.style.transform = "";
-    try { history.pushState({ gtSheet: sheet.id }, ""); entry = true; } catch { entry = false; }
-    const title = sheet.querySelector(".tab-sheet__title");
-    if (title) title.focus({ preventScroll: true });
-  };
-  const close = () => { if (sheet.open) sheet.close(); };
-
-  tab.addEventListener("click", (e) => { e.preventDefault(); if (sheet.open) close(); else open(); });
-  sheet.addEventListener("close", () => {
-    tab.setAttribute("aria-expanded", "false");
-    inner.style.transform = "";
-    inner.style.transition = "";
-    if (entry && !leaving) { entry = false; history.back(); }
-    if (!leaving && tab.isConnected && tab.offsetParent !== null) tab.focus({ preventScroll: true });
-  });
-  window.addEventListener("popstate", () => {
-    if (!entry) return;
-    entry = false;
-    close();
-  });
-  /* A tap on the backdrop lands on the dialog itself, outside the inner
-     box that holds everything it shows. */
-  sheet.addEventListener("click", (e) => {
-    if (e.target === sheet || e.target.closest("[data-sheet-close]")) { close(); return; }
-    const a = e.target.closest("a[href]");
-    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const href = a.href;
-    /* The page it is already on: close, and nothing else. */
-    if (pageKey(href, location.href) === location.pathname + location.search) { close(); return; }
-    leaving = true;
-    const replace = entry;
-    entry = false;
-    close();
-    if (replace) location.replace(href); else location.href = href;
-  });
-  /* Swipe down to close: the sheet follows the finger and closes past
-     SHEET_SWIPE px or on a quick flick; otherwise it settles back. */
-  swipeToClose(inner, close, { distance: SHEET_SWIPE });
-  /* Turned to landscape or widened past the bar: the tab is gone, and so
-     is its sheet. */
-  sheetPhone.addEventListener("change", () => { if (!sheetPhone.matches) close(); });
-}
-doc.querySelectorAll("dialog[data-tab-sheet]").forEach(wireSheet);
-/* The tab's own fallback (a press before this ran goes to the section's
-   main page) stands down. */
-window.gtSheets = true;
+/* The bar's tabs opened sheets until the quiet redesign (decision 6),
+   each behind a history entry of its own, { gtSheet }. A browser tab
+   restored from then may still hold one. Nothing here reads it: Back
+   from it returns to the same page, and no error follows. */
 
 /* ---------------------------------------------------------------- *
  * The bottom bar                                                     *
@@ -524,8 +478,8 @@ if (bar) {
   syncDialogs();
   /* 6. Printing: navigation.css. */
 
-  /* Pressing the current tab again goes to the top of its own page, or
-     to its main page from deeper in the section. */
+  /* Pressing the current tab goes to its section's page, as any link
+     does, or to the top of that page when it is the page shown. */
   bar.addEventListener("click", (e) => {
     const tab = e.target.closest("a.tab-bar__tab");
     if (!tab || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

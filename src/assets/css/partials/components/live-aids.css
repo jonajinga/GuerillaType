@@ -103,12 +103,16 @@
    text away. A narrow screen gets less room around it and larger
    labels, in the drawing's own units, so a key's letter stays readable
    when the whole board is a few hundred pixels wide. */
-@media (max-width:640px){
+@media (max-width:639.98px){
   .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
   .live-kb__lbl{font-size:26px}
   .live-kb__lbl--big{font-size:28px}
   .live-kb__lbl--mod{font-size:19px}
-  .live-kb__legend{gap:.2rem .5rem;margin-bottom:var(--space-2);font-size:.6875rem;letter-spacing:.02em}
+  /* 12 px (it was 11). The gap is closer and the tracking gone so that
+     five names still fit a line at 360 px in the site's font and in its
+     stand-in alike; on the edge, the legend took three lines until the
+     font arrived and two after, and the keyboard under it jumped. */
+  .live-kb__legend{gap:.2rem .35rem;margin-bottom:var(--space-2);font-size:var(--fs-100);letter-spacing:0}
   .live-kb__legend-swatch{width:10px;height:10px}
   .live-kb__finger{margin-top:.4rem}
 }
@@ -147,9 +151,9 @@
   border-radius:0;
   animation:tickerPulse 90ms ease-out;
 }
-@media (max-width:480px){
+@media (max-width:479.98px){
   .live-ticker{padding:.5rem;gap:.5rem}
-  .live-ticker__wpm{min-width:5em;font-size:.7rem}
+  .live-ticker__wpm{min-width:5em;font-size:var(--fs-100)}
 }
 .live-ticker__cell.is-ok{background:var(--fg-2)}
 .live-ticker__cell.is-bad{background:var(--bad)}
@@ -211,7 +215,7 @@
 /* A one-handed layout (the one-handed Dvoraks, the numpad): the hand
    that does not type is faint. */
 .hands[data-only="left"] .hand--right,.hands[data-only="right"] .hand--left{opacity:.35}
-@media (max-width:640px){
+@media (max-width:639.98px){
   .hands{width:min(260px, 72vw);margin-top:var(--space-2)}
 }
 @media (orientation:landscape) and (max-height:540px){

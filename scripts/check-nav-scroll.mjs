@@ -17,15 +17,31 @@
    right edge of its button at the top right (the owner's request of 7
    November 2026) and stays inside the window like the others.
 
-   The header itself fits (the same request: You and Settings as
-   buttons at the top right): at 768x1024 (touch), 1024x768, 1280x800
-   and 1600x900, on a page and during a run, in a light and a dark
-   theme, every control in it is whole, inside the window, at least
-   44 px each way and clear of every other, the name beside the mark is
-   not cut short, and the page does not scroll sideways.
+   The header itself fits (plans/quiet.md, N6: Search and You are its
+   only tools, and You's panel holds Settings, Sound and Dark theme):
+   at 768x1024 (touch), 1024x768, 1280x800 and 1600x900, on a page and
+   during a run, in a light and a dark theme, every control in it is
+   whole, inside the window, at least 44 px each way (the mark too)
+   and clear of every other, the name beside the mark is not cut
+   short, and the page does not scroll sideways. On a phone (390x844
+   and 360x640, touch) it holds the mark and the name, Search and
+   Menu, each 44 px; on the test's page the test's controls take the
+   place of the name and of Search.
 
-   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs */
+   With accounts on the header holds a fifth section, Compete, after
+   Library, with a panel of its own like the others.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs
+          (run with the same GT_ACCOUNTS as the build) */
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+
+const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
+const ACCOUNTS = site.accounts.enabled;
+/* The header's sections: Practice, Learn, Library, (Compete,) You. */
+const SECTIONS = ACCOUNTS ? 5 : 4;
+const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Compete and You among them" : "four section buttons, You among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -53,7 +69,7 @@ for (const size of PANEL_SIZES) {
   await p.goto(B + "/privacy/", { waitUntil: "domcontentloaded" });
   await p.waitForSelector("[data-section-button]", { timeout: 20000 }).catch(() => {});
   const buttons = await p.$$("[data-section-button]");
-  chk(buttons.length === 4, `${label}: the four section buttons, You among them`, `${buttons.length}`);
+  chk(buttons.length === SECTIONS, `${label}: the ${SECTIONS_SAID}`, `${buttons.length}`);
 
   let clipped = 0, outside = 0, unreachable = 0, cueWrong = 0, tooTall = 0, checked = 0;
   for (const t of buttons) {
@@ -69,7 +85,11 @@ for (const size of PANEL_SIZES) {
       /* No taller than its links: the panel's own height is its content's
          height, or the window's cap when that is smaller. */
       const cs = getComputedStyle(panel);
-      const inner = panel.querySelector(".section-panel__groups").getBoundingClientRect().height;
+      /* Its links, and under You's the list of Sound and Dark theme
+         with the space above it. */
+      const tools = panel.querySelector(".section-panel__list--tools");
+      const inner = panel.querySelector(".section-panel__groups").getBoundingClientRect().height
+        + (tools ? tools.getBoundingClientRect().height + parseFloat(getComputedStyle(tools).marginTop) : 0);
       const fitsContent = box.height <= inner + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2;
       panel.scrollTop = max;
       const last = links[links.length - 1];
@@ -96,7 +116,7 @@ for (const size of PANEL_SIZES) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(60);
   }
-  chk(checked === 4, `${label}: every panel opens on a click`, `${checked}`);
+  chk(checked === SECTIONS, `${label}: every panel opens on a click`, `${checked}`);
   chk(clipped === 0, `${label}: no panel hangs below the window`, `${clipped} clipped`);
   chk(outside === 0, `${label}: every panel stays inside the window sideways`, `${outside} outside`);
   chk(tooTall === 0, `${label}: no panel is taller than its links`, `${tooTall} too tall`);
@@ -111,7 +131,7 @@ const HEADER_FIT = () => {
   const header = document.getElementById("site-header");
   const W = document.documentElement.clientWidth;
   const vis = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
-  const els = [header.querySelector(".site-brand"), ...header.querySelectorAll("[data-section-button], .site-header__tools > .header-button, .site-header__tools > .header-pop > .header-button")].filter(vis);
+  const els = [header.querySelector(".site-brand"), ...header.querySelectorAll("[data-section-button], .site-header__tools > .header-button")].filter(vis);
   const boxes = els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.className.split(" ")[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
   const overlaps = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -123,13 +143,12 @@ const HEADER_FIT = () => {
   return {
     ids,
     outside: boxes.filter((b) => b.l < -0.5 || b.r > W + 0.5).map((b) => b.id),
-    small: boxes.filter((b) => b.id !== "site-brand" && (b.w < 43.5 || b.h < 43.5)).map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`),
+    small: boxes.filter((b) => b.w < 43.5 || b.h < 43.5).map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`),
     overlaps,
-    /* From 768 to 899 px the header shows the mark alone (release 4,
-       navigation.css), so a hidden name is whole there. */
-    nameWhole: (W >= 768 && W < 900 && !!name && getComputedStyle(name).display === "none") || (!!name && vis(name) && name.scrollWidth <= name.clientWidth + 1),
+    nameShown: !!name && vis(name),
+    nameWhole: !!name && vis(name) && name.scrollWidth <= name.clientWidth + 1,
     scrollX: document.documentElement.scrollWidth > W + 1,
-    order: ids.slice(-5).join(),
+    order: ids.slice(-2).join(),
   };
 };
 for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }]) {
@@ -153,13 +172,36 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "header-search,header-sound,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice"),
-        `${label}, ${where}: the header shows Practice, Learn and Library, then Search, Sound, Theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-compete") === ACCOUNTS,
+        `${label}, ${where}: the header shows Practice, Learn${ACCOUNTS ? ", Library and Compete" : " and Library"}, then Search and You, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }
     await ctx.close();
   }
+}
+
+/* A phone's header (decision 5): the mark and the name, Search and Menu.
+   On the test's page the test's bar is in the row, so the mark stands
+   alone and Search is in the menu. */
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  const label = `${size.width}x${size.height}`;
+  const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  let r = await p.evaluate(HEADER_FIT);
+  chk(r.ids.join() === "site-brand,header-search,header-menu" && r.nameWhole, `${label}: the header holds the mark and the name, Search and Menu`, `${r.ids.join(" ")} name ${r.nameWhole}`);
+  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
+  const wired = await p.evaluate(() => { const m = document.getElementById("header-menu"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), opener: m.hasAttribute("data-menu-open"), signin: !!document.getElementById("header-signin") }; });
+  chk(wired.controls === "phone-menu" && wired.exp === "false" && wired.name === "Menu" && wired.opener && !wired.signin, `${label}: Menu is the phone menu's button, and there is no Sign in button`, JSON.stringify(wired));
+  await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+  await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  r = await p.evaluate(HEADER_FIT);
+  const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
+  chk(r.ids.join() === "site-brand,header-menu" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and Menu; Search is in the menu`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
+  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Menu are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
+  await ctx.close();
 }
 
 for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
@@ -177,7 +219,7 @@ for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {
     const box = m.getBoundingClientRect();
     const scrolls = m.scrollHeight > m.clientHeight;
     m.scrollTop = m.scrollHeight;
-    const last = [...m.querySelectorAll(".phone-menu__link, [data-theme-switch]")].pop();
+    const last = [...m.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length > 0).pop();
     const lb = last.getBoundingClientRect();
     const top = m.querySelector(".phone-menu__top").getBoundingClientRect();
     return { open: m.open, fills: box.height >= window.innerHeight - 1, scrolls, lastVisible: lb.bottom <= window.innerHeight + 1 && lb.top >= top.bottom - 1, topStays: top.top >= -1 && top.top <= 1 };

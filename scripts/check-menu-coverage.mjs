@@ -5,7 +5,8 @@
    The owner: every page should be reachable from the menus. One click is a link
    the visible menu offers at that width (a header panel link, or a
    header button that is a link, such as Settings, from 768 px; a bottom
-   bar tab or a phone menu link below it), a footer link, the logo, or
+   bar tab, which opens its section's page, or a phone menu link below
+   it), a footer link, the logo, or
    search's "See all results". Two clicks is that link and then
    any link in the main content of the page it opens. The footer counts
    since it became one line of the site's own pages (decision 41 of 31
@@ -16,8 +17,8 @@
         to a part of a page (#id) names an element that page has.
      B. Every page in sitemap.xml is reachable in at most two clicks,
         apart from the few listed in EXEMPT with the reason.
-     C. With accounts on, Leaderboards and the daily ranked run are in
-        You; with accounts off, no leaderboard link anywhere. (Each mode
+     C. With accounts on, Leaderboards and the ranked runs are in
+        Compete; with accounts off, no leaderboard link anywhere. (Each mode
         one click from the home page is the mode bar's to prove now:
         modes and lengths left the menu, navigation.md section 4.)
      D. Every lesson, drill and challenge in the data is reachable in at
@@ -25,10 +26,12 @@
      E. The menu links none of the pages taken off the public site.
      F. No address twice on one surface (the header's panels and its
         buttons, the phone menu, the footer), and no label that leads to
-        two places. Settings has a button of its own in the header from
-        768 px (the owner's request of 7 November 2026), so You's panel
-        leaves it out; the phone menu keeps it under You.
-     G. At most 37 links in all the panels, or 42 with accounts on (the
+        two places. Settings is a link of You's panel (plans/quiet.md,
+        N6, which reverses the request of 7 November 2026 for a button
+        of its own), and after You's links come Sound and Dark theme, a
+        switch each, with a link under each to its group in Settings.
+        The phone menu holds Settings as a row.
+     G. At most 38 links in all the panels, or 45 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -37,24 +40,26 @@
         Compete, release 19, 35 and 40 for Endurance in Practice,
         release 25, 36 and 41 for Dictation beside it, release 26, and 37 and 42 for
         First and last lines in Library, release 27,
-        the owner having allowed the cap to grow),
-        a link that is a header button of its own, Settings, being in
-        none; and the footer is exactly Guide, Contact, Privacy, Terms,
+        the owner having allowed the cap to grow, 38 and 43 since
+        Settings, one of those links all along, came back into You's
+        panel from its button, and 45 with accounts on for Friends and
+        Your public page in You, the quiet redesign); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
         Games; Library, since Rhymes, Self-talk and Facts came), so a
         panel stays at most four short lists.
-     H. The phone menu holds every panel and footer link, and every tab's
-        address is a menu link; the Library tab's sheet holds the Library
-        menu's links, and the Learn tab's sheet Next lesson and the page
-        of each of Learn's groups, named as the group is: Lessons,
-        Drills, Challenges, Games (the sheets' links count as first
-        clicks, as a panel's do). Every width offers the same first clicks:
-        1440x900, 1024x768 and 768x1024 through the header's panels,
-        390x844 through the bar and the phone menu, 740x360 through the
-        header's Menu button.
+     H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
+        are the section pages, one for each, and nothing else; the phone
+        menu holds what the tabs do not, Settings and the footer's
+        links, and where the bar does not show (740x360) the section
+        pages first. Every place the header's panels offer is a tab and
+        a row away on a phone; only Learn's shortcuts (three drills, a
+        challenge and three games, N2) are one page further, on the
+        page their row opens. From 768 px every width offers the same
+        first clicks: 1440x900, 1024x768 and 768x1024 through the
+        header's panels.
      I. Breadcrumbs (plans/navigation.md, section 12), read from every
         built page: an item page (an address one level under a page the
         menus link: a book, a quote, a poem, an idiom, a fable, a word
@@ -62,6 +67,22 @@
         it; no other page has a breadcrumb at all. Each item page's
         BreadcrumbList is Home, that page and the item, the same trail,
         and no other page carries one.
+     J. The section pages (plans/quiet.md, decisions 5 and 6, and N1 to
+        N7): every section with a `page` in the navigation data has its
+        page at /menu/<section>/, and only those are built (so
+        /menu/compete/ only with accounts on). Each has one h1, the
+        section's name; holds exactly the links the data names, in
+        order, and no address twice; has no words but its title, its
+        group names and its links; and marks its section current in
+        the header and the bar. Start typing opens the test and Next
+        lesson follows this browser's progress, as the menus' does, and
+        goes when every lesson is passed; both are filled buttons above
+        the list. A row is a label and a chevron and nothing else, at
+        least 44 px tall (48 px on a touch screen) and as wide as its
+        list. Nothing scrolls sideways at 320, 390 and 1440 px, and the
+        links are there with scripts off. Stats shows the line about
+        this browser's runs. The pages are in sitemap.xml and on the
+        site map.
 
    The corpus index pages (quotes, idioms, poetry, parables) draw their
    lists in the browser, so the second click is measured on the rendered
@@ -76,6 +97,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { sectionOf } from "../src/assets/js/nav-current.js";
 
 const TASK = "menu-coverage";
 const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
@@ -176,43 +198,30 @@ for (const w of WIDTHS) {
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
   if (w.how === "panels") {
-    /* The header's buttons that are links (Settings). */
-    got.header = await page.$$eval(".site-header__tools a[href]:not([data-header-signin])", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    /* The header's buttons that are links: none since plans/quiet.md,
+       N6 (Settings is in You's panel). */
+    got.header = await page.$$eval(".site-header__tools > a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    /* What follows You's links: Sound and Dark theme, a switch each,
+       and a link under each to its group in Settings. */
+    got.tools = await page.$$eval("#section-panel-you .section-panel__list--tools .section-panel__link", (els) => els.map((e) => `${e.getAttribute("role") || "link"}:${e.textContent.trim()}:${e.getAttribute("href") || ""}`));
     const buttons = await page.$$("[data-section-button]");
     for (const b of buttons) {
       if (!(await b.isVisible())) continue;
       await b.click();
       await page.waitForTimeout(120);
       const id = await b.getAttribute("aria-controls");
-      got.menu.push(...await page.$$eval(`#${id} a[href]`, (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
+      got.menu.push(...await page.$$eval(`#${id} .section-panel__groups a[href]`, (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
       await page.keyboard.press("Escape");
     }
   } else {
-    if (w.how === "bar") {
-      got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
-      /* A tab that opens a sheet (Learn, Library): its links are first
-         clicks, as a header panel's are. */
-      got.sheetOf = {};
-      for (const b of await page.$$(".tab-bar button[data-sheet-open]")) {
-        if (!(await b.isVisible())) continue;
-        await b.click();
-        await page.waitForTimeout(200);
-        const id = await b.getAttribute("data-sheet-open");
-        const links = await page.$$eval(`#${id}[open] a[href]`, (els) => els.filter((a) => !a.closest("[hidden]")).map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-        got.sheetOf[await b.getAttribute("data-tab")] = links;
-        got.sheets = (got.sheets || []).concat(links.map(([, h]) => h));
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(200);
-      }
-      got.tabs.push(...(got.sheets || []));
-      const t = await page.$(".tab-bar__tab--menu");
-      if (t && await t.isVisible()) await t.click();
-    } else {
-      const m = await page.$("#header-menu");
-      if (m && await m.isVisible()) await m.click();
-    }
+    /* The bar's tabs are plain links, each to its section's page. */
+    if (w.how === "bar") got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    got.barButtons = await page.$$eval(".tab-bar button, dialog[data-tab-sheet]", (els) => els.length);
+    /* The Menu button, at the top right of the phone's header. */
+    const m = await page.$("#header-menu");
+    if (m && await m.isVisible()) await m.click();
     await page.waitForTimeout(250);
-    got.menu = await page.$$eval("#phone-menu[open] a[href]", (els) => els.filter((a) => !a.closest("[hidden]")).map((a) => a.getAttribute("href")));
+    got.menu = await page.$$eval("#phone-menu[open] a[href]", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => a.getAttribute("href")));
   }
   /* Search's "See all results" opens the search page. */
   await page.evaluate(() => { if (document.getElementById("phone-menu")?.open) document.getElementById("phone-menu").close(); window.openSearch && window.openSearch(); });
@@ -247,6 +256,8 @@ const ctx = await browser.newContext({ serviceWorkers: "block" });
 await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 const page = await ctx.newPage();
 const two = new Set(one);
+/* The links in each opened page's main content, for H. */
+const linksOf = new Map();
 const hubs = [...new Set([...one].filter((u) => !u.includes("?")))];
 for (const u of hubs) {
   await page.goto(B + u, { waitUntil: "load" });
@@ -254,8 +265,207 @@ for (const u of hubs) {
   /* The library's lists are in their pages' HTML since 1 November 2026;
      they were drawn by a script, which this waited for. */
   const hrefs = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
-  for (const h of hrefs) { const n = norm(h, u); if (n) two.add(n); }
+  linksOf.set(u, new Set());
+  for (const h of hrefs) { const n = norm(h, u); if (n) { two.add(n); linksOf.get(u).add(n); } }
 }
+// ------------------------------------------------- J. the section pages
+{
+  const { readdir } = await import("node:fs/promises");
+  const secPages = nav.sectionPages || [];
+  const built = (await readdir(join(ROOT, "menu"), { withFileTypes: true }).catch(() => []))
+    .filter((d) => d.isDirectory()).map((d) => `/menu/${d.name}/`).sort();
+  const want = secPages.map((s) => s.page.href).sort();
+  chk(secPages.length === (site.accounts.enabled ? 5 : 4) && JSON.stringify(built) === JSON.stringify(want),
+    `J. a page for each of the ${site.accounts.enabled ? "five" : "four"} sections, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
+  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === site.accounts.enabled,
+    `J. each is at /menu/<section>/, and /menu/compete/ is ${site.accounts.enabled ? "built with accounts on" : "not built with accounts off"}`);
+
+  /* What the data says a page holds: the filled button, then the rows. */
+  const expected = (s) => s.page.links.map((i) => [i.label, i.href]);
+  const primaryOf = (s) => (s.page.primary ? [s.page.primary.label, s.page.primary.href] : null);
+  /* You, with accounts on, as a visitor who is not signed in sees it
+     (plans/quiet.md, the profiles board; partials/you/header.njk): one
+     quiet Sign in row, marked Optional, where the header would name
+     them, and no Friends, Your public page or Account row, which have
+     nothing to open until somebody signs in. The rows are in the page
+     and not shown. Signed in, check-account-card reads the page. */
+  const SIGNED_IN_ROWS = ["/you/friends/", "/you/page/", "/you/account/"];
+  const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
+  const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
+  const expectedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
+  const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
+  chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
+    "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
+  chk(JSON.stringify(expected(byId.learn).map(([l]) => l)) === JSON.stringify(["Next lesson", "Lessons", "Drills", "Challenges", "Games"]),
+    "J. Learn's page lists Next lesson, Lessons, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 14,
+    "J. Library's page lists its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  /* A row may carry its group's name ("Lessons" for "All lessons"), so
+     the data is held to the menus by address. */
+  const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
+  chk(strayData.length === 0, "J. every link on a section page is one of its section's own in the menus", strayData.join(" "));
+
+  /* Read one page: its heading, its links and how they are drawn. */
+  const readPage = (pg) => pg.evaluate(() => {
+    const main = document.querySelector("main");
+    const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+    /* The build sets an apostrophe as a curly one ("Today\u2019s quote");
+       the data has the plain key. */
+    const clean = (t) => t.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim();
+    const shown = (e) => e.offsetParent !== null;
+    const rows = [...main.querySelectorAll(".glist__row")].map((a) => {
+      const list = a.closest(".glist__rows");
+      const value = a.querySelector(".glist__value");
+      return {
+        tag: a.tagName, label: clean(a.querySelector(".glist__label")?.textContent || ""), href: a.getAttribute("href"),
+        text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), listW: list ? list.getBoundingClientRect().width : 0,
+        pictures: a.querySelectorAll("svg, img").length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
+        visible: shown(a),
+      };
+    });
+    const btn = main.querySelector(".section-page__primary");
+    return {
+      h1: [...document.querySelectorAll("h1")].map((h) => clean(h.textContent)),
+      links: [...main.querySelectorAll("a[href]")].filter(shown).map((a) => [clean(a.querySelector(".glist__label")?.textContent || a.textContent), a.getAttribute("href")]),
+      controls: [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].filter(shown).length,
+      groups: [...main.querySelectorAll(".glist__title")].map((h) => clean(h.textContent)),
+      words: clean(main.innerText),
+      rows,
+      primary: btn ? { label: clean(btn.textContent), href: btn.getAttribute("href"), hidden: btn.hidden || !shown(btn), filled: btn.classList.contains("btn--primary"), ...box(btn) } : null,
+      glistW: main.querySelector(".glist")?.getBoundingClientRect().width || 0,
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      width: document.documentElement.clientWidth,
+      current: {
+        header: [...document.querySelectorAll(".section-nav__item")].filter((it) => it.querySelector("[data-section-button][aria-current]")).map((it) => it.dataset.section),
+        bar: [...document.querySelectorAll(".tab-bar__tab[aria-current]")].map((t) => t.dataset.tab),
+      },
+    };
+  });
+
+  const SIZES = [
+    { name: "320x568", viewport: { width: 320, height: 568 }, touch: true },
+    { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
+    { name: "1440x900", viewport: { width: 1440, height: 900 } },
+  ];
+  const bad = { h1: [], links: [], repeat: [], words: [], rowShape: [], rowSize: [], primary: [], sideways: [], current: [], errors: [] };
+  let rowsSeen = 0;
+  for (const size of SIZES) {
+    const c = await browser.newContext({ viewport: size.viewport, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    pg.on("pageerror", (e) => bad.errors.push(`${size.name} ${e.message}`));
+    for (const s of secPages) {
+      const where = `${s.page.href} at ${size.name}`;
+      const res = await pg.goto(B + s.page.href, { waitUntil: "load" });
+      if (!res || res.status() !== 200) { bad.links.push(`${where}: not served`); continue; }
+      await pg.waitForTimeout(200);
+      const got = await readPage(pg);
+      if (!(got.h1.length === 1 && got.h1[0] === s.label)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
+      if (JSON.stringify(got.links) !== JSON.stringify(expectedShown(s)) || got.controls !== got.links.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls`);
+      const hrefs = got.links.map(([, h]) => h);
+      if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
+      /* No explanation: the title, the button, the group names and the
+         row labels are every word on the page of a new visitor. */
+      const allowed = [s.label, ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map((i) => i.label)])].join(" ");
+      if (got.words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
+      const least = size.touch ? 48 : 44;
+      for (const r of got.rows) {
+        rowsSeen++;
+        if (!r.visible && signedOutYou(s) && SIGNED_IN_ROWS.includes(r.href) && r.label !== "Sign in") continue;
+        /* A row is its label, and its value where it shows one (Sign in: Optional). */
+        if (!(r.tag === "A" && r.visible && r.text === r.label + (r.value ? " " + r.value : "") && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
+        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+      }
+      const p = got.primary, wantP = primaryOf(s);
+      if (wantP) {
+        const firstRow = got.rows[0];
+        if (!(p && !p.hidden && p.filled && p.label === wantP[0] && p.href === wantP[1] && p.h >= least - 0.5 && Math.abs(p.w - got.glistW) < 1 && firstRow && p.y + p.h <= firstRow.y)) bad.primary.push(`${where}: ${JSON.stringify(p)}`);
+      } else if (p) bad.primary.push(`${where}: a button the data does not name`);
+      if (got.sideways > 0) bad.sideways.push(`${where}: ${got.sideways} px`);
+      /* The header marks the section from 768 px (You is a button among
+         the tools); the bar marks it on a phone. */
+      const mark = size.viewport.width >= 768 ? got.current.header : got.current.bar;
+      if (JSON.stringify(mark) !== JSON.stringify([s.id])) bad.current.push(`${where}: ${JSON.stringify(mark)}`);
+    }
+    await c.close();
+  }
+  chk(bad.h1.length === 0, "J. each section page has one h1, the section's name", bad.h1.slice(0, 3).join(" | "));
+  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control", bad.links.slice(0, 2).join(" | "));
+  chk(bad.repeat.length === 0, "J. no address twice on a section page", bad.repeat.join(" | "));
+  chk(bad.words.length === 0, "J. no words but the title, the button, the group names and the row labels", bad.words.slice(0, 2).join(" | "));
+  chk(rowsSeen >= 3 * 28 && bad.rowShape.length === 0, "J. every row is a link holding its label and one chevron, with no icon", `${rowsSeen} rows read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
+  chk(bad.rowSize.length === 0, "J. every row is at least 44 px tall (48 px on a touch screen) and as wide as its list", bad.rowSize.slice(0, 3).join(" | "));
+  chk(bad.primary.length === 0, "J. Start typing and Next lesson are filled buttons above the list, as wide as it, to the right address", bad.primary.slice(0, 2).join(" | "));
+  chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
+  chk(bad.current.length === 0, "J. each marks its own section, and no other, in the header (from 768 px) and in the bar", bad.current.slice(0, 4).join(" | "));
+  chk(bad.errors.length === 0, "J. no page error on a section page", bad.errors.slice(0, 2).join(" | "));
+  chk(secPages.every((s) => sectionOf(s.page.href) === s.id) && sectionOf("/menu/") === null && sectionOf("/menu/nothing/") === null,
+    "J. nav-current.js puts /menu/<section>/ in its section, and nothing else under /menu/");
+
+  /* With scripts off the pages are the same lists of links. */
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, javaScriptEnabled: false, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    const off = [];
+    for (const s of secPages) {
+      await pg.goto(B + s.page.href, { waitUntil: "load" });
+      const links = await pg.$$eval("main a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => [(a.querySelector(".glist__label") || a).textContent.replace(/\s+/g, " ").replace(/\u2019/g, "'").trim(), a.getAttribute("href"), a.getBoundingClientRect().height]));
+      if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(expectedShown(s)) || links.some(([, , h]) => h < 44)) off.push(`${s.page.href}: ${JSON.stringify(links)}`);
+    }
+    chk(off.length === 0, "J. with scripts off, every link shown is there and can be pressed", off.slice(0, 2).join(" | "));
+    await c.close();
+  }
+
+  /* Next lesson follows this browser's progress, by the menus' own code
+     (nav.js), and Stats shows the line about this browser's runs. */
+  {
+    const order = nav.courseOrder.map(Number);
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+    const pg = await c.newPage();
+    const seed = (passed, lifetime) => pg.evaluate(([ids, lt]) => {
+      const lessonBests = {};
+      for (const id of ids) lessonBests[id] = { wpm: 40, acc: 97, at: "2026-10-15T00:00:00.000Z" };
+      localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: lt, preferences: {}, sessions: [], lessonBests }]));
+      localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+    }, [passed, lifetime]);
+    const state = () => pg.evaluate(() => {
+      const a = document.querySelector("main [data-next-lesson]");
+      return { href: a.getAttribute("href"), hidden: a.hidden || a.offsetParent === null, menu: document.querySelector("#section-panel-learn [data-next-lesson]").getAttribute("href") };
+    });
+    await pg.goto(B + "/menu/learn/", { waitUntil: "load" });
+    const fresh = await state();
+    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden, "J. for a new visitor Next lesson is the first lesson of the course", JSON.stringify(fresh));
+    await seed(order.slice(0, 3), {});
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction((h) => document.querySelector("main [data-next-lesson]").getAttribute("href") === h, `/practice/?lesson=${order[3]}`, { timeout: 8000 }).catch(() => {});
+    const some = await state();
+    chk(some.href === `/practice/?lesson=${order[3]}` && some.menu === some.href && !some.hidden, "J. with three lessons passed it is the fourth in teaching order, as the header's Learn panel's is", JSON.stringify(some));
+    await seed(order, {});
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
+    const done = await pg.evaluate(() => ({ hidden: document.querySelector("main [data-next-lesson]").offsetParent === null, first: document.querySelector("main .glist__row .glist__label").textContent.trim(), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    chk(done.hidden && done.first === "Lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, and the list stays", JSON.stringify(done));
+
+    await pg.goto(B + "/menu/you/", { waitUntil: "load" });
+    await pg.waitForTimeout(200);
+    const none = await readPage(pg);
+    const lineOf = (r) => (r.rows.find((x) => x.label === "Stats") || {}).value;
+    await seed([], { sessions: 12, bestTestWpm: 64 });
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForFunction(() => { const e = document.querySelector("main [data-you-summary]"); return e && !e.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    const you = await readPage(pg);
+    const statsRow = you.rows.find((r) => r.label === "Stats") || {};
+    chk(lineOf(none) === "" && /best 64 wpm/.test(lineOf(you) || ""),
+      "J. Stats shows its line (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
+    chk(statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1, "J. and the row keeps its size with the line in it", JSON.stringify(statsRow));
+    const account = you.rows.find((r) => r.label === "Account");
+    chk(site.accounts.enabled ? !!account && account.href === "/you/account/" : !account, `J. You's page ${site.accounts.enabled ? "ends with the Account row, to the account's own page" : "has no Account row with accounts off"}`);
+    await c.close();
+  }
+}
+
 await browser.close();
 server.close();
 const reachPaths = new Set([...two].map(pathOf));
@@ -270,6 +480,17 @@ for (const p of lost) { const k = "/" + (p.split("/")[1] || "") + "/"; (byDir[k]
 chk(sitemap.length > 1000, "B. the sitemap lists the site (sanity)", `${sitemap.length} pages`);
 chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from the menu or the footer",
   Object.entries(byDir).map(([k, v]) => `${k} ${v.length} (e.g. ${v[0]})`).join("; "));
+
+{
+  /* J, from the files: the section pages are listed for search engines
+     as other index pages are, and the site map links each. */
+  const menuPages = (nav.sectionPages || []).map((s) => s.page.href);
+  const human = await readFile(join(ROOT, "sitemap/index.html"), "utf8");
+  const notListed = menuPages.filter((p) => !sitemap.includes(p));
+  const notLinked = menuPages.filter((p) => !new RegExp(`href=["']?${p}["'\\s>]`).test(human));
+  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === menuPages.length, "J. sitemap.xml lists the section pages, and nothing else under /menu/", notListed.join(" "));
+  chk(notLinked.length === 0, "J. the site map links every section page", notLinked.join(" "));
+}
 
 // ----------------------------------------------------- C. the two builds
 const compete = new Set(panelItems.filter((i) => i.section === "compete").map((i) => i.href));
@@ -295,13 +516,16 @@ const stray = [...one].filter((u) => REMOVED.includes(pathOf(u)));
 chk(stray.length === 0, "E. the menus and the footer link none of the pages taken off the site", stray.join(" "));
 
 // ---------------------------------------- F. no repeats, one label one place
-const repeats = (list) => list.filter((u, i) => list.indexOf(u) !== i);
+/* A declaration, so that J, above, may use it too. */
+function repeats(list) { return list.filter((u, i) => list.indexOf(u) !== i); }
 const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));
 const buttonItems = panelItems.filter((i) => i.headerButton);
-chk(JSON.stringify(desk.header) === JSON.stringify(buttonItems.map((i) => i.href)) && buttonItems.map((i) => i.label).join() === "Settings" && !desk.menu.includes("/settings/"),
-  "F. Settings is a header button of its own from 768 px, and not in You's panel", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
+chk(desk.header.length === 0 && buttonItems.length === 0 && desk.menu.filter((u) => u === "/settings/").length === 1,
+  "F. Settings is a link of You's panel, and no link is a header button of its own (plans/quiet.md, N6)", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
+chk((desk.tools || []).join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme",
+  "F. after You's links: Sound and Dark theme, a switch each, and a link to each one's settings", (desk.tools || []).join(" | "));
 chk(repeats(phoneSurf.menu).length === 0, "F. no address twice in the phone menu", repeats(phoneSurf.menu).join(" "));
 chk(repeats(desk.footer).length === 0, "F. no address twice in the footer", repeats(desk.footer).join(" "));
 const labelTo = new Map();
@@ -316,50 +540,51 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-const PANEL_MAX = site.accounts.enabled ? 42 : 37;
+/* One more since Settings came back into You's panel (N6), and with
+   accounts on two more for Friends and Your public page in You (the
+   quiet redesign, the profiles board). */
+const PANEL_MAX = site.accounts.enabled ? 45 : 38;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
 chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
-/* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 37 (42 with accounts on). */
+/* A link the header showed as a button of its own would not be in a
+   panel; none is, so the panels hold all 38 (45 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
   "G. the footer is Guide, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
 
-// ------------------------------------- H. the phone menu and every width
-const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
-const notInPhone = [...desk.menu, ...desk.header, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
-chk(notInPhone.length === 0, "H. the phone menu holds every panel, header button and footer link", notInPhone.join(" "));
-const tabsOut = (phoneSurf.tabs || []).filter((u) => !phoneSet.has(norm(u)) && !new Set(desk.menu.map((x) => norm(x))).has(norm(u)));
-/* Two tabs are links (Practice, You). Library opens a sheet of its
-   section's links, which are the Library panel's, in order. Learn opens
-   a sheet of Next lesson and then each group's own page (its one link to
-   an address of its own), named as the group is. */
-const libraryLinks = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => [i.label, i.href]));
-const learn = nav.sections.find((s) => s.id === "learn");
-const learnLinks = [
-  ...learn.groups.flatMap((g) => g.items).filter((i) => i.id === "next-lesson").map((i) => [i.label, i.href]),
-  ...learn.groups.map((g) => [g.label, (g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href)) || {}).href]),
-];
-/* Compete, with accounts on, has a tab and a sheet of every link of its
-   section, as Library does (release 5, 12 November 2026). */
-const competeSec = nav.sections.find((s) => s.id === "compete");
-const competeLinks = competeSec ? competeSec.groups.flatMap((g) => g.items.map((i) => [i.label, i.href])) : [];
-const sheetOf = phoneSurf.sheetOf || {};
-if (competeSec) chk(JSON.stringify(sheetOf.compete || []) === JSON.stringify(competeLinks), "H. the Compete tab's sheet holds the Compete menu's links, in order", JSON.stringify(sheetOf.compete || []));
-chk((phoneSurf.tabs || []).length === 2 + libraryLinks.length + learnLinks.length + competeLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the tabs' sheets, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
-chk(JSON.stringify(sheetOf.library || []) === JSON.stringify(libraryLinks), "H. the Library tab's sheet holds the Library menu's links, in order", JSON.stringify(sheetOf.library || []));
-chk(JSON.stringify(sheetOf.learn || []) === JSON.stringify(learnLinks) && learnLinks.map(([l]) => l).join() === "Next lesson,Lessons,Drills,Challenges,Games",
-  "H. the Learn tab's sheet holds Next lesson, Lessons, Drills, Challenges and Games, each to its page in the Learn menu", JSON.stringify(sheetOf.learn || []));
-const key = (g) => [...new Set(allFirst(g).filter((u) => !g.tabs.includes(u) || g.menu.includes(u)).map((u) => norm(u)).filter(Boolean))].sort().join(" ");
+// ------------------------------------- H. a phone, and every width
+{
+  const secHrefs = (nav.sectionPages || []).map((s) => s.page.href);
+  const menuWant = ["/settings/", ...nav.footer.map((i) => i.href)];
+  const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
+  chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
+    "H. the bar's tabs are the section pages, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);
+  chk(JSON.stringify(bar.menu) === JSON.stringify(menuWant), "H. with the bar, the phone menu holds Settings and the footer's links, and no section", bar.menu.join(" "));
+  chk(side.tabs.length === 0 && JSON.stringify(side.menu) === JSON.stringify([...secHrefs, ...menuWant]), "H. without the bar (740x360), the phone menu lists the section pages first", side.menu.join(" "));
+
+  /* What a phone reaches: its first presses, then a row on a page one
+     of those opens, then a link on the page that row opens. */
+  const step = (set) => new Set([...set, ...[...set].flatMap((u) => [...(linksOf.get(u) || [])])]);
+  const phone1 = new Set(allFirst(bar).map((u) => norm(u)).filter(Boolean));
+  const phone2 = step(phone1), phone3 = step(phone2);
+  const deskFirst = [...new Set([...desk.menu, ...desk.header, ...desk.footer].map((u) => norm(u)).filter(Boolean))];
+  const further = deskFirst.filter((u) => !phone2.has(u));
+  const learnOwn = new Set(panelItems.filter((i) => i.section === "learn").map((i) => norm(i.href)));
+  chk(deskFirst.length >= 30 && further.every((u) => learnOwn.has(u) && phone3.has(u)) && further.length <= 7,
+    "H. on a phone every place the header offers is a tab and a row away; only Learn's shortcuts are one page further", `${deskFirst.length} places, ${further.length} a page further: ${further.join(" ") || "none"}`);
+  const sideFirst = new Set(allFirst(side).map((u) => norm(u)).filter(Boolean));
+  chk([...phone1].every((u) => sideFirst.has(u)), "H. held sideways the menu and the footer offer every first press the bar and the menu do", [...phone1].filter((u) => !sideFirst.has(u)).join(" "));
+}
+const key = (g) => [...new Set(allFirst(g).map((u) => norm(u)).filter(Boolean))].sort().join(" ");
 const ref = key(firstByWidth["1440x900"]);
-for (const w of WIDTHS) {
+for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   const g = firstByWidth[w.name];
-  chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.header.length} header buttons, ${g.tabs.length} tabs, ${g.footer.length} footer links`);
+  chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.header.length} header buttons, ${g.footer.length} footer links`);
 }
 
 // --------------------------------------------------- I. breadcrumbs

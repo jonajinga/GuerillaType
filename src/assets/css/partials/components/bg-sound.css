@@ -9,7 +9,7 @@
 .bg-btn__icon{display:inline-flex}
 [aria-pressed="false"] > .bg-btn__icon--on,[aria-pressed="true"] > .bg-btn__icon--off{display:none}
 .bg-float{
-  position:fixed;z-index:44;
+  position:fixed;z-index:calc(var(--z-bar) - 1);
   left:max(var(--space-3), env(safe-area-inset-left));
   bottom:calc(var(--space-3) + env(safe-area-inset-bottom));
   display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
@@ -21,7 +21,7 @@
 .bg-float:hover{color:var(--fg-0)}
 .bg-float[aria-pressed="true"],.bg-float[data-bg-offer]{color:var(--accent)}
 .bg-float:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-@media (max-width:767px) and (min-height:500px){
+@media (max-width:767.98px) and (min-height:500px){
   .bg-float{bottom:calc(56px + env(safe-area-inset-bottom) + var(--space-3))}
 }
 html[data-zen] .bg-float{display:none}

@@ -39,6 +39,8 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openCardMore } from "./lib/test-bar.mjs";
 /* The Node-side band table, imported rather than copied. lib/og/labels.js
    is what scripts/gen-og-images.mjs used to NAME the files; if the
    browser's copy in share/share.js disagrees with it, a result links to
@@ -346,7 +348,7 @@ for (const ch of wordsTarget) {
 }
 await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "G. the run finished and the results card is up");
-await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-share", { state: "attached", timeout: t }),
   "G. the results card carries a Share button");
 chk(true, "G. the results card carries a Share button");
 const shareData = await page.evaluate(() => {
@@ -383,6 +385,7 @@ chk(/^\d+ wpm · \d+% accuracy/.test(shareData.d.shareText), "G. the text is num
    a share text that quoted the run would contain both. */
 const first3 = wordsTarget.trim().split(/\s+/).slice(0, 3).join(" ");
 await clearEvents();
+await openCardMore(page);
 await page.click("#tt-share");
 await page.waitForTimeout(150);
 chk(await sheetOpen(), "G. the results Share button opens the sheet");
@@ -441,7 +444,7 @@ const endEarly = async (url) => {
   await page.click(".tt-stage").catch(() => {});
   await typeRealRun();
   await page.keyboard.press("Escape");
-  await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), `I. card with a Share button for ${url}`);
+  await waitOr((t) => page.waitForSelector("#tt-share", { state: "attached", timeout: t }), `I. card with a Share button for ${url}`);
   /* The SHORT url: query only, no fragment. Which public thing was
      typed is now carried by its `src` parameter rather than by the
      shape of a /practice/ link -- see lib/og/validate.js for the
@@ -491,6 +494,7 @@ const customShare = await page.evaluate(() => Object.assign({}, document.getElem
   chk(flags.s === null && flags.r === null, "H. and its Share button may not ask for a short link", JSON.stringify(flags));
 }
 await clearEvents();
+await openCardMore(page);
 await page.click("#tt-share");
 await page.waitForTimeout(150);
 const gCustom = await grid();
@@ -581,7 +585,7 @@ const firstPage = await openChapter(0, 0);
 chk(firstPage.length > 200, "J. chapter 1 page 1 is real book text", `${firstPage.length} chars`);
 await typeRealRun();
 await page.keyboard.press("Escape");
-await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), "J. the card came up for the chapter run");
+await waitOr((t) => page.waitForSelector("#tt-share", { state: "attached", timeout: t }), "J. the card came up for the chapter run");
 const chapShare = await page.evaluate(() => Object.assign({}, document.getElementById("tt-share").dataset));
 {
   const q = new URLSearchParams(new URL(chapShare.shareShortUrl).search);
@@ -601,6 +605,7 @@ const finishedShare = await page.evaluate(() => Object.assign({}, document.getEl
     "J. and a FINISHED page shares the same kind of link", finishedShare.shareShortUrl);
 }
 await clearEvents();
+await openCardMore(page);
 await page.click("#tt-share");
 await page.waitForTimeout(200);
 const gChap = await grid();
@@ -667,6 +672,7 @@ await clearEvents();
    rather than one left over from J. */
 await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
+await openCardMore(page);
 await page.click("#tt-share");
 await page.waitForTimeout(200);
 /* A run's Share copies the link and opens the sheet small (plans/app.md,

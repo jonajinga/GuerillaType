@@ -30,6 +30,8 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-effects.mjs
           (npm run settings-effects; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openOptions } from "./lib/test-bar.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -174,7 +176,11 @@ const soundPrefs = () => page.evaluate(async () => {
 async function change(id, how) {
   const sel = "#" + id;
   await page.waitForSelector(sel, { state: "attached" });
-  if (how.click) {
+  if (how.alias) {
+    /* A control kept under its old id as an alias of another (decision
+       2 of plans/quiet.md): on the page, hidden, and still wired. */
+    await page.locator(sel).evaluate((el) => el.click());
+  } else if (how.click) {
     await page.locator(sel).evaluate((el) => el.closest("label").scrollIntoView({ block: "center" }));
     await page.locator(sel).locator("xpath=..").click();
   } else if ("pick" in how) {
@@ -191,9 +197,9 @@ async function change(id, how) {
 const controlValue = (id) => page.evaluate((id) => { const el = document.getElementById(id); return el.type === "checkbox" ? el.checked : el.value; }, id);
 const rowChanged = (id) => page.evaluate((id) => { const r = document.getElementById(id).closest(".settings__row"); return !!r && r.hasAttribute("data-changed"); }, id);
 async function resetRow(id) {
-  const btn = page.locator(`#${id}`).locator("xpath=ancestor::div[contains(concat(' ', @class, ' '), ' settings__row ')][1]").locator(".settings-reset");
-  await btn.scrollIntoViewIfNeeded();
-  await btn.click();
+  /* Reset shows in the list of changed settings; pressed here where it
+     is, shown or not. */
+  await page.evaluate((id) => document.getElementById(id).closest(".settings__row").querySelector(".settings-reset").click(), id);
   await page.waitForTimeout(80);
 }
 
@@ -268,19 +274,17 @@ await category("Typing test", async () => {
     const e = await eng();
     return [e.cursor === 0 && e.errors === 1, "the cursor waits for the right key", JSON.stringify(e)];
   } });
-  await setting("Stop cursor on error", "pref-stopOnError", { click: true }, { path: "p.stopOnError", value: "letter", def: ["off", false], effect: async () => {
+  await setting("Stop cursor on error, kept as an alias of Stop on error", "pref-stopOnError", { alias: true }, { path: "p.stopOnError", value: "letter", def: ["off", false], effect: async () => {
     const list = [[await controlValue("pref-stopOnErrorMode") === "letter" && await controlValue("set-freedom") === false, "Stop on error and Allow forward typing show the same choice"]];
     await openPractice(); await useText("ab cd"); await keys(["x"]);
     const e = await eng();
     list.push([e.cursor === 0, "the cursor waits for the right key", JSON.stringify(e)]);
     return list;
   } });
-  await setting("Allow forward typing past errors, off", "set-freedom", { click: true }, { path: "p.stopOnError", value: "letter", def: ["off", false], effect: async () => {
+  await setting("Allow forward typing past errors, off, kept as an alias of Stop on error", "set-freedom", { alias: true }, { path: "p.stopOnError", value: "letter", def: ["off", false], effect: async () => {
     const list = [[await controlValue("pref-stopOnErrorMode") === "letter" && await controlValue("pref-stopOnError") === true, "the other two controls show Letter"]];
+    list.push([await page.evaluate(() => ["pref-stopOnError", "set-freedom"].every((id) => { const el = document.getElementById(id); return el.hidden && el.closest(".settings__row") === document.getElementById("pref-stopOnErrorMode").closest(".settings__row"); })), "both aliases sit hidden in the row of Stop on error"]);
     await openPractice();
-    await page.click("#tt-rules"); await page.waitForSelector("#tt-rules-dialog[open]");
-    list.push([await page.evaluate(() => document.querySelector('#tt-rules-form input[name="stopOnError"]:checked').value) === "letter", "Test rules shows Fix each letter"]);
-    await page.click("#tt-rules-close"); await page.waitForTimeout(200);
     await useText("ab cd"); await keys(["x"]);
     const e = await eng();
     list.push([e.cursor === 0, "the cursor waits for the right key", JSON.stringify(e)]);
@@ -559,7 +563,11 @@ await category("While you type", async () => {
     return [first && Math.abs(rep - tried) <= 1, "Repeat races the try just finished", `${rep} vs ${tried}`];
   } });
 
-  await setting("Hide UI", "pref-hideUI", { click: true }, { path: "p.hideUI", value: true, effect: async () => {
+  /* Test bar (S9): one list where Hide UI and Hide the mode bar were two
+     switches; the two old controls are its aliases, hidden in its row. */
+  await setting("Test bar, Hidden", "pref-testBar", { pick: "hidden" }, { path: "p.hideUI", value: true, effect: async () => {
+    const alias = await page.evaluate(() => ["pref-hideUI", "pref-hideToolbar"].map((id) => { const el = document.getElementById(id); return [el.hidden, el.checked, el.closest(".settings__row") === document.getElementById("pref-testBar").closest(".settings__row")]; }));
+    if (!same(alias, [[true, true, true], [true, false, true]])) return [false, "the alias Hide UI is on, hidden in the row of Test bar", JSON.stringify(alias)];
     await openPractice();
     const r = { cls: await page.evaluate(() => document.body.classList.contains("is-hide-ui")), bar: await seen(".mode-bar"), actions: await seen(".test-bar__actions") };
     const t = await page.evaluate(() => window.__tt.target);
@@ -569,7 +577,7 @@ await category("While you type", async () => {
     const card = await seen("#tt-results");
     return [[r.cls && !r.bar && !r.actions, "the whole bar above the text is gone", JSON.stringify(r)], [card, "Esc still ends the test"]];
   } });
-  await setting("Hide the mode bar", "pref-hideToolbar", { click: true }, { path: "p.hideToolbar", value: true, effect: async () => {
+  await setting("Test bar, Without the modes", "pref-testBar", { pick: "modes" }, { path: "p.hideToolbar", value: true, effect: async () => {
     await openPractice();
     const r = { bar: await seen(".mode-bar"), restart: await seen("#tt-restart"), more: await seen("#tt-more") };
     return [!r.bar && r.restart && r.more, "the mode bar goes, Restart and More stay", JSON.stringify(r)];
@@ -639,6 +647,9 @@ await category("Look", async () => {
   await setting("Background picture", "pref-background", { pick: "twilight" }, { path: "p.background", value: "twilight", effect: async () => {
     const rows = await seen("#pref-backgroundDim-row") && await seen("#pref-backgroundBlur-row");
     await openPractice();
+    /* The picture is put on once it has loaded, so wait for it here as
+       on Stats below rather than reading the page the moment it is ready. */
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
     const a = await attr("html", "data-backdrop");
     await page.goto(BASE + "/stats/"); await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
     const b = await attr("html", "data-backdrop");
@@ -1034,104 +1045,41 @@ await category("Accessibility", async () => {
   await setting("Turn off the one-key shortcuts", "pref-singleKeyShortcutsOff", { click: true }, { path: "p.singleKeyShortcutsOff", value: true, effect: async () => [!(await shortcutsOpen()), "? does nothing"] });
 });
 
-/* ======================= Quick settings ======================= */
-/* The same settings, chosen in More beside a test: the field Settings
-   writes, put on the page at once, and shown by Settings. */
-await category("Quick settings", async () => {
-  async function openList(item) {
-    if (!(await seen("#tt-more-menu"))) await page.click("#tt-more");
-    if (!(await seen(`#tt-qs-${item}-list`))) await page.click(`#tt-qs-${item}`);
-  }
-  async function quick(item, opt) {
-    await openList(item);
-    await page.click(`[data-qs-id="${opt}"]`);
-    await page.waitForTimeout(250);
-  }
-  async function closeMenu() {
-    await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
-  }
-  const cases = [
-    ["Theme", "theme", "theme:dark", "p.themePreset", "dark", null, async () => await attr("html", "data-theme") === "dark"],
-    ["Background picture", "background", null, "p.background", null, "pref-background", async () => !!(await attr("html", "data-backdrop"))],
-    ["Key sound", "sound", "sound:click", "p.soundTheme", "click", "pref-soundTheme", async () => (await soundPrefs() || {}).theme === "click"],
-    ["Volume", "sound", "vol:0.25", "p.soundVolume", 0.25, "pref-soundVolume", async () => (await soundPrefs() || {}).volume === 0.25],
-    ["Typing font", "font", "font:fira-code", "p.typingFont", "fira-code", "pref-typingFont", async () => await attr("html", "data-typing-font-id") === "fira-code"],
-    ["Typing font size", "font", "size:2.4", "p.fontSize", 2.4, "pref-fontSize", async () => await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fs-typing").trim()) === "2.4rem"],
-    ["Live speed", "readouts", "ro:speed", "s.showLiveWPM", true, "set-live-wpm", async () => await attr("#tt-live", "data-show-wpm") === "true"],
-    ["Live accuracy", "readouts", "ro:acc", "p.showLiveAccuracy", true, "pref-showLiveAccuracy", async () => await attr("#tt-live", "data-show-acc") === "true"],
-    ["Recent average", "readouts", "avg:speed", "p.showAverage", "speed", "pref-showAverage", async () => await attr("#tt-live", "data-avg") === "speed"],
-    ["Readout style", "readouts", "style:corner", "p.liveStyle", "corner", "pref-liveStyle", async () => await attr("#tt-live", "data-style") === "corner"],
-    ["On-screen keyboard", "keyboard", "kb:on", "p.showVirtualKeyboard", true, "pref-showVirtualKeyboard", async () => { await closeMenu(); return seen("#tt-live-keyboard"); }],
-    ["What the keyboard lights", "keyboard", "kbm:static", "p.keyboardMode", "static", "pref-keyboardMode", async () => true],
-    ["Highlight the current word", "look", "hl:current", "p.highlightWord", "current", "pref-highlightWord", async () => { await closeMenu(); return page.evaluate(() => !!document.querySelector(".tt-word--current") && document.getElementById("tt-stage").dataset.look.includes("word")); }],
-    ["Flip the colors", "look", "look:flipColors", "p.flipColors", true, "pref-flipColors", async () => ((await attr("#tt-stage", "data-look")) || "").includes("flip")],
-    ["Colorful words", "look", "look:colorfulWords", "p.colorfulWords", true, "pref-colorfulWords", async () => ((await attr("#tt-stage", "data-look")) || "").includes("colorful")],
-    ["Smooth line scrolling", "look", "look:smoothLines", "p.smoothLines", true, "pref-smoothLines", async () => ((await attr("#tt-stage", "data-look")) || "").includes("smooth")],
-    ["Pace cursor", "pace", "pace:custom", "p.paceCaret", "custom", "pref-paceCaret", async () => { await closeMenu(); return page.evaluate(() => !!window.__ttPaceCaret && window.__ttPaceCaret.wpm === 60); }],
-  ];
-  for (const [label, item, opt0, path, value0, control, onPage] of cases) {
-    await fresh();
-    await openPractice();
-    let opt = opt0, value = value0;
-    if (!opt) {
-      /* The first picture the short list offers. */
-      await openList(item);
-      opt = await page.evaluate(() => [...document.querySelectorAll("[data-qs-id^='bg:']")].map((e) => e.dataset.qsId).find((v) => v !== "bg:none" && v !== "bg:more"));
-      value = opt.slice(3);
-    }
-    await quick(item, opt);
-    const v = await valueAt(path);
-    chk(same(v, value), `${label}: Quick settings saves ${path.slice(2)} = ${JSON.stringify(value)}, as Settings does`, JSON.stringify(v));
-    chk(await onPage(), `${label}: the page shows it at once`);
-    await closeMenu();
-    if (control) {
-      await openSettings();
-      const shown = await controlValue(control);
-      const want = control === "pref-soundVolume" ? String(Math.round(value * 100)) : control === "pref-fontSize" ? String(value) : typeof value === "boolean" ? value : String(value);
-      chk(same(shown, want), `${label}: Settings shows it`, JSON.stringify(shown));
-    }
-  }
-});
+/* (A category for Quick settings stood here: the same settings, chosen
+   in More beside a test. Quick settings went on 13 November 2026,
+   plans/quiet.md, S3; Settings is the one place each is changed.) */
 
 /* ======================= Test rules ======================= */
-/* The dialog beside a test writes the fields Settings writes, and the
-   next test runs under them. */
+/* The dialog beside a test offers the five levels as one choice (plans/
+   quiet.md, S7). A level writes the rules behind it into the fields
+   Settings writes, and the next test runs under them. */
 await category("Test rules", async () => {
-  /* A switch or a choice in the dialog, pressed on its label, as a person does. */
-  const tick = (sel) => page.locator(sel).locator("xpath=ancestor::label[1]").click();
-  async function rule(fn) {
+  async function level(name, before) {
+    await fresh();
+    if (before) await setPrefs(before);
     await openPractice();
+    await openOptions(page);
     await page.click("#tt-rules"); await page.waitForSelector("#tt-rules-dialog[open]");
-    await fn();
+    await page.locator(`#tt-rules-form input[name="level"][value="${name}"]`).locator("xpath=ancestor::label[1]").click();
     await page.click("#tt-rules-close");
     await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.running);
     await page.waitForTimeout(150);
   }
   const cases = [
-    ["Forgive errors", async () => tick('#tt-rules-form input[name="forgiveErrors"]'), "p.forgiveErrors", true, "pref-forgiveErrors", "e.forgiveErrors"],
-    ["Space skips words", async () => tick('#tt-rules-form input[name="spaceSkipsWords"]'), "p.spaceSkipsWords", true, "pref-spaceSkipsWords", "e.spaceSkipsWords"],
-    ["Ignore capitalization", async () => tick('#tt-rules-form input[name="ignoreCapitalization"]'), "p.ignoreCapitalization", true, "pref-ignoreCapitalization", "e.ignoreCapitalization"],
-    ["Skip punctuation", async () => tick('#tt-rules-form input[name="skipPunctuation"]'), "p.skipPunctuation", true, "pref-skipPunctuation", "e.skipPunctuation"],
-    ["Lazy mode", async () => tick('#tt-rules-form input[name="lazyMode"]'), "p.lazyMode", true, "pref-lazyMode", "e.lazyMode"],
-    ["Difficulty, master", async () => tick('#tt-rules-form input[name="difficulty"][value="master"]'), "p.difficulty", "master", "pref-difficulty", "e.difficulty"],
-    ["Mistakes, fix each word", async () => tick('#tt-rules-form input[name="stopOnError"][value="word"]'), "p.stopOnError", "word", "pref-stopOnErrorMode", "e.stopOnWord"],
-    ["Mistakes, fix each letter", async () => tick('#tt-rules-form input[name="stopOnError"][value="letter"]'), "p.stopOnError", "letter", "pref-stopOnErrorMode", "!e.freedom"],
-    ["Backspace, none", async () => tick('#tt-rules-form input[name="confidenceMode"][value="max"]'), "p.confidenceMode", "max", "pref-confidenceMode", "e.confidenceMode"],
-    ["Minimum speed", async () => page.fill('#tt-rules-form input[name="minWpm"]', "30"), "p.minWpm", 30, "pref-minWpm", "e.minWpm"],
-    ["Minimum accuracy", async () => page.fill('#tt-rules-form input[name="minAcc"]', "90"), "p.minAcc", 90, "pref-minAcc", "e.minAcc"],
-    ["Minimum burst", async () => page.fill('#tt-rules-form input[name="minBurst"]', "20"), "p.minBurst", 20, "pref-minBurst", "e.minBurst"],
-    ["Strict space", async () => tick('#tt-rules-form input[name="strictSpace"]'), "p.strictSpace", true, "pref-strictSpace", "e.strictSpace"],
-    ["Delete on error, the word", async () => tick('#tt-rules-form input[name="deleteOnError"][value="word"]'), "p.deleteOnError", "word", "pref-deleteOnError", "e.deleteOnError"],
-    ["Opposite-hand Shift", async () => tick('#tt-rules-form input[name="oppositeShift"]'), "p.oppositeShift", true, "pref-oppositeShift", "e.oppositeShift"],
+    ["Expert", "expert", null, "p.difficulty", "expert", "pref-difficulty", "e.difficulty"],
+    ["Master", "master", null, "p.difficulty", "master", "pref-difficulty", "e.difficulty"],
+    ["Strict", "strict", null, "p.oppositeShift", true, "pref-oppositeShift", "e.oppositeShift"],
+    ["Standard, from Master", "standard", { difficulty: "master" }, "p.difficulty", "normal", "pref-difficulty", "e.difficulty"],
+    ["Standard, from Assisted", "standard", { forgiveErrors: true }, "p.forgiveErrors", false, "pref-forgiveErrors", "!e.forgiveErrors"],
   ];
-  for (const [label, act, path, value, control, field] of cases) {
-    await fresh();
-    await rule(act);
+  for (const [label, name, before, path, value, control, field] of cases) {
+    await level(name, before);
     const v = await valueAt(path);
     chk(same(v, value), `${label}: Test rules saves ${path.slice(2)} = ${JSON.stringify(value)}`, JSON.stringify(v));
     const got = await page.evaluate((f) => { const e = window.__tt; return f.startsWith("!") ? !e[f.slice(3)] : e[f.slice(2)]; }, field);
-    chk(got === value || got === true, `${label}: the next test runs under it`, JSON.stringify(got));
+    chk(got === value || got === true || (value === "normal" && !got) || (value === false && got === true), `${label}: the next test runs under it`, JSON.stringify(got));
+    const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
+    chk(word === name, `${label}: the bar names the level`, word);
     await openSettings();
     const shown = await controlValue(control);
     chk(same(shown, typeof value === "boolean" ? value : String(value)), `${label}: Settings shows it`, JSON.stringify(shown));
@@ -1185,7 +1133,7 @@ await category("Profiles", async () => {
     ["pref-skipPunctuation", { click: true }], ["pref-lazyMode", { click: true }], ["pref-quickRestart", { pick: "tab" }], ["set-live-wpm", { click: true }],
     ["pref-showLiveAccuracy", { click: true }], ["pref-showLiveBurst", { click: true }], ["pref-showAverage", { pick: "acc" }], ["pref-timerStyle", { pick: "bar" }],
     ["pref-liveStyle", { pick: "bar" }], ["pref-reportFrequency", { pick: "line" }], ["pref-paceCaret", { pick: "best" }], ["pref-paceRepeat", { click: true }],
-    ["pref-hideToolbar", { click: true }], ["pref-autoScroll", { click: true }], ["pref-capsLockWarning", { click: true }], ["pref-showTicker", { click: true }],
+    ["pref-testBar", { pick: "modes" }], ["pref-autoScroll", { click: true }], ["pref-capsLockWarning", { click: true }], ["pref-showTicker", { click: true }],
     /* Not Follow my system: it would rightly put the light side on over
        Nord, which is dark, and the theme is part of what is compared. */
     ["pref-randomTheme", { pick: "light" }], ["pref-typingFont", { pick: "roboto-mono" }], ["pref-fontSize", { slide: 2.2 }],

@@ -35,6 +35,8 @@
      BASE_URL=http://localhost:8765 node scripts/check-engine-restart.mjs
      (serve _site at BASE_URL first) */
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openOptions } from "./lib/test-bar.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 
@@ -125,6 +127,7 @@ try {
 
   console.log("\n## C. A new word list from the toolbar picker");
   await openRun("mode=words&words=25&lang=en-1k");
+  await openOptions(page);
   await page.selectOption("#tt-wordlist", "en-5k");
   await page.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && document.getElementById("tt-wordlist").value === "en-5k", null, { timeout: 15000 });
   await page.waitForTimeout(300);

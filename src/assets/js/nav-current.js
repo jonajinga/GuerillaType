@@ -12,12 +12,21 @@
    The games are Learn's since 1 November (plans/parity.md, section 11,
    item 2): /games/ and every page under /practice/ but the practice
    page itself, which are the games (/practice/race/, /practice/storm/
-   and the rest). */
+   and the rest).
 
+   A section's own page, /menu/<section>/ (plans/quiet.md, N7), is in
+   its section, and so is every page its list names (decision 6: a
+   section page and every page in that section mark its tab): Endurance
+   and Dictation are Practice's, First and last lines and the authors
+   are Library's, Highlights and notes is You's, and the site totals
+   are Compete's. */
+
+const PRACTICE = /^\/(custom|endurance|dictation)\//;
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
-const LIBRARY = /^\/(library|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists)\//;
-const YOU = /^\/(stats|settings)\//;
-const COMPETE = /^\/leaderboards\//;
+const LIBRARY = /^\/(library|stories|speeches|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|wikipedia|wordlists|first-lines|last-lines|authors)\//;
+const YOU = /^\/(stats|settings|highlights)\//;
+const COMPETE = /^\/(leaderboards|totals)\//;
+const SECTION_PAGE = /^\/menu\/(practice|learn|library|compete|you)\/$/;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");
@@ -27,8 +36,10 @@ export function sectionOf(pathname, search) {
     if (q.has("lesson") || q.has("drill") || q.has("challenge")) return "learn";
     return "practice";
   }
+  const own = SECTION_PAGE.exec(p);
+  if (own) return own[1];
   if (p.startsWith("/practice/")) return "learn";
-  if (p === "/custom/") return "practice";
+  if (PRACTICE.test(p)) return "practice";
   if (LEARN.test(p)) return "learn";
   if (LIBRARY.test(p)) return "library";
   if (COMPETE.test(p)) return "compete";

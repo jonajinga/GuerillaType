@@ -89,7 +89,6 @@ export async function mountRecommended(section, list) {
     return `<li class="rec__item" data-id="${esc(slug)}"><a class="rec__link" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><span class="rec__line">${esc(author)} · <span class="time-est__type" data-time-type data-time-chars="${Number(chars) || 0}">${typeTime(chars, DEFAULT_WPM)}</span></span>${why ? `<span class="rec__why">${esc(why)}</span>` : ""}</li>`;
   }).join("");
   section.querySelector(".rec__title").textContent = "Recommended for you";
-  section.querySelector(".rec__sub").textContent = "Books like the ones you have typed and read, picked in your browser. Nothing about them leaves this device.";
   section.dataset.personal = "true";
   fillTimes(ul);
 }

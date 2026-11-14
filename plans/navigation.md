@@ -9,7 +9,7 @@ The screenshots are in `/tmp/nav-audit/`, outside the repository. Comparisons wi
 Best in class here means the navigation disappears while a person types, and gets them anywhere in two clicks the rest of the time. Measurably:
 
 1. **Two clicks.** From any page, at any width, in both builds: every section and index page is at most two clicks away (open a menu, click; or one click on a footer link or a tab), and every single item is at most three. `check-menu-coverage` proves it. (This is decision 37, unchanged.)
-2. **Few links, none repeated.** At most 8 links per section's panel and 34 in all the header panels together (38 with accounts on; the cap rose by one on 12 November 2026 for Letter practice, and by one more for Compete, a section of its own with Leaderboards, Ranked run and Daily ranked run; since the owner's decisions of 8 November 2026; sections 15, 16 and 17; Rhymes, Self-talk and Facts joined Library, notes/rhymes.md); at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
+2. **Few links, none repeated.** At most 8 links per section's panel, or 14 in a panel of four groups of at most five, and 37 in all the header panels together (42 with accounts on; the cap rose by one on 12 November 2026 for Letter practice, by one more for Compete, a section of its own with Leaderboards, Ranked run and Daily ranked run, and by one each for Site totals in Compete, which only an accounts build has, Endurance and Dictation in Practice, and First and last lines in Library, in releases 19, 25, 26 and 27; since the owner's decisions of 8 November 2026; sections 15, 16 and 17; Rhymes, Self-talk and Facts joined Library, notes/rhymes.md); `check-menu-coverage`, section G, holds the numbers; at most 11 in the footer; no address twice on one surface; no label that leads to two places. Today: 155 links, 19 addresses repeated.
 3. **Short paths for the keyboard.** At most 8 Tab stops before the main content (today 14). Crossing a whole panel takes at most 8 Tabs (today 27 for Practice).
 4. **Targets.** Every navigation control is at least 44 by 44 CSS pixels (WCAG 2.5.5, the AAA level the accessibility plan wants where it is cheap). Nothing is under 24 pixels with too little space around it (2.5.8, AA).
 5. **The right pattern for the job.** Header menus are disclosures (a button that shows a list of links), not ARIA menus; Escape closes and returns focus to the button; nothing opens on hover (decision 38).
@@ -734,3 +734,14 @@ Rhymes (`/rhymes/`, notes/rhymes.md), Self-talk (`/self-talk/`) and Facts (`/fac
 - **Library** stays four groups of at most four: Long texts (Books, Short stories, Speeches, Wikipedia), Short texts (Quotes, Idioms, Fables and parables, Self-talk), Poems and songs (Poetry, Songs, Rhymes) and Words and facts (Word lists, Facts). Self-talk lines are short texts like quotes; facts sit with the word lists, the other plain material to type, so no group grows past four.
 - **Counts.** The panels hold 33 links with accounts off and 36 with them on (Practice 4, Learn 12 in four groups, Library 13 in four groups, You 4 or 7, Settings being the header's own button).
 - **Gates:** `check-menu-coverage` G allows exactly 33 links in the panels with accounts off and 36 with them on, and 13 in a section's four groups of at most four.
+
+## 18. Overturned by the quiet redesign (13 November 2026)
+
+The owner's decisions of 13 November 2026, recorded in [the quiet redesign](quiet.md), overturn these parts of this plan. Until phase 3 of that plan is built, the site still works as the sections above describe.
+
+- **The Menu tab** (section 7, and the build of 31 October): the bar loses it, and the Menu button returns to the top right of the phone header.
+- **The Learn and Library sheets** (sections 12 and 13, 1 November) and **the Compete tab's sheet** (release 5): no tab opens a sheet. Each tab opens a section page of its own, a short grouped list, at `/menu/practice/`, `/menu/learn/`, `/menu/library/`, `/menu/compete/` (accounts on only) and `/menu/you/`.
+- **The bar** holds five tabs, Practice, Learn, Library, Compete and You, four with accounts off.
+- **The phone menu** holds only what the tabs do not (Search, Settings, Sound, Theme, Guide and the footer's links), and lists the five sections only where the bar does not show.
+- **Settings and You at the top right** (section 14, and the request of 13 November): on a computer the header's tools are Search and You only, and Settings, Sound and Theme move into the You panel.
+- **Sign in** leaves the phone header and becomes the Account row on You.

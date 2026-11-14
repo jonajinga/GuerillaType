@@ -184,7 +184,10 @@ export function settingsIndex(html) {
 
 /* The tests the practice page's mode bar starts: its modes (with the
    practice ones marked), the lengths of each, the custom fields' limits,
-   and the names of its extras (punctuation, numbers) and of tape. */
+   and the names of its extras (punctuation, numbers) and of tape. The
+   bar shows its names with a capital (Time, Punctuation; plans/quiet.md,
+   S5) and the command line says them in lower case, as it always has.
+   A practice mode is marked data-practice, and tape is a row of More. */
 export function modeBarIndex(html) {
   const root = parse(html);
   const ids = byId(root);
@@ -193,15 +196,15 @@ export function modeBarIndex(html) {
   const out = { modes: [], durations: [], words: [], quotes: [], limits: {}, extras: {} };
   for (const n of walk(bar)) {
     const a = n.attrs;
-    if (n.tag === "button" && a["data-mode"]) out.modes.push({ id: a["data-mode"], name: clean(text(n)), practice: !!a["data-tip"] && /Practice:/.test(a["data-tip"]) });
+    if (n.tag === "button" && a["data-mode"]) out.modes.push({ id: a["data-mode"], name: clean(text(n)).toLowerCase(), practice: a["data-practice"] !== undefined });
     else if (n.tag === "button" && a["data-duration"]) out.durations.push(Number(a["data-duration"]));
     else if (n.tag === "button" && a["data-words"]) out.words.push(Number(a["data-words"]));
     else if (n.tag === "button" && a["data-quote"]) out.quotes.push(a["data-quote"]);
     else if (n.tag === "input" && a["data-custom"]) out.limits[a["data-custom"]] = [Number(a["data-min"]), Number(a["data-max"])];
   }
-  for (const [id, key] of [["tt-punct", "punctuation"], ["tt-nums", "numbers"], ["tt-tape-opt", "tape"]]) {
+  for (const [id, key] of [["tt-punct", "punctuation"], ["tt-nums", "numbers"], ["tt-tape", "tape"]]) {
     const n = ids.get(id);
-    if (n) out.extras[key] = clean(text(n));
+    if (n) out.extras[key] = clean(text(n)).toLowerCase();
   }
   return out;
 }

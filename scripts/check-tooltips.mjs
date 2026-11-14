@@ -179,7 +179,7 @@ if (chip) {
   await chip.tap();
   await settle(p);
   s = await shown(p);
-  chk(s.n === 1 && /^'.+': \d+ ms on average/.test(s.boxes[0].text) && s.boxes[0].x && s.boxes[0].inside, "A. a slow key on the results card opens its numbers on a tap, with an X, on screen", JSON.stringify(s));
+  chk(s.n === 1 && /^'.+': \d+ ms, /.test(s.boxes[0].text) && s.boxes[0].x && s.boxes[0].inside, "A. a slow key on the results card opens its numbers on a tap, with an X, on screen", JSON.stringify(s));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await p.tap("[data-tippy-root] .tip-touch__close"); await settle(p);
   chk((await shown(p)).n === 0, "C. and its X closes it");

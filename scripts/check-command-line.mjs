@@ -46,6 +46,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+import { pageSource } from "./lib/page-source.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -114,10 +115,13 @@ console.log("\nA. one source");
       const l = document.querySelector(`label[for="${c.id}"]`);
       if (l) { const x = l.cloneNode(true); x.querySelectorAll("output").forEach((o) => o.remove()); return x.textContent.replace(/\s+/g, " ").trim(); }
       const n = document.getElementById(`${c.id}-name`);
-      return n ? n.textContent.replace(/\s+/g, " ").trim() : "";
+      /* A list a picker fills (the background picture) is named by its aria-label, as the index reads it. */
+      return n ? n.textContent.replace(/\s+/g, " ").trim() : (c.getAttribute("aria-label") || "");
     };
     return [...document.querySelectorAll("#settings-main select[id], #settings-main input[type=checkbox][id]")]
-      .filter((c) => /^(pref|set)-/.test(c.id)).map((c) => ({ id: c.id, name: name(c), options: c.tagName === "SELECT" ? c.querySelectorAll("option").length : null }));
+      /* A control kept, hidden, as an alias of another (decision 2 of
+         plans/quiet.md) is not a setting of its own. */
+      .filter((c) => /^(pref|set)-/.test(c.id) && !c.hidden).map((c) => ({ id: c.id, name: name(c), options: c.tagName === "SELECT" ? c.querySelectorAll("option").length : null }));
   });
   const byId = new Map(idx.rows.map((r) => [r.id, r]));
   /* Lists filled in by a script (the pace cursor's tag, the modifier
@@ -169,7 +173,7 @@ console.log("\nB. queries");
     ["typing font", "Typing font: show the choices"],
     ["tape", "Turn on tape"],
     ["punctuation", "Turn on punctuation"],
-    ["blind", "Turn on blind mode"],
+    ["hide mistakes", "Hide mistakes while typing: on"],
     ["dvorak", "Keyboard layout: Dvorak"],
     ["60", "Start a 60-second test"],
     ["words 50", "Start a 50-word test"],
@@ -186,6 +190,17 @@ console.log("\nB. queries");
     const r = await query(p, q);
     chk(r[0] && r[0].cmd && r[0].title === want, `"${q}": the first row is "${want}"`, JSON.stringify(r.slice(0, 3).map((x) => x.title)));
   }
+  /* The seven renames of S9 (plans/quiet.md): the old name still finds
+     the setting, under its new name. */
+  {
+    const lost = [];
+    for (const [was, now] of [["blind mode", /hide mistakes while typing/i], ["lazy mode", /accents optional/i], ["confidence mode", /backspace/i], ["strict space", /space inside a word is a mistake/i], ["indicate typos", /show a wrong key/i], ["quick end", /end on the last letter/i], ["hide ui", /test bar/i]]) {
+      const rows = await query(p, was);
+      if (!rows.some((r) => r.cmd && now.test(r.title))) lost.push(`${was}: ${rows.slice(0, 3).map((r) => r.title).join(" | ")}`);
+    }
+    chk(lost.length === 0, "each renamed setting is still found by its old name", lost.join("; "));
+  }
+
   const words = await query(p, "word lists");
   chk(words.some((r) => r.href === "/wordlists/"), "\"word lists\" still finds the page", JSON.stringify(words.slice(0, 3).map((x) => x.title)));
   const stats = await query(p, "open stats");
@@ -194,7 +209,7 @@ console.log("\nB. queries");
   chk(few.filter((r) => r.cmd).length <= 5 && few.some((r) => !r.cmd), "a few commands among the pages, not a wall of them", `${few.filter((r) => r.cmd).length} commands of ${few.length}`);
   const list = await query(p, "keyboard layout");
   chk(list.filter((r) => r.cmd && r.title.startsWith("Keyboard layout: ")).length >= 30, "a list's name lists its choices", `${list.length} rows`);
-  const plain = (await query(p, "theme")).concat(await query(p, "blind"), await query(p, "60"), await query(p, "caps")).filter((r) => r.cmd).map((r) => r.title + " " + r.sub);
+  const plain = (await query(p, "theme")).concat(await query(p, "hide mistakes"), await query(p, "60"), await query(p, "caps")).filter((r) => r.cmd).map((r) => r.title + " " + r.sub);
   chk(plain.every((t) => !/[–—]|session|caret|dashboard/i.test(t)), "rows use the site's words: no dashes, no session, caret or dashboard");
   /* "sound off" when a sound is on. */
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), soundTheme: "click" }; return q; }); });
@@ -228,9 +243,9 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
      in settings, and live speed, each checked in Settings after. */
   const steps = [
     ["dvorak", "Keyboard layout: Dvorak", (x) => x.settings.layout === "dvorak"],
-    ["blind", "Turn on blind mode", (x) => x.preferences.blindMode === true],
-    ["live speed", "Show live speed during test: on", (x) => x.speed === true],
-    ["stop cursor", "Stop cursor on error: on", (x) => x.tc.stopOnError === "letter"],
+    ["hide mistakes", "Hide mistakes while typing: on", (x) => x.preferences.blindMode === true],
+    ["live speed", "Turn on live speed", (x) => x.speed === true],
+    ["stop on error each letter", "Stop on error: Each letter", (x) => x.tc.stopOnError === "letter"],
     ["auto-advance time", "Turn on auto-advance for time tests", (x) => x.preferences.autoAdvance && x.preferences.autoAdvance.time === true],
     ["punctuation", "Turn on punctuation", (x) => x.settings.punctuation === true],
     /* Highlight is a list since the input extras: off, the current word,
@@ -287,7 +302,7 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
   const before = await p.evaluate(() => document.getElementById("settings-changed-count").textContent);
   await openSearch(p);
   await commandsIn(p);
-  await query(p, "strict space");
+  await query(p, "space inside a word");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(400);
   const here = await p.evaluate(() => ({ box: document.getElementById("pref-strictSpace").checked, count: document.getElementById("settings-changed-count").textContent }));
@@ -374,9 +389,9 @@ console.log("\nE. actions");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
   await openSearch(p);
-  r = await query(p, "open font size");
+  r = await query(p, "open text size");
   await Promise.all([p.waitForURL(/\/settings\/#pref-fontSize/, { timeout: 10000 }).catch(() => {}), p.keyboard.press("Enter")]);
-  chk(r[0] && r[0].title === "Open Settings at typing font size" && /\/settings\/#pref-fontSize$/.test(p.url()), "\"open font size\" opens Settings at that setting", p.url());
+  chk(r[0] && r[0].title === "Open Settings at text size" && /\/settings\/#pref-fontSize$/.test(p.url()), "\"open text size\" opens Settings at that setting", p.url());
   await ctx.close();
 }
 
@@ -460,7 +475,7 @@ console.log("\nH. keyboard and screen reader");
   await p.waitForTimeout(200);
   await commandsIn(p);
   await p.fill(".site-search__input", "");
-  await p.keyboard.type("blind", { delay: 30 });
+  await p.keyboard.type("hide mistakes", { delay: 30 });
   await p.waitForTimeout(900);
   const s = await p.evaluate(() => {
     const i = document.querySelector(".site-search__input");
@@ -528,7 +543,7 @@ console.log("\nthe rest");
 chk(/"command-line":\s*"node scripts\/check-command-line\.mjs"/.test(read("package.json")), "npm run command-line runs this gate");
 /* By its heading, not its place: newer entries go above it. */
 chk(/^## .*[Cc]ommand line/m.test(read("CHANGELOG.md")), "the changelog says so");
-chk(/Search is also a command line\./.test(read("src/guide.md")) && /a setting you change there waits until the run ends/.test(read("src/guide.md")), "the guide says what it does, and that a run is left alone");
+chk(/Search is also a command line\./.test(pageSource("src/guide.md")) && /a setting you change there waits until the run ends/.test(pageSource("src/guide.md")), "the guide says what it does, and that a run is left alone");
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));
 
 await browser.close();

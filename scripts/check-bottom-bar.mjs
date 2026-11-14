@@ -1,27 +1,28 @@
 #!/usr/bin/env node
-/* The bottom bar on phones, and the header while a test runs
-   (plans/navigation.md, section 7 and phases 4 and 5; the owner's
-   decisions 9, 36 and 40 of 31 October in plans/app.md).
+/* The bottom bar on phones, the phone menu, and the header while a
+   test runs (plans/quiet.md, decisions 5 and 6, N4, N5 and N7;
+   plans/navigation.md, section 7; the owner's decisions 9, 36 and 40
+   of 31 October in plans/app.md).
 
    What must hold:
      A. Where it shows. On phones in portrait (390x844, 360x740) the bar
-        is there with five named tabs, Practice, Learn, Library, You and
-        Menu, and with accounts on a sixth, Compete, after Library (the
-        owner's request of 12 November 2026), each at least 56 by 56. It is never there at 768 px and
-        wider (768x1024, 1024x768, 1440x900), in landscape (844x390,
-        740x360, 667x375, 568x320) or at 400% zoom (320x256); below
-        768 px without it, the header carries a Menu button instead.
-        From 768 px the header holds the four sections (five with accounts on: Compete), and Settings and
-        You are icon buttons at its top right (the owner's request of 7
-        November 2026), each 44 by 44 and named; below 768 px neither is
-        in the header, which the bar and the phone menu stand in for.
+        is there with four named tabs, Practice, Learn, Library and You,
+        and with accounts on a fifth, Compete, after Library; each is a
+        plain link to its section's page, at least 56 by 56. It is never
+        there at 768 px and wider (768x1024, 1024x768, 1440x900), in
+        landscape (844x390, 740x360, 667x375, 568x320) or at 400% zoom
+        (320x256). Below 768 px the header carries the Menu button at
+        its top right, with the bar or without it. From 768 px the
+        header holds the four sections (five with accounts on: Compete),
+        and Settings and You are icon buttons at its top right (the
+        owner's request of 7 November 2026), each 44 by 44 and named;
+        below 768 px neither is in the header.
      B. The current tab. The right one is marked on a sample of
-        addresses, "page" on the tab's own page and "true" deeper in the
-        section; Learn and Library, which open a sheet, are "true" on
-        every page of theirs, the games included in Learn's since 1
-        November; pages about the site mark none. With accounts on, the
-        leaderboards and a ranked run mark Compete, which opens a sheet of
-        Leaderboards, Ranked run, Daily ranked run and Site totals.
+        addresses, "page" on the section's own page (/menu/learn/) and
+        "true" on every other page of the section, the games included
+        in Learn's since 1 November; pages about the site mark none.
+        With accounts on, the leaderboards, a ranked run and the site
+        totals mark Compete.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
         (a phone keyboard), a run in progress (and it stays away if the
@@ -34,11 +35,10 @@
         November 2026); its CSS pads
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
-     E. Pressing a tab: You, on Settings, opens Stats over the page
-        (since 7 November, as everywhere: check-overlay-panels); on the
-        stats page itself it scrolls to the top (Learn opens a sheet since
-        1 November, so it no longer shows this). Menu opens the phone menu, marks the
-        tab while open, and returns focus to it on close.
+     E. Pressing a tab goes to its section's page, from anywhere in the
+        section; on that page it scrolls to the top. The header's Menu
+        button opens the phone menu, says it is expanded while it is
+        open, and gets focus back on close.
      F. The header while typing (the owner's request of 1 November
         2026: always shown, so nothing moves as a run begins). At
         1440x900 it stays at full strength through the first keys, and
@@ -48,26 +48,23 @@
         header nor the text, and the bar stays in view.
      G. The run mark is shared: a game sets body[data-running] while it
         runs, which hides the bar, and clears it when it ends.
-     H. The Library tab opens a sheet (the owner's request of 1
-        November; plans/navigation.md, section 12): a dialog named
-        Library holding the Library menu's seven links, in its order, each
-        a 48 px row, the current page's marked; the tab says it is
-        expanded while it is open. It closes on a tap outside it, a swipe
-        down, Escape, its Close button and Back, each time with focus
-        back on the tab and the history as it was; a short swipe settles
-        back. A link in it opens its page in place of the sheet's history
-        entry, so Back returns to the page the sheet was opened on.
-        Opening and closing it shift nothing, and a press before the
-        page's script has run still reaches the library.
-     I. The Learn tab opens a sheet too (the owner's decision of 1
-        November, evening; plans/parity.md, section 11, item 2): a dialog
-        named Learn holding Next lesson, Lessons, Drills, Challenges and
-        Games, to the pages the Learn menu names, each a 48 px row, the
-        current page's marked. Next lesson follows this browser's
-        progress, as the menus' does. Escape closes it with focus back on
-        the tab; a link opens its page, where Learn is current; a game
-        page marks Learn; and a press before the page's script has run
-        still reaches the lessons.
+     H. No tab opens a sheet (decision 6). The page holds no sheet for a
+        tab; a press on Library opens /menu/library/, where the tab is
+        the current page, and one Back returns; a press before the
+        page's script has run does the same. A history entry left by an
+        old sheet ({ gtSheet }) is ignored, with no error.
+     I. The phone menu (N4, N5): one modal dialog named Menu, focus on
+        its heading. It holds what the tabs do not, ten rows: Search;
+        Sound and Dark theme, a switch each; Settings; and under More
+        the footer's links. Every row is at least 48 px tall, and the
+        whole fits one screen at 390x844. Sound turns every sound off
+        and on again with one press each, and the sounds chosen are
+        kept; turned on with none chosen it chooses Click. Dark theme
+        changes the theme. Neither opens anything: one dialog at most
+        is open. Where the bar does not show (740x360) the menu lists
+        the sections first, each to its section's page; with the bar
+        they are not shown. Search opens the search in the menu's
+        place.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
@@ -109,26 +106,28 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   const st = await barState(p);
   const tabs = await p.$$eval("#tab-bar .tab-bar__tab", (els) => els.map((t) => {
     const r = t.getBoundingClientRect();
-    return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName };
+    return { label: t.querySelector(".tab-bar__label").textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), tag: t.tagName, href: t.getAttribute("href") };
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
-  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Compete,You,Menu" : "Practice,Learn,Library,You,Menu";
-  const TAGS = ACCOUNTS ? "A,BUTTON,BUTTON,BUTTON,A,BUTTON" : "A,BUTTON,BUTTON,A,BUTTON";
-  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "six" : "five"} tabs with their names`, tabs.map((t) => t.label).join(", "));
+  const NAMES = ACCOUNTS ? "Practice,Learn,Library,Compete,You" : "Practice,Learn,Library,You";
+  const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
+  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56), `${w}x${h}: every tab is at least 56 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
   chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
   await p.$$eval("#tab-bar .tab-bar__label", (els) => els.forEach((l) => { l.style.fontWeight = ""; }));
-  chk(tabs.map((t) => t.tag).join() === TAGS, `${w}x${h}: two links and the rest buttons (Learn, Library${ACCOUNTS ? ", Compete" : ""} and Menu open a sheet)`, tabs.map((t) => t.tag).join());
-  if (ACCOUNTS) {
-    const sheet = await p.$$eval("#compete-sheet .tab-sheet__link", (els) => els.map((a) => a.textContent.trim()));
-    chk(sheet.join() === "Leaderboards,Ranked run,Daily ranked run,Site totals", `${w}x${h}: Compete's sheet lists its four links`, sheet.join(", "));
-  }
+  chk(tabs.every((t) => t.tag === "A") && tabs.map((t) => t.href).join() === HREFS, `${w}x${h}: every tab is a plain link to its section's page`, tabs.map((t) => `${t.tag} ${t.href}`).join(", "));
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
-  const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
-  chk(hm === "none", `${w}x${h}: with the bar there, the header has no Menu button`, hm);
+  const hm = await p.evaluate(() => {
+    const b = document.getElementById("header-menu");
+    const r = b.getBoundingClientRect();
+    const tools = [...b.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
+    return { shown: getComputedStyle(b).display !== "none", w: Math.round(r.width), h: Math.round(r.height), last: tools[tools.length - 1] === b, name: b.getAttribute("aria-label"), signin: !!document.querySelector("#header-signin") && document.querySelector("#header-signin").getClientRects().length > 0 };
+  });
+  chk(hm.shown && hm.w >= 44 && hm.h >= 44 && hm.last && hm.name === "Menu", `${w}x${h}: the header carries the Menu button, 44 px, at its top right`, JSON.stringify(hm));
+  chk(!hm.signin, `${w}x${h}: the header has no Sign in button`, JSON.stringify(hm));
   const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
   chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   await ctx.close();
@@ -141,13 +140,13 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   chk(!st.shown, `${w}x${h}: no bar`);
   if (w < 768) {
     const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
-    chk(hm, `${w}x${h}: the header carries the Menu button instead`);
+    chk(hm, `${w}x${h}: the header carries the Menu button`);
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
     chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
-    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
+    const tools = await p.evaluate(() => ["header-search", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
       /* "At the top right": the last of the header's tools, nothing after
@@ -157,8 +156,9 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       const last = !!tools && [...tools.children].filter((c) => c.getClientRects().length > 0).pop().contains(e);
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].last,
-      `${w}x${h}: Settings and You are 44 px icon buttons at the top right`, JSON.stringify(tools));
+    const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === 2,
+      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }
@@ -169,7 +169,8 @@ console.log("\nB. the current tab");
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
-    ["/", "practice", "page"], ["/practice/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
+    ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", "you", "page"],
+    ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
@@ -178,17 +179,18 @@ console.log("\nB. the current tab");
     ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     ["/speeches/", "library", "true"], ["/speeches/gettysburg-address/", "library", "true"],
     ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
-    ["/stats/", "you", "page"], ["/settings/", "you", "true"],
+    ["/first-lines/", "library", "true"],
+    ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/leaderboards/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
   for (const [url, tab, kind] of SAMPLE) {
     await p.goto(B + url, { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(150);
-    const marks = await p.$$eval("#tab-bar .tab-bar__tab:not(.tab-bar__tab--menu)", (els) => els.filter((t) => t.hasAttribute("aria-current")).map((t) => [t.dataset.tab, t.getAttribute("aria-current")]));
+    const marks = await p.$$eval("#tab-bar .tab-bar__tab", (els) => els.filter((t) => t.hasAttribute("aria-current")).map((t) => [t.dataset.tab, t.getAttribute("aria-current")]));
     const ok = tab === null ? marks.length === 0 : marks.length === 1 && marks[0][0] === tab && marks[0][1] === kind;
     if (!ok) wrong.push(`${url} -> ${JSON.stringify(marks)}`);
   }
@@ -277,7 +279,7 @@ console.log("\nC. when it steps aside");
   await p.evaluate(() => document.body.classList.remove("has-vkbd"));
   await p.waitForTimeout(50);
 
-  await p.click(".tab-bar__tab--menu");
+  await p.click("#header-menu");
   await p.waitForTimeout(100);
   st = await barState(p);
   chk(!st.shown && /dialog/.test(st.hide), "the phone menu is open: the bar is under it", JSON.stringify(st));
@@ -351,11 +353,11 @@ console.log("\nD. living with it");
   });
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const dot = await p.evaluate(() => {
-    const tab = document.querySelector('#tab-bar [data-tab="menu"]');
+    const tab = document.getElementById("header-menu");
     return { dots: document.querySelectorAll("[data-inbox-dot], .tab-bar__dot, .header-menu__dot, .header-tool__dot").length, name: tab.getAttribute("aria-label"), dates: document.getElementById("site-header").hasAttribute("data-inbox-dates") };
   });
   chk(dot.dots === 0 && !dot.dates && (dot.name === null || dot.name === "Menu"), "no unread dot on Menu or anywhere, and Menu keeps its plain name", JSON.stringify(dot));
-  await p.tap('#tab-bar [data-tab="menu"]');
+  await p.tap("#header-menu");
   await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
   const news = await p.evaluate(() => ({ line: !!document.querySelector("#phone-menu [data-inbox-news], #phone-menu .phone-menu__news"), inbox: !!document.querySelector('#phone-menu a[href="/inbox/"]') }));
   chk(!news.line && !news.inbox, "the phone menu has no line about announcements and no Inbox", JSON.stringify(news));
@@ -368,30 +370,31 @@ console.log("\nE. pressing a tab");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "E");
-  /* You opens Stats over the page you are on (panels.js, the owner's
-     request of 7 November 2026), Settings included. */
+  /* A tab is a link to its section's page, from anywhere in the section. */
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await p.tap('#tab-bar [data-tab="you"]');
-  await p.waitForSelector('#gt-panel[open][data-panel="stats"][data-ready]', { timeout: 8000 }).catch(() => {});
-  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, open: !!document.querySelector('#gt-panel[open][data-panel="stats"]') }));
-  chk(over.url === "/stats/" && over.page === "settings" && over.open, "the You tab on a deeper page opens Stats over it", JSON.stringify(over));
-  await p.keyboard.press("Escape");
-  await p.goto(B + "/stats/", { waitUntil: "load" });
-  await p.evaluate(() => window.scrollTo(0, 1200));
+  await Promise.all([p.waitForURL(/\/menu\/you\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="you"]')]);
+  await p.waitForLoadState("load");
+  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, panel: !!document.querySelector("#gt-panel[open]"), cur: document.querySelector('#tab-bar [data-tab="you"]').getAttribute("aria-current") }));
+  chk(over.url === "/menu/you/" && over.page === "menu-you" && !over.panel && over.cur === "page", "the You tab on a deeper page opens the You page, where it is the current page", JSON.stringify(over));
+  /* On its own page a press goes to the top. Library's page is the one
+     taller than a phone's screen. */
+  await p.goto(B + "/menu/library/", { waitUntil: "load" });
+  await p.evaluate(() => window.scrollTo(0, 400));
   await p.waitForTimeout(100);
+  const y0 = await p.evaluate(() => window.scrollY);
   const before = p.url();
-  await p.tap('#tab-bar [data-tab="you"]');
+  await p.tap('#tab-bar [data-tab="library"]');
   await p.waitForTimeout(900);
   const y = await p.evaluate(() => window.scrollY);
-  chk(p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y}`);
-  await p.tap(".tab-bar__tab--menu");
+  chk(y0 > 20 && p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y0} -> ${y}`);
+  await p.tap("#header-menu");
   await p.waitForTimeout(200);
-  const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.querySelector(".tab-bar__tab--menu").getAttribute("aria-expanded") }));
-  chk(open.open && open.expanded === "true", "Menu opens the phone menu and marks the tab while it is open", JSON.stringify(open));
+  const open = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded") }));
+  chk(open.open && open.expanded === "true", "Menu opens the phone menu and says it is expanded while it is open", JSON.stringify(open));
   await p.tap("[data-menu-close]");
   await p.waitForTimeout(200);
-  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.querySelector(".tab-bar__tab--menu").getAttribute("aria-expanded"), focus: document.activeElement.classList.contains("tab-bar__tab--menu") }));
-  chk(!closed.open && closed.expanded === "false" && closed.focus, "Close shuts it and focus is back on the Menu tab", JSON.stringify(closed));
+  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, expanded: document.getElementById("header-menu").getAttribute("aria-expanded"), focus: document.activeElement.id }));
+  chk(!closed.open && closed.expanded === "false" && closed.focus === "header-menu", "Close shuts it and focus is back on the Menu button", JSON.stringify(closed));
   await ctx.close();
 }
 
@@ -484,213 +487,178 @@ console.log("\nG. a game shares the run mark");
 }
 
 /* ---------------------------------------------------------------- H */
-console.log("\nH. the Library sheet");
+console.log("\nH. no tab opens a sheet");
 {
-  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
-  const want = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => [i.label, i.href]));
   const ctx = await phoneCtx();
-  await ctx.addInitScript(() => {
-    window.__shifts = [];
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shifts.push(e.value); }).observe({ type: "layout-shift", buffered: true }); } catch {}
-  });
   const p = await ctx.newPage(); watch(p, "H");
-  const sheet = () => p.evaluate(() => {
-    const d = document.getElementById("library-sheet");
-    const t = document.querySelector('#tab-bar [data-tab="library"]');
-    const a = document.activeElement;
-    return { open: !!(d && d.open), expanded: t && t.getAttribute("aria-expanded"), focusTab: a === t, len: history.length, url: location.pathname };
-  });
   await p.goto(B + "/quotes/", { waitUntil: "load" });
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(300);
+  const none = await p.evaluate(() => ({
+    sheets: document.querySelectorAll("dialog[data-tab-sheet], #learn-sheet, #library-sheet, #compete-sheet").length,
+    buttons: document.querySelectorAll("#tab-bar button, #tab-bar [aria-expanded], #tab-bar [data-sheet-open]").length,
+  }));
+  chk(none.sheets === 0 && none.buttons === 0, "the page holds no sheet for a tab, and the bar no button", JSON.stringify(none));
   const len0 = await p.evaluate(() => history.length);
-  await p.evaluate(() => { window.__shifts = []; });
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(300);
-  const o = await p.evaluate(() => {
-    const d = document.getElementById("library-sheet");
-    const links = [...d.querySelectorAll("a[href]")];
-    return {
-      open: d.open, modal: d.matches(":modal"), name: document.getElementById(d.getAttribute("aria-labelledby"))?.textContent.trim(),
-      links: links.map((a) => [a.textContent.trim(), a.getAttribute("href")]), heights: links.map((a) => Math.round(a.getBoundingClientRect().height)),
-      current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
-      expanded: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-expanded"),
-      bottom: Math.round(d.querySelector(".tab-sheet__inner").getBoundingClientRect().bottom), vh: innerHeight,
-      close: !!d.querySelector("[data-sheet-close]"),
-    };
-  });
-  chk(o.open && o.modal && o.name === "Library", "the Library tab opens a modal sheet named Library", JSON.stringify({ open: o.open, modal: o.modal, name: o.name }));
-  chk(JSON.stringify(o.links) === JSON.stringify(want), "it holds the Library menu's links, in its order", JSON.stringify(o.links));
-  chk(o.heights.every((h) => h >= 48), "each a row at least 48 px tall", o.heights.join(" "));
-  chk(JSON.stringify(o.current) === '["/quotes/"]', "the current page's link is marked", JSON.stringify(o.current));
-  chk(o.expanded === "true" && o.bottom === o.vh && o.close, "the tab says it is expanded; the sheet sits on the bottom edge, with a Close button", JSON.stringify({ expanded: o.expanded, bottom: o.bottom, vh: o.vh }));
-  const bar = await barState(p);
-  chk(!bar.shown && /dialog/.test(bar.hide), "the bar steps aside under it", JSON.stringify(bar));
+  await Promise.all([p.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="library"]')]);
+  await p.waitForLoadState("load");
+  const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current"), dialogs: document.querySelectorAll("dialog[open]").length, h1: document.querySelector("h1").textContent.trim() }));
+  chk(landed.url === "/menu/library/" && landed.tab === "page" && landed.dialogs === 0 && landed.h1 === "Library" && landed.len === len0 + 1, "a press on Library opens its section's page, one step on in the history, with nothing over it", JSON.stringify({ ...landed, len0 }));
+  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('main a[href="/poetry/"]')]);
+  await p.waitForLoadState("load");
+  const deeper = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
+  chk(deeper.url === "/poetry/" && deeper.tab === "true", "a row opens its page, where Library is current", JSON.stringify(deeper));
+  await p.goBack({ waitUntil: "load" });
+  await p.goBack({ waitUntil: "load" });
+  chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
 
-  /* Escape. */
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(250);
-  let s = await sheet();
-  chk(!s.open && s.expanded === "false" && s.focusTab && s.len >= len0, "Escape closes it, focus back on the tab", JSON.stringify(s));
-  await p.waitForTimeout(150);
-  const afterEsc = await p.evaluate(() => history.state);
-  chk(!afterEsc || !afterEsc.gtSheet, "and the sheet's history entry is gone", JSON.stringify(afterEsc));
-
-  /* A tap outside it. */
-  await p.tap('#tab-bar [data-tab="library"]');
+  /* A history entry an old sheet left behind (a restored browser tab):
+     nothing reads it, Back returns to the same page, and no error. */
+  await p.evaluate(() => history.pushState({ gtSheet: "library-sheet" }, ""));
+  await p.reload({ waitUntil: "load" });
   await p.waitForTimeout(300);
-  /* Above the sheet: with fourteen links (release 27) it reaches to about
-     90 px from the top of a 390x844 phone. */
-  await p.touchscreen.tap(195, 40);
-  await p.waitForTimeout(250);
-  s = await sheet();
-  chk(!s.open && s.focusTab && s.url === "/quotes/", "a tap outside it closes it, focus back on the tab", JSON.stringify(s));
-
-  /* Close. */
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(300);
-  await p.tap("#library-sheet [data-sheet-close]");
-  await p.waitForTimeout(250);
-  s = await sheet();
-  chk(!s.open && s.focusTab, "its Close button closes it", JSON.stringify(s));
-
-  /* Back. */
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(300);
+  const held = await p.evaluate(() => ({ state: history.state, dialogs: document.querySelectorAll("dialog[open]").length, bar: getComputedStyle(document.getElementById("tab-bar")).display }));
+  chk(held.state && held.state.gtSheet === "library-sheet" && held.dialogs === 0 && held.bar !== "none", "a page restored on an old sheet's history entry opens nothing", JSON.stringify(held));
   await p.goBack({ waitUntil: "commit" }).catch(() => {});
   await p.waitForTimeout(300);
-  s = await sheet();
-  chk(!s.open && s.url === "/quotes/" && s.focusTab, "Back closes it and stays on the page", JSON.stringify(s));
-  const lenBack = await p.evaluate(() => history.length);
-
-  /* Swipe down: short settles back, long closes. */
-  const swipe = (dy) => p.evaluate(async (dy) => {
-    const el = document.querySelector("#library-sheet .tab-sheet__inner");
-    const r = el.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + 30;
-    const t = (yy) => new Touch({ identifier: 1, target: el, clientX: x, clientY: yy });
-    el.dispatchEvent(new TouchEvent("touchstart", { touches: [t(y)], changedTouches: [t(y)], bubbles: true }));
-    for (let i = 1; i <= 8; i++) {
-      el.dispatchEvent(new TouchEvent("touchmove", { touches: [t(y + (dy * i) / 8)], changedTouches: [t(y + (dy * i) / 8)], bubbles: true }));
-      await new Promise((r) => setTimeout(r, 40));
-    }
-    el.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [t(y + dy)], bubbles: true }));
-  }, dy);
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(300);
-  await swipe(30);
-  await p.waitForTimeout(300);
-  const settled = await p.evaluate(() => ({ open: document.getElementById("library-sheet").open, transform: document.querySelector("#library-sheet .tab-sheet__inner").style.transform }));
-  chk(settled.open && !settled.transform, "a short swipe down settles it back", JSON.stringify(settled));
-  await swipe(160);
-  await p.waitForTimeout(400);
-  s = await sheet();
-  chk(!s.open && s.focusTab, "a swipe down closes it", JSON.stringify(s));
-  await p.waitForTimeout(200);
-  const shifts = await p.evaluate(() => window.__shifts);
-  chk(shifts.length === 0, "opening and closing it shifted nothing on the page", JSON.stringify(shifts));
-
-  /* A link: its page, in place of the sheet's history entry. */
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(300);
-  const before = await p.evaluate(() => history.length);
-  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#library-sheet a[href="/poetry/"]')]);
-  await p.waitForLoadState("load");
-  const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
-  chk(landed.url === "/poetry/" && landed.len === before && landed.tab === "true", "a link opens its page in place of the sheet's history entry; Library is current there", JSON.stringify({ ...landed, before }));
-  await p.goBack({ waitUntil: "load" });
-  const back = await p.evaluate(() => ({ url: location.pathname, state: history.state }));
-  chk(back.url === "/quotes/" && !(back.state && back.state.gtSheet), "and one Back returns to the page the sheet was opened on, not to its sheet", JSON.stringify(back));
-  chk(lenBack >= len0, "(the history never lost an entry)", `${len0} -> ${lenBack}`);
-
-  /* Before the page's script has run, a press reaches the library. */
-  const noJs = await phoneCtx(390, 844, { javaScriptEnabled: true });
-  const q = await noJs.newPage();
-  await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
-  await q.goto(B + "/privacy/", { waitUntil: "load" });
-  await Promise.all([q.waitForURL(/\/library\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="library"]')]);
-  chk(/\/library\/$/.test(q.url()), "without the page's script a press on Library goes to the library", q.url());
-  await noJs.close();
-
-  /* Widened past the bar: no sheet left open. */
-  await p.tap('#tab-bar [data-tab="library"]');
-  await p.waitForTimeout(250);
-  await p.setViewportSize({ width: 900, height: 844 });
-  await p.waitForTimeout(250);
-  chk(!(await p.evaluate(() => document.getElementById("library-sheet").open)), "widened past the bar, the sheet closes with it");
+  const after = await p.evaluate(() => ({ url: location.pathname, dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(after.url === "/quotes/" && after.dialogs === 0, "and Back from it stays on the page", JSON.stringify(after));
   await ctx.close();
 
-  const rm = await phoneCtx(390, 844, { reducedMotion: "reduce" });
-  const r = await rm.newPage();
-  await r.goto(B + "/privacy/", { waitUntil: "load" });
-  await r.tap('#tab-bar [data-tab="library"]');
-  await r.waitForTimeout(50);
-  const anim = await r.evaluate(() => getComputedStyle(document.querySelector("#library-sheet .tab-sheet__inner")).animationName);
-  chk(anim === "none", "with reduced motion it appears at once", anim);
-  await rm.close();
-}
-
-/* ---------------------------------------------------------------- I */
-console.log("\nI. the Learn sheet");
-{
-  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
-  const learn = nav.sections.find((s) => s.id === "learn");
-  const own = (g) => (g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href)) || {}).href;
-  const want = [["Next lesson", `/practice/?lesson=${nav.courseOrder[0]}`], ...learn.groups.map((g) => [g.label, own(g)])];
-  const ctx = await phoneCtx();
-  const p = await ctx.newPage(); watch(p, "I");
-  await p.goto(B + "/drills/", { waitUntil: "load" });
-  await p.waitForTimeout(300);
-  await p.tap('#tab-bar [data-tab="learn"]');
-  await p.waitForTimeout(300);
-  const o = await p.evaluate(() => {
-    const d = document.getElementById("learn-sheet");
-    const links = [...d.querySelectorAll("a[href]")];
-    return {
-      open: d.open, modal: d.matches(":modal"), name: document.getElementById(d.getAttribute("aria-labelledby"))?.textContent.trim(),
-      links: links.map((a) => [a.textContent.trim(), a.getAttribute("href")]), heights: links.map((a) => Math.round(a.getBoundingClientRect().height)),
-      current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
-      expanded: document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-expanded"),
-    };
-  });
-  chk(o.open && o.modal && o.name === "Learn" && o.expanded === "true", "the Learn tab opens a modal sheet named Learn, and says it is expanded", JSON.stringify({ open: o.open, modal: o.modal, name: o.name, expanded: o.expanded }));
-  chk(JSON.stringify(o.links) === JSON.stringify(want) && want.map(([l]) => l).join() === "Next lesson,Lessons,Drills,Challenges,Games", "it holds Next lesson, Lessons, Drills, Challenges and Games, to the pages the Learn menu names", JSON.stringify(o.links));
-  chk(o.heights.every((h) => h >= 48), "each a row at least 48 px tall", o.heights.join(" "));
-  chk(JSON.stringify(o.current) === '["/drills/"]', "the current page's link is marked", JSON.stringify(o.current));
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(250);
-  const s = await p.evaluate(() => ({ open: document.getElementById("learn-sheet").open, focusTab: document.activeElement === document.querySelector('#tab-bar [data-tab="learn"]') }));
-  chk(!s.open && s.focusTab, "Escape closes it, focus back on the tab", JSON.stringify(s));
-  await p.tap('#tab-bar [data-tab="learn"]');
-  await p.waitForTimeout(300);
-  await Promise.all([p.waitForURL(/\/games\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#learn-sheet a[href="/games/"]')]);
-  await p.waitForLoadState("load");
-  const g = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current"), practice: document.querySelector('#tab-bar [data-tab="practice"]').getAttribute("aria-current") }));
-  chk(g.url === "/games/" && g.tab === "true" && g.practice === null, "Games opens the games page, where Learn is the current tab", JSON.stringify(g));
-  await p.goto(B + "/practice/boss/", { waitUntil: "load" });
-  chk(await p.evaluate(() => document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current")) === "true", "a game page marks Learn too");
-
-  /* Next lesson follows this browser's progress, as the menus' does. */
-  await p.goto(B + "/privacy/", { waitUntil: "load" });
-  await p.evaluate((first) => {
-    const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [], lessonBests: { [first]: { wpm: 30, acc: 99 } } }];
-    localStorage.setItem("tt:profiles", JSON.stringify(ps));
-    localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
-  }, nav.courseOrder[0]);
-  await p.goto(B + "/privacy/", { waitUntil: "load" });
-  const next = `/practice/?lesson=${nav.courseOrder[1]}`;
-  await p.waitForFunction((next) => document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href") === next, next, { timeout: 8000 }).catch(() => {});
-  const nl = await p.evaluate(() => ({ sheet: document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href"), panel: document.querySelector("#section-panel-learn [data-next-lesson]").getAttribute("href") }));
-  chk(nl.sheet === next && nl.panel === next, "Next lesson in the sheet follows this browser's progress, as the Learn menu's does", JSON.stringify({ ...nl, want: next }));
-  await p.evaluate(() => localStorage.clear());
-  await ctx.close();
-
+  /* Before the page's script has run, a tab is the same link. */
   const noJs = await phoneCtx();
   const q = await noJs.newPage();
   await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
   await q.goto(B + "/privacy/", { waitUntil: "load" });
-  await Promise.all([q.waitForURL(/\/lessons\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="learn"]')]);
-  chk(/\/lessons\/$/.test(q.url()), "without the page's script a press on Learn goes to the lessons", q.url());
+  await Promise.all([q.waitForURL(/\/menu\/learn\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="learn"]')]);
+  chk(/\/menu\/learn\/$/.test(q.url()), "without the page's script a press on Learn opens the Learn page", q.url());
   await noJs.close();
+}
+
+/* ---------------------------------------------------------------- I */
+console.log("\nI. the phone menu");
+{
+  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+  const footer = nav.footer.map((i) => [i.label, i.href]);
+  const sections = nav.sectionPages.map((s) => [s.label, s.page.href]);
+  const read = (p) => p.evaluate(() => {
+    const d = document.getElementById("phone-menu");
+    const shown = (e) => e.getClientRects().length > 0;
+    const clean = (t) => t.replace(/\s+/g, " ").trim();
+    const rows = [...d.querySelectorAll(".glist__row")].filter(shown).map((r) => ({
+      tag: r.tagName, label: clean(r.querySelector(".glist__label").textContent), href: r.getAttribute("href"), role: r.getAttribute("role"),
+      checked: r.getAttribute("aria-checked"), h: Math.round(r.getBoundingClientRect().height), chevron: !!r.querySelector(".glist__chevron svg"),
+      section: r.hasAttribute("data-menu-section"), current: r.getAttribute("aria-current"),
+    }));
+    const body = d.querySelector(".phone-menu__body").getBoundingClientRect();
+    return {
+      open: d.open, modal: d.matches(":modal"), name: clean(document.getElementById(d.getAttribute("aria-labelledby")).textContent),
+      focus: document.activeElement && document.activeElement.id, rows, groups: [...d.querySelectorAll(".glist__title")].filter(shown).map((h) => clean(h.textContent)),
+      bottom: Math.round(body.bottom), vh: innerHeight, scrolls: d.scrollHeight > d.clientHeight + 1,
+      dialogs: document.querySelectorAll("dialog[open]").length, sideways: d.scrollWidth - d.clientWidth,
+    };
+  });
+  const prefs = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; } catch { return null; } });
+
+  const ctx = await phoneCtx();
+  const p = await ctx.newPage(); watch(p, "I");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  await p.tap("#header-menu");
+  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
+  await p.waitForTimeout(250);
+  const m = await read(p);
+  chk(m.open && m.modal && m.name === "Menu" && m.focus === "phone-menu-title" && m.dialogs === 1, "Menu opens one modal dialog named Menu, with focus on its heading", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
+  const want = [["Search", null], ["Sound", null], ["Dark theme", null], ["Settings", "/settings/"], ...footer];
+  chk(JSON.stringify(m.rows.map((r) => [r.label, r.href])) === JSON.stringify(want) && m.rows.length === 10 && JSON.stringify(m.groups) === '["More"]',
+    "it holds Search, Sound, Dark theme, Settings and, under More, the footer's links: ten rows", JSON.stringify(m.rows.map((r) => r.label)));
+  chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
+  chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
+  chk(m.rows.filter((r) => r.tag === "A").every((r) => r.chevron) && m.rows.filter((r) => r.tag === "BUTTON").every((r) => !r.chevron), "a row that opens a page ends in a chevron, and no other does", JSON.stringify(m.rows.map((r) => [r.label, r.chevron])));
+  chk(m.rows.filter((r) => r.role === "switch").map((r) => r.label).join() === "Sound,Dark theme" && m.rows[1].checked === "false" && m.rows[2].checked === "false", "Sound and Dark theme are switches, both off for a new visitor in the light theme", JSON.stringify(m.rows.slice(1, 3)));
+  chk(m.rows.find((r) => r.label === "Privacy").current === "page", "the page shown is marked", JSON.stringify(m.rows.find((r) => r.label === "Privacy")));
+  chk(m.bottom <= m.vh && !m.scrolls && m.sideways <= 0, "the whole menu fits one screen, with nothing to scroll", JSON.stringify({ bottom: m.bottom, vh: m.vh, scrolls: m.scrolls, sideways: m.sideways }));
+
+  /* Sound: on with nothing chosen chooses Click; off keeps the choice. */
+  await p.tap("#phone-menu [data-sound-switch]");
+  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
+  const on = { ...(await read(p)), prefs: await prefs(p) };
+  chk(on.rows[1].checked === "true" && on.prefs && on.prefs.soundMuted === false && on.prefs.soundTheme === "click" && on.open && on.dialogs === 1,
+    "one press turns Sound on, choosing Click where no sound was chosen, and opens nothing", JSON.stringify({ checked: on.rows[1].checked, soundMuted: on.prefs && on.prefs.soundMuted, soundTheme: on.prefs && on.prefs.soundTheme, dialogs: on.dialogs }));
+  await p.tap("#phone-menu [data-sound-switch]");
+  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
+  const off = { ...(await read(p)), prefs: await prefs(p) };
+  chk(off.rows[1].checked === "false" && off.prefs.soundMuted === true && off.prefs.soundTheme === "click", "one press turns it off, and the sound chosen is kept", JSON.stringify({ checked: off.rows[1].checked, soundMuted: off.prefs.soundMuted, soundTheme: off.prefs.soundTheme }));
+  /* A profile with its own sounds: off silences them, on brings them back. */
+  await p.evaluate(() => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+    Object.assign(ps[0].preferences, { soundMuted: false, soundTheme: "typewriter", errorSound: "tick", bgSound: "brown", soundVolume: 0.3 });
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+  });
+  await p.reload({ waitUntil: "load" });
+  await p.waitForTimeout(300);
+  const heard = () => p.evaluate(async () => {
+    const S = await import("/assets/js/engine/sounds.js");
+    const P = await import("/assets/js/profiles.js");
+    return S.soundPrefsOf(P.getActive().preferences);
+  });
+  await p.tap("#header-menu");
+  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
+  const shownOn = await p.evaluate(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked"));
+  const h1 = await heard();
+  await p.tap("#phone-menu [data-sound-switch]");
+  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
+  const kept = await prefs(p);
+  const h2 = await heard();
+  chk(shownOn === "true" && h1.theme === "typewriter" && h2.theme === "off" && kept.soundMuted === true && kept.soundTheme === "typewriter" && kept.errorSound === "tick" && kept.bgSound === "brown" && kept.soundVolume === 0.3,
+    "with sounds chosen it shows on; off silences the key sound and keeps every choice", JSON.stringify({ shownOn, before: h1.theme, after: h2.theme, kept: { soundMuted: kept.soundMuted, soundTheme: kept.soundTheme, bgSound: kept.bgSound } }));
+  await p.tap("#phone-menu [data-sound-switch]");
+  await p.waitForFunction(() => document.querySelector("#phone-menu [data-sound-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
+  const back = await prefs(p);
+  const h3 = await heard();
+  chk(back.soundMuted === false && back.soundTheme === "typewriter" && h3.theme === "typewriter" && h3.errorSound === "tick", "on again, the same sounds are back", JSON.stringify({ soundMuted: back.soundMuted, soundTheme: back.soundTheme, heard: h3.theme }));
+
+  /* Dark theme: one press, in place. */
+  const scheme = () => p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  const light = await scheme();
+  await p.tap("#phone-menu [data-theme-switch]");
+  await p.waitForFunction(() => document.querySelector("#phone-menu [data-theme-switch]").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
+  const dark = { scheme: await scheme(), ...(await read(p)) };
+  chk(light !== "dark" && dark.scheme === "dark" && dark.rows[2].checked === "true" && dark.open && dark.dialogs === 1, "one press on Dark theme changes the theme, in place", JSON.stringify({ light, dark: dark.scheme, checked: dark.rows[2].checked, dialogs: dark.dialogs }));
+  await p.tap("#phone-menu [data-theme-switch]");
+  await p.waitForTimeout(200);
+
+  /* Search takes the menu's place. */
+  await p.tap("#phone-menu [data-menu-search]");
+  await p.waitForSelector("#site-search[open]", { timeout: 5000 }).catch(() => {});
+  const se = await p.evaluate(() => ({ menu: document.getElementById("phone-menu").open, search: !!document.querySelector("#site-search[open]"), dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(!se.menu && se.search && se.dialogs === 1, "Search opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => localStorage.clear());
+  await ctx.close();
+
+  /* Where the bar does not show: the sections first. */
+  const land = await phoneCtx(740, 360);
+  const q = await land.newPage(); watch(q, "I landscape");
+  await q.goto(B + "/lessons/", { waitUntil: "load" });
+  await q.waitForTimeout(300);
+  await q.tap("#header-menu");
+  await q.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
+  await q.waitForTimeout(250);
+  const l = await read(q);
+  const first = l.rows.slice(0, sections.length);
+  chk(JSON.stringify(first.map((r) => [r.label, r.href])) === JSON.stringify(sections) && first.every((r) => r.section && r.tag === "A" && r.chevron && r.h >= 48) && l.rows.length === 10 + sections.length,
+    `held sideways, with no bar, the menu lists the ${sections.length} sections first, each to its page`, JSON.stringify(l.rows.map((r) => r.label)));
+  chk(first.filter((r) => r.current).map((r) => r.label).join() === "Learn", "and marks the section of the page shown", JSON.stringify(first.map((r) => [r.label, r.current])));
+  const reach = await q.evaluate(() => {
+    const d = document.getElementById("phone-menu");
+    d.scrollTop = d.scrollHeight;
+    const last = [...d.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length).pop().getBoundingClientRect();
+    return { bottom: Math.round(last.bottom), vh: innerHeight, sideways: d.scrollWidth - d.clientWidth };
+  });
+  chk(reach.bottom <= reach.vh && reach.sideways <= 0, "the whole sheet scrolls, so its last row can be reached", JSON.stringify(reach));
+  await Promise.all([q.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), q.evaluate(() => document.querySelector('#phone-menu [data-menu-section="library"]').click())]);
+  chk(/\/menu\/library\/$/.test(q.url()), "a section's row opens its section's page", q.url());
+  await land.close();
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));

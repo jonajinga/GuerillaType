@@ -7,6 +7,8 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 - `TODO.md`: decided work, in priority order, with the owner's own items marked.
 - `plans/`: the six launch plans (accessibility, achievements, lessons, design system, icons, copy). Each plan says which phases are done and lists the decisions still open.
 - `CHANGELOG.md`: release notes, newest first, kept off the site. Add an entry for every change a visitor would notice.
+- `plans/quiet.md`: the quiet redesign, which comes before release 29: the owner's decisions of 13 November 2026, the standard every page must meet, and the phases. `npm run calm` measures every page against it and keeps a ceiling for each page in `scripts/lib/calm/ceilings/`; a ceiling only goes down (`CALM_WRITE=1` lowers them).
+- Settings, the typing test's shell and the guide are each a parent file and its parts (`src/_includes/partials/settings/`, `partials/practice/shell/`, `partials/guide/`). A gate that reads one as text reads it through `scripts/lib/page-source.mjs`. `npm run anchors` fails if an id on Settings or a heading id in the guide is lost without an alias.
 - `notes/`: records kept out of the build, such as the word-filter removals and the screen reader hand tests.
 
 ## Commands

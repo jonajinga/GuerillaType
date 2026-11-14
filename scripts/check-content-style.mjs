@@ -419,13 +419,13 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     // The minifier drops quotes, sorts class names and leaves out a </p>
     // it may, so no pattern here assumes any of those.
     const pEnd = String.raw`(?:<\/p>|(?=<(?:div|script|p)\b)|$)`;
-    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
+    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|page-title|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
     if (head == null) { extras.push(`${path}: no heading`); continue; }
     const left = head
       .replace(/<h1[\s\S]*?<\/h1>/, "")
       .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
       .replace(/<script[\s\S]*?<\/script>/g, "")
-      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|page-title__actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
       .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
       .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
@@ -460,26 +460,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
    the engine flags anything over 250 wpm as suspect, and a suspect run
    is not what a person sees. */
 
-// ── J1. /stats/ describes the ink ramp it actually renders ───────
+// ── J1. /stats/ points to the ink ramp's account in the guide ────
+/* Since the quiet Stats (14 November 2026) the Keys and fingers report
+   prints no help line; its information button opens the guide's
+   Keyboard heatmap, which J4 checks. The old false claims stay gone. */
 {
   const { ctx, p } = await open("/stats/");
-  const got = await p.evaluate(() => {
-    const e = document.querySelector(".kb-help");
-    return e ? e.textContent.replace(/\s+/g, " ").trim() : null;
-  });
-  chk(got !== null, "J1 /stats/ has the heatmap help line");
-  if (got) {
-    chk(!got.includes("Green keys"), "J1 the help line no longer says Green keys", got.slice(0, 90));
-    chk(!got.includes("Red keys"), "J1 the help line no longer says Red keys", got.slice(0, 90));
-    chk(!/Gray keys/.test(got), "J1 the help line no longer says Gray keys");
-    /* The page keeps one line; the guide holds the whole account
-       (12 November 2026), and J4 checks it there. */
-    chk(got.includes("Darker keys are slower or miss more."),
-        "J1 it names the dark end of the ink ramp", got.slice(0, 60));
-    chk(/href="?\/guide\/#keyboard-heatmap/.test(await p.content()), "J1 and links to the guide's account of it");
-    chk(!got.includes("—") && !got.includes("–"),
-        "J1 the new sentence carries no em or en dash");
-  }
+  const html = await p.content();
+  const text = await p.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
+  chk(/href="?\/guide\/#keyboard-heatmap/.test(html), "J1 /stats/ links to the guide's account of the heatmap");
+  chk(!/Green keys|Red keys|Gray keys/.test(text), "J1 /stats/ says nothing of Green, Red or Gray keys");
   await ctx.close();
 }
 
@@ -505,15 +495,21 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 
   /* What must be there instead -- exact strings, so a sweep cannot pass
      by deleting the eyebrows altogether. */
-  chk(js.includes('<p class="results__eyebrow">Finished</p>'),
-      "J2 the eyebrow is exactly >Finished< (copy plan glossary: no \"session\")");
+  /* Since the quiet redesign (plans/quiet.md, S8) the card has no
+     eyebrow at all: the numbers come first, and its heading is for a
+     screen reader. */
+  chk(!js.includes("results__eyebrow") && js.includes('<h2 class="results__heading sr-only">Here\'s how you did</h2>'),
+      "J2 the card has no eyebrow, and its heading (no \"session\") is for a screen reader");
   /* Since the results card of 31 October (plans/app.md, decision 22)
      the new achievements are one line, "3 new achievements", that
      opens to the ones the run earned. */
   chk(js.includes('${earned.length} new achievement${earned.length === 1 ? "" : "s"}'),
       "J2 the achievements line counts without a mark or a dash");
-  chk(js.includes('data-tip="Achievements this run earned'),
-      "J2 the achievements data-tip survived");
+  /* The line shows its name, so it has no tooltip (plans/quiet.md,
+     decision 3: a control shows its name, and fuller help is in the
+     guide). */
+  chk(!js.includes('data-tip="Achievements this run earned'),
+      "J2 the achievements line shows its name and has no tooltip");
 
   /* The weak-keys label: a class, no inline style at all, data-tip kept. */
   const m = js.match(/<strong([^>]*)>Keys that slowed you down<\/strong>/);
@@ -524,8 +520,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
     chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
     chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
-    chk(/data-tip="The keys you were slowest on/.test(attrs),
-        "J2 the weak-keys data-tip survived");
+    chk(!/data-tip=/.test(attrs),
+        "J2 the weak-keys label shows its name and has no tooltip");
   }
   const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
   chk(weakClassCount === 1, "J2 the class is printed exactly once", String(weakClassCount));
@@ -571,13 +567,17 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
        matches the fixed markup cannot measure the defect. */
     const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
       .find((e) => e.textContent.trim() === "Keys that slowed you down") || null;
-    const eb = vis(".results__eyebrow");
+    /* The label under a number stands where the eyebrow stood: the
+       card's small muted words, which the weak-keys label must match. */
+    const eb = vis("#tt-results .results__head .results__label");
+    const intro = [...document.querySelectorAll("#tt-results .results__intro > *")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 2).map((e) => e.textContent.trim());
     const ach = vis(".results__achievements-eyebrow");
     return {
       weakHasClass: lbl ? lbl.classList.contains("results__weaklabel") : null,
       hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
       meta: vis(".results__meta") ? vis(".results__meta").textContent.trim() : "",
       eyebrow: eb ? eb.textContent.trim() : null,
+      intro,
       eyebrowStyle: styleOf(eb),
       weak: lbl ? lbl.textContent.trim() : null,
       weakStyle: styleOf(lbl),
@@ -589,10 +589,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(card.hidden === false, "J3 a real 15 s run shows the results card", `hidden=${card.hidden}`);
   chk(!/flagged/.test(card.meta), "J3 the run was not flagged suspect", card.meta);
 
-  chk(card.eyebrow === "Finished",
-      "J3 the eyebrow renders exactly Finished", JSON.stringify(card.eyebrow));
-  chk(card.eyebrow !== null && !/^[—–-]/.test(card.eyebrow),
-      "J3 the eyebrow has no leading dash", JSON.stringify(card.eyebrow));
+  chk(card.intro.length === 0 && card.eyebrow === "accuracy",
+      "J3 no words stand above the numbers, and a number's label is a plain word", JSON.stringify([card.intro, card.eyebrow]));
 
   chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
   chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
@@ -609,7 +607,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     chk(!(card.weakStyle.ls / card.weakStyle.size > 0.02),
         "J3 the weak-keys label is not tracked out", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
     chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
-        "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
+        "J3 the weak-keys label is the same muted ink as a number's label", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
     chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));
   }
 
@@ -654,7 +652,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J4 the guide says what a key with no data looks like");
     chk(!got.para.includes("—") && !got.para.includes("–"),
         "J4 the guide's new sentence carries no em or en dash");
-    chk(got.para.includes("Each key\u2019s error rate or speed, as you choose, drawn on your layout."),
+    chk(got.para.includes("Each key\u2019s speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout."),
         "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
   }
   await ctx.close();

@@ -4,7 +4,8 @@
 const input = document.getElementById("guide-search-input");
 const count = document.getElementById("guide-search-count");
 const body = document.querySelector(".article-body");
-const tocLinks = Array.from(document.querySelectorAll(".article-toc__list a"));
+/* Read when used: auto-toc.js fills the contents after this module has run. */
+const tocLinks = () => Array.from(document.querySelectorAll(".article-toc__list a"));
 
 if (input && body) {
   // A "section" = an h2 plus everything until the next h2.
@@ -24,7 +25,7 @@ if (input && body) {
 
   const restore = () => {
     sections.forEach((s) => setVisible(s, true));
-    tocLinks.forEach((l) => l.classList.remove("is-dimmed"));
+    tocLinks().forEach((l) => l.classList.remove("is-dimmed"));
     body.querySelectorAll("mark.guide-hit").forEach((m) => {
       const t = document.createTextNode(m.textContent);
       m.parentNode.replaceChild(t, m);
@@ -74,8 +75,8 @@ if (input && body) {
         s.blocks.forEach((b) => { hits += highlightInNode(b, q); });
       }
     });
-    tocLinks.forEach((l) => {
-      const target = l.dataset.target;
+    tocLinks().forEach((l) => {
+      const target = l.dataset.group || l.dataset.target;
       const sec = sections.find((s) => s.heading.id === target);
       l.classList.toggle("is-dimmed", !!sec && !sec.text.includes(q));
     });

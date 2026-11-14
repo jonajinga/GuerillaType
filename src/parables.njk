@@ -3,9 +3,8 @@ layout: layouts/base.njk
 title: "Parables"
 description: "Public-domain parables and short fables. Pick one to type, or save it to your texts."
 ---
-<header class="page__head">
-  <h1>Parables</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Parables", "quotes-idioms-parables-and-poems", "the parables") }}
 
 {% set lib = { kind: "parable", search: "Search parables", label: "Search parables", random: "Random parable", suggest: "Know a public-domain parable or fable that belongs here?", suggestLink: "Suggest a parable" } %}
 {% include "partials/corpus/list.njk" %}

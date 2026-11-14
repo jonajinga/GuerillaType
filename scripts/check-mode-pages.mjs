@@ -394,10 +394,22 @@ for (const pg of PAGES) {
       };
     });
     chk(bar.btn >= 44 && bar.search >= 44 && bar.fontSize >= 16 && bar.fields === "none" && bar.width <= 390, "H1 a compact bar: the search and Filters, 44 px, 16 px text, no sideways scroll", JSON.stringify(bar));
-    /* A row's Start (Type, Practice); a story's row is its title, which
-       opens the story. */
-    const startH = await q.evaluate(() => { const a = document.querySelector("[data-lc-results] .lc-row:not([hidden]) .lib-item__type"); return a ? a.getBoundingClientRect().height : null; });
-    if (startH !== null) chk(startH >= 44, "H5 each row's Start is 44 px on a touch screen", startH);
+    /* A row is one target, 48 px tall at least on a touch screen: its
+       Start where Start covers the row (lessons, drills, challenges),
+       its title's link everywhere else, stretched over the row. A
+       second action (Type, Practice) is on the page the row opens, so
+       a phone's row shows none; where one stays (a first line leads to
+       its book), it is 44 px. */
+    const rowsAt = await q.evaluate(() => {
+      const rows = [...document.querySelectorAll("[data-lc-results] .lc-row:not([hidden])")].filter((r) => r.offsetParent).slice(0, 40);
+      const covers = (a, row) => { if (!a) return false; const cs = getComputedStyle(a, "::after"); return cs.content !== "none" && cs.position === "absolute" && Math.abs(parseFloat(cs.height) - row.clientHeight) <= 1 && Math.abs(parseFloat(cs.width) - row.clientWidth) <= 1; };
+      return rows.map((r) => {
+        const start = r.querySelector(".lib-item__type");
+        const shown = start && start.offsetParent ? start.getBoundingClientRect().height : null;
+        return { h: r.getBoundingClientRect().height, whole: covers(r.querySelector("a.lib-item__title"), r) || covers(r.querySelector("a.lc-start"), r), shown };
+      });
+    });
+    chk(rowsAt.length > 0 && rowsAt.every((r) => r.h >= 48 && r.whole && (r.shown === null || r.shown >= 44)), "H5 each row is one target, 48 px tall at least, and a Start that shows is 44 px", JSON.stringify(rowsAt.find((r) => !(r.h >= 48 && r.whole && (r.shown === null || r.shown >= 44))) || rowsAt[0]));
     await q.click("[data-lc-open]");
     await q.waitForSelector("[data-lc-sheet][open]", { timeout: 3000 }).catch(() => {});
     const sh = await q.evaluate(() => {

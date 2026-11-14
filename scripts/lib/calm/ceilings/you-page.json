@@ -1,0 +1,8 @@
+{
+  "page": "/you/page/",
+  "final": false,
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 36, "first": 11, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 10, "screens": 1.3 }
+  }
+}

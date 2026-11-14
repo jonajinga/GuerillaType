@@ -212,8 +212,10 @@ export function cardWriter(id) {
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
-/* One number: `m` is { value, label, tip }, already in the person's
-   unit and with their decimals. */
+/* One number: `m` is { value, label }, already in the person's unit and
+   with their decimals. It shows its name, so it has no tooltip
+   (plans/quiet.md, decision 3); a caller that still passes `tip` gets
+   one. */
 export function metricHtml(id, m) {
   return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${esc(m.value)}</span><span class="results__label">${esc(m.label)}</span></div>`;
 }

@@ -1,0 +1,79 @@
+{# ═══════════════════════════ Profile and data ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title">
+<header class="settings-section__head">
+  <h2 id="profile-and-data-title" tabindex="-1">{{ settingsCopy.title("profile-and-data") | safe }}</h2>
+</header>
+
+  {{ row.group("profiles") }}
+    <div class="settings__row glist__row" data-kind="custom">
+      <label class="glist__label" for="profile-select">Active profile</label>
+      <select id="profile-select" class="settings-card__select"><option>Default</option></select>
+      <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
+    </div>
+    {{ row.action("profile-add", { label: "New profile" }) }}
+    {{ row.action("profile-rename", { label: "Rename this profile" }) }}
+    {{ row.action("profile-delete", { label: "Delete this profile", danger: true }) }}
+  {{ row.endgroup("profiles") }}
+
+  {# Presets (M9). Wired by pages/settings-personal.js. A preset has
+     no name anybody types: it is called by its slot letter, or after
+     the test it is for, both from fixed lists (engine/social.js). What
+     it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
+     guide names them. #}
+  {{ row.group("presets") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-slot">Slot</label>
+      <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+    </div>
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-practice">For</label>
+      <select id="preset-practice">
+        <option value="time-15">time 15s</option>
+        <option value="time-30" selected>time 30s</option>
+        <option value="time-60">time 60s</option>
+        <option value="time-120">time 120s</option>
+        <option value="words-10">10 words</option>
+        <option value="words-25">25 words</option>
+        <option value="words-50">50 words</option>
+        <option value="words-100">100 words</option>
+        <option value="quote">quote</option>
+        <option value="adaptive">adaptive</option>
+        <option value="zen">zen</option>
+      </select>
+    </div>
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-naming">Call it</label>
+      <select id="preset-naming">
+        <option value="letter">by its letter (Preset A)</option>
+        <option value="auto">after its test (time 30s)</option>
+      </select>
+    </div>
+    {{ row.action("preset-save", { label: "Save preset" }) }}
+    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
+    <p class="settings-note" id="preset-status" role="status"></p>
+  {{ row.endgroup("presets") }}
+
+  {{ row.group("backup") }}
+    {{ row.action("profile-export", { label: "Export JSON" }) }}
+    {# A button, not a label: a label for a hidden input cannot take
+       focus, so Import was mouse-only. #}
+    {{ row.action("profile-import-button", { label: "Import JSON" }) }}
+    <input id="profile-import" type="file" accept="application/json" hidden>
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    {{ row.action("settings-export", { label: "Export settings", row: 'id="settings-file"' }) }}
+    {{ row.action("settings-import-button", { label: "Import settings" }) }}
+    <input id="settings-import" type="file" accept="application/json" hidden>
+    <div class="settings-note settings-card__quota">
+      <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
+      <p class="settings-card__quota-text" id="quota-hint"></p>
+    </div>
+  {{ row.endgroup("backup") }}
+
+  {{ row.group("start-over", { row: 'data-danger' }) }}
+    {{ row.action("reset-settings", { label: "Reset settings" }) }}
+    {{ row.action("reset-model", { label: "Forget weak keys" }) }}
+    {{ row.action("reset-all", { label: "Delete everything", danger: true }) }}
+  {{ row.endgroup("start-over") }}
+</section>

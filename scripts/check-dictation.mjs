@@ -95,17 +95,20 @@ if (B) {
     chk((await p.textContent("#dictation-voice")) === "The English voice on this device is Gate Voice.", "it names the voice that will read", await p.textContent("#dictation-voice"));
     await p.click("#dictation-sample");
     chk((await p.evaluate(() => window.__said.join("|"))) === "This is the voice that will read to you.", "Hear the voice says a line");
-    await p.check("input[name=text][value='quote:long']");
-    await p.check("input[name=by][value=words]");
+    await p.selectOption("select[name=text]", "quote:long");
+    await p.click("label.seg__opt:has(input[name=by][value=words])");
     await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
     chk(new URL(p.url()).search === "?mode=quote&quote=long&dictation=1&by=words", "a long quote, a few words at a time", p.url());
     await p.goto(B + "/dictation/", { waitUntil: "load" });
-    await p.check("input[name=text][value='words:25']");
-    await p.check("input[name=marks][value='1']");
+    await p.selectOption("select[name=text]", "words:25");
+    await p.click("label.glist__row:has(input[name=marks])");
     await Promise.all([p.waitForURL(/\/practice\//), p.click("#dictation-form button[type=submit]")]);
     chk(new URL(p.url()).search === "?mode=words&words=25&dictation=1&by=words&marks=1", "a word list is read a few words at a time, and marks can be typed", p.url());
-    const text = await (await ctx.newPage()).goto(B + "/dictation/").then((r) => r.text());
-    chk(/stays hidden until the end/.test(text) && /never leaves it/.test(text) && /counts as assisted/.test(text), "the page says the text is hidden, stays on the device, and that such a run is assisted");
+    /* The page is its controls (plans/quiet.md, decision 3); how dictation
+       works is the guide's section, which the information button opens. */
+    const about = await p.goto(B + "/dictation/", { waitUntil: "load" }).then(() => p.getAttribute("a.info-btn", "href"));
+    const text = await (await ctx.newPage()).goto(B + "/guide/").then((r) => r.text());
+    chk(about === "/guide/#dictation" && /stays hidden until the end/.test(text) && /never leaves it/.test(text) && /counts as assisted/.test(text), "the page opens the guide's section, which says the text is hidden, stays on the device, and that such a run is assisted", about);
     await ctx.close();
   }
 

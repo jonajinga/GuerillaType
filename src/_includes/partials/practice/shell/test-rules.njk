@@ -1,0 +1,36 @@
+  {# Test rules (the owner's decisions of 1 and 13 November 2026; plans/
+     quiet.md, S7): the level a test is judged at, as one choice, one
+     press from the test. A level is a name for the rules behind it
+     (engine/test-rules.js, ruleWord), so choosing one sets those rules
+     in the profile, the very fields Settings writes, and each rule has
+     one home: Typing test, in Settings, which Customize opens over the
+     test. Assisted can be chosen only while an assist is on: which
+     assist a person wants is theirs to say, in Settings. Opened from
+     the test bar (and the phone sheet) and from More; a change starts
+     the test again, with the same words when it had not begun. Every
+     control is a native one, so the arrow keys move among the levels
+     and Escape closes. The levels are engine/test-rules.js's own
+     (src/_data/ruleLevels.js). #}
+  <dialog class="rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      <button type="button" class="rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body glist" id="tt-rules-form" method="dialog" novalidate>
+      <fieldset class="glist__group rules-levels">
+        <legend class="visually-hidden">Level</legend>
+        <div class="glist__rows">
+          {%- for l in ruleLevels %}
+          <label class="glist__row rules-level"><span class="glist__label">{{ l.name }}{% if l.id == "assisted" %}<span class="glist__sub" data-rules-assisted-note>Turn on an assist under Customize.</span>{% endif %}</span><input type="radio" name="level" value="{{ l.id }}"{% if l.id == "standard" %} checked{% endif %}{% if l.id == "assisted" %} disabled{% endif %}></label>
+          {%- endfor %}
+        </div>
+        <p class="glist__footnote" id="tt-rules-now" aria-live="polite"><span data-rules-note>{{ ruleLevels[0].note }}</span> Each level keeps its own personal bests.</p>
+      </fieldset>
+      <div class="glist__group">
+        <div class="glist__rows">
+          <a class="glist__row" id="tt-rules-customize" href="/settings/#typing-test"><span class="glist__label">Customize</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+        <p class="glist__footnote">Customize opens Settings at Typing test, where each rule lives.</p>
+      </div>
+    </form>
+  </dialog>

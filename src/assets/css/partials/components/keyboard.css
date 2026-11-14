@@ -4,8 +4,7 @@
    compact near-square block, not a wide board. */
 .kb__svg--numpad{max-width:220px;margin:0 auto}
 .kb__key{stroke:var(--rule);stroke-width:1;fill:var(--bg-2);transition:fill var(--t-fast) var(--ease)}
-.kb__keylabel{font-family:var(--font-mono);font-size:11px;fill:var(--fg-0);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--bg-0);stroke-width:2.5px;stroke-linejoin:round}
-.kb__finger{font-family:var(--font-sans);font-size:8px;fill:var(--fg-2);text-anchor:middle;dominant-baseline:hanging;pointer-events:none}
+.kb__keylabel{font-family:var(--font-mono);font-size:12px;fill:var(--fg-0);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--bg-0);stroke-width:2.5px;stroke-linejoin:round}
 
 /* min-width:0: in the footer's row it may shrink, or at 320 px its bar ran 18 px off the side. */
 .kb-legend{display:flex;justify-content:center;align-items:center;gap:var(--space-3);font-size:var(--fs-200);color:var(--fg-2);min-width:0}
@@ -15,6 +14,5 @@
 .kb-footer{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-3)}
 .kb-summary{font-size:var(--fs-200);color:var(--fg-2);margin:0;font-family:var(--font-sans);text-align:right}
 
-.kb-toggle{display:inline-flex;gap:.25rem;background:transparent;border:1px solid var(--rule);padding:.25rem}
-.kb-toggle__btn{padding:.4rem .7rem;font-size:var(--fs-200);color:var(--fg-2)}
-.kb-toggle__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+/* .kb-toggle, the choice of what the map shows, is the segmented
+   control (components/segmented.css). */

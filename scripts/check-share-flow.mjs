@@ -37,6 +37,8 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openCardMore } from "./lib/test-bar.mjs";
 
 const PORT = Number(process.env.PORT) || 9561;
 const ROOT = resolve("_site");
@@ -184,6 +186,7 @@ await pageA.evaluate(() => { window.__ttEvents.length = 0; });
 const reqA = [];
 const onReqA = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} reqA.push({ url: r.url(), method: r.method(), body: b }); };
 pageA.on("request", onReqA);
+await openCardMore(pageA);
 await pageA.click("#tt-share");
 await pageA.waitForTimeout(400);
 pageA.off("request", onReqA);
@@ -357,6 +360,7 @@ pageB.on("pageerror", (e) => bErrors.push(String(e).slice(0, 200)));
 const runB = await typeRun(pageB);
 const imageExists = await fetch(runB.image.replace(/^https?:\/\/[^/]+/, B)).then((r) => r.ok && /png/.test(r.headers.get("content-type") || "")).catch(() => false);
 await pageB.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+await openCardMore(pageB);
 await pageB.tap("#tt-share");
 await pageB.waitForTimeout(700);
 const sharesB = await pageB.evaluate(() => window.__shares.slice());
@@ -389,6 +393,7 @@ await pageB.waitForTimeout(200);
 
 /* Closing the menu is a choice, not a failure. */
 await pageB.evaluate(() => { window.__shareMode = "abort"; window.__shares.length = 0; });
+await openCardMore(pageB);
 await pageB.tap("#tt-share");
 await pageB.waitForTimeout(500);
 sB = await sheet(pageB);
@@ -398,6 +403,7 @@ await pageB.waitForTimeout(200);
 
 /* A menu that will not open says so, and unfolds the other ways. */
 await pageB.evaluate(() => { window.__shareMode = "refuse"; window.__shares.length = 0; });
+await openCardMore(pageB);
 await pageB.tap("#tt-share");
 await pageB.waitForTimeout(500);
 sB = await sheet(pageB);
@@ -437,6 +443,7 @@ for (const [why, init, want] of [
   const dErrors = [];
   pageD.on("pageerror", (e) => dErrors.push(String(e).slice(0, 200)));
   await typeRun(pageD);
+  await openCardMore(pageD);
   await pageD.click("#tt-share");
   await pageD.waitForTimeout(300);
   await pageD.click("#share-sheet [data-share-more]");

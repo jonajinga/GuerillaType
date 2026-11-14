@@ -1,0 +1,512 @@
+/* What check-calm.mjs measures on a page (plans/quiet.md, "The gate").
+ *
+ * measureInPage runs inside the page, through page.evaluate, so it stands
+ * alone: it may use nothing outside its own body. It reads the page and
+ * changes nothing in it. The rest of this file is the gate's side: how
+ * the browser is started, the two window sizes, the day, and the waits
+ * that make two runs of one build give the same numbers.
+ *
+ * The rules, in one place:
+ *
+ *   Shown. An element counts when the browser draws it (checkVisibility:
+ *   not display:none, not visibility:hidden, not at opacity 0, not inside
+ *   a closed <details> or a closed dialog), it is not cut down to a pixel
+ *   (.sr-only), and its box is on the page: not parked off an edge (the
+ *   skip link) and not outside an ancestor that hides what overflows it.
+ *   What is scrolled out of view still counts: it is one scroll away.
+ *
+ *   A control. A link, a button, a field, a list, a <summary>, anything
+ *   with a role a person presses (button, link, tab, menu item, option,
+ *   switch, checkbox, radio, slider), and anything else put in the Tab
+ *   order. Its target is its own box joined with the box of every
+ *   <label> that belongs to it, since a press on the label works it,
+ *   and with the box it is stretched over, where a ::before or ::after
+ *   of its own covers its row or card.
+ *
+ *   Small. A target under 44 px wide or under 44 px tall. A link in a
+ *   line of text (a link drawn inline whose block holds words that are
+ *   not a control) cannot be 44 px tall; it passes when each of its
+ *   lines, grown to 24 by 24 px about its middle, touches no other
+ *   target, as WCAG 2.2 (2.5.8, Target Size) has it. Sizes are read to
+ *   the nearest pixel, so 43.6 px is 44.
+ *
+ *   Tiny. A piece of text (a text node holding a letter or a digit, or
+ *   the value or placeholder of a field) whose font size is under
+ *   12 px. In a chart drawn as SVG the size is the drawn one, after the
+ *   picture's own scale.
+ *
+ *   Words. A word is a run of characters between spaces that holds a
+ *   letter or a digit. The words of the interface are every shown word
+ *   outside the page's content: the regions the gate is given as
+ *   `content` (scripts/lib/calm/pages.mjs, CONTENT). A field counts with
+ *   its value, or its placeholder while it is empty; a list (a <select>)
+ *   with the choice it shows.
+ *
+ *   First screen. The controls with at least half their target inside
+ *   the window before any scrolling. */
+
+/* How the gate's browser is started. One flag, and it decides every
+   number that depends on where a line of text breaks.
+
+   Left to itself, Chromium 147 on Linux (the one Playwright 1.59
+   brings) hints text when it runs without a window: each glyph's width
+   is rounded to a whole pixel, so "The Crab and His Mother" in the
+   site's Inter at 16 px is 191 px wide. Chromium 153 does not, and nor
+   does a visitor's browser on a phone, a Mac or Windows: they set it by
+   the widths the font file gives, 191.47 px. In a list row 191.6 px
+   wide both fit, but a few rows on each long page fall on the other
+   side of such a line, and a title that takes a second line is a 44 px
+   target where it was a 22 px one. The first ceilings were written
+   with one Chromium and judged with the other: 12 measures rose above
+   their ceilings and 23 fell under theirs (13 November 2026). With
+   hinting off both lay out every page alike, and the way a visitor's
+   browser does. Section A of the gate holds this: it sets a line in
+   the site's own Inter and checks its width (fixture.mjs, TEXT). */
+export const BROWSER_ARGS = ["--font-render-hinting=none"];
+
+export const SIZES = {
+  390: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  1440: { viewport: { width: 1440, height: 900 } },
+};
+
+/* The instant every page opens at: the day of the owner's decisions, so
+   the day's picks, quote and dates are the same on every run. */
+export const DAY = "2026-11-13T15:23:05Z";
+
+/* Three scripts that run before any script of the page (check-calm.mjs,
+   "The clock", says when each is used).
+
+   SAME_DICE: a Math.random that gives the same numbers on every load,
+   so a test draws the same words each time.
+
+   SAME_DAY: the date above. Time runs on from there as it does for a
+   visitor: frames, timers and the page's own clocks are the browser's.
+
+   LATER: lets the gate ask for the page as it stands ten minutes on,
+   without waiting ten minutes. Some things come or go by a timer (a
+   note that leaves after four seconds, a text marked as read a second
+   after its end is seen), and a page measured a little sooner on one
+   run and a little later on the next would give two answers.
+   window.__calmLater() runs, soonest first, every setTimeout due in the
+   next ten minutes and every requestIdleCallback still waiting, then
+   whatever those set for the two seconds after. Nothing else is touched:
+   a frame is still a frame, so a page's scroll and resize code runs in
+   the order it runs for a visitor. */
+export const SAME_DICE = `(() => {
+  let s = 20261113;
+  Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+})();`;
+export const SAME_DAY = `(() => {
+  const Real = Date, start = ${Date.parse(DAY)}, t0 = Real.now();
+  const now = () => start + (Real.now() - t0);
+  function GateDate(...a) {
+    if (!new.target) return new Real(now()).toString();
+    return Reflect.construct(Real, a.length ? a : [now()], new.target);
+  }
+  Object.setPrototypeOf(GateDate, Real);
+  GateDate.prototype = Real.prototype;
+  GateDate.now = now;
+  globalThis.Date = GateDate;
+})();`;
+export const LATER = `(() => {
+  const set = window.setTimeout.bind(window), clear = window.clearTimeout.bind(window), clearEvery = window.clearInterval.bind(window);
+  const idle = window.requestIdleCallback && window.requestIdleCallback.bind(window);
+  const cancelIdle = window.cancelIdleCallback && window.cancelIdleCallback.bind(window);
+  const waiting = new Map(), idling = new Map();
+  const later = (e) => set(() => { throw e; }, 0);
+  window.setTimeout = function (fn, ms, ...rest) {
+    if (typeof fn !== "function") return set(fn, ms, ...rest);
+    const id = set(() => { waiting.delete(id); fn(...rest); }, ms);
+    waiting.set(id, { run: () => fn(...rest), due: performance.now() + (Number(ms) || 0) });
+    return id;
+  };
+  window.clearTimeout = function (id) { waiting.delete(id); clear(id); };
+  window.clearInterval = function (id) { waiting.delete(id); clearEvery(id); };
+  if (idle) {
+    window.requestIdleCallback = function (fn, options) {
+      const id = idle((deadline) => { idling.delete(id); fn(deadline); }, options);
+      idling.set(id, fn);
+      return id;
+    };
+    window.cancelIdleCallback = function (id) { idling.delete(id); cancelIdle(id); };
+  }
+  window.__calmLater = function (ms = 600000, after = 2000) {
+    for (const [id, fn] of [...idling]) {
+      idling.delete(id);
+      cancelIdle(id);
+      try { fn({ didTimeout: true, timeRemaining: () => 0 }); } catch (e) { later(e); }
+    }
+    const start = performance.now(), here = new Set(waiting.keys());
+    for (let n = 0; n < 500; n++) {
+      let pick = null, at = Infinity;
+      for (const [id, t] of waiting) {
+        if (t.due <= start + (here.has(id) ? ms : after) && t.due < at) { pick = id; at = t.due; }
+      }
+      if (pick === null) break;
+      const t = waiting.get(pick);
+      waiting.delete(pick);
+      clear(pick);
+      try { t.run(); } catch (e) { later(e); }
+    }
+    return true;
+  };
+})();`;
+
+/* One frame drawn, and everything that watches the page told of it. In
+   the page. An IntersectionObserver is first told of what it watches
+   once the next frame is laid out, after every older observer has been
+   told of that frame, so this waits for exactly what a page's lazy
+   drawing and scroll code wait for, however busy the machine is. (It is
+   not a timer and not requestAnimationFrame, so it works the same when
+   the gate holds the clock.) */
+export function nextFrame() {
+  return new Promise((done) => {
+    const io = new IntersectionObserver(() => { io.disconnect(); done(true); });
+    io.observe(document.documentElement);
+  });
+}
+
+export function measureInPage({ content = [], scope = null, bar = null, target = 44, inlineTarget = 24, minText = 12, keep = 6 } = {}) {
+  const de = document.documentElement;
+  const vw = de.clientWidth, vh = window.innerHeight;
+  const root = scope ? document.querySelector(scope) : document.body;
+  if (!root) return { error: `nothing matches ${scope}` };
+  const pageW = Math.max(vw, de.scrollWidth), pageH = Math.max(vh, de.scrollHeight);
+  const VIS = { visibilityProperty: true, opacityProperty: true };
+  const CONTENT = content.join(",");
+  const HAS_WORD = /[\p{L}\p{N}]/u;
+  const wordsIn = (s) => { let n = 0; for (const t of String(s).split(/\s+/)) if (t && HAS_WORD.test(t)) n++; return n; };
+  const near = (n) => Math.round(n);
+
+  /* ── shown ─────────────────────────────────────────────────────── */
+  const boxes = new Map();
+  function boxOf(el) {
+    let b = boxes.get(el);
+    if (b) return b;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const block = cs.display !== "inline" && cs.display !== "contents";
+    const hides = (o) => o === "hidden" || o === "clip";
+    const scrolls = (o) => o === "auto" || o === "scroll";
+    b = {
+      r,
+      fixed: cs.position === "fixed",
+      cx: block && hides(cs.overflowX), cy: block && hides(cs.overflowY),
+      sx: block && scrolls(cs.overflowX), sy: block && scrolls(cs.overflowY),
+    };
+    /* Cut down to a pixel, or closed to nothing: .sr-only, a folded row. */
+    b.gone = (b.cx || b.cy || b.sx || b.sy) && (r.width <= 1.5 || r.height <= 1.5)
+      || (cs.position === "absolute" && /^rect\((0px,? ?){3}0px\)$/.test(cs.clip));
+    boxes.set(el, b);
+    return b;
+  }
+  /* Is this box, inside this element, on the page? */
+  function onPage(el, rect) {
+    let l = rect.left, t = rect.top, r = rect.right, b = rect.bottom;
+    for (let a = el; a && a !== de; a = a.parentElement) {
+      const x = boxOf(a);
+      if (x.gone) return false;
+      if (x.cx) { l = Math.max(l, x.r.left); r = Math.min(r, x.r.right); if (r - l < 0.5) return false; }
+      if (x.cy) { t = Math.max(t, x.r.top); b = Math.min(b, x.r.bottom); if (b - t < 0.5) return false; }
+      /* Inside a box that scrolls, it is a scroll away: the box stands for it. */
+      if (x.sx) { l = x.r.left; r = x.r.right; }
+      if (x.sy) { t = x.r.top; b = x.r.bottom; }
+      if (x.fixed) return r > 0.5 && b > 0.5 && l < vw - 0.5 && t < vh - 0.5;
+    }
+    return r > 0.5 && b > 0.5 && l < pageW - 0.5 && t < pageH - 0.5;
+  }
+  const drawn = (el) => el.checkVisibility(VIS);
+  function shownBox(el) {
+    if (!drawn(el)) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width < 0.5 || r.height < 0.5 || !onPage(el, r)) return null;
+    return r;
+  }
+
+  /* ── naming a thing, for the report ────────────────────────────── */
+  function nameOf(el) {
+    if (el.id) return `#${el.id}`;
+    const own = el.tagName.toLowerCase() + [...el.classList].slice(0, 2).map((c) => `.${c}`).join("");
+    for (let a = el.parentElement, i = 0; a && a !== document.body && i < 8; a = a.parentElement, i++) if (a.id) return `#${a.id} ${own}`;
+    return own;
+  }
+  const clip = (s, n = 28) => { s = String(s).replace(/\s+/g, " ").trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+  function grouped(list, worstFirst, max) {
+    const by = new Map();
+    for (const o of list) {
+      const g = by.get(o.name);
+      if (!g) by.set(o.name, { ...o, n: 1 });
+      else { g.n++; if (worstFirst(o, g) < 0) Object.assign(g, o, { n: g.n }); }
+    }
+    return [...by.values()].sort((a, b) => worstFirst(a, b) || b.n - a.n || (a.name < b.name ? -1 : 1)).slice(0, max);
+  }
+
+  /* ── text: sizes and words ─────────────────────────────────────── */
+  let words = 0, contentWords = 0;
+  const tinyList = [];
+  const wordsBy = new Map();
+  /* Where a word is, for the report: the nearest part of the page that
+     is a region in its own right, by its id where it has one. */
+  const PART = "section, article, aside, nav, header, footer, form, fieldset, dialog, details, [role=region]";
+  const regions = new Map();
+  function regionOf(el) {
+    if (regions.has(el)) return regions.get(el);
+    let name = "body";
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const top = a.parentElement === document.body || (a.parentElement && a.parentElement.id === "main");
+      if (a.id !== "main" && (top || a.matches(PART))) { name = nameOf(a); break; }
+    }
+    regions.set(el, name);
+    return name;
+  }
+  function sizeOf(el) {
+    let px = parseFloat(getComputedStyle(el).fontSize) || 0;
+    if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.b, m.d); }
+    return px;
+  }
+  function take(el, text, isContent) {
+    const n = wordsIn(text);
+    if (!n) return;
+    const px = sizeOf(el);
+    if (px < minText - 0.05) tinyList.push({ name: nameOf(el), px: Math.round(px * 10) / 10, text: clip(text) });
+    if (isContent) { contentWords += n; return; }
+    words += n;
+    const where = regionOf(el);
+    wordsBy.set(where, (wordsBy.get(where) || 0) + n);
+  }
+  const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "OPTION", "OPTGROUP", "TEXTAREA", "TITLE", "DESC"]);
+  const range = document.createRange();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    if (!HAS_WORD.test(t.nodeValue)) continue;
+    const el = t.parentElement;
+    if (!el || SKIP.has(el.tagName.toUpperCase()) || !drawn(el)) continue;
+    range.selectNodeContents(t);
+    const r = range.getBoundingClientRect();
+    if (r.width < 0.5 || r.height < 0.5 || !onPage(el, r)) continue;
+    take(el, t.nodeValue, !!CONTENT && !!el.closest(CONTENT));
+  }
+  /* What a field shows: its value, or its placeholder while it is empty. */
+  for (const el of root.querySelectorAll("input, textarea, select")) {
+    const type = (el.getAttribute("type") || "text").toLowerCase();
+    let text = "";
+    if (el.tagName === "SELECT") text = (el.multiple || el.size > 1 ? [...el.options] : [...el.selectedOptions]).map((o) => o.label).join(" ");
+    else if (el.tagName === "TEXTAREA") text = el.value || el.placeholder;
+    else if (/^(button|submit|reset)$/.test(type)) text = el.value || (type === "button" ? "" : type);
+    else if (!/^(hidden|checkbox|radio|range|color|file|image|password)$/.test(type)) text = el.value || el.placeholder;
+    if (!text || !shownBox(el)) continue;
+    take(el, text, !!CONTENT && !!el.closest(CONTENT));
+  }
+
+  /* ── controls ──────────────────────────────────────────────────── */
+  const PRESSED = ["button", "link", "tab", "menuitem", "menuitemradio", "menuitemcheckbox", "option", "switch", "checkbox", "radio",
+    "slider", "spinbutton", "combobox", "textbox", "searchbox", "treeitem"];
+  const NATIVE = 'a[href],area[href],button,input:not([type="hidden"]),select,textarea,summary,audio[controls],video[controls],[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]';
+  const SELECTOR = `${NATIVE},${PRESSED.map((r) => `[role="${r}"]`).join(",")},[tabindex]:not([tabindex^="-"])`;
+  /* A link or a button may be stretched over its whole row or card: a
+     ::before or ::after of its own, placed over the nearest positioned
+     ancestor (.lc-row__link::after{position:absolute;inset:0}). A press
+     anywhere on that box is a press on the control, so the box is part
+     of its target. */
+  function stretchOf(el) {
+    const out = [];
+    for (const which of ["::before", "::after"]) {
+      const cs = getComputedStyle(el, which);
+      if (cs.content === "none" || cs.content === "normal" || cs.display === "none" || cs.position !== "absolute" || cs.pointerEvents === "none" || cs.visibility === "hidden") continue;
+      let holder = el;
+      while (holder !== de && getComputedStyle(holder).position === "static") holder = holder.parentElement || de;
+      const hr = holder.getBoundingClientRect();
+      const left = parseFloat(cs.left), top = parseFloat(cs.top), w = parseFloat(cs.width), h = parseFloat(cs.height);
+      if (![left, top, w, h].every(Number.isFinite) || w < 0.5 || h < 0.5) continue;
+      const l = hr.left + holder.clientLeft + left, t = hr.top + holder.clientTop + top;
+      const box = { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
+      if (onPage(holder, box)) out.push(box);
+    }
+    return out;
+  }
+  const targets = [];
+  for (const el of root.querySelectorAll(SELECTOR)) {
+    /* In the Tab order but not something to press: a region that scrolls, a group. */
+    const role = el.getAttribute("role");
+    if (role && !PRESSED.includes(role) && !el.matches(NATIVE)) continue;
+    if (el.closest("[inert]")) continue;
+    const own = shownBox(el);
+    const more = [...[...(el.labels || [])].map(shownBox).filter(Boolean), ...(own ? stretchOf(el) : [])];
+    const parts = own ? [own, ...more] : more;
+    if (!parts.length) continue;
+    const l = Math.min(...parts.map((p) => p.left)), t = Math.min(...parts.map((p) => p.top));
+    const r = Math.max(...parts.map((p) => p.right)), b = Math.max(...parts.map((p) => p.bottom));
+    targets.push({ el, l, t, r, b, w: r - l, h: b - t, lines: null, plain: !more.length });
+  }
+  /* A link in a line of text: drawn inline, in a block that holds words
+     of its own beside it. */
+  const inlineWords = new Map();
+  function hasWordsBeside(block) {
+    if (inlineWords.has(block)) return inlineWords.get(block);
+    let found = false;
+    const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t && !found; t = w.nextNode()) {
+      if (!HAS_WORD.test(t.nodeValue)) continue;
+      let inline = true;
+      for (let a = t.parentElement; a && a !== block; a = a.parentElement) {
+        if (a.matches(SELECTOR) || !/^(inline|contents)/.test(getComputedStyle(a).display)) { inline = false; break; }
+      }
+      if (inline && drawn(t.parentElement)) found = true;
+    }
+    inlineWords.set(block, found);
+    return found;
+  }
+  for (const x of targets) {
+    if (!x.plain || x.el.tagName !== "A" || !/^inline/.test(getComputedStyle(x.el).display)) continue;
+    let block = x.el.parentElement;
+    while (block && /^(inline|contents)/.test(getComputedStyle(block).display)) block = block.parentElement;
+    if (!block || !hasWordsBeside(block)) continue;
+    x.lines = [...x.el.getClientRects()].filter((f) => f.width >= 0.5 && f.height >= 0.5).map((f) => {
+      const cx = (f.left + f.right) / 2, cy = (f.top + f.bottom) / 2;
+      const hw = Math.max(f.width, inlineTarget) / 2, hh = Math.max(f.height, inlineTarget) / 2;
+      return { w: f.width, h: f.height, l: cx - hw, r: cx + hw, t: cy - hh, b: cy + hh };
+    });
+    if (!x.lines.length) x.lines = null;
+  }
+  const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
+  const smallList = [];
+  let first = 0;
+  const firstBy = new Map();
+  for (const x of targets) {
+    let small = false, w = x.w, h = x.h, why = "";
+    if (x.lines) {
+      for (const line of x.lines) {
+        if (near(line.w) >= inlineTarget && near(line.h) >= inlineTarget) continue;
+        const crowded = targets.some((o) => o !== x && !o.el.contains(x.el) && !x.el.contains(o.el) && (o.lines ? o.lines.some((ol) => meet(line, ol)) : meet(line, o)));
+        if (crowded) { small = true; w = line.w; h = line.h; why = " in a line of text, with another target within 24 px"; break; }
+      }
+    } else small = near(w) < target || near(h) < target;
+    if (small) smallList.push({ name: nameOf(x.el), w: near(w), h: near(h), text: clip(x.el.getAttribute("aria-label") || x.el.textContent || x.el.value || x.el.getAttribute("title") || ""), why });
+    const iw = Math.min(x.r, vw) - Math.max(x.l, 0), ih = Math.min(x.b, vh) - Math.max(x.t, 0);
+    if (iw > 0 && ih > 0 && iw * ih >= (x.w * x.h) / 2) {
+      first++;
+      const part = x.el.closest("dialog, header, nav, footer, main, aside");
+      const where = part ? nameOf(part) : "body";
+      firstBy.set(where, (firstBy.get(where) || 0) + 1);
+    }
+  }
+
+  /* ── the page ──────────────────────────────────────────────────── */
+  const barEl = bar ? document.querySelector(bar) : null;
+  /* A tab's own display, not the bar's: the bar steps aside while a field
+     has the focus or a test runs, and still holds as many tabs. */
+  const tabs = barEl ? [...barEl.querySelectorAll(":scope > a, :scope > button")].filter((t) => getComputedStyle(t).display !== "none").length : 0;
+  /* How wide and how tall: the page, or for a part of it (a dialog, a
+     menu) the box that scrolls it, which is the part itself or the
+     first box inside it that scrolls. A box that scrolls deeper in (a
+     grid with a scroll bar of its own) is not the part's height. */
+  let sideways = Math.max(0, de.scrollWidth - vw);
+  let tall = de.scrollHeight;
+  if (scope) {
+    let box = null;
+    for (const el of [root, ...root.querySelectorAll("*")]) {
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+    }
+    tall = box ? box.scrollHeight : root.getBoundingClientRect().height;
+    if (box) sideways = Math.max(sideways, box.scrollWidth - box.clientWidth);
+  }
+  const top = (map, n) => [...map].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([name, count]) => ({ name, n: count }));
+  return {
+    sideways,
+    small: smallList.length,
+    tiny: tinyList.length,
+    words,
+    first,
+    screens: Math.round((tall / vh) * 10) / 10,
+    tabs,
+    barShown: !!barEl && barEl.checkVisibility(VIS),
+    layers: document.querySelectorAll("dialog[open], [popover]:popover-open").length,
+    seen: { controls: targets.length, contentWords },
+    worst: {
+      small: grouped(smallList, (a, b) => Math.min(a.w, a.h) - Math.min(b.w, b.h) || a.w * a.h - b.w * b.h, keep),
+      tiny: grouped(tinyList, (a, b) => a.px - b.px, keep),
+      words: top(wordsBy, keep),
+      first: top(firstBy, keep),
+    },
+  };
+}
+
+/* Step down the page a screen at a time and come back, so what a page
+   draws only as it nears the window (the pictures in Settings) is drawn
+   before it is counted. For a part of the page (a dialog), the box that
+   scrolls it is stepped through instead: the part itself, or the first
+   box inside it that scrolls. In the page. */
+export async function scrollThrough(scope) {
+  /* nextFrame, above, written out again: this function travels alone. */
+  const frame = () => new Promise((done) => {
+    const io = new IntersectionObserver(() => { io.disconnect(); done(true); });
+    io.observe(document.documentElement);
+  });
+  let box = null;
+  if (scope) {
+    const root = document.querySelector(scope);
+    if (!root) return;
+    for (const el of [root, ...root.querySelectorAll("*")]) {
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) { box = el; break; }
+    }
+    if (!box) return;
+  }
+  const scroller = box || window;
+  const height = () => (box ? box.scrollHeight : document.documentElement.scrollHeight);
+  const view = box ? box.clientHeight : window.innerHeight;
+  if (height() <= view + 1) return;
+  /* Sixty screens down at most, then straight to the end: the site map
+     is some 250 screens tall on a phone, and draws nothing late. */
+  const step = Math.max(200, view);
+  for (let y = step, n = 0; y < height() && n < 60; y += step, n++) { scroller.scrollTo({ top: y, behavior: "instant" }); await frame(); }
+  scroller.scrollTo({ top: height(), behavior: "instant" });
+  await frame();
+  scroller.scrollTo({ top: 0, behavior: "instant" });
+  await frame();
+  await frame();
+}
+
+/* ── the gate's side ─────────────────────────────────────────────── */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* Requests in flight on a page, so the gate can wait for the page to
+   finish asking for things: nothing in flight for `quiet` ms. */
+export function watchNetwork(page) {
+  let open = 0, last = Date.now();
+  const more = () => { open++; last = Date.now(); };
+  const less = () => { open = Math.max(0, open - 1); last = Date.now(); };
+  page.on("request", more);
+  page.on("requestfinished", less);
+  page.on("requestfailed", less);
+  return async function quiet(ms = 300, cap = 10000) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < cap) {
+      if (open === 0 && Date.now() - last >= ms) return true;
+      await sleep(40);
+    }
+    return false;
+  };
+}
+
+/* The numbers a ceiling is kept for, as one line: two readings that give
+   the same line are the page at rest. */
+export const reading = (m) => JSON.stringify([m.sideways, m.small, m.tiny, m.words, m.first, m.screens, m.tabs, m.layers, m.seen.controls]);
+
+/* Measure until two readings in a row agree, a fifth of a second and a
+   drawn frame apart. A page that never comes to rest is reported, with
+   the readings, and not measured. */
+export async function measureAtRest(page, options, { tries = 12, gap = 200 } = {}) {
+  let before = await page.evaluate(measureInPage, options);
+  if (before.error) return before;
+  const seen = [reading(before)];
+  for (let i = 0; i < tries; i++) {
+    await sleep(gap);
+    await page.evaluate(nextFrame);
+    const now = await page.evaluate(measureInPage, options);
+    if (now.error) return now;
+    if (reading(now) === reading(before)) return now;
+    seen.push(reading(now));
+    before = now;
+  }
+  return { error: `the page did not come to rest: ${seen.slice(-4).join(" then ")}` };
+}

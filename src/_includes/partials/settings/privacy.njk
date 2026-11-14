@@ -1,0 +1,16 @@
+{# ═══════════════════════════ Privacy ═══════════════════════════ #}
+{#- The honest answer to other sites' cookie banners (the owner's
+    decision of 9 November 2026): this site sets no tracking cookie, so
+    there is nothing to consent to; what it does count can be turned off
+    here, for this device (partials/analytics/umami.njk reads it). It
+    sits in the Profile and data group (plans/quiet.md, S1). -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
+<header class="settings-section__head">
+  <h2 id="privacy-title" tabindex="-1">{{ settingsCopy.title("privacy") | safe }}</h2>
+</header>
+  {{ row.group("privacy-counting") }}
+    {{ row.toggle("pref-countVisits", { checked: true }) }}
+    {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
+  {{ row.endgroup("privacy-counting", { noteId: "privacy-kept" }) }}
+</section>

@@ -36,7 +36,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { pageSource } from "./lib/page-source.mjs";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 
@@ -102,7 +102,7 @@ console.log("\nonline: open the pages once");
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 }).catch(() => {});
   await p.goto(B + "/stats/", { waitUntil: "load" });
-  await p.waitForFunction(() => /\d+ of \d+ unlocked/.test((document.getElementById("achievements-count") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => /\d+ of \d+ earned/.test((document.getElementById("achievements-count") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   await p.goto(B + "/lessons/", { waitUntil: "load" });
   await p.waitForSelector(".lesson-card", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(800);
@@ -146,7 +146,7 @@ chk(!prac.errors.length, "E. no page error on the practice page", prac.errors.jo
 const stats = await visit("/stats/", async (p) => ({
   count: ((await p.$("#achievements-count")) ? await p.textContent("#achievements-count") : "") || "",
 }));
-chk(/\d+ of \d+ unlocked/.test(stats.count), "B. the stats page draws its numbers", JSON.stringify(stats));
+chk(/\d+ of \d+ earned/.test(stats.count), "B. the stats page draws its numbers", JSON.stringify(stats));
 chk(!stats.errors.length, "E. no page error on the stats page", stats.errors.join(" | "));
 
 const lessons = await visit("/lessons/", async (p) => ({ cards: await p.locator(".lesson-card").count() }));
@@ -160,7 +160,7 @@ await browser.close();
 
 console.log("\nthe guide");
 {
-  const guide = readFileSync(resolve("src/guide.md"), "utf8");
+  const guide = pageSource("src/guide.md");
   chk(!/The first time you visit, a service worker stores/i.test(guide) && !/HTML for every main page/i.test(guide),
     "F. the guide does not promise every page on the first visit");
   chk(/Pages you have never opened need a connection/i.test(guide), "F. it says that pages never opened need a connection");
