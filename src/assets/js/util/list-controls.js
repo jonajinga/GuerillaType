@@ -49,7 +49,6 @@ import { swipeToClose } from "./sheet-swipe.js";
 
 const NS = "tt:list:";
 const ORDER_NS = "tt:list-order:";
-const PHONE = "(max-width: 767px)";
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const cap = (k) => k.replace(/(^|-)([a-z])/g, (m, d, c) => c.toUpperCase());
 
@@ -65,12 +64,7 @@ export function mountListControls(opts) {
   const filterEls = [...root.querySelectorAll("[data-lc-filter]")];
   const filterKeys = filterEls.map((el) => el.dataset.lcFilter);
   const sortEl = $("[data-lc-sort]");
-  const fields = $("[data-lc-fields]");
-  const fieldsHome = fields.parentNode;
-  const sortField = $("[data-lc-sort-field]");
-  const sortHome = sortField.parentNode, sortNext = sortField.nextSibling;
   const sheet = $("[data-lc-sheet]");
-  const sheetBody = $("[data-lc-sheet-body]");
   const openBtn = $("[data-lc-open]");
   const badge = $("[data-lc-badge]");
   const countEl = $("[data-lc-count]");
@@ -290,6 +284,7 @@ export function mountListControls(opts) {
       summaryClear.hidden = !f;
       summaryClear.textContent = Object.keys(state.f).length ? "Clear filters" : "Clear search";
     }
+
     if (showBtn) showBtn.textContent = `Show ${fmt(n)} ${noun(n)}`;
     if (emptyEl) {
       emptyEl.hidden = n > 0;
@@ -360,11 +355,10 @@ export function mountListControls(opts) {
     if (link) link.focus();
   });
 
-  /* ── the sheet, on a phone ───────────────────────────────────────── */
+  /* ── the sheet: the sort and the filters, at every width ─────────── */
   let returnFocus = false;
   function openSheet() {
     if (!sheet || sheet.open) return;
-    sheetBody.append(sortField, fields);
     try { sheet.showModal(); } catch { sheet.setAttribute("open", ""); }
     const title = sheet.querySelector(".sheet__title");
     if (title) title.focus();
@@ -378,8 +372,6 @@ export function mountListControls(opts) {
     openBtn.addEventListener("click", openSheet);
     sheet.addEventListener("cancel", () => { returnFocus = true; });
     sheet.addEventListener("close", () => {
-      fieldsHome.append(fields);
-      sortHome.insertBefore(sortField, sortNext);
       sheet.style.transform = "";
       sheet.style.transition = "";
       if (returnFocus) openBtn.focus();
@@ -390,8 +382,6 @@ export function mountListControls(opts) {
     });
     /* The sheet is the box that moves (components/sheet.css). */
     swipeToClose(sheet, closeSheet);
-    const mq = window.matchMedia ? window.matchMedia(PHONE) : null;
-    if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (!mq.matches) closeSheet(); });
   }
 
   /* ── Back and Forward, and a page shown again from memory ────────── */

@@ -1,10 +1,10 @@
 /* The list controls every list page shares (partials/list-controls.njk,
    util/list-controls.js; the owner's request of 8 November 2026): the
    challenges, drills, lessons and word lists, and the library's lists
-   of quotes, poems, idioms, parables and stories. The search, the
-   filters and the sort above one calm list (quotes.css draws the rows),
-   in the page's one narrow column; on a phone the filters and the sort
-   are in a sheet. */
+   of quotes, poems, idioms, parables and stories. One line on top (the
+   search, Filters and Random) above one calm list (quotes.css draws the
+   rows), in the page's one narrow column; the sort and the filters are
+   in a sheet. */
 
 .lc,.lc-head,.lc-results,.lc-note,.wordlist-sources,#user-lessons-stage{max-width:var(--col-list);margin-inline:auto}
 /* The head (the page title block): the information button ends the
@@ -12,57 +12,59 @@
 .lc-head .page-title__lede a{color:var(--fg-1)}
 body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);margin-inline:auto}
 
-/* ── The bar ──────────────────────────────────────────────────────── */
+/* ── The bar: one line ────────────────────────────────────────────── */
+/* The search, Filters and Random as an icon button, one height, on one
+   line at every width (plans/quiet.md, section 7, answer 4). */
 .lc-bar{gap:var(--space-2)}
-.lc-bar__open{display:none;gap:.4rem}
-.lc-bar__open .icon{width:18px;height:18px}
+.lc-bar__row{flex-wrap:nowrap}
+.lc-bar .lib-search{margin:0;flex:1 1 auto}
+.lc-bar .lib-search input,.lc-bar__row > .btn{height:2.875rem;min-height:2.875rem}
+.lc-bar .lib-tools__row > .lc-bar__open{display:inline-flex;flex:none;gap:.4rem;width:auto;padding:0 .85rem}
+.lc-bar .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
+.lc-bar__open .icon,.lc-bar__random .icon{width:18px;height:18px}
+.lc-bar .lib-tools__row > .lc-bar__random{flex:none;width:2.875rem;padding:0}
 .lc-bar__badge{
   display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .35rem;
   border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;line-height:1;
 }
 .lc-bar__badge[hidden]{display:none}
-/* The fields in one row that wraps, each sharing the width; the sort
-   last. Their names are in the first choice ("All kinds"), so the
-   labels are for a screen reader here, and shown in the sheet. */
-.lc-fields{display:grid;grid-template-columns:repeat(var(--lc-cols, 3), minmax(0, 1fr));gap:var(--space-2)}
-.lc-fields[hidden]{display:none}
-.lc-field{min-width:0;margin:0;display:flex;flex-direction:column}
-/* The sort at the end of the search's row. */
-.lc-bar__row > .lc-field--sort{flex:0 0 13.5rem}
-/* The search, the sort and the filters one height, on one line (a
-   label keeps a margin under it everywhere else). */
-.lc-bar .lib-search{margin:0}
-.lc-bar .lib-search input,.lc-bar .lib-select,.lc-bar__row > .btn{height:2.875rem;min-height:2.875rem}
-.lc-field .lib-select{flex:0 0 auto;width:100%}
-.lc-field__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* A line under the bar that says what a page's filters read. */
 .lc-note{margin-block:0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .lc-note a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 
-/* ── The sheet (a phone) ──────────────────────────────────────────── */
+/* ── The sheet: the sort and the filters ──────────────────────────── */
 /* The shared sheet (components/sheet.css); only the fields' layout and
-   the foot are the list's own. */
-/* The grip takes the pill corner, one of the design's. */
+   the foot are the list's own. From 640 px it is a panel in the middle
+   of the screen rather than a strip along its foot. */
 .lc-sheet .sheet__grip{border-radius:var(--radius-pill)}
-.lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 0 var(--space-3)}
-.lc-sheet .lc-fields[hidden]{display:none}
-.lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) 0 var(--space-3)}
-.lc-sheet .lc-field__label{position:static;width:auto;height:auto;margin:0 0 .35rem;overflow:visible;clip:auto;white-space:normal;display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1)}
+.lc-sheet__body{display:flex;flex-direction:column;gap:var(--space-3);padding-bottom:var(--space-3)}
+.lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3)}
+.lc-fields[hidden]{display:none}
+.lc-field{min-width:0;margin:0;display:flex;flex-direction:column}
+.lc-field .lib-select{flex:0 0 auto;width:100%;min-height:2.875rem}
+.lc-field__label{display:block;margin:0 0 .35rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1)}
+/* What else a page keeps here: a footnote, Clear all marks. */
+.lc-sheet__more{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.lc-sheet__more > .lib-summary__link{padding:0}
 .lc-sheet__foot{
   position:sticky;bottom:0;display:flex;gap:var(--space-2);justify-content:space-between;
   padding:var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left));background:var(--bg-0);border-top:1px solid var(--rule-soft);
 }
 .lc-sheet__foot .btn{flex:1 1 0;min-height:44px}
-
-@media (max-width:767.98px){
-  .lc-bar .lc-fields,.lc-bar .lc-bar__row > .lc-field--sort{display:none}
-  .lib-tools__row > .lc-bar__open{display:inline-flex;width:auto;padding:0 .85rem}
-  .lib-tools__row > .lc-bar__open > span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:nowrap}
+@media (min-width:640px){
+  .lc-sheet{inset:0;width:min(30rem, calc(100% - 2 * var(--space-4)));max-height:88vh;margin:auto;border-radius:var(--radius)}
+  .lc-sheet .sheet__grip{display:none}
 }
 
+/* First and last lines, one page: the two lists' segmented control,
+   between the title and the bar (src/book-lines.njk). */
+.lines-switch.seg--full{max-width:var(--col-list);margin:0 auto var(--space-3)}
+
 /* ── The line above the list, and what follows it ─────────────────── */
+/* How many, quietly, and a way to clear while a search or a filter is
+   on. */
 .lc-summary{margin-bottom:var(--space-1)}
 /* The list keeps at least a screen's height, so what follows it (a
    way to suggest a piece, the footer) starts below the fold whatever a
