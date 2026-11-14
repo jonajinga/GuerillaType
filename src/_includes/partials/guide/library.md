@@ -59,4 +59,4 @@ Plays and books of verse are left out. Search the lines, titles and authors, fil
 
 ### Today's picks
 
-The [Today](/today/) page, at the top of the Library, names a paragraph from a book, a passage, a fact and a speech, each with its length in words and its typing time. None takes more than ten minutes to type at 40 wpm. The book's paragraph is typed on its own. A short speech is typed whole, and a longer one as one paragraph of it. The row under the book and the row under the speech open the whole text. The four change each day at midnight UTC and are the same for everyone. The same date brings the same four each year, until the library changes.
+The [Today](/today/) page, at the top of the Library, gives a paragraph from a book, a passage, a fact and a speech, each with its length and typing time, none over ten minutes at 40 wpm. A long speech is given as one of its paragraphs, and a row under the book and the speech opens the whole text. All four change at midnight UTC, are the same for everyone, and come back on the same date each year until the library changes.
