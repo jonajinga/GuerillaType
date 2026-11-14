@@ -1,8 +1,14 @@
 #!/usr/bin/env node
-/* The contents of Stats and Settings: one component for both
-   (partials/contents.njk, assets/js/contents.js, pages/contents.css;
-   plans/parity.md, section 11, item 1, the owner's decision of 1
-   November 2026).
+/* The contents component (partials/contents.njk, assets/js/contents.js,
+   pages/contents.css; plans/parity.md, section 11, item 1, the owner's
+   decision of 1 November 2026). No page uses it now; both have left.
+
+   Settings used this component until 13 November 2026. Its list of ten
+   groups is now the page itself (plans/quiet.md, S1), with no Sections
+   sheet, so nothing in it is deeper than two levels; check-settings-page
+   tests that list. This gate holds Settings to having left: it includes
+   no contents, and marks nothing for the list maker in the parts that
+   have been rebuilt.
 
    Stats left the component on 13 November 2026 (plans/quiet.md, T1 and
    T6): it is a summary and six reports, one shown at a time, and its
@@ -86,11 +92,8 @@ console.log("\nS. the source");
   const settings = pageSource("src/settings.njk");
   chk(!/partials\/contents\.njk"\s*%\}|data-contents-level/.test(stats), "Stats no longer uses the component: its reports are its own list (plans/quiet.md, T1)");
   chk((stats.match(/data-stats-view/g) || []).length >= 7 && /class="stats-nav"/.test(stats) && ["progress", "keys-and-fingers", "letters-and-words", "runs-and-bests", "games", "achievements"].every((id) => new RegExp(`id: "${id}"`).test(stats) && new RegExp(`<section class="stats-view[^"]*" id="${id}"`).test(stats)), "Stats is a summary and six reports, each a view, listed in one navigation");
-  for (const [name, src] of [["Settings", settings]]) {
-    chk(/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(src), `${name} includes the shared contents`);
-    chk(!/page-toc\.njk|data-toc-root|settings-nav__|settings-bar__panel/.test(src), `${name} keeps no other contents list`);
-    chk(!/\bitems:\s*\[|contents\.items/.test(src) && /data-contents-level="1"/.test(src) && /data-contents-level="2"/.test(src), `${name} lists no sections by hand, and marks its categories and their parts`);
-  }
+  chk(!/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(settings) && !/data-contents-list|settings-sections-toggle/.test(settings) && /id="start-here"/.test(settings),
+    "Settings includes no contents and has no Sections sheet: its list of groups is the page");
   const cfg = read("eleventy.config.js");
   const bundles = cfg.split("const PAGE_BUNDLES = {")[1].split("};")[0];
   const holders = [...bundles.matchAll(/(\w+):\s*\[([^\]]*)\]/g)].filter((m) => m[2].includes("pages/contents.css")).map((m) => m[1]);
@@ -152,7 +155,6 @@ const SEED = runs(240);
    of the page's own column (a category, and Settings' Start here), and
    the h3 of every part of one (a report on Stats, a group on Settings). */
 const PAGES = [
-  { name: "Settings", path: "/settings/", id: "settings", label: "Settings sections", heads: "#settings-main h2, #settings-main h3.settings-group__title", skip: null },
 ];
 
 async function open(pg, { viewport = DESK, mobile = false, reducedMotion = "no-preference", path = pg.path, block = false, init = null } = {}) {

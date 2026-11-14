@@ -100,7 +100,8 @@ console.log("\nB. sync and backup");
 
 if (!BASE) { console.log("\n(no BASE_URL: the browser checks were skipped)"); done(); }
 
-const { chromium } = await import("playwright");
+/* Through the gates' own browser, which lays out every group of Settings (lib/gate-browser.mjs). */
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const B = BASE;
 

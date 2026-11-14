@@ -17,6 +17,23 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A quieter site (2026-11-14)
+
+### The header
+
+- The header is quieter: Search and You are its only buttons. Settings, a Sound switch and a Dark theme switch are in the You menu, with links to Sound and to the themes in Settings.
+- On a phone, Search and Menu are at the top right of every page.
+- Opening a menu while the typing page is still loading no longer closes it.
+
+### Settings
+
+- Settings is now a short list of ten groups. Press a group to open it; on a computer the list stays beside it.
+- A setting shows its name and its value. What each one does is in the guide, and the information button beside a group's title opens it there.
+- The themes, the background pictures, a theme of your own, and the results card's layout each open from a row that shows your choice.
+- A changed setting has a dot before its name. "Show only changed" lists them all, each with Reset.
+- Search still finds a setting by what it does and by its choices.
+- Every old address into Settings still works.
+
 ## Larger things to press, and no tiny text (2026-11-13)
 
 - Every button answers a press over at least 44 px, on a computer as on a phone. The small buttons (Type, Start, Reset and the like) look as they did; the space around them that answers a press grew.
