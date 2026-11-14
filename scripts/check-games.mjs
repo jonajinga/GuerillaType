@@ -393,6 +393,21 @@ if (!ONLY.length) {
   await ctx.close();
 }
 
+/* How to play in the guide: a closed section under each game's heading,
+   which the start screen's link opens (details.article-more, auto-toc.js). */
+if (!ONLY.length) {
+  console.log("\nHow to play in the guide");
+  const { ctx, p } = await newPage(VIEWS[0]);
+  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
+  await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
+  await p.waitForTimeout(900);
+  const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
+  chk(shut.every(Boolean) && opened.open && opened.others === 1 && opened.top >= 0 && opened.top < 300, "How to play: a closed section under each game's heading; a link to the heading opens it and lands on it", JSON.stringify({ shut, opened }));
+  await ctx.close();
+}
+
 /* L: the words' language. Played on a computer, typing each target
    with its accents taken off: the plain letters must type it. */
 {

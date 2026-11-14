@@ -82,6 +82,35 @@
 .article-body ul,.article-body ol{padding-left:1.4em;margin-bottom:var(--space-4);margin-top:var(--space-2)}
 .article-body p + ul, .article-body p + ol{margin-top:calc(-1 * var(--space-1))}
 .article-body ul{list-style:disc}
+/* A closed section in an article (the guide's How to play for each game,
+   the quiet sweep): <details class="article-more"> right after a
+   heading, its <summary> one line that opens it in place. A link to the
+   heading, or to anything inside, opens it (auto-toc.js, openMore), and
+   the guide's search opens one that holds a match. In Markdown:
+
+     ### Catch the Word
+
+     <details class="article-more"><summary>How to play</summary>
+
+     - the body, any Markdown, with a blank line before and after
+
+     </details>
+*/
+.article-more{margin:0 0 var(--space-4)}
+.article-more > summary{
+  list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-1);
+  min-height:var(--tap-target);margin-left:-2px;padding-right:var(--space-2);border-radius:var(--radius);
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);
+}
+.article-more > summary::-webkit-details-marker{display:none}
+.article-more > summary::before{
+  content:"";flex:none;width:.5em;height:.5em;margin:0 .45em 0 .3em;
+  border-right:2px solid var(--fg-2);border-bottom:2px solid var(--fg-2);transform:rotate(-45deg);
+}
+.article-more[open] > summary::before{transform:rotate(45deg)}
+.article-more > summary:hover{color:var(--fg-1)}
+.article-more > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.article-more > :not(summary):first-of-type{margin-top:var(--space-2)}
 .article-body ol{list-style:decimal}
 .article-body li{margin-bottom:.4em}
 .article-body table{width:100%;border-collapse:collapse;margin:var(--space-4) 0;font-size:var(--fs-300)}
