@@ -18,8 +18,10 @@
    Browser (BASE_URL):
      D. A list page: the search narrows it and the count follows; Type
         opens a run whose text begins with the line.
-     E. The home page: Today fills with the day's four picks, each a
-        link, and filling it moves nothing.
+     E. Today, a page of its own since 14 November 2026: its rows fill
+        with the day's picks, each a link, and filling them moves
+        nothing. The home page has no Today block, and an old link to
+        /#today opens /today/.
 
    Usage: node scripts/check-book-lines.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-book-lines.mjs */
@@ -136,19 +138,27 @@ if (B) {
   const target = await p.evaluate(() => window.__tt.target);
   chk(target.startsWith("Call me Ishmael."), "Type opens a run that begins with the line", target.slice(0, 60));
 
-  console.log("\n## E. Today on the home page");
+  console.log("\n## E. Today, on /today/");
   const shifts = [];
   await p.exposeFunction("__shift", (v) => shifts.push(v));
   await p.addInitScript(() => { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift(e.value); }).observe({ type: "layout-shift", buffered: true }); });
-  await p.goto(B + "/", { waitUntil: "load" });
-  const before = await p.evaluate(() => document.getElementById("today").getBoundingClientRect().height);
+  await p.goto(B + "/today/", { waitUntil: "domcontentloaded" });
+  const before = await p.evaluate(() => document.querySelector("#today .glist").getBoundingClientRect().height);
   await p.waitForFunction(() => document.getElementById("today").hasAttribute("data-ready"), null, { timeout: 10000 });
   await p.waitForTimeout(500);
   const now = new Date();
   const want = JSON.parse(fs.readFileSync(path.join(SITE, monthFile(now)), "utf8"))[now.getUTCDate() - 1];
-  const t = await p.evaluate(() => ({ h: document.getElementById("today").getBoundingClientRect().height, vis: getComputedStyle(document.getElementById("today")).visibility, links: ["book", "passage", "fact", "speech"].map((k) => { const a = document.getElementById("today-" + k); return [a.getAttribute("href"), a.textContent]; }) }));
-  chk(t.vis === "visible" && t.links[0][0] === `/library/${want.book.slug}/` && t.links[0][1] === `${want.book.title}, ${want.book.author}` && t.links[1][0].endsWith(`qid=${want.passage.id}`) && t.links[2][0] === `/read/?fact=${want.fact.id}` && t.links[2][1] === want.fact.topic && t.links[3][0] === `/speeches/${want.speech.slug}/`, "Today names the day's book, passage, fact and speech, each a link", JSON.stringify(t.links));
-  chk(before > 40 && Math.abs(t.h - before) < 0.5 && shifts.reduce((a, b) => a + b, 0) < 0.005, "the block keeps its room, and filling it moves nothing", JSON.stringify({ before, after: t.h, shifts }));
+  const t = await p.evaluate(() => ({ h: document.querySelector("#today .glist").getBoundingClientRect().height, links: ["book", "passage", "fact", "speech"].map((k) => { const a = document.getElementById("today-" + k); return [a.getAttribute("href"), a.querySelector("[data-today-pick]").textContent, a.querySelector(".glist__label").firstChild.textContent.trim(), !!a.querySelector(".glist__chevron")]; }) }));
+  chk(JSON.stringify(t.links.map((l) => l[2])) === JSON.stringify(["Book", "Passage", "Fact", "Speech"]) && t.links.every((l) => l[3]), "a row for each pick, its kind and a chevron", JSON.stringify(t.links.map((l) => l[2])));
+  chk(t.links[0][0] === `/practice/?book=${want.book.slug}&ch=${want.book.ch}&p=${want.book.p}` && t.links[0][1] === `${want.book.title}, ${want.book.author}` && t.links[1][0].endsWith(`qid=${want.passage.id}`) && t.links[2][0] === `/read/?fact=${want.fact.id}` && t.links[2][1] === want.fact.topic && t.links[3][0] === `/speeches/${want.speech.slug}/`, "Today names the day's book (its paragraph to type), passage, fact and speech, each a link", JSON.stringify(t.links));
+  chk(before > 150 && Math.abs(t.h - before) < 0.5 && shifts.reduce((a, b) => a + b, 0) < 0.005, "the list keeps its room, and filling it moves nothing", JSON.stringify({ before, after: t.h, shifts }));
+  await p.goto(B + "/", { waitUntil: "load" });
+  chk(await p.evaluate(() => !document.getElementById("today") && !document.querySelector('script[src*="/today.js"]')), "the home page has no Today block");
+  /* From another page, so the address is loaded and not only scrolled. */
+  await p.goto("about:blank");
+  await p.goto(B + "/#today", { waitUntil: "load" });
+  await p.waitForURL((u) => u.pathname === "/today/", { timeout: 10000 }).catch(() => {});
+  chk(new URL(p.url()).pathname === "/today/", "an old link to /#today opens /today/", p.url());
   for (const [href] of [t.links[1], t.links[2]]) {
     const r = await p.goto(B + href, { waitUntil: "load" });
     chk(r.ok(), `the pick's page opens: ${href.slice(0, 50)}`);

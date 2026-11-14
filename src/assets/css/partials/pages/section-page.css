@@ -17,3 +17,7 @@
 /* Next lesson goes once every lesson is passed (nav.js). */
 .section-page__primary[hidden]{display:none}
 
+/* Today (src/today.njk): the day's pick and its length, a line each
+   under its kind, each holding its room before assets/js/today.js
+   fills it, so filling them moves nothing. */
+.today-page__line{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

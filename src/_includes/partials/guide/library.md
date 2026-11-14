@@ -59,4 +59,4 @@ Plays and books of verse are left out. Search the lines, titles and authors, fil
 
 ### Today's picks
 
-Under the test on the [home page](/), **Today** names a book, a passage, a fact and a speech. They change each day at midnight UTC and are the same for everyone. The same date brings the same four each year, until the library changes.
+The [Today](/today/) page, at the top of the Library, names a paragraph from a book, a passage, a fact and a speech, each with its length in words and its typing time. None takes more than ten minutes to type at 40 wpm. The book's paragraph is typed on its own, and the row under it opens the whole book. The four change each day at midnight UTC and are the same for everyone. The same date brings the same four each year, until the library changes.

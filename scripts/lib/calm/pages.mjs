@@ -39,6 +39,8 @@ export const PAGES = [
   { slug: "boss", url: "/practice/boss/", builds: BOTH },
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
   /* Library */
+  /* Today's picks, a page of their own since 14 November 2026. */
+  { slug: "today", url: "/today/", builds: BOTH },
   { slug: "library", url: "/library/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },

@@ -12,8 +12,8 @@
    scripts/check-book-lines.mjs. */
 
 const ABBR = new Set(["mr", "mrs", "ms", "dr", "st", "mt", "messrs", "prof", "capt", "col", "gen", "lieut", "lt", "rev", "hon", "sr", "jr", "esq", "no", "vs", "etc", "mme", "mlle", "mdlle", "m", "sergt", "sgt", "gov", "pres", "vol", "fig", "viz", "ie", "eg", "cf", "ch", "ft"]);
-const FRONT = /^(the\s+)?(author[’']s\s+)?(preface|prefatory|introduction|introductory|foreword|dedication|epigraph|note|contents|advertisement|to the reader|publisher[’']s note|editor[’']s note|translator[’']s note|argument)\b/i;
-const BACK = /^(the\s+)?(appendix|appendices|notes?|endnotes|glossary|index|afterword|postscript|colophon|bibliography|addenda|addendum)\b/i;
+export const FRONT = /^(the\s+)?(author[’']s\s+)?(preface|prefatory|introduction|introductory|foreword|dedication|epigraph|note|contents|advertisement|to the reader|publisher[’']s note|editor[’']s note|translator[’']s note|argument)\b/i;
+export const BACK = /^(the\s+)?(appendix|appendices|notes?|endnotes|glossary|index|afterword|postscript|colophon|bibliography|addenda|addendum)\b/i;
 const CLOSERS = "\"'”’)]»";
 const OPENERS = "\"'“‘([«";
 const ENDS = /[.!?…]/;
@@ -51,7 +51,7 @@ export function sentenceEnds(text) {
 const spelled = (s) => { const w = s.match(/\p{L}+/gu) || []; return w.length > 0 && w.join("").length / w.length >= 2; };
 const isSentence = (s) => /[.!?…]["'”’)\]»]*$/.test(s) && /\p{Ll}/u.test(s) && !/\n/.test(s) && spelled(s);
 /* Curly double quotes opened and not closed, or closed and not opened. */
-const open = (s) => (s.match(/“/g) || []).length - (s.match(/”/g) || []).length;
+export const open = (s) => (s.match(/“/g) || []).length - (s.match(/”/g) || []).length;
 const words = (s) => (s.match(/\S+/g) || []).length;
 const NOT_A_LINE = /^(the end|finis|fin|end)\W*$/i;
 

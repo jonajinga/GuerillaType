@@ -300,6 +300,8 @@ const PAGE_CSS_RULES = [
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
   [/^\/menu\//, "section"],
+  // Today's picks (src/today.njk): a short grouped list, as a section page is.
+  [/^\/today\/$/, "section"],
   [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
 export function pageCssFor(url) {
