@@ -526,11 +526,11 @@ try {
       return { scroll: mb.scrollWidth, client: mb.clientWidth, tops: tops.size, bar: Math.round(bar.getBoundingClientRect().height), page: document.scrollingElement.scrollWidth, vw: innerWidth };
     });
     chk(fit.scroll <= fit.client + 1 && fit.tops === 1 && fit.bar <= 48 && fit.page <= fit.vw, "at 1024 px the bar, the wand and its count included, is one line", JSON.stringify(fit));
-    await p.click("#tt-more");
-    await p.click("#tt-mods-item");
+    await openOptions(p);
+    await p.click("#tt-mods");
     await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
     const fromMore = await p.evaluate(() => ({ open: document.getElementById("tt-mods-dialog").open, opts: !document.querySelector("[data-opts-for='hideAhead']").hidden, shown: document.querySelector("[data-opts-for='layouts']").hidden }));
-    chk(fromMore.open, "More opens the same dialog");
+    chk(fromMore.open, "Options opens the same dialog again");
     await group(p, "layout");
     await p.click("#tt-mods-form [data-mod='layouts'] .switch");
     const slots = await p.evaluate(() => ({ shown: !document.querySelector("[data-opts-for='layouts']").hidden, n: document.querySelector("#tt-mods-form select[name='modLayout1']").options.length, v: [1, 2, 3, 4].map((i) => document.querySelector(`#tt-mods-form select[name='modLayout${i}']`).value) }));
@@ -553,8 +553,8 @@ try {
   for (const [name, vp] of [["a phone", { width: 390, height: 844 }], ["a computer", { width: 1440, height: 900 }]]) {
     const { ctx, p } = await open("/practice/?mode=time&duration=30", { viewport: vp, prefs: { modifiers: { backward: true, mirror: true } } });
     await ready(p);
-    await p.click("#tt-more");
-    await p.click("#tt-mods-item");
+    await openOptions(p);
+    await p.click("#tt-mods");
     await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
     const rest = await p.evaluate(() => {
       const f = document.getElementById("tt-mods-form");
