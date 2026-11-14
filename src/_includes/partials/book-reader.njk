@@ -12,12 +12,13 @@
    chapter. #}
 {# The page opens on the text, ready (plans/quiet.md, section 7, the
    owner's answer 1 of 14 November 2026): the title and the author on one
-   line, with the cover small beside them; one Continue button; then the
+   line, with the cover small beside them; Continue, and Read beside it,
+   quiet (the owner's answer of 14 November); then the
    page at the reader's place. Everything else about the text is one
    press down, in the details sheet the cover opens (a text without a
    cover has the information button in its place): the cover larger, the
    credits, translator and source, the chapters and the size, how far it
-   is typed, the times, Read, Share and Reset progress. #}
+   is typed, the times, Share and Reset progress. #}
 {% import "partials/cover.njk" as covers %}
 {% import "partials/time.njk" as time %}
 {% set noun = "speech" if book.kind == "speech" else ("story" if book.kind == "story" else "book") %}
@@ -31,7 +32,13 @@
     <h1 class="book-header__title">{{ book.title }}</h1>
     <p class="book-header__byline">{{ book.author | authorLinks | safe }}</p>
   </div>
-  <button type="button" class="btn btn--primary book-header__go" id="book-resume">Continue</button>
+  <div class="book-header__go">
+    <button type="button" class="btn btn--primary" id="book-resume">Continue</button>
+    {# The reader (/read/, src/read.njk): the text a chapter at a time,
+       opened where it was left (the owner's answer of 14 November 2026:
+       Read beside Continue, quiet). #}
+    <a class="btn btn--quiet" id="book-read-link" href="/read/?book={{ book.slug }}">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+  </div>
 </header>
 
 {# The details: one sheet on a phone, a dialog on a computer
@@ -98,11 +105,7 @@
   {% endif %}
     </div>
     </div>
-    {% if cv and cv.license %}<p class="book-details__license">{{ cv.license }}</p>{% endif %}
     <ul class="glist__rows book-details__actions">
-      {# The reader (/read/, src/read.njk): the text a chapter at a time,
-         opened where it was left. #}
-      <li><a class="glist__row" id="book-read-link" href="/read/?book={{ book.slug }}"><span class="glist__icon">{% inlineSvg "book-open-text" %}</span><span class="glist__label">Read</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
       {# Wired by src/assets/js/share/share.js, which binds every
          button[data-share] on every page. Data only here. #}
       <li><button type="button" class="glist__row" id="book-share"
@@ -681,7 +684,7 @@
       clearRead("book", slug);
       readMark.hidden = true;
       toast("The read mark is off.");
-      document.getElementById("book-read-link").focus();
+      details.querySelector(".dialog__close").focus();
     });
   }
 </script>

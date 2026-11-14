@@ -4,9 +4,9 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 A book's page opens on the page where you left off, with the title, the author and the cover above it.
 
-- **Continue** opens the first paragraph you have not typed yet.
+- **Continue** opens the first paragraph you have not typed yet, and **Read** beside it opens the text in the reader.
 - **Type this page**, under the page, types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order. Beside it, the chapter list and the arrows turn the page.
-- The cover (or the information button, for a text without one) opens the details: the cover larger, the author and year, the translator and the edition, the chapters, how much you have typed, the times, and **Read**, **Share** and **Reset progress**.
+- The cover (or the information button, for a text without one) opens the details: the cover larger, the author and year, the translator and the edition, the chapters, how much you have typed, the times, **Share** and **Reset progress**.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
@@ -40,7 +40,7 @@ At the top of the [library](/library/), **Recommended for you** starts with a fe
 
 ### Covers, larger
 
-Click a fable's picture, or a cover in a list, to see it larger, with its title, the artist, and why it may be shown here. On a fable's page the picture is a button, so `Enter` opens it too. On a book's or a story's page, the cover beside the title opens the details, with the cover larger, the artist, and why it may be shown here. Close either with the X, `Esc`, a click outside it, or a swipe down on a touch screen.
+Click a fable's picture, or a cover in a list, to see it larger, with its title, the artist, and why it may be shown here. On a fable's page the picture is a button, so `Enter` opens it too. On a book's or a story's page, the cover beside the title opens the details, with the cover larger and the artist; the [license page](/license/) says why it may be shown here. Close either with the X, `Esc`, a click outside it, or a swipe down on a touch screen.
 
 ### Restart and skip in a long text
 

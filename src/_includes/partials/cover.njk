@@ -50,8 +50,8 @@
 {%- if cv %}<img class="book-header__cover-img" src="{{ cv.avif }}" alt="" width="44" height="66" decoding="async" onerror="this.remove()">{% endif %}
 {%- endmacro %}
 
-{#- The cover in a book's details sheet: as `page`, without the button
-    (the sheet gives the license under it, the width of the sheet). -#}
+{#- The cover in a book's details sheet: as `page`, without the button,
+    with the artist's credit under it (the license is on /license/). -#}
 {% macro sheet(cv, of) %}
 {%- if cv %}
 <figure class="item-cover item-cover--book book-details__cover">

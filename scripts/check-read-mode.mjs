@@ -328,8 +328,7 @@ for (const [kind, id, dir] of ITEMS) {
 const slug = "alice-in-wonderland";
 const bindex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
 await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
-/* Read is in the book's details, which the cover opens. */
-await p.click("#book-details-open");
+/* Read is beside Continue (the owner's answer of 14 November 2026). */
 await Promise.all([p.waitForURL(/\/read\/\?book=/), p.click("#book-read-link")]);
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const bk = await p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent, h2: (document.querySelector("h2.reader__chapter") || {}).textContent, n: document.querySelectorAll(".reader__para").length, select: !!document.querySelector(".reader__select") }));
