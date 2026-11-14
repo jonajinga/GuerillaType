@@ -148,6 +148,29 @@ export function ruleWord(cfg) {
   return "standard";
 }
 
+/* The five levels as one choice (plans/quiet.md, S7): Test rules beside
+   a test offers them in this order, and choosing one sets the rules
+   behind it. `note` is the one line the dialog shows for the level in
+   force. levelRules(level) is what a level writes: every assist off,
+   Opposite-hand Shift on for strict alone, and the difficulty. Assisted
+   writes nothing: it is any assist on, and which assist is the
+   person's to choose, in Settings (null). */
+export const RULE_LEVELS = [
+  { id: "standard", name: "Standard", note: "No assists, at Normal difficulty." },
+  { id: "assisted", name: "Assisted", note: "One assist or more is on." },
+  { id: "strict", name: "Strict", note: "A capital counts only with the Shift on the other hand." },
+  { id: "expert", name: "Expert", note: "A word left with a mistake fails the test." },
+  { id: "master", name: "Master", note: "The first wrong key fails the test." },
+];
+export function levelRules(level) {
+  if (level === "assisted" || !RULE_LEVELS.some((l) => l.id === level)) return null;
+  const out = {};
+  for (const k of ASSISTS) out[k] = false;
+  out.oppositeShift = level === "strict";
+  out.difficulty = level === "expert" || level === "master" ? level : "normal";
+  return out;
+}
+
 /* ── Where the fail rules apply ──────────────────────────────────────
    The owner's decision of 2 November 2026: difficulty (expert, master)
    and the three minimums (speed, accuracy, burst) apply to tests, and

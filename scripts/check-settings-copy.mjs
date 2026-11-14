@@ -215,7 +215,7 @@ console.log("\nD. the Settings parts");
     const names = new Map(ids.filter((id) => /\s/.test(controls[id].label)).map((id) => [controls[id].label, id]));
     for (const m of src.matchAll(/>([^<>{}\n]+)</g)) if (names.has(m[1].trim())) repeats.push(`${at(m.index)} "${m[1].trim()}" (${names.get(m[1].trim())})`);
   }
-  chk(calls >= 400, `the parts print their words from the data (${calls} calls)`);
+  chk(calls >= 250, `the parts print their words from the data (${calls} calls)`);
   chk(byHand.length === 0, "no label, hint or choice of a control with an entry is written by hand", few(byHand));
   chk(repeats.length === 0, "no part repeats a setting's name in words of its own", few(repeats));
 }
@@ -228,8 +228,12 @@ console.log("\nE. the other readers");
   const qs = read("src/assets/js/pages/quick-settings.js");
   chk(/import\("\.\.\/util\/settings-copy\.js"\)/.test(qs) && !/^import [^\n]*settings-copy\.js/m.test(qs) && (qs.match(/\b(?:named|title|choices?)\("/g) || []).length >= 35,
     "Quick settings names its settings from it, and asks for it only when the menu opens");
+  /* Test rules holds the five levels and no setting (plans/quiet.md,
+     S7), so it has no setting's name to print: the levels are
+     engine/test-rules.js's own. */
   const rules = read("src/_includes/partials/practice/shell/test-rules.njk");
-  chk((rules.match(/settingsCopy\.(?:label|title|choice)\(/g) || []).length >= 14, "Test rules prints the names it shares with Settings from it");
+  const named = Object.values(controls).map((c) => c.label).filter((l) => /\s/.test(l) && rules.replace(/\{#[\s\S]*?#\}/g, "").includes(`>${l}<`));
+  chk(/\{%-? for l in ruleLevels %\}/.test(rules) && named.length === 0, "Test rules offers the levels from the engine's list, and writes no setting's name by hand", few(named));
   const boot = read("src/assets/js/pages/practice-boot.js") + read("src/assets/js/nav.js") + read("src/assets/js/main.js");
   chk(!/settings-copy\.js/.test(boot), "no script that starts a page loads it: it is asked for when its words are about to show");
   chk(/"settings-copy":\s*"node scripts\/check-settings-copy\.mjs"/.test(read("package.json")), "npm run settings-copy runs this gate");

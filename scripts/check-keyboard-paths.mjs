@@ -181,8 +181,10 @@ console.log("\nE. Settings switches and text fields");
   await p.goto(B + "/settings/", { waitUntil: "load" });
   const names = await p.evaluate(() => [...document.querySelectorAll(".toggle input[type=checkbox]")].map((el) => {
     const ids = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
-    const name = ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ").trim();
-    return { id: el.id, name };
+    /* A switch inside its own <label> (the kinds of practice the
+       minimums also apply to) is named by that label's words. */
+    const name = (ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ") || (el.closest("label.settings-check") || {}).textContent || "").trim();
+    return { id: el.id || el.name + ":" + el.value, name };
   }));
   const unnamed = names.filter((n) => !n.name);
   chk(names.length >= 35, "the switches are all there", `${names.length}`);

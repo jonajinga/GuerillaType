@@ -1,90 +1,21 @@
 {# ═══════════════════════════ Modifiers ═══════════════════════════ #}
-{#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):
-    the switches of the Modifiers dialog beside a test, from the same
-    list (src/_data/modifiers.js), saved the same way (util/
-    mods-pref.js, through pages/settings-mods.js), one group for each
-    kind. The choices some of them take are in each group's fold. Its
-    own category since 7 November 2026 (notes/settings-stats-sections.md):
-    the largest group on the page, and the one people look for by name.
-    The section keeps the id the group had, so /settings/#modifiers
-    still lands here. -#}
-<section class="settings-section" id="modifiers" aria-labelledby="modifiers-title" data-contents-level="1" data-keywords="modifier mods fun challenge">
-<header class="settings-section__head">
-  <h2 id="modifiers-title" tabindex="-1">{{ settingsCopy.title("modifiers") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("modifiers") | safe }}</p>
-</header>
-  <p class="visually-hidden" id="settings-mods-note" role="status"></p>
-  {%- for g in modifiers.groups %}
+{#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js),
+    one level down from Typing test (plans/quiet.md, S1 and S6): the row
+    "Modifiers" there opens this sub-page, which holds the one picker
+    (partials/mods-picker.njk) that the Modifiers dialog beside a test
+    holds too, drawn from the same list (for g in modifiers.groups, in
+    the picker) and saved the same way (util/mods-pref.js, through
+    pages/settings-mods.js). The sub-page keeps the id the category had,
+    and each group and switch its own (modifiers-words,
+    pref-mod-{{ m.id }}), so /settings/#modifiers still lands here.
 
-  <div class="settings__group settings-group" id="modifiers-{{ g.kind }}" data-contents-level="2">
-    <h3 class="settings-group__title">{{ g.title }}</h3>
-    <p class="settings-group__sub">{{ g.sub }}</p>
-    {%- for m in g.items %}
-    <div class="settings__row">
-      <span><span id="pref-mod-{{ m.id }}-name">{{ m.name }}</span><span class="field__hint" id="pref-mod-{{ m.id }}-hint">{{ m.hint }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-mod-{{ m.id }}" data-mod="{{ m.id }}" aria-labelledby="pref-mod-{{ m.id }}-name" aria-describedby="pref-mod-{{ m.id }}-hint"><span class="toggle__track"></span></label>
-    </div>
-    {%- endfor %}
-    {%- if g.kind == "words" %}
-    <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modLetter">{{ settingsCopy.label("pref-modLetter") | safe }}</label>
-        <select id="pref-modLetter" data-mod-option="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-modLetter") | safe }}</span>
-      </div>
-    </div>
-    {%- for n in modifiers.slots %}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modList{{ n }}">{{ settingsCopy.label("pref-modList" + n) | safe }}</label>
-        <select id="pref-modList{{ n }}" data-mod-option="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select>
-        {%- if n == 1 %}
-        <span class="field__hint">{{ settingsCopy.hint("pref-modList1") | safe }}</span>
-        {%- endif %}
-      </div>
-    </div>
-    {%- endfor %}
-    </details>
-    {%- elif g.kind == "view" %}
-    <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modAhead">{{ settingsCopy.label("pref-modAhead") | safe }}</label>
-        <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modReadAhead">{{ settingsCopy.label("pref-modReadAhead") | safe }}</label>
-        <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-      </div>
-    </div>
-    </details>
-    {%- elif g.kind == "layout" %}
-    <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
-    {%- for n in modifiers.slots %}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modLayout{{ n }}">{{ settingsCopy.label("pref-modLayout" + n) | safe }}</label>
-        <select id="pref-modLayout{{ n }}" data-mod-option="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select>
-        {%- if n == 1 %}
-        <span class="field__hint">{{ settingsCopy.hint("pref-modLayout1") | safe }}</span>
-        {%- endif %}
-      </div>
-    </div>
-    {%- endfor %}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modLayoutEvery">{{ settingsCopy.label("pref-modLayoutEvery") | safe }}</label>
-        <select id="pref-modLayoutEvery" data-mod-option="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-      </div>
-    </div>
-    </details>
-    {%- endif %}
+    typing-test.njk includes this file inside its own section, with
+    modifiersInTypingTest set; where settings.njk includes it again as a
+    category of its own, it prints nothing. -#}
+{%- if modifiersInTypingTest %}
+  <div class="settings-sub" id="modifiers" data-settings-sub data-keywords="modifier mods fun challenge">
+    <h3 class="settings-sub__title" id="modifiers-title" tabindex="-1">{{ settingsCopy.title("modifiers") | safe }}</h3>
+    {%- set modsWhere = "settings" %}
+    {% include "partials/mods-picker.njk" %}
   </div>
-  {%- endfor %}
-</section>
+{%- endif %}

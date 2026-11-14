@@ -173,7 +173,10 @@ console.log("\nC. Settings");
   });
   chk(row && row.label === "Speed unit" && row.value === "wpm", "C. a Speed unit row, wpm by default", JSON.stringify(row && { label: row.label, value: row.value }));
   chk(row && JSON.stringify(row.options) === JSON.stringify(U.SPEED_UNITS), "C. with the five units", row && row.options.join(","));
-  chk(row && /nothing recorded/.test(row.hint), "C. its hint says a new unit changes nothing recorded", row && row.hint);
+  /* A row is a name and a value (plans/quiet.md, decision 3): the
+     explanation is the guide's, not a hint under the row. */
+  const guideUnit = (readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../src/_includes/partials/guide/settings.md"), "utf8").match(/\*\*Speed unit:\*\*[^\n]*/) || [""])[0];
+  chk(row && row.hint === "" && /a new unit changes nothing recorded/.test(guideUnit), "C. the guide says a new unit changes nothing recorded, and the row has no hint", guideUnit.slice(0, 80));
   await p.fill("#settings-search", "characters per second");
   await p.waitForTimeout(300);
   chk(await p.evaluate(() => { const r = document.getElementById("pref-speedUnit").closest(".settings__row"); return !r.closest("[data-settings-hidden]") && r.getClientRects().length > 0; }), "C. a search for 'characters per second' finds it");
@@ -197,7 +200,7 @@ console.log("\nC. Settings");
   }));
   chk(shown.pace === "Pace cursor speed (cpm)" && shown.minLabel === "Minimum speed (cpm)", "C. the speed fields are labeled in cpm at once", `${shown.pace} / ${shown.minLabel}`);
   chk(shown.paceVal === "300" && shown.paceMax === "1500", "C. the pace cursor's 60 wpm shows as 300 cpm, up to 1500", `${shown.paceVal} of ${shown.paceMax}`);
-  chk(shown.hint40 === "200 cpm", "C. a speed in a hint follows the unit", shown.hint40);
+  chk(shown.hint40 === "", "C. no hint on the page names a speed: the hints are in the guide", shown.hint40);
   chk(/Speed unit/.test(shown.changed) && !/Pace cursor speed/.test(shown.changed), "C. the unit counts as changed; the pace speed, still 60 wpm, does not", shown.changed);
   await p.fill("#pref-paceCaretWpm", "350");
   await p.dispatchEvent("#pref-paceCaretWpm", "change");

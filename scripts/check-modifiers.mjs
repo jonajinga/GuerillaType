@@ -35,6 +35,10 @@
         a clash turns the other off and says so, a change starts the test
         again under it and puts it in the address; the bar stays on one
         line at 1024 px with a modifier on.
+     P2. The picker (plans/quiet.md, S6), which the dialog and Settings
+        both hold: six groups that open in place, closed at rest, names only, a
+        modifier's one line on a press of its name, the search, and the
+        chips that turn one off.
      Q. Settings: the switches show the profile, save, and Reset.
      R. A screen reader hears the modifiers before the run, and the
         words line still names the word to type.
@@ -209,9 +213,16 @@ console.log("\nG. defaults");
   chk(M.MODIFIER_IDS.every((id) => defs.includes(`"pref-mod-${id}": false,`)), "Settings has a default for every switch");
   const slot = (k, i) => `"pref-${k}${i + 1}": "${(k === "modList" ? d.modLists : d.modLayouts)[i] || ""}"`;
   chk([0, 1, 2, 3].every((i) => defs.includes(slot("modList", i)) && defs.includes(slot("modLayout", i))) && defs.includes(`"pref-modLayoutEvery": "${d.modLayoutEvery}"`) && defs.includes(`"pref-modLetter": "${d.modLetter}"`), "and for every choice, the engine's");
-  const page = pageSource("src/settings.njk");
-  chk(/id="modifiers"/.test(page) && /pref-mod-\{\{ m\.id \}\}/.test(page) && /for g in modifiers\.groups/.test(page), "the Settings group is drawn from the one list");
-  chk(/for g in modifiers\.groups/.test(pageSource("src/_includes/partials/practice/typing-shell.njk")), "and so is the dialog");
+  /* One picker (partials/mods-picker.njk) for Settings and the dialog,
+     drawn from the one list; each of the two includes it. */
+  const picker = read("src/_includes/partials/mods-picker.njk");
+  const includesIt = (f) => /\{% include "partials\/mods-picker\.njk" %\}/.test(read(f));
+  chk(/id="pref-mod-\{\{ m\.id \}\}"/.test(picker) && /for g in modifiers\.groups/.test(picker) && /\{\{ m\.hint \}\}/.test(picker), "the picker is drawn from the one list, hints included");
+  chk(/id="modifiers"/.test(pageSource("src/settings.njk")) && includesIt("src/_includes/partials/settings/modifiers.njk"), "Settings holds the picker, under the id the category had");
+  chk(includesIt("src/_includes/partials/practice/shell/modifiers.njk"), "and so does the dialog");
+  chk(M.MODIFIER_GROUPS.length === 6 && M.MODIFIER_GROUPS.every((g) => g.title && g.tests) && M.MODIFIER_GROUPS.filter((g) => g.footnote).map((g) => g.kind).join() === "motion" && /^Warning: /.test(M.MODIFIER_GROUPS.find((g) => g.kind === "motion").footnote),
+    "six groups, as data, and only Motion keeps a footnote: its warning");
+  chk(/for m in g\.items[\s\S]{0,80}\{\{ m\.hint \}\}/.test(read("src/_includes/partials/guide/test-modifiers.md")), "the guide prints every modifier's hint in a loop");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
   chk(/\/settings\/#modifiers/.test(read("src/assets/js/search.js")), "site search finds the modifiers");
   chk(/## .*[Mm]odifiers/.test(pageSource("src/guide.md")), "the guide has a section on them");
@@ -485,9 +496,12 @@ try {
     await p.click("#tt-mods");
     await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
     chk(await p.evaluate(() => document.getElementById("tt-mods-dialog").open && document.getElementById("tt-mods").getAttribute("aria-expanded") === "true"), "the wand opens the dialog");
-    await p.click("#tt-mods-form [data-mod='backward'] .toggle");
-    await p.click("#tt-mods-form [data-mod='hideAhead'] .toggle");
-    await p.click("#tt-mods-form [data-mod='oneWord'] .toggle");
+    const group = async (pg, kind) => { if (await pg.evaluate((k) => document.querySelector(`#tt-mods-form [data-mods-group="${k}"] .mods__toggle`).getAttribute("aria-expanded") !== "true", kind)) await pg.click(`#tt-mods-form [data-mods-group="${kind}"] .mods__toggle`); };
+    await group(p, "words");
+    await p.click("#tt-mods-form [data-mod='backward'] .switch");
+    await group(p, "view");
+    await p.click("#tt-mods-form [data-mod='hideAhead'] .switch");
+    await p.click("#tt-mods-form [data-mod='oneWord'] .switch");
     const d = await p.evaluate(async () => ({
       now: document.getElementById("tt-mods-now").textContent,
       hide: document.querySelector("#tt-mods-form input[name='hideAhead']").checked,
@@ -514,7 +528,8 @@ try {
     await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
     const fromMore = await p.evaluate(() => ({ open: document.getElementById("tt-mods-dialog").open, opts: !document.querySelector("[data-opts-for='hideAhead']").hidden, shown: document.querySelector("[data-opts-for='layouts']").hidden }));
     chk(fromMore.open, "More opens the same dialog");
-    await p.click("#tt-mods-form [data-mod='layouts'] .toggle");
+    await group(p, "layout");
+    await p.click("#tt-mods-form [data-mod='layouts'] .switch");
     const slots = await p.evaluate(() => ({ shown: !document.querySelector("[data-opts-for='layouts']").hidden, n: document.querySelector("#tt-mods-form select[name='modLayout1']").options.length, v: [1, 2, 3, 4].map((i) => document.querySelector(`#tt-mods-form select[name='modLayout${i}']`).value) }));
     chk(slots.shown && slots.n >= 30 && slots.v.join() === "qwerty,dvorak,colemak,", "a modifier's choices show under it while it is on, filled from the registry", JSON.stringify(slots));
     await p.keyboard.press("Escape");
@@ -529,6 +544,48 @@ try {
     await st.ctx.close();
   }
 
+  /* ── P2 ── */
+  console.log("\nP2. the picker");
+  for (const [name, vp] of [["a phone", { width: 390, height: 844 }], ["a computer", { width: 1440, height: 900 }]]) {
+    const { ctx, p } = await open("/practice/?mode=time&duration=30", { viewport: vp, prefs: { modifiers: { backward: true, mirror: true } } });
+    await ready(p);
+    await p.click("#tt-more");
+    await p.click("#tt-mods-item");
+    await p.waitForFunction(() => document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
+    const rest = await p.evaluate(() => {
+      const f = document.getElementById("tt-mods-form");
+      const shown = (e) => e.getClientRects().length > 0;
+      return {
+        groups: [...f.querySelectorAll(".mods__toggle")].filter(shown).length,
+        open: [...f.querySelectorAll(".mods__toggle[aria-expanded='true']")].length,
+        rows: [...f.querySelectorAll("[data-mod-row]")].filter(shown).length,
+        lines: [...f.querySelectorAll(".mods__desc")].filter(shown).length,
+        chips: [...f.querySelectorAll(".mods__chip")].map((c) => c.textContent.trim()),
+        counts: [...f.querySelectorAll("[data-mods-count]")].map((c) => c.textContent),
+        small: [...f.querySelectorAll(".mods__toggle, .mods__chip, .mods__search input, .mods__switch")].filter(shown).filter((e) => { const r = e.getBoundingClientRect(); const after = e.matches(".mods__chip") ? 12 : 0; return r.width < 44 || r.height + after < 44; }).length,
+      };
+    });
+    chk(rest.groups === 6 && rest.open === 0 && rest.lines === 0 && rest.rows === 0, `${name}: six groups at rest, all closed, and no description shown`, JSON.stringify(rest));
+    chk(rest.chips.join() === "Backward,Mirrored" && rest.counts[0] === "1 of 28" && rest.counts[1] === "1 of 8" && rest.counts[2] === "5", `${name}: the modifiers that are on are chips, and each group says how many of its own are on`, JSON.stringify([rest.chips, rest.counts]));
+    chk(rest.small === 0, `${name}: every target in it is 44 px`, rest.small);
+    await p.click('#tt-mods-form [data-mods-group="view"] .mods__toggle');
+    await p.click('#tt-mods-form [data-mod-row="readAhead"] .mods__name');
+    const line = await p.evaluate(() => { const r = document.querySelector('#tt-mods-form [data-mod-row="readAhead"]'); const d = r.querySelector(".mods__desc"); return { shown: !d.hidden && d.getClientRects().length > 0, text: d.textContent, described: r.querySelector("input").getAttribute("aria-describedby") === d.id, others: [...document.querySelectorAll("#tt-mods-form .mods__desc")].filter((e) => e.getClientRects().length > 0).length }; });
+    chk(line.shown && /type it from memory/.test(line.text) && line.described && line.others === 1, `${name}: a press on a name shows its one line, which also describes the switch`, JSON.stringify(line));
+    await p.fill("#tt-mods-form [data-mods-search]", "capital");
+    const found = await p.evaluate(() => [...document.querySelectorAll("#tt-mods-form [data-mod-row]")].filter((e) => e.getClientRects().length > 0).map((e) => e.dataset.modRow));
+    chk(found.includes("randomCaps") && found.includes("capitals") && found.includes("allCaps") && !found.includes("backward") && !found.includes("mirror"), `${name}: the search keeps the modifiers that match, from every group`, found.join());
+    await p.fill("#tt-mods-form [data-mods-search]", "zzzz");
+    chk(await p.evaluate(() => !document.querySelector("#tt-mods-form [data-mods-empty]").hidden), `${name}: a search that finds nothing says so`);
+    await p.fill("#tt-mods-form [data-mods-search]", "");
+    await p.click('#tt-mods-form .mods__chip[data-mod-off="mirror"]');
+    await p.waitForTimeout(100);
+    const off = await p.evaluate(async () => ({ map: (await import("/assets/js/profiles.js")).getActive().preferences.modifiers, chips: [...document.querySelectorAll("#tt-mods-form .mods__chip")].map((c) => c.textContent.trim()), box: document.querySelector("#tt-mods-form input[name='mirror']").checked }));
+    chk(off.map.mirror === false && off.map.backward === true && off.chips.join() === "Backward" && !off.box, `${name}: a chip turns its modifier off, and saves`, JSON.stringify(off));
+    await p.keyboard.press("Escape");
+    await ctx.close();
+  }
+
   /* ── Q ── */
   console.log("\nQ. Settings");
   {
@@ -541,7 +598,7 @@ try {
     }));
     chk(s.mirror && !s.back && s.changed && s.lay === "dvorak" && s.list3 === "fr-1k", "the switches and choices show the profile, and a changed one is marked", JSON.stringify(s));
     await p.evaluate(() => document.getElementById("pref-mod-hideAhead").closest(".settings__row").scrollIntoView());
-    await p.click("#pref-mod-hideAhead + .toggle__track").catch(async () => { await p.evaluate(() => document.getElementById("pref-mod-hideAhead").click()); });
+    await p.click("#pref-mod-hideAhead + .switch__track", { timeout: 2000 }).catch(async () => { await p.evaluate(() => document.getElementById("pref-mod-hideAhead").click()); });
     await p.evaluate(() => { const b = document.getElementById("pref-mod-oneWord"); b.click(); });
     await p.waitForTimeout(300);
     const after = await p.evaluate(async () => ({ map: (await import("/assets/js/profiles.js")).getActive().preferences.modifiers, hide: document.getElementById("pref-mod-hideAhead").checked, note: document.getElementById("settings-mods-note").textContent }));

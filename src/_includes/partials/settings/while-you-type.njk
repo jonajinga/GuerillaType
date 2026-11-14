@@ -1,194 +1,77 @@
 {# ═══════════════════════════ While you type ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3), written
+    with the row macros (partials/settings/row.njk). Most-used first;
+    the rest of Live numbers and of Around the text sits one level
+    down. Every hint has left the page for the guide (partials/guide/
+    settings.md, While you type). -#}
+{% import "partials/settings/row.njk" as row with context %}
 <section class="settings-section" id="while-you-type" aria-labelledby="while-you-type-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="while-you-type-title" tabindex="-1">{{ settingsCopy.title("while-you-type") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("while-you-type") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="live-numbers" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("live-numbers") | safe }}</h3>
+  {{ row.group("live-numbers") }}
+    {{ row.toggle("set-live-wpm") }}
+    {{ row.toggle("pref-showLiveAccuracy") }}
+    {{ row.select("pref-timerStyle") }}
     {# Speed units (plans/parity.md, section 4; util/speed-unit.js). #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-speedUnit">{{ settingsCopy.label("pref-speedUnit") | safe }}</label>
-        <select id="pref-speedUnit" aria-describedby="pref-speedUnit-hint">
-          {{ settingsCopy.options("pref-speedUnit", "wpm") | safe }}
-        </select>
-        <span class="field__hint" id="pref-speedUnit-hint">{{ settingsCopy.hint("pref-speedUnit") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="set-live-wpm-name">{{ settingsCopy.label("set-live-wpm") | safe }}</span><span class="field__hint" id="set-live-wpm-hint">{{ settingsCopy.hint("set-live-wpm") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="set-live-wpm" aria-labelledby="set-live-wpm-name" aria-describedby="set-live-wpm-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-showLiveAccuracy-name">{{ settingsCopy.label("pref-showLiveAccuracy") | safe }}</span><span class="field__hint" id="pref-showLiveAccuracy-hint">{{ settingsCopy.hint("pref-showLiveAccuracy") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showLiveAccuracy" aria-labelledby="pref-showLiveAccuracy-name" aria-describedby="pref-showLiveAccuracy-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-showLiveBurst-name">{{ settingsCopy.label("pref-showLiveBurst") | safe }}</span><span class="field__hint" id="pref-showLiveBurst-hint">{{ settingsCopy.hint("pref-showLiveBurst") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showLiveBurst" aria-labelledby="pref-showLiveBurst-name" aria-describedby="pref-showLiveBurst-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-liveBurst">{{ settingsCopy.label("pref-liveBurst") | safe }}</label>
-        <select id="pref-liveBurst" aria-describedby="pref-liveBurst-hint">
-          {{ settingsCopy.options("pref-liveBurst", "seconds") | safe }}
-        </select>
-        <span class="field__hint" id="pref-liveBurst-hint">{{ settingsCopy.hint("pref-liveBurst") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-showAverage">{{ settingsCopy.label("pref-showAverage") | safe }}</label>
-        <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
-          {{ settingsCopy.options("pref-showAverage", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-showAverage-hint">{{ settingsCopy.hint("pref-showAverage") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-timerStyle">{{ settingsCopy.label("pref-timerStyle") | safe }}</label>
-        <select id="pref-timerStyle">
-          {{ settingsCopy.options("pref-timerStyle") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-timerStyle") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-timerFlash-name">{{ settingsCopy.label("pref-timerFlash") | safe }}</span><span class="field__hint" id="pref-timerFlash-hint">{{ settingsCopy.hint("pref-timerFlash") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-timerFlash" aria-labelledby="pref-timerFlash-name" aria-describedby="pref-timerFlash-hint"><span class="toggle__track"></span></label>
-    </div>
-    {# Readouts and basics (plans/parity.md, section 1, group 1). #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-liveStyle">{{ settingsCopy.label("pref-liveStyle") | safe }}</label>
-        <select id="pref-liveStyle" aria-describedby="pref-liveStyle-hint">
-          {{ settingsCopy.options("pref-liveStyle", "text") | safe }}
-        </select>
-        <span class="field__hint" id="pref-liveStyle-hint">{{ settingsCopy.hint("pref-liveStyle") | safe }}</span>
-      </div>
-    </div>
-    {# The timer and live numbers' color and strength (plans/parity.md,
-       section 12, item 9; util/number-look.js). Kept in the first paint
-       (tt:first-test lc, lo). #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-liveColor">{{ settingsCopy.label("pref-liveColor") | safe }}</label>
-        <select id="pref-liveColor" aria-describedby="pref-liveColor-hint">
-          {{ settingsCopy.options("pref-liveColor", "accent") | safe }}
-        </select>
-        <span class="field__hint" id="pref-liveColor-hint">{{ settingsCopy.hint("pref-liveColor") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-liveFade">{{ settingsCopy.label("pref-liveFade") | safe }}</label>
-        <select id="pref-liveFade" aria-describedby="pref-liveFade-hint">
-          {{ settingsCopy.options("pref-liveFade", "100") | safe }}
-        </select>
-        <span class="field__hint" id="pref-liveFade-hint">{{ settingsCopy.hint("pref-liveFade") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-reportFrequency">{{ settingsCopy.label("pref-reportFrequency") | safe }}</label>
-        <select id="pref-reportFrequency">
-          {{ settingsCopy.options("pref-reportFrequency", "word") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-reportFrequency") | safe }}</span>
-      </div>
-    </div>
-  <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-fpsLimit">{{ settingsCopy.label("pref-fpsLimit") | safe }}</label>
-        <select id="pref-fpsLimit" aria-describedby="pref-fpsLimit-hint">
-          {{ settingsCopy.options("pref-fpsLimit", "0") | safe }}
-        </select>
-        <span class="field__hint" id="pref-fpsLimit-hint">{{ settingsCopy.hint("pref-fpsLimit") | safe }}</span>
-      </div>
-    </div>
-  </details>
-  </div>
+    {{ row.select("pref-speedUnit", { selected: "wpm" }) }}
+    {{ row.opens("live-numbers-more-open", { label: "Advanced", sub: "live-numbers-more" }) }}
+  {{ row.endgroup("live-numbers") }}
 
-  <div class="settings__group settings-group" id="pace-cursor" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("pace-cursor") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("pace-cursor") | safe }}</p>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-paceCaret">{{ settingsCopy.label("pref-paceCaret") | safe }}</label>
-        <select id="pref-paceCaret">
-          {{ settingsCopy.options("pref-paceCaret") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-paceCaret") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-paceCaretWpm-row">
-      <div class="field">
-        <label for="pref-paceCaretWpm">{{ settingsCopy.label("pref-paceCaretWpm") | safe }}</label>
-        <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric" data-speed-input>
-      </div>
-    </div>
+  {{ row.group("pace-cursor") }}
+    {{ row.select("pref-paceCaret") }}
+    {{ row.number("pref-paceCaretWpm", { min: 5, max: 300, step: 1, value: 60, speed: true, row: 'id="pref-paceCaretWpm-row"' }) }}
     {# The tag a "best among runs with a tag" pace cursor measures. The
        options are the result tags (engine/social.js TAGS), filled in by
        settings-boot.js. #}
-    <div class="settings__row" id="pref-paceCaretTag-row" hidden>
-      <div class="field">
-        <label for="pref-paceCaretTag">{{ settingsCopy.label("pref-paceCaretTag") | safe }}</label>
-        <select id="pref-paceCaretTag" aria-describedby="pref-paceCaretTag-hint"></select>
-        <span class="field__hint" id="pref-paceCaretTag-hint">{{ settingsCopy.hint("pref-paceCaretTag") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-paceCaretStyle">{{ settingsCopy.label("pref-paceCaretStyle") | safe }}</label>
-        <select id="pref-paceCaretStyle" aria-describedby="pref-paceCaretStyle-hint">
-          {{ settingsCopy.options("pref-paceCaretStyle", "line") | safe }}
-        </select>
-        <span class="field__hint" id="pref-paceCaretStyle-hint">{{ settingsCopy.hint("pref-paceCaretStyle") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-paceRepeat-name">{{ settingsCopy.label("pref-paceRepeat") | safe }}</span><span class="field__hint" id="pref-paceRepeat-hint">{{ settingsCopy.hint("pref-paceRepeat") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+    {% call row.select("pref-paceCaretTag", { row: 'id="pref-paceCaretTag-row" hidden' }) %}{% endcall %}
+    {{ row.select("pref-paceCaretStyle", { selected: "line" }) }}
+    {{ row.toggle("pref-paceRepeat") }}
+  {{ row.endgroup("pace-cursor") }}
 
-  <div class="settings__group settings-group" id="around-the-text" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("around-the-text") | safe }}</h3>
-    <div class="settings__row">
-      <span><span id="pref-hideUI-name">{{ settingsCopy.label("pref-hideUI") | safe }}</span><span class="field__hint" id="pref-hideUI-hint">{{ settingsCopy.hint("pref-hideUI") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-hideUI" aria-labelledby="pref-hideUI-name" aria-describedby="pref-hideUI-hint"><span class="toggle__track"></span></label>
+  {#- Test bar (S9): one list where Hide UI and Hide the mode bar were
+      two switches. The two hidden boxes are those controls, kept under
+      their ids as aliases that hold the same two preferences; pages/
+      settings-typing.js sets them from the list (decision 2). -#}
+  {{ row.group("around-the-text") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="pref-testBar">{{ settingsCopy.label("pref-testBar") | safe }}</label>
+      <select id="pref-testBar">
+        {{ settingsCopy.options("pref-testBar", "shown", 8) | safe }}
+      </select>
+      <input type="checkbox" id="pref-hideUI" data-alias-of="pref-testBar" hidden>
+      <input type="checkbox" id="pref-hideToolbar" data-alias-of="pref-testBar" hidden>
     </div>
-    <div class="settings__row">
-      <span><span id="pref-autoScroll-name">{{ settingsCopy.label("pref-autoScroll") | safe }}</span><span class="field__hint" id="pref-autoScroll-hint">{{ settingsCopy.hint("pref-autoScroll") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-autoScroll" aria-labelledby="pref-autoScroll-name" aria-describedby="pref-autoScroll-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-capsLockWarning-name">{{ settingsCopy.label("pref-capsLockWarning") | safe }}</span><span class="field__hint" id="pref-capsLockWarning-hint">{{ settingsCopy.hint("pref-capsLockWarning") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-focusWarning-name">{{ settingsCopy.label("pref-focusWarning") | safe }}</span><span class="field__hint" id="pref-focusWarning-hint">{{ settingsCopy.hint("pref-focusWarning") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-focusWarning" aria-labelledby="pref-focusWarning-name" aria-describedby="pref-focusWarning-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-showKeyTips-name">{{ settingsCopy.label("pref-showKeyTips") | safe }}</span><span class="field__hint" id="pref-showKeyTips-hint">{{ settingsCopy.hint("pref-showKeyTips") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showKeyTips" aria-labelledby="pref-showKeyTips-name" aria-describedby="pref-showKeyTips-hint" checked><span class="toggle__track"></span></label>
-    </div>
-  <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
-    <div class="settings__row">
-      <span><span id="pref-hideToolbar-name">{{ settingsCopy.label("pref-hideToolbar") | safe }}</span><span class="field__hint" id="pref-hideToolbar-hint">{{ settingsCopy.hint("pref-hideToolbar") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-showTicker-name">{{ settingsCopy.label("pref-showTicker") | safe }}</span><span class="field__hint" id="pref-showTicker-hint">{{ settingsCopy.hint("pref-showTicker") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showTicker" aria-labelledby="pref-showTicker-name" aria-describedby="pref-showTicker-hint"><span class="toggle__track"></span></label>
-    </div>
-  </details>
-  </div>
+    {{ row.toggle("pref-capsLockWarning") }}
+    {{ row.toggle("pref-autoScroll") }}
+    {{ row.opens("around-more-open", { label: "Advanced", sub: "around-more" }) }}
+  {{ row.endgroup("around-the-text") }}
+
+  {#- ───────── one level down ───────── -#}
+  {{ row.subpage("live-numbers-more", "Live numbers") }}
+    {{ row.group("live-numbers-advanced") }}
+      {{ row.toggle("pref-showLiveBurst") }}
+      {{ row.select("pref-liveBurst", { selected: "seconds" }) }}
+      {{ row.select("pref-showAverage", { selected: "off" }) }}
+      {{ row.toggle("pref-timerFlash") }}
+      {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+      {{ row.select("pref-liveStyle", { selected: "text" }) }}
+      {# The timer and live numbers' color and strength (plans/parity.md,
+         section 12, item 9; util/number-look.js). Kept in the first paint
+         (tt:first-test lc, lo). #}
+      {{ row.select("pref-liveColor", { selected: "accent" }) }}
+      {{ row.select("pref-liveFade", { selected: "100" }) }}
+      {{ row.select("pref-reportFrequency", { selected: "word" }) }}
+      {{ row.select("pref-fpsLimit", { selected: "0" }) }}
+    {{ row.endgroup("live-numbers-advanced") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("around-more", "Around the text") }}
+    {{ row.group("around-advanced") }}
+      {{ row.toggle("pref-focusWarning") }}
+      {{ row.toggle("pref-showKeyTips", { checked: true }) }}
+      {{ row.toggle("pref-showTicker") }}
+    {{ row.endgroup("around-advanced") }}
+  {{ row.endsubpage() }}
 </section>

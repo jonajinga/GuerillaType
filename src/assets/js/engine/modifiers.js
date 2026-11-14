@@ -148,6 +148,27 @@ export const MODIFIER_IDS = MODIFIERS.map((m) => m.id);
 const BY_ID = new Map(MODIFIERS.map((m) => [m.id, m]));
 export const modifierById = (id) => BY_ID.get(id) || null;
 
+/* The six groups of the picker, in its order (plans/quiet.md, S6): one
+   picker, beside a test and in Settings, lists the modifiers under
+   these headings, by name. `tests` says which tests a group changes,
+   for the guide, which prints every hint above in a loop. `footnote`
+   is the one line a group keeps under its rows: only Motion has one,
+   its warning (notes/modifiers.md). */
+const EVERY_TEST = "For every test in the test bar.";
+export const MODIFIER_GROUPS = [
+  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. A quote keeps its own words.", footnote: null },
+  { kind: "view", title: "The view", tests: EVERY_TEST, footnote: null },
+  { kind: "motion", title: "Motion", tests: EVERY_TEST,
+    footnote: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. None moves while your device is set to reduce motion." },
+  { kind: "listen", title: "Listening", tests: EVERY_TEST, footnote: null },
+  /* "The keys", with the keys between the words, once the held modifiers
+     come (release 16). */
+  { kind: "layout", title: "The layout", tests: EVERY_TEST, footnote: null },
+  { kind: "run", title: "The run", tests: EVERY_TEST, footnote: null },
+];
+/* What the picker says under its groups, beside a test and in Settings. */
+export const MODIFIERS_NOTE = "A run with a modifier on is labeled with it and sets no personal best.";
+
 /* Pairs that cannot be on together, because one undoes the other or
    together they would hide every word. Turning one on turns the other
    off, and the page says so (clashText). */

@@ -728,30 +728,29 @@ for (const path of ["/", "/practice/"]) {
       legends: [...d.querySelectorAll("legend")].map((l) => l.textContent.trim()) };
   });
   chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus, "O. one click opens a dialog named Test rules, with focus inside it", JSON.stringify(dlg));
-  /* Six switches for the assists and strict space, and six boxes for
-     the kinds of practice difficulty and the minimums also apply to
-     (the owner's decision of 2 November 2026; check-rules-scope); and
-     the input extras' Delete on error (three choices) and Capitals
-     (opposite-hand Shift, one switch). */
-  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Delete on error", "Capitals", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) && dlg.boxes === 13 && dlg.radios === 15 && dlg.nums === 3,
-    "O. holding the assists, difficulty, mistakes, delete on error, capitals, backspace, the minimums, where they apply in practice, and strict space", JSON.stringify(dlg));
-  await p.click('#tt-rules-dialog input[name="forgiveErrors"] + .toggle__track');
-  const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector("[data-rules-now]").textContent }));
-  chk(saved.prefs.forgiveErrors === true && saved.now === "assisted", "O. a switch writes the profile at once, and the dialog says the new level", JSON.stringify({ f: saved.prefs.forgiveErrors, now: saved.now }));
+  /* Five levels as one choice, and Customize (plans/quiet.md, S7): the
+     rules behind a level have one home, Typing test in Settings
+     (check-rules-scope G). */
+  const customize = await p.evaluate(() => { const a = document.getElementById("tt-rules-customize"); return a ? a.getAttribute("href") : null; });
+  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Level"]) && dlg.boxes === 0 && dlg.radios === 5 && dlg.nums === 0 && customize === "/settings/#typing-test",
+    "O. holding the five levels as one choice, and Customize, which leads to Typing test in Settings", JSON.stringify([dlg, customize]));
+  await p.click('#tt-rules-dialog input[name="level"][value="strict"]');
+  const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector('#tt-rules-dialog input[name="level"]:checked').value }));
+  chk(saved.prefs.oppositeShift === true && saved.now === "strict", "O. a level writes the rules behind it to the profile at once", JSON.stringify({ s: saved.prefs.oppositeShift, now: saved.now }));
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
-  await settled(p, () => window.__tt && window.__tt.forgiveErrors === true);
-  const after = await p.evaluate(() => ({ word: document.getElementById("tt-rules").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label"), forgive: window.__tt.forgiveErrors, target: window.__tt.target }));
-  chk(after.word === "assisted" && after.name === "Test rules: assisted" && after.forgive, "O. Escape closes it, the button says assisted, and the test runs with the assist", JSON.stringify(after));
+  await settled(p, () => window.__tt && window.__tt.oppositeShift === true);
+  const after = await p.evaluate(() => ({ word: document.getElementById("tt-rules").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label"), shift: window.__tt.oppositeShift, target: window.__tt.target }));
+  chk(after.word === "strict" && after.name === "Test rules: strict" && after.shift, "O. Escape closes it, the button says strict, and the test runs under the level", JSON.stringify(after));
   chk(after.target === before, "O. the test had not begun, so it keeps its words");
   // The keyboard: arrows inside a group, Escape back to the button.
   await p.focus("#tt-rules");
   await p.keyboard.press("Enter");
   await p.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
-  await p.focus('#tt-rules-dialog input[name="difficulty"][value="normal"]');
+  await p.focus('#tt-rules-dialog input[name="level"][value="strict"]');
   await p.keyboard.press("ArrowDown");
-  const arrow = await p.evaluate(async () => ({ focus: document.activeElement.value, checked: document.querySelector('#tt-rules-dialog input[name="difficulty"]:checked').value, pref: (await import("/assets/js/profiles.js")).getActive().preferences.difficulty }));
-  chk(arrow.focus === "expert" && arrow.checked === "expert" && arrow.pref === "expert", "O. Down moves to the next choice in a group, chooses it and writes it", JSON.stringify(arrow));
+  const arrow = await p.evaluate(async () => ({ focus: document.activeElement.value, checked: document.querySelector('#tt-rules-dialog input[name="level"]:checked').value, pref: (await import("/assets/js/profiles.js")).getActive().preferences.difficulty }));
+  chk(arrow.focus === "expert" && arrow.checked === "expert" && arrow.pref === "expert", "O. Down moves to the next level, chooses it and writes it", JSON.stringify(arrow));
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
   await p.waitForTimeout(500);
@@ -762,7 +761,7 @@ for (const path of ["/", "/practice/"]) {
   await p.route("**/assets/js/**", (r) => r.abort());
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   const early = await p.evaluate(() => ({ word: document.getElementById("tt-rules-word").textContent, name: document.getElementById("tt-rules").getAttribute("aria-label") }));
-  chk(early.word === "assisted" && early.name === "Test rules: assisted", "O. the first paint names the rule level, before any module loads", JSON.stringify(early));
+  chk(early.word === "expert" && early.name === "Test rules: expert", "O. the first paint names the rule level, before any module loads", JSON.stringify(early));
   await p.unroute("**/assets/js/**");
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
@@ -777,8 +776,8 @@ for (const path of ["/", "/practice/"]) {
      the changed count comes last. */
   await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#test-behaviour");
-  const set = await p.evaluate(() => ({ forgive: document.getElementById("pref-forgiveErrors").checked, diff: document.getElementById("pref-difficulty").value }));
-  chk(set.forgive && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));
+  const set = await p.evaluate(() => ({ shift: document.getElementById("pref-oppositeShift").checked, diff: document.getElementById("pref-difficulty").value }));
+  chk(!set.shift && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));
   chk(errs.length === 0, "O. no page errors", errs.join(" | "));
   await ctx.close();
 }
