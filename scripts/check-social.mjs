@@ -353,6 +353,7 @@ try {
 
   await page.goto(`${B}/read/?quote=${q1}`, { waitUntil: "load" });
   await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 });
+  await page.click(".reader__more");
   await page.click(".reader__quote-marks [data-quote-fav]");
   pF = await profileOf(page);
   chk(pF.favorites.map((f) => f.id).join() === q2, "un-favouriting takes it off the list", JSON.stringify(pF.favorites));
@@ -363,6 +364,7 @@ try {
   // With no favourites at all, the source says so and still serves a quote.
   await page.goto(`${B}/read/?quote=${q2}`, { waitUntil: "load" });
   await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 });
+  await page.click(".reader__more");
   await page.click(".reader__quote-marks [data-quote-fav]");
   await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });
