@@ -194,7 +194,9 @@ if (B) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  /* A resource that does not load is not the page's error: with
+     accounts on, the account service is not running here. */
+  p.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 200)); });
 
   /* A real run: one swapped pair, left in. */
   await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
