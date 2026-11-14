@@ -2,8 +2,10 @@
    1 November 2026: a calm list, not a table): one row per piece, in the
    HTML. A row is the piece's title, linked to the practice page ready to
    type (plans/quiet.md, section 7, answer 4), one quiet line under it
-   (an idiom's meaning, a parable's source, a poem's poet and year), a
-   space kept for its marks, and Read, which opens the piece's own page,
+   (an idiom's meaning, a parable's source, a poem's poet and year; a
+   poem's and a parable's line ends with its typing time, as the lists of
+   books, stories and speeches do, partials/time.njk: the owner's answer
+   of 14 November 2026, plans/boards.md), a space kept for its marks, and Read, which opens the piece's own page,
    where saving and sharing are.
 
    Above it, the list controls every list page shares
@@ -14,6 +16,7 @@
    Expects `lib`: { kind, search, label, random }. The way to suggest a
    piece is in the guide (plans/quiet.md, section 7, answer 4). #}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
 {% if lib.kind == "poem" %}{% set items = poems %}{% set dir = "poetry" %}{% set noun = "poems" %}{% set one = "poem" %}
 {% elif lib.kind == "idiom" %}{% set items = idioms %}{% set dir = "idioms" %}{% set noun = "idioms" %}{% set one = "idiom" %}
 {% else %}{% set items = parables %}{% set dir = "parables" %}{% set noun = "parables" %}{% set one = "parable" %}{% endif %}
@@ -31,7 +34,7 @@
 {%- set cfg = { key: lib.kind, one: one, many: noun, search: lib.label, placeholder: lib.label, searchId: "corpus-search", countId: "corpus-count", total: items.length,
   filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
   random: { id: "corpus-random", label: lib.random, tip: "Type one picked at random from the ones shown" } } %}
-{% call lc.bar(cfg) %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
+{% call lc.bar(cfg) %}{% if lib.kind != "idiom" %}{{ time.basis() }}{% endif %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
 
 <div class="lib-list-host lc-results" data-corpus-kind="{{ lib.kind }}" id="corpus-root" data-lc-results>
   {{ lc.wait(cfg) }}
@@ -47,7 +50,8 @@
         {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true, "parable:" + it.id) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else 'pid' }}={{ it.id }}&amp;from={{ lib.kind }}">{{ title }}</a>
-          {%- if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
+          {%- if lib.kind == "idiom" %}{% if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
+          {%- else %}<p class="lib-item__line">{% if line %}{{ line }} · {% endif %}{{ time.type(it.text | length) }}</p>{% endif %}
         </div>
         <span class="lib-item__marks"></span>
         <a class="btn btn--small lib-item__type" href="/{{ dir }}/{{ it.id }}/" aria-describedby="t-{{ it.id }}">Read</a>
