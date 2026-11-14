@@ -8,10 +8,10 @@
      B. Signed in (a stored session, as the head reads it), the same
         button shows its other icon and the sign-in icon is gone, and the
         button does not move.
-     C. Compete is a section of the header with Leaderboards, Ranked run
-        and Daily ranked run; You no longer lists them; the phone's
-        bottom bar still has its five tabs.
-     D. /leaderboards/ and a ranked address belong to Compete.
+     C. Compete is a section of the header with Leaderboards, Ranked runs
+        and Site totals; You no longer lists them; the phone's bottom bar
+        still has its five tabs.
+     D. /leaderboards/, /ranked/ and a ranked address belong to Compete.
    Accounts OFF: no button, no Compete, no Account row.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
@@ -96,13 +96,13 @@ if (!ON) {
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} a`)].map((a) => a.textContent.trim());
     return { compete: links("compete"), you: links("you"), button: !!document.querySelector('[data-section="compete"] [data-section-button]'), tabs: [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab) };
   });
-  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked run", "Daily ranked run", "Site totals"]), "Compete is in the bar with its four links (Site totals since release 19)", JSON.stringify(c.compete));
+  chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked runs", "Site totals"]), "Compete is in the bar with its three links (Site totals since release 19; one Ranked runs row since the quiet sweep)", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();
 
   console.log("\nD. the section a page belongs to");
-  chk(sectionOf("/leaderboards/") === "compete" && sectionOf("/practice/", "?ranked=time-15") === "compete" && sectionOf("/practice/", "?ranked=daily") === "compete", "the boards and ranked runs are Compete's");
+  chk(sectionOf("/leaderboards/") === "compete" && sectionOf("/ranked/") === "compete" && sectionOf("/practice/", "?ranked=time-15") === "compete" && sectionOf("/practice/", "?ranked=daily") === "compete", "the boards and ranked runs are Compete's");
   chk(sectionOf("/stats/") === "you" && sectionOf("/practice/", "") === "practice", "Stats stays You's and the practice page Practice's");
 }
 

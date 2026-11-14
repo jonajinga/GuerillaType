@@ -7,14 +7,15 @@
 
    What a ranked run is, and why each rule exists:
 
-   - The text comes from the server. The person presses Start; only then
-     is a ticket asked for (POST /lb/ticket), and its seed builds the text
-     (engine/ranked.js rankedText). Asking on page load would start the
-     ticket's ten minutes while the person is still reading the page,
-     and the server checks that a run is no longer than the time since
-     its ticket. Every new run, including Restart and "Another ranked
-     run", asks for a new ticket, because a ticket's text typed twice is
-     a rehearsed run.
+   - The text comes from the server. A tap on a row of the Ranked runs
+     page (src/ranked.njk) opens this address, and the run begins at
+     once (plans/quiet.md, section 7, answer 3): a ticket is asked for
+     (POST /lb/ticket), and its seed builds the text (engine/ranked.js
+     rankedText). There is no Start panel to read first, so the ticket's
+     ten minutes are the run's own; the rules are in the guide, behind
+     the Ranked runs page's information button. Every new run, including
+     Restart and "Another ranked run", asks for a new ticket, because a
+     ticket's text typed twice is a rehearsed run.
 
    - Default settings, whatever the person's own are (lb/boards.js
      RANKED_ENGINE over engine/ranked.js RANKED_PREFS). The board
@@ -35,7 +36,7 @@
    - Signed out, nothing is requested at all. The account module answers
      "signed out" from this browser's own storage without a request
      (account.js, promise 1), and the page says ranked runs need an
-     account and offers the ordinary test. */
+     account and offers Sign in and the ordinary test. */
 
 import { boardSpec, rankedText, useRankedWords, hasRankedWords, yearText } from "../engine/ranked.js";
 import { boardName, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
@@ -60,7 +61,8 @@ function ordinaryUrl(spec) {
         nextText()               Promise<string | null>: the text, once a
                                  ticket is in hand; null when this person
                                  cannot play ranked here (the panel says
-                                 why)
+                                 why). A refused ticket is said on the
+                                 panel, with Try again.
         started(engine)          the run is on the surface
         decorateResults(el, r, { stopped })
                                  the Submit block on the results card */
@@ -73,18 +75,16 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
   let account = null;       // the account module, once loaded
   let api = null;           // net/lb-api.js, once loaded
 
-  /* The panel above the surface: the Start button, or the reason there
-     is none. One element, rewritten for each state. */
+  /* The panel where the surface will be, shown only when there is no
+     run to type: no accounts in this build, signed out, or a refused
+     ticket. One title, one sentence, and the next step. One element,
+     rewritten for each state, just before the surface. */
   const panel = document.createElement("section");
   panel.id = "tt-ranked";
   panel.className = "ranked-panel";
+  panel.hidden = true;
   panel.setAttribute("aria-labelledby", "tt-ranked-title");
   stage.parentNode.insertBefore(panel, stage);
-
-  const title = `${boardName(board)}, ranked`;
-  const dailyLine = spec.daily
-    ? " Everyone types the same text today (the day is UTC), and the board starts again tomorrow."
-    : "";
 
   function show(html) {
     panel.innerHTML = html;
@@ -98,9 +98,8 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
        avoids promising that it ever will: whether accounts are switched
        on is the owner's call, made per deployment. */
     show(`
-      <p class="ranked-panel__eyebrow">Ranked run</p>
       <h2 class="ranked-panel__title" id="tt-ranked-title">Ranked runs are not available here</h2>
-      <p class="ranked-panel__body">Leaderboards are not part of this version of the site. The ordinary test is the same length and keeps your bests on this device.</p>
+      <p class="ranked-panel__body">Leaderboards are not part of this version of the site.</p>
       <p class="ranked-panel__actions">
         <a class="btn btn--primary" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">Take the ordinary test</a>
       </p>`);
@@ -108,27 +107,23 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
 
   function paintSignedOut() {
     show(`
-      <p class="ranked-panel__eyebrow">Ranked run</p>
       <h2 class="ranked-panel__title" id="tt-ranked-title">Ranked runs need an account</h2>
-      <p class="ranked-panel__body">A ranked run is typed against a text the server picks, and the server replays its keystrokes before the run reaches a board, so it has to know whose run it is. Signing in is optional, and nothing else on this site needs it.</p>
+      <p class="ranked-panel__body">The server replays each ranked run before it reaches a board, so it has to know whose run it is.</p>
       <p class="ranked-panel__actions">
-        <a class="btn btn--primary" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">Take the ordinary test</a>
-        <a class="btn" id="tt-ranked-signin" href="/settings/#account-card">Sign in</a>
-        <a class="btn btn--ghost" href="/leaderboards/">See the leaderboards</a>
+        <a class="btn btn--primary" id="tt-ranked-signin" href="/settings/#account-card">Sign in</a>
+        <a class="btn" id="tt-ranked-ordinary" href="${ordinaryUrl(spec)}">Ordinary test</a>
       </p>`);
   }
 
-  function paintStart(note) {
+  /* A ticket the server refused (an account under a day old, too many
+     requests, no connection): why, and Try again. */
+  function paintRefused(note) {
     show(`
-      <p class="ranked-panel__eyebrow">Ranked run</p>
-      <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(title)}</h2>
-      <p class="ranked-panel__body">The server picks the text when you press Start, and the run uses the default settings, whatever yours are.${dailyLine} There is no pause. Esc or End test ends the run, and a run ended early cannot be submitted.</p>
-      <p class="ranked-panel__body">Nothing is sent when the run ends. To put it on the board, press Submit on the results card: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay.</p>
-      ${note ? `<p class="ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>` : ""}
+      <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(boardName(board))}, ranked</h2>
+      <p class="ranked-panel__body ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>
       <p class="ranked-panel__actions">
-        <button type="button" class="btn btn--primary" id="tt-ranked-start">Start ranked run</button>
-        <a class="btn" href="${ordinaryUrl(spec)}">Ordinary test instead</a>
-        <a class="btn btn--ghost" href="/leaderboards/?board=${encodeURIComponent(board)}">See the board</a>
+        <button type="button" class="btn btn--primary" id="tt-ranked-start">Try again</button>
+        <a class="btn" href="${ordinaryUrl(spec)}">Ordinary test</a>
       </p>`);
   }
 
@@ -140,7 +135,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
 
   /* Signed in, signed out, or no accounts in this build. Resolved
      afresh for every run, so signing out in another tab is noticed at
-     the next Start rather than at Submit. */
+     the next run rather than at Submit. */
   async function signedIn() {
     if (!apiTagged()) return null;
     if (!account) {
@@ -155,23 +150,26 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     return api;
   }
 
-  /* Wait for Start, ask for a ticket, return the text. A refused ticket
+  /* Ask for a ticket at once and return the text. A refused ticket
      (account under a day old, rate limit, network) is said on the panel
-     and the person can press Start again. */
+     and the person can press Try again. */
   async function nextText() {
     ticket = null;
     text = "";
+    /* No surface until the server's text is in: the words the page
+       opened with are not this run's. */
+    show(`<p class="ranked-panel__status" role="status">Starting…</p>`);
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
-    let note = "";
-    for (;;) {
-      paintStart(note);
-      const startBtn = panel.querySelector("#tt-ranked-start");
-      try { startBtn.focus({ preventScroll: true }); } catch {}
-      await new Promise((resolve) => startBtn.addEventListener("click", resolve, { once: true }));
-      startBtn.disabled = true;
-      startBtn.textContent = "Starting…";
+    for (let tries = 0; ; tries++) {
+      if (tries) {
+        const again = panel.querySelector("#tt-ranked-start");
+        try { again.focus({ preventScroll: true }); } catch {}
+        await new Promise((resolve) => again.addEventListener("click", resolve, { once: true }));
+        again.disabled = true;
+        again.textContent = "Starting…";
+      }
       try {
         const lb = await loadApi();
         const t = await lb.getTicket(board);
@@ -187,7 +185,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         return text;
       } catch (err) {
         if (err && err.code === "unauthenticated") { paintSignedOut(); return null; }
-        note = errorText(err);
+        paintRefused(errorText(err));
       }
     }
   }
@@ -281,7 +279,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     if (next && /Next test/.test(next.textContent)) {
       next.textContent = "Another ranked run";
       next.closest(".btn").setAttribute("aria-label", "Another ranked run");
-      next.closest(".btn").dataset.tip = "A new ranked run: the server picks a new text when you press Start.";
+      next.closest(".btn").dataset.tip = "A new ranked run, on a new text from the server.";
     }
   }
 

@@ -1,28 +1,8 @@
 /* ── Leaderboards (M5) ──────────────────────────────────────────
-   Two surfaces share this file: the /leaderboards/ page, and the two
-   blocks ranked mode adds to /practice/ (the Start panel above the
-   surface and the Submit block on the results card). */
-
-/* The practice page's ranked panel, where the surface will be. */
-.ranked-panel{
-  max-width:880px;margin:var(--space-5) auto;padding:var(--space-5);
-  border:1px solid var(--rule);background:transparent;
-}
-.ranked-panel[hidden]{display:none}
-.ranked-panel__eyebrow,.ranked-result__eyebrow{
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin:0 0 .35rem;font-weight:600;text-transform:none;letter-spacing:normal}
-.ranked-panel__title{margin:0 0 var(--space-3)}
-.ranked-panel__body{color:var(--fg-1);max-width:62ch;margin:0 0 var(--space-3);line-height:1.5}
-.ranked-panel__note{color:var(--fg-0);border-left:3px solid var(--bad);padding-left:.6em;max-width:62ch;margin:0 0 var(--space-3)}
-.ranked-panel__actions,.ranked-result__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
-
-/* The Submit block, first thing on a ranked run's card. */
-.ranked-result{
-  border:1px solid var(--rule);padding:var(--space-4);margin:var(--space-4) 0;
-}
-.ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
-.ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
-.ranked-result__verdict[data-accepted="0"]{color:var(--fg-0);border-left:3px solid var(--bad);padding-left:.6em}
+   The /leaderboards/ page and the Ranked runs page (/ranked/). What
+   ranked mode adds to /practice/ (its panel and the Submit block on the
+   results card) is in pages/practice.css, the practice page's own
+   sheet. */
 
 /* The page (plans/quiet.md, P4 to P6; src/leaderboards.njk). The title,
    the board's segmented control, the buttons, the information button,
@@ -42,8 +22,6 @@
 .lb__filter{display:flex;gap:var(--space-2);margin-bottom:var(--space-2)}
 .lb__filters{flex:1 1 auto;width:auto;max-width:24rem}
 .lb .lb__lang{flex:0 1 auto;width:auto;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto;padding-block:0;border:0;border-radius:var(--radius);background-color:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
-.lb__gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
-.lb__gate p{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 .lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 
 /* The board's name or day, how many are on it, and the reset. */
@@ -143,3 +121,15 @@
 .lb-report__reasons{border:0;padding:0;margin:var(--space-3) 0;display:grid;gap:var(--space-2)}
 .lb-report__reasons label{display:flex;gap:var(--space-2);align-items:center;min-height:44px;cursor:pointer}
 .lb-report__note{color:var(--fg-2);font-size:var(--fs-200);max-width:52ch}
+
+/* The Ranked runs page (/ranked/, src/ranked.njk): the section pages'
+   column, and a grouped list whose row is the run (its target is the
+   whole row, .glist__hit) with the board as a quiet link at the right,
+   above that target and 44 px of its own. */
+.ranked{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
+.ranked__run{flex:1 1 auto;display:flex;align-items:center;min-width:0;color:inherit;text-decoration:none}
+.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}
+.ranked__run:focus-visible{outline:none}
+.ranked__row:has(.ranked__run:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.ranked__board{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-target);min-height:var(--tap-target);margin:-6px calc(-1 * var(--space-2)) -6px 0;padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-2);font-size:var(--fs-200);text-decoration:none}
+.ranked__board:hover,.ranked__board:focus-visible{color:var(--fg-0);background:var(--bg-2);text-decoration:none}

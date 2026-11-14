@@ -183,7 +183,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];

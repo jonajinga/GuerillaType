@@ -12,12 +12,15 @@
    ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8796):
      This half starts the real Worker (`wrangler dev`, local D1 and R2 in
      a throwaway directory) and drives the real pages against it.
-     B. A signed-out visitor: the leaderboards page asks for nothing
-        until "Show the boards" is pressed, and then makes one public
-        board request with no cookie; ranked mode says it needs an
-        account and asks for nothing at all.
-     C. A new account is refused a ticket (under 24 hours old) and the
-        panel says why. The account is then made old enough by editing
+     B. A signed-out visitor: the leaderboards page loads the board on
+        open, with one public board request and no cookie, and no
+        button stands in the way (plans/quiet.md, section 7, answer 2);
+        the Ranked runs page lists the five runs, asks for nothing, and
+        says a ranked run needs an account; ranked mode says so too,
+        offers Sign in and the ordinary test, and asks for nothing.
+     C. A new account opens a ranked run and is refused a ticket (under
+        24 hours old) at once, with no Start to press first, and the
+        panel says why and offers Try again. The account is then made old enough by editing
         its row in the local D1 directly:
           wrangler d1 execute guerillatype --local --persist-to <dir>
             --command "UPDATE users SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = '<id>'"
@@ -41,9 +44,10 @@
         first: no dialog opens over another); the Friends filter shows
         nobody else; Follow follows; Block hides the first account's
         entries for the second.
-     J. Signed out again: after "Show the boards", the entries are there,
-        with Watch and Follow but without Report or Block, and Follow
-        leads to Sign in.
+     J. Signed out again: the entries are there on open, with Watch and
+        Follow but without Report or Block, and Follow leads to Sign in.
+        Signed in, the Ranked runs page shows each run's best and place,
+        and a tap on a row starts the run.
      K. Remove my entries takes every entry and proof down.
 
    Usage: node scripts/check-leaderboards.mjs   (needs _site served; BASE_URL)
@@ -241,14 +245,13 @@ function ageAccount(id) {
   return r.status === 0 ? null : (r.stdout || "") + (r.stderr || "");
 }
 
-/* Start a ranked run: open the page, press Start, wait for the ticket
+/* Start a ranked run: open its address, and the run asks for its ticket
+   at once (no Start panel since the quiet sweep); wait for the ticket
    and the surface. Returns the ticket the page received. */
 async function startRanked(page, board) {
-  await page.goto(`${B}/practice/?ranked=${board}`, { waitUntil: "load" });
-  await page.waitForSelector("#tt-ranked-start", { timeout: 15000 });
   const [res] = await Promise.all([
-    page.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST"),
-    page.click("#tt-ranked-start"),
+    page.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
+    page.goto(`${B}/practice/?ranked=${board}`, { waitUntil: "load" }),
   ]);
   const ticket = await res.json();
   await page.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 });
@@ -288,24 +291,39 @@ try {
   let anonApi = [];
   ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push({ m: r.method(), p: new URL(r.url()).pathname + new URL(r.url()).search, cookie: r.headers().cookie || "" }); });
   await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
-  await ap.waitForTimeout(900);
-  const gate = await ap.evaluate(() => ({ gate: !document.getElementById("lb-gate").hidden, board: !document.getElementById("lb-board").hidden, text: document.getElementById("lb-gate").textContent }));
-  chk(gate.gate && !gate.board, "the leaderboards page shows the gate, not a board");
-  chk(anonApi.length === 0, "and has asked the API for nothing", anonApi.map((x) => x.p).join(", "));
-  chk(/carries no cookie and nothing about you/.test(gate.text), "the gate says what pressing it sends");
-  await ap.click("#lb-show");
   await ap.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
-  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === "/lb/time-15", "pressing Show the boards makes one public board request", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
+  await ap.waitForTimeout(600);
+  chk(await ap.evaluate(() => !document.getElementById("lb-gate") && !document.getElementById("lb-show")), "the leaderboards page has no button in front of the board");
+  chk(anonApi.length === 1 && anonApi[0].m === "GET" && anonApi[0].p === "/lb/time-15", "opening it makes one public board request", anonApi.map((x) => `${x.m} ${x.p}`).join(", "));
   chk(anonApi.length === 1 && !anonApi[0].cookie, "with no cookie on it");
   chk(await ap.evaluate(() => /Nobody is on this board yet/.test(document.getElementById("lb-empty").textContent) && !document.getElementById("lb-empty").hidden), "an empty board says so");
   chk(await ap.evaluate(() => document.getElementById("lb-filters").hidden && document.getElementById("lb-mine").hidden), "no friends filter and no Remove my entries while signed out");
 
+  /* The Ranked runs page: five rows, each a run with its board beside
+     it; signed out it asks for nothing and says an account is needed. */
+  anonApi = [];
+  await ap.goto(B + "/ranked/", { waitUntil: "load" });
+  await ap.waitForTimeout(900);
+  const rk = await ap.evaluate(() => ({
+    runs: [...document.querySelectorAll(".ranked__run")].map((a) => [a.textContent.trim(), a.getAttribute("href")]),
+    boards: [...document.querySelectorAll(".ranked__board")].map((a) => a.getAttribute("href")),
+    reset: (document.querySelector("[data-ranked-reset]") || {}).textContent || "",
+    signedOut: !document.getElementById("ranked-signed-out").hidden,
+    values: [...document.querySelectorAll("[data-ranked-value]")].filter((v) => !v.hidden).length,
+    info: (document.querySelector(".page-title .info-btn") || {}).getAttribute?.("href") || "",
+  }));
+  chk(JSON.stringify(rk.runs.map((r) => r[1])) === JSON.stringify(["/practice/?ranked=time-15", "/practice/?ranked=time-60", "/practice/?ranked=words-50", "/practice/?ranked=daily", "/practice/?ranked=year"]), "the Ranked runs page lists the five runs, each row a link that starts one", JSON.stringify(rk.runs));
+  chk(rk.boards.length === 5 && rk.boards[0] === "/leaderboards/?board=time-15", "each row has its board as a link of its own", rk.boards.join(" "));
+  chk(/^Resets in (\d+ h )?\d+ min$/.test(rk.reset), "the daily row says when its board resets", rk.reset);
+  chk(rk.info === "/guide/#ranked-runs", "the rules are in the guide, behind the information button", rk.info);
+  chk(rk.signedOut && rk.values === 0 && anonApi.length === 0, "signed out, it shows no values, says an account is needed, and asks the API for nothing", anonApi.map((x) => x.p).join(", "));
+
   anonApi = [];
   await ap.goto(B + "/practice/?ranked=words-50", { waitUntil: "load" });
-  await ap.waitForSelector("#tt-ranked", { timeout: 15000 });
+  await ap.waitForSelector("#tt-ranked-signin", { timeout: 15000 });
   await ap.waitForTimeout(600);
   const sp = await ap.evaluate(() => ({ text: document.getElementById("tt-ranked").textContent, stageHidden: document.getElementById("tt-stage").hidden, ordinary: (document.getElementById("tt-ranked-ordinary") || {}).href || "" }));
-  chk(/Ranked runs need an account/.test(sp.text), "ranked mode says ranked runs need an account", sp.text.trim().slice(0, 60));
+  chk(/Ranked runs need an account/.test(sp.text), "ranked mode says ranked runs need an account, and offers Sign in", sp.text.trim().slice(0, 60));
   chk(/mode=words&words=50/.test(sp.ordinary), "and offers the ordinary test", sp.ordinary);
   chk(sp.stageHidden, "the surface is not offered for a ranked run");
   chk(anonApi.length === 0, "and no request went to the API", anonApi.map((x) => x.p).join(", "));
@@ -318,13 +336,15 @@ try {
   const userA = await signIn(pa, `lb-a-${Date.now()}@example.com`);
   handleA = userA.handle;
   chk(!!handleA, "signed in as a generated handle", handleA);
-  await pa.goto(`${B}/practice/?ranked=words-50`, { waitUntil: "load" });
-  await pa.waitForSelector("#tt-ranked-start", { timeout: 15000 });
-  chk(await pa.evaluate(() => !!document.getElementById("tt-ranked-start") && document.getElementById("tt-stage").hidden), "signed in, the ranked panel offers Start, and no surface until it is pressed");
-  await pa.click("#tt-ranked-start");
+  const [newTicket] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
+    pa.goto(`${B}/practice/?ranked=words-50`, { waitUntil: "load" }),
+  ]);
+  chk(newTicket.status() === 403 || newTicket.status() >= 400, "signed in, opening a ranked run asks for its ticket at once, with no Start to press", String(newTicket.status()));
   await pa.waitForSelector("#tt-ranked-note", { timeout: 15000 });
   const note = await pa.textContent("#tt-ranked-note");
-  chk(/24 hours after an account is created/.test(note), "a new account's Start is refused, and the panel says why", note);
+  chk(/24 hours after an account is created/.test(note), "a new account is refused, and the panel says why", note);
+  chk(await pa.evaluate(() => !!document.getElementById("tt-ranked-start") && document.getElementById("tt-stage").hidden), "with Try again, and no surface");
   const aged = ageAccount(userA.id);
   chk(aged === null, "the account was made a day old in the local D1", aged || "");
 
@@ -427,8 +447,8 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
-  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: document.getElementById("lb-play").getAttribute("href") }));
-  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?$/.test(yr.reset) && yr.play === "/practice/?ranked=year", "the text of the year's board, with the days left to its reset", JSON.stringify(yr));
+  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: !!document.getElementById("lb-play") }));
+  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?$/.test(yr.reset) && !yr.play, "the text of the year's board, with the days left to its reset, and no Play (runs start from Ranked runs)", JSON.stringify(yr));
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
@@ -493,6 +513,23 @@ try {
   chk(t15 === trimToRun(proof15.text, entries15) && proof15.text.startsWith(t15), "and it is the start of the ranked text, cut after a whole word");
   chk(new URL(pa.url()).searchParams.get("mode") === "time" && new URL(pa.url()).searchParams.get("dur") === "15", "the link says a 15-second time run", new URL(pa.url()).search);
 
+  /* The Ranked runs page, signed in: each run's best and place, and a
+     tap on a row starts the run (plans/quiet.md, section 7, answer 3). */
+  console.log("\n## H2. Ranked runs, signed in");
+  await pa.goto(`${B}/ranked/`, { waitUntil: "load" });
+  await pa.waitForFunction(() => document.querySelectorAll("[data-ranked-value]:not([hidden])").length === 5, null, { timeout: 15000 }).catch(() => {});
+  const vals = await pa.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-ranked-row]")].map((r) => [r.dataset.rankedRow, r.querySelector("[data-ranked-value]").textContent])));
+  chk(/^\d+ wpm, 1st$/.test(vals["words-50"] || "") && /^\d+ wpm, 1st$/.test(vals["time-15"] || ""), "the 50-word and 15-second rows show my best and my place", JSON.stringify(vals));
+  chk(vals["time-60"] === "Not entered" && vals.year === "Not entered", "a board I am not on says so", JSON.stringify(vals));
+  chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden), "and no line about needing an account");
+  const [tapTicket] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
+    pa.click("#ranked-time-60"),
+  ]);
+  const tapT = await tapTicket.json();
+  await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 }).catch(() => {});
+  chk(tapT.board === "time-60" && new URL(pa.url()).search === "?ranked=time-60" && (await pa.evaluate(() => !document.getElementById("tt-stage").hidden && document.getElementById("tt-ranked").hidden)), "one tap on 60 seconds opens the run, ticket in hand, ready to type", JSON.stringify(tapT).slice(0, 100));
+
   /* ---- I ---- */
   console.log("\n## I. Another account: report, block, friends");
   const ctxB = await browser.newContext({ serviceWorkers: "block" });
@@ -543,7 +580,6 @@ try {
   /* ---- J ---- */
   console.log("\n## J. Signed out, the boards as anyone sees them");
   await ap.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
-  await ap.click("#lb-show");
   await ap.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const pub = await openRow(ap, handleA);
   pub.me = await ap.evaluate(() => document.getElementById("lb-me").hidden);

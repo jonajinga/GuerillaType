@@ -247,8 +247,9 @@ const sections = [
         label: null,
         items: [
           { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard boards rank top speeds" },
-          { label: "Ranked run", href: "/practice/?ranked=time-15", keywords: "ranked run play ranked 15 seconds submit leaderboard" },
-          { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
+          /* One row for the five ranked runs (plans/quiet.md, section 7,
+             answer 3): its page lists them, and a tap starts one. */
+          { label: "Ranked runs", href: "/ranked/", keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
           /* Site totals (release 19): what everyone typed together. */
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
         ],
