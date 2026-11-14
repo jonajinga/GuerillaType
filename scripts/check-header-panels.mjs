@@ -67,7 +67,9 @@ const panel = await p.evaluate(() => {
     tracks: el.querySelectorAll('[role="switch"] > .switch__track').length,
   };
 });
-chk(panel.links.slice(0, 5).join() === "Stats,Personal bests,Highlights and notes,Achievements,Settings", "its links, Settings among them", panel.links.join(", "));
+/* Your collections, a page of its own under You since 14 November 2026
+   (plans/quiet.md, section 7, answer 4), comes before Settings. */
+chk(panel.links.slice(0, 6).join() === "Stats,Personal bests,Highlights and notes,Achievements,Your collections,Settings", "its links, Your collections and Settings among them", panel.links.join(", "));
 chk(panel.tools.join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme" && panel.tracks === 2 && panel.named === "Sound and theme",
   "then Sound, Sound settings, Dark theme and Look settings", JSON.stringify(panel.tools));
 chk(panel.short.length === 0 && panel.fits, "every row is at least 44 px tall and the panel fits the window", JSON.stringify({ short: panel.short, fits: panel.fits }));

@@ -44,6 +44,16 @@ Each answer is the board's question id and the letter chosen, with what it means
   3. The Weekly challenge is a passage of about 100 to 150 words from a public-domain book in the library, the same for everyone that week (weeks from Monday, UTC), chosen by the account service from a frozen list of whole paragraphs on plain keys (`engine/ranked-passages.js`). English only, since the library is English. The word filter never touches it.
   4. No Board link on the Ranked runs rows, as built.
   5. "Faster than N%" compares with the all-time board, as built (the integrator's decision).
+- **Play on every board, on your own layout (owner, 14 November).** A filled Play button on the line with the board's name ("60-second test, Polish") starts a ranked run of the board shown, its test and its language, by the Ranked runs page's address (`/practice/?ranked=<board>`), always on the person's own keyboard layout setting: no address can type a run onto another layout's board. When the board shown is filtered to a layout other than the person's own, the label says which layout the run will use ("Play on QWERTY (US)"), and the run goes on that layout's board. Signed out it reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the board on screen, so while the site falls back to the older service, which has only its five boards, no board offers a run it cannot start. On a phone Play, Filters and the guide's button sit together under the board's name (owner: keep as built). Accounts-on build only, like the page. The leaderboards page's first-screen ceiling may rise by this one control.
+
+## Release 32 (owner, 14 November)
+
+Release 32, Training's letters for every language and layout and the stages after them, had no board; it followed the standard directly ([adaptive training](adaptive-training.md), phases 3 and 4). The owner's answers on the built release:
+
+1. The stages (capitals, punctuation, numbers, symbols) start on, as built (`STAGE_DEFAULT` in engine/letters.js). This settles the adaptive training plan's open decision 4.
+2. In the punctuation and symbols stages the focus key is on every other word (the first, the third and so on, so a run is drawn the same way each time), not on every word; capitals and numbers keep it on every word. `check-letters` J holds it to at least half the words.
+3. The Course on a layout its lessons cannot be typed on (one in another script: Arabic, Hebrew, Cyrillic, Greek): the lessons page's Course and a Course lesson opened there say, in one sentence, that its lessons are for Latin keyboards, and offer Training as their one button (`courseTypes` and `COURSE_LATIN` in engine/letters.js; `check-course` L).
+4. Kept as built: the stage order, progress kept for each language and layout, and Unlock every letter opening only the letters.
 
 ## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
 
@@ -56,6 +66,13 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
+
+## Release 34 (owner, 14 November)
+
+- **Raises.** /menu/library/ and the header's Library panel are raised by exactly what the Shelves row adds, in both builds, and nothing else. check-menu-coverage holds Library at 16 links, its top group of two rows (Today and Shelves), and the panels' total at 41, or 48 with accounts on.
+- **The shelves.** The nine of the report are kept: Mysteries, Horror, Adventure, Comedy and satire, Travel, The sea; Under 15 minutes, 15 to 30 minutes; The ancient world.
+- **Science fiction.** A tenth shelf in Themes: every book tagged Science Fiction, and the stories of a collection with that theme alone, H. G. Wells's included (all 49). Its count is computed.
+- **header-panels.** The gate expects Your collections in You's panel, before Settings.
 
 ## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
 
