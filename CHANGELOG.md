@@ -49,6 +49,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With no runs yet, Stats is one line and a button to start a test.
 - Explanations moved to the guide. Old links into Stats still open the right part.
 
+### You, your account and profiles
+
+- Your account now has pages of its own under You: Account (sign-in methods, passkeys, sync, sign out and delete account), Friends, and Your public page.
+- The You page shows who you are when you are signed in: your letter, your handle, your level and your streak. Signed out, it shows a single Sign in row.
+- Public profiles are shorter: your figures, your best runs with Watch on each, your year as weekly bars, three pinned achievements, and your favorites.
+- You can follow someone from their profile or from a run of theirs you watch. If you are signed out, Follow takes you to Sign in.
+- Your email address is no longer shown on the account page.
+
 ### Compete
 
 - The leaderboards are quieter: one plain row per typist with accuracy under the name, medal colors on the top three, and your own row pinned at the bottom. Tap a row for the run's details and Watch, Follow, Report and Block. Nothing is hidden on a phone.
