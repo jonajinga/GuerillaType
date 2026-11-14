@@ -353,10 +353,12 @@ try {
 
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(700);
-  /* Beside Account, in the You panel and in the phone menu. */
+  /* Beside Account, in the You panel. The phone menu no longer lists
+     the sections (the quiet redesign, 14 November 2026); on a phone the
+     You page's header says who is signed in (check-signin-button). */
   await page.click("#section-button-you");
   const navLine = await page.evaluate(() => [...document.querySelectorAll("[data-account-line]")].map((l) => ({ hidden: l.hidden, text: l.textContent.trim(), inPanel: !!l.closest("#section-panel-you"), visible: l.offsetParent !== null })));
-  chk(navLine.length === 2 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle)) && navLine.some((l) => l.inPanel && l.visible), "the You panel and the phone menu say who is signed in", JSON.stringify(navLine));
+  chk(navLine.length === 1 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle) && l.inPanel && l.visible), "the You panel says who is signed in", JSON.stringify(navLine));
   await page.keyboard.press("Escape");
 
   /* The You page: who you are, then the rows to the account's pages. */

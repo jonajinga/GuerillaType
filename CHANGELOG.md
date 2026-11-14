@@ -45,6 +45,22 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Modifiers has a search field and six groups that open in place. A modifier's description shows when you press or focus it, and the ones you chose sit above as chips you can remove.
 - The guide has a table showing what the mistake settings do and which one wins.
 
+### The typing test
+
+- The bar above the test is one line: the modes, the lengths and one Options button for punctuation, numbers, the word list, the rules and the modifiers. Every button is easier to press.
+- The test's More menu holds only what belongs to a run. Quick settings moved into Settings, which opens over the test from More.
+- The results card leads with your speed, accuracy and time, then the chart, three buttons and a More menu with Share, Details and Edit.
+- Tooltips on the results card are short.
+
+### Lists
+
+- Every list in the library and in Learn is one row per piece, and the whole row opens it, at least 44 px tall.
+- The index pages open on their title, with an information button for the longer explanation.
+- A challenge's tiers open in place from "N tiers," each one a full-size target.
+- Today's and this week's challenges, this month's goal and this year's ladders are now one tidy list above the ladders.
+- The site map opens on its sections, and every line is a full-size row.
+- On a phone, lists keep more of the width for the words.
+
 ### Stats
 
 - Stats now opens on a short summary: your average speed for a range you choose, one chart, accuracy, time typed, streak, and the keys to work on next.

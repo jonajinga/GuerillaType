@@ -2,11 +2,11 @@
   "page": "/practice/?book=pinocchio&ch=0&page=0",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 13, "screens": 3.3, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 13, "screens": 3.3, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 13, "screens": 2.3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 15, "screens": 3.3, "tabs": 6 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 14, "screens": 3.3, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 39, "first": 14, "screens": 2.3 }
   }
 }

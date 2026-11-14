@@ -2,11 +2,11 @@
   "page": "/drills/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 13, "screens": 20, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 120, "first": 13, "screens": 20, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 20, "screens": 23.1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 15, "screens": 20, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 122, "first": 21, "screens": 23.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 15, "screens": 20, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 122, "first": 21, "screens": 23.1 }
   }
 }

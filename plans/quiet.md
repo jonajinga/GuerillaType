@@ -98,13 +98,13 @@ Every page, in both builds, at 390x844 (a phone) and at 1440x900 (a computer):
 
 ## 4. The phases
 
-- **Phase 0. Guardrails and splits.** The calm gate (section 5), and the large files split so that agents can work on them side by side.
+- **Phase 0. Guardrails and splits.** Done: the calm gate (section 5), and the large files split so that agents can work on them side by side.
 - **Phase 1. Design boards.** Done: the answers in section 2.
-- **Phase 2. Foundation.** The components, one source for every label, and the section pages.
-- **Phase 3. Navigation.** The bar of five tabs, the Menu button in the header, the section pages behind the tabs, the header's tools. `MAX_BAR_TABS` in the gate goes from 6 to 5.
-- **Phase 4. Settings, the typing page and their words.**
-- **Phase 6. Stats, profiles, leaderboards and social.**
-- **Phase 7. The remaining pages, and the proof.** Every page marked final (section 5).
+- **Phase 2. Foundation.** Done: the components, one source for every label, and the section pages.
+- **Phase 3. Navigation.** Done 14 November: the bar of four or five tabs, the Menu button in the phone header, the section pages behind the tabs, Search and You as the header's tools. `MAX_BAR_TABS` is 5.
+- **Phase 4. Settings, the typing page and their words.** Done 14 November.
+- **Phase 6. Stats, profiles, leaderboards and social.** Done 14 November.
+- **Phase 7. The remaining pages, and the proof.** Built 14 November (index pages, the setup pages, the guide). Not yet done: no page is marked final, and the sweep and the screen reader hand tests are still to come (section 6).
 - **Then release 29 resumes.**
 
 There is no phase 5. Words are cut with each surface as it is rebuilt, not in a pass of their own.
@@ -170,7 +170,7 @@ When a change makes a page calmer:
 
 `CALM_WRITE=1 npm run release-check -- --only=calm` does both builds at once. `npm run calm -- --only=settings,open-more` measures just those, and `--table` prints the numbers.
 
-A new kind of page gets a line in `pages.mjs` and its ceilings from a `CALM_WRITE=1` run. A page that is done is marked `"final": true` by hand. A ceiling is raised only by hand, with the owner's word, and the commit says why.
+A new kind of page gets a line in `pages.mjs` and its ceilings from a `CALM_WRITE=1` run. A page that is done is marked `"final": true` by hand. A ceiling is raised only with the owner's word: `CALM_WRITE=1 CALM_RAISE="<the decision>"` raises each ceiling a page is over to what it measures (never past two levels down), prints every one it raises, and the commit says why.
 
 ### Where it stands (13 November 2026)
 
@@ -185,3 +185,24 @@ A few of the numbers the gate recorded, with accounts off, at 390 and 1440:
 | Modifiers | 1, 1 | 0, 0 | 915, 915 | 8, 11 |
 
 The one small control on nearly every phone page is the mark in the header, 36 by 44 px.
+
+## 6. Shipped on 14 November 2026
+
+Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November, after the owner asked that work go live as it was finished and that only the checks each change needs be run, not the full release check.
+
+**The owner's decision on the ceilings (14 November).** The redesign exceeds some ceilings by design, and the owner chose to raise them to what the pages measure: the phone header's Search and Menu buttons add one control to nearly every phone page's first screen (decision 5); the section pages and the setup pages (Dictation, Endurance, Games, Your texts) open on their controls; Settings is ten groups, reached through You on a computer, so it is two levels down there; the results card's Details sits in its More; and the guide is taller, because the help from Settings, Compete, Stats and the setup pages moved into it. With accounts off, 65 ceilings were raised and 90 lowered in the same run; with accounts on, 48 raised and 112 lowered. Each one raised is listed in `notes/calm-raised-2026-11-14.md`.
+
+**Choices made without asking**, while the owner slept:
+- Small buttons keep their look, with the area that answers a press widened to 44 px.
+- Test rules has a default level, Standard, so Reset returns to it.
+- The Compete page's Leaderboards row shows your best place; your own row on a board shows the gap to the place above.
+- Endurance keeps one row per length, with your best beside each, rather than one list and a Start button.
+- On an empty Stats the information button is hidden, so the page is one line and one button.
+- The account page no longer shows your email address.
+- `analytics-charts.css`, which no page used, is deleted.
+
+**Follow-up work, not yet done:**
+- The guide's heading ids (for example `#typing-test`, `#privacy`, `#modifiers`) share names with Settings' groups. They did before, when the ids were added after load; now they are written at build and `check-overlay-panels` leaves them out. Renaming either side needs aliases, so a deep link keeps working.
+- No page is marked `"final": true`. The ceilings now record where each page stands, not the final figure.
+- The sweep at both sizes in both builds, the screen reader hand tests, and a list for the owner to try on a real phone.
+- `check-upgrade` and the full `npm run release-check` were not run for this push, by the owner's instruction.

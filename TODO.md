@@ -32,6 +32,8 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## 00. Release order (sorted 12 November 2026; read this first)
 
+**The quiet redesign (13 and 14 November 2026) came before release 29 and is live.** It is recorded in `plans/quiet.md`, section 6, with the owner's decision on the calm ceilings, the choices made without asking, and the follow-up work (the guide and Settings id clash, the final ceilings, the sweep and the screen reader hand tests). Release 29 is next.
+
 The owner wants the site to change quickly, with each feature live as soon as it is ready, and wants to spend as few tokens as possible. So the work is sorted from the smallest and easiest release to the largest and hardest, and the smallest are bundled so one build and one round of gates covers several. Each release is pushed to main on its own, confirmed live, and reported to the owner in a few lines with what to try.
 
 **Builds on Cloudflare (13 November 2026).** Every push to any branch starts a Pages build, and they run one at a time, so work-in-progress pushes to a session branch delay the production build and spend the plan's monthly builds. Until the owner sets preview branches to None (Pages project, Settings, Builds, Branch control), push the session branch as seldom as possible and never push it again at the same commit as main. Release 28's push to main produced no production deployment; this note's commit starts one.
