@@ -1,6 +1,6 @@
 {
   "page": "/wordlists/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 127, "first": 14, "screens": 14.3, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 126, "first": 13, "screens": 13 }
