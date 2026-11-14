@@ -2,11 +2,11 @@
   "page": "/rhymes/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 117, "tiny": 0, "words": 87, "first": 19, "screens": 32.4, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 102, "first": 28, "screens": 21.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 18, "screens": 23.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 102, "first": 21, "screens": 21.4 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 117, "tiny": 0, "words": 88, "first": 21, "screens": 32.4, "tabs": 6 },
-    "1440": { "sideways": 0, "small": 200, "tiny": 0, "words": 103, "first": 29, "screens": 21.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 88, "first": 17, "screens": 23.7, "tabs": 6 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 103, "first": 22, "screens": 21.4 }
   }
 }

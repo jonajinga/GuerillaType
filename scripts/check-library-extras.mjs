@@ -137,7 +137,11 @@ console.log("\nC. the daily goal");
   const settings = copyInPlace(pageSource("src/settings.njk"));
   const mins = [...(settings.match(/{%- for n in \[([\d, ]+)\] %}/) || [, ""])[1].split(",")].map(Number).filter(Boolean);
   chk(JSON.stringify(mins) === JSON.stringify(G.GOAL_AMOUNTS.minutes), "C. Settings' minutes are the module's", mins.join(","));
-  chk(/<select id="pref-dailyGoal"[\s\S]*?<option value="off" selected>Off<\/option>[\s\S]*?value="minutes"[\s\S]*?value="words"[\s\S]*?value="runs"/.test(settings), "C. Settings offers off, minutes, words and runs, off first");
+  /* Since the Settings shell (14 November 2026) the list is the row
+     macro's, its choices from util/settings-copy.js. */
+  const { controls: copyControls } = await import(pathToFileURL(resolve(dirname(fileURLToPath(import.meta.url)), "../src/assets/js/util/settings-copy.js")).href);
+  const goalChoices = ((copyControls["pref-dailyGoal"] || {}).choices || []).map((c) => c.value).join(",");
+  chk(goalChoices === "off,minutes,words,runs" && /row\.select\("pref-dailyGoal", \{ selected: "off" \}\)|<select id="pref-dailyGoal"[\s\S]*?<option value="off" selected>/.test(settings), "C. Settings offers off, minutes, words and runs, off first", goalChoices);
   const meta = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-dailyGoal": "off"/.test(meta) && /"pref-dailyGoal": "daily goal/.test(meta), "C. its default and search words are in settings-meta");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");

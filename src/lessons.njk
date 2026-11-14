@@ -3,10 +3,12 @@ layout: layouts/base.njk
 title: "Lessons"
 description: "Lessons in teaching order, from the home row to numbers, symbols, code, prose, and poetry. Nothing is locked."
 ---
-<header class="page__head">
-  <h1>Lessons</h1>
-  <p class="page__hint lessons-reading">New to touch typing? <a href="/guide/#new-to-touch-typing">Start with the guide</a>.</p>
-</header>
+{# The one line under the title is for beginners (31 October 2026), so
+   it stands where an information button would. #}
+{% import "partials/list-controls.njk" as lc %}
+{% call lc.head("Lessons") %}
+  <p class="page-title__lede lessons-reading">New to touch typing? <a href="/guide/#new-to-touch-typing">Start with the guide</a>.</p>
+{% endcall %}
 
 {# Two ways to learn (release 24; plans/adaptive-training.md, section 1):
    the Course, the lessons below, and Training, which builds its lessons

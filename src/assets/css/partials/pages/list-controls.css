@@ -6,7 +6,10 @@
    in the page's one narrow column; on a phone the filters and the sort
    are in a sheet. */
 
-.lc,.lc-results,.lc-note,.wordlist-sources,#user-lessons-stage{max-width:var(--col-list);margin-inline:auto}
+.lc,.lc-head,.lc-results,.lc-note,.wordlist-sources,#user-lessons-stage{max-width:var(--col-list);margin-inline:auto}
+/* The head (the page title block): the information button ends the
+   title's row, and one short line may follow under it. */
+.lc-head .page-title__lede a{color:var(--fg-1)}
 body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);margin-inline:auto}
 
 /* ── The bar ──────────────────────────────────────────────────────── */
@@ -39,13 +42,17 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 .lc-note a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 
 /* ── The sheet (a phone) ──────────────────────────────────────────── */
-.lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 var(--space-3) var(--space-3)}
+/* The shared sheet (components/sheet.css); only the fields' layout and
+   the foot are the list's own. */
+/* The grip takes the pill corner, one of the design's. */
+.lc-sheet .sheet__grip{border-radius:var(--radius-pill)}
+.lc-sheet .lc-fields{display:grid;grid-template-columns:1fr;gap:var(--space-3);padding:0 0 var(--space-3)}
 .lc-sheet .lc-fields[hidden]{display:none}
-.lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) var(--space-3) var(--space-3)}
+.lc-sheet .lc-field--sort{display:flex;padding:var(--space-1) 0 var(--space-3)}
 .lc-sheet .lc-field__label{position:static;width:auto;height:auto;margin:0 0 .35rem;overflow:visible;clip:auto;white-space:normal;display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1)}
 .lc-sheet__foot{
   position:sticky;bottom:0;display:flex;gap:var(--space-2);justify-content:space-between;
-  padding:var(--space-3);margin-inline:calc(-1 * var(--space-3));background:var(--bg-1);border-top:1px solid var(--rule-soft);
+  padding:var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left));background:var(--bg-0);border-top:1px solid var(--rule-soft);
 }
 .lc-sheet__foot .btn{flex:1 1 0;min-height:44px}
 
@@ -77,7 +84,6 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 #user-lessons-stage{margin-top:var(--space-8)}
 
 /* ── A row: name, one line, its facts, your progress, Start ───────── */
-.lc-row{position:relative}
 /* Every row shown is laid out. A row far down the list was once left
    unlaid until it neared the screen, at a guessed height, and a jump to
    the end of the list (End, or the scroll bar) then moved the rows on
@@ -100,7 +106,7 @@ span.lib-item__title:hover{text-decoration:none}
 /* The facts run as one line of text that wraps between them, each kept
    whole, with a dot between. */
 .lc-meta{
-  display:block;margin:.3rem 0 0;max-width:none;
+  display:block;margin:.2rem 0 0;max-width:none;
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
 }
 .lc-meta > *{display:inline;white-space:nowrap}

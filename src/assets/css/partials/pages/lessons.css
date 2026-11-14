@@ -4,7 +4,8 @@
 
 /* Course or Training (release 24). The view not chosen is hidden; the
    head's line sets html[data-learn] before paint, so nothing moves. */
-.learn-switch{max-width:var(--col-list);margin:0 auto var(--space-4)}
+/* At the list column's left edge, under the title, as first and last lines' switch. */
+.learn-switch{margin:0 auto var(--space-4) max(0px, calc((100% - var(--col-list)) / 2))}
 .learn-training{max-width:var(--col-list);margin:0 auto}
 html:not([data-learn="training"]) [data-learn-view="training"],
 html[data-learn="training"] [data-learn-view="course"]{display:none}

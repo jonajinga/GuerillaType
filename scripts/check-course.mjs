@@ -203,9 +203,9 @@ if (!B) {
   console.log("\nJ. the lessons page");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
   const lp = await page.evaluate(() => ({
-    hint: [...document.querySelectorAll(".page__hint")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
+    hint: [...document.querySelectorAll(".page-title__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()),
     card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
-    reading: [...document.querySelectorAll(".page__head a")].map((a) => a.getAttribute("href")),
+    reading: [...document.querySelectorAll(".page-title a")].map((a) => a.getAttribute("href")),
   }));
   /* Since 31 October 2026 the page opens on its title and one line for
      beginners; the rule and "nothing is locked" are told in the guide. */

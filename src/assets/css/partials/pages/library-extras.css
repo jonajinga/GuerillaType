@@ -4,7 +4,7 @@
 .similar{max-width:36rem;margin:0 auto;padding:0 0 var(--space-8)}
 .similar__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .similar__list{list-style:none;margin:0;padding:0}
-.similar__item{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--space-3);padding:var(--space-2) 0}
+.similar__item{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--space-3);min-height:var(--tap-row);padding:var(--space-2) 0}
 .similar__list.lib-list--covers .similar__item{grid-template-columns:32px minmax(0,1fr)}
 .similar .lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);background-color:var(--bg-1);background-repeat:no-repeat}
 .similar .lib-item__cover--none{background:none}
@@ -12,17 +12,18 @@
 .similar__cover img{display:block;width:32px;height:48px;object-fit:cover}
 .similar .lib-item__main{min-width:0}
 .similar .lib-item__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;color:var(--fg-0);text-decoration:none}
-.similar .lib-item__title:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+/* The title's link covers its row, as in every list (quotes.css). */
+.similar .lib-item__title::after,.rec__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius-sm)}
+.similar .lib-item__cover[data-cover]{position:relative;z-index:1}
 .similar .lib-item__line{margin:.15rem 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 
 /* ── Recommended for you, on /library/ ────────────────────────────── */
 .rec{max-width:var(--col-list);margin:0 auto var(--space-5)}
-.rec__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
-.rec__sub{margin:var(--space-1) 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.rec__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .rec__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:var(--space-2) var(--space-4)}
-.rec__item{display:flex;flex-direction:column;min-width:0;padding:var(--space-2) 0}
+.rec__item{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:var(--tap-row);padding:var(--space-2) 0}
 .rec__link{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.35;color:var(--fg-0);text-decoration:none}
-.rec__link:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+@media (hover:hover){.rec__item:hover .rec__link,.similar__item:hover .lib-item__title{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}}
 .rec__line,.rec__why{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 
 
@@ -58,7 +59,8 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 /* /first-lines/ and /last-lines/ (src/book-lines.njk; release 27): the
    two links that switch between the lists. */
 /* The control itself is the segmented control (components/segmented.css). */
-.lines-switch{display:flex;margin:0 auto var(--space-3)}
+/* At the left edge of the list's column, under the title. */
+.lines-switch{display:flex;margin:0 auto var(--space-3) max(0px, calc((100% - var(--col-list)) / 2))}
 #lines-list .lib-item__line cite{font-style:italic}
 /* A line is shown whole: the list's three-line cut would end it early. */
 #lines-list .lib-item__title{display:block;-webkit-line-clamp:unset;overflow:visible}

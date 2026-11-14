@@ -3,9 +3,8 @@ layout: layouts/base.njk
 title: "Short stories"
 description: "Public-domain short stories, each typed whole from a named edition, a page at a time. Your place in each story is kept."
 ---
-<header class="page__head">
-  <h1>Short stories</h1>
-</header>
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Short stories", "short-stories", "the short stories") }}
 
 {# Set like the list of books (library.njk): one row per story, in the
    HTML so it shows before any script runs. A row is the title, linked
@@ -36,7 +35,7 @@ description: "Public-domain short stories, each typed whole from a named edition
     {{ covers.thumb(coverSheets.at("stories", story.slug), false, "story:" + story.slug) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
-      <p class="lib-item__line">{{ story.author | authorLinks | safe }} · {{ story.year }} · {{ story.wordCount | num }} words · {{ time.type(story.charCount) }}</p>
+      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words · {{ time.type(story.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ story.slug }}" data-total="{{ story.paragraphCount }}"></span>
   </li>

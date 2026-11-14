@@ -172,7 +172,7 @@ if (root) {
     const unit = speedUnit(p);
     const html = rec && rec.id === line.dataset.yearText
       ? `${icon("check")} Your best this year: ${speedText(rec.wpm, unit)} at ${Math.round(Number(rec.acc) || 0)}% accuracy.`
-      : "A passage everyone types this year. Your best run of it is kept here.";
+      : "Your best run of it is kept here.";
     if (best.innerHTML !== html) best.innerHTML = html;
   }
   function drawPast(p, now) {
