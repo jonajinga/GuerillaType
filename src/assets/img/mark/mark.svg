@@ -2,14 +2,14 @@
   <title>GuerillaType mark</title>
   <!-- Redraw of gt-icon-512.png. 512 box, anchors on a half-pixel grid, keys on a 35 px pitch.
        Colors: --ink, --paper and --bandana. Leave --bandana unset for the mark's own
-       bandana (an ink band); set it to color the band and tails. The stripe across
+       bandana (an ink band); set it to color the band and tails. The band line across
        the band is always paper (owner, 14 November). -->
   <style>
     svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
     .ink { fill: var(--ink-c); }
     .paper { fill: var(--paper-c); }
     .band { fill: var(--bandana, var(--ink-c)); }
-    .stripe { fill: var(--paper-c); }
+    .band-line { fill: var(--paper-c); }
   </style>
 
   <g id="head">
@@ -39,7 +39,7 @@
     <path id="tail-upper" class="band" d="M281,110 C276,101 270,94 262,90 C254,86 245,84 236,82 C239,92 244,101 251,106 C257,110 264,111 281,111 Z" />
     <path id="tail-lower" class="band" d="M281,113 C268,113 256,113 249,116 L233,128 C240,133 252,135 260,132 C266,129 271,124 279,115 Z" />
     <path id="band" class="band" d="M276,111 C278,106 284,104 292,103 L372,95 C378,96 381,99 384,104 L394,125 C380,121 340,118 300,118 L282,117 C277,116 275,114 276,111 Z" />
-    <path id="stripe" class="stripe" d="M300,106 L373,98 L383,121 L350,117 L310,114.5 L345,111.5 L330,108.5 Z" />
+    <path id="band-line" class="band-line" d="M300,106 L373,98 L383,121 L350,117 L310,114.5 L345,111.5 L330,108.5 Z" />
   </g>
 
   <g id="face">
