@@ -888,7 +888,7 @@ const READING = {
           choices: [
             { value: "test", label: "Typing font" },
             { value: "site", label: "EB Garamond" },
-            { value: "typing", label: "Typing font, reader too" },
+            { value: "typing", label: "Typing font, all" },
           ],
         },
         "pref-readerWidth": {
