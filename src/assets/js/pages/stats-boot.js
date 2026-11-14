@@ -80,6 +80,7 @@ const PARTS = {
   "../stats/mode-names.js": ["modeName"],
   "../stats/skill-view.js": ["paintSkill"],
   "../stats/games-view.js": ["renderGames"],
+  "../stats/endurance-view.js": ["mountEndurance"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -128,6 +129,7 @@ const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
+const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -1225,6 +1227,12 @@ part("#summary-svg", () => {
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   pv("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
 });
+/* Endurance (release 33; stats/endurance-view.js): the speed by
+   length and the long runs, with its own range, and its row's figure. */
+part("#endurance-curve-svg", () => mountEndurance({
+  root, profile, sp, spv, fromZero, signal,
+  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+}));
 root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {
   sumRange = b.dataset.range;
   Analytics.statsTabSwitched({ tab: "summary", view: sumRange });

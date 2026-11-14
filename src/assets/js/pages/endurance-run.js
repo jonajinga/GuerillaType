@@ -29,7 +29,17 @@
    AWAKE   The screen is kept on while the run goes (Screen Wake Lock,
            where the browser has it), and a hidden tab pauses the run.
    RECORDS The best speed of each length (profile.enduranceBests, "t:1800"
-           for 30 minutes), set by a run typed to its end, breaks and all. */
+           for 30 minutes), set by a run typed to its end, breaks and all.
+   READING Release 33 (plans/boards.md, E1 to E6): the card shows the
+           fatigue and the minutes as bars, and opens the run in full on
+           a page of its own (/endurance/run/, pages/long-run.js). The
+           keys that tired are read here as the run goes, from the
+           keystroke log, and kept with the run with its breaks
+           (engine/endurance-analysis.js). */
+
+import { negativeSplit, keyClock, feedKeys, tiredKeys, fatigueOf, fatigueWords, barsOf } from "../engine/endurance-analysis.js";
+export { negativeSplit };
+import { icon } from "../util/icons.js";
 
 export const LENGTHS = [300, 600, 1200, 1800, 2700, 3600, 7200, 14400, 28800, 43200, 86400];
 export const SPLIT_MS = 60 * 1000;
@@ -49,6 +59,11 @@ export function spanName(ms) {
   const h = Math.floor(m / 60);
   return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
 }
+/* "Typed for 30 min, with 1 break of 4 min, which does not count." */
+export function typedLine(o) {
+  const n = Number(o && o.breaks) || 0;
+  return `Typed for ${spanName(Number(o && o.typedMs) || 0)}${n ? `, with ${n} ${n === 1 ? "break" : "breaks"} of ${spanName(Number(o.breakMs) || 0)}${n === 1 ? ", which does not count" : " in all, which do not count"}` : ""}.`;
+}
 /* "30 minutes", "2 hours". */
 export function lengthName(secs) {
   if (!secs) return "until you stop";
@@ -64,13 +79,6 @@ export function splitOf(prev, cur) {
   const correct = cur.correct - prev.correct;
   const keys = cur.keys - prev.keys;
   return { wpm: ms > 0 ? Math.round(((correct / 5) / (ms / 60000)) * 10) / 10 : 0, acc: keys > 0 ? Math.round((correct / keys) * 1000) / 10 : 100 };
-}
-/* Second half faster than the first: a negative split. */
-export function negativeSplit(splits) {
-  if (!Array.isArray(splits) || splits.length < 2) return false;
-  const h = Math.floor(splits.length / 2);
-  const avg = (a) => a.reduce((s, x) => s + x.wpm, 0) / a.length;
-  return avg(splits.slice(splits.length - h)) > avg(splits.slice(0, h));
 }
 /* A finished part and what came before it, as one run. */
 export function combine(base, part) {
@@ -88,7 +96,7 @@ export function combine(base, part) {
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.v === 1 ? v : null; } catch { return null; } };
 const write = (v) => { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch {} };
 
-export function createEndurance({ params, state, restart, updateActive, getActive, speedText, esc }) {
+export function createEndurance({ params, state, restart, updateActive, getActive, speedText, speedValue, esc }) {
   const on = params.get("endurance") === "1" && (state.mode === "time" || state.mode === "zen");
   const api = { active: on };
   if (!on) {
@@ -114,6 +122,9 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   let pausedAt = 0;           // the pause going on now, by the engine's clock
   let hoursSaid = 0;          // the hourly notes given
   let lastSave = 0;
+  let clock = keyClock();     // the keys' times, first and last minutes
+  let kIdx = 0;               // how far into the keystroke log it has read
+  let kBase = 0;              // the typing time before this part
 
   const note = () => document.getElementById("tt-endurance-note");
   const say = (t) => { const el = note(); if (el) el.textContent = t; };
@@ -140,6 +151,8 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
         breaks = (saved.breaks || 0) + 1;
         breakMs = (saved.breakMs || 0) + Math.max(0, Date.now() - saved.at);
         hoursSaid = Math.floor(saved.ms / HOUR_MS);
+        clock = keyClock(saved.kc);
+        kBase = clock.pos;
         resumeText = typeof saved.rest === "string" && saved.rest ? saved.rest : null;
         if (state.mode === "time") state.duration = Math.max(5, Math.round((total * 1000 - saved.ms) / 1000));
         say(`Resumed at minute ${Math.floor(saved.ms / 60000) + 1}.`);
@@ -159,10 +172,12 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   function save(c) {
     const b = base || { ms: 0, correct: 0, keys: 0, errors: 0 };
     const t = Array.isArray(engine.targetArr) ? engine.targetArr.slice(engine.cursor, engine.cursor + REST_CHARS).join("") : "";
-    write({ v: 1, mode: state.mode, total, lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, "") });
+    write({ v: 1, mode: state.mode, total, lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, ""), kc: clock });
   }
+  const readKeys = () => { if (engine) kIdx = feedKeys(clock, engine.keylog, kIdx, splitMs()); };
   function step() {
     if (!engine || !engine.running) return;
+    readKeys();
     /* A pause begun, or ended: count it, and its time. */
     if (engine._pauseAt && !pausedAt) { pausedAt = engine._pauseAt; breaks++; }
     if (!engine._pauseAt && pausedAt) { breakMs += Math.max(0, engine.now() - pausedAt); pausedAt = 0; }
@@ -199,6 +214,8 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   api.begin = (eng) => {
     engine = eng;
     marks = [{ ms: 0, correct: 0, keys: 0 }];
+    kIdx = 0;
+    if (base) clock.pos = kBase; else clock = keyClock();
     lastSave = Date.now();
     clearInterval(tick);
     tick = setInterval(step, 1000);
@@ -209,6 +226,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   api.finish = (result, stopped) => {
     clearInterval(tick);
     sleep();
+    readKeys();
     const part = { ms: Number(result.ms) || 0, correct: Number(result.correctChars) || 0, keys: Number(result.chars) || 0, errors: Number(result.errors) || 0 };
     /* The last minute, when at least half of one was typed. */
     const last = marks[marks.length - 1] || { ms: 0, correct: 0, keys: 0 };
@@ -221,6 +239,10 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     result.splits = splits.slice(0, 240);
     const done = state.mode === "time" ? !stopped : true;
     if (pausedAt) { breakMs += Math.max(0, (engine ? engine.now() : 0) - pausedAt); pausedAt = 0; }
+    /* What is kept with the run (E6): the keys that tired, and the
+       breaks, for its page. */
+    const tired = tiredKeys(clock, splits.length);
+    result.enduranceRun = { tk: tired ? tired.keys : [], tw: tired ? tired.w : 0, b: breaks, bm: Math.round(breakMs) };
     const counts = state.mode === "time" && done && !result.suspect;
     let best = null, prevBest = null;
     if (counts) {
@@ -240,23 +262,38 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     const out = { splits: splits.slice(), negative: negativeSplit(splits), counts, best, prevBest, total, typedMs: Number(result.ms) || 0, breaks, breakMs, stopped: state.mode === "time" && stopped };
     splits = [];
     breaks = 0; breakMs = 0; hoursSaid = 0;
+    clock = keyClock(); kBase = 0; kIdx = 0;
     return out;
   };
-  api.cardHtml = (o) => {
+  /* The card (E1, E2, E5): fatigue as one figure, the minutes as bars,
+     the record, and a row that opens the run in full. A run that was
+     not kept (no room in the browser) keeps its minutes on the card. */
+  api.cardHtml = (o, id) => {
     if (!o) return "";
-    const rows = o.splits.map((s, i) => `<tr><th scope="row">${i + 1}</th><td class="r">${esc(speedText(s.wpm))}</td><td class="r">${s.acc}%</td></tr>`).join("");
-    const top = Math.max(1, ...o.splits.map((s) => s.wpm));
-    const bars = o.splits.map((s) => `<span class="endurance-bars__bar" style="--h:${(s.wpm / top).toFixed(3)}"></span>`).join("");
+    const f = fatigueWords(fatigueOf(o.splits), speedValue, speedText);
+    const hero = f ? `<p class="endurance-hero"><span class="endurance-hero__label">${esc(f.label)}</span><span class="endurance-hero__value">${esc(f.value)}</span><span class="endurance-hero__line">${esc(f.line)}</span></p>` : "";
+    const b = barsOf(o.splits);
+    const top = Math.max(1, ...b.bars.map((x) => x.wpm));
+    const bars = b.bars.map((x) => `<span class="endurance-bars__bar" style="--h:${(x.wpm / top).toFixed(3)}"></span>`).join("");
     let rec = "";
     if (o.best) rec = `New endurance best for ${lengthName(o.total)}: ${speedText(o.best.wpm)}.`;
     else if (o.counts && o.prevBest) rec = `Your endurance best for ${lengthName(o.total)} is ${speedText(o.prevBest.wpm)}.`;
     else if (o.stopped) rec = "Ended before its time, so it sets no endurance record.";
-    const time = `Typed for ${spanName(o.typedMs)}${o.breaks ? `, with ${o.breaks} ${o.breaks === 1 ? "break" : "breaks"} of ${spanName(o.breakMs)} in all, which do not count` : ""}.`;
-    const lines = [time, o.splits.length >= 2 ? (o.negative ? "Your second half was faster than your first: a negative split." : "Your second half was not faster than your first.") : "", rec].filter(Boolean).map((t) => `<p class="results__note">${esc(t)}</p>`).join("");
+    const note = (t) => (t ? `<p class="results__note">${esc(t)}</p>` : "");
+    let rest;
+    if (id) {
+      rest = `<div class="glist results__endurance-open"><div class="glist__rows"><a class="glist__row" id="tt-endurance-open" href="/endurance/run/?id=${encodeURIComponent(id)}"><span class="glist__label">This run in full</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></div></div>`;
+    } else {
+      const rows = o.splits.map((s, i) => `<tr><th scope="row">${i + 1}</th><td class="r">${esc(speedText(s.wpm))}</td><td class="r">${s.acc}%</td></tr>`).join("");
+      rest = note(typedLine(o)) + (o.splits.length ? `<details class="results__letters-more"><summary>Each minute</summary><table class="letters-table"><caption class="sr-only">Speed and accuracy of each minute</caption><thead><tr><th scope="col">Minute</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th></tr></thead><tbody>${rows}</tbody></table></details>` : "");
+    }
     return `<section class="results__endurance" id="tt-endurance-card" aria-labelledby="tt-endurance-title">
       <h3 class="results__letters-title" id="tt-endurance-title">Endurance, ${esc(lengthName(o.total))}</h3>
-      ${lines}
-      ${o.splits.length ? `<div class="endurance-bars" aria-hidden="true">${bars}</div><details class="results__letters-more"><summary>Each minute</summary><table class="letters-table"><caption class="sr-only">Speed and accuracy of each minute</caption><thead><tr><th scope="col">Minute</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th></tr></thead><tbody>${rows}</tbody></table></details>` : ""}
+      ${hero}
+      ${b.width > 1 ? note(`Each bar is ${b.width} minutes.`) : ""}
+      ${b.bars.length ? `<div class="endurance-bars" aria-hidden="true">${bars}</div>` : ""}
+      ${note(rec)}
+      ${rest}
     </section>`;
   };
   return api;

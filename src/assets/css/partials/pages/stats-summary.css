@@ -271,3 +271,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-view{break-before:page}
   .stats-view#summary{break-before:auto}
 }
+
+/* Endurance (release 33; stats/endurance-view.js): its range above the
+   speed by length, a curve as tall as the bars of a long run's page. */
+.stats-endurance__range{margin:0 0 var(--space-4)}
+.stats-endurance__chart svg{height:180px}

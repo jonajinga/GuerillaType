@@ -32,6 +32,9 @@ export const PAGES = [
      off, not available), the panel where the surface would be. */
   { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
   { slug: "endurance", url: "/endurance/", builds: BOTH },
+  /* A long run in full (release 33, plans/boards.md E1): as a new
+     visitor meets it, with no run kept in the browser. */
+  { slug: "endurance-run", url: "/endurance/run/", builds: BOTH },
   { slug: "dictation", url: "/dictation/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
   /* Learn */
@@ -78,6 +81,9 @@ export const PAGES = [
   { slug: "wikipedia", url: "/wikipedia/", builds: BOTH },
   /* You */
   { slug: "stats", url: "/stats/", builds: BOTH },
+  /* The Endurance report of release 33 (plans/boards.md, E7), opened by
+     its address. */
+  { slug: "stats-endurance", url: "/stats/#endurance-report", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November

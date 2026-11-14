@@ -38,6 +38,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   { id: "keys-and-fingers", label: "Keys and fingers" },
   { id: "letters-and-words", label: "Letters and words" },
   { id: "runs-and-bests", label: "Runs and bests" },
+  { id: "endurance-report", label: "Endurance" },
   { id: "games", label: "Games" },
   { id: "achievements", label: "Achievements" }
 ] -%}
@@ -344,6 +345,34 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Runs finished", "total", "finished", "0") }}
       {{ fig("Restarts", "total", "restarts", "0") }}
     </div></div>
+  </section>
+</section>
+
+{# ───────────── Endurance (release 33, E7 to E9; stats/endurance-view.js) ─────────────
+   The best speed held for each of six lengths, as one curve, each point
+   a record of its own; then the long runs, each opening its page
+   (/endurance/run/). Its own range, all time at first. #}
+<section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
+  <header class="page-title stats-view__head">
+    <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
+    <h2 class="page-title__heading" id="endurance-report-title" tabindex="-1">Endurance</h2>
+    <div class="page-title__actions"><a class="info-btn" href="/guide/#endurance-analysis" aria-label="About Endurance in Stats">{% inlineSvg "info" %}</a></div>
+  </header>
+  <div class="seg seg--full stats-endurance__range" id="endurance-range" role="group" aria-label="Time range of Endurance">
+    {%- for r in [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]] %}
+    <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == "all" else "false" }}">{{ r[1] }}</button>
+    {%- endfor %}
+  </div>
+  <section class="stats-section" id="speed-by-length">
+    {{ head("speed-by-length-title", "Speed by length") }}
+    <div class="stats-chart stats-endurance__chart" aria-hidden="true"><svg id="endurance-curve-svg"></svg></div>
+    <div class="glist"><ul class="glist__rows" id="endurance-curve-rows"></ul></div>
+  </section>
+  <section class="stats-section" id="long-runs">
+    {{ head("long-runs-title", "Long runs") }}
+    <p class="stats-section__note" id="endurance-runs-empty">No long runs in this time.</p>
+    <div class="glist"><ul class="glist__rows" id="endurance-runs"></ul></div>
+    <p class="stats-section__note" id="endurance-runs-note" hidden></p>
   </section>
 </section>
 
