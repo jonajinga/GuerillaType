@@ -204,6 +204,9 @@ describe("runs sent to a friend", () => {
     // Words not on the language's list are refused.
     expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...wordsLink("the zzqx of") })).status).toBe(400);
     expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...wordsLink("the, of and") })).status).toBe(200);
+    // A list of more than 1,000 words is not one of them.
+    const big = { q: canonicalQuery("v=1&wpm=60&mode=time&dur=15&lang=en-5k"), f: wordsLink("the of").f };
+    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...big })).status).toBe(400);
     expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...quoteLink() })).status).toBe(200);
     const got = (await inbox(b)).notices;
     expect(got.map((n: any) => n.kind)).toEqual(["run", "run"]);

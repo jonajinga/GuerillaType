@@ -6,9 +6,7 @@ import { isPhrase } from "../../../../src/assets/js/social/phrases.js";
 import { checkRun } from "../../../../lib/og/short-run.js";
 import { validate } from "../../../../lib/og/validate.js";
 import * as codec from "../../../../src/assets/js/share/codec.js";
-import { RANKED_WORDS } from "../../../../src/assets/js/engine/ranked-words.js";
-import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
-import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code-all.js";
+import { WORD_LISTS } from "./word-lists.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -269,32 +267,31 @@ export async function reply(request: Request, env: Env, ctx: ExecutionContext, i
 
 /* ---- a run sent to a friend ---- */
 
-/* The words a word-stream run may carry: its language's frozen list
-   (the ranked lists the Worker already holds), so a link cannot carry
-   words of the sender's own. Letters are compared without punctuation,
-   digits and capitals, which the punctuation and numbers switches add. */
+/* The words a word-stream run may carry: those of its own list, one of
+   the site's 1,000-word lists (word-lists.ts), so a link cannot carry
+   words of the sender's own. Words are compared without punctuation,
+   digits and capitals, which the punctuation and numbers switches add.
+   A run on any other list is refused. */
 const WORD_SETS = new Map<string, Set<string>>();
+const bare = (w: string) => w.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’-]/gu, "");
 function wordSet(lang: string): Set<string> | null {
-  const key = lang.startsWith("code-") ? lang : lang.split("-")[0]!;
-  if (WORD_SETS.has(key)) return WORD_SETS.get(key)!;
-  const list = key.startsWith("code-") ? (CODE_WORDS as Record<string, readonly string[]>)[key]
-    : key === "en" ? RANKED_WORDS : (ALL_WORDS as Record<string, readonly string[]>)[key];
+  if (WORD_SETS.has(lang)) return WORD_SETS.get(lang)!;
+  const raw: unknown = Object.prototype.hasOwnProperty.call(WORD_LISTS, lang) ? WORD_LISTS[lang] : null;
+  /* A list file is an array of words, or an object with its credits and
+     the words under `words`. */
+  const list = Array.isArray(raw) ? raw : raw && Array.isArray((raw as { words?: unknown }).words) ? (raw as { words: unknown[] }).words : null;
   if (!list) return null;
-  const set = new Set(list.map((w) => (key.startsWith("code-") ? w : bare(w))));
-  WORD_SETS.set(key, set);
+  const set = new Set(list.filter((w): w is string => typeof w === "string").map(bare));
+  WORD_SETS.set(lang, set);
   return set;
 }
-const bare = (w: string) => w.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’-]/gu, "");
 
 export function wordsAllowed(lang: string | null, words: string): boolean {
   const set = wordSet(lang || "en-1k");
   if (!set) return false;
-  const code = (lang || "").startsWith("code-");
   for (const raw of words.split(/\s+/)) {
-    if (!raw) continue;
-    const w = code ? raw : bare(raw);
-    if (!w) continue;
-    if (!set.has(w)) return false;
+    const w = bare(raw);
+    if (w && !set.has(w)) return false;
   }
   return true;
 }
@@ -311,10 +308,10 @@ export async function sendRun(request: Request, env: Env, ctx: ExecutionContext)
   const target = await friendTarget(env, user.id, body.to);
   const checked = (await checkRun({ q: body.q, f: body.f }, codec)) as { ok: boolean; q?: string; f?: string };
   const model = checked.ok && checked.q ? validate(checked.q) : null;
-  if (!checked.ok || !model || !checked.q || checked.f == null) throw new HttpError(400, "bad_run", "Only a run of the site's own texts can be sent.");
+  if (!checked.ok || !model || !checked.q || checked.f == null) throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
   const words = new URLSearchParams(checked.f).get("t");
   if (words != null && !wordsAllowed(model.lang, words)) {
-    throw new HttpError(400, "bad_run", "Only a run of the site's own texts can be sent.");
+    throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
   }
   if (!(await prefsOf(env, target)).runs) throw switchedOff("runs from friends");
   await spendSend(env, user.id);

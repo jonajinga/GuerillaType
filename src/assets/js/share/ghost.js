@@ -27,7 +27,8 @@
 
    This page loads no third-party script (r.njk sets noThirdPartyScripts)
    and this file adds none. It makes no request of its own; the text is
-   already here. */
+   already here. The one exception is pressed on purpose: "Tell
+   <handle>" at the end, in a build with accounts (_mountTell). */
 
 import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
 import { loadReference } from "../engine/skill-ref.js";
@@ -54,6 +55,10 @@ import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers
 import { createEmulator } from "../engine/layout-emulation.js";
 import { LAYOUT_LIST, fingerForKey } from "../engine/layouts.js";
 import { paintView, startMemory, stopMemory, needsWordMarks } from "../pages/practice-mods.js";
+import { readSession } from "../auth/session.js";
+
+/* The shape every generated handle has (share/share-handle.js). */
+const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
 /* Which public piece a `src` names, as the practice page's state names
    it, so the viewer's run is filed against the same quote or book page
@@ -611,9 +616,59 @@ export class GhostTest {
        button on the practice page's card, by the same one call. */
     const shareBtn = this.root.querySelector("#tt-ghost-share");
     if (shareBtn) wireResultShare(shareBtn, { result: res, state, profile: getActive(), prefs: this.viewerPrefs });
+    this._mountTell(res);
     const h = this.root.querySelector("#tt-ghost-heading");
     try { h.focus({ preventScroll: true }); } catch {}
     this.root.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+
+  /* "Tell <handle>" (release 35; plans/boards.md, R3 to R5): a race
+     against a run that names its sharer may be told to them, by its
+     racer, each time, and never without the press. Only in a build with
+     accounts, only signed in (the session cache says so without a
+     request), and never on your own run. What is sent is the two speeds
+     and your accuracy; the sharer's inbox names you only if you are
+     friends. Nothing is asked of the account service until the press. */
+  _mountTell(res) {
+    const by = this.run.model && this.run.model.by;
+    if (!by || !HANDLE_RE.test(by) || res._notSaved || !document.querySelector('meta[name="gt-api"]')) return;
+    const s = readSession();
+    const me = s && s.user && s.user.handle;
+    if (!me || me === by) return;
+    const box = document.createElement("div");
+    box.className = "race-tell";
+    box.dataset.raceTell = "";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn";
+    btn.id = "tt-ghost-tell";
+    btn.textContent = `Tell ${by}`;
+    const note = document.createElement("p");
+    note.className = "race-tell__note";
+    note.id = "tt-ghost-tell-note";
+    note.setAttribute("role", "status");
+    note.textContent = "Sends them your speed and theirs.";
+    box.append(btn, note);
+    const actions = this.root.querySelector(".ghost-run__actions");
+    if (actions) actions.after(box); else this.root.append(box);
+    const c = this.compare;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        const api = await import("../net/inbox-api.js");
+        try {
+          await api.tellRace({ to: by, wpm: Math.round(c.you.exact * 100) / 100, acc: Math.round((Number(res.accuracy) || 0) * 100) / 100, theirs: Math.round(c.them.exact * 100) / 100 });
+          btn.remove();
+          note.textContent = `Sent to ${by}.`;
+        } catch (e) {
+          btn.disabled = false;
+          note.textContent = api.inboxErrorText(e);
+        }
+      } catch {
+        btn.disabled = false;
+        note.textContent = "That could not be sent. Try again.";
+      }
+    });
   }
 
   // ------------------------------------------------------------ leave
