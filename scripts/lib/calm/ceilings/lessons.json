@@ -2,11 +2,11 @@
   "page": "/lessons/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 262, "first": 15, "screens": 24.7, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 271, "first": 21, "screens": 18.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 262, "first": 17, "screens": 24.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 271, "first": 22, "screens": 18.1 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 263, "first": 17, "screens": 24.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 272, "first": 22, "screens": 18.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 263, "first": 18, "screens": 24.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 272, "first": 23, "screens": 18.1 }
   }
 }
