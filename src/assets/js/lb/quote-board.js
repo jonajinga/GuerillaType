@@ -39,7 +39,9 @@ export function loadQuoteBoards() {
 
 /* The quote's board as the service sends it (GET /lb/:board), or null:
    no account service in this build, a quote with no board, a service
-   that does not know the board, or no answer. Asked once a page. */
+   that does not know the board, or no answer. Asked once a page, until
+   a run is sent to it, and without a cookie: the board is the same for
+   everyone, and the privacy page says this request is anonymous. */
 const asked = new Map();
 export function quoteBoard(id) {
   if (!apiTagged() || typeof id !== "string" || !QUOTE_BOARD_RE.test(id)) return Promise.resolve(null);
@@ -47,7 +49,7 @@ export function quoteBoard(id) {
     asked.set(id, (async () => {
       if (!(await loadQuoteBoards()) || !isQuoteBoard(id)) return null;
       const lb = await import("../net/lb-api.js");
-      const data = await lb.getBoard(id);
+      const data = await lb.getBoard(id, { anonymous: true });
       return data && data.board === id && Array.isArray(data.entries) ? data : null;
     })().catch(() => null));
   }
@@ -61,13 +63,15 @@ export function revealWhenAnswered(row, id) {
   quoteBoard(id).then((data) => { if (data) row.hidden = false; }).catch(() => {});
 }
 
-async function signedIn() {
+/* The signed-in person's handle, or null when signed out. */
+async function signedInHandle() {
   try {
     const account = await import("../account.js");
     const st = await account.bootAccount();
-    return !!(account.getAccount() || (st && st.state === "signed-in"));
+    const a = account.getAccount() || (st && st.state === "signed-in" ? st.account || null : null);
+    return (a && a.user && a.user.handle) || (st && st.state === "signed-in" ? "" : null);
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -85,11 +89,12 @@ function verdictText(res) {
 }
 
 /* Would a run at `wpm` make the top ten? Not when the person's own
-   entry is already as fast: a board keeps their best run only. */
-export function makesTopTen(data, wpm) {
-  const me = data && data.me;
-  if (me && Number(me.wpm) >= wpm) return false;
+   entry (found by `handle`, as the board was asked for without a
+   cookie) is already as fast: a board keeps their best run only. */
+export function makesTopTen(data, wpm, handle = null) {
   const list = (data && data.entries) || [];
+  const own = handle ? list.find((e) => e && e.handle === handle) : null;
+  if (own && Number(own.wpm) >= wpm) return false;
   return list.length < 10 || wpm > Number(list[9].wpm);
 }
 
@@ -106,7 +111,8 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (!menu || !actions || menu.querySelector("#tt-quote-board")) return;
   menu.insertAdjacentHTML("beforeend", menuRow("a", "trophy", "See the board", `id="tt-quote-board" href="${quoteBoardHref(quoteId)}"`));
 
-  if (prefsMask !== 0 || !(await signedIn()) || !isCurrent()) return;
+  const handle = prefsMask === 0 ? await signedInHandle() : null;
+  if (handle === null || !isCurrent()) return;
   const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
   if (!check.ok) return;
 
@@ -119,7 +125,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   actions.insertAdjacentElement("afterend", verdict);
 
   let submit;
-  const third = makesTopTen(data, Number(check.computed.wpm) || 0);
+  const third = makesTopTen(data, Number(check.computed.wpm) || 0, handle);
   if (third) {
     /* Third place: the button that held it moves into More, as a row
        that presses it, so it keeps what it does. */
@@ -158,6 +164,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
     try {
       const lb = await import("../net/lb-api.js");
       const res = await lb.submitRun({ log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout });
+      asked.delete(quoteId);
       verdict.textContent = verdictText(res);
       verdict.dataset.accepted = res && res.accepted ? "1" : "0";
       if (res && res.reason) verdict.dataset.reason = res.reason;
