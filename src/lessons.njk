@@ -31,6 +31,15 @@ description: "Lessons in teaching order, from the home row to numbers, symbols, 
   <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" href="/practice/?mode=letters">Start training</a> <a class="btn" href="/settings/#letters">Target and lesson length</a></p>
 </section>
 <div data-learn-view="course">
+{# On a layout in another script (Arabic, Hebrew, Cyrillic, Greek), the
+   Course's lessons cannot be typed: one sentence, and Training as its
+   one button, in place of the list (release 32; the owner's answer of
+   14 November 2026; pages/learn-training.js, engine/letters.js
+   courseTypes). #}
+<div class="course-latin" id="course-latin" hidden>
+  <p id="course-latin-line">These lessons are for Latin keyboards, so on your layout, Training is the way to learn.</p>
+  <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
+</div>
 
 {# The lessons in course order, stage by stage (src/_data/lessonStages.js,
    engine/course.js), one row each: its number in the course, its name,

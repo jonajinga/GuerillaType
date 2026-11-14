@@ -42,7 +42,8 @@
           They unlock one at a time by the same rule as the letters,
           and the focus key is in every word: a capital starts it, a
           mark ends, opens or wraps it, a number takes its place, a
-          sign joins it to another word.
+          sign joins it to another word (a mark or a sign on every
+          other word: focusOnWord).
 
    WORDS  makeWords draws a run's words from the open letters only. Each
           letter of a made-up word is chosen by the two before it, from
@@ -192,6 +193,16 @@ export function trainingList(listId, layout) {
   if (!lay || (LANG_SCRIPT[lang] || "Latn") === lay.script) return { list, lang, fellBack: !own, switched: false };
   return { list: orderListFor(lay.lang), lang: lay.lang, fellBack: false, switched: true, from: lang };
 }
+
+/* Can the Course's lessons be typed on this layout? They are written
+   in Latin letters, so not on a layout in another script (the owner's
+   answer of 14 November 2026: such a layout is offered Training). */
+export function courseTypes(layout) {
+  const lay = LAYOUT_LANG[trainingLayout(layout)];
+  return !lay || lay.script === "Latn";
+}
+/* The one sentence the Course says on such a layout. */
+export const COURSE_LATIN = "These lessons are for Latin keyboards, so on your layout, Training is the way to learn.";
 
 /* The script of a layout's letters ("Latn", "Cyrl", "Grek", "Arab",
    "Hebr"), from the letters on its base layer, or null for one with
@@ -764,9 +775,15 @@ function numberWith(digits, must, rng) {
 }
 
 /* The words with the later stages' keys on them. The focus key, when it
-   is one of them, goes on every word; another open key goes on about a
-   third of them, when it keeps the focus. */
-function dress(words, model, letters, extra, focus, letterFocus, { rng, blocked, lang }) {
+   is one of them, goes on every word, but a mark or a sign only on
+   every other word, the first, the third and so on (the owner's answer
+   of 14 November 2026: a run of "chance. quickly. window." reads as a
+   drill, and the same words always get it, so a run is the same each
+   time it is drawn); another open key goes on about a third of them,
+   when it keeps the focus. */
+const HALF_STAGES = new Set(["punctuation", "symbols"]);
+export const focusOnWord = (focus, i) => !focus || !HALF_STAGES.has(keyStage(focus)) || i % 2 === 0;
+function dress(words, model, letters, extra, stageFocus, letterFocus, { rng, blocked, lang }) {
   const has = new Set(extra);
   const digits = extra.filter((c) => keyStage(c) === "numbers");
   const lower = (c) => { try { return c.toLocaleLowerCase(lang); } catch { return c.toLowerCase(); } };
@@ -801,7 +818,8 @@ function dress(words, model, letters, extra, focus, letterFocus, { rng, blocked,
     if (opener) return (has.has(opener) ? opener : "") + w + k;
     return w + k + another();
   };
-  return words.map((w) => {
+  return words.map((w, i) => {
+    const focus = focusOnWord(stageFocus, i) ? stageFocus : null;
     let t = focus ? put(w, focus) : w;
     if (rng() < 0.35) {
       const k = extra[Math.floor(rng() * extra.length)];

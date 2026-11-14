@@ -30,8 +30,9 @@
         punctuation, numbers and symbols, each the layout's own keys and
         each switched on at first; they open one at a time after the
         letters by the same rule, a stage switched off is passed over
-        and kept, and the focus key is in every word, in every language
-        and on every layout, through the word filter.
+        and kept, and the focus key is in every word (a mark or a sign
+        in every other word, the owner's answer of 14 November 2026), in
+        every language and on every layout, through the word filter.
 
    Browser (BASE_URL), the practice page and Settings:
      F. The mode bar has letters; a run shows the strip, the focus letter
@@ -354,17 +355,24 @@ console.log("\n## J. The stages after the letters (release 32)");
         const openSet = new Set(open);
         const out = L.makeWords(model, open.join(""), focus, 30, { rng, blocked, lang });
         words += out.length;
-        const miss = out.filter((w) => !w.includes(focus));
+        /* A mark or a sign is on every other word, the first, the third
+           and so on (the owner's answer of 14 November 2026); any other
+           focus key on every word. */
+        const half = s === "punctuation" || s === "symbols";
+        const miss = out.filter((w, i) => (!half || i % 2 === 0) && !w.includes(focus));
+        const few = half && out.filter((w) => w.includes(focus)).length < out.length / 2;
         const locked = out.filter((w) => [...w].some((c) => !openSet.has(c)));
         const capOff = s === "capitals" ? out.filter((w) => !w.startsWith(focus)) : [];
         const dirty = out.filter((w) => w.split(/[^\p{L}]+/u).some((p) => p && blocked(p.toLocaleLowerCase(lang))));
-        if (out.length !== 30 || miss.length || locked.length || capOff.length || dirty.length) bad.push(`${lang} ${lay} ${focus}: ${miss.length} without, ${locked.length} locked (${locked.slice(0, 2).join(" ")}), ${capOff.length} not starting with it, ${dirty.length} filtered`);
+        if (out.length !== 30 || miss.length || few || locked.length || capOff.length || dirty.length) bad.push(`${lang} ${lay} ${focus}: ${miss.length} without, ${locked.length} locked (${locked.slice(0, 2).join(" ")}), ${capOff.length} not starting with it, ${dirty.length} filtered`);
       }
     }
   }
-  chk(!bad.length, `in thirteen languages and layouts, at each stage, every word holds the focus key, no word a locked key, a capital starts its word, and nothing the filter removes (${words} words)`, bad.slice(0, 5).join("; "));
+  chk(!bad.length, `in thirteen languages and layouts, at each stage, every word holds the focus key (a mark or a sign every other word, at least half of them), no word a locked key, a capital starts its word, and nothing the filter removes (${words} words)`, bad.slice(0, 5).join("; "));
   const sample = L.makeWords(L.wordModel(load("en-1k")), full.slice(0, full.indexOf("(") + 1).join(""), "(", 12, { rng: mulberry32(4), lang: "en" });
-  chk(sample.every((w) => w.includes("(")), "a mark that opens a pair opens the word (its partner closes it once unlocked)", sample.join(" "));
+  chk(sample.every((w, i) => i % 2 || w.startsWith("(")), "a mark that opens a pair opens every other word (its partner closes it once unlocked)", sample.join(" "));
+  const again = L.makeWords(L.wordModel(load("en-1k")), full.slice(0, full.indexOf("(") + 1).join(""), "(", 12, { rng: mulberry32(4), lang: "en" });
+  chk(again.join(" ") === sample.join(" "), "the same run is drawn the same way again");
 }
 
 /* ── The browser ─────────────────────────────────────────────────── */

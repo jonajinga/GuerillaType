@@ -88,7 +88,7 @@ Its results card says which letters gained confidence this time and how many sti
 
 <details class="article-more"><summary>After the letters</summary>
 
-Once every letter is unlocked, training goes on through four stages: **Capitals**, **Punctuation**, **Numbers** and **Symbols**, in that order. Each unlocks its keys one at a time by the same rule, and the focus key is in every word: a capital starts it, a mark ends, opens or wraps it, a number takes its place, and a symbol joins it to another word. The keys are your layout's own: the capitals it has keys for, its punctuation (an Arabic layout's comma and question mark), its digits, and its other signs, the nearest to the home row first. Every stage is on at first; switch any of them off in [Settings](/settings/#letters-stages), under **After the letters**.
+Once every letter is unlocked, training goes on through four stages: **Capitals**, **Punctuation**, **Numbers** and **Symbols**, in that order. Each unlocks its keys one at a time by the same rule. A capital in focus starts every word and a number takes the place of every word; a mark in focus ends, opens or wraps every other word, and a symbol joins every other word to the next. The keys are your layout's own: the capitals it has keys for, its punctuation (an Arabic layout's comma and question mark), its digits, and its other signs, the nearest to the home row first. Every stage is on at first; switch any of them off in [Settings](/settings/#letters-stages), under **After the letters**.
 
 </details>
 

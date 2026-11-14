@@ -34,6 +34,15 @@ function choose(view, remember = true) {
   if (view === "training") drawMap();
 }
 for (const b of buttons) b.addEventListener("click", () => choose(b.dataset.learn));
+/* The Course on a layout it cannot be typed on (release 32): its
+   sentence and Training's button in place of the lessons. */
+{
+  const lay = ((getActive() || {}).settings || {}).layout || "qwerty";
+  const off = !Letters.courseTypes(lay);
+  const box = document.getElementById("course-latin");
+  if (box) box.hidden = !off;
+  if (off) root.setAttribute("data-course-latin", "no"); else root.removeAttribute("data-course-latin");
+}
 choose(root.getAttribute("data-learn") === "training" ? "training" : "course", false);
 
 async function drawMap() {

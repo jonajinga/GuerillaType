@@ -2533,7 +2533,7 @@ function lettersCardHtml(out) {
   /* A right-to-left letter is set apart, so the sentence keeps its order. */
   const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
-  if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in every word, until it is as fast as the rest.`;
+  if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in ${Letters.focusOnWord(out.added, 1) ? "every word" : "every other word"}, until it is as fast as the rest.`;
   else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when every unlocked ${one} reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
   const open = rows.filter((r) => r.state !== "locked");
@@ -4315,6 +4315,9 @@ function captionParts() {
   }
   const lesson = state.lessonId != null ? state._lesson : null;
   if (lesson && lesson.id === Number(state.lessonId)) {
+    /* On a layout in another script the lesson cannot be typed: one
+       sentence, and Training as its one button (release 32). */
+    if (!Letters.courseTypes(state.layout)) return [["tt-lesson-latin", `${esc(Letters.COURSE_LATIN)} <a class="btn btn--primary" href="/practice/?mode=letters">Start training</a>`]];
     const keys = lesson.keys ? [...lesson.keys] : [];
     return [
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
