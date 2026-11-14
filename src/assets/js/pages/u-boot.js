@@ -183,15 +183,19 @@ function paintCurve(curve) {
   $("u-curve").closest("section").hidden = !rows.length;
 }
 
-/* Places on the boards (release 36), counted by the account service.
-   One from before release 36 sends none, and the part stays hidden. */
+/* Places on the boards (release 36), counted by the account service:
+   the best five, so the profile stays short (P1 to P4). One from before
+   release 36 sends none, and the part stays hidden. */
+const MAX_PLACES_SHOWN = 5;
 async function paintRanks(ranks) {
   const list = Array.isArray(ranks) ? ranks.filter((r) => r && typeof r.board === "string" && num(r.rank, 1, 1e9) != null) : [];
   const sec = $("u-ranks").closest("section");
   if (!list.length) { sec.hidden = true; return; }
   const { boardName, ordinal, isBoard, BOARD_ORDER } = await import("../lb/boards.js");
   const at = (b) => { const i = BOARD_ORDER.indexOf(b); return i < 0 ? 1e9 : i; };
-  const rows = list.filter((r) => isBoard(r.board)).sort((a, b) => at(a.board) - at(b.board) || (a.board < b.board ? -1 : 1));
+  const rows = list.filter((r) => isBoard(r.board))
+    .sort((a, b) => a.rank - b.rank || at(a.board) - at(b.board) || (a.board < b.board ? -1 : 1))
+    .slice(0, MAX_PLACES_SHOWN);
   $("u-ranks").innerHTML = rows.map((r) => {
     const total = num(r.total, 1, 1e9);
     return `<div class="glist__row"><dt class="glist__label">${esc(boardName(r.board))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}</dd></div>`;
