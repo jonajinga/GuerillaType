@@ -1,0 +1,102 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your picture",
+  description: "Choose your picture: the site's gorilla with a face and a bandana, or a background picture or a book cover.",
+  pageSlug: "you-picture",
+  permalink: "/you/picture/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Your picture (release 38, plans/boards.md, A5 and A6), in both
+    builds: a large preview, then Cut, Face and Bandana as choices on one
+    page, saved as you choose (nothing to save). One level down, in a
+    sheet, a background picture or a book cover may be your picture
+    instead. No picture keeps the letter disc (A7).
+
+    A picture is a small choice, never an upload (lib/og/picture.js).
+    It is kept in the profile and syncs with it (social/my-picture.js);
+    others see it only while your public page is on (A10). Every choice
+    below is drawn here at build time from lib/og/picture.js, so the
+    page shows its pictures before any script runs; pages/picture-boot.js
+    marks the chosen ones and saves each change. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page picture-page" data-picture-page>
+  {{ you.title("Your picture", "You", "/menu/you/") }}
+
+  <figure class="picture-page__preview">
+    <span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span>
+    <figcaption class="picture-page__name" id="picture-name" aria-live="polite">None</figcaption>
+  </figure>
+
+  <fieldset class="picture-page__set">
+    <legend class="glist__title">Cut</legend>
+    <div class="seg seg--full picture-page__cuts">
+      {%- for c in pictureChoices.cuts %}
+      <label class="seg__opt"><input type="radio" name="picture-cut" value="{{ c.id }}" id="picture-cut-{{ c.id }}"><span>{{ c.name }}</span></label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="picture-page__set">
+    <legend class="glist__title">Face</legend>
+    <div class="picture-page__tiles">
+      {%- for f in pictureChoices.faces %}
+      <label class="picture-tile" title="{{ f.name }}">
+        <input type="radio" name="picture-face" value="{{ f.id }}" id="picture-face-{{ f.id }}" aria-label="{{ f.name }}">
+        <span class="disc picture-tile__pic" data-pic="mark" data-face="{{ f.id }}">{{ f.svg | safe }}</span>
+      </label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="picture-page__set">
+    <legend class="glist__title">Bandana</legend>
+    <div class="picture-page__tiles picture-page__tiles--bands">
+      {%- for b in pictureChoices.bandanas %}
+      <label class="picture-swatch" title="{{ b.name }}">
+        <input type="radio" name="picture-band" value="{{ b.id }}" id="picture-band-{{ b.id }}" aria-label="{{ b.name }}">
+        <span class="picture-swatch__dot"{% if b.color %} style="background:{{ b.color }}"{% endif %} data-band="{{ b.id }}"></span>
+      </label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+
+  <div class="glist">
+    <div class="glist__rows">
+      <button type="button" class="glist__row" id="picture-other" data-opens="picture-sheet" aria-haspopup="dialog">
+        <span class="glist__label">A picture or a book cover</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </button>
+      <button type="button" class="glist__row" id="picture-none" hidden>
+        <span class="glist__label">No picture</span>
+      </button>
+    </div>
+    <p class="glist__footnote">
+      {%- if site.accounts.enabled %}Others see it only while your public page is on.{% else %}It is kept in this browser, with your stats.{% endif -%}
+    </p>
+  </div>
+
+  {#- One level down: every background picture and book cover, as the
+      background picker in Settings draws them (background-picker.js). -#}
+  <dialog class="sheet dialog picture-sheet" id="picture-sheet" aria-labelledby="picture-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="picture-sheet-title" tabindex="-1">A picture or a book cover</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="bg-grid" id="picture-grid">
+        <div class="bg-grid__tools">
+          <input type="search" id="picture-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
+        </div>
+        <p class="bg-grid__status" id="picture-grid-status" role="status"></p>
+        <div class="bg-grid__scroll" id="picture-grid-scroll" role="group" aria-labelledby="picture-sheet-title"></div>
+      </div>
+      <select id="picture-bg" hidden aria-hidden="true" tabindex="-1"><option value="">None</option></select>
+    </div>
+  </dialog>
+</div>

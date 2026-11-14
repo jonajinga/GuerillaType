@@ -686,7 +686,7 @@ mounted.add(card);
      calls, never innerHTML: a handle is generated and safe, but this
      page should not have to rely on that. `button` is [label, action,
      fn]; the action names the button for the gates. */
-  function frRow(handle, { mutual = false, pub = false, more = false } = {}, button) {
+  function frRow(handle, { mutual = false, pub = false, more = false, pic = "" } = {}, button) {
     const li = document.createElement("li");
     li.className = "friends__row glist__row person";
     li.dataset.handle = handle;
@@ -710,7 +710,8 @@ mounted.add(card);
       tag.textContent = "Friend";
       what.append(tag);
     }
-    li.append(discNode(handle), what);
+    /* The picture, sent only while their profile is public (A10). */
+    li.append(discNode(handle, "", pub ? pic : ""), what);
     const [label, action, fn] = button;
     const b = document.createElement("button");
     b.type = "button";
@@ -810,14 +811,14 @@ mounted.add(card);
     // Friends first, then the rest, each in the order they were followed.
     const sorted = [...following.filter((f) => f.mutual), ...following.filter((f) => !f.mutual)];
     for (const f of sorted) {
-      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
+      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public, pic: f.pic, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
     }
     /* A follower is { handle, public }; a Worker from before release 5
        sent the handle alone, which stays plain text. */
     for (const f of followers) {
       const h = typeof f === "string" ? f : (f && f.handle) || "";
       if (!h) continue;
-      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, more: true }, ["Follow", "follow-back", () => follow(h)]));
+      fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, pic: typeof f === "object" ? f.pic : "", more: true }, ["Follow", "follow-back", () => follow(h)]));
     }
     for (const h of blocked) fr.blocked.append(frRow(h, {}, ["Unblock", "unblock", () => unblock(h)]));
     if (!sorted.length) frEmpty(fr.following, "Nobody yet.");

@@ -414,6 +414,13 @@ const map = {
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
-  "menu-you": () => (document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : Promise.resolve()),
+  /* The You page's Your picture row, in both builds (release 38, A5),
+     and with accounts, its header. */
+  "menu-you": () => Promise.all([
+    import("./pages/you-picture-row.js" + _v),
+    document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : null,
+  ]),
+  /* The picture page (release 38, A6), in both builds. */
+  "you-picture": () => import("./pages/picture-boot.js" + _v),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

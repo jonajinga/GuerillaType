@@ -35,7 +35,8 @@ describe("public profile: opt-in", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
     const p = await r.json<any>();
-    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "since", "summary", "updatedAt", "verified"]);
+    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "pic", "since", "summary", "updatedAt", "verified"]);
+    expect(p.pic).toBeNull();
     expect(p.handle).toBe(u.handle);
     expect(p.since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(p.summary.skill).toEqual({ level: 13, xp: 7400, layout: "qwerty", input: "keyboard" });
@@ -195,5 +196,50 @@ describe("public profile: the parts a person chooses (release 23)", () => {
     expect(s.library).toBeUndefined();
     expect(s.ach).toBeUndefined();
     expect(s.fav).toBeUndefined();
+  });
+});
+
+describe("public profile: the picture (release 38)", () => {
+  it("keeps a picture id of the right shape and drops anything else", () => {
+    expect(cleanSummary({ pic: "m:head:grin:teal" }).pic).toBe("m:head:grin:teal");
+    expect(cleanSummary({ pic: "bg:twilight" }).pic).toBe("bg:twilight");
+    expect(cleanSummary({ pic: "bg:cover:moby-dick" }).pic).toBe("bg:cover:moby-dick");
+    for (const bad of ["", "hello", "m:head:grin", "https://evil.example/a.png", "bg:<script>", "m:HEAD:grin:teal", 7, null, { id: "x" }]) {
+      expect(cleanSummary({ pic: bad }).pic).toBeUndefined();
+    }
+  });
+
+  it("is served with the profile, shows on its leaderboard rows and friends' lists, and goes when the profile is turned off", async () => {
+    const a = await signIn(), b = await signIn();
+    await call("PUT", "/me/public", a.h, { profileId: PROFILE, summary: { pic: "m:whole:proud:gold" } });
+    const p = await (await call("GET", `/u/${a.u.handle}`, anonHeaders())).json<any>();
+    expect(p.pic).toBe("m:whole:proud:gold");
+    expect(p.summary.pic).toBe("m:whole:proud:gold");
+    const row = await env.DB.prepare("SELECT pic FROM public_profiles WHERE user_id = ?").bind(a.u.id).first<any>();
+    expect(row.pic).toBe("m:whole:proud:gold");
+
+    await putEntry(a.u.id, "time-60", "all", 90, "2026-02-01T00:00:00.000Z");
+    await putEntry(b.u.id, "time-60", "all", 80, "2026-02-01T00:00:00.000Z");
+    const board = await (await call("GET", "/lb/time-60", anonHeaders())).json<any>();
+    expect(board.entries.map((e: any) => e.pic)).toEqual(["m:whole:proud:gold", null]);
+
+    await call("POST", `/friends/${a.u.handle}`, b.h);
+    const fr = await (await call("GET", "/friends", b.h)).json<any>();
+    expect(fr.following[0].pic).toBe("m:whole:proud:gold");
+
+    /* Off: the row goes, and the picture with it (A10). */
+    await call("DELETE", "/me/public", a.h);
+    const after = await (await call("GET", "/lb/time-60", anonHeaders())).json<any>();
+    expect(after.entries.map((e: any) => e.pic)).toEqual([null, null]);
+    const fr2 = await (await call("GET", "/friends", b.h)).json<any>();
+    expect(fr2.following[0].pic).toBeNull();
+  });
+
+  it("a profile published before release 38 has no picture", async () => {
+    const a = await signIn();
+    await env.DB.prepare("INSERT INTO public_profiles (user_id, profile_id, summary, updated_at) VALUES (?, ?, '{}', ?)")
+      .bind(a.u.id, PROFILE, new Date().toISOString()).run();
+    const p = await (await call("GET", `/u/${a.u.handle}`, anonHeaders())).json<any>();
+    expect(p.pic).toBeNull();
   });
 });

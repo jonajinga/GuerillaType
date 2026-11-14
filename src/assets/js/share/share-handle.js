@@ -23,7 +23,7 @@
    null there whatever is stored. */
 
 import { readSession } from "../auth/session.js";
-import { KEY_PUBLIC, KEY_ACTIVE } from "../storage.js";
+import { KEY_PUBLIC, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -41,6 +41,21 @@ export function shareHandle(profileId) {
     return user.handle;
   } catch {
     return null;
+  }
+}
+
+/* The picture that goes with that handle (release 38): the one kept in
+   the profile the public page shows, or "" for none. Asked only once
+   shareHandle has named somebody, so it follows the same rule. */
+export function sharePicture() {
+  try {
+    const hint = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
+    const list = JSON.parse(localStorage.getItem(KEY_PROFILES) || "[]");
+    const p = Array.isArray(list) && hint ? list.find((x) => x && x.id === hint.profileId) : null;
+    const pic = p && p.preferences && p.preferences.picture;
+    return typeof pic === "string" ? pic : "";
+  } catch {
+    return "";
   }
 }
 

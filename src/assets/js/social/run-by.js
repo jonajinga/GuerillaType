@@ -20,7 +20,7 @@ import { mountFollow, signedInHandle } from "./follow.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
-export function mountRunBy(by) {
+export function mountRunBy(by, pic) {
   const box = document.getElementById("tt-shared-by");
   if (!box || !HANDLE_RE.test(String(by || ""))) return;
   const label = box.querySelector("[data-person-handle]");
@@ -28,7 +28,9 @@ export function mountRunBy(by) {
   a.href = "/u/" + encodeURIComponent(by);
   a.textContent = by;
   label.replaceChildren(a);
-  fillDisc(box.querySelector("[data-person-disc]"), by);
+  /* Their picture, when the link carries one (release 38): it goes only
+     where the handle goes. One the site cannot draw keeps the letter. */
+  fillDisc(box.querySelector("[data-person-disc]"), by, pic);
   /* On your own run there is nobody to follow. */
   if (signedInHandle() === by) for (const el of box.querySelectorAll("[data-signed-out-only], [data-follow]")) el.remove();
   else mountFollow(box.querySelector("[data-follow]"), by, box.querySelector("[data-follow-note]"));

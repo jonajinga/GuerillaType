@@ -84,6 +84,16 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
 .disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
 .disc--big{width:56px;height:56px;font-size:var(--fs-600)}
 .disc--huge{width:72px;height:72px;font-size:var(--fs-700)}
+/* A picture in the disc (release 38; social/person.js): the mark, whose
+   ink and paper are the theme's (only the bandana keeps its color), or a
+   background or a cover, cut to the circle. */
+.disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.disc[data-pic]{background-color:var(--bg-2);overflow:hidden;background-repeat:no-repeat}
+.disc[data-pic] svg{display:block;width:100%;height:100%}
+/* The mascot (release 38, A8): the whole mark on the page, in the
+   theme's ink and paper, still, where a page would be empty. */
+.mascot{display:block;width:max-content;margin-inline:auto;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.mascot svg{display:block;max-width:100%;height:auto}
 .person{display:flex;align-items:center;gap:var(--space-3)}
 .person .btn{flex:none;margin-left:0}
 .friends__handle,.friends__handle:visited{font-weight:var(--fw-medium);overflow-wrap:anywhere;color:inherit;text-decoration:none}

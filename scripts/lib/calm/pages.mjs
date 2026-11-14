@@ -89,6 +89,8 @@ export const PAGES = [
   /* Your collections, a page of their own under You since 14 November
      2026 (plans/quiet.md, section 7, answer 4). */
   { slug: "you-collections", url: "/you/collections/", builds: BOTH },
+  /* Your picture (release 38): the picture page, in both builds. */
+  { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },

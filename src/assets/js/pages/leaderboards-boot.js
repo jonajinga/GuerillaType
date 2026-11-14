@@ -25,6 +25,8 @@
    details and Watch, Follow, Report and Block. The sheet never opens
    another: Report and Block close it first. */
 
+import { fillDisc } from "../social/person.js";
+import { myPicture } from "../social/my-picture.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
@@ -303,7 +305,7 @@ function render(data) {
   el.rows.textContent = "";
   for (const e of entries) el.rows.appendChild(row(e, me));
   el.empty.hidden = entries.length > 0;
-  el.empty.textContent = friends
+  $("lb-empty-text").textContent = friends
     ? "None of your friends is on this board yet."
     : closed ? "Nobody was on this board." : "Nobody is on this board yet.";
   paintMe(data, entries, total, closed);
@@ -332,7 +334,7 @@ function paintMe(data, entries, total, closed) {
   b.className = "lb__me-row";
   b.innerHTML = `<span class="lb__rank"><span class="lb__n"></span><span class="lb__disc" aria-hidden="true"></span></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-sub"></span></span><span class="lb__num lb__wpm"></span>`;
   b.querySelector(".lb__n").textContent = String(m.rank);
-  b.querySelector(".lb__disc").textContent = initial(m.handle);
+  paintDisc(b.querySelector(".lb__disc"), m);
   b.querySelector(".lb__me-sub").textContent = above
     ? `${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}`
     : `${fmt1(m.acc)}% accuracy`;
@@ -364,9 +366,12 @@ function focusMine() {
   if (mine) { try { mine.focus({ preventScroll: false }); } catch {} }
 }
 
-/* The disc that stands for a person until pictures exist (P4): the
-   first letter of the handle. */
-const initial = (handle) => Array.from(String(handle || "?"))[0].toUpperCase();
+/* The disc that stands for a person (P4): their picture (release 38),
+   which the board sends only while their profile is public (A10), or
+   the first letter of the handle. Your own row shows the picture you
+   chose, on your own screen, whether or not your profile is public. */
+const picOf = (e) => (e && myHandle() && e.handle === myHandle() ? myPicture() : (e && e.pic) || "");
+const paintDisc = (node, e) => fillDisc(node, e && e.handle, picOf(e));
 
 function cell(text, cls) {
   const td = document.createElement("td");
@@ -395,8 +400,9 @@ function row(e, me) {
      color (P5). */
   const rank = cell(null, "lb__rank");
   rank.appendChild(span(e.rank <= 3 ? `lb__n lb__medal lb__medal--${e.rank}` : "lb__n", String(e.rank)));
-  const disc = span("lb__disc", initial(e.handle));
+  const disc = span("lb__disc", "");
   disc.setAttribute("aria-hidden", "true");
+  paintDisc(disc, e);
   rank.appendChild(disc);
   tr.appendChild(rank);
 
@@ -461,7 +467,7 @@ function openEntry(e, total) {
   shown = e;
   const mine = e.handle === myHandle();
   const n = Number(total) || Number(current.total) || 0;
-  sheet.disc.textContent = initial(e.handle);
+  paintDisc(sheet.disc, e);
   sheet.title.textContent = mine ? `${e.handle} (you)` : e.handle;
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
   sheet.speed.textContent = preciseValue(e.wpm, UNIT);

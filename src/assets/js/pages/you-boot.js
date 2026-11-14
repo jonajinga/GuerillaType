@@ -8,7 +8,8 @@
       help, and a row opens its picker (util/opens.js).
    2. The account's own pages are wired by pages/account-panel.js, which
       mounts whichever parts the page holds.
-   3. The header on /menu/you/: the disc with the handle's first letter,
+   3. The header on /menu/you/: the disc with your picture or the
+      handle's first letter,
       the handle, and this browser's level and streak. Signed out the
       header is not shown (the page's CSS reads html[data-signed-in]),
       so nothing here asks the account service anything: the handle is
@@ -20,6 +21,7 @@ import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc } from "../social/person.js";
+import { myPicture, PICTURE_EVENT } from "../social/my-picture.js";
 import { wireOpens } from "../util/opens.js";
 
 /* ---- dialogs ---- */
@@ -37,7 +39,7 @@ if (head) {
     /* The session cache names the person before account.js has read it. */
     const s = getAccount() || readSession();
     const handle = (s && s.user && s.user.handle) || "";
-    fillDisc(head.querySelector("[data-you-disc]"), handle);
+    fillDisc(head.querySelector("[data-you-disc]"), handle, myPicture());
     head.querySelector("[data-you-handle]").textContent = handle;
     /* The level of the track used most lately and the streak as of
        today, as the Stats row's line counts them (nav.js). */
@@ -55,5 +57,6 @@ if (head) {
   paint();
   onAccountChange(paint);
   window.addEventListener("gt:profiles-saved", paint);
+  window.addEventListener(PICTURE_EVENT, paint);
   bootAccount().then(paint);
 }

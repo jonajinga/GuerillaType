@@ -78,7 +78,8 @@ pageSlug: leaderboards
       </thead>
       <tbody id="lb-rows" role="rowgroup"></tbody>
     </table>
-    <p class="lb__empty" id="lb-empty" hidden></p>
+    {#- An empty board shows the mascot (release 38, A8), still. -#}
+    <div class="lb__empty" id="lb-empty" hidden>{% mascot "calm", 96 %}<p class="lb__empty-text" id="lb-empty-text"></p></div>
     {#- Your own row, pinned to the bottom of the window; a press opens
         near me. Not on the board, it is one plain line. -#}
     <div class="lb__me" id="lb-me" hidden></div>

@@ -1,15 +1,34 @@
 {#- Who you are, at the top of the You section page (plans/quiet.md, the
-    profiles board; src/menu.njk includes this for You alone). Only in
-    builds with accounts: with them off there is nobody to name, and the
-    page is its list.
+    profiles board; src/menu.njk includes this for You alone). The
+    header is only in builds with accounts: with them off there is
+    nobody to name, and the page is the Your picture row and its list.
 
-    Signed in: the disc with the first letter of the handle (P4), the
+    Signed in: the disc with your picture, or the first letter of the
+    handle (P4), the
     handle, and this browser's level and streak, written by
     pages/you-boot.js. Signed out: one quiet Sign in row and nothing
     else; signing in is optional and locks nothing. Which of the two
     shows is the stylesheet's doing (components/social.css reads
     html[data-signed-in], set before the first paint), so neither
     flashes. -#}
+{#- Your picture (release 38, plans/boards.md, A5): one row, in both
+    builds, to the picture page. pages/you-picture-row.js draws the
+    picture and names it; with none it shows the letter disc (or an empty
+    one, with no account) and says None. With accounts it sits under the
+    header when signed in, and over the Sign in row when not. -#}
+{%- set pictureRow %}
+<div class="glist you-picture">
+  <div class="glist__rows">
+    <a class="glist__row" href="/you/picture/" id="you-picture-row">
+      <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
+      <span class="glist__label">Your picture</span>
+      <span class="glist__value" data-you-picture-value>None</span>
+      <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+    </a>
+  </div>
+</div>
+{%- endset %}
+{% if not site.accounts.enabled %}{{ pictureRow | safe }}{% endif %}
 {% if site.accounts.enabled %}
 <div class="you-head" data-you-head data-signed-in-only>
   <span class="disc disc--big" data-you-disc aria-hidden="true"></span>
@@ -18,6 +37,7 @@
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{{ pictureRow | safe }}
 <div class="glist you-head-signin" data-signed-out-only>
   <div class="glist__rows">
     <a class="glist__row" href="/you/account/">

@@ -23,6 +23,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
+import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
@@ -174,6 +175,8 @@ const CSS_ORDER = [
   /* Phase 4's Settings as grouped lists (a stub until then). */
   "pages/settings-list.css",
   "pages/background-picker.css",
+  /* Your picture (release 38): the picture page. */
+  "pages/picture.css",
   "pages/legal.css",
   "pages/404.css",
   "pages/quotes.css",
@@ -236,6 +239,9 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
+  /* Your picture (release 38): the You pages' rows, the background
+     picker for its sheet, and its own tiles. */
+  picture: ["pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
   practice: ["pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/reader.css", "pages/highlights.css"],
   highlights: ["pages/highlights.css"],
@@ -299,6 +305,7 @@ const PAGE_CSS_RULES = [
   [/^\/ranked\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
+  [/^\/you\/picture\/$/, "picture"],
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
@@ -1060,6 +1067,15 @@ export default function (eleventyConfig) {
      screen readers and never focusable, because the card or control
      around it carries the words. A missing icon fails the build rather
      than leaving an empty space. */
+  /* The mascot (release 38, A8; lib/og/picture.js): the whole mark with
+     the face its place calls for, drawn at build time where a page would
+     be empty. Still, and hidden from screen readers: the words beside it
+     say what the page says. A face that is not one of the ten fails the
+     build. */
+  eleventyConfig.addShortcode("mascot", (face, size = 112) => {
+    if (!FACES.some((f) => f.id === face)) throw new Error(`mascot: there is no face named "${face}" (lib/og/picture.js FACES)`);
+    return `<span class="mascot" data-mascot="${face}">${mascotSvg(face, { size })}</span>`;
+  });
   eleventyConfig.addShortcode("inlineSvg", (name) => {
     const file = path.join("src/assets/img/icons", `${name}.svg`);
     if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);

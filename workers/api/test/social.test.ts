@@ -17,19 +17,19 @@ describe("follows", () => {
     expect((await (await call("POST", `/friends/${b.u.handle}`, a.h)).json<any>()).mutual).toBe(false);
 
     let mine = await (await call("GET", "/friends", a.h)).json<any>();
-    expect(mine).toEqual({ following: [{ handle: b.u.handle, mutual: false, public: false }], followers: [] });
+    expect(mine).toEqual({ following: [{ handle: b.u.handle, mutual: false, public: false, pic: null }], followers: [] });
     const theirs = await (await call("GET", "/friends", b.h)).json<any>();
-    expect(theirs).toEqual({ following: [], followers: [{ handle: a.u.handle, public: false }] });
+    expect(theirs).toEqual({ following: [], followers: [{ handle: a.u.handle, public: false, pic: null }] });
 
     expect((await (await call("POST", `/friends/${a.u.handle}`, b.h)).json<any>()).mutual).toBe(true);
     mine = await (await call("GET", "/friends", a.h)).json<any>();
-    expect(mine.following).toEqual([{ handle: b.u.handle, mutual: true, public: false }]);
+    expect(mine.following).toEqual([{ handle: b.u.handle, mutual: true, public: false, pic: null }]);
     expect(mine.followers).toEqual([]);
 
     // Unfollowing is idempotent, and ends the friendship both ways.
     expect((await call("DELETE", `/friends/${b.u.handle}`, a.h)).status).toBe(200);
     expect((await call("DELETE", `/friends/${b.u.handle}`, a.h)).status).toBe(200);
-    expect((await (await call("GET", "/friends", b.h)).json<any>()).following).toEqual([{ handle: a.u.handle, mutual: false, public: false }]);
+    expect((await (await call("GET", "/friends", b.h)).json<any>()).following).toEqual([{ handle: a.u.handle, mutual: false, public: false, pic: null }]);
   });
 
   it("shows whether a followed person has a public profile", async () => {

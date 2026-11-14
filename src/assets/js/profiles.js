@@ -208,6 +208,8 @@ const DEFAULT_PREFERENCES = {
        showKeyTips       the line of keys under the text
        focusWarning      a line when the text loses the keyboard in a run
        glarses           the results card hidden, the numbers in the console
+       cardMascot        the gorilla beside a new personal best on the
+                         results card (release 38); off keeps the card plain
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
                          live numbers, the timer bar and the pace cursor
        errorSoundAlone   the error sound plays with the key sounds off
@@ -217,7 +219,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, glarses: false, fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, glarses: false, cardMascot: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", teasing: false,
 };
@@ -897,7 +899,9 @@ function downloadJson(data, name) {
    and are never touched. */
 const KEEP_ON_RESET = {
   settings: ["layout"],
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets"],
+  /* Your picture (release 38) is who you are, not a setting: Reset
+     leaves it as it is, and the settings file leaves it out. */
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture"],
 };
 function resetGroup(cur, defaults, keep) {
   const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
@@ -930,7 +934,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
    or a small list or map of those (auto-advance). Anything larger is

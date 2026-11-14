@@ -25,6 +25,7 @@
    Deliberately NOT here: any custom-text id, any custom-text title,
    any analytics. share.js decides what analytics see. */
 
+import { parsePicture } from "../og/picture.js";
 import { resultImagePath, setLocalCard } from "./share.js";
 import { buildFragment, prefsMask } from "./codec.js";
 /* The label maps, from the same file the server-side card renderer
@@ -37,7 +38,7 @@ import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKin
    Function that keeps them (functions/s/index.js). */
 import { splitRunLink } from "../og/short-run.js";
 /* Whose run it is, when the person chose to be named (share/share-handle.js). */
-import { shareHandle, HANDLE_RE } from "./share-handle.js";
+import { shareHandle, sharePicture, HANDLE_RE } from "./share-handle.js";
 
 /* Must stay identical to ID in lib/og/validate.js. Lowercase, digits,
    hyphen: no dots, so "q:../../x" cannot survive; no slashes, so an id
@@ -248,7 +249,13 @@ export function buildQuery(ctx) {
      CANONICAL_KEYS, so a link without it is byte for byte what it was. */
   const by = Object.prototype.hasOwnProperty.call(ctx || {}, "by") ? ctx.by
     : shareHandle((ctx && ctx.profile && ctx.profile.id) || null);
-  if (by && HANDLE_RE.test(String(by))) p.set("by", String(by));
+  if (by && HANDLE_RE.test(String(by))) {
+    p.set("by", String(by));
+    /* And your picture beside it (release 38): the same rule, since it
+       goes only where your handle goes. `ctx.pic` lets a gate say which. */
+    const pic = Object.prototype.hasOwnProperty.call(ctx || {}, "pic") ? ctx.pic : sharePicture();
+    if (typeof pic === "string" && parsePicture(pic)) p.set("pic", pic);
+  }
   return p;
 }
 

@@ -69,6 +69,11 @@
 .results__head > .results__pr{grid-column:2;justify-self:start;align-self:center;margin-top:.4rem}
 .results__pr--lifetime{background:var(--fg-0);color:var(--bg-0)}
 .results__pr .results__icon{width:16px;height:16px}
+/* The gorilla beside a new best (release 38, A8): in the badge's own two
+   colors, and still. */
+.results__mascot{display:inline-flex;margin:-.2rem 0 -.2rem -.2rem;--pic-ink:var(--bg-0);--pic-paper:var(--fg-0)}
+.results__mascot svg{display:block}
+.results__pr:has(.results__mascot){animation:none}
 .results__pr[hidden]{display:none}
 .results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}

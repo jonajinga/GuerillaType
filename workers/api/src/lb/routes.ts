@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
-import { HANDLE_RE, cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
+import { HANDLE_RE, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
@@ -293,11 +293,11 @@ function periodParam(url: URL, board: string): string {
 
 interface Row {
   user_id: string; handle: string; wpm: number; raw: number; acc: number; consistency: number;
-  ms: number; at: string; proof_key: string | null; pub: number; layout: string;
+  ms: number; at: string; proof_key: string | null; pub: number; layout: string; pic: string | null;
 }
 
 const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.layout,
-         (p.user_id IS NOT NULL) AS pub
+         (p.user_id IS NOT NULL) AS pub, p.pic
     FROM lb_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 
@@ -305,7 +305,9 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consiste
    proof link names it, so Watch plays the run that row shows. */
 const entryOf = (r: Row, rank: number, board: string, period: string, view: string) => ({
   rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-  layout: r.layout || null, public: !!r.pub, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
+  layout: r.layout || null, public: !!r.pub,
+  /* Release 38: the picture, only while the profile is public (A10). */
+  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
 
 /* The GLOB that matches every period of one window, for "first". */

@@ -317,6 +317,8 @@ export async function mountSettings({ signal } = {}) {
        off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
     "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
     "timerFlash", "showKeyTips", "focusWarning", "glarses",
+    /* The gorilla beside a new best (release 38), on. */
+    "cardMascot",
     "errorSoundAlone", "teasing",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
@@ -419,7 +421,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero", "quickEnd", "showKeyTips", "cardMascot"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

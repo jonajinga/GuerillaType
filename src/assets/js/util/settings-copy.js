@@ -1771,6 +1771,12 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-cardMascot": {
+          label: "The gorilla on a new best",
+          hint: "The site's gorilla shows beside New personal best on the results card, once on a page. Turn it off to keep the card plain. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-glarses": {
           label: "Results in the console",
           hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",

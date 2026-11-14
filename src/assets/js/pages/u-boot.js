@@ -114,7 +114,9 @@ function paint(data) {
   const s = data.summary || {};
   document.title = `${data.handle} | GuerillaType`;
   $("u-handle").textContent = data.handle;
-  fillDisc($("u-disc"), data.handle);
+  /* The picture comes with a public profile (release 38, A10); a
+     Worker from before release 38 sends none, and the letter shows. */
+  fillDisc($("u-disc"), data.handle, data.pic);
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
@@ -469,7 +471,7 @@ async function boot() {
     return;
   }
   paint(data);
-  paintPeople(data.handle);
+  paintPeople(data.handle, data.pic);
   show("u-card");
 }
 
@@ -483,7 +485,7 @@ async function boot() {
    runs. On your own page there is none. Signed in on somebody else's
    it is a button (social/follow.js), with Block and Report behind the
    three dots. */
-function paintPeople(handle) {
+function paintPeople(handle, pic) {
   const url = location.origin + "/u/" + encodeURIComponent(handle);
   const share = $("u-share-btn");
   const me = signedInHandle();
@@ -500,7 +502,7 @@ function paintPeople(handle) {
   mountFollow($("u-follow"), handle, note);
   const more = $("u-more");
   more.querySelector("[data-person-handle]").textContent = handle;
-  fillDisc(more.querySelector("[data-person-disc]"), handle);
+  fillDisc(more.querySelector("[data-person-disc]"), handle, pic);
   $("u-more-btn").hidden = false;
   $("u-block").addEventListener("click", async () => {
     /* A dialog never opens over another: this one closes first. */

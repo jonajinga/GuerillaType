@@ -102,6 +102,7 @@ export const DEFAULTS = {
   "pref-backgroundFit": "cover",
   "pref-teasing": false,
   "pref-glarses": false,
+  "pref-cardMascot": true,
   "pref-commandList": "flat",
   "pref-countVisits": true,
   "pref-backgroundUrl": "",
@@ -476,6 +477,7 @@ export const KEYWORDS = {
   "pref-backgroundUrl": "background picture image address url link web",
   "pref-teasing": "sarcastic result message joke tease funny remark",
   "pref-glarses": "glarses hide results console blind",
+  "pref-cardMascot": "gorilla mascot picture personal best plain results card",
   "pref-commandList": "command line single list menus submenus palette",
   "pref-countVisits": "analytics umami tracking counting cookies consent privacy",
   /* The results card's layout: the group, and each of its controls. */

@@ -1,0 +1,20 @@
+/* The Your picture row at the top of You (release 38, plans/boards.md,
+   A5), in both builds: the picture you chose and its name, or the
+   letter disc and None (A7). The row is a link to the picture page,
+   /you/picture/ (pages/picture-boot.js). */
+
+import { fillDisc } from "../social/person.js";
+import { onMyPicture } from "../social/my-picture.js";
+import { pictureName } from "../social/picture-names.js";
+import { readSession } from "../auth/session.js";
+
+const disc = document.querySelector("[data-you-picture]");
+const value = document.querySelector("[data-you-picture-value]");
+if (disc && value) {
+  onMyPicture(async (id) => {
+    const s = readSession();
+    const handle = (s && s.user && s.user.handle) || "";
+    fillDisc(disc, handle, id);
+    value.textContent = id ? await pictureName(id) : "None";
+  });
+}

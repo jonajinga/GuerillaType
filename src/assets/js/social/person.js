@@ -1,9 +1,23 @@
-/* A person, as the site draws one (plans/quiet.md, P4): until pictures
-   exist (release 38) a disc holds the first letter of the handle. The
-   disc takes one of three tones from the handle, so a list of people is
-   not a column of one grey; the tone is the handle's own and is the same
-   wherever that person shows. A handle is generated, never typed, so
-   its first letter is a letter of a word from the site's own lists. */
+/* A person, as the site draws one (plans/quiet.md, P4; plans/boards.md,
+   release 38).
+
+   With a picture (A1 to A10), the disc holds it: the mark with the cut,
+   face and bandana the person chose (lib/og/picture.js), or a background
+   picture or a book cover, cut to a circle. Somebody else's picture
+   reaches this page only while their public profile is on (A10): the
+   account service sends none otherwise.
+
+   With none, the disc holds the first letter of the handle (A7), in one
+   of three tones taken from the handle, so a list of people is not a
+   column of one grey; the tone is the handle's own and is the same
+   wherever that person shows. A handle is generated, never typed, so its
+   first letter is a letter of a word from the site's own lists.
+
+   Ink and paper follow the viewer's theme; only the bandana keeps its
+   color (CLAUDE.md; components/social.css sets --pic-ink and
+   --pic-paper on the disc). */
+
+import { parsePicture, markSvg } from "../og/picture.js";
 
 const tone = (handle) => {
   let h = 0;
@@ -11,18 +25,65 @@ const tone = (handle) => {
   return h % 3;
 };
 
-/* Write a handle's letter and tone into a disc already in the page. */
-export function fillDisc(el, handle) {
+/* The CSS that draws a background picture or a cover in a disc, or ""
+   when it is not one of the site's (any more). The lists are large, so
+   they are read only when somebody's picture is one of them. */
+export async function backgroundPictureCss(id) {
+  try {
+    const B = await import("../engine/backgrounds.js");
+    if (B.isCoverBackground(id)) {
+      const { coverFileOf } = await import("../engine/cover-backgrounds.js");
+      const url = await coverFileOf(id);
+      return url ? `background-image:url(${url});background-size:cover;background-position:50% 30%` : "";
+    }
+    const b = B.backgroundById(id);
+    if (!b) return "";
+    if (B.isSpaceBackground(b)) {
+      const { spaceThumb } = await import("../engine/space-backgrounds.js");
+      const t = spaceThumb(b);
+      return t ? t.css : "";
+    }
+    const [x, y] = b.focus || [0.5, 0.5];
+    return `background-image:url(${B.backgroundFiles(b).thumb});background-size:cover;background-position:${x * 100}% ${y * 100}%`;
+  } catch {
+    return "";
+  }
+}
+
+/* Write a handle's letter and tone, or a picture, into a disc already in
+   the page. `pic` is a picture id ("m:head:grin:teal", "bg:twilight"),
+   or nothing for the letter. */
+let stamps = 0;
+export function fillDisc(el, handle, pic) {
   if (!el) return;
+  const stamp = String(++stamps);
+  el.dataset.picStamp = stamp;
+  el.removeAttribute("style");
+  delete el.dataset.pic;
   el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
   el.dataset.tone = String(tone(handle));
+  const p = parsePicture(pic);
+  if (!p) return;
+  if (p.kind === "mark") {
+    el.dataset.pic = "mark";
+    el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, size: 64 });
+    return;
+  }
+  backgroundPictureCss(p.id).then((css) => {
+    /* A newer fill since this one began wins; an unknown picture keeps
+       the letter. */
+    if (!css || el.dataset.picStamp !== stamp) return;
+    el.textContent = "";
+    el.dataset.pic = "bg";
+    el.setAttribute("style", css);
+  });
 }
 
 /* A new disc. It says nothing to a screen reader: the handle beside it does. */
-export function discNode(handle, extra = "") {
+export function discNode(handle, extra = "", pic) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle);
+  fillDisc(s, handle, pic);
   return s;
 }

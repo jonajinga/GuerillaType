@@ -76,6 +76,12 @@ export function currentStreak(profile, now = new Date()) {
   return lt.lastDay === today || lt.lastDay === yesterday ? int(lt.streakDays) : 0;
 }
 
+/* The shape of a picture id (lib/og/picture.js; the Worker's
+   profile/routes.ts holds the same): "m:<cut>:<face>:<bandana>" or
+   "bg:<background or cover id>". scripts/check-pictures.mjs keeps the
+   three alike. */
+export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
+
 export function buildSummary(profile, now = new Date()) {
   const p = profile && typeof profile === "object" ? profile : {};
 
@@ -182,5 +188,9 @@ export function buildSummary(profile, now = new Date()) {
     activity: show.activity ? activity : {},
     show,
     ...extra,
+    /* Your picture (release 38, A10): an id from the site's own drawings
+       and pictures, never an upload, so it shows only while this profile
+       is public. None is left out, and the person shows as the letter. */
+    ...(typeof prefs.picture === "string" && PICTURE_RE.test(prefs.picture) ? { pic: prefs.picture } : {}),
   };
 }

@@ -378,7 +378,7 @@ describe("GET /lb/:board", () => {
     expect(out.entries[1].public).toBe(false);
     expect(out.entries[2].proof).toBe(`/lb/time-60/proof/${encodeURIComponent(a.u.handle)}?period=all`);
     expect(out.entries[0].proof).toBeNull();
-    expect(Object.keys(out.entries[0]).sort()).toEqual(["acc", "at", "consistency", "handle", "layout", "ms", "proof", "public", "rank", "raw", "wpm"]);
+    expect(Object.keys(out.entries[0]).sort()).toEqual(["acc", "at", "consistency", "handle", "layout", "ms", "pic", "proof", "public", "rank", "raw", "wpm"]);
   });
 
   it("is private when signed in, and adds my entry and rank even outside the top 100", async () => {

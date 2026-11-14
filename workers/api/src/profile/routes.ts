@@ -2,7 +2,8 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
-import { cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
+import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
+export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { proofPath } from "../lb/routes.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import type { Env } from "../env.js";
@@ -64,7 +65,11 @@ export interface Summary {
   ach?: string[];
   pinned?: string[];
   fav?: { book?: string; layout?: string; lang?: string; mods?: string[] };
+  /* Release 38: the person's picture, an id from the site's own drawings
+     and pictures (lib/og/picture.js), never an upload. */
+  pic?: string;
 }
+
 export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites"] as const;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const ACH_ID = /^[a-z0-9-]{1,60}$/;
@@ -161,6 +166,8 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
       out.fav = fav;
     }
   }
+  const pic = cleanPicture(s.pic);
+  if (pic) out.pic = pic;
   return out;
 }
 
@@ -178,10 +185,10 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
   const summary = cleanSummary(body.summary);
   const ts = nowIso();
   await env.DB.prepare(
-    `INSERT INTO public_profiles (user_id, profile_id, summary, updated_at) VALUES (?, ?, ?, ?)
+    `INSERT INTO public_profiles (user_id, profile_id, summary, updated_at, pic) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT (user_id) DO UPDATE SET profile_id = excluded.profile_id,
-       summary = excluded.summary, updated_at = excluded.updated_at`,
-  ).bind(user.id, profileId, JSON.stringify(summary), ts).run();
+       summary = excluded.summary, updated_at = excluded.updated_at, pic = excluded.pic`,
+  ).bind(user.id, profileId, JSON.stringify(summary), ts, summary.pic ?? null).run();
   return json({ public: true, handle: user.handle, profileId, summary, updatedAt: ts }, request, env);
 }
 
@@ -246,7 +253,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   return out;
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges }
+/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic }
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately
@@ -270,5 +277,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     summary,
     verified,
     badges,
+    pic: summary.pic ?? null,
   }, request, env, { headers: cacheHeaders(false) });
 }

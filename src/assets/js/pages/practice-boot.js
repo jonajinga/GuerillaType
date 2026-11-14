@@ -367,6 +367,9 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
+import { mascotSvg } from "../og/picture.js";
+/* The run whose card showed the gorilla: once on a page (release 38). */
+let mascotRun = null;
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -4810,8 +4813,15 @@ function renderResults(r) {
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
+  /* The gorilla (release 38, A8) takes the ribbon's place on the first
+     new best of a page, still, unless Settings keeps the card plain
+     (After a run, The gorilla on a new best). The card is drawn after
+     the run ends, never while typing. */
+  const mascotOn = meta.newBest && (((getActive() || profile).preferences) || {}).cardMascot !== false
+    && (mascotRun === null || mascotRun === r);
+  if (mascotOn) mascotRun = r;
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">${mascotOn ? `<span class="results__mascot" data-mascot="proud">${mascotSvg("proud", { size: 30 })}</span>` : ICONS.ribbon}New personal best</span>`
     : "";
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
