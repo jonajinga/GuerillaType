@@ -131,7 +131,8 @@ if (!BASE) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+/* Through the gates' own browser, which lays out every group of Settings (lib/gate-browser.mjs). */
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opts });

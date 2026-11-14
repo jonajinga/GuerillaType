@@ -127,10 +127,12 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   }
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
-  const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
-  chk(hm === "none", `${w}x${h}: with the bar there, the header has no Menu button`, hm);
-  const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
-  chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
+  /* Decision 5 (plans/quiet.md): the Menu button is at the top right
+     of the phone header, beside Search, with the bar there or not. */
+  const hm = await p.evaluate(() => ["header-search", "header-menu"].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }));
+  chk(hm.every(Boolean), `${w}x${h}: the header holds Search and the Menu button, 44 px each`, JSON.stringify(hm));
+  const tools = await p.evaluate(() => ["header-settings", "section-button-you", "header-signin"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
+  chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings, You or Sign in button`, JSON.stringify(tools));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -141,13 +143,13 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   chk(!st.shown, `${w}x${h}: no bar`);
   if (w < 768) {
     const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
-    chk(hm, `${w}x${h}: the header carries the Menu button instead`);
+    chk(hm, `${w}x${h}: the header carries the Menu button`);
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
     chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
-    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
+    const tools = await p.evaluate(() => ["header-search", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
       /* "At the top right": the last of the header's tools, nothing after
@@ -157,8 +159,9 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       const last = !!tools && [...tools.children].filter((c) => c.getClientRects().length > 0).pop().contains(e);
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].last,
-      `${w}x${h}: Settings and You are 44 px icon buttons at the top right`, JSON.stringify(tools));
+    const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === 2,
+      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }

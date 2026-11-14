@@ -1,18 +1,14 @@
 {# ═══════════════════════════ Keyboard ═══════════════════════════ #}
-<section class="settings-section" id="keyboard" aria-labelledby="keyboard-title" data-contents-level="1">
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="keyboard" aria-labelledby="keyboard-title">
 <header class="settings-section__head">
   <h2 id="keyboard-title" tabindex="-1">{{ settingsCopy.title("keyboard") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("keyboard") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="layout" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("layout") | safe }}</h3>
-    <div class="settings__row" id="settings-layout-row">
-      <div class="field">
-        <label for="set-layout">{{ settingsCopy.label("set-layout") | safe }}</label>
-        {# Options come from src/_data/layouts.js so this list can't drift
-           out of sync with the LAYOUTS table the visualisations read. #}
-        <select id="set-layout">
+  {{ row.group("layout") }}
+    {# Options come from src/_data/layouts.js so this list can't drift
+       out of sync with the LAYOUTS table the visualisations read. #}
+    {% call row.select("set-layout", { row: 'id="settings-layout-row"' }) %}
           {% for fam in layoutFamilies %}
           <optgroup label="{{ fam }}">
             {% for l in layouts %}{% if l.family == fam %}
@@ -20,60 +16,25 @@
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("set-layout") | safe }}{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
-      </div>
-    </div>
+    {% endcall %}
     {# M7b layout emulation. Lives beside the layout picker because it
        changes what that picker means. #}
-    <div class="settings__row" id="settings-emulate-row">
-      <span><span id="pref-layoutEmulate-name">{{ settingsCopy.label("pref-layoutEmulate") | safe }}</span><span class="field__hint" id="pref-layoutEmulate-hint">{{ settingsCopy.hint("pref-layoutEmulate") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-layoutEmulate" aria-labelledby="pref-layoutEmulate-name" aria-describedby="pref-layoutEmulate-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+    {{ row.toggle("pref-layoutEmulate", { row: 'id="settings-emulate-row"' }) }}
+  {{ row.endgroup("layout") }}
 
-  <div class="settings__group settings-group" id="on-screen-keyboard" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("on-screen-keyboard") | safe }}</h3>
-    <div class="settings__row">
-      <span><span id="pref-showVirtualKeyboard-name">{{ settingsCopy.label("pref-showVirtualKeyboard") | safe }}</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">{{ settingsCopy.hint("pref-showVirtualKeyboard") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
-    </div>
+  {{ row.group("on-screen-keyboard") }}
+    {{ row.toggle("pref-showVirtualKeyboard") }}
     {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
        group 4). viz/live-keyboard.js. #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardMode">{{ settingsCopy.label("pref-keyboardMode") | safe }}</label>
-        <select id="pref-keyboardMode" aria-describedby="pref-keyboardMode-hint">
-          {{ settingsCopy.options("pref-keyboardMode", "next") | safe }}
-        </select>
-        <span class="field__hint" id="pref-keyboardMode-hint">{{ settingsCopy.hint("pref-keyboardMode") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardSize">{{ settingsCopy.label("pref-keyboardSize") | safe }} <output id="pref-keyboardSize-out" class="field__out"></output></label>
-        <input type="range" id="pref-keyboardSize" min="50" max="100" step="5" value="100" aria-describedby="pref-keyboardSize-hint">
-        <span class="field__hint" id="pref-keyboardSize-hint">{{ settingsCopy.hint("pref-keyboardSize") | safe }}</span>
-      </div>
-    </div>
+    {{ row.select("pref-keyboardMode", { selected: "next" }) }}
+    {{ row.range("pref-keyboardSize", { min: 50, max: 100, step: 5, value: 100, out: true }) }}
     {# Its look: shape, labels and how many keys (the owner's request of
        2 November 2026). viz/keyboard-geometry.js places the keys;
        pages/settings-keyboard.js saves these three. #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardShape">{{ settingsCopy.label("pref-keyboardShape") | safe }}</label>
-        <select id="pref-keyboardShape" aria-describedby="pref-keyboardShape-hint">
-          {{ settingsCopy.options("pref-keyboardShape", "staggered") | safe }}
-        </select>
-        <span class="field__hint" id="pref-keyboardShape-hint">{{ settingsCopy.hint("pref-keyboardShape") | safe }}</span>
-      </div>
-    </div>
+    {{ row.select("pref-keyboardShape", { selected: "staggered" }) }}
     {# The layout the drawing shows, when it is not the keyboard layout
        (viz/keyboard-geometry.js, drawnLayout). #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardLayout">{{ settingsCopy.label("pref-keyboardLayout") | safe }}</label>
-        <select id="pref-keyboardLayout" aria-describedby="pref-keyboardLayout-hint">
+    {% call row.select("pref-keyboardLayout") %}
           <option value="" selected>{{ settingsCopy.choice("pref-keyboardLayout", "") | safe }}</option>
           {% for fam in layoutFamilies %}{% if fam != "Pad" %}
           <optgroup label="{{ fam }}">
@@ -82,57 +43,19 @@
             {% endif %}{% endfor %}
           </optgroup>
           {% endif %}{% endfor %}
-        </select>
-        <span class="field__hint" id="pref-keyboardLayout-hint">{{ settingsCopy.hint("pref-keyboardLayout") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardLabels">{{ settingsCopy.label("pref-keyboardLabels") | safe }}</label>
-        <select id="pref-keyboardLabels" aria-describedby="pref-keyboardLabels-hint">
-          {{ settingsCopy.options("pref-keyboardLabels", "lower") | safe }}
-        </select>
-        <span class="field__hint" id="pref-keyboardLabels-hint">{{ settingsCopy.hint("pref-keyboardLabels") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-keyboardKeys">{{ settingsCopy.label("pref-keyboardKeys") | safe }}</label>
-        <select id="pref-keyboardKeys" aria-describedby="pref-keyboardKeys-hint">
-          {{ settingsCopy.options("pref-keyboardKeys", "numbers") | safe }}
-        </select>
-        <span class="field__hint" id="pref-keyboardKeys-hint">{{ settingsCopy.hint("pref-keyboardKeys") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-keyboardFingerColors-name">{{ settingsCopy.label("pref-keyboardFingerColors") | safe }}</span><span class="field__hint" id="pref-keyboardFingerColors-hint">{{ settingsCopy.hint("pref-keyboardFingerColors") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
-    </div>
+    {% endcall %}
+    {{ row.select("pref-keyboardLabels", { selected: "lower" }) }}
+    {{ row.select("pref-keyboardKeys", { selected: "numbers" }) }}
+    {{ row.toggle("pref-keyboardFingerColors") }}
 {% if held.handGuide %}
     {# The hand guide (viz/hand-guide.js; the owner's request of 9
        November 2026). Saved by settings-boot.js with the other lists. #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-handGuide">{{ settingsCopy.label("pref-handGuide") | safe }}</label>
-        <select id="pref-handGuide" aria-describedby="pref-handGuide-hint">
-          {{ settingsCopy.options("pref-handGuide", "lessons") | safe }}
-        </select>
-        <span class="field__hint" id="pref-handGuide-hint">{{ settingsCopy.hint("pref-handGuide") | safe }}</span>
-      </div>
-    </div>
+    {{ row.select("pref-handGuide", { selected: "lessons" }) }}
 {% endif %}
-  </div>
+  {{ row.endgroup("on-screen-keyboard") }}
 
-  <div class="settings__group settings-group" id="this-device" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("this-device") | safe }}</h3>
-    {% if site.accounts.enabled %}<p class="settings-group__sub">{{ settingsCopy.sub("this-device") | safe }}</p>{% endif %}
-    <div class="settings__row">
-      <span><span id="pref-physicalKeyboard-name">{{ settingsCopy.label("pref-physicalKeyboard") | safe }}</span><span class="field__hint" id="pref-physicalKeyboard-hint">{{ settingsCopy.hint("pref-physicalKeyboard") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-physicalKeyboard" aria-labelledby="pref-physicalKeyboard-name" aria-describedby="pref-physicalKeyboard-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-mobileKeyboard-name">{{ settingsCopy.label("pref-mobileKeyboard") | safe }}</span><span class="field__hint" id="pref-mobileKeyboard-hint">{{ settingsCopy.hint("pref-mobileKeyboard") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+  {{ row.group("this-device") }}
+    {{ row.toggle("pref-physicalKeyboard") }}
+    {{ row.toggle("pref-mobileKeyboard") }}
+  {{ row.endgroup("this-device") }}
 </section>

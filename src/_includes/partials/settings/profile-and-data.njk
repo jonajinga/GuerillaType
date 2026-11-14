@@ -1,121 +1,79 @@
 {# ═══════════════════════════ Profile and data ═══════════════════════════ #}
-<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title">
 <header class="settings-section__head">
   <h2 id="profile-and-data-title" tabindex="-1">{{ settingsCopy.title("profile-and-data") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("profile-and-data") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
-    <header class="settings-card__head">
-      <h3 class="settings-group__title">{{ settingsCopy.title("profiles") | safe }}</h3>
-      <p class="settings-card__sub">{{ settingsCopy.sub("profiles") | safe }}</p>
-    </header>
-
-    <div class="settings-card__field">
-      <label for="profile-select" class="settings-card__label">Active profile</label>
-      <div class="settings-card__select-row">
-        <select id="profile-select" class="settings-card__select"><option>Default</option></select>
-        <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
-      </div>
+  {{ row.group("profiles") }}
+    <div class="settings__row glist__row" data-kind="custom">
+      <label class="glist__label" for="profile-select">Active profile</label>
+      <select id="profile-select" class="settings-card__select"><option>Default</option></select>
+      <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
     </div>
-
-    <div class="settings-card__actions" role="group" aria-label="Profile actions">
-      <button type="button" class="btn btn--small" id="profile-add">+ New profile</button>
-      <button type="button" class="btn btn--small" id="profile-rename">Rename</button>
-      <button type="button" class="btn btn--small" id="profile-delete">Delete</button>
-    </div>
-  </div>
+    {{ row.action("profile-add", { label: "New profile" }) }}
+    {{ row.action("profile-rename", { label: "Rename this profile" }) }}
+    {{ row.action("profile-delete", { label: "Delete this profile", danger: true }) }}
+  {{ row.endgroup("profiles") }}
 
   {# Presets (M9). Wired by pages/settings-personal.js. A preset has
      no name anybody types: it is called by its slot letter, or after
      the test it is for, both from fixed lists (engine/social.js). What
      it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
-     sentence below names them. #}
-  <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
-    <header class="settings-card__head">
-      <h3 class="settings-group__title">{{ settingsCopy.title("presets") | safe }}</h3>
-      <p class="settings-card__sub">{{ settingsCopy.sub("presets") | safe }}</p>
-    </header>
-    <div class="presets__save" role="group" aria-label="Save a preset">
-      <label class="presets__field"><span>Slot</span>
-        <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
-      </label>
-      <label class="presets__field"><span>For</span>
-        <select id="preset-practice">
-          <option value="time-15">time 15s</option>
-          <option value="time-30" selected>time 30s</option>
-          <option value="time-60">time 60s</option>
-          <option value="time-120">time 120s</option>
-          <option value="words-10">10 words</option>
-          <option value="words-25">25 words</option>
-          <option value="words-50">50 words</option>
-          <option value="words-100">100 words</option>
-          <option value="quote">quote</option>
-          <option value="adaptive">adaptive</option>
-          <option value="zen">zen</option>
-        </select>
-      </label>
-      <label class="presets__field"><span>Call it</span>
-        <select id="preset-naming">
-          <option value="letter">by its letter (Preset A)</option>
-          <option value="auto">after its test (time 30s)</option>
-        </select>
-      </label>
-      <button type="button" class="btn btn--small btn--primary" id="preset-save">Save preset</button>
+     guide names them. #}
+  {{ row.group("presets") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-slot">Slot</label>
+      <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
     </div>
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-practice">For</label>
+      <select id="preset-practice">
+        <option value="time-15">time 15s</option>
+        <option value="time-30" selected>time 30s</option>
+        <option value="time-60">time 60s</option>
+        <option value="time-120">time 120s</option>
+        <option value="words-10">10 words</option>
+        <option value="words-25">25 words</option>
+        <option value="words-50">50 words</option>
+        <option value="words-100">100 words</option>
+        <option value="quote">quote</option>
+        <option value="adaptive">adaptive</option>
+        <option value="zen">zen</option>
+      </select>
+    </div>
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="preset-naming">Call it</label>
+      <select id="preset-naming">
+        <option value="letter">by its letter (Preset A)</option>
+        <option value="auto">after its test (time 30s)</option>
+      </select>
+    </div>
+    {{ row.action("preset-save", { label: "Save preset" }) }}
     <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
-    <p class="settings-card__sub" id="preset-status" role="status"></p>
-  </div>
+    <p class="settings-note" id="preset-status" role="status"></p>
+  {{ row.endgroup("presets") }}
 
-  <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
-    <div class="settings-card__backup">
-      <div class="settings-card__backup-text">
-        <h3 class="settings-group__title">{{ settingsCopy.title("backup") | safe }}</h3>
-        <p class="settings-card__sub">{{ settingsCopy.sub("backup") | safe }}</p>
-      </div>
-      <div class="settings-card__backup-actions">
-        <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>
-        {# A button, not a label: a label for a hidden input cannot take
-           focus, so Import was mouse-only. #}
-        <button type="button" class="btn btn--small" id="profile-import-button">Import JSON</button>
-        <input id="profile-import" type="file" accept="application/json" hidden>
-      </div>
-    </div>
-
+  {{ row.group("backup") }}
+    {{ row.action("profile-export", { label: "Export JSON" }) }}
+    {# A button, not a label: a label for a hidden input cannot take
+       focus, so Import was mouse-only. #}
+    {{ row.action("profile-import-button", { label: "Import JSON" }) }}
+    <input id="profile-import" type="file" accept="application/json" hidden>
     {# Settings alone, as a file (plans/parity.md, section 1). Wired by
        settings-boot.js; the file is profiles.js settingsFile(). #}
-    <div class="settings-card__backup" id="settings-file">
-      <div class="settings-card__backup-text">
-        <h4 class="settings-file__title">Settings file</h4>
-        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme. Your own background picture stays out too: it never leaves this browser.</p>
-      </div>
-      <div class="settings-card__backup-actions">
-        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
-        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
-        <input id="settings-import" type="file" accept="application/json" hidden>
-      </div>
-    </div>
-
-    <div class="settings-card__quota">
+    {{ row.action("settings-export", { label: "Export settings", row: 'id="settings-file"' }) }}
+    {{ row.action("settings-import-button", { label: "Import settings" }) }}
+    <input id="settings-import" type="file" accept="application/json" hidden>
+    <div class="settings-note settings-card__quota">
       <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
       <p class="settings-card__quota-text" id="quota-hint"></p>
     </div>
-  </div>
+  {{ row.endgroup("backup") }}
 
-  <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("start-over") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("start-over") | safe }}</p>
-    <div class="settings__row">
-      <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
-      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
-    </div>
-    <div class="settings__row">
-      <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
-      <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>
-    </div>
-    <div class="settings__row">
-      <span>Delete everything this site keeps in this browser</span>
-      <button type="button" class="btn btn--small" id="reset-all">Delete everything</button>
-    </div>
-  </div>
+  {{ row.group("start-over", { row: 'data-danger' }) }}
+    {{ row.action("reset-settings", { label: "Reset settings" }) }}
+    {{ row.action("reset-model", { label: "Forget weak keys" }) }}
+    {{ row.action("reset-all", { label: "Delete everything", danger: true }) }}
+  {{ row.endgroup("start-over") }}
 </section>

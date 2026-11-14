@@ -113,8 +113,8 @@ export const PAGES = [
  * (the phone menu, the sheets), check-quick-menu (More),
  * check-mode-bar (Options), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
- * (Settings over the page, and its Sections sheet), check-header-panels
- * (Sound, on a computer and in the phone menu), check-search (search). */
+ * (Settings over the page), check-header-panels
+ * (You's panel, with Sound and Dark theme), check-search (search). */
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
@@ -142,8 +142,10 @@ export const STATES = [
   { slug: "open-sound", name: "Sound", url: "/privacy/", builds: BOTH,
     at: {
       390: { depth: 2, scope: "#hpanel-sheet", steps: [phoneMenu, { press: "#phone-menu [data-panel-sheet='sound']", opens: "#hpanel-sheet[open] .hpanel select" }] },
-      1440: { depth: 1, scope: "#header-sound-panel", steps: [{ press: "#header-sound", opens: "#header-sound-panel:not([hidden]) #hp-key" }] },
     } },
+  /* You's panel (N6): its links, then Sound and Dark theme. */
+  { slug: "open-you-panel", name: "the header's You panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-you",
+    at: { 1440: { depth: 1, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }] } } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",
     at: { 390: { depth: 1, steps: [{ press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" }] } } },
   { slug: "open-more", name: "the test's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-more-menu",
@@ -179,12 +181,19 @@ export const STATES = [
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {
       390: { depth: 2, steps: [phoneMenu, phoneSettings] },
-      1440: { depth: 1, steps: [{ press: "#header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
+      /* Two presses on a computer since N6: You, then Settings in its panel. */
+      1440: { depth: 2, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }, { press: "#section-panel-you #header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
     } },
-  /* Three levels down on a phone, one more than the standard allows:
-     held at three until phase 4 gives Settings its own page of sections. */
-  { slug: "open-settings-sections", name: "Sections, in Settings over the page", url: "/practice/", builds: BOTH, test: true, scope: "#settings-sheet",
-    at: { 390: { depth: 3, steps: [phoneMenu, phoneSettings, { press: "#settings-sections-toggle", opens: "#settings-sheet[open]" }] } } },
+  /* Settings is a list of groups and one group (plans/quiet.md, S1): a
+     group is one press from the list on a phone, and a picker one more.
+     Nothing in Settings is deeper than that. */
+  { slug: "settings-group", name: "a group of Settings, on a phone (Look)", url: "/settings/", builds: BOTH, scope: "#settings-main",
+    at: { 390: { depth: 1, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }] } } },
+  { slug: "settings-picker", name: "the theme picker of Settings", url: "/settings/", builds: BOTH, scope: "#settings-main",
+    at: {
+      390: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+      1440: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+    } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words
