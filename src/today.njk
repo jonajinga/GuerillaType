@@ -1,0 +1,59 @@
+---
+layout: layouts/base.njk
+title: "Today"
+description: "Today's book, passage, fact, and speech, the same for everyone. They change each day at midnight UTC."
+pageSlug: "today"
+permalink: "/today/"
+---
+{#- Today's picks (plans/content-modes.md, section 6; release 27), a page
+    of their own since 14 November 2026, when they left the home page
+    (plans/quiet.md, section 7): a book, a passage, a fact and a speech,
+    the same for everyone, by the date in UTC. Library's first row opens
+    it (src/_data/navigation.js).
+
+    The page is a short grouped list, as a section page is (src/menu.njk;
+    pages/section-page.css): a row is a label and a chevron, with the
+    day's pick on a second line and its length and typing time on a
+    third (util/time-text.js, at 40 wpm or the person's recent speed, as
+    the footnote says: util/time-fill.js). The book is one paragraph of
+    it, typed on its own, and the row under it opens the whole book.
+    A speech that fits is typed whole, and a longer one as one paragraph
+    of it; either way the row under it opens the whole speech.
+    assets/js/today.js fills those lines from /data/daily/<MM>.json
+    (src/daily-data.njk). Each line keeps its room from the first paint,
+    so filling it moves nothing; until then, or without the script, each
+    row opens its kind's list.
+    The picks are rows of a catalog (plans/quiet.md, "What counts as
+    content"), so they are marked data-calm-content. -#}
+{%- import "partials/time.njk" as time -%}
+{%- set rows = [
+  ["book", "Book", "/library/", true],
+  ["book-whole", "The whole book", "/library/", false],
+  ["passage", "Passage", "/quotes/", true],
+  ["fact", "Fact", "/facts/", true],
+  ["speech", "Speech", "/speeches/", true],
+  ["speech-whole", "The whole speech", "/speeches/", false]
+] -%}
+<div class="section-page today-page" id="today">
+  <header class="page-title">
+    <h1 class="page-title__heading" id="today-title">Today</h1>
+  </header>
+  <div class="glist">
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="today-title">
+        {%- for r in rows %}
+        <li>
+          <a class="glist__row" id="today-{{ r[0] }}" href="{{ r[2] }}">
+            <span class="glist__label">{{ r[1] }}
+              {%- if r[3] %} <span class="glist__sub today-page__line" data-today-pick data-calm-content></span>
+              <span class="glist__sub today-page__line" data-today-length></span>{% endif %}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+      <p class="glist__footnote">The same for everyone, and new each day at midnight UTC. {{ time.basis() }}</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="/assets/js/today.js?v={{ cssVersion }}"></script>

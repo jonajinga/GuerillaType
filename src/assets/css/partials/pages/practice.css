@@ -66,16 +66,3 @@ html[data-dictation=""] #tt-read-btn{display:none}
    column (pages/section-page.css) with a grouped list in it. */
 .dictation__form{display:grid;gap:var(--space-5);margin:0}
 .dictation__voice:empty{display:none}
-
-/* Today's picks on the home page (assets/js/today.js; release 27). Four
-   lines, each one line high whatever it holds, so the block's height is
-   the same before and after it is filled; undrawn until then. */
-.today{visibility:hidden;max-width:var(--measure-wide, 60rem);margin:var(--space-5) auto 0;padding:0 var(--gutter, 1rem);color:var(--fg-2);font-size:var(--fs-300)}
-.today[data-ready]{visibility:visible}
-.today__title{margin:0 0 .25rem;font-size:var(--fs-300);font-weight:600;color:var(--fg-1);line-height:1.6}
-.today__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-4)}
-.today__list li{height:1.8em;line-height:1.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.today__kind{display:inline-block;min-width:4.5em;color:var(--fg-2)}
-.today__list a{color:var(--fg-1)}
-.today__list cite{font-style:italic}
-@media (max-width:767.98px){.today__list{grid-template-columns:minmax(0,1fr)}}

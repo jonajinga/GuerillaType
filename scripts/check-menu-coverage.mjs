@@ -31,7 +31,7 @@
         of its own), and after You's links come Sound and Dark theme, a
         switch each, with a link under each to its group in Settings.
         The phone menu holds Settings as a row.
-     G. At most 38 links in all the panels, or 45 with accounts on (the
+     G. At most 39 links in all the panels, or 46 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -43,13 +43,15 @@
         the owner having allowed the cap to grow, 38 and 43 since
         Settings, one of those links all along, came back into You's
         panel from its button, and 45 with accounts on for Friends and
-        Your public page in You, the quiet redesign); and the footer is exactly Guide, Contact, Privacy, Terms,
+        Your public page in You, the quiet redesign, 39 and 46 for Today
+        at the top of Library, 14 November 2026); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
         Games; Library, since Rhymes, Self-talk and Facts came), so a
-        panel stays at most four short lists.
+        panel stays at most four short lists; Library's Today is a fifth
+        group of one row, across the top.
      H. A phone (plans/quiet.md, decisions 5 and 6, N4): the bar's tabs
         are the section pages, one for each, and nothing else; the phone
         menu holds what the tabs do not, Settings and the footer's
@@ -298,8 +300,11 @@ for (const u of hubs) {
     "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
   chk(JSON.stringify(expected(byId.learn).map(([l]) => l)) === JSON.stringify(["Next lesson", "Lessons", "Drills", "Challenges", "Games"]),
     "J. Learn's page lists Next lesson, Lessons, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
-  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify(["Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 14,
-    "J. Library's page lists its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
+  /* Today, a group of one without a name, comes first (the owner's
+     decision of 14 November 2026: today's picks left the home page for
+     /today/, opened from the top of Library). */
+  chk(JSON.stringify(byId.library.page.groups.map((g) => g.label)) === JSON.stringify([null, "Long texts", "Short texts", "Poems and songs", "Words and facts"]) && byId.library.page.links.length === 15 && byId.library.page.links[0].href === "/today/",
+    "J. Library's page lists Today, then its fourteen collections under their four group names", `${byId.library.page.links.length} in ${byId.library.page.groups.map((g) => g.label).join(", ")}`);
   /* A row may carry its group's name ("Lessons" for "All lessons"), so
      the data is held to the menus by address. */
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
@@ -543,14 +548,20 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
 /* One more since Settings came back into You's panel (N6), and with
    accounts on two more for Friends and Your public page in You (the
    quiet redesign, the profiles board). */
-const PANEL_MAX = site.accounts.enabled ? 45 : 38;
+/* And one more for Today, at the top of Library (the owner's decision
+   of 14 November 2026). */
+const PANEL_MAX = site.accounts.enabled ? 46 : 39;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
-chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+/* Today, at the top of Library since 14 November 2026, is a fifth
+   group of one row, across the top of the panel (navigation.css,
+   .section-panel--5): 15 in all. */
+const oneRowFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 1;
+chk(nav.sections.every((s, k) => { const [, c, g, most] = perSection[k]; return g === 5 ? oneRowFirst(s) && c <= 15 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8; }), "G. at most 8 links in a section's panel, or 14 in four groups of at most five, and Library's Today a row across the top", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
-   panel; none is, so the panels hold all 38 (45 with accounts on). */
+   panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
