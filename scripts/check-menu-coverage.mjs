@@ -270,6 +270,21 @@ for (const u of hubs) {
   linksOf.set(u, new Set());
   for (const h of hrefs) { const n = norm(h, u); if (n) { two.add(n); linksOf.get(u).add(n); } }
 }
+/* The pages a section page's rows open (Learn's Challenges, Drills and
+   the rest), read too, for H's third press. Until 14 November the empty
+   search page listed every place, so a shortcut was found there; search
+   now lists nothing until something is typed (the quiet sweep), and a
+   phone reaches a Learn shortcut by its own path: the tab, a row, then
+   the shortcut on that row's page. */
+const rowPages = [...new Set([...linksOf].filter(([u]) => u.startsWith("/menu/")).flatMap(([, s]) => [...s]))]
+  .filter((u) => !u.includes("?") && !linksOf.has(u));
+for (const u of rowPages) {
+  await page.goto(B + u, { waitUntil: "load" });
+  await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
+  const hrefs = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
+  linksOf.set(u, new Set());
+  for (const h of hrefs) { const n = norm(h, u); if (n) linksOf.get(u).add(n); }
+}
 // ------------------------------------------------- J. the section pages
 {
   const { readdir } = await import("node:fs/promises");
