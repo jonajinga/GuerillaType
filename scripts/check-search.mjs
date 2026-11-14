@@ -125,7 +125,10 @@ console.log("\nA. the header's Search");
       const vis = (el) => getComputedStyle(el).display !== "none";
       return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
     });
-    if (touch) chk(t.w === 0 && t.h === 0, `at ${w} px: no Search in the header (it is in the Menu and the test's More menu)`, JSON.stringify(t));
+    /* A phone's header holds Search beside Menu since the quiet
+       redesign (plans/quiet.md, decision 5); on the test's page the
+       test's controls take its place, and it is in the Menu. */
+    if (touch) chk(!t.label && !t.key && t.w >= 44 && t.h >= 44, `at ${w} px: Search is an icon button in the header, at least 44 by 44`, JSON.stringify(t));
     else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
       await q.click(".tab-bar__tab--menu");
