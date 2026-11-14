@@ -293,10 +293,12 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    side by side with room between them, no separators to read aloud.
    Where they do not fit, the words give way and end in an ellipsis,
    the work's name and an author first; a count, a goal and a lesson's
-   rule never do. A screen reader hears every word. The credit a license
-   asks for (a Wikipedia article's, the words of a poem or an article
-   under a modifier) and a line saying what happened instead of what
-   was asked are said in full, so with one of them the line may wrap.
+   rule never do. A screen reader hears every word. What the typist
+   needs whole (a lesson's keys, a challenge's rules), the credit a
+   license asks for (a Wikipedia article's, the words of a poem or an
+   article under a modifier) and a line saying what happened instead of
+   what was asked are shown in full, so with one of them the line may
+   wrap (the owner's answer of 14 November).
    Under the text, so it can fill in or grow without moving the text. */
 .tt-caption{
   display:flex;flex-wrap:nowrap;column-gap:1rem;row-gap:.15rem;align-items:baseline;
@@ -308,8 +310,8 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
 .tt-caption > :is(.tt-book-author,.tt-attribution__source,.tt-custom-author){flex-shrink:3}
 .tt-caption > :is(.tt-book-page,.tt-custom-seg,.tt-lesson-rule,.tt-letters){flex-shrink:0}
 .tt-caption a:focus-visible{outline-offset:-2px}
-.tt-caption:has(> :is(.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)){flex-wrap:wrap;white-space:normal}
-.tt-caption:has(> :is(.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)) > *{overflow:visible}
+.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)){flex-wrap:wrap;white-space:normal}
+.tt-caption:has(> :is(.tt-lesson-keys,.tt-challenge-rules,.tt-wiki-credit,.tt-mods-credit,.tt-letters-list)) > *{overflow:visible}
 .tt-caption[hidden]{display:none}
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}

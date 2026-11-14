@@ -856,7 +856,7 @@
             if (c.goal && c.goal.acc) goal.push(c.goal.acc + "% accuracy");
             var rules = (c.rules && Object.keys(c.rules).length) || c.stopOnError === true;
             if (/^(quote|idiom|poem|parable)$/.test(c.mode || "")) return;
-            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source", (rules || !goal.length) && c.blurb ? esc(sps(c.blurb)) : ""]]);
+            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source tt-challenge-rules", (rules || !goal.length) && c.blurb ? esc(sps(c.blurb)) : ""]]);
           }).catch(function () {});
           return;
         }

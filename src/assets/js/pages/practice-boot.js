@@ -4270,7 +4270,7 @@ function captionParts() {
     if (g.acc) goal.push(`${g.acc}% accuracy`);
     return [
       ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
-      ["tt-attribution__source", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
+      ["tt-attribution__source tt-challenge-rules", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
     ];
   }
   const lesson = state.lessonId != null ? state._lesson : null;
