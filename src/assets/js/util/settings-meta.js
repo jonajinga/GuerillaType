@@ -66,6 +66,7 @@ export const DEFAULTS = {
   "pref-paceCaretTag": MARKUP,
   "pref-paceRepeat": false,
   "pref-stopOnError": false,
+  "pref-ruleLevel": "standard",   // shown from the rules below, and sets them (pages/settings-typing.js); Reset brings back Standard
   "pref-forgiveErrors": false,
   "pref-spaceSkipsWords": false,
   "pref-ignoreCapitalization": false,

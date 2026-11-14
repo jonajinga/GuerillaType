@@ -89,9 +89,13 @@ console.log("\nC. the setting");
 {
   /* The list's choices are printed from util/settings-copy.js;
      copyInPlace puts them back, as the page is built. */
-  const s = copyInPlace(pageSource("src/settings.njk"));
-  const sel = (s.match(/<select id="pref-readAloud"[\s\S]*?<\/select>/) || [""])[0];
-  const values = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+  /* The row macro prints a select's choices from settings-copy.js, so
+     the source holds no <option>: the built page is read where there is
+     one. */
+  const builtPage = resolve(ROOT, "_site/settings/index.html");
+  const s = existsSync(builtPage) ? readFileSync(builtPage, "utf8") : copyInPlace(pageSource("src/settings.njk"));
+  const sel = (s.match(/<select id="?pref-readAloud[\s">][\s\S]*?<\/select>/) || [""])[0];
+  const values = [...sel.matchAll(/value="?([^"\s>]+)/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
   chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
   /* A row is a name and a value (plans/quiet.md, decision 3): the hints
@@ -105,12 +109,16 @@ console.log("\nC. the setting");
     /* The built page is minified: an attribute may have lost its quotes. */
     const ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
     const at = (id) => html.search(new RegExp(`\\sid="?${id}["\\s>]`));
-    const from = at("typing-test"), to = at("look");
-    const mine = html.slice(from, to) + html.slice(at("text-and-cursor"), at("sound"));
+    /* Each category, from its <section> to the next one (the panes no
+       longer keep them side by side). Modifiers is a sub-page inside
+       Typing test. */
+    const section = (id) => { const i = at(id); if (i < 0) return ""; const j = html.indexOf("<section", i + 1); return html.slice(i, j < 0 ? undefined : j); };
+    const parts = ["typing-test", "while-you-type", "text-and-cursor"].map(section);
+    const mine = parts.join("");
     const refs = [...mine.matchAll(/aria-describedby=(?:"([^"]+)"|([^\s>]+))/g)].flatMap((m) => (m[1] || m[2]).split(/\s+/));
     const dangling = refs.filter((id) => !ids.has(id));
     const hints = refs.filter((id) => /-hint$/.test(id) && !/^pref-mod-/.test(id));
-    chk(from > 0 && to > from && dangling.length === 0, `in the typing settings, every aria-describedby names something on the page (${refs.length})`, dangling.slice(0, 8).join(", "));
+    chk(parts.every(Boolean) && /id="?modifiers[\s"]/.test(mine) && dangling.length === 0, `in the typing settings, every aria-describedby names something on the page (${refs.length})`, dangling.slice(0, 8).join(", "));
     chk(hints.length === 0 && !/class="?field__hint/.test(mine), "and none names a hint: the hints left the page for the guide", hints.slice(0, 8).join(", "));
   } else console.log("  SKIP  no _site/settings/index.html: build first");
 }

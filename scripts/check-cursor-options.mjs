@@ -442,7 +442,9 @@ console.log("H. The first paint matches the loaded page");
   /* The rest of the cursor's settings sit one level down now (the
      sub-page #cursor-more), with no fold to open. */
   await p.selectOption("#pref-cursorThickness", "4");
-  await p.click("#pref-cursorLetter + .toggle__track").catch(async () => { await p.check("#pref-cursorLetter", { force: true }); });
+  /* The switch is a grouped-list row now: its label covers the whole
+     row (.glist__hit), so the press goes to the label. */
+  await p.click("label:has(> #pref-cursorLetter)");
   await p.waitForTimeout(100);
   const rec = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
   chk(rec.c === "bracket" && /color-text/.test(rec.x) && /blink-off/.test(rec.x) && /w4/.test(rec.x) && /letter/.test(rec.x), "H. Settings keeps the first paint's record told", JSON.stringify(rec));
