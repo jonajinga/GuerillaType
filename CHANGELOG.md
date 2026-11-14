@@ -33,6 +33,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A changed setting has a dot before its name. "Show only changed" lists them all, each with Reset.
 - Search still finds a setting by what it does and by its choices.
 - Every old address into Settings still works.
+- Seven settings have plainer names, and Search still finds the old ones: Confidence mode is now Backspace; Lazy mode is now Accents optional; Strict space is now "Space inside a word is a mistake"; Hide UI and Hide the mode bar are now one setting, Test bar; Blind mode is now "Hide mistakes while typing"; Indicate typos is now "Show a wrong key"; Quick end is now "End on the last letter."
+- Test rules is one choice of five levels. Customize opens the rules in Settings.
+- Modifiers has a search field and six groups that open in place. A modifier's description shows when you press or focus it, and the ones you chose sit above as chips you can remove.
+- The guide has a table showing what the mistake settings do and which one wins.
 
 ### Compete
 
