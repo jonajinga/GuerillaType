@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 30: Stats (2026-11-14)
+
+- Stats has four new reports, listed with the others in three groups: Errors, Habits, By kind of typing, and Library.
+- Errors ranks the kinds of mistake you make (a key beside the right one, a letter left out or added, swapped or doubled letters, a wrong capital), and compares the first half of a run with the second. Each run now keeps its wrong keys, so the kinds are counted from runs typed from now on.
+- Habits shows your speed by hour and by day, and how it changes through a sitting.
+- By kind of typing shows your runs, speed and accuracy by mode, by text, and by language and layout when you use more than one.
+- Library counts the books, stories and poems you typed to the end, the pages and paragraphs you typed, and the time, with the longest book you finished.
+
 ## Release 31: leaderboards (2026-11-14)
 
 - Leaderboards keep each board for this week, this month, this season and all time, and a board opens on this week. Arrows beside the window's name go back to the ones that have closed.

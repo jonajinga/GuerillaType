@@ -263,6 +263,11 @@ export const DEFAULTS = {
   "pref-lettersWpm": "35",
   "pref-lettersAcc": "95",
   "pref-lettersSeconds": "45",
+  /* Training's stages after the letters (release 32), each on. */
+  "pref-lettersCapitals": true,
+  "pref-lettersPunctuation": true,
+  "pref-lettersNumbers": true,
+  "pref-lettersSymbols": true,
 };
 for (const k of ["time", "words", "quote", "adaptive", "letters", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
@@ -305,6 +310,11 @@ export const KEYWORDS = {
   "pref-lettersWpm": "letters unlock unlocked new letter guided lesson target goal threshold wpm speed per key",
   "pref-lettersAcc": "letters unlock unlocked new letter guided lesson target goal threshold accuracy per key",
   "pref-lettersSeconds": "training lesson length long seconds minute letters short",
+  "pref-lettersCapitals": "training stage capitals capital letters uppercase shift",
+  "pref-lettersPunctuation": "training stage punctuation marks comma period question",
+  "pref-lettersNumbers": "training stage numbers digits",
+  "pref-lettersSymbols": "training stage symbols signs brackets",
+  "letters-stages": "training stages after the letters capitals punctuation numbers symbols",
   "letters": "letters letter practice unlock locked new letter focus letter guided lessons progressive reset start over",
   "letters-progress-row": "letters unlock all every letter reset progress start over",
   "set-freedom": "freedom forward",

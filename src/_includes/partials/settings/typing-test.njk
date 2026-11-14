@@ -138,6 +138,14 @@
       {{ row.select("pref-lettersAcc", { selected: "95" }) }}
       {{ row.select("pref-lettersSeconds", { selected: "45" }) }}
     {{ row.endgroup("letters") }}
+    {#- The stages after the letters (release 32): one grouped list of
+        switches, labels only; the guide says what each adds. -#}
+    {{ row.group("letters-stages") }}
+      {{ row.toggle("pref-lettersCapitals", { checked: true }) }}
+      {{ row.toggle("pref-lettersPunctuation", { checked: true }) }}
+      {{ row.toggle("pref-lettersNumbers", { checked: true }) }}
+      {{ row.toggle("pref-lettersSymbols", { checked: true }) }}
+    {{ row.endgroup("letters-stages") }}
     <div class="settings__group settings-group glist__group" id="letters-progress">
       <div class="glist__rows">
         {{ row.action("letters-unlock-all", { label: "Unlock every letter", row: 'id="letters-progress-row"' }) }}

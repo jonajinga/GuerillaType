@@ -437,6 +437,22 @@ const TYPING_TEST = {
         },
       },
     },
+    {
+      /* Training's stages after the letters (release 32;
+         engine/letters.js, STAGES): one switch each, labels only. */
+      id: "letters-stages",
+      page: "letters-page",
+      title: "After the letters",
+      sub: null,
+      footnote: null,
+      guide: "letters-mode",
+      controls: {
+        "pref-lettersCapitals": { label: "Capitals", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersPunctuation": { label: "Punctuation", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersNumbers": { label: "Numbers", hint: null, guide: "letters-mode", oldNames: [] },
+        "pref-lettersSymbols": { label: "Symbols", hint: null, guide: "letters-mode", oldNames: [] },
+      },
+    },
   ],
 };
 
