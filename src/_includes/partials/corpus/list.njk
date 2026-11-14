@@ -51,7 +51,12 @@
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else 'pid' }}={{ it.id }}&amp;from={{ lib.kind }}">{{ title }}</a>
           {%- if lib.kind == "idiom" %}{% if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
-          {%- else %}<p class="lib-item__line">{% if line %}{{ line }} · {% endif %}{{ time.type(it.text | length) }}</p>{% endif %}
+          {#- A poem's or parable's line keeps to one line on a phone: the
+              poet and the typing time; the year and the source show on
+              wider screens and on the piece's own page (the owner's
+              answer of 14 November 2026). -#}
+          {%- elif lib.kind == "parable" %}<p class="lib-item__line lib-item__line--timed">{% if line %}<span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span>{% endif %}<span class="lib-item__when">{{ time.type(it.text | length) }}</span></p>
+          {%- else %}<p class="lib-item__line lib-item__line--timed">{% if it.author %}<span class="lib-item__by">{{ it.author }}{% if it.year %}<span class="lib-item__wide"> · {{ it.year }}</span>{% endif %}</span>{% endif %}<span class="lib-item__when">{% if it.author %}&nbsp;·&nbsp;{% endif %}{{ time.type(it.text | length) }}</span></p>{% endif %}
         </div>
         <span class="lib-item__marks"></span>
         <a class="btn btn--small lib-item__type" href="/{{ dir }}/{{ it.id }}/" aria-describedby="t-{{ it.id }}">Read</a>
