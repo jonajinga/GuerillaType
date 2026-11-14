@@ -10,13 +10,31 @@ eleventyComputed:
   title: "{{ list.name }} word list"
   description: "The {{ list.name }} word list: all {{ list.count }} words, to browse or to practice on."
 ---
-<header class="page__head">
-  <h1>{{ list.name }}</h1>
+{# The page title block (components/page-title.css): the list's name,
+   the information button, one quiet line of its size and kind, and one
+   button. Where the words come from, their licence and what the list is
+   best for are in the About dialog the information button opens
+   (plans/quiet.md, section 7, stream C). #}
+<header class="page-title wordlist-detail__head">
+  <h1 class="page-title__heading">{{ list.name }}</h1>
+  <div class="page-title__actions"><button type="button" class="info-btn" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</button></div>
   <div class="wordlist-detail__meta">
     <p>{{ list.count | num }} words · {{ list.flavor }}</p>
-    <p>Best for: {{ list.bestFor }}</p>
   </div>
-  {# Attribution the licence asks for, on the page itself: the authors
+  <div class="wordlist-detail__actions">
+    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
+  </div>
+</header>
+
+<dialog class="dialog" id="wordlist-about" aria-labelledby="wordlist-about-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="wordlist-about-title">About {{ list.name }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body wordlist-detail__about">
+  <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
+  {# Attribution the licence asks for, on the page itself (in the
+     About dialog, which is in the HTML of the page): the authors
      (Tatoeba's contributors), a link to the project and to the licence
      deed, and a plain statement that this is a changed work. The repo
      is private, so THIRD-PARTY-NOTICES.md alone would credit nobody a
@@ -33,17 +51,15 @@ eleventyComputed:
      linked, and the changed list shared under the same terms, which the
      list's own file says too (lib/word-sources.js). #}
   {% set src = list.source %}
-  {% if src %}<p class="wordlist-detail__source">Source:
+  {% if src %}<p class="wordlist-detail__source"><span class="wordlist-detail__term">Source:</span>
   {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
   {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
   {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
   {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
-  <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
   </div>
-</header>
+</dialog>
 
 {# The words, in plain columns, under a search held at the top of the
    screen as the list scrolls. #}
@@ -62,6 +78,8 @@ eleventyComputed:
 </section>
 
 <script type="module">
+  import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
+  wireOpens();
   const input = document.getElementById("wordlist-filter");
   const list = document.getElementById("wordlist-words");
   const count = document.getElementById("wordlist-count");
