@@ -3,7 +3,9 @@
    per game, with its modes; `key` is the mode's place in a profile's
    gameStats.byMode, where its personal best is kept. `aliases` sends an
    old ?mode= of a retired mode to the mode that took its place
-   (notes/games-review.md). How to play is HTML. `words` marks a game
+   (notes/games-review.md). Each mode's `line` and the game's `howto`
+   (HTML) are How to play, in the guide (partials/guide/games.md), which
+   the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
    (games/words.js); `wins` one whose rounds can be won. */
 export default [

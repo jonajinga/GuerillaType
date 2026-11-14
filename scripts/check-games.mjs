@@ -4,7 +4,9 @@
    person plays them, through the shared shell (assets/js/games/shell.js).
 
      A. The start screen: the title, one Start, the modes as one
-        segmented control (aria-pressed), the personal best line, and no
+        segmented control (aria-pressed), each tab carrying its mode's
+        personal best (the quiet sweep: no line for the mode or the best),
+        How to play in the guide behind the information button, and no
         control under 44 px. No console errors on any page.
      B. Start: a countdown, then play. The arena is fixed to the screen
         and inside it; the page is locked (no scroll, and a swipe moves
@@ -52,6 +54,8 @@ import { chromium } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+/* The guide's ids, for the information button on each start screen. */
+const guideIds = new Set([...(await (await fetch(B + "/guide/")).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
@@ -152,13 +156,17 @@ for (const view of VIEWS) {
         return {
           title: (document.getElementById("gx-title") || {}).textContent,
           pressed: btns.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.gxMode),
-          best: (document.getElementById("gx-best") || {}).textContent,
+          bests: Object.fromEntries(btns.map((b) => [b.dataset.gxMode, (b.querySelector("[data-gx-best]") || {}).textContent || ""])),
+          line: !document.getElementById("gx-mode-line").hidden,
+          howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash || "",
           start: !!document.getElementById("game-start") && !document.getElementById("game-start").disabled,
           small, startInView: document.getElementById("game-start").getBoundingClientRect().bottom <= innerHeight,
         };
       }, mode);
       chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
       if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
+      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === "#" + String(a.title).toLowerCase().replace(/ /g, "-") && guideIds.has(a.howto.slice(1)), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
+      if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
       /* B */
       await p.evaluate(() => { window.__ttGameRate = 4; });

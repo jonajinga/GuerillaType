@@ -1,11 +1,6 @@
 ## Games
 
-The [games page](/games/) holds the site's four typing games. It is in the Learn menu, with the lessons, drills, and challenges. Each game is a list of its modes: press a mode to play it, and your personal best for that mode shows beside it. Press **Play a random game** if you cannot choose.
-
-- **Catch the Word:** words fall; type each before it lands. The first letter you type picks the word. Classic has three lives, Sprint lasts 60 seconds, and Defuse gives you one word at a time with a bar that runs out.
-- **Typing Race:** race a ghost that types the same text at 40, 60, 80 or 100 wpm, or at the speed of your fastest win.
-- **Boss Battle:** five bosses in a row. Type each word before the boss's bar fills, or lose one of your three hearts. Normal or Hard.
-- **Punctuation Storm:** fragments full of punctuation fall in lanes; type each exactly. Mixed, Prose or Code.
+The [games page](/games/) holds the site's four typing games. It is in the Learn menu, with the lessons, drills, and challenges. Each game is a list of its modes: press a mode to play it, and your personal best for that mode shows beside it. Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens how to play, below.
 
 In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race).
 
@@ -15,6 +10,21 @@ A round with fewer than 10 right keys is not kept. Games keep their own personal
 
 Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
 
+{#- How to play each game, which its start screen links to with the
+    information button (partials/game-shell.njk, the quiet sweep): its
+    modes and its rules, from src/_data/games.js. Typing Race's modes
+    are its ghosts' speeds, which its rules give. -#}
+{%- for g in games %}
+### {{ g.title }}
+
+{{ g.hook }}
+{% if g.modes[0].ghost %}
+- **Modes:** {% for m in g.modes %}{{ m.label }}{% if loop.revindex == 2 %}, and {% elif not loop.last %}, {% endif %}{% endfor %}.
+{%- else %}{% for m in g.modes %}
+- **{{ m.label }}:** {{ m.line }}{% endfor %}{% endif %}{% for h in g.howto %}
+- {{ h | safe }}{% endfor %}
+
+{% endfor %}
 ### Why games
 
 The practice page is for deliberate work. When that starts to feel like a chore, the games give your fingers the same work in another form. Each one leans on something a test can let you avoid:
