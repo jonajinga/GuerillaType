@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { rankedText, utcDay, dailySeed, periodOf, shiftPeriod, useRankedWords } from "../../../src/assets/js/engine/ranked.js";
 import PL_WORDS from "../../../src/assets/js/engine/ranked-words/pl.js";
+import RANKED_PASSAGES from "../../../src/assets/js/engine/ranked-passages.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url } from "../../../src/assets/js/share/codec.js";
 import { analyseRun } from "../../../src/assets/js/engine/metrics.js";
@@ -674,13 +675,13 @@ describe("release 31: more ranked runs", () => {
   it("issues a ticket for every new board, in English and in a language where it has one", async () => {
     const { h } = await signIn();
     const boards = ["time-30", "time-120", "time-300", "time-600", "words-10", "words-25", "words-100", "words-200", "words-500",
-      "quote-short", "quote-medium", "quote-long", "weekly", "weekly-pl", "time-60-pn", "time-60-pn-de", "time-60-code", "time-600-fr"];
+      "quote-short", "quote-medium", "quote-long", "weekly", "time-60-pn", "time-60-pn-de", "code-js", "code-py", "code-csharp", "code-yaml", "time-600-fr"];
     for (const b of boards) {
       const r = await call("POST", "/lb/ticket", h, { board: b });
       expect(r.status, b).toBe(200);
     }
-    // Quotes, the code run and the text of the year are English only.
-    for (const b of ["quote-short-pl", "time-60-code-pl", "year-pl"]) {
+    // Quotes, the weekly challenge, code and the text of the year have no languages.
+    for (const b of ["quote-short-pl", "weekly-pl", "code-js-pl", "code-cobol", "year-pl"]) {
       expect((await call("POST", "/lb/ticket", h, { board: b })).status, b).toBe(400);
     }
     // A long run's ticket lasts long enough for the run.
@@ -693,7 +694,9 @@ describe("release 31: more ranked runs", () => {
     expect(quote.length).toBeLessThan(80);
     expect(quote).toMatch(/^[\x20-\x7e]+$/);
     expect(rankedText("quote-long", 7).length).toBeGreaterThanOrEqual(200);
-    expect(rankedText("time-60-code", 3)).toMatch(/\b(function|const|return|let)\b/);
+    expect(rankedText("code-js", 3)).toMatch(/\b(function|const|return|let)\b/);
+    expect(rankedText("code-py", 3)).toMatch(/\b(def|return|import|class)\b/);
+    expect(rankedText("code-py", 3)).not.toBe(rankedText("code-js", 3));
     const pn = rankedText("time-60-pn", 99);
     expect(pn).toMatch(/[.,?!;:]/);
     expect(pn).toMatch(/\d/);
@@ -707,12 +710,18 @@ describe("release 31: more ranked runs", () => {
     const tb = await (await call("POST", "/lb/ticket", b.h, { board: "weekly" })).json<any>();
     expect(ta.seed).toBe(tb.seed);
     expect(ta.period).toBe(periodOf("week", Date.now()));
-    expect(rankedText("weekly", ta.seed).split(" ")).toHaveLength(100);
+    // A whole paragraph of a library book, 100 to 150 words, on plain keys.
+    const weekly = rankedText("weekly", ta.seed);
+    const n = weekly.split(" ").length;
+    expect(n).toBeGreaterThanOrEqual(100);
+    expect(n).toBeLessThanOrEqual(150);
+    expect(weekly).toMatch(/^[A-Z][\x20-\x7e]+[.!?]$/);
+    expect(RANKED_PASSAGES.some((p: any) => p.text === weekly)).toBe(true);
   });
 
   it("accepts an honest run on a new board, and keeps the weekly challenge by its week", async () => {
     const { u, h } = await signIn();
-    for (const board of ["words-10", "quote-short", "time-60-pn", "weekly"]) {
+    for (const board of ["words-10", "quote-short", "time-60-pn", "weekly", "code-rust"]) {
       const out = await (await submit(h, (await honestSubmission(u.id, board)).body)).json<any>();
       expect(out.accepted, `${board} ${out.reason}`).toBe(true);
     }

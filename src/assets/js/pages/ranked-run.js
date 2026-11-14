@@ -38,7 +38,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, yearText } from "../engine/ranked.js";
+import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText } from "../engine/ranked.js";
 import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
@@ -179,7 +179,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         ticket = t;
         /* A language's board, or the code board: its frozen words,
            loaded once; a quote board: the frozen quotes. */
-        const words = spec.list === "code" ? "code" : spec.lang;
+        const words = spec.list === "code" ? `code-${spec.code}` : spec.lang;
         if (words && !hasRankedWords(words)) {
           const m = await import(`../engine/ranked-words/${words}.js`);
           useRankedWords(words, m.default);
@@ -187,6 +187,10 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         if (spec.list === "quote" && !hasRankedQuotes()) {
           const m = await import("../engine/ranked-quotes.js");
           useRankedQuotes(m.default);
+        }
+        if (spec.list === "passage" && !hasRankedPassages()) {
+          const m = await import("../engine/ranked-passages.js");
+          useRankedPassages(m.default);
         }
         text = rankedText(board, t.seed);
         /* A quote's length is known only now. */
@@ -219,7 +223,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     state.mode = spec.mode;
     state.duration = spec.duration || 30;
     state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(" ").length || 50) : spec.words || 50;
-    state.language = spec.list === "code" ? "code-js" : spec.lang ? `${spec.lang}-1k` : "en-1k";
+    state.language = spec.list === "code" ? `code-${spec.code}` : spec.lang ? `${spec.lang}-1k` : "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;
     state.ignoreCapitalization = false;

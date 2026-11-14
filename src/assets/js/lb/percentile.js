@@ -41,8 +41,8 @@ export function rankedSetupBoard(run) {
   if (r.prefsMask) return null;
   /* A quote of a length chosen in the bar: that length's quote board. */
   if (r.mode === "quote") return !r.extras && /^(short|medium|long)$/.test(String(r.quote || "")) ? `quote-${r.quote}` : null;
-  /* The code run: 60 seconds of the JavaScript list. */
-  if (r.list === "code-js") return !pn && r.mode === "time" && Number(r.duration) === 60 ? "time-60-code" : null;
+  /* A code run: 60 seconds of a code list. */
+  if (/^code-[a-z]+$/.test(String(r.list || ""))) return !pn && r.mode === "time" && Number(r.duration) === 60 && boardSpec(r.list) ? r.list : null;
   const m = /^([a-z]{2,3})-1k$/.exec(String(r.list || ""));
   if (!m || !LANGS.has(m[1])) return null;
   if (pn) return r.mode === "time" && Number(r.duration) === 60 ? boardFor("time-60-pn", m[1]) : null;
@@ -93,6 +93,7 @@ export function percentileText(board, pct) {
   const lang = spec.lang ? `${boardLanguage(board)} ` : "";
   const name = /^(time|words)-\d+$/.test(spec.test) ? boardName(spec.test).replace(/ test$/, "")
     : spec.list === "quote" ? boardName(spec.test).toLowerCase()
+    : spec.list === "code" ? boardName(spec.test, "short").replace(/^Code: /, "") + " code"
     : boardName(spec.test, "short").toLowerCase();
   const where = spec.yearly ? "the board of the text of the year"
     : spec.daily ? `today's ${lang}daily board`

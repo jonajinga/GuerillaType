@@ -318,7 +318,7 @@ try {
     win: [...document.querySelectorAll("#lb-window-pick option")].map((o) => o.value).join(","), lang: !document.getElementById("lb-lang-field").hidden,
     layout: document.getElementById("lb-layout").options[0].textContent, dialogs: document.querySelectorAll("dialog[open]").length,
   }));
-  chk(sheetF.tests === 20 && sheetF.groups === "Time,Words,Texts,Other" && sheetF.win === "week,month,season,all" && sheetF.lang && sheetF.layout === "All layouts" && sheetF.dialogs === 1, "Filters holds the test in four groups, the window, the language and the layout", JSON.stringify(sheetF));
+  chk(sheetF.tests === BOARD_ORDER.length && sheetF.groups === "Time,Words,Texts,Other" && sheetF.win === "week,month,season,all" && sheetF.lang && sheetF.layout === "All layouts" && sheetF.dialogs === 1, "Filters holds the test in four groups, the window, the language and the layout", JSON.stringify(sheetF));
   anonApi = [];
   await ap.selectOption("#lb-window-pick", "month");
   await ap.waitForFunction(() => /period=\d{4}-\d{2}(&|$)/.test(location.search), null, { timeout: 5000 }).catch(() => {});
@@ -344,7 +344,7 @@ try {
     values: [...document.querySelectorAll("[data-ranked-value]")].filter((v) => !v.hidden).length,
     info: (document.querySelector(".page-title .info-btn") || {}).getAttribute?.("href") || "",
   }));
-  chk(JSON.stringify(rk.runs.map((r) => r[1])) === JSON.stringify(BOARD_ORDER.map((b) => `/practice/?ranked=${b}`)), "the Ranked runs page lists the twenty runs, each row a link that starts one", JSON.stringify(rk.runs.map((r) => r[1])));
+  chk(JSON.stringify(rk.runs.map((r) => r[1])) === JSON.stringify(BOARD_ORDER.map((b) => `/practice/?ranked=${b}`)), `the Ranked runs page lists the ${BOARD_ORDER.length} runs, each row a link that starts one`, JSON.stringify(rk.runs.map((r) => r[1])));
   chk(rk.groups === "Time,Words,Texts,Other" && rk.boards.length === 0, "in four groups, Time, Words, Texts and Other, one row per run", rk.groups);
   chk(/^Resets in (\d+ h )?\d+ min$/.test(rk.reset), "the daily row says when its board resets", rk.reset);
   chk(rk.info === "/guide/#ranked-runs", "the rules are in the guide, behind the information button", rk.info);
@@ -567,7 +567,7 @@ try {
      tap on a row starts the run (plans/quiet.md, section 7, answer 3). */
   console.log("\n## H2. Ranked runs, signed in");
   await pa.goto(`${B}/ranked/`, { waitUntil: "load" });
-  await pa.waitForFunction(() => document.querySelectorAll("[data-ranked-value]:not([hidden])").length === 20, null, { timeout: 15000 }).catch(() => {});
+  await pa.waitForFunction((n) => document.querySelectorAll("[data-ranked-value]:not([hidden])").length === n, BOARD_ORDER.length, { timeout: 15000 }).catch(() => {});
   const vals = await pa.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-ranked-row]")].map((r) => [r.dataset.rankedRow, r.querySelector("[data-ranked-value]").textContent])));
   chk(/^\d+ wpm, 1st$/.test(vals["words-50"] || "") && /^\d+ wpm, 1st$/.test(vals["time-15"] || ""), "the 50-word and 15-second rows show my best and my place", JSON.stringify(vals));
   chk(vals["time-60"] === "Not entered" && vals.year === "Not entered", "a board I am not on says so", JSON.stringify(vals));

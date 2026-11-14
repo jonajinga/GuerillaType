@@ -17,6 +17,7 @@ import { RANKED_WORDS } from "./ranked-words.js";
 import { RANKED_LANGS } from "./ranked-words/langs.js";
 import { YEAR_TEXTS } from "./ranked-year-texts.js";
 import { ALL_REGISTRY } from "./layout-registry.js";
+import { CODE_LISTS, CODE_LIST_NAMES } from "./ranked-words/code-langs.js";
 
 /* Release 22 (plans/leaderboards.md, sections 10 and 11): a daily board
    for each language the site shows with a 1,000-word list, "daily-<code>",
@@ -39,6 +40,12 @@ export function useRankedQuotes(q) {
   if (q && typeof q === "object") QUOTES = q;
 }
 export const hasRankedQuotes = () => !!(QUOTES.short && QUOTES.short.length);
+/* The weekly challenge's passages, registered the same way. */
+let PASSAGES = [];
+export function useRankedPassages(list) {
+  if (Array.isArray(list) && list.length) PASSAGES = list;
+}
+export const hasRankedPassages = () => PASSAGES.length > 0;
 export function useRankedWords(lang, list) {
   if (typeof lang === "string" && Array.isArray(list) && list.length) WORDS[lang] = list;
 }
@@ -59,16 +66,20 @@ export const RANKED_LIST_VERSION = 1;
    windowed a test whose text is fresh on every run, kept in four
             windows: this week, this month, this season, all time.
    decor    "pn": punctuation and numbers are added to the words.
-   list     "code": the code list; "quote": a quote of `bucket` length,
-            picked by the seed from a frozen list (ranked-quotes.js).
+   list     "code": the `code` word list (ranked-words/code-<code>.js);
+            "quote": a quote of `bucket` length, picked by the seed from
+            a frozen list (ranked-quotes.js); "passage": a passage from a
+            book of the library (ranked-passages.js), the weekly
+            challenge's.
    ttlMin   how long a ticket lasts, in minutes: ten, or more for a
             long run, which must fit inside it.
 
    Release 31 (plans/boards.md, L4, and the owner's "More ranked runs"
    of 14 November 2026): every test has a board in every language where
    that makes sense. "time-15" is English; "time-15-pl" is the same test
-   on the Polish words. Quotes are English, as the site's quotes are;
-   the code run is its own list. */
+   on the Polish words. Quotes and the weekly challenge's passages are
+   English, as the site's quotes and library are; each code list is its
+   own run. */
 const T = (mode, n, extra = {}) => Object.freeze({
   mode, duration: mode === "time" ? n : 0,
   /* Enough words that 250 wpm never runs out, and never fewer than the
@@ -94,11 +105,14 @@ export const TESTS = Object.freeze({
   "quote-medium": T("words", 0, { list: "quote", bucket: "medium", english: true }),
   "quote-long": T("words", 0, { list: "quote", bucket: "long", english: true, ttlMin: 15 }),
   "daily": T("words", 50, { fixed: "day" }),
-  "weekly": T("words", 100, { fixed: "week", decor: "pn", ttlMin: 15 }),
+  "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
   "year": T("words", 0, { fixed: "year", english: true }),
   "time-60-pn": T("time", 60, { decor: "pn" }),
-  "time-60-code": T("time", 60, { list: "code", english: true }),
+  /* A 60-second run for each code word list the site shows (the owner's
+     answer of 14 November): "code-js", "code-py"... */
+  ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, T("time", 60, { list: "code", code: c, english: true })])),
 });
+export { CODE_LISTS, CODE_LIST_NAMES };
 /* The longest a ticket lasts, for the sweep of unspent ones. */
 export const MAX_TTL_MIN = Math.max(10, ...Object.values(TESTS).map((t) => t.ttlMin || 10));
 
@@ -114,6 +128,7 @@ function specOf(test, lang) {
     ...(t.decor ? { decor: t.decor } : {}),
     ...(t.list ? { list: t.list } : {}),
     ...(t.bucket ? { bucket: t.bucket } : {}),
+    ...(t.code ? { code: t.code } : {}),
     ...(lang ? { lang } : {}),
     ttlMin: t.ttlMin || 10,
   })];
@@ -323,7 +338,12 @@ export function rankedWords(board, seed) {
     if (!list || !list.length) throw new Error("the ranked quotes are not loaded");
     return String(list[seed % list.length].text).split(" ");
   }
-  const key = spec.list === "code" ? "code" : spec.lang || "en";
+  /* The weekly challenge: the seed (the week's) picks a passage. */
+  if (spec.list === "passage") {
+    if (!PASSAGES.length) throw new Error("the ranked passages are not loaded");
+    return String(PASSAGES[seed % PASSAGES.length].text).split(" ");
+  }
+  const key = spec.list === "code" ? `code-${spec.code}` : spec.lang || "en";
   const RANKED_WORDS = WORDS[key];
   if (!RANKED_WORDS) throw new Error("the words of " + key + " are not loaded");
   const rng = mulberry32(seed >>> 0);

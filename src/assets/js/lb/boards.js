@@ -16,7 +16,7 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, windowOf, periodOf, periodStart, boardTest, boardLang } from "../engine/ranked.js";
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
@@ -30,7 +30,7 @@ export const TEST_GROUPS = [
   ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
   ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
   ["Texts", ["quote-short", "quote-medium", "quote-long", "daily", "weekly", "year"]],
-  ["Other", ["time-60-pn", "time-60-code"]],
+  ["Other", ["time-60-pn", ...CODE_LISTS.map((c) => `code-${c}`)]],
 ];
 /* Every run, in that order. */
 export const BOARD_ORDER = TEST_GROUPS.flatMap(([, list]) => list);
@@ -59,7 +59,8 @@ const NAMES = {
   "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
   "year": { short: "Text of the year", long: "Text of the year" },
   "time-60-pn": { short: "Punctuation and numbers", long: "60 seconds with punctuation and numbers" },
-  "time-60-code": { short: "Code", long: "60 seconds of code" },
+  /* Each code list: "Code: Python", "60 seconds of Python". */
+  ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, { short: `Code: ${CODE_LIST_NAMES[c]}`, long: `60 seconds of ${CODE_LIST_NAMES[c]}` }])),
 };
 /* "Polish": the language of any board ("English" for one that names none). */
 export function boardLanguage(board) {

@@ -20,14 +20,16 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, isSeed, boardSpec, useRankedWords, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, isSeed, boardSpec, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
-import CODE_WORDS from "../src/assets/js/engine/ranked-words/code.js";
+import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
+import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
 import RANKED_QUOTES from "../src/assets/js/engine/ranked-quotes.js";
 /* Every language's boards (release 22 and 31), the code board and the
    quote boards, as the account service has them. */
 for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
-useRankedWords("code", CODE_WORDS);
+for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, words);
+useRankedPassages(RANKED_PASSAGES);
 useRankedQuotes(RANKED_QUOTES);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
@@ -70,11 +72,14 @@ console.log("\n## ranked.js is deterministic per seed");
     chk(a !== c, `${board}: a different seed builds a different text`);
     if (spec.list === "quote") {
       chk(RANKED_QUOTES[spec.bucket].some((q) => q.text === a), `${board}: a frozen quote of its length`);
+    } else if (spec.list === "passage") {
+      const n = a.split(" ").length;
+      chk(RANKED_PASSAGES.some((q) => q.text === a) && n >= 100 && n <= 150 && /^[\x20-\x7e]+$/.test(a), `${board}: a frozen passage from a book, 100 to 150 words, plain keys`, String(n));
     } else if (spec.decor) {
       chk(a.split(" ").length === n && /[.?!]$/.test(a) && /\d/.test(rankedText(board, 1) + rankedText(board, 2)), `${board}: ${n} words with punctuation and numbers`, a.slice(0, 60));
     } else {
       /* No repeats inside one pass of the list. */
-      const list = spec.list === "code" ? CODE_WORDS : spec.lang ? ALL_RANKED[spec.lang] : RANKED_WORDS;
+      const list = spec.list === "code" ? CODE_WORDS[`code-${spec.code}`] : spec.lang ? ALL_RANKED[spec.lang] : RANKED_WORDS;
       const pass = a.split(" ").slice(0, Math.min(n, list.length));
       chk(a.split(" ").length === n && new Set(pass).size === pass.length, `${board}: ${n} words, no repeats in a pass of the list`, String(a.split(" ").length));
     }
