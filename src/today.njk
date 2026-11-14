@@ -17,6 +17,8 @@ permalink: "/today/"
     third (util/time-text.js, at 40 wpm or the person's recent speed, as
     the footnote says: util/time-fill.js). The book is one paragraph of
     it, typed on its own, and the row under it opens the whole book.
+    A speech that fits is typed whole, and a longer one as one paragraph
+    of it; either way the row under it opens the whole speech.
     assets/js/today.js fills those lines from /data/daily/<MM>.json
     (src/daily-data.njk). Each line keeps its room from the first paint,
     so filling it moves nothing; until then, or without the script, each
@@ -29,7 +31,8 @@ permalink: "/today/"
   ["book-whole", "The whole book", "/library/", false],
   ["passage", "Passage", "/quotes/", true],
   ["fact", "Fact", "/facts/", true],
-  ["speech", "Speech", "/speeches/", true]
+  ["speech", "Speech", "/speeches/", true],
+  ["speech-whole", "The whole speech", "/speeches/", false]
 ] -%}
 <div class="section-page today-page" id="today">
   <header class="page-title">

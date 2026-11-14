@@ -6,7 +6,9 @@
    then the row opens the pick, names it on its second line and gives
    its length and typing time on its third, lines that held their room
    from the first paint (pages/section-page.css). The book's row types
-   one paragraph of it, and the row under it opens the whole book.
+   one paragraph of it, and the row under it opens the whole book; the
+   speech's row types it whole where it fits, else one paragraph, and
+   the row under it opens the whole speech.
 
    The typing time is util/time-text.js's, as on a book's page: written
    at 40 wpm, then by util/time-fill.js at the person's recent speed,
@@ -49,14 +51,19 @@ if (el) {
       const res = await fetch(monthFile(now), { headers: { accept: "application/json" } });
       if (!res.ok) return;
       const t = pickOf(await res.json(), now);
-      if (!t || !t.book || !t.passage || !t.fact || !t.speech || t.book.p == null) return;
+      if (!t || !t.book || !t.passage || !t.fact || !t.speech || t.book.p == null || (!t.speech.whole && t.speech.p == null)) return;
       const b = t.book, slug = encodeURIComponent(b.slug);
       set("today-book", `/practice/?book=${slug}&ch=${encodeURIComponent(b.ch)}&p=${encodeURIComponent(b.p)}`, [{ title: b.title }, b.author], b);
       const whole = document.getElementById("today-book-whole");
       if (whole) whole.href = `/library/${slug}/`;
       set("today-passage", `/practice/?mode=quote&qid=${encodeURIComponent(t.passage.id)}`, [t.passage.author, t.passage.from && { title: t.passage.from }], t.passage);
       set("today-fact", `/read/?fact=${encodeURIComponent(t.fact.id)}`, [t.fact.topic], t.fact);
-      set("today-speech", `/speeches/${encodeURIComponent(t.speech.slug)}/`, [t.speech.title, t.speech.author], t.speech);
+      /* A speech that fits is typed whole (its one page); a longer one,
+         one paragraph of it. */
+      const sp = t.speech, sslug = encodeURIComponent(sp.slug);
+      set("today-speech", `/practice/?book=${sslug}&ch=${encodeURIComponent(sp.ch)}&${sp.whole ? "page=0" : `p=${encodeURIComponent(sp.p)}`}`, [sp.title, sp.author], sp);
+      const wholeSpeech = document.getElementById("today-speech-whole");
+      if (wholeSpeech) wholeSpeech.href = `/speeches/${sslug}/`;
       el.dataset.ready = "";
       /* The person's own speed, where they have one. */
       import("./util/time-fill.js").then((m) => m.fillTimes(el)).catch(() => {});
