@@ -320,14 +320,14 @@ if (!B) {
   {
     const t = Math.floor(Date.now() / 60000);
     const skill = { tracks: { "qwerty|keyboard": { pace: [1000, 10, 0, 300000, 1000, t], keys: {}, bg: {}, runs: [5, 80, t], at: t, lang: "en", cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: t } } }, days: {}, peak: 13 };
-    await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await page.goto(B + "/stats/#level", { waitUntil: "domcontentloaded" });
     await page.evaluate(async (sk) => {
       const prof = await import("/assets/js/profiles.js");
       prof.updateActive((x) => { x.lifetime = { ...(x.lifetime || {}), sessions: 1 }; x.sessions = [{ id: "s_sr", at: new Date().toISOString(), mode: "time", wpm: 61, acc: 97, chars: 300, ms: 60000, layout: "qwerty" }]; x.skill = sk; return x; });
     }, skill);
     await page.reload({ waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
-    const h = page.getByRole("heading", { name: "Level and XP", level: 2 });
+    const h = page.getByRole("heading", { name: "Level and XP", level: 3 });   // a part of the Progress report since 13 November 2026 (plans/quiet.md, T7)
     chk(await h.count() === 1 && await h.getAttribute("tabindex") === "-1", "the section has a named heading that can take focus from the contents");
     const sec = await page.evaluate(() => {
       const root = document.getElementById("level");

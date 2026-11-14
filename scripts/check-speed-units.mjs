@@ -292,7 +292,8 @@ let sharedQuery = "";
   chk(!!sharedQuery, "G. the run has a share link");
 
   /* Stats and history. */
-  await p.goto(B + "/stats/", { waitUntil: "load" });
+  /* History is in the Runs and bests report (plans/quiet.md, T1). */
+  await p.goto(B + "/stats/#history", { waitUntil: "load" });
   await p.waitForSelector("#history-root [data-history-table] tbody tr", { timeout: 20000 });
   await p.waitForTimeout(800);
   const st = await p.evaluate(() => ({

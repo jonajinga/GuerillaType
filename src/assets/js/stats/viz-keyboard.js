@@ -25,7 +25,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
      board at a legible size (a phone), one layer is drawn at a time: the
      letters with the space bar ("abc"), or everything else ("123"), each
      row closed up and centered, and each key 44 px tall. */
-  const avail = Math.max(240, Math.round(opts.width || svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 640));
+  const avail = Math.max(240, Math.round(opts.width || (svg.parentElement && svg.parentElement.clientWidth) || svg.clientWidth || 640));
   const fullWidest = Math.max(...full.map((r) => r[r.length - 1].x + 1));
   const layered = !isNumpad && !!opts.layer && avail < fullWidest * 34;
   const rows = layered
