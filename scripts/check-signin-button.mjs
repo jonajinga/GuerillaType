@@ -82,7 +82,9 @@ if (!ON) {
     });
     const out = await row();
     chk(out.label === "Account" && out.href === "/settings/#account-card" && out.h >= 48 && out.line === "", `${w} px: the You page ends with the Account row, a link to the Account card`, JSON.stringify(out));
-    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
+    /* Verified a moment ago, so account.js trusts it without asking the
+       server (auth/session.js, the grace window): the row paints at once. */
+    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
     await p.reload({ waitUntil: "load" });
     await p.waitForFunction(() => { const l = document.querySelector("main [data-account-line]"); return l && !l.hidden; }, null, { timeout: 8000 }).catch(() => {});
     const inn = await row();
