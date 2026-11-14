@@ -66,6 +66,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
+- **The ceilings after release 30 (owner, 14 November, evening):** the Endurance report's own ceilings (stats-endurance, a page new in release 33) are written fresh from the build merged with release 30, whose Stats menu column sits beside each report on a computer; and the Errors, Habits, By kind of typing and Library reports rise at 1440 by exactly what the Endurance row adds to that column, in both builds, and nothing else.
 
 ## Release 34 (owner, 14 November)
 
