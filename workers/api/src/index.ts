@@ -7,6 +7,8 @@ import * as sync from "./sync/routes.js";
 import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as social from "./social/routes.js";
+import * as inbox from "./social/inbox.js";
+import * as duels from "./social/duels.js";
 import * as totals from "./totals/routes.js";
 import type { Env } from "./env.js";
 
@@ -104,6 +106,24 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const blocked = match(pathname, "/blocks/:handle");
   if (blocked && m === "POST") return social.block(request, env, ctx, blocked.handle!);
   if (blocked && m === "DELETE") return social.unblock(request, env, ctx, blocked.handle!);
+
+  // The inbox and duels (release 35). See src/social/inbox.ts and duels.ts.
+  // The fixed paths sit above /inbox/:id on purpose.
+  if (m === "GET" && pathname === "/inbox") return inbox.list(request, env, ctx);
+  if (m === "GET" && pathname === "/inbox/count") return inbox.count(request, env, ctx);
+  if (m === "POST" && pathname === "/inbox/seen") return inbox.seen(request, env, ctx);
+  if (m === "PUT" && pathname === "/inbox/prefs") return inbox.putPrefs(request, env, ctx);
+  if (m === "POST" && pathname === "/inbox/race") return inbox.race(request, env, ctx);
+  if (m === "POST" && pathname === "/inbox/run") return inbox.sendRun(request, env, ctx);
+  const note = match(pathname, "/inbox/:id");
+  if (note && m === "DELETE") return inbox.remove(request, env, ctx, note.id!);
+  const replyTo = match(pathname, "/inbox/:id/reply");
+  if (replyTo && m === "POST") return inbox.reply(request, env, ctx, replyTo.id!);
+  if (m === "POST" && pathname === "/duels") return duels.start(request, env, ctx);
+  const duel = match(pathname, "/duels/:id");
+  if (duel && m === "GET") return duels.get(request, env, ctx, duel.id!);
+  const duelRun = match(pathname, "/duels/:id/run");
+  if (duelRun && m === "POST") return duels.run(request, env, ctx, duelRun.id!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }
