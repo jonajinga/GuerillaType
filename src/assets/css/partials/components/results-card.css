@@ -309,7 +309,9 @@
 .results__replay .replay__live{justify-content:flex-start}
 .results__replay .tt-stage{margin:var(--space-2) 0;padding:var(--space-2) 0;max-width:none}
 .results__replay .tt-stage .tt-text{filter:none}
-.results__replay .tt-text--reader{max-width:none;margin:0;padding:0;border:0;font-family:var(--font-typing);font-size:var(--fs-400);line-height:1.6}
+/* A typed text on the paper, and on /r/ (src/r.njk): the typing look,
+   no box, at a size that suits a card. */
+:is(.results__replay, #tt-shared) .tt-text--reader{max-width:none;margin:0;padding:0;border:0;font-family:var(--font-typing);font-size:var(--fs-400);line-height:1.6}
 .results__replay .live-stats{gap:var(--space-5);min-height:0}
 .results__replay .live-stats__metric{align-items:flex-start;padding-inline:0}
 .results__replay .live-stats__metric + .live-stats__metric::before{display:none}

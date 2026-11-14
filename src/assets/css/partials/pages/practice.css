@@ -6,25 +6,12 @@
    title, the line above the text, the caption and the credit take the
    text's width (--tt-col) and step in by --tt-inset, so their first
    letter, the first letter of the text and the end of the bar's last
-   icon share two edges. A word test's text spans the column, or the
-   line width set in Settings; a book page, a poem or a quote sits in a
-   box, whose inset the lines take. On tape the text is one line across
-   the column again. */
+   icon share two edges. Every text spans the column, or the line width
+   set in Settings: a book page, a poem or a quote is typed in the
+   test's own look, with no box (the owner's answer 9 of 14 November
+   2026), so the lines around it have no inset to take. */
 .practice-page{--tt-col:var(--typing-max-width, 100%);--tt-inset:0px}
-/* A text from the library is known from the address before the first
-   paint (html[data-read-text], partials/practice/early-data.njk), and
-   its text arrives later: both say "the box", so nothing moves when the
-   text comes. */
-.practice-page:has(> .tt-stage > .tt-text--reader),
-:root[data-read-text] .practice-page{--tt-col:var(--read-box);--tt-inset:var(--read-inset)}
-.practice-page:has(> .tt-stage > .tt-text--tape){--tt-col:var(--typing-max-width, 100%);--tt-inset:0px}
-/* With the mode bar (a quote picked in it, or opened from the quotes),
-   the bar spans the column and never moves when the mode changes, so
-   the box spans it too: the bar's choices and the box share the
-   column's edges, and the lines step in to the boxed text. */
-.practice-page:has(> #tt-bar[data-plain="true"]):is(:has(> .tt-stage > .tt-text--reader), :root[data-read-text] *):not(:has(> .tt-stage > .tt-text--tape)){--tt-col:100%}
 .practice-page > #tt-bar[data-plain="true"]{padding-inline:0}
-.practice-page > .tt-stage > .tt-text--reader{max-width:var(--tt-col)}
 .practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
 @media (max-width:767.98px),(hover:none) and (pointer:coarse){
   .practice-page > .practice-page__bottom{display:none}

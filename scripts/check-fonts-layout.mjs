@@ -31,6 +31,12 @@
      H. The reader: justify, indent, the typing font for long texts, and
         its width; a poem keeps its own shape.
      I. A profile from before: none of it set, and nothing on <html>.
+     J. One look while typing (the owner's answer 9 of 14 November
+        2026): a book page, a quote and a poem on the practice page have
+        no box and the test's font, size and column; a poem keeps its
+        lines; the reader keeps EB Garamond. Font for books and long
+        texts: "site", chosen before, still types them in Inter; the
+        default's choice in Settings is "test".
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-fonts-layout.mjs
           (npm run fonts-layout; needs _site served; OG_SKIP=1 is fine) */
@@ -348,6 +354,50 @@ console.log("\n## I. A profile from before");
   chk(!none.length, "nothing of the text layout is set, and the words have no gaps", none.join(", "));
   const lh = await page.evaluate(() => { const t = document.getElementById("tt-text"); return parseFloat(getComputedStyle(t).lineHeight) / parseFloat(getComputedStyle(t).fontSize); });
   chk(Math.abs(lh - 1.55) < 0.01, "and the line height is the page's own 1.55", lh.toFixed(3));
+}
+
+/* ── J. one look while typing ── */
+console.log("\n## J. One look while typing");
+{
+  await setPrefs({ typingFont: "jetbrains-mono", ...LAYOUT_OFF });
+  const look = () => page.evaluate(() => {
+    const t = document.getElementById("tt-text"), cs = getComputedStyle(t), col = t.parentElement.getBoundingClientRect();
+    const r = t.getBoundingClientRect();
+    const ch = t.querySelector(".tt-char");
+    const lines = new Set([...t.querySelectorAll(".tt-char")].map((c) => Math.round(c.getBoundingClientRect().top))).size;
+    return { reader: t.classList.contains("tt-text--reader"), border: cs.borderTopWidth, pad: cs.paddingLeft, font: getComputedStyle(ch).fontFamily.split(",")[0].replace(/["']/g, "").trim(), size: cs.fontSize, left: Math.round(r.left - col.left), width: Math.round(r.width), colWidth: Math.round(col.width), clipped: t.scrollHeight > t.clientHeight + 1, lines, paras: t.querySelectorAll(".tt-paragraph").length, joined: t.querySelectorAll(".tt-paragraph--joined").length };
+  });
+  await openPractice();
+  const test = await look();
+  for (const [name, url] of [["a book page", "/practice/?book=princess-of-mars&ch=0&page=0"], ["a quote", "/practice/?mode=quote&quote=daily"], ["a poem", "/practice/?mode=poem&pid=p-blake-tyger&from=poem"]]) {
+    await openPractice(url);
+    const l = await look();
+    chk(l.reader && l.border === "0px" && l.pad === "0px", `${name}: no box`, JSON.stringify(l));
+    chk(l.font === test.font && l.size === test.size, `${name}: the test's font and size`, `${l.font} ${l.size}, the test's ${test.font} ${test.size}`);
+    chk(l.left === test.left && l.width === test.width && !l.clipped, `${name}: the test's column, shown in full`, JSON.stringify({ left: l.left, width: l.width, test: [test.left, test.width], clipped: l.clipped }));
+    /* The Tyger is six stanzas of four lines: each line its own block. */
+    if (name === "a poem") chk(l.paras >= 24, "a poem keeps its lines", JSON.stringify({ paras: l.paras, joined: l.joined }));
+  }
+  /* The reader is untouched. */
+  await page.goto(B + "/read/?book=princess-of-mars");
+  await page.waitForSelector(".reader__p");
+  const rf = await page.evaluate(() => getComputedStyle(document.querySelector(".reader__text")).fontFamily);
+  chk(/EB Garamond/.test(rf.split(",")[0]), "the reader keeps EB Garamond", rf.slice(0, 40));
+  /* "site", the default until 14 November 2026: kept for whoever chose it. */
+  await setPrefs({ readingFont: "site" });
+  await openPractice("/practice/?book=princess-of-mars&ch=0&page=0");
+  const site = await look();
+  chk(/^Inter/.test(site.font) && site.border === "0px", "Font for books and long texts set to Inter as you type: the book page in Inter, with no box", JSON.stringify(site));
+  await page.goto(B + "/read/?book=princess-of-mars");
+  await page.waitForSelector(".reader__p");
+  const rs = await page.evaluate(() => getComputedStyle(document.querySelector(".reader__text")).fontFamily);
+  chk(/EB Garamond/.test(rs.split(",")[0]), "and the reader in EB Garamond", rs.slice(0, 40));
+  await setPrefs({ readingFont: undefined });
+  await page.goto(B + "/settings/");
+  await page.waitForSelector("#pref-readingFont");
+  await settingsReady();
+  const sel = await page.evaluate(() => { const s = document.getElementById("pref-readingFont"); return { value: s.value, options: [...s.options].map((o) => o.value) }; });
+  chk(sel.value === "test" && sel.options.join() === "test,site,typing", "Settings shows the new default, with Inter and the typing font to choose", JSON.stringify(sel));
 }
 
 await browser.close();
