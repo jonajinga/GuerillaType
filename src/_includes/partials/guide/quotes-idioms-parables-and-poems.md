@@ -1,6 +1,6 @@
 ## Quotes, idioms, parables, and poems
 
-The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search, **Filters** and Random. A quote opens ready to type, and its **Read** opens it in the reader; a poem, an idiom or a parable opens on its page.
+The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search, **Filters** and Random. A row opens the text ready to type; its **Read** opens a quote in the reader, and a poem, an idiom or a parable on its own page.
 
 - **Type** starts a test with exactly that text.
 - **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.

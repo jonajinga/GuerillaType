@@ -24,7 +24,7 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Title, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
-  random: { id: "twisters-random", label: "Random tongue twister", tip: "Read one picked at random from the ones shown" } } %}
+  random: { id: "twisters-random", label: "Random tongue twister", tip: "Type one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -34,12 +34,12 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
   {%- set when = ("published " + s.year) if s.yearIs == "collection" else s.year %}
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-sound="{% for k in s.sounds %}{{ k | replace('-', 'end-') }} {% endfor %}" data-f-length="{{ 'short' if w < 15 else ('medium' if w < 40 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-more="{{ s.source }}">
     <div class="lib-item__main">
-      <a class="lib-item__title" id="t-{{ s.id }}" href="/read/?twister={{ s.id }}">{{ s.title }}</a>
+      <a class="lib-item__title" id="t-{{ s.id }}" href="/practice/?book=twister:{{ s.id }}">{{ s.title }}</a>
       <p class="lib-item__line">{% if s.sounds.length %}{% for k in s.sounds %}{{ k | soundLabel }}{{ ", " if not loop.last }}{% endfor %} · {% endif %}{{ w | num }} words · {{ s.writer }}, {{ when }}</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="twister:{{ s.id }}" data-total="{{ s.paras }}"></span>
-    <a class="btn btn--small lib-item__type" href="/practice/?book=twister:{{ s.id }}" aria-describedby="t-{{ s.id }}">Type</a>
+    <a class="btn btn--small lib-item__type" href="/read/?twister={{ s.id }}" aria-describedby="t-{{ s.id }}">Read</a>
   </li>
   {%- endfor %}
 </ul>

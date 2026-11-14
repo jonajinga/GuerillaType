@@ -2,7 +2,7 @@
 
 [Self-talk](/self-talk/) holds {{ selfTalk.lines.length | num }} short lines to say to yourself when you need steadying or courage, from writers published in 1930 or earlier: Marcus Aurelius, Epictetus, Ralph Waldo Emerson, James Allen, Samuel Smiles and others. Search them by their words, writer or book, or keep one writer, one theme (calm, courage, persistence, focus, kindness or growth) or one length.
 
-- A line has no page of its own. The line opens it in the reader, where **Next** and **Previous** go on through the list, and **Type** types it on the practice page.
+- A line has no page of its own. The line types it on the practice page, and **Read** opens it in the reader, where **Next** and **Previous** go on through the list.
 - A run of a line is its own mode, Self-talk, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
 
 <details class="guide-more">

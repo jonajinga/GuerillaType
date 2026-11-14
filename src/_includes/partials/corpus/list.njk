@@ -1,9 +1,10 @@
 {# The list on /poetry/, /idioms/ and /parables/ (the owner's request of
    1 November 2026: a calm list, not a table): one row per piece, in the
-   HTML. A row is the piece's title, linked to its own page, one quiet
-   line under it (an idiom's meaning, a parable's source, a poem's poet
-   and year), a space kept for its marks, and Type. Saving and sharing
-   are on the piece's page.
+   HTML. A row is the piece's title, linked to the practice page ready to
+   type (plans/quiet.md, section 7, answer 4), one quiet line under it
+   (an idiom's meaning, a parable's source, a poem's poet and year), a
+   space kept for its marks, and Read, which opens the piece's own page,
+   where saving and sharing are.
 
    Above it, the list controls every list page shares
    (partials/list-controls.njk; 8 November 2026): a search, the filters
@@ -45,11 +46,11 @@
       <li class="lib-item lc-row" data-id="{{ it.id }}"{% if it.changed %} data-changed="{{ it.changed }}"{% endif %}{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %} data-s-length="{{ len }}">
         {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true, "parable:" + it.id) }}{% endif %}
         <div class="lib-item__main">
-          <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>
+          <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else 'pid' }}={{ it.id }}&amp;from={{ lib.kind }}">{{ title }}</a>
           {%- if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
         </div>
         <span class="lib-item__marks"></span>
-        <a class="btn btn--small lib-item__type" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else 'pid' }}={{ it.id }}&amp;from={{ lib.kind }}" aria-describedby="t-{{ it.id }}">Type</a>
+        <a class="btn btn--small lib-item__type" href="/{{ dir }}/{{ it.id }}/" aria-describedby="t-{{ it.id }}">Read</a>
       </li>
       {%- endfor %}
     </ul>

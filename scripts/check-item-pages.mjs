@@ -699,15 +699,17 @@ const rowState = await page.evaluate((id) => {
   return {
     found: true,
     tick: !!row.querySelector(".lib-item__mark--done"),
-    open: (row.querySelector(".lib-item__title") || {}).getAttribute
-      ? row.querySelector(".lib-item__title").getAttribute("href") : null,
+    /* A row opens the idiom ready to type, and its Read opens the item
+       page (plans/quiet.md, section 7, answer 4). */
+    open: (row.querySelector("a.lib-item__type") || {}).getAttribute
+      ? row.querySelector("a.lib-item__type").getAttribute("href") : null,
     otherTick: other ? !!other.querySelector(".lib-item__mark--done") : null,
   };
 }, shortestIdiom.id);
 chk(rowState.found, "the idiom's row is on /idioms/");
 chk(rowState.tick === true, "the list page shows its completion tick");
 chk(rowState.otherTick === false, "a row that was not typed has no tick — the tick means something");
-chk(rowState.open === `/idioms/${shortestIdiom.id}/`, "the row links to the item page", String(rowState.open));
+chk(rowState.open === `/idioms/${shortestIdiom.id}/`, "the row's Read links to the item page", String(rowState.open));
 
 await page.goto(B + `/idioms/${shortestIdiom.id}/`, { waitUntil: "domcontentloaded" });
 /* The tick is [hidden] in the markup and unhidden by the page's own

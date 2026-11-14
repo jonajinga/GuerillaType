@@ -166,7 +166,10 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
       linked: rows.filter((r) => {
         const h = (r.querySelector("a.lib-item__title") || {}).getAttribute?.("href") || "";
         const read = (r.querySelector("a.lib-item__type") || {}).getAttribute?.("href") || "";
-        return s === "#quotes-list" ? h === `/practice/?mode=quote&quote=id&qid=${r.dataset.id}&from=quote` && read === `/read/?quote=${r.dataset.id}` : /^\/[a-z]+\/[^/]+\/$/.test(h);
+        if (s === "#quotes-list") return h === `/practice/?mode=quote&quote=id&qid=${r.dataset.id}&from=quote` && read === `/read/?quote=${r.dataset.id}`;
+        /* A poem's row opens it ready to type, and its Read its page. */
+        if (s === "#corpus-list") return h.startsWith("/practice/?mode=poem&pid=") && /^\/poetry\/[^/]+\/$/.test(read);
+        return /^\/[a-z]+\/[^/]+\/$/.test(h);
       }).length,
       glyphs: (document.querySelector("main").innerText.match(/[▸▾✓♥♡★☆→←]/g) || []).join(""),
       family: c ? c.fontFamily : "", tr: c ? c.textTransform : "",
@@ -202,7 +205,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
     chk(ids.size === got.rows && seen === got.rows, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${got.rows} (${seen} rows)`);
   }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
-  chk(got.linked === got.rows, `D2 ${path}: every row's title links to ${path === "/quotes/" ? "the quote ready to type, and its Read to the reader" : "the piece's own page"}`, `${got.linked} of ${got.rows}`);
+  chk(got.linked === got.rows, `D2 ${path}: every row's title links to ${path === "/library/" ? "the piece's own page" : "the text ready to type, and its Read to the reader or the piece's page"}`, `${got.linked} of ${got.rows}`);
   chk(got.glyphs === "", `D3 ${path}: no text glyph stands in for an icon`, got.glyphs);
   chk(/Inter/i.test(got.family) && got.tr === "none", `D4 ${path}: titles are Inter, in sentence case`, `${got.family.split(",")[0]} ${got.tr}`);
   await ctx.close();
@@ -249,8 +252,8 @@ for (const [path, theme] of [["/quotes/", "light"], ["/quotes/", "dark"], ["/idi
     probe.remove();
     return { bg: c.backgroundColor, fg: c.color, bc: c.borderTopColor, radius: c.borderRadius, ink, text: e.textContent.trim() };
   });
-  /* A quote's row opens it ready to type, so its second action is Read. */
-  const second = path === "/quotes/" ? "Read" : "Type";
+  /* A row opens its text ready to type, so its second action is Read. */
+  const second = "Read";
   chk(got !== null && got.text === second, `F1 ${path} ${theme}: each row offers ${second}`);
   if (got) {
     chk(!/rgba\(0, 0, 0, 0\)/.test(got.bg) && got.bg !== got.ink, `F2 ${path} ${theme}: a light fill at rest, not solid ink`, got.bg);

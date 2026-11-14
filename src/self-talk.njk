@@ -27,7 +27,7 @@ ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Writer, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
-  random: { id: "self-talk-random", label: "Random line", tip: "Read one picked at random from the ones shown" } } %}
+  random: { id: "self-talk-random", label: "Random line", tip: "Type one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -35,11 +35,11 @@ ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type
   {%- for l in selfTalk.lines %}
   <li class="lib-item lc-row short-row" data-id="{{ l.id }}" data-f-by="{{ l.writer | slugify }}" data-f-theme="{{ l.theme }}" data-f-length="{{ 'short' if l.words < 20 else ('medium' if l.words < 40 else 'long') }}" data-s-length="{{ l.words }}" data-more="{{ [l.work, l.chapter or '', l.translator or ''] | join(' ') }}">
     <div class="lib-item__main">
-      <a class="lib-item__title short-row__text" id="st-{{ l.id }}" href="/read/?selftalk={{ l.id }}">{{ l.text | reading }}</a>
+      <a class="lib-item__title short-row__text" id="st-{{ l.id }}" href="/practice/?book=selftalk:{{ l.id }}">{{ l.text | reading }}</a>
       <p class="lib-item__line">{{ l.writer }} · {{ l.work | workTitle | safe }}{% if l.chapter %} · {{ l.chapter }}{% endif %}</p>
     </div>
     <span class="library-row__progress" data-slug="selftalk:{{ l.id }}" data-total="1"></span>
-    <a class="btn btn--small lib-item__type" href="/practice/?book=selftalk:{{ l.id }}" aria-describedby="st-{{ l.id }}">Type</a>
+    <a class="btn btn--small lib-item__type" href="/read/?selftalk={{ l.id }}" aria-describedby="st-{{ l.id }}">Read</a>
   </li>
   {%- endfor %}
 </ul>
