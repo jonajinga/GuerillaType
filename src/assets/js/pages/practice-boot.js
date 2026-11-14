@@ -4262,6 +4262,9 @@ function bookAuthorHtml() {
    left out. */
 function captionParts() {
   const esc = htmlEscape;
+  /* A ranked run, once on the surface: one line naming its board
+     (plans/quiet.md, section 7, the owner's answer of 14 November). */
+  if (ranked) return [["tt-ranked-caption", esc(`Ranked: ${ranked.label}`)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
