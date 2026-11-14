@@ -1,5 +1,9 @@
 import { WordEffects, wordEffectOf } from "./word-effects.js";
 
+/* Characters that run left to right even in a right-to-left text:
+   digits (Western, Arabic-Indic and Persian alike) and Latin letters. */
+const LTR_IN_RTL = /[\p{Nd}\p{Script=Latin}]/u;
+
 /* Renderer — paints the target string as words/chars and updates spans
    in place as the user types. Caret is positioned absolutely against
    the leading edge of the current char. */
@@ -848,7 +852,9 @@ export class Renderer {
        as it is in a left-to-right text, so it covers the letter. Past the
        end, both go to the far side of the last letter. */
     let x;
-    if (this._rtl) {
+    /* A number (or a Latin word) inside a right-to-left text still runs
+       left to right, so its letters keep the left-to-right edges. */
+    if (this._rtl && !LTR_IN_RTL.test((this.chars[past ? n - 1 : i] || {}).ch || "")) {
       const bar = /tt-caret--(line|thin|thick|ibeam|double)\b/.test(this.caret.className);
       x = past ? this._pos[k] - (bar ? 0 : this._pos[k + 2]) : this._pos[k] + (bar ? this._pos[k + 2] : 0);
     } else {

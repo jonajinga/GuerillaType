@@ -17,5 +17,5 @@
    - handGuide: the animated hand guide, released in release 17 (13
      November 2026). Without it the
      practice page has no #tt-hands box, so nothing shows or keeps room. */
-export default { similar: true, passages: true, teasing: true, modifiers: true, rtl: false, handGuide: true };
+export default { similar: true, passages: true, teasing: true, modifiers: true, rtl: true, handGuide: true };
 
