@@ -372,3 +372,7 @@
 .break-screen__name{margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
 .break-screen__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
 .break-screen__done{align-self:flex-start;min-height:44px}
+/* The card's own parts while the stretch screen stands in its place:
+   several of them set their own display, which the hidden attribute
+   alone would not override. */
+#tt-results [data-break-hid]{display:none}
