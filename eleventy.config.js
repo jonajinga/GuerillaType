@@ -196,7 +196,6 @@ const CSS_ORDER = [
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
   "pages/section-page.css",
   "components/social.css",
-  "components/analytics-charts.css",
   "print.css",
 ];
 
@@ -210,8 +209,8 @@ const CSS_ORDER = [
 
    The cascade is exactly what it was. A bundle holds its partials and,
    after them, a copy of every partial that is not a page partial and
-   comes later in CSS_ORDER (components/xp.css, social.css,
-   analytics-charts.css and print.css), in CSS_ORDER's order. So
+   comes later in CSS_ORDER (components/xp.css, social.css and
+   print.css), in CSS_ORDER's order. So
    for any two rules on a page, the later one in CSS_ORDER is still the
    later one in what the browser reads, and wins as it always did; the
    duplicated rules are identical to the ones in global.css. look.css,
