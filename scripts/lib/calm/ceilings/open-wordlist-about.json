@@ -1,0 +1,9 @@
+{
+  "opens": "a word list's About",
+  "page": "/wordlists/en-1k/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 4, "screens": 0.3, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 4, "screens": 0.3, "depth": 1, "layers": 1 }
+  }
+}
