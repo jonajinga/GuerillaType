@@ -88,6 +88,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **R10, A.** The switches are on the Inbox page, with race notices on and the rest off.
 - **The owner's exception (14 November):** race notices start on, with a switch to turn them off, because a notice reaches only its recipient and publishes nothing. Every other social feature starts off, as the social plan says.
 - Phrases use "Nice run." and "Thank you.", never an exclamation mark.
+- **The Inbox row (owner, 14 November, evening):** with accounts on, the caps and ceilings rise by exactly what the Inbox row at the top of You adds, and nothing else: check-menu-coverage's panel total from 48 to 49, and the calm ceilings of /menu/you/ and the header's You panel. Nothing changes with accounts off.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
