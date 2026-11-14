@@ -447,8 +447,8 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
-  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: document.getElementById("lb-play").getAttribute("href") }));
-  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?$/.test(yr.reset) && yr.play === "/practice/?ranked=year", "the text of the year's board, with the days left to its reset", JSON.stringify(yr));
+  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: !!document.getElementById("lb-play") }));
+  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?$/.test(yr.reset) && !yr.play, "the text of the year's board, with the days left to its reset, and no Play (runs start from Ranked runs)", JSON.stringify(yr));
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });

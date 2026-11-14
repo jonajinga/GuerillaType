@@ -33,7 +33,6 @@ import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/sp
 const $ = (id) => document.getElementById(id);
 const el = {
   tabs: document.querySelectorAll(".lb__tabs [data-board]"),
-  play: $("lb-play"),
   filter: $("lb-filter"),
   filters: $("lb-filters"),
   everyone: $("lb-everyone"),
@@ -136,8 +135,6 @@ function writeAddress() {
 function paintControls() {
   const daily = isDaily(board);
   for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board || (b.dataset.board === "daily" && daily)));
-  el.play.setAttribute("href", `/practice/?ranked=${encodeURIComponent(board)}`);
-  el.play.setAttribute("aria-label", daily ? `Play today's daily run in ${dailyLanguage(board)}` : board === "year" ? "Play the text of the year" : `Play ranked: ${boardName(board, "short")}`);
   el.filters.hidden = !signedIn();
   el.everyone.setAttribute("aria-pressed", String(!friends));
   el.friends.setAttribute("aria-pressed", String(friends));
