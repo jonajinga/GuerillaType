@@ -270,7 +270,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
      not kept (no room in the browser) keeps its minutes on the card. */
   api.cardHtml = (o, id) => {
     if (!o) return "";
-    const f = fatigueWords(fatigueOf(o.splits), speedValue, speedText);
+    const f = fatigueWords(fatigueOf(o.splits, o.typedMs, splitMs()), speedValue, speedText);
     const hero = f ? `<p class="endurance-hero"><span class="endurance-hero__label">${esc(f.label)}</span><span class="endurance-hero__value">${esc(f.value)}</span><span class="endurance-hero__line">${esc(f.line)}</span></p>` : "";
     const b = barsOf(o.splits);
     const top = Math.max(1, ...b.bars.map((x) => x.wpm));

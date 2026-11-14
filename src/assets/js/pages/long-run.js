@@ -44,7 +44,7 @@ if (!run) {
   $("long-run-when").textContent = `${when}. ${st(run.wpm)} at ${Math.round(Number(run.acc) || 0)}%. ${typedLine({ typedMs: run.ms, breaks: en.b, breakMs: en.bm })}`;
 
   /* Three figures: fatigue, the steadiest stretch, the second half. */
-  const f = fatigueWords(fatigueOf(splits), sv, st);
+  const f = fatigueWords(fatigueOf(splits, spm === 1 ? run.ms : 0), sv, st);
   const steady = steadiestOf(splits, spm);
   const figs = [];
   if (f) figs.push([f.label, f.value, f.line]);

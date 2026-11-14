@@ -57,6 +57,11 @@ console.log("\n## A2. Reading a long run, worked by hand");
   const rose = fatigueWords(fatigueOf(W([60, 62, 64, 66])), val, text);
   chk(rose.label === "Second wind" && rose.line === "Speed rose 10%, from 60 to 66 wpm.", "a rise is a second wind", JSON.stringify(rose));
   chk(fatigueOf(W([60, 62, 64])) === null, "fatigue needs four minutes");
+  /* A run under 10 minutes leaves out a last minute it did not fill
+     (the owner's answer of 14 November 2026); a longer run keeps it. */
+  const part = fatigueOf(W([80, 80, 76, 72, 70, 20]), 5.5 * 60000);
+  chk(part && part.last === 70 && part.pct === 13, "under 10 minutes, a last part minute is left out of fatigue", JSON.stringify(part));
+  chk(fatigueOf(W([80, 80, 76, 72, 70, 20]), 6 * 60000).last === 20 && fatigueOf(W(Array(10).fill(80).concat([20])), 10.5 * 60000).last === 50, "a full last minute, or a run of 10 minutes or more, keeps it");
   const st = steadiestOf(W([50, 70, 71, 69, 70, 90]));
   chk(st && st.from === 2 && st.to === 5 && st.minutes === 4, "the steadiest stretch: the longest run of minutes within 5% of the average (70)", JSON.stringify(st));
   const bw = (n) => barsOf(W(Array(n).fill(60))).width;

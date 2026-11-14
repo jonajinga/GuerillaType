@@ -52,6 +52,7 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
+- **Further answers (owner, 14 November):** the tired keys compare the first and last minutes, half the run at most and 10 minutes at most, as built; fatigue leaves out a last part minute for a run under 10 minutes; the Endurance report sits in release 30's "Speed and progress" group, after Progress; a long run's page stays at /long-run/.
 
 ## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
 

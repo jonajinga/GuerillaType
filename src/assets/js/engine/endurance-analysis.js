@@ -69,9 +69,16 @@ export function negativeSplit(splits) {
 }
 
 /* { first, last, pct }: pct above 0 when speed fell, below 0 when it
-   rose. Null under four splits, or with no speed at the start. */
-export function fatigueOf(splits) {
-  const list = Array.isArray(splits) ? splits : [];
+   rose. Null under four splits, or with no speed at the start. A run
+   under 10 minutes leaves out a last minute it did not fill (the
+   owner's answer of 14 November 2026): in so short a run one part
+   minute would swing the last quarter. `typedMs` is the run's typing
+   time, `minuteMs` the length of a minute (shorter in the gate). */
+export const PART_MINUTE_UNDER = 10;
+export function fatigueOf(splits, typedMs = 0, minuteMs = 60000) {
+  let list = Array.isArray(splits) ? splits : [];
+  const ms = num(typedMs);
+  if (ms > 0 && ms < PART_MINUTE_UNDER * minuteMs && list.length > Math.floor(ms / minuteMs)) list = list.slice(0, -1);
   if (list.length < 4) return null;
   const q = Math.floor(list.length / 4);
   const first = mean(list.slice(0, q).map(wOf));
