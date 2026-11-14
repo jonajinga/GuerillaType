@@ -19,6 +19,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## A quieter site (2026-11-14)
 
+### The phone's bar and menu
+
+- On a phone, the bottom bar now has a tab for each section: Practice, Learn, Library, Compete (with accounts on) and You. Each tab opens that section's page.
+- The phone menu is now at the top right of the header. It holds Search, Sound, Dark theme, Settings, the Guide and the site's other pages, all in one screen.
+- New: a Sound switch turns every sound off and back on, and keeps the sounds you chose. It is in the phone menu, in the You menu on a computer, and in Settings, Sound as "Mute all sounds".
+- On a phone, signing in is now done from the Sign in row on the You page.
+
 ### The header
 
 - The header is quieter: Search and You are its only buttons. Settings, a Sound switch and a Dark theme switch are in the You menu, with links to Sound and to the themes in Settings.
