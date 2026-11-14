@@ -590,11 +590,11 @@ async function follow() {
 
 /* Watch: fetch the proof and open it on /r/, built the way a shared run
    is (lb/boards.js watchUrl), so the /r/ page plays it with nothing
-   new. The proof is public, which is why it may go in a link. */
-/* Watch opens the entry's proof on /r/. Race (release 37; plans/
-   boards.md, Q4) opens the same page and starts its Type this test at
-   once: the same text, with this entry's run as a second, fainter
-   cursor. A race is practice (Q5): /r/ sends nothing to any board. */
+   new. The proof is public, which is why it may go in a link. Race
+   (release 37; plans/boards.md, Q4) opens the same page and starts its
+   Type this test at once: the same text, with this entry's run as a
+   second, fainter cursor. A race is practice (Q5): /r/ sends nothing to
+   any board. */
 async function openProof(btn, word, race = false) {
   const e = shown;
   if (!current || !e || !btn) return;
