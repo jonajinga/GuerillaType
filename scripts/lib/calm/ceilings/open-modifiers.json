@@ -1,7 +1,7 @@
 {
   "opens": "Modifiers",
   "page": "/practice/?mode=words&words=10",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 8, "screens": 0.6, "depth": 2, "layers": 1 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 8, "screens": 0.5, "depth": 2, "layers": 1 }

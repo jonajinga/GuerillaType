@@ -1,6 +1,6 @@
 {
   "page": "/license/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 11, "screens": 41.5, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 46, "first": 15, "screens": 29.9 }
