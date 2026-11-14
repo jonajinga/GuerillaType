@@ -14,7 +14,7 @@ Catch the Word, Typing Race and Boss Battle use the common words of your word li
 
 </details>
 
-{#- How to play each game, which its start screen links to with the
+{# How to play each game, which its start screen links to with the
     information button (partials/game-shell.njk, the quiet sweep): a
     closed section under the game's heading (details.article-more,
     components/toc.css), which a link to the heading opens. Its why, its
