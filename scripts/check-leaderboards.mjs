@@ -44,6 +44,11 @@
         first: no dialog opens over another); the Friends filter shows
         nobody else; Follow follows; Block hides the first account's
         entries for the second.
+     Q. Play, beside the board's name, starts the board shown (the
+        owner, 14 November 2026): signed out it reads "Sign in to play"
+        and opens sign-in; signed in it opens /practice/?ranked=<board>,
+        with &layout=<id> when a layout is chosen, and the run's ticket
+        is for that board and its line names the language and layout.
      J. Signed out again: the entries are there on open, with Watch and
         Follow but without Report or Block, and Follow leads to Sign in.
         Signed in, the Ranked runs page shows each run's best and place,
@@ -328,6 +333,12 @@ try {
   chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "a change in Filters shows its board at once, and the address carries it", await ap.evaluate(() => location.search));
   chk(anonApi.some((x) => x.p.startsWith("/lb/time-60-pn-pl?period=")), "and asks for that board", anonApi.map((x) => x.p).join(", "));
   await ap.click("#lb-filters .lc-sheet__foot [data-lb-close]");
+  /* Q, signed out: Play is there for the board shown, and opens sign-in. */
+  await ap.waitForSelector("#lb-play:not([hidden])", { timeout: 10000 }).catch(() => {});
+  const playOut = await ap.evaluate(() => { const a = document.getElementById("lb-play"); const r = a.getBoundingClientRect(); const h = document.getElementById("lb-heading").getBoundingClientRect(); return { text: a.textContent.trim(), href: a.getAttribute("href"), shown: !a.hidden, primary: a.classList.contains("btn--primary"), h: r.height, line: r.top < h.bottom && r.bottom > h.top }; });
+  chk(playOut.shown && playOut.text === "Sign in to play" && playOut.href === "/settings/#account-card" && playOut.primary && playOut.h >= 44 && playOut.line, "signed out, the board's line offers a filled Sign in to play, 44 px tall", JSON.stringify(playOut));
+  await Promise.all([ap.waitForURL((u) => u.pathname === "/settings/", { timeout: 15000 }), ap.click("#lb-play")]);
+  chk(new URL(ap.url()).hash === "#account-card", "and it opens sign-in", ap.url());
   await ap.evaluate(() => { try { localStorage.removeItem("tt:lb-lang"); } catch {} });
 
   /* The Ranked runs page: five rows, each a run with its board beside
@@ -497,8 +508,22 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
-  const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, period: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, play: !!document.getElementById("lb-play") }));
-  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+ days?$/.test(yr.reset) && !yr.play, "the text of the year's board, with the days left to its reset, and no Play (runs start from Ranked runs)", JSON.stringify(yr));
+  const yr = await pa.evaluate(() => { const a = document.getElementById("lb-play"); return { h: document.getElementById("lb-heading").textContent, period: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, play: a && !a.hidden ? `${a.textContent.trim()} ${a.getAttribute("href")}` : "" }; });
+  chk(yr.h === "Text of the year" && yr.period === String(new Date().getUTCFullYear()) && /^Resets in \d+ days?$/.test(yr.reset), "the text of the year's board, with the days left to its reset", JSON.stringify(yr));
+  chk(yr.play === "Play /practice/?ranked=year", "signed in, its Play starts the text of the year's run", yr.play);
+  /* Q, signed in: Play starts exactly the board shown, its language and layout. */
+  await pa.goto(`${B}/leaderboards/?board=time-60-pl&layout=dvorak`, { waitUntil: "load" });
+  await pa.waitForSelector("#lb-play:not([hidden])", { timeout: 15000 });
+  const playIn = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, text: document.getElementById("lb-play").textContent.trim(), href: document.getElementById("lb-play").getAttribute("href") }));
+  chk(playIn.h === "60-second test, Polish" && playIn.text === "Play" && playIn.href === "/practice/?ranked=time-60-pl&layout=dvorak", "signed in, Play beside 60-second test, Polish leads to that board's run, in the layout chosen", JSON.stringify(playIn));
+  const [playTicket] = await Promise.all([
+    pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
+    pa.click("#lb-play"),
+  ]);
+  const playT = await playTicket.json();
+  await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready" && !document.getElementById("tt-stage").hidden, null, { timeout: 15000 }).catch(() => {});
+  const capPlay = await pa.evaluate(() => (document.getElementById("tt-caption") || {}).textContent?.trim() || "");
+  chk(playT.board === "time-60-pl" && capPlay === "Ranked: 60 seconds, Polish, Dvorak", "and the run begins with a ticket for that board, its line naming the language and layout", `${playT.board} ${capPlay}`);
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });

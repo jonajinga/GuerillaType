@@ -44,6 +44,7 @@ Each answer is the board's question id and the letter chosen, with what it means
   3. The Weekly challenge is a passage of about 100 to 150 words from a public-domain book in the library, the same for everyone that week (weeks from Monday, UTC), chosen by the account service from a frozen list of whole paragraphs on plain keys (`engine/ranked-passages.js`). English only, since the library is English. The word filter never touches it.
   4. No Board link on the Ranked runs rows, as built.
   5. "Faster than N%" compares with the all-time board, as built (the integrator's decision).
+- **Play on every board (owner, 14 November).** A filled Play button on the line with the board's name ("60-second test, Polish") starts a ranked run of exactly the board shown: its test, its language and the layout chosen in Filters, by the Ranked runs page's address (`/practice/?ranked=<board>`, with `&layout=<id>` when a layout is chosen; the run is typed on that layout and its line names it). Signed out it reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the board on screen, so while the site falls back to the older service, which has only its five boards, no board offers a run it cannot start. Accounts-on build only, like the page. The leaderboards page's first-screen ceiling may rise by this one control.
 
 ## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
 

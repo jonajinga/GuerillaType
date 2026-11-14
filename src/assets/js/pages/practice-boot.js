@@ -979,7 +979,7 @@ async function loadRanked() {
   rankedTried = true;
   try {
     const m = await import("./ranked-run.js");
-    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl });
+    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl, layout: params.get("layout") });
     if (ranked) ranked.applyState(state);
   } catch (err) {
     console.warn("[ranked]", err);

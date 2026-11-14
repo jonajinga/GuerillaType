@@ -23,7 +23,15 @@
    color, a disc with the handle's first letter, the person's own row
    pinned at the bottom, and one sheet for a row, which holds the run's
    details and Watch, Follow, Report and Block. The sheet never opens
-   another: Report and Block close it first. */
+   another: Report and Block close it first.
+
+   Play (the owner, 14 November 2026): one filled button beside the
+   board's name starts a ranked run of the board on screen, by the
+   Ranked runs page's address, with the layout chosen in Filters.
+   Signed out it reads "Sign in to play". It shows only once the
+   service has answered for the board on screen: the service the site
+   falls back to (an older one) never has a board on screen that it did
+   not answer for, so Play is never a dead button. */
 
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS } from "../engine/ranked.js";
@@ -39,6 +47,7 @@ const el = {
   summary: $("lb-summary"),
   reset: $("lb-reset"),
   open: $("lb-filters-open"),
+  play: $("lb-play"),
   win: $("lb-window"),
   prev: $("lb-prev"),
   next: $("lb-next"),
@@ -255,6 +264,7 @@ async function load() {
       return;
     }
     el.boardBox.hidden = true;
+    el.play.hidden = true;
     say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
   }
 }
@@ -263,6 +273,7 @@ async function load() {
    controls, and the board again. */
 function go() {
   near = false;
+  el.play.hidden = true;
   writeAddress();
   paintControls();
   load();
@@ -307,7 +318,24 @@ function render(data) {
     ? "None of your friends is on this board yet."
     : closed ? "Nobody was on this board." : "Nobody is on this board yet.";
   paintMe(data, entries, total, closed);
+  paintPlay();
   el.boardBox.hidden = false;
+}
+
+/* Play: the board the service answered for, in its layout; signed
+   out, the way to sign in. */
+function paintPlay() {
+  if (!current) { el.play.hidden = true; return; }
+  if (signedIn()) {
+    const q = new URLSearchParams({ ranked: current.board });
+    if (!legacy && isRankedLayout(current.layout || layout)) q.set("layout", current.layout || layout);
+    el.play.href = `/practice/?${q}`;
+    el.play.textContent = "Play";
+  } else {
+    el.play.href = SIGN_IN;
+    el.play.textContent = "Sign in to play";
+  }
+  el.play.hidden = false;
 }
 
 /* Your own row, pinned at the bottom: your place, the way to the next
@@ -679,6 +707,7 @@ async function boot() {
       if (!signedIn()) friends = false;
       closeEntry();
       paintControls();
+      paintPlay();
       load();
     });
   } catch {
