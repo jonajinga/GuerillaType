@@ -209,6 +209,15 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-section .chart__svg--chord{min-width:600px}
 .missed-words{padding:0;border:0;background:none;max-height:none;overflow:visible}
 
+/* The controls inside the reports' lists and tables: 44 px targets, and
+   14 px words (plans/quiet.md, standard 2). */
+.stats-view :is(.missed-d3__sort,.sessions-d3__sort,.chart-table__sort){min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:var(--bg-2);font-size:var(--fs-200);letter-spacing:0}
+.stats-view :is(.missed-d3__sort,.sessions-d3__sort,.chart-table__sort).is-active{background:var(--fg-0);color:var(--bg-0)}
+.stats-view .history__sort{min-height:var(--tap-target)}
+.stats-view .history__field :is(select,input[type="date"],input[type="text"]){min-height:var(--tap-target)}
+.stats-view .history__field--check{min-height:var(--tap-target)}
+.stats-view .day-run__summary{min-height:var(--tap-target)}
+
 /* ---- Achievements (stats/achievements-view.js; T3, T4) ---- */
 .ach-count{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-500);color:var(--fg-2)}
 .ach-count strong{margin-right:.15em;font-size:3rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;color:var(--fg-0);font-variant-numeric:tabular-nums}
