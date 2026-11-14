@@ -320,8 +320,15 @@ if (!B) {
   {
     await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
     await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    /* The rules are a row of Options (plans/quiet.md, S5): a button that
+       says whether its panel is open, and names the word list. */
+    const options = page.getByRole("button", { name: /^Options/ });
+    chk(await options.count() === 1 && await options.getAttribute("aria-expanded") === "false", "Options is a button that says its panel is closed");
+    await options.click();
+    chk(await options.getAttribute("aria-expanded") === "true" && await page.getByRole("switch", { name: "Punctuation" }).count() === 1 && await page.getByRole("switch", { name: "Numbers" }).count() === 1 && await page.getByRole("combobox", { name: "Word list" }).count() === 1,
+      "open, it says so, and holds two named switches and the named word list");
     const button = page.getByRole("button", { name: "Test rules: standard" });
-    chk(await button.count() === 1 && await button.getAttribute("aria-haspopup") === "dialog", "the rules button is named for what it shows, and says it opens a dialog");
+    chk(await button.count() === 1 && await button.getAttribute("aria-haspopup") === "dialog", "the rules row is named for what it shows, and says it opens a dialog");
     await button.click();
     const dialog = page.getByRole("dialog", { name: "Test rules" });
     chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
@@ -405,8 +412,14 @@ if (!B) {
     const t = await surfaceText();
     await page.keyboard.type(t, { delay: 90 });
     await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-    const edit = page.getByRole("link", { name: "Edit the results card" });
-    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "the card's Edit is a link named Edit the results card");
+    /* The card's More is a menu button; its menu holds Share, Details
+       and Edit this card (plans/quiet.md, S8). */
+    const more = page.getByRole("button", { name: "More", exact: true }).and(page.locator("#tt-card-more"));
+    chk(await more.count() === 1 && await more.getAttribute("aria-haspopup") === "menu" && await more.getAttribute("aria-expanded") === "false", "the card's More is a button that says it opens a menu, closed");
+    await more.click();
+    const menu = page.getByRole("menu", { name: "More" }).and(page.locator("#tt-card-menu"));
+    const edit = menu.getByRole("menuitem", { name: "Edit this card" });
+    chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 3 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds three items; Edit this card leads to the card's layout in Settings");
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

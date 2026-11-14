@@ -71,6 +71,8 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, dirname } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openCardMore } from "./lib/test-bar.mjs";
 
 /* The Node side of the very things the browser is running. Imported,
    never re-stated: a gate carrying its own copy of the band table or the
@@ -350,6 +352,7 @@ chk(share.sharePrivate === "1", "B. the results card marks this run as one the s
 chk(share.shareImage === B + gridPathFor(nums.wpm, nums.acc),
   "B. and its og:image is STILL the grid card, by design", share.shareImage);
 
+await openCardMore(page);
 await page.click("#tt-share");
 await sheetOpen(page);
 const note = await page.evaluate(() => {
@@ -520,6 +523,7 @@ chk(numsD.acc < 100, "D. the words run landed below 100 %, so the band is not a 
 const shareD = await pageD.evaluate(() => Object.assign({}, (document.getElementById("tt-share") || {}).dataset || {}));
 chk(shareD.sharePrivate === undefined, "D. a words run is not marked private",
   JSON.stringify(shareD.sharePrivate));
+await openCardMore(pageD);
 await pageD.click("#tt-share");
 await sheetOpen(pageD);
 chk(await inPage(() => pageD.evaluate(() => {
@@ -594,6 +598,7 @@ for (const [what, pattern, fulfill] of BLOCKED) {
   const targetE = await runCustomToTheEnd(pageE);
   chk(targetE.includes("quillfeather"), `E. [${what}] the same custom run, typed again`);
   const numsE = await resultNumbers(pageE);
+  await openCardMore(pageE);
   await pageE.click("#tt-share");
   await sheetOpen(pageE);
   await pageE.evaluate(() => { window.__ttEvents.length = 0; });
@@ -785,6 +790,7 @@ const shareG = await pageG.evaluate(() => Object.assign({}, (document.getElement
 chk(shareG.sharePrivate === "1",
   "G. a chapter of your own text is private too", `data-share-private=${JSON.stringify(shareG.sharePrivate)}`);
 const numsG = await resultNumbers(pageG);
+await openCardMore(pageG);
 await pageG.click("#tt-share");
 await sheetOpen(pageG);
 await pageG.evaluate(() => { window.__ttEvents.length = 0; });
@@ -989,6 +995,7 @@ async function sharedFilesFrom(pageX) {
   const targetI = await runCustomToTheEnd(pageI);
   chk(targetI.includes("quillfeather"), "I1. the private run typed the sentinel text");
   const numsI = await resultNumbers(pageI);
+  await openCardMore(pageI);
   await pageI.click("#tt-share");
   await sheetOpen(pageI);
   const nativeShown = await inPage(() => pageI.evaluate(() => {
@@ -1076,6 +1083,7 @@ async function sharedFilesFrom(pageX) {
   await pageI2.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   const numsI2 = await resultNumbers(pageI2);
   chk(numsI2.acc < 100, "I2. the words run landed below 100 %, so the band is not a constant", `${numsI2.acc}%`);
+  await openCardMore(pageI2);
   await pageI2.click("#tt-share");
   await sheetOpen(pageI2);
   wI2.on = true;
@@ -1111,6 +1119,7 @@ async function sharedFilesFrom(pageX) {
   pageI3.on("pageerror", (e) => errsI3.push(String(e).slice(0, 140)));
   await runCustomToTheEnd(pageI3);
   const numsI3 = await resultNumbers(pageI3);
+  await openCardMore(pageI3);
   await pageI3.click("#tt-share");
   await sheetOpen(pageI3);
   await pageI3.evaluate(() => { window.__ttEvents.length = 0; });

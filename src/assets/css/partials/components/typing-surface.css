@@ -257,7 +257,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    It goes with the bar while a run is going (test-bar.css). */
 .tt-back-link{
   display:inline-flex;align-items:center;gap:.15rem;flex:0 1 auto;min-width:0;
-  min-height:36px;margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
+  min-height:var(--tap-target);margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   transition:color var(--t-fast),background var(--t-fast);
@@ -712,13 +712,6 @@ html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px 
    only where a key can start one. */
 .tt-focus-prompt{display:none}
 html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
-
-/* Toolbar above the surface */
-.tt-toolbar{display:flex;justify-content:center;align-items:center;gap:.65rem;flex-wrap:wrap;color:var(--fg-2);font-size:var(--fs-200);margin-bottom:var(--space-3)}
-
-/* Below-surface action row */
-.tt-actions{display:flex;justify-content:center;align-items:center;gap:.6rem;margin-top:var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
-.tt-actions kbd{font-family:var(--font-mono);background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:max(.85em, var(--fs-100))}
 
 /* Mobile sizing. The 4-line clamp is scoped to short-text standard
    mode -- long-form modes (.tt-text--full for quotes, books, custom,

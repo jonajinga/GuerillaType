@@ -13,6 +13,8 @@
    scripts/check-stats-history.mjs */
 
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openDetails } from "./lib/test-bar.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -453,7 +455,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
      in its Details section (#results-detail), opened here. */
   const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
   chk(drawn, "the per-second chart is drawn on the card's first screen");
-  await p.click("#tt-results-details > summary");
+  await openDetails(p);
   const d = await p.evaluate(async () => {
     const host = document.getElementById("results-detail");
     const prof = await import("/assets/js/profiles.js");

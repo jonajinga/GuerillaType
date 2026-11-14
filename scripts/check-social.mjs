@@ -45,6 +45,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openDetails } from "./lib/test-bar.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 
@@ -108,7 +110,7 @@ async function typeRun(page, url) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   /* Tags and a quote's marks are in the card's Details section since
      the results card of 31 October (plans/app.md, decision 23). */
-  if (!(await page.evaluate(() => document.getElementById("tt-results-details").open))) await page.click("#tt-results-details > summary");
+  await openDetails(page);
   return t;
 }
 async function confirmDialog(page) {

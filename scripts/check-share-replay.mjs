@@ -45,6 +45,8 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openCardMore } from "./lib/test-bar.mjs";
 
 /* Dynamic and guarded, for the same reason check-share-page.mjs does
    it: a verifier's first move is to revert src/ and run this again,
@@ -232,6 +234,7 @@ chk(live.acc < 100 && live.acc > 80, "A. and an accuracy that is neither perfect
    button itself copies the link (plans/app.md, decision 24), which is
    the path a real person's link takes, and it carries the fragment. */
 await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+await openCardMore(page);
 await page.click("#tt-share");
 await page.waitForTimeout(400);
 const FULL_URL = await page.evaluate(() => navigator.clipboard.readText());

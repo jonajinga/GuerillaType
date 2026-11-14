@@ -1,11 +1,12 @@
   {# The phone sheet (decision 18): the same groups as large rows. The
-     mode bar above moves in here while it is open and back when it
+     mode bar above moves in here while it is open (its Options unfolded
+     as two grouped lists, test-bar.css) and back when it
      closes, so there is one set of controls. A choice closes it, and so
      do Escape, a swipe down and the phone's back gesture. #}
   <dialog class="mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
     <div class="mode-sheet__grip" aria-hidden="true"></div>
     <div class="mode-sheet__top">
-      <h2 class="mode-sheet__title" id="tt-mode-sheet-title">Test settings</h2>
+      <h2 class="mode-sheet__title" id="tt-mode-sheet-title">Test</h2>
       <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
     <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>

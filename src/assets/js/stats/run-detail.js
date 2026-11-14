@@ -30,7 +30,7 @@ import { axisFloor } from "../util/number-look.js";
 const PAD = { l: 40, r: 40, t: 14, b: 26 };
 function sizeOf(svg) {
   const r = svg.getBoundingClientRect();
-  return { W: Math.max(300, Math.round(r.width) || 640), H: Math.max(120, Math.round(r.height) || 200) };
+  return { W: Math.max(300, Math.round(r.width) || 640), H: Math.max(96, Math.round(r.height) || 200) };
 }
 
 let mounts = 0;
@@ -53,10 +53,6 @@ export function mountRunDetail(host, input) {
   /* Which of its three marks the chart draws: all of them unless the
      caller says otherwise. */
   const lines = { speed: true, raw: true, errors: true, ...(input.lines || {}) };
-  const tipParts = [lines.speed ? `the solid line is net ${speedUnitOf(input.unit || speedUnit())} so far` : "",
-    lines.raw ? `the dashed line is the raw pace${smooth > 1 ? `, averaged over ${smooth === 3 ? "three" : "seven"} seconds` : ""}` : "",
-    lines.errors ? "a cross marks a second with a wrong key" : ""].filter(Boolean);
-  const tipLines = tipParts.length ? " " + (tipParts.length > 1 ? tipParts.slice(0, -1).join(", ") + ", and " + tipParts[tipParts.length - 1] : tipParts[0]).replace(/^./, (c) => c.toUpperCase()) + "." : "";
   /* The reader's own speed unit (util/speed-unit.js): on /r/, whoever
      opened the link, wpm for a new visitor. The run stays in wpm. */
   const unit = speedUnitOf(input.unit || speedUnit());
@@ -74,7 +70,7 @@ export function mountRunDetail(host, input) {
      readout is the same sentence for sighted readers, hidden from
      assistive technology so nothing is said twice. */
   const charsHtml = `
-    <p class="run-detail__chars" data-run-chars data-tip="How the text stood when the run ended: right, wrong, letters that ran past the end of a word, and letters the cursor skipped. A letter you fixed counts as correct here; accuracy is where it shows.">
+    <p class="run-detail__chars" data-run-chars data-tip="Characters">
       ${slots ? "" : `<span class="run-detail__chars-label">characters</span>`}
       <span class="run-detail__stat run-detail__stat--correct"><strong data-chars="correct">${run.chars.correct}</strong> correct</span>
       <span class="run-detail__stat run-detail__stat--incorrect"><strong data-chars="incorrect">${run.chars.incorrect}</strong> incorrect</span>
@@ -83,7 +79,7 @@ export function mountRunDetail(host, input) {
     </p>`;
   const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>
-      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second.${tipLines} Hover, tap, or focus and use the arrow keys, to read a second.">
+      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed per second">
         <svg aria-hidden="true"></svg>
         <output class="run-detail__readout" aria-hidden="true"></output>
       </div>

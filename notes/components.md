@@ -104,7 +104,7 @@ One choice among two to five short names that fit on a line, where the choice ch
 
 The same component, under older names: `.tabs` and `.tabs__btn` (the leaderboards, the games, Course or Training), `.kb-toggle` and `.kb-toggle__btn`, `.contrib-toggle` and `.contrib-toggle__btn` (Stats), and `.lines-switch` (first and last lines).
 
-Not this component: the chips that filter a list (`.lib-chip`, `.tag-chip`), where any number may be on, and the modes of the test bar, which phase 4 rebuilds.
+Not this component: the chips that filter a list (`.lib-chip`, `.tag-chip`), where any number may be on, and the modes of the test bar (`.mode-bar__opt`, `test-bar.css`): six modes and up to five lengths on one line, each a 44 px target with its fill drawn 4 px inside it.
 
 ## Dialog and sheet
 
@@ -146,14 +146,13 @@ The older, centered `.page__head` (`layout.css`) stays on the pages that have no
 
 ## What is still under the standard, and which phase takes it
 
+Phase 4 brought the test bar, the test's More menu and the results card to the standard (S3, S5, S8): the bar's Options panel is a grouped list with two switches, More and the card's More are the one menu (`.more-menu`, `test-bar.css`), and the phone's test sheet is the sheet with a grouped list in it.
+
 The component set brought every button, switch, segmented control, dialog and sheet to a 44 px target and every size in the stylesheets to 12 px or more. These are left, each to the phase that rebuilds its surface (`npm run calm` counts them, page by page):
 
 | What | Size today | Phase |
 |---|---|---|
-| The test bar: `.mode-bar__opt`, `.mode-bar__custom`, punctuation, numbers, Test rules, Modifiers (32 px tall), `.test-bar__btn` (36 px wide), `.tt-back-link` (36 px tall off a touch screen) | 32 to 36 px | 4 (S5) |
-| The test's More menu and its quick settings: `.more-menu__item` | 36 to 40 px | 4 (S3) |
 | Test rules and Search quotes: `.rules-choice`, `.rules-num input` | 40 px | 4 (S7) |
-| The results card: `.tag-chip` (36 px), `.replay__speed` (40 px), `.run-words__word` | 36 to 40 px | 4 (S8) |
 | Settings: links inside hints, `#easier-to-read` links, the chart ticks of the card preview | 16 to 20 px | 4 |
 | The contents sidebar of Stats and Settings: `.contents__link` | 28 to 38 px | 4 and 6 |
 | The header's Sound panel: `.hpanel__more`, and a disabled Play | 26 to 30 px | 3 (N6) |
@@ -164,7 +163,7 @@ Sizes set from scripts, which the stylesheets cannot raise. All are in charts on
 
 - `src/assets/js/stats/viz-contribution-d3.js`: 9 px (three places), 10 px (one) and 11 px (three).
 - `src/assets/js/stats/viz-missed-words-d3.js`: 10 px (four places) and 11 px (one).
-- The classes `.chart__tick`, `.chart__bar-label`, `.kb__keylabel` and `.ac-chart__*` are 12 px in the stylesheets now, and are still drawn under 12 px wherever their SVG is scaled down (the results card's chart on a phone, the keyboard and the charts of Stats). The cure is to draw each chart at the size it is shown, which is phase 6's work.
+- The classes `.chart__tick`, `.chart__bar-label`, `.kb__keylabel` and `.ac-chart__*` are 12 px in the stylesheets now, and are still drawn under 12 px wherever their SVG is scaled down (the keyboard and the charts of Stats). The results card's two charts are drawn at the size they are shown since 13 November 2026. The cure is to draw each chart at the size it is shown, which is phase 6's work.
 - `src/assets/js/debug-overlay.js` (10 and 11 px) is a developer's overlay, never shown to a visitor.
 
 ## Tokens that came with the set

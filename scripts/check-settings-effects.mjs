@@ -30,6 +30,8 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-effects.mjs
           (npm run settings-effects; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+/* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
+import { openOptions } from "./lib/test-bar.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -1043,65 +1045,9 @@ await category("Accessibility", async () => {
   await setting("Turn off the one-key shortcuts", "pref-singleKeyShortcutsOff", { click: true }, { path: "p.singleKeyShortcutsOff", value: true, effect: async () => [!(await shortcutsOpen()), "? does nothing"] });
 });
 
-/* ======================= Quick settings ======================= */
-/* The same settings, chosen in More beside a test: the field Settings
-   writes, put on the page at once, and shown by Settings. */
-await category("Quick settings", async () => {
-  async function openList(item) {
-    if (!(await seen("#tt-more-menu"))) await page.click("#tt-more");
-    if (!(await seen(`#tt-qs-${item}-list`))) await page.click(`#tt-qs-${item}`);
-  }
-  async function quick(item, opt) {
-    await openList(item);
-    await page.click(`[data-qs-id="${opt}"]`);
-    await page.waitForTimeout(250);
-  }
-  async function closeMenu() {
-    await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
-  }
-  const cases = [
-    ["Theme", "theme", "theme:dark", "p.themePreset", "dark", null, async () => await attr("html", "data-theme") === "dark"],
-    ["Background picture", "background", null, "p.background", null, "pref-background", async () => !!(await attr("html", "data-backdrop"))],
-    ["Key sound", "sound", "sound:click", "p.soundTheme", "click", "pref-soundTheme", async () => (await soundPrefs() || {}).theme === "click"],
-    ["Volume", "sound", "vol:0.25", "p.soundVolume", 0.25, "pref-soundVolume", async () => (await soundPrefs() || {}).volume === 0.25],
-    ["Typing font", "font", "font:fira-code", "p.typingFont", "fira-code", "pref-typingFont", async () => await attr("html", "data-typing-font-id") === "fira-code"],
-    ["Typing font size", "font", "size:2.4", "p.fontSize", 2.4, "pref-fontSize", async () => await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fs-typing").trim()) === "2.4rem"],
-    ["Live speed", "readouts", "ro:speed", "s.showLiveWPM", true, "set-live-wpm", async () => await attr("#tt-live", "data-show-wpm") === "true"],
-    ["Live accuracy", "readouts", "ro:acc", "p.showLiveAccuracy", true, "pref-showLiveAccuracy", async () => await attr("#tt-live", "data-show-acc") === "true"],
-    ["Recent average", "readouts", "avg:speed", "p.showAverage", "speed", "pref-showAverage", async () => await attr("#tt-live", "data-avg") === "speed"],
-    ["Readout style", "readouts", "style:corner", "p.liveStyle", "corner", "pref-liveStyle", async () => await attr("#tt-live", "data-style") === "corner"],
-    ["On-screen keyboard", "keyboard", "kb:on", "p.showVirtualKeyboard", true, "pref-showVirtualKeyboard", async () => { await closeMenu(); return seen("#tt-live-keyboard"); }],
-    ["What the keyboard lights", "keyboard", "kbm:static", "p.keyboardMode", "static", "pref-keyboardMode", async () => true],
-    ["Highlight the current word", "look", "hl:current", "p.highlightWord", "current", "pref-highlightWord", async () => { await closeMenu(); return page.evaluate(() => !!document.querySelector(".tt-word--current") && document.getElementById("tt-stage").dataset.look.includes("word")); }],
-    ["Flip the colors", "look", "look:flipColors", "p.flipColors", true, "pref-flipColors", async () => ((await attr("#tt-stage", "data-look")) || "").includes("flip")],
-    ["Colorful words", "look", "look:colorfulWords", "p.colorfulWords", true, "pref-colorfulWords", async () => ((await attr("#tt-stage", "data-look")) || "").includes("colorful")],
-    ["Smooth line scrolling", "look", "look:smoothLines", "p.smoothLines", true, "pref-smoothLines", async () => ((await attr("#tt-stage", "data-look")) || "").includes("smooth")],
-    ["Pace cursor", "pace", "pace:custom", "p.paceCaret", "custom", "pref-paceCaret", async () => { await closeMenu(); return page.evaluate(() => !!window.__ttPaceCaret && window.__ttPaceCaret.wpm === 60); }],
-  ];
-  for (const [label, item, opt0, path, value0, control, onPage] of cases) {
-    await fresh();
-    await openPractice();
-    let opt = opt0, value = value0;
-    if (!opt) {
-      /* The first picture the short list offers. */
-      await openList(item);
-      opt = await page.evaluate(() => [...document.querySelectorAll("[data-qs-id^='bg:']")].map((e) => e.dataset.qsId).find((v) => v !== "bg:none" && v !== "bg:more"));
-      value = opt.slice(3);
-    }
-    await quick(item, opt);
-    const v = await valueAt(path);
-    chk(same(v, value), `${label}: Quick settings saves ${path.slice(2)} = ${JSON.stringify(value)}, as Settings does`, JSON.stringify(v));
-    chk(await onPage(), `${label}: the page shows it at once`);
-    await closeMenu();
-    if (control) {
-      await openSettings();
-      const shown = await controlValue(control);
-      const want = control === "pref-soundVolume" ? String(Math.round(value * 100)) : control === "pref-fontSize" ? String(value) : typeof value === "boolean" ? value : String(value);
-      chk(same(shown, want), `${label}: Settings shows it`, JSON.stringify(shown));
-    }
-  }
-});
+/* (A category for Quick settings stood here: the same settings, chosen
+   in More beside a test. Quick settings went on 13 November 2026,
+   plans/quiet.md, S3; Settings is the one place each is changed.) */
 
 /* ======================= Test rules ======================= */
 /* The dialog beside a test offers the five levels as one choice (plans/
@@ -1112,6 +1058,7 @@ await category("Test rules", async () => {
     await fresh();
     if (before) await setPrefs(before);
     await openPractice();
+    await openOptions(page);
     await page.click("#tt-rules"); await page.waitForSelector("#tt-rules-dialog[open]");
     await page.locator(`#tt-rules-form input[name="level"][value="${name}"]`).locator("xpath=ancestor::label[1]").click();
     await page.click("#tt-rules-close");

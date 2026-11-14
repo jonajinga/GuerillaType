@@ -1,14 +1,12 @@
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen, adaptive and letters, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, strict, expert, or master.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen, adaptive and letters, which are practice and set no test best), the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), and the modifiers.
 
-Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide, and feedback.
+Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sit Restart and More.
 
-More also holds **Quick settings**: the theme, the background picture, the sound (the key sound and the background sound, each with its volume), the typing font and size, the live readouts, the on-screen keyboard, how the text looks, and the pace cursor. Each opens a short list in its place, with the common choices; Settings has all of them.
+**More** holds what belongs to a run: pause, end test, auto-advance, and tape. Under them, **Settings** opens Settings over the test, at While you type, and leaves the test as it was; then come search on a phone, this guide, and feedback. In a lesson, a drill, a book or a text of your own, which have no Options, More also holds test rules and modifiers.
 
-A choice there is the same setting as in Settings, saved and shown at once. Quick settings is in the menu before and after a run, not during one, so nothing moves under your fingers. With the keyboard, the right arrow opens a list, Escape closes it, and Escape again closes the menu.
-
-The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
+The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in Options to keep that choice. Your last mode and length are kept for your next visit.
 
 While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart.
 

@@ -22,7 +22,7 @@
         practice page, a lesson, a book and the home page, the header's
         Settings button and its You menu's Stats (the owner's request of
         7 November 2026 put both at the top right, Settings as a button
-        of its own), Quick settings' More link, the site search, Alt+S; on a phone the menu's Settings row (the You tab is a
+        of its own), the Settings row of a test's More menu, the site search, Alt+S; on a phone the menu's Settings row (the You tab is a
         link to the You page since the quiet redesign, decision 6); the
         results card's View stats. The page underneath is the same
         document (a mark left on it survives), at the same address
@@ -165,10 +165,10 @@ const WAYS = {
   /* Settings is a link of You's panel (plans/quiet.md, N6). */
   async headerSettings(p) { await p.click("#section-button-you"); await p.click("#section-panel-you #header-settings"); return "settings"; },
   async headerStats(p) { await p.click("#section-button-you"); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
-  async quickSettings(p) {
+  /* The Settings row of the test's More menu (plans/quiet.md, S3). */
+  async moreSettings(p) {
     await p.click("#tt-more");
-    await p.click("#tt-qs-background");
-    await p.click('#tt-qs-background-list a[href="/settings/#pref-background"]');
+    await p.click("#tt-settings");
     return "settings";
   },
   async search(p) {
@@ -187,7 +187,7 @@ const WAYS = {
 console.log("\nA. every way in opens the dialog without leaving the page");
 const PAGES = [["the practice page", "/practice/"], ["a lesson", "/practice/?lesson=1"], ["a book", "/practice/?book=pinocchio&ch=0&page=0"], ["the home page", "/"]];
 for (const [name, url] of PAGES) {
-  const desk = ["headerSettings", "headerStats", "quickSettings", "search", "altS"];
+  const desk = ["headerSettings", "headerStats", "moreSettings", "search", "altS"];
   const { ctx, p } = await open(url);
   const before = (await state(p)).address;
   for (const way of desk) {
@@ -280,17 +280,17 @@ for (const [name, url] of [["a timed test", "/practice/?mode=time&duration=15"],
 console.log("\nC. links to a part open there, with focus there");
 {
   const { ctx, p } = await open("/practice/");
-  await WAYS.quickSettings(p);
+  await WAYS.moreSettings(p);
   await ready(p, "settings");
   await p.waitForTimeout(400);
   const s = await p.evaluate(() => {
     const a = document.activeElement;
-    const row = document.getElementById("pref-background-row") || document.getElementById("background-settings");
+    const row = document.querySelector("#gt-panel #while-you-type");
     const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect();
     const r = row.getBoundingClientRect();
-    return { hash: location.hash, inRow: !!(a && (a.id === "pref-background" || a.closest("#background-settings, #bg-grid"))), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
+    return { hash: location.hash, inRow: !!(a && a.closest("#gt-panel")), focus: a && (a.id || a.className), top: Math.round(r.top - sc.top), h: sc.height };
   });
-  chk(s.hash === "#pref-background" && s.inRow && s.top >= -4 && s.top < s.h / 2, "Quick settings' More pictures opens Settings at the picture, with focus on it", JSON.stringify(s));
+  chk(s.hash === "#while-you-type" && s.inRow && s.top >= -4 && s.top < s.h / 2, "More's Settings row opens Settings at While you type, with focus in the dialog", JSON.stringify(s));
   await closeWith(p, "esc");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
   chk(f === "tt-more", "closed, focus is back on More (the menu its link was in has closed)", f);

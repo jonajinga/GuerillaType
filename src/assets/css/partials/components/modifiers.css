@@ -95,32 +95,8 @@
 .tt-caption .tt-mods-note{color:var(--fg-2)}
 
 /* ---- The control ----
-   The wand after the rules in the mode bar, with the number on beside
-   it; in the phone sheet, a row that names them. */
-.mode-bar__mods{gap:.3rem}
-.mode-bar__mods .icon{width:15px;height:15px;flex:none}
-.mode-bar__mods[aria-expanded="true"]{color:var(--fg-0);background:var(--bg-1)}
-.mode-bar__mods[data-on="true"]{color:var(--accent)}
-.mode-bar__mods-count:empty{display:none}
-.mode-bar__mods-count{font-variant-numeric:tabular-nums}
-.test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0;border-left:0}
-/* In the bar the number sits on the wand's corner and takes no room. */
-.test-bar__modes .mode-bar__mods{position:relative;min-width:28px;padding:0 .3rem}
-.test-bar__modes .mode-bar__mods-count{position:absolute;top:1px;right:0;font-size:var(--fs-100);line-height:1;font-weight:var(--fw-semibold)}
-.test-bar__modes .mode-bar__mods-word{display:none}
-/* The room the wand takes: the bar's choices and groups sit a pixel or
-   two closer than test-bar.css sets them, so the whole test, rules and
-   wand included, stays on one line from 1024 px, Letters included (check-mode-bar P,
-   check-modifiers P). Same selectors, later in the bundle. */
-.test-bar__modes .mode-bar__opt{padding:0 .3rem}
-.test-bar__modes .mode-bar > * + *{margin-left:4px;padding-left:4px}
-.test-bar__modes .mode-bar > .mode-bar__group--rules,
-.test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0}
-.test-bar__modes .mode-bar__mods{padding:0 .3rem}
-.mode-sheet .mode-bar__mods-count{display:none}
-.mode-sheet .mode-bar__group--mods{display:flex;flex-direction:column;align-items:stretch}
-.mode-sheet .mode-bar__mods{justify-content:flex-start;padding:0 var(--space-3)}
-.mode-sheet .mode-bar__mods-word{overflow:hidden;text-overflow:ellipsis}
+   A row of Options in the test bar, which names the modifiers on
+   (test-bar.css draws it; practice-mods.js, paintModsButton, fills it). */
 
 /* ---- The picker (partials/mods-picker.njk, pages/mods-picker.js) ----
    One picker, in the Modifiers dialog beside a test and in Settings

@@ -195,6 +195,14 @@
         pick("data-quote", qlen);
         var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive", letters: "Letters" }[shown];
         d.getElementById("tt-mode-summary-text").textContent = label;
+        /* The word list Options names (practice-boot.js keeps it in
+           tt:first-test, l), so the button is its true width from the
+           first paint. A list of your own is not in the markup yet, and
+           keeps the room of the first list until the script names it. */
+        var wl = d.getElementById("tt-wordlist"), ov = d.getElementById("tt-options-value");
+        if (wl && ov) {
+          for (var w = 0; w < wl.options.length; w++) if (wl.options[w].value === window.__ttSetup.lang) { wl.selectedIndex = w; ov.textContent = wl.options[w].textContent; break; }
+        }
         /* The rule level, when it is not standard (practice-boot.js keeps
            it in tt:first-test: u for a test, uz for zen, adaptive and letters,
            where difficulty and the minimums count only when added). */
@@ -343,8 +351,8 @@
         from the first paint, and the two buttons keep their room. -#}
     <script>if(/[?&]dictation=1(&|$)/.test(location.search))document.documentElement.setAttribute("data-dictation","")</script>
     <div class="tt-dictation" id="tt-dictation">
-      <button type="button" class="btn btn--small" id="tt-dictation-again" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Say it again</strong><br>Hear this part once more. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">Say it again</button>
-      <button type="button" class="btn btn--small" id="tt-dictation-show" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Show the word</strong><br>Show the word you are on. The card counts each word shown. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">Show the word</button>
+      <button type="button" class="btn btn--small" id="tt-dictation-again" aria-keyshortcuts="Shift+Enter">Say it again</button>
+      <button type="button" class="btn btn--small" id="tt-dictation-show" aria-keyshortcuts="Control+Enter Meta+Enter">Show the word</button>
       <p class="tt-dictation__status" id="tt-dictation-status" role="status"></p>
     </div>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
@@ -989,8 +997,8 @@
 
   <div class="practice-page__bottom">
     <p class="tt-keys">
-      <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
-      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best."><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
+      <span class="tt-keys__group"><kbd>Esc</kbd> end the test</span>
     </p>
   </div>
 </div>

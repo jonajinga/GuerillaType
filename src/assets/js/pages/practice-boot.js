@@ -357,11 +357,10 @@ import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
-import { mountQuickSettings } from "./quick-settings.js";
 import { goalToday, mountGoalLine } from "../engine/daily-goal.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -373,7 +372,7 @@ import { TEASING_RELEASED } from "../engine/teasing.js";
    Otherwise 189.47 shows as 189 here and 190 on the stats page. */
 const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
 /* The person's speed unit (util/speed-unit.js), read again as each run
-   starts, so a change in Settings or Quick settings applies to the next
+   starts, so a change in Settings applies to the next
    run. Speeds are kept in wpm; `sp` and `spv` show one in the unit,
    with the same rounding as shownWhole for wpm. */
 let unitNow = speedUnit();
@@ -640,17 +639,17 @@ inputEl.addEventListener("focus", () => showFocusLost(false));
    yet, where it stays empty: that way the line above the text is as
    tall in every mode and at the first paint (typing-shell.njk). */
 /* The speed unit on the readouts above the text: their labels, their
-   room, the tip, and the ticker. As each run starts, and when Quick
-   settings changes it. The first paint already showed it (the inline
+   room, the tip, and the ticker. As each run starts, and when the command
+   line changes it. The first paint already showed it (the inline
    script in base.njk). */
-const LIVE_SPEED_TIP = "<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.";
+const LIVE_SPEED_TIP = "Speed";
 function applySpeedUnit() {
   unitNow = speedUnit();
   setTickerUnit(unitNow);
   if (!liveEl) return;
   fillUnitLabels(liveEl, unitNow);
   const m = liveEl.querySelector(".live-stats__metric--wpm");
-  if (m) m.setAttribute("data-tip", unitNow === "wpm" ? LIVE_SPEED_TIP : `<strong>Speed</strong><br>${unitTip(unitNow).replace(/^Your speed: c/, "C")} In ${UNIT_NAMES[unitNow]}, the unit chosen in Settings.`);
+  if (m) m.setAttribute("data-tip", unitNow === "wpm" ? LIVE_SPEED_TIP : `Speed, in ${UNIT_NAMES[unitNow]}`);
 }
 function paintRecentAverage(p) {
   const live = liveEl;
@@ -4603,15 +4602,20 @@ document.addEventListener("keydown", (e) => {
 /* The results card (plans/app.md, decisions 20 to 23 of 31 October
    2026): one screen, details below.
 
-   The first screen holds the speed, large, with accuracy and time
-   beside it; the speed chart under them; and at most four actions:
-   the next thing (Next test, or the next page, segment or quote, on
-   Enter), Repeat, Practice my mistakes, and Share. New achievements
+   The first screen (plans/quiet.md, S8) holds the speed, large, with
+   accuracy and time beside it; the speed chart under them; and at most
+   three actions: the next thing (Next test, or the next page, segment
+   or quote, on Enter), Repeat, and Practice my mistakes or Practice
+   slow words; then More, a menu that holds Share, Details and Edit
+   this card. A run that failed, was too short or could not be saved
+   says so in a heading above the numbers; any other run has no words
+   there (its heading is for a screen reader). New achievements
    are one line that opens to the ones this run earned. Everything
    else (the characters, raw speed and consistency, XP, the speed of
    each word, the keys that slowed you down, tags, the replay, and the
    rest of the actions) is in a Details section, closed until the
-   person opens it, and open on later runs if they left it open. A new
+   person opens it from More, and open on later runs if they left it
+   open. A new
    personal best is said once, beside the speed. */
 /* Where this run's text came from, for the Source row in the card's
    Details. Until 7 November 2026 a word list's credit was a line under
@@ -4781,6 +4785,8 @@ function renderResults(r) {
     ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
+    ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
+    list: icon(`<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>`),
     /* Edit, on the card: sliders-horizontal. */
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
@@ -4788,11 +4794,12 @@ function renderResults(r) {
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet with this setup: this length, word list, extras, rules and keyboard layout.">${ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime">${ICONS.ribbon}New personal best</span>`
     : "";
-  /* A test that set no best says why, and what would set one, in the
-     place of "Saved to this profile" (engine/test-rules.js). Practice
-     keeps its own words. */
+  /* A test that set no best says why, and what would set one
+     (engine/test-rules.js). Practice keeps its own words. A run that
+     is saved and has nothing else to say says nothing: the guide says
+     where a run is kept. */
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
@@ -4819,9 +4826,12 @@ function renderResults(r) {
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
 
   /* ── The actions. ─────────────────────────────────────────────────
-     `row` is the first screen: the next thing (Enter), Repeat, a third
-     that depends on the test, and Share. `more` is the Details list:
+     `row` is the first screen: the next thing (Enter), Repeat, and a
+     third that depends on the test; More follows them, a menu with
+     Share, Details and Edit this card. `more` is the Details list:
      every other action the card has ever offered, so that none is lost.
+     A button shows its name, so it has no tooltip (the tips these
+     functions are given stay in the code as notes).
      The word practice buttons are for plain tests (time, words, quote
      and the like). A lesson, drill, challenge, book page or text of
      your own keeps its identity in `state` for the whole page, and a
@@ -4829,10 +4839,12 @@ function renderResults(r) {
      failed run always gets Repeat: trying the same text again is the
      point of failing it. */
   const wrap = (ico, label, attrs, tip, primary) => `
-    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} data-tip="${tip}" aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
+    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
       ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
     </${attrs.tag || "button"}>`;
-  const moreBtn = (label, attrs, tip) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""} data-tip="${tip}">${label}</${attrs.tag || "a"}>`;
+  const moreBtn = (label, attrs) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""}>${label}</${attrs.tag || "a"}>`;
+  /* A row of the card's More menu. */
+  const menuItem = (ico, label, tag, attrs) => `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${ico}</span><span class="more-menu__label">${label}</span></${tag}>`;
   const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
     && !state.customId && state.mode !== "custom" && !state._customLessonId;
   const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
@@ -4883,7 +4895,7 @@ function renderResults(r) {
   }
   const row = [];
   const more = [];
-  /* Share. The button is emitted bare; every data-share-* attribute on
+  /* Share, in the card's More menu. The button is emitted bare; every data-share-* attribute on
      it is written by wireResultShare() in share/result-link.js after
      this card is in the DOM. That is one call, below, and it is
      deliberately the only thing this file knows about share links: the
@@ -4892,7 +4904,7 @@ function renderResults(r) {
      module, next to the validator that has to accept them. A failed
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
-  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.");
+  const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
@@ -4972,7 +4984,18 @@ function renderResults(r) {
   if (r.failed && !row.some((b) => b.includes(`id="tt-repeat"`))) {
     row.splice(1, 0, wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
   }
-  row.push(shareBtn);
+  /* More: Share, Details and Edit this card (which opens the card's
+     layout in Settings, over the card: util/results-layout.js,
+     pages/settings-card.js). It opens upward, over the chart, so it is
+     in view wherever the card ends. */
+  row.push(`<div class="results__more-wrap">
+      <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
+      <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
+        ${shareBtn}
+        ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
+        ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
+      </div>
+    </div>`);
   more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
   // The feedback path, in every mode: a note to me, or a review.
   more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
@@ -4998,19 +5021,14 @@ function renderResults(r) {
   resultsEl.innerHTML = `
     <header class="results__intro">
       ${r.failed && r.failed.reason === "short" ? `
-      <p class="results__eyebrow">Not saved</p>
       <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
       <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
-      <p class="results__eyebrow">Failed</p>
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
       <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._notSaved ? `
-      <p class="results__eyebrow">Finished</p>
-      <h2 class="results__heading">Here's how you did</h2>
+      <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <p class="results__eyebrow">Finished</p>
-      <h2 class="results__heading">Here's how you did</h2>
-      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
-      <a class="btn btn--small results__edit" id="tt-card-edit" href="/settings/#results-card" aria-label="Edit the results card" data-tip="Choose what this card shows, and in what order.">${ICONS.sliders}<span>Edit</span></a>
+      <h2 class="results__heading sr-only">Here's how you did</h2>
+      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : ""}`}
     </header>
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
@@ -5024,8 +5042,8 @@ function renderResults(r) {
     ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
-    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="A drill is done at 95% accuracy over at least 20 keys.">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
+    ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
+    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__parts">
     <div class="results__chart" id="results-speed" data-part="chart"></div>
     <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
@@ -5033,7 +5051,7 @@ function renderResults(r) {
     <div class="results__actions" data-part="actions">${row.join("")}</div>
     ${earned.length ? `
     <details class="results__achievements" id="tt-achievements">
-      <summary class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
+      <summary class="results__achievements-eyebrow">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
       <ul class="results__achievements-list">
         ${earned.map((a) => `
         <li class="results__achievement">
@@ -5048,18 +5066,19 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
+            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric"><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
         ${detailRow("Each word", `
-          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
           <div id="results-words"></div>`, `id="results-words-row"`)}
-        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed, in this run, each with its average time. Adaptive practice gives you more of them.">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
+        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));
-          const miss = k.missed ? `Missed ${k.missed} of ${k.n} times.` : `Typed ${k.n} times, never missed.`;
-          const time = k.ms ? `${k.ms} ms on average, against ${slowKeys.meanMs} ms for all your keys.` : "";
-          return `<span class="results__weakkey" data-tip="'${name}': ${time} ${miss}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+          /* Its numbers, in a few words (plans/quiet.md, decision 3);
+             the line under the keys gives the average of them all. */
+          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
+          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
         }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
@@ -5077,19 +5096,20 @@ function renderResults(r) {
   const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
   const errs = Math.max(0, Number(r.errors) || 0);
   resultsEl._card = {
+    /* Each number shows its name; what a name means is in the guide. */
     measures: {
-      speed: { value: cardSpeed(r.wpm), label: unitNow, tip: unitTip(unitNow) },
-      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm", tip: unitTip("cpm") },
-      accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy", tip: "The share of keys you typed right the first time." },
-      raw: { value: cardSpeed(r.raw), label: "raw", tip: "Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you." },
-      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency", tip: "How steady your speed was. Higher means an even pace; lower means bursts and pauses." },
-      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors", tip: "How many wrong keys you pressed in this run, fixed or not." },
-      time: { value: timeText, label: "time", tip: "How long you typed, from your first key to the end, leaving out any pause." },
-      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "Your XP after this run." : `Your XP after this run, ${xp.change > 0 ? "up" : "down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}.` } : null,
+      speed: { value: cardSpeed(r.wpm), label: unitNow },
+      cpm: { value: showDecimals(prefs) ? preciseValue(r.wpm, "cpm") : speedValue(r.wpm, "cpm"), label: "cpm" },
+      accuracy: { value: `${cardNumber(r.accuracy)}%`, label: "accuracy" },
+      raw: { value: cardSpeed(r.raw), label: "raw" },
+      consistency: { value: `${cardNumber(r.consistency)}%`, label: "consistency" },
+      errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "error" : "errors" },
+      time: { value: timeText, label: "time" },
+      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
     },
     pbHtml: prBadge,
     xpHtml: xpHtml.replace(' id="tt-xp"', ""),
-    metaHtml: `<p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>${segLine}`,
+    metaHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
   };
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
@@ -5097,6 +5117,7 @@ function renderResults(r) {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
   };
+  wireCardMenu();
   practice("tt-practice-missed", missed);
   practice("tt-practice-slow", slow);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
@@ -5230,6 +5251,7 @@ function renderResults(r) {
     details.addEventListener("toggle", () => {
       if (!details.isConnected) return;
       rememberResultDetails(details.open);
+      if (details.open && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
       mountReplayHere();
     });
     mountReplayHere();
@@ -5255,6 +5277,87 @@ function renderResults(r) {
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
+
+/* The card's More menu (S8): Share, Details and Edit this card. A menu
+   button like the test bar's More: Enter, Space or a press opens it on
+   its first row, the arrows, Home and End move, Escape closes it and
+   returns to the button, Tab or a press outside closes it, and a choice
+   closes it. Details opens the Details section under the card, or
+   closes it, and the section's own heading closes it too. */
+function closeCardMenu(returnFocus) {
+  const menu = document.getElementById("tt-card-menu");
+  const btn = document.getElementById("tt-card-more");
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  if (btn) { btn.setAttribute("aria-expanded", "false"); if (returnFocus) btn.focus({ preventScroll: true }); }
+}
+function wireCardMenu() {
+  const menu = document.getElementById("tt-card-menu");
+  const btn = document.getElementById("tt-card-more");
+  if (!menu || !btn) return;
+  const items = () => [...menu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && el.getClientRects().length > 0);
+  const open = (last) => {
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    const list = items();
+    const to = last ? list[list.length - 1] : list[0];
+    if (to) to.focus({ preventScroll: true });
+  };
+  btn.addEventListener("click", () => { if (menu.hidden) open(false); else closeCardMenu(false); });
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (menu.hidden) open(e.key === "ArrowUp"); }
+  });
+  menu.addEventListener("keydown", (e) => {
+    const list = items();
+    const i = list.indexOf(document.activeElement);
+    let j = null;
+    if (e.key === "ArrowDown") j = (i + 1) % list.length;
+    else if (e.key === "ArrowUp") j = (i - 1 + list.length) % list.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = list.length - 1;
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCardMenu(true); return; }
+    else if (e.key === "Tab") { closeCardMenu(false); return; }
+    if (j == null) return;
+    e.preventDefault();
+    list[j].focus({ preventScroll: true });
+  });
+  menu.addEventListener("click", (e) => {
+    const item = e.target.closest(".more-menu__item");
+    if (!item) return;
+    closeCardMenu(false);
+    /* Share opens its sheet (share/share-sheet.js), which gives focus
+       back to what opened it when it closes; that row is in the closed
+       menu by then, so focus goes to More, which holds it. */
+    if (item.id === "tt-share") {
+      let tries = 0;
+      const watch = () => {
+        const sheet = document.querySelector("dialog.share-sheet[open]");
+        /* The sheet's script may still be on its way: ten seconds. */
+        if (!sheet) { if (++tries < 200 && btn.isConnected) setTimeout(watch, 50); return; }
+        sheet.addEventListener("close", () => setTimeout(() => {
+          const a = document.activeElement;
+          if (btn.isConnected && (!a || a === document.body || a === item)) btn.focus({ preventScroll: true });
+        }, 0), { once: true });
+      };
+      watch();
+      return;
+    }
+    if (item.id !== "tt-card-details") return;
+    const details = document.getElementById("tt-results-details");
+    if (!details) return;
+    details.open = !details.open;
+    const to = details.open ? details.querySelector("summary") : btn;
+    if (to) to.focus({ preventScroll: true });
+    if (details.open) {
+      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { details.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" }); } catch {}
+    }
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest || e.target.closest("#tt-card-menu, #tt-card-more")) return;
+  closeCardMenu(false);
+});
 
 /* Lay the card out as the profile asks (util/results-layout.js): when
    it is drawn, and again whenever the layout changes while it is on
@@ -5460,8 +5563,7 @@ function syncDecorButtons() {
     const btn = document.getElementById(id);
     if (!btn) continue;
     btn.hidden = !decorApplies();
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-    btn.classList.toggle("is-active", !!on);
+    btn.setAttribute("aria-checked", on ? "true" : "false");
   }
 }
 /* `viaKeyboard`: pressed with Enter or Space, so focus stays on the
@@ -5495,7 +5597,10 @@ function drawSessionChart(svg, wpms) {
   /* Drawn in the person's unit, with a margin of 5 wpm above. */
   const samples = wpms.map((w) => toUnit(w, unitNow));
   const pad = toUnit(5, unitNow);
-  const W = 700, H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  /* Drawn at the width it is shown at, so its tick text is its own
+     12 px on a phone too (plans/quiet.md, standard 3). In a closed
+     Details it has no width yet, and is drawn again as Details opens. */
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   /* From zero, or fitted to the words' speeds (Settings > After a run >
      Charts start at zero; util/number-look.js). */
   const min = axisFloor(samples, graphsFromZero(prefs));
@@ -5715,6 +5820,10 @@ function syncWordlistPicker() {
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
+  /* Options names the word list in use (S5). */
+  const named = document.getElementById("tt-options-value");
+  const opt = show ? sel.options[sel.selectedIndex] : null;
+  if (named && opt && named.textContent !== opt.textContent) named.textContent = opt.textContent;
 }
 /* Your word lists (engine/own-lists.js), as a group of their own at the
    end of the menu, read from this browser each time the menu is synced;
@@ -5740,15 +5849,20 @@ function ownListOptions(sel) {
   sel.appendChild(group);
 }
 /* ── The mode bar (plans/app.md, 4b; decisions 15 to 19) ─────────────
-   One quiet line above the text: the mode (time, words, quote, zen,
-   adaptive), the lengths for that mode with a custom value, punctuation
-   and numbers, the word list. Markup and the first paint's state are in
-   partials/practice/typing-shell.njk; looks in test-bar.css.
+   One quiet line above the text (plans/quiet.md, S5): the mode (time,
+   words, quote, zen, adaptive, letters), the lengths for that mode with
+   a custom value, and Options, which holds punctuation and numbers, the
+   word list, the rules and the modifiers. Markup and the first paint's
+   state are in partials/practice/shell/test-bar.njk and
+   typing-shell.njk; looks in test-bar.css.
 
-   - Each group is a radio group: one Tab stop (the checked option), and
-     the arrow keys, Home and End move inside it and choose, as the ARIA
-     radio group pattern has it. The two extras are toggle buttons in a
-     group, and the arrows move between them too.
+   - The modes and the lengths are radio groups: one Tab stop (the
+     checked option), and the arrow keys, Home and End move inside it
+     and choose, as the ARIA radio group pattern has it.
+   - Options is a button that shows and hides its panel (a disclosure):
+     Escape, a press outside it, or focus leaving it closes it. The two
+     extras are switches; a press leaves the panel open and the focus
+     on the switch, so both can be set.
    - A choice starts a new test at once, puts the test in the address
      (/?mode=time&duration=60, so it can be bookmarked and shared) and is
      remembered on this browser for the next visit (decision 14).
@@ -5789,7 +5903,7 @@ function summaryLabel() {
   if (m === "zen") return "Zen";
   if (m === "adaptive") return "Adaptive";
   if (m === "letters") return "Letters";
-  return "Test settings";
+  return "Test";
 }
 
 /* What the inline script needs on the next visit: the remembered
@@ -6024,11 +6138,20 @@ function bindModeBar() {
   modeBar.addEventListener("click", (e) => {
     // e.detail is 0 for a click made with Enter or Space.
     const viaKeyboard = e.detail === 0;
+    if (e.target.closest("#tt-options")) { toggleOptions(); return; }
     const decor = e.target.closest("#tt-punct, #tt-nums");
-    if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
-    if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
-    if (e.target.closest("#tt-mods")) { openMods(e.target.closest("#tt-mods"), viaKeyboard); return; }
-    if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
+    /* Focus stays on the switch, so the other one can be set too. */
+    if (decor) {
+      /* The new test takes the keyboard for a moment as it is drawn;
+         Options stays open through that. */
+      optionsHold = true;
+      Promise.resolve(window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", true)).finally(() => { optionsHold = false; });
+      return;
+    }
+    /* A dialog takes the panel's place; focus comes back to Options
+       (or, from the phone sheet, to the button that opens it). */
+    if (e.target.closest("#tt-rules")) { closeOptions(false); openRules(optionsBtn, viaKeyboard); return; }
+    if (e.target.closest("#tt-mods")) { closeOptions(false); openMods(optionsBtn, viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
     chooseOption(btn, viaKeyboard);
@@ -6060,6 +6183,44 @@ function bindModeBar() {
   });
 }
 
+/* Options (S5): the panel under its button. In the phone sheet the
+   panel is always shown (test-bar.css) and the button is not there. */
+const optionsBtn = document.getElementById("tt-options");
+const optionsPanel = document.getElementById("tt-options-panel");
+let optionsHold = false;
+function closeOptions(returnFocus) {
+  if (!optionsPanel || optionsPanel.hidden) return;
+  optionsPanel.hidden = true;
+  optionsBtn.setAttribute("aria-expanded", "false");
+  if (returnFocus) optionsBtn.focus({ preventScroll: true });
+}
+function toggleOptions() {
+  if (!optionsPanel || !optionsBtn) return;
+  if (!optionsPanel.hidden) { closeOptions(false); return; }
+  closeMoreMenu(false);
+  optionsPanel.hidden = false;
+  optionsBtn.setAttribute("aria-expanded", "true");
+}
+if (optionsBtn && optionsPanel) {
+  const group = optionsBtn.parentNode;
+  group.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || optionsPanel.hidden || (sheet && sheet.open)) return;
+    e.preventDefault(); e.stopPropagation();
+    closeOptions(true);
+  });
+  /* Focus that leaves for the text (a key typed) or for anything else
+     closes it; a native list that is open keeps the focus inside. */
+  group.addEventListener("focusout", (e) => {
+    if (!optionsHold && e.relatedTarget && !group.contains(e.relatedTarget)) closeOptions(false);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!optionsPanel.hidden && !group.contains(e.target)) closeOptions(false);
+  });
+}
+/* What a dialog opened from the keyboard or the command line returns
+   to: Options in the bar, the phone's mode button, or More. */
+const barOpener = () => (optionsBtn && optionsBtn.offsetParent ? optionsBtn : summaryBtn && summaryBtn.offsetParent ? summaryBtn : moreBtn);
+
 /* The word list: one native select. */
 function wireWordlistPicker() {
   const sel = document.getElementById("tt-wordlist");
@@ -6067,6 +6228,7 @@ function wireWordlistPicker() {
   sel.dataset.wired = "1";
   sel.addEventListener("change", () => {
     if (!sel.value || sel.value === state.language) return;
+    closeOptions(false);
     applyChoice({ language: sel.value });
   });
 }
@@ -6148,15 +6310,12 @@ summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
    A menu button: Enter, Space or Down opens it on the first item, Up
    on the last; the arrows, Home and End move; Escape closes it and
    returns to the button; Tab or a click outside closes it; choosing an
-   item closes it. Quick settings, its second group, opens lists of its
-   own in place (quick-settings.js): a choice there leaves the menu
-   open, and Escape closes the list before the menu. */
+   item closes it. It holds what belongs to a run (plans/quiet.md, S3);
+   its Settings row is a link, which panels.js opens over the test. */
 const moreBtn = document.getElementById("tt-more");
 const moreMenu = document.getElementById("tt-more-menu");
-/* The items Up and Down move between: those shown, and not the ones in
-   an open Quick settings list, which moves within itself. */
-const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && !el.closest(".qs-panel") && el.getClientRects().length > 0) : [];
-const quick = moreMenu ? mountQuickSettings({ menu: moreMenu, change: (key) => quickChanged(key) }) : null;
+/* The items Up and Down move between: those shown. */
+const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && el.getClientRects().length > 0) : [];
 /* The background sound's button beside More, and "Start with my first
    key" (bg-sound-ui.js; notes/reading-features-plan.md, part C). */
 try { mountPracticeBg(); } catch (e) { console.warn("[background sound]", e); }
@@ -6193,6 +6352,7 @@ function pinPage(on) {
 }
 function openMoreMenu(focusLast) {
   if (!moreMenu || !moreMenu.hidden) return;
+  closeOptions(false);
   syncMoreMenu();
   moreMenu.style.maxHeight = "";
   moreMenu.hidden = false;
@@ -6214,7 +6374,6 @@ function fitMoreMenu() {
 }
 function closeMoreMenu(returnFocus) {
   if (!moreMenu || moreMenu.hidden) return;
-  if (quick) quick.close(false);
   moreMenu.hidden = true;
   moreBtn.setAttribute("aria-expanded", "false");
   pinPage(false);
@@ -6229,7 +6388,6 @@ function syncMoreMenu() {
   syncLongTextItems();
   syncQuoteSteps();
   syncTapeControls();
-  if (quick) quick.sync();
 }
 if (moreBtn && moreMenu) {
   moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
@@ -6246,8 +6404,7 @@ if (moreBtn && moreMenu) {
     else if (e.key === "End") j = items.length - 1;
     else if (e.key === "Escape") {
       e.preventDefault(); e.stopPropagation();
-      /* A Quick settings list goes first, then the menu. */
-      if (quick && quick.isOpen()) quick.close(true); else closeMoreMenu(true);
+      closeMoreMenu(true);
       return;
     }
     else if (e.key === "Tab") { closeMoreMenu(false); return; }
@@ -6258,10 +6415,9 @@ if (moreBtn && moreMenu) {
     try { items[j].scrollIntoView({ block: "nearest" }); } catch {}
   });
   // A choice closes the menu. Auto-advance and Pause say what they did
-  // in the menu's own labels, so the menu closes after them too. Quick
-  // settings stays open, to show what was chosen and to try another.
+  // in the menu's own labels, so the menu closes after them too.
   moreMenu.addEventListener("click", (e) => {
-    if (e.target.closest(".more-menu__item") && !e.target.closest("#tt-qs")) setTimeout(() => closeMoreMenu(false), 0);
+    if (e.target.closest(".more-menu__item")) setTimeout(() => closeMoreMenu(false), 0);
   });
   document.addEventListener("click", (e) => {
     if (moreMenu.hidden) return;
@@ -6270,17 +6426,16 @@ if (moreBtn && moreMenu) {
   });
 }
 
-/* ── Quick settings (plans/parity.md, section 11, item 5) ─────────
-   quick-settings.js has saved the choice, as Settings saves it, and put
-   on the page what the page shows at once (the theme, the picture, the
-   sound, the font). What the test reads for itself is brought up to
-   date here: this page's copy of the preferences, the readouts and the
-   look of the text now, and the next first paint. A new font, size,
-   keyboard or pace cursor needs the test drawn again: that waits until
-   the menu closes, so focus stays in the menu, and keeps the words of a
-   run not yet begun. A finished run's card stays; the next test has the
-   change. The group is not shown during a run, so none of this happens
-   under the person typing. */
+/* ── A setting changed from outside this file ─────────────────────
+   The command line in Search (below) has saved the choice, as Settings
+   saves it, and put on the page what the page shows at once (the
+   theme, the picture, the sound, the font). What the test reads for
+   itself is brought up to date here: this page's copy of the
+   preferences, the readouts and the look of the text now, and the next
+   first paint. A new font, size, keyboard or pace cursor needs the test
+   drawn again, with the words of a run not yet begun. A finished run's
+   card stays; the next test has the change. (Quick settings in More
+   called this too, until 13 November 2026.) */
 let quickReboot = false;
 /* The current word is marked by the engine's renderer, which reads the
    switch as the test is drawn, so Highlight the current word needs the
@@ -6320,7 +6475,7 @@ async function rebootForQuick() {
    section 8) ───────────────────────────────────────────────────────
    It saves a setting the way Settings saves it (util/pref-write.js)
    and then says so with "gt:settings-changed". The test follows here
-   as it follows Quick settings, and is drawn again at once, with the
+   (quickChanged, above), and is drawn again at once, with the
    words of a run not yet begun. Never during a run: the command line
    holds a change until the run has ended, and a finished run's card
    stays (the next test has the change). The tests it starts and the
@@ -6365,22 +6520,21 @@ window.ttCommandHooks = {
      as at their first change in the Modifiers dialog. */
   adoptMods: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
   canRules: () => !!rulesDialog && !(ranked || rankedParam),
-  openRules: () => openRules(rulesBtn && rulesBtn.offsetParent ? rulesBtn : moreBtn, true),
+  openRules: () => openRules(barOpener(), true),
   canMods: () => !!document.getElementById("tt-mods-dialog") && !(ranked || rankedParam),
-  openMods: () => { const w = document.getElementById("tt-mods"); return openMods(w && w.offsetParent ? w : moreBtn, true); },
+  openMods: () => openMods(barOpener(), true),
   canSearchQuotes: () => quoteTest(),
   openQuoteSearch: () => openQuoteSearchFrom(quoteSearchBtn && quoteSearchBtn.offsetParent ? quoteSearchBtn : null),
 };
 
 /* The on-screen keyboard is off by default everywhere (decision 39) and
-   turned on in Settings or in More's Quick settings, never by a button
+   turned on in Settings, never by a button
    in the bar (the owner's request of 1 November 2026); each test reads
    the preference as it starts (the live aids, in startSession). */
 
 /* ── Tape (decision 16) ─────────────────────────────────────────────
    A way of showing any test but a ranked run: one line of words that
-   slides past a still cursor. In More, and in the phone sheet beside
-   punctuation and numbers for the tests the sheet sets up; remembered
+   slides past a still cursor. In More, on a phone too; remembered
    in the profile (tapeOn, near the top of this file). Turning it on or off keeps the
    words when the run has not begun, and draws them the other way. */
 function syncTapeControls() {
@@ -6390,8 +6544,6 @@ function syncTapeControls() {
     item.hidden = !tapeAllowed();
     item.setAttribute("aria-checked", on ? "true" : "false");
   }
-  const opt = document.getElementById("tt-tape-opt");
-  if (opt) opt.setAttribute("aria-pressed", on ? "true" : "false");
 }
 async function toggleTape(viaKeyboard = false) {
   if (!tapeAllowed()) return;
@@ -6876,7 +7028,7 @@ window.addEventListener("gt:panel-open", () => {
 /* A change made in Settings: the theme, the picture, the fonts and the
    sounds are on the page already (Settings puts them there). What the
    test reads for itself is brought up to date when the dialog closes,
-   as after Quick settings: the readouts and the look of the text at
+   as after the command line: the readouts and the look of the text at
    once, and a test not yet begun is drawn again, with the same words,
    so the cursor, the keyboard and the rules are the new ones. A run
    that is paused keeps the rules it began with; the next test has the
@@ -6892,7 +7044,7 @@ window.addEventListener("gt:panel-close", (e) => {
   applyLookPrefs();
   /* A speed unit chosen in the Settings dialog: the readouts, the
      recent average and the next run's card use it at once, as they do
-     after Quick settings (quickChanged). */
+     after the command line (quickChanged). */
   applySpeedUnit();
   paintRecentAverage(fresh);
   writeFirstTest();

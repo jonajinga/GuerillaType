@@ -18,7 +18,7 @@
    With BASE_URL (a built site served locally):
      A. Timer and live numbers: each color and each strength draws as
         named on the practice page (the numbers, the readout bars, the
-        timer bar), saved by Settings and by Quick settings, shown again
+        timer bar), saved by Settings, shown again
         after a reload, and drawn the same by the first paint (every
         module blocked) as by the loaded page. A high contrast mode shows
         them at full strength.
@@ -305,20 +305,7 @@ console.log("A. Timer and live numbers: color and strength");
     const b = await paint();
     chk(JSON.stringify(a) === JSON.stringify(b) && b.lo === String(fade), `A. ${color} at ${fade}%: the first paint draws what the loaded page keeps`, `${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
   }
-  /* Quick settings, under Live readouts. */
-  await setPrefs(page, { liveColor: "accent", liveFade: 100 });
-  await openPractice(page, "/practice/");
-  await page.click("#tt-more");
-  await page.click("#tt-qs-readouts");
-  await page.waitForSelector('[data-qs-id="lcolor:text"]');
-  const qsRows = await page.evaluate(() => ({ colors: [...document.querySelectorAll('[data-qs-id^="lcolor:"]')].map((b) => b.textContent.trim()), fades: [...document.querySelectorAll('[data-qs-id^="lfade:"]')].map((b) => b.textContent.trim()), checked: [...document.querySelectorAll('[data-qs-id^="lcolor:"][aria-checked="true"], [data-qs-id^="lfade:"][aria-checked="true"]')].map((b) => b.dataset.qsId) }));
-  chk(JSON.stringify(qsRows.colors) === JSON.stringify(["Accent", "Text", "Faint"]) && JSON.stringify(qsRows.fades) === JSON.stringify(["100%", "75%", "50%", "25%"]) && JSON.stringify(qsRows.checked) === JSON.stringify(["lcolor:accent", "lfade:100"]), "A. Quick settings, Live readouts: Color and Strength, the saved ones checked", JSON.stringify(qsRows));
-  await page.click('[data-qs-id="lcolor:text"]');
-  await page.click('[data-qs-id="lfade:50"]');
-  await page.waitForTimeout(150);
-  const qs = await page.evaluate(() => ({ lc: document.body.getAttribute("data-live-color"), lo: document.body.getAttribute("data-live-fade") }));
-  pr = (await profile(page)).preferences;
-  chk(qs.lc === "text" && qs.lo === "50" && pr.liveColor === "text" && pr.liveFade === 50, "A. a choice there is saved and put on the page at once", JSON.stringify({ qs, c: pr.liveColor, f: pr.liveFade }));
+  /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
   chk(errors.length === 0, "A. no uncaught error", errors.join(" | "));
   await ctx.close();
 
@@ -529,14 +516,7 @@ const backdropState = (page) => page.evaluate(() => {
   chk(pr.background !== "own" && !!B.backgroundById(pr.background) && rec, "D. a random picture after each run puts on one from the list, never yours, and yours stays kept", pr.background);
   await setPrefs(page, { randomBackground: "off", background: "own" });
 
-  /* Quick settings offers it while it is kept. */
-  await openPractice(page, "/practice/");
-  await page.click("#tt-more");
-  await page.click("#tt-qs-background");
-  await page.waitForSelector('[data-qs-id="bg:own"]', { timeout: 5000 }).catch(() => {});
-  const qsOwn = await page.evaluate(() => { const b = document.querySelector('[data-qs-id="bg:own"]'); return b ? { label: b.textContent.trim(), checked: b.getAttribute("aria-checked") } : null; });
-  chk(qsOwn && qsOwn.label === "Your picture" && qsOwn.checked === "true", "D. Quick settings offers Your picture, checked, while it is the choice", JSON.stringify(qsOwn));
-  await page.keyboard.press("Escape").catch(() => {});
+  /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
 
   /* A profile without it in this browser: no picture, and Settings says so. */
   const firstId = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActiveId());

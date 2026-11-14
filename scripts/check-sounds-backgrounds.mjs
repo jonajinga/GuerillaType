@@ -81,7 +81,7 @@
        its one file (the wide cut on a computer, the tall on a phone),
        shows its credit, page and license under the picker, and text
        holds its contrast over it at the default dimming on a light and
-       a dark theme; Quick settings names it; A space picture after a
+       a dark theme; A space picture after a
        run puts one on;
      - Settings and /license/ show the credits.
 
@@ -1017,15 +1017,7 @@ if (!BASE) {
     await page.waitForSelector("[data-cover-credit]", { timeout: 10000 }).catch(() => {});
     const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, credit: !!document.querySelector("[data-cover-credit]"), dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
     chk(back.value === id && back.credit && !back.dimHidden, "Settings opened with a cover chosen holds it, credits it and shows its dimming", JSON.stringify(back));
-    /* Quick settings names it as one choice, marked. */
-    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
-    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
-    await page.click("#tt-more");
-    await page.waitForTimeout(150);
-    await page.click("#tt-qs-background");
-    await page.waitForTimeout(150);
-    const qc = await page.evaluate((qid) => { const o = document.querySelector(`[data-qs-id="${qid}"]`); return o && { name: o.textContent.trim(), on: o.getAttribute("aria-checked") }; }, "bg:" + id);
-    chk(!!qc && qc.on === "true" && qc.name === "The cover you chose", "Quick settings shows the chosen cover as one choice, marked", JSON.stringify(qc));
+    /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
     /* A cover since removed from the site counts as none. */
     await setPrefs(page, { background: "cover:no-such-cover" });
     await page.goto(BASE + "/about/");
@@ -1141,15 +1133,7 @@ if (!BASE) {
     const nasa = SP.SPACE_BACKGROUNDS.find((b) => b.source === "nasa");
     const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; }, nasa.id);
     chk(!!nc && straight(nc.text).includes(straight(nasa.credit)) && /public domain/.test(nc.text) && nc.links.join() === SP.spacePage(nasa), "a NASA picture's credit names NASA's credit, says public domain and links its page", JSON.stringify(nc));
-    /* Quick settings names it by its title. */
-    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
-    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
-    await page.click("#tt-more");
-    await page.waitForTimeout(150);
-    await page.click("#tt-qs-background");
-    await page.waitForTimeout(150);
-    const qc = await page.evaluate((qid) => { const o = document.querySelector(`[data-qs-id="${qid}"]`); return o && { name: o.textContent.trim(), on: o.getAttribute("aria-checked") }; }, "bg:" + pick.id);
-    chk(!!qc && qc.on === "true" && qc.name === pick.title, "Quick settings shows the chosen Space picture by its title, marked", JSON.stringify(qc));
+    /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
     /* On a phone, the tall cut. */
@@ -1262,32 +1246,7 @@ if (!BASE) {
       chk(B.isSpaceBackground(now) && (await saved(page)).background === now && got.length === 1 && got[0] === `/assets/img/space/${now}-${B.backgroundById(now).v}-wide.avif`,
         "A space picture: a run puts a Space picture on, saved, with its one wide file fetched", `${now} ${got.join(" ")}`);
     }
-    /* Quick settings, in the test's More menu, offers it too. */
-    await setPrefs(page, { randomBackground: "off" });
-    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
-    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
-    await page.click("#tt-more");
-    await page.waitForTimeout(150);
-    await page.click("#tt-qs-background");
-    await page.waitForTimeout(150);
-    const qs = await page.evaluate(() => {
-      const list = document.getElementById("tt-qs-background-list");
-      const opts = [...list.querySelectorAll(".qs-opt")].filter((o) => (o.dataset.qsId || "").startsWith("bgrnd:"));
-      return { ids: opts.map((o) => o.dataset.qsId), names: opts.map((o) => o.textContent.trim()), on: opts.filter((o) => o.getAttribute("aria-checked") === "true").map((o) => o.dataset.qsId) };
-    });
-    chk(JSON.stringify(qs.ids) === JSON.stringify(["bgrnd:off", "bgrnd:any", "bgrnd:light", "bgrnd:dark", "bgrnd:space", "bgrnd:covers", "bgrnd:everything"]) && JSON.stringify(qs.on) === JSON.stringify(["bgrnd:off"]), "Quick settings, Background picture: Off, Any picture, a light or a dark picture, a space picture, a cover, any picture or cover, with Off marked", JSON.stringify(qs));
-    await page.click('[data-qs-id="bgrnd:light"]');
-    await page.waitForTimeout(200);
-    chk((await saved(page)).randomBackground === "light", "choosing one there saves it, the same setting as in Settings");
-    await setPrefs(page, { randomBackground: "kind:winter" });
-    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
-    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
-    await page.click("#tt-more");
-    await page.waitForTimeout(150);
-    await page.click("#tt-qs-background");
-    await page.waitForTimeout(150);
-    const kindOpt = await page.evaluate(() => { const o = document.querySelector('[data-qs-id="bgrnd:kind:winter"]'); return o && { name: o.textContent.trim(), on: o.getAttribute("aria-checked") }; });
-    chk(!!kindOpt && kindOpt.name === "Snow and winter" && kindOpt.on === "true", "a kind chosen in Settings shows there by its name, marked", JSON.stringify(kindOpt));
+    /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }
