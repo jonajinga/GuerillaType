@@ -322,26 +322,20 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .phone-menu::backdrop{background:rgba(0,0,0,.35)}
 /* The page behind does not scroll while the menu is open. */
 html:has(.phone-menu[open]){overflow:hidden}
+/* It rises as a sheet does (components/sheet.css). */
 @media (prefers-reduced-motion:no-preference){
-  .phone-menu[open]{animation:phone-menu-in var(--t-fast) var(--ease)}
+  .phone-menu[open]{animation:sheet-in var(--t-fast) var(--ease)}
 }
-@keyframes phone-menu-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 .phone-menu__top{
   position:sticky;top:0;z-index:1;
   display:flex;align-items:center;justify-content:space-between;
   min-height:56px;padding:0 max(var(--space-2), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   background:var(--bg-0);border-bottom:1px solid var(--rule-soft);
 }
-.phone-menu__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+/* The title and Close are the sheet's own (.sheet__title, .sheet__close,
+   components/dialog.css). The title takes focus when the menu opens. */
 .phone-menu__title:focus{outline:none}
 .phone-menu__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
-.phone-menu__close{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:44px;height:44px;border:0;border-radius:var(--radius);
-  background:transparent;color:var(--fg-1);cursor:pointer;
-}
-.phone-menu__close:hover{background:var(--bg-1);color:var(--fg-0)}
-.phone-menu__close .icon{width:22px;height:22px}
 .phone-menu__body{
   max-width:40rem;margin:0 auto;
   padding:var(--space-4) max(var(--space-4), env(safe-area-inset-right)) calc(var(--space-6) + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
@@ -389,7 +383,7 @@ html:has(.phone-menu[open]){overflow:hidden}
   .section-nav__button:not([aria-expanded="true"]):hover,
   .header-theme:hover,.header-menu:hover,.header-link:hover,
   .header-tool__button:not([aria-expanded="true"]):hover,
-  .phone-menu__close:hover,
+  .phone-menu .sheet__close:hover,
   .tab-sheet__close:hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
   .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
