@@ -32,6 +32,12 @@
           (npm run hand-guide; needs _site served, an OG_SKIP=1 build is
           fine; without BASE_URL only the node half runs) */
 
+/* Since the quiet redesign (plans/quiet.md, decision 3) a row of Settings
+   is a name and a value: what it said under the name is kept in
+   util/settings-copy.js, where Search reads it, and the guide explains
+   the setting. A check of those words reads them there. */
+const SAID = (await import(new URL("../src/assets/js/util/settings-copy.js", import.meta.url).href)).controls;
+const said = (id) => String((SAID[id] || {}).hint || "").replace(/<[^>]+>/g, "");
 const BASE = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, "") : "";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -346,8 +352,9 @@ console.log("D. Settings");
   await p.waitForTimeout(800);
   const row = await p.evaluate(() => {
     const s = document.getElementById("pref-handGuide");
-    return s ? { value: s.value, options: [...s.options].map((o) => o.value), hint: (document.getElementById("pref-handGuide-hint") || {}).textContent || "", group: s.closest(".settings-group").id } : null;
+    return s ? { value: s.value, options: [...s.options].map((o) => o.value), hint: "", group: s.closest(".settings-group").id } : null;
   });
+  if (row) row.hint = said("pref-handGuide");
   chk(row && row.value === "lessons" && row.options.join() === "lessons,on,off" && /reduced motion/.test(row.hint) && row.group === "on-screen-keyboard",
     "Settings > Keyboard > On-screen keyboard has Hand guide, on the lessons at first, with a hint", JSON.stringify(row));
   await p.selectOption("#pref-handGuide", "on");

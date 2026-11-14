@@ -37,6 +37,12 @@
           (npm run speech; needs _site served, an OG_SKIP=1 build is
           fine; without BASE_URL only the node half runs) */
 
+/* Since the quiet redesign (plans/quiet.md, decision 3) a row of Settings
+   is a name and a value: what it said under the name is kept in
+   util/settings-copy.js, where Search reads it, and the guide explains
+   the setting. A check of those words reads them there. */
+const SAID = (await import(new URL("../src/assets/js/util/settings-copy.js", import.meta.url).href)).controls;
+const said = (id) => String((SAID[id] || {}).hint || "").replace(/<[^>]+>/g, "");
 const BASE = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, "") : "";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -269,10 +275,11 @@ console.log("C. Settings");
     const g = document.getElementById("spoken-words");
     const v = (id) => (document.getElementById(id) || {}).value;
     return g ? { section: g.closest(".settings-section").id, speech: v("pref-speech"), voice: v("pref-speechVoice"), rate: v("pref-speechRate"), vol: v("pref-speechVolume"),
-      voices: [...document.getElementById("pref-speechVoice").options].map((o) => o.textContent), hint: document.getElementById("pref-speech-hint").textContent } : null;
+      voices: [...document.getElementById("pref-speechVoice").options].map((o) => o.textContent), hint: "" } : null;
   });
   chk(rows && rows.section === "accessibility" && rows.speech === "off" && rows.voice === "" && rows.rate === "100" && rows.vol === "100",
     "Settings > Accessibility > Spoken words: off, the browser's voice, 100% rate and volume", JSON.stringify(rows));
+  if (rows) rows.hint = said("pref-speech");
   chk(rows && /one voice at a time/.test(rows.hint) && /nothing you type leaves it/.test(rows.hint), "its hint says how it shares with a screen reader, and that nothing leaves the device");
   chk(rows && rows.voices.some((t) => /^Test English/.test(t)) && !rows.voices.some((t) => /Server|French/.test(t)), "the voice list holds the device's voices for English only", JSON.stringify(rows && rows.voices));
   await p.selectOption("#set-language", "fr-1k");

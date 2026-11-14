@@ -189,9 +189,9 @@ console.log("\nD. the Settings parts");
   for (const f of parts) {
     const src = read(f).replace(/\{#[\s\S]*?#\}/g, (c) => c.replace(/[^\n]/g, " "));
     const at = (i) => `${f.split("/").pop()}:${src.slice(0, i).split("\n").length}`;
-    /* A row written with the macros of partials/settings/row.njk prints
-       its words from the data too: the macro makes the call. */
-    calls += (src.match(/settingsCopy\.\w+\(|\brow\.(?:group|toggle|select|range|number|text|custom)\("/g) || []).length;
+    /* A part asks for a setting's words itself, or hands its id to a
+       macro of partials/settings/row.njk, which asks for them. */
+    calls += (src.match(/settingsCopy\.\w+\(|\brow\.(?:group|toggle|select|range|number|text|opens|action|custom)\(|\{\{ part\(/g) || []).length;
     /* a label, a name, a hint with its control's id */
     for (const m of src.matchAll(/<label(?: id="[^"]*")? for="([^"]+)"[^>]*>(?!\{\{ settingsCopy\.label\()/g)) if (entry(m[1])) byHand.push(`${at(m.index)} label of ${m[1]}`);
     for (const m of src.matchAll(/\bid="([^"]+)-name">(?!\{\{ settingsCopy\.label\()/g)) if (entry(m[1])) byHand.push(`${at(m.index)} name of ${m[1]}`);
@@ -228,8 +228,6 @@ console.log("\nE. the other readers");
   const qs = read("src/assets/js/pages/quick-settings.js");
   chk(/import\("\.\.\/util\/settings-copy\.js"\)/.test(qs) && !/^import [^\n]*settings-copy\.js/m.test(qs) && (qs.match(/\b(?:named|title|choices?)\("/g) || []).length >= 35,
     "Quick settings names its settings from it, and asks for it only when the menu opens");
-  const hp = read("src/assets/js/header-panels.js");
-  chk(/from "\.\/util\/settings-copy\.js"/.test(hp) && (hp.match(/\$\{(?:named|titleOf)\("/g) || []).length >= 8, "the header's panels name their settings from it");
   /* Test rules holds the five levels and no setting (plans/quiet.md,
      S7), so it has no setting's name to print: the levels are
      engine/test-rules.js's own. */

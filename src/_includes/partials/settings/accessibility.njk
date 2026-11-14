@@ -1,97 +1,43 @@
 {# ═══════════════════════════ Accessibility ═══════════════════════════ #}
-<section class="settings-section" id="accessibility" aria-labelledby="accessibility-title" data-contents-level="1">
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="accessibility" aria-labelledby="accessibility-title">
 <header class="settings-section__head">
   <h2 id="accessibility-title" tabindex="-1">{{ settingsCopy.title("accessibility") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("accessibility") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="screen-reader" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("screen-reader") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-readAloud">{{ settingsCopy.label("pref-readAloud") | safe }}</label>
-        <select id="pref-readAloud" aria-describedby="pref-readAloud-hint">
-          {{ settingsCopy.options("pref-readAloud") | safe }}
-        </select>
-        <span class="field__hint" id="pref-readAloud-hint">{{ settingsCopy.hint("pref-readAloud") | safe }}</span>
-      </div>
-    </div>
-  </div>
+  {{ row.group("screen-reader") }}
+    {{ row.select("pref-readAloud") }}
+  {{ row.endgroup("screen-reader") }}
 
   {#- Spoken words (a11y/speech.js; the owner's request of 9 November
       2026). The level is saved by settings-boot.js; the voice, the
       rate and the volume by settings-speech.js, which fills the voices
       from the browser. -#}
-  <div class="settings__group settings-group" id="spoken-words" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("spoken-words") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-speech">{{ settingsCopy.label("pref-speech") | safe }}</label>
-        <select id="pref-speech" aria-describedby="pref-speech-hint">
-          {{ settingsCopy.options("pref-speech", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-speech-hint">{{ settingsCopy.hint("pref-speech") | safe }}</span>
-      </div>
+  {{ row.group("spoken-words") }}
+    {{ row.select("pref-speech", { selected: "off" }) }}
+    {{ row.select("pref-speechVoice", { selected: "", describedby: "pref-speechVoice-hint" }) }}
+    {# Which language the voices are for, or that the device has none. Filled by settings-speech.js. #}
+    <p class="settings-note" id="pref-speechVoice-hint"></p>
+    {{ row.range("pref-speechRate", { min: 50, max: 200, step: 10, value: 100, out: true }) }}
+    {{ row.range("pref-speechVolume", { min: 0, max: 100, step: 10, value: 100, out: true }) }}
+    <div class="settings__row glist__row" data-kind="custom">
+      <button type="button" class="btn btn--small" id="speech-sample" aria-describedby="speech-status">{% inlineSvg "volume-2" %}Hear a sample</button>
     </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-speechVoice">{{ settingsCopy.label("pref-speechVoice") | safe }}</label>
-        <select id="pref-speechVoice" aria-describedby="pref-speechVoice-hint">
-          {{ settingsCopy.options("pref-speechVoice", "") | safe }}
-        </select>
-        <span class="field__hint" id="pref-speechVoice-hint">{{ settingsCopy.hint("pref-speechVoice") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-speechRate">{{ settingsCopy.label("pref-speechRate") | safe }} <output id="pref-speechRate-out" class="field__out" for="pref-speechRate"></output></label>
-        <input type="range" id="pref-speechRate" min="50" max="200" step="10" value="100" aria-describedby="pref-speechRate-hint">
-        <span class="field__hint" id="pref-speechRate-hint">{{ settingsCopy.hint("pref-speechRate") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-speechVolume">{{ settingsCopy.label("pref-speechVolume") | safe }} <output id="pref-speechVolume-out" class="field__out" for="pref-speechVolume"></output></label>
-        <input type="range" id="pref-speechVolume" min="0" max="100" step="10" value="100" aria-describedby="pref-speechVolume-hint">
-        <span class="field__hint" id="pref-speechVolume-hint">{{ settingsCopy.hint("pref-speechVolume") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <p><button type="button" class="btn btn--small" id="speech-sample">{% inlineSvg "volume-2" %}Hear a sample</button></p>
-        <p class="field__hint" id="speech-status" role="status"></p>
-      </div>
-    </div>
-  </div>
+    <p class="settings-note" id="speech-status" role="status"></p>
+  {{ row.endgroup("spoken-words") }}
 
-  <div class="settings__group settings-group" id="shortcuts" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("shortcuts") | safe }}</h3>
-    <div class="settings__row">
-      <span><span id="pref-singleKeyShortcutsOff-name">{{ settingsCopy.label("pref-singleKeyShortcutsOff") | safe }}</span><span class="field__hint" id="pref-singleKeyShortcutsOff-hint">{{ settingsCopy.hint("pref-singleKeyShortcutsOff") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-singleKeyShortcutsOff" aria-labelledby="pref-singleKeyShortcutsOff-name" aria-describedby="pref-singleKeyShortcutsOff-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-commandList">{{ settingsCopy.label("pref-commandList") | safe }}</label>
-        <select id="pref-commandList" aria-describedby="pref-commandList-hint">
-          {{ settingsCopy.options("pref-commandList", "flat") | safe }}
-        </select>
-        <span class="field__hint" id="pref-commandList-hint">{{ settingsCopy.hint("pref-commandList") | safe }}</span>
-      </div>
-    </div>
-  </div>
+  {{ row.group("shortcuts") }}
+    {{ row.toggle("pref-singleKeyShortcutsOff") }}
+    {{ row.select("pref-commandList", { selected: "flat" }) }}
+  {{ row.endgroup("shortcuts") }}
 
   {#- Links, not copies: every setting lives in one place, and these
       take you to it. -#}
-  <div class="settings__group settings-group" id="easier-to-read" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("easier-to-read") | safe }}</h3>
-    <ul class="settings-links">
-      <li><a href="#pref-typingFont">{{ settingsCopy.label("pref-typingFont", "plain") | safe }}</a><span class="field__hint">Atkinson Hyperlegible, Lexend and Intel One Mono are made to be easy to read.</span></li>
-      <li><a href="#pref-fontSize">{{ settingsCopy.label("pref-fontSize", "plain") | safe }}</a><span class="field__hint">Larger text on the practice page.</span></li>
-      <li><a href="#pref-maxLineWidth">{{ settingsCopy.label("pref-maxLineWidth", "plain") | safe }}</a><span class="field__hint">Shorter lines, so the eyes travel less.</span></li>
-      {%- set hc = [] %}{% for t in themes %}{% if "contrast" in t.id %}{% set hc = (hc.push(t.name), hc) %}{% endif %}{% endfor %}
-      <li><a href="#theme">{{ settingsCopy.title("theme") | safe }}</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
-      <li><a href="#set-smooth-caret">{{ settingsCopy.label("set-smooth-caret", "plain") | safe }}</a><span class="field__hint">Turn it off and the cursor jumps from letter to letter instead of gliding.</span></li>
-    </ul>
-  </div>
+  {{ row.group("easier-to-read") }}
+    {{ row.opens("easier-typingFont", { label: settingsCopy.label("pref-typingFont", "plain"), href: "#pref-typingFont", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-fontSize", { label: settingsCopy.label("pref-fontSize", "plain"), href: "#pref-fontSize", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-maxLineWidth", { label: settingsCopy.label("pref-maxLineWidth", "plain"), href: "#pref-maxLineWidth", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-theme", { label: settingsCopy.title("theme"), href: "#theme", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-smooth-caret", { label: settingsCopy.label("set-smooth-caret", "plain"), href: "#set-smooth-caret", row: 'data-settings-link' }) }}
+  {{ row.endgroup("easier-to-read") }}
 </section>

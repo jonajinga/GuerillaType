@@ -115,7 +115,8 @@ console.log("\nA. one source");
       const l = document.querySelector(`label[for="${c.id}"]`);
       if (l) { const x = l.cloneNode(true); x.querySelectorAll("output").forEach((o) => o.remove()); return x.textContent.replace(/\s+/g, " ").trim(); }
       const n = document.getElementById(`${c.id}-name`);
-      return n ? n.textContent.replace(/\s+/g, " ").trim() : "";
+      /* A list a picker fills (the background picture) is named by its aria-label, as the index reads it. */
+      return n ? n.textContent.replace(/\s+/g, " ").trim() : (c.getAttribute("aria-label") || "");
     };
     return [...document.querySelectorAll("#settings-main select[id], #settings-main input[type=checkbox][id]")]
       /* A control kept, hidden, as an alias of another (decision 2 of
