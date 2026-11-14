@@ -649,7 +649,10 @@ for (const [name, link] of Object.entries(built)) {
 console.log("\nC. /r/: the fragment never reaches the wire");
 const rawHtmlEarly = await fetch(`${B}/r/`).then((r) => r.text());
 const SHARE_Q = "v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=words&lang=en-1k&lay=qwerty&d=2026-09-16";
-const SHARE_TEXT = `the quick brown ${SECRET} fox jumps over it`;
+/* The secret is the first word: the replay shows the words only as far
+   as the log's cursor reached (share/replay.js reachedText), and this
+   log reaches the second word. */
+const SHARE_TEXT = `${SECRET} the quick brown fox jumps over it`;
 const replay = await codec.packLog(MESSY_LOG, { quantum: 1 });
 const SHARE_FRAG = `v=1&t=${encodeURIComponent(SHARE_TEXT)}&o=3&${replay.key}=${replay.value}`;
 
@@ -737,9 +740,16 @@ chk(offsiteTags.length === 0, "C. and the built HTML names no off-site script at
 chk((await pageC.textContent('[data-r="wpm"]')) === "62", "C. the wpm renders from the query");
 chk((await pageC.textContent('[data-r="acc"]')) === "96%", "C. so does the accuracy");
 chk((await pageC.textContent('[data-r="raw"]')) === "70", "C. and the raw speed");
-const shownText = (await pageC.textContent('[data-r="text"]')) || "";
+/* This link carries a replay, so the words show in the replay and the
+   block of words at rest is hidden (the owner's decision of
+   14 November 2026), kept in the page by its id. */
+await pageC.waitForSelector("[data-replay-surface] .tt-char", { timeout: 9000 }).catch(() => {});
+const shownText = await pageC.$$eval("[data-replay-surface] .tt-char", (els) =>
+  els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("")).catch(() => "");
 chk(shownText.includes(SECRET), "C. the typed text renders, read out of the fragment", shownText.slice(0, 50));
-chk(!(await pageC.isHidden('[data-r="text"]')), "C. and it is actually visible");
+chk(await pageC.isVisible("[data-replay-surface]"), "C. and it is actually visible");
+chk((await pageC.$('#tt-shared-text[data-r="text"]')) !== null && await pageC.isHidden('[data-r="text"]') && await pageC.isHidden('[data-r="text-label"]'),
+  "C. with a replay, the words at rest are hidden and their block keeps its id");
 const tryHref = await pageC.getAttribute("#tt-try", "href");
 chk(tryHref === "/practice/?mode=words", "C. Try this yourself deep-links to the same kind of run", tryHref);
 chk(cErrors.length === 0, "C. the page threw nothing", cErrors.join(" | "));

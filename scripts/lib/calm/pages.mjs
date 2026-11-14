@@ -105,6 +105,10 @@ export const PAGES = [
   { slug: "reviews", url: "/reviews/", builds: BOTH },
   { slug: "thanks-wall", url: "/thanks-wall/", builds: BOTH },
   { slug: "shared-result", url: "/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=words&lang=en-1k&lay=qwerty&d=2026-09-16#v=1&t=the%20quick%20brown%20fox%20jumps%20over%20it&o=3", builds: BOTH },
+  /* A 15-second test shared with its replay: ten words reached of the
+     eighty drawn. The replay and the words at rest show the ten
+     (share/replay.js reachedText), and this holds them to it. */
+  { slug: "shared-run-timed", url: "/r/?v=1&wpm=39&raw=40&acc=98&con=85&dur=15&n=50&err=1&mode=time&lang=en-1k&lay=qwerty&d=2026-11-14#v=1&t=up+perfect+both+studied+put+short+or+river+cat+nobody+milk+consider+walking+power+pass+past+late+best+totally+local+heart+works+walk+large+quit+business+million+watched+with+fire+art+houses+married+sell+strange+red+funny+created+dogs+won+early+already+add+changes+eventually+talked+should+suddenly+same+opened+wanted+hate+yet+woman+allow+people+miss+drinking+wrong+itself+information+before+slowly+against+him+animals+island+college+coming+girl+cost+house+leave+decided+instead+their+change+among+ordered+speech&ru=AQEydQBwjwEg0gFwa2VSclNmTnFKY1t0eCCMAWJ9b1p0UGh-IFRze3TeAXVXZGNpXGXWAWRjIEpwYnVYdFYgS3NvaGxvWHKRAXRgIFxvZXJoIGFyTmlJdmRlnQFyhAEgsgFjTWFYdFEgU25Qb1BixQE", builds: BOTH },
   { slug: "short-link-missing", url: "/s/", builds: BOTH },
   { slug: "offline", url: "/offline/", builds: BOTH },
   { slug: "not-found", url: "/404.html", builds: BOTH },

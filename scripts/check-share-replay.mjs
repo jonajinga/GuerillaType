@@ -37,6 +37,10 @@
         the viewer's own, saved with the viewer's numbers and keys and
         never the sharer's, with no request off this site meanwhile. It
         sets no personal best, because its text came from a link.
+     L. A timed run that reached ten words replays those ten and no
+        word past them, before and after Play, on the results card and on
+        /r/ (where the words at rest are hidden for the replay), and
+        still plays every event to its clock and matches.
 
    Usage:
      OG_SKIP=1 npm run build && npm run share-replay
@@ -402,6 +406,9 @@ chk(endState.verdict === "match" && /Matches the shared numbers/.test(endState.v
 chk(/^✓/.test(endState.verdictShown), "B. with a tick in front of it", endState.verdictShown.slice(0, 6));
 chk(!/—|–/.test(endState.verdictShown), "B. and no em-dash in it", endState.verdictShown);
 chk(bErrors.length === 0, "B. the page threw nothing while playing", bErrors.join(" | "));
+chk(endState.shownChars === endState.fullChars && endState.fullChars === Array.from(TARGET).length,
+  "B. a words run typed to its end shows its whole text, cut nowhere",
+  `${endState.shownChars} of ${endState.fullChars} characters shown`);
 
 /* Speed has to mean something. Every wait in the scheduler is divided
    by it, so the same run at 4x must take appreciably less wall time
@@ -577,12 +584,14 @@ console.log("\nD. a link with no replay in it");
     ready: !!(window.__ttReplay && window.__ttReplay.ready),
     played: window.__ttReplay ? window.__ttReplay.play(4) : "no namespace",
     text: (document.querySelector('[data-r="text"]').textContent || "").slice(0, 20),
+    textShown: !document.querySelector('[data-r="text"]').hidden && !!document.querySelector('[data-r="text"]').offsetParent,
     wpm: document.querySelector('[data-r="wpm"]').textContent,
   }));
   chk(d.rootHidden && !d.playVisible, "D. no Play button and no replay root",
     `root hidden=${d.rootHidden} button visible=${d.playVisible}`);
   chk(d.surfaces === 0, "D. and no replay surface was built at all", `${d.surfaces} found`);
   chk(d.ready === false && d.played === false, "D. __ttReplay answers no rather than throwing", String(d.played));
+  chk(d.textShown, "D. a link with no replay keeps the words at rest");
   chk(d.wpm === QUERY.get("wpm") && d.text.length > 5,
     "D. the page is otherwise exactly what D2 left: numbers and text", `${d.wpm} wpm, text "${d.text}"`);
   chk(dErrors.length === 0, "D. and it threw nothing", dErrors.join(" | "));
@@ -705,7 +714,7 @@ console.log("\nF. playback sends nothing anywhere");
 console.log("\nG. the player is not an input");
 {
   await pageB.evaluate(() => { window.__ttReplay.pause(); window.__ttReplay.seek(12); });
-  await pageB.evaluate(() => document.querySelector('[data-r="text"]').scrollIntoView());
+  await pageB.evaluate(() => document.getElementById("tt-replay-root").scrollIntoView());
   await pageB.mouse.click(400, 300);
   const before = await pageB.evaluate(() => Object.assign(window.__ttReplay.state(), {
     dom: document.querySelectorAll("[data-replay-surface] .tt-char--correct, [data-replay-surface] .tt-char--incorrect").length,
@@ -1186,6 +1195,98 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   chk(await pageK.isVisible("#tt-replay-root") && await pageK.isVisible("#tt-type-this"),
     "K. Back to their run puts the card and its replay back");
   await ctxK.close();
+}
+
+// =============================================================== L
+console.log("\nL. a timed run replays only the words it reached");
+/* The owner's report of 14 November 2026: a 30-second test's replay laid
+   out the whole drawn word list, dozens of lines nobody typed, under the
+   eight that were. A 15-second test, then: nine words and the start of
+   a tenth, then the keyboard left alone until the clock runs out. Every
+   replay of it (the results card's, and /r/'s before Play and after)
+   holds those ten words and nothing past them, the words at rest on /r/
+   step aside for the replay, and the replay still plays every event to the
+   clock and still matches. */
+{
+  const wordsOf = (s) => s.split(/\s+/).filter(Boolean);
+  const surfaceText = (pg, sel) => pg.$$eval(`${sel} .tt-char`, (els) =>
+    els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+
+  /* The cut itself, on its edges, through the module the pages load. */
+  const cuts = await page.evaluate(async () => {
+    const m = await import("/assets/js/share/replay.js");
+    if (typeof m.cutAfterReach !== "function") return "no cutAfterReach in replay.js";
+    return [
+      m.cutAfterReach("aa bb cc", 0), m.cutAfterReach("aa bb cc", 4),
+      m.cutAfterReach("aa bb cc dd", 5), m.cutAfterReach("aa bb cc dd", 6),
+      m.cutAfterReach("aa bb cc", 8), m.cutAfterReach("aa bb cc", 99),
+    ];
+  });
+  chk(JSON.stringify(cuts) === JSON.stringify(["aa", "aa bb", "aa bb cc", "aa bb cc", "aa bb cc", "aa bb cc"]),
+    "L. the cut keeps a partly typed word whole, gives a cursor on a space the next word, and nothing more",
+    JSON.stringify(cuts));
+
+  await page.goto(`${B}/practice/?mode=time&duration=15`, { waitUntil: "networkidle" });
+  await waitOr((t) => page.waitForSelector(".tt-char", { timeout: t }), "L. the timed surface painted");
+  await page.click(".tt-stage").catch(() => {});
+  const stream = await surfaceText(page, "#tt-text");
+  const drawn = wordsOf(stream);
+  chk(drawn.length > 20, "L. the test drew far more words than ten", `${drawn.length} words`);
+  const tenth = drawn[9] || "";
+  const part = tenth.slice(0, Math.max(1, Math.min(3, tenth.length - 1)));
+  const typed = drawn.slice(0, 9).join(" ") + " " + part;
+  for (const ch of typed) await page.keyboard.type(ch, { delay: 70 });
+  await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t + 20000 }),
+    "L. the timed run ended on its clock");
+  const reached = drawn.slice(0, 10);
+
+  /* The results card's replay, in Details. */
+  await page.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; });
+  await waitOr((t) => page.waitForSelector("#tt-results-replay [data-replay-surface] .tt-char", { state: "attached", timeout: t }),
+    "L. the results card's replay mounted");
+  const cardWords = wordsOf(await surfaceText(page, "#tt-results-replay [data-replay-surface]"));
+  chk(JSON.stringify(cardWords) === JSON.stringify(reached),
+    "L. the results card's replay holds the ten words reached and none past them",
+    `${cardWords.length} words, last "${cardWords[cardWords.length - 1] || ""}"`);
+
+  await waitOr((t) => page.waitForFunction(() => {
+    const b = document.getElementById("tt-share");
+    return b && (b.getAttribute("data-share-url") || "").includes("#");
+  }, null, { timeout: t }), "L. and produced a share url");
+  const url = await page.evaluate(() => document.getElementById("tt-share").getAttribute("data-share-url"));
+  const lFrag = new URLSearchParams(url.split("#")[1] || "");
+  chk(lFrag.get("t") === stream.trim() || wordsOf(lFrag.get("t") || "").length >= drawn.length,
+    "L. the link still carries the whole drawn text, so the codec and old links are untouched",
+    `${wordsOf(lFrag.get("t") || "").length} words in the link`);
+
+  const ctxL = await mkContext();
+  const pageL = await ctxL.newPage();
+  await pageL.goto(url, { waitUntil: "networkidle" });
+  await pageL.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
+  const block = await pageL.evaluate(() => {
+    const el = document.getElementById("tt-shared-text");
+    const label = document.querySelector('[data-r="text-label"]');
+    return { there: !!el, hidden: !!el && el.hidden && !el.offsetParent, labelHidden: !label || label.hidden };
+  });
+  chk(block.there && block.hidden && block.labelHidden,
+    "L. on /r/ the words at rest are hidden, since the replay shows them, and their block keeps its id",
+    JSON.stringify(block));
+  const before = wordsOf(await surfaceText(pageL, "[data-replay-surface]"));
+  chk(JSON.stringify(before) === JSON.stringify(reached),
+    "L. and so is the replay before Play", `${before.length} words`);
+  await pageL.evaluate(() => { window.__ttReplay.seek(0); window.__ttReplay.play(16); });
+  await pageL.waitForFunction(() => window.__ttReplay.state().finished, null, { timeout: 30000 });
+  const st = await pageL.evaluate(() => window.__ttReplay.state());
+  const after = wordsOf(await surfaceText(pageL, "[data-replay-surface]"));
+  chk(JSON.stringify(after) === JSON.stringify(reached),
+    "L. and after it has played", `${after.length} words, ${st.shownChars} of ${st.fullChars} characters`);
+  chk(st.playedAll && st.index === st.total,
+    "L. every event was played against the shorter text", `${st.index} of ${st.total}`);
+  chk(st.clockMs >= 14500,
+    "L. the run still ends on its clock, not where the text stops", `${st.clockMs} ms`);
+  chk(st.verdict === "match",
+    "L. and the replay still matches the shared numbers", `${st.wpm} vs shared ${st.shared.wpm}`);
+  await ctxL.close();
 }
 
 // ---------------------------------------------------------------- done

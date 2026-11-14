@@ -426,6 +426,14 @@ async function boot() {
     player = null;
   }
   if (!player && root) root.hidden = true;
+  /* With a replay, the words at rest go (the owner's decision of
+     14 November 2026): the replay just below shows the same words, cut
+     where the typist stopped (replay.js reachedText). The block stays
+     in the page, hidden, so its id still answers; a link with no
+     replay keeps it. */
+  if (player) {
+    for (const el of [byRole("text"), byRole("text-label")]) if (el) el.hidden = true;
+  }
 
   /* The per-second chart, the character counts and the word strip,
      read off the same log the player replays, against the same text

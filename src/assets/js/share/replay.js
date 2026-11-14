@@ -137,9 +137,12 @@ function injectStyle(doc) {
 
 /* The engine options for replaying a run. `events` decides the
    deadline (see the note inside); `now` is the caller's virtual clock. */
-export function replayEngineOptions({ host, textEl, liveEl = null, text = "", prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
+export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fullText = text, prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
   const mode = model.mode || "custom";
-  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  /* Counted in the whole text, not the part a replay shows
+     (reachedText below): "words left" in a words test that was stopped
+     early reads as it did for the typist. */
+  const words = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
   /* The deadline, and why it is not simply the shared duration.
      `dur` in the query is round(ms / 1000) -- result-link.js writes
      whole seconds -- and the engine ENDS a timed run the moment the
@@ -333,6 +336,56 @@ export function reachTimes({ entries, text, prefs, model }) {
   return reach;
 }
 
+/* The part of the text a replay shows: up to the end of the last word
+   the cursor reached, and nothing after it.
+
+   Why. A timed test draws far more words than anybody types in it,
+   and a replay that laid out the whole drawn list put dozens of lines
+   nobody typed under the eight that were (the owner's report of
+   14 November 2026). So every replay shows the text cut here.
+
+   Where it cuts. At the furthest place the cursor stood at any moment
+   of the run (a backspace does not pull it back), through the end of
+   the word at that place. A word typed partly shows whole. A cursor
+   that stood on a space, or at the start of a word, has the next word
+   whole as its place to stand. A run that reached its text's end (a
+   words test or a quote typed through) keeps every character.
+
+   Why the run is unchanged by it. The cut is always past the furthest
+   place the cursor reached, so in the cut text the engine meets the
+   same characters, in the same places, at every keystroke, and its
+   cursor never reaches the cut text's end: a run that ends at its
+   text's end (words, quote) cannot be ended early by the cut, and a
+   timed run ends on its clock as before. The verdict, which replays
+   every event and compares the numbers, therefore still holds.
+
+   Counted in characters as the engine counts them (Array.from), so
+   a letter outside the basic plane does not move the cut. Returns the
+   text itself when there is nothing to cut. */
+export function reachedText({ entries, text, prefs, model } = {}) {
+  const full = typeof text === "string" ? text : "";
+  if (!full) return full;
+  const run = new HeadlessRun({ entries, text: full, prefs, model });
+  let furthest = 0;
+  for (let k = 0; k < run.events.length && !run.finished; k++) {
+    run.clock = run.times[k];
+    deliverEvent(run, k);
+    if (run.cursor > furthest) furthest = run.cursor;
+  }
+  run.destroy();
+  return cutAfterReach(full, furthest);
+}
+
+/* The cut itself, for a cursor that reached `furthest`: past any
+   space there, then to the end of the word. Exported for the gate. */
+export function cutAfterReach(text, furthest) {
+  const chars = Array.from(text);
+  let end = Math.max(0, Math.min(chars.length, Math.floor(Number(furthest) || 0)));
+  while (end < chars.length && /\s/.test(chars[end])) end++;
+  while (end < chars.length && !/\s/.test(chars[end])) end++;
+  return end >= chars.length ? text : chars.slice(0, end).join("");
+}
+
 export class ReplayPlayer {
   /* opts:
        root     the container on /r/ (#tt-replay-root)
@@ -352,9 +405,13 @@ export class ReplayPlayer {
     /* The live speed shows in the reader's own unit (util/speed-unit.js). */
     this.unit = speedUnit();
     this.events = (opts.entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
-    this.text = typeof opts.text === "string" ? opts.text : "";
     this.prefs = opts.prefs || {};
     this.model = opts.model || {};
+    /* The whole text the run was typed against, and the part of it
+       the replay shows (reachedText above): the engine plays every
+       event against the shown part. */
+    this.fullText = typeof opts.text === "string" ? opts.text : "";
+    this.text = reachedText({ entries: this.events, text: this.fullText, prefs: this.prefs, model: this.model });
     this.destroyed = false;
 
     /* Absolute recorded time of each event: the running sum of the
@@ -561,6 +618,7 @@ export class ReplayPlayer {
       textEl: this.surface,
       liveEl: this.liveEl,
       text: this.text,
+      fullText: this.fullText,
       prefs: this.prefs,
       model: this.model,
       duration: this.duration,
@@ -852,6 +910,10 @@ export class ReplayPlayer {
       correct,
       incorrect,
       cursor: this.engine ? this.engine.cursor : 0,
+      /* How much of the text the replay shows, and how long the whole
+         text is, in characters. */
+      shownChars: Array.from(this.text).length,
+      fullChars: Array.from(this.fullText).length,
       keystrokes: this.engine ? this.engine.totalKeystrokes : 0,
       errors: this.engine ? this.engine.errors : 0,
       wpm: this.result ? Math.round(this.result.wpm) : null,
