@@ -328,6 +328,7 @@ for (const [kind, id, dir] of ITEMS) {
 const slug = "alice-in-wonderland";
 const bindex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
 await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
+/* Read is beside Continue (the owner's answer of 14 November 2026). */
 await Promise.all([p.waitForURL(/\/read\/\?book=/), p.click("#book-read-link")]);
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const bk = await p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent, h2: (document.querySelector("h2.reader__chapter") || {}).textContent, n: document.querySelectorAll(".reader__para").length, select: !!document.querySelector(".reader__select") }));
@@ -398,8 +399,11 @@ chk(!Object.keys(await reading()).some((k) => k.startsWith("poem:")) && !!((awai
 await p.evaluate(async (s) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("book", s, { ch: 0, para: 0 }); }, slug);
 await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
 chk(await p.evaluate(() => !document.getElementById("book-read").hidden), "a book read to its end shows the read mark on its page");
+await p.click("#book-details-open");
 await p.click("#book-reset");
+/* The details close as the question opens: one dialog at a time. */
 await p.waitForSelector("dialog[open], [role=dialog]:not([hidden])", { timeout: 5000 });
+chk(await p.evaluate(() => document.querySelectorAll("dialog[open]").length === 1 && !document.getElementById("book-details").open), "the details close before the question opens");
 const bmsg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); return d ? d.textContent : ""; });
 chk(/read mark stay/.test(bmsg), "Reset progress says the read mark stays", bmsg.replace(/\s+/g, " ").slice(0, 160));
 await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); [...d.querySelectorAll("button")].find((x) => /Reset progress/.test(x.textContent)).click(); });

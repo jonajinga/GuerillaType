@@ -2,8 +2,9 @@
 
 The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
-- **Continue typing** opens the first paragraph you have not typed yet.
+- **Continue** opens the first paragraph you have not typed yet; **Read** opens the reader.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
+- The cover, or the information button, opens the details: the source, the times, **Share** and **Reset progress**.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
@@ -18,7 +19,7 @@ Where a quote, a poem or a self-talk line names the work it is from, and that wo
 
 ### How long a text takes
 
-A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.
+A book's details say how long it takes to read and to type, and so do the pages of poems and parables, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. A book also gives the time for its page and chapter.
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
 
@@ -37,7 +38,7 @@ At the top of the [library](/library/), **Recommended for you** starts with a fe
 
 ### Covers, larger
 
-Click a book's or a story's cover, or a fable's picture, to see it larger, with its title, the artist, and why it may be shown here. On the item's own page the cover is a button, so `Enter` opens it too. Close it with the X, `Esc`, a click outside the picture, or a swipe down on a touch screen.
+Click a cover in a list, or a fable's picture, to see it larger, with its title, the artist, and why it may be shown here; on a fable's page `Enter` opens it too. Close it with the X, `Esc`, a click outside, or a swipe down on a touch screen.
 
 ### Restart and skip in a long text
 

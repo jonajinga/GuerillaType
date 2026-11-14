@@ -350,6 +350,13 @@ if (!BASE) {
           new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
         });
         await page.goto(BASE + url, { waitUntil: "load" });
+        /* A book's or a story's cover is in its details, which the small
+           cover beside the title opens (book-reader.njk, 14 November
+           2026); the same file, so it has loaded by then. */
+        if (!url.startsWith("/parables/")) {
+          await page.locator(".book-header__cover-img").evaluate((el) => el.complete || new Promise((r) => { el.onload = el.onerror = r; }));
+          await page.click("#book-details-open");
+        }
         const img = page.locator(".item-cover img");
         await img.evaluate((el) => el.complete || new Promise((r) => { el.onload = el.onerror = r; }));
         await page.waitForTimeout(300);

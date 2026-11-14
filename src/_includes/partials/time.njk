@@ -5,7 +5,7 @@
    place where the page knows it. main.js loads it on any page that has
    one of these.
      {% import "partials/time.njk" as time %}
-     {{ time.line(book.charCount, book.wordCount, "book-header__meta") }}
+     {{ time.line(book.charCount, book.wordCount, "book-details__meta") }}
      {{ time.type(book.charCount) }}       a list row's "about 49 hours to type" #}
 {% macro line(chars, words, cls, id) %}<p class="time-est{% if cls %} {{ cls }}{% endif %}"{% if id %} id="{{ id }}"{% endif %} data-time-est data-time-chars="{{ chars }}" data-time-words="{{ words }}">{{ chars | timeLine(words) | safe }}</p>{% endmacro %}
 {% macro type(chars) %}<span class="time-est__type" data-time-type data-time-chars="{{ chars }}">{{ chars | typeTime }}</span>{% endmacro %}

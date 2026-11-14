@@ -185,6 +185,14 @@ export const STATES = [
       /* Two presses on a computer since N6: You, then Settings in its panel. */
       1440: { depth: 2, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }, { press: "#section-panel-you #header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
     } },
+  /* A book's details (plans/quiet.md, section 7, answer 1): the cover
+     beside the title opens them, with the cover larger, the credits, the
+     times, Read, Share and Reset progress. Stories and speeches share it. */
+  { slug: "open-book-details", name: "a book's details", url: "/library/pinocchio/", builds: BOTH, scope: "#book-details",
+    at: {
+      390: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#book-details-open", opens: "#book-details[open]" }] },
+    } },
   /* Settings is a list of groups and one group (plans/quiet.md, S1): a
      group is one press from the list on a phone, and a picker one more.
      Nothing in Settings is deeper than that. */
