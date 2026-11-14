@@ -692,6 +692,10 @@ chk(!!rec && typeof rec.wpm === "number" && rec.acc >= 80,
    item page, and a typed piece carries a check (.lib-item__mark--done). */
 await page.goto(B + "/idioms/", { waitUntil: "domcontentloaded" });
 chk(await seen(".lib-item"), "/idioms/ renders its rows");
+/* The marks are painted from this browser's progress once the rows are
+   there, a moment after them (under load, after the read below): wait
+   for this row's mark, which a broken change still never paints. */
+await page.waitForSelector(`.lib-item[data-id="${shortestIdiom.id}"] .lib-item__mark--done`, { state: "attached", timeout: 10000 }).catch(() => {});
 const rowState = await page.evaluate((id) => {
   const row = document.querySelector(`.lib-item[data-id="${id}"]`);
   if (!row) return { found: false };

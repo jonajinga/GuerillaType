@@ -208,7 +208,9 @@ if (B) {
   chk(/Typed/.test(row), "the list marks it typed", row);
   const typedOnly = await rowsFor("?status=done");
   chk(typedOnly === 1, "Your marks keeps the lines typed", `${typedOnly}`);
-  const statsMode = await page.goto(`${B}/stats/`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => /\bSelf-talk\b/.test(document.body.innerText)));
+  /* The list of runs is in Stats' Runs and bests report since the quiet
+     redesign (plans/quiet.md, phase 6); its address opens that report. */
+  const statsMode = await page.goto(`${B}/stats/#recent-runs`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => /\bSelf-talk\b/.test(document.body.innerText)));
   chk(statsMode, "the stats page names the run's mode, Self-talk");
   chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
   await browser.close();

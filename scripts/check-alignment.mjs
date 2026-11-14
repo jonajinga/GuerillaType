@@ -31,7 +31,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-alignment.mjs
           [--only name,name] [--widths 390,1220]
           (npm run alignment; needs _site served, an OG_SKIP=1 build is fine) */
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -64,6 +64,9 @@ function chk(ok, label, detail = "") {
      icon     its first icon's box
      ink      its first icon's drawn strokes (a chevron's stroke starts
               well inside its box)
+     span     two elements side by side, [first, last]: the left edge of
+              the first and the right edge of the last (the selector is
+              a pair)
    An item with a fourth element true is optional: skipped when it is
    not on the page or not shown. */
 const MEASURE = () => {
@@ -93,6 +96,12 @@ const MEASURE = () => {
     if (kind === "col") {
       const m = document.querySelector(".site-main"), r = m.getBoundingClientRect(), s = getComputedStyle(m);
       const l = r.left + parseFloat(s.paddingLeft), rr = r.right - parseFloat(s.paddingRight);
+      return side === "left" ? l : side === "right" ? rr : (l + rr) / 2;
+    }
+    if (kind === "span") {
+      const a = document.querySelector(sel[0]), z = document.querySelector(sel[1]);
+      if (!shown(a) || !shown(z)) return null;
+      const l = a.getBoundingClientRect().left, rr = z.getBoundingClientRect().right;
       return side === "left" ? l : side === "right" ? rr : (l + rr) / 2;
     }
     const el = document.querySelector(sel);
@@ -224,14 +233,30 @@ const PAGES = [
       { side: "right", items: [COL, ["the head", ".page-title", "box"]] }] })),
   { name: "games", url: "/games/", checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }, { side: "right", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }] },
   { name: "wordlist", url: "/wordlists/capitals/", checks: () => [
-    { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] },
-    { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] }] },
+    { side: "left", items: [COL, ["the head", ".page-title", "box"], ["the filter", ".wordlist-detail__bar", "box"]] },
+    { side: "right", items: [COL, ["the head", ".page-title", "box"], ["the filter", ".wordlist-detail__bar", "box"]] }] },
+  /* Stats, since the quiet redesign (plans/quiet.md, phase 6): a
+     summary and six reports, one shown at a time, in a column at most
+     58rem wide (stats-summary.css), with the list of reports beside it
+     from 1024 px once there are runs. A new visitor has none, so the
+     summary is its title, one line and one button. The head is as wide
+     as the view it heads, the view starts on the column's left edge, and
+     the line and the button are centered in the view. */
   { name: "stats", url: "/stats/", checks: (w) => [
-    { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the contents and the stats", ".contents-layout", "box"], ...(pc(w) ? [["the contents' first row", ".contents__home", "box"]] : [])] },
-    { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the contents and the stats", ".contents-layout", "box"]] }] },
+    { side: "left", items: [COL, ["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"]] },
+    { side: "right", items: [["the head", "#summary > .page-title", "box"], ["the summary", "#summary", "box"], ...(pc(w) ? [] : [COL])] },
+    { side: "center", items: [["the summary", "#summary", "box"], ["the first-run line", ".stats-first__line", "box"], ["the button to start", ".stats-cta", "box"]] }] },
+  /* Settings, since the quiet redesign (plans/quiet.md, S1): its title,
+     the search and the list of groups are one column at most 42rem
+     wide. On a phone and a tablet the list shows alone, centered on the
+     column's axis; from 1024 px it is a sidebar and the open group
+     stands beside it, the two together centered on the axis. Measured
+     as a visitor sees it (settingsAsBuilt), with one group open. */
   { name: "settings", url: "/settings/", settings: true, checks: (w) => [
-    { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the contents and the settings", ".contents-layout", "box"], ...(pc(w) ? [["the contents' first row", ".settings-search", "box"]] : [])] },
-    { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the contents and the settings", ".contents-layout", "box"]] }] },
+    { side: "left", items: [["the head", ".settings-side__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
+    { side: "right", items: [["the head", ".settings-side__head", "box"], ["the search", ".settings-search", "box"], ["the list of groups", "#start-here", "box"]] },
+    { side: "center", items: [COL, pc(w) ? ["the list and the open group", ["#settings-bar", "#settings-main"], "span"] : ["the list", "#settings-bar", "box"]] },
+    ...(pc(w) ? [{ side: "left", items: [["the open group", "#settings-main", "box"], ["its title", ".settings-pane[data-current] .settings-section__head", "box"]] }] : [])] },
   ...["guide"].map((n) => ({ name: n, url: `/${n}/`, checks: (w) => [
     { side: "left", items: [COL, ["the article layout", ".article-layout", "content"], pc(w) ? ["the contents", ".article-toc", "box"] : ["the article", ".article-body", "box"]] }] })),
   /* Item pages and the reader: centered on the column's axis. */
@@ -248,6 +273,8 @@ const PAGES = [
 
 /* ---- Running ---- */
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+/* Settings as a visitor sees it, one group at a time (gate-browser.mjs). */
+settingsAsBuilt();
 const browser = await chromium.launch();
 const contexts = {};
 async function context(w, prefs) {

@@ -5340,17 +5340,20 @@ function wireCardMenu() {
        back to what opened it when it closes; that row is in the closed
        menu by then, so focus goes to More, which holds it. */
     if (item.id === "tt-share") {
-      let tries = 0;
-      const watch = () => {
-        const sheet = document.querySelector("dialog.share-sheet[open]");
-        /* The sheet's script may still be on its way: ten seconds. */
-        if (!sheet) { if (++tries < 200 && btn.isConnected) setTimeout(watch, 50); return; }
-        sheet.addEventListener("close", () => setTimeout(() => {
+      /* Heard as the sheet closes, however soon after it opened: a
+         close event does not bubble, but a listener in the capture
+         phase on the document hears it. (A look every 50 ms for the
+         open sheet missed one opened and closed between two looks.) */
+      const onClose = (ev) => {
+        const sheet = ev.target;
+        if (!(sheet instanceof HTMLDialogElement) || !sheet.classList.contains("share-sheet")) return;
+        document.removeEventListener("close", onClose, true);
+        setTimeout(() => {
           const a = document.activeElement;
           if (btn.isConnected && (!a || a === document.body || a === item)) btn.focus({ preventScroll: true });
-        }, 0), { once: true });
+        }, 0);
       };
-      watch();
+      document.addEventListener("close", onClose, true);
       return;
     }
     if (item.id !== "tt-card-details") return;

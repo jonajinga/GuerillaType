@@ -277,9 +277,14 @@ if (!B) {
   await ready();
   const bar = await p.evaluate(() => {
     const b = document.querySelector('#tt-mode-bar [data-mode="letters"]');
-    return { checked: b && b.getAttribute("aria-checked"), tip: b && b.getAttribute("data-tip"), list: !document.getElementById("tt-wordlist-pick").hidden, summary: document.getElementById("tt-mode-summary-text").textContent };
+    return { checked: b && b.getAttribute("aria-checked"), list: !document.getElementById("tt-wordlist-pick").hidden, summary: document.getElementById("tt-mode-summary-text").textContent };
   });
-  chk(bar.checked === "true" && /sets no test best/.test(bar.tip) && bar.list && bar.summary === "Letters", "the mode bar has letters, checked, with the word list beside it", JSON.stringify(bar));
+  /* The mode bar's choices are names without tips since the quiet
+     redesign (plans/quiet.md, decision 3); that letters is practice and
+     sets no test best is said in the guide, beside the mode bar's other
+     choices. */
+  bar.guide = await p.evaluate(async () => /zen, adaptive and letters, which are practice and set no test best/.test(await (await fetch("/guide/")).text()));
+  chk(bar.checked === "true" && bar.guide && bar.list && bar.summary === "Letters", "the mode bar has letters, checked, with the word list beside it, and the guide says it sets no test best", JSON.stringify(bar));
   const cap = await p.evaluate(() => {
     const c = document.getElementById("tt-caption");
     const keys = [...c.querySelectorAll(".letter-strip__key")];
@@ -329,10 +334,12 @@ if (!B) {
   pr = await prof();
   chk(unlocked && unlocked.added && /^New letter unlocked: /.test(unlocked.line) && [...pr.letters["en:qwerty"].open].length === 7, "with every letter at target, the run unlocks the seventh and the card says so", JSON.stringify(unlocked));
   /* Stats names the mode. */
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
-  await p.waitForFunction(() => /Letters/.test(document.body.textContent), null, { timeout: 20000 }).catch(() => {});
+  /* The list of runs is in the Runs and bests report since the quiet
+     redesign (plans/quiet.md, phase 6); its address opens that report. */
+  await p.goto(B + "/stats/#recent-runs", { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => /\bLetters\b/.test(document.querySelector("main").innerText), null, { timeout: 20000 }).catch(() => {});
   const named = await p.evaluate(async () => (await import("/assets/js/stats/mode-names.js")).modeName("letters"));
-  const onPage = await p.evaluate(() => /\bLetters\b/.test(document.querySelector("main").textContent));
+  const onPage = await p.evaluate(() => /\bLetters\b/.test(document.querySelector("main").innerText));
   chk(named === "Letters" && onPage, "Stats names the runs Letters", JSON.stringify({ named, onPage }));
   /* Another layout and another language keep records of their own. */
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.settings.layout = "dvorak"; return x; }); });
