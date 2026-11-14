@@ -1,0 +1,41 @@
+/* The handle a shared run carries, or null.
+
+   The owner's rule (14 November 2026; nothing is public by default): a
+   run you share names you only when you are signed in AND your public
+   profile is on. Then its link carries your handle as `by`, the same
+   key a run opened by Watch on a public profile carries, and the share
+   page names you and links to /u/<handle>. Otherwise the link names
+   nobody, exactly as before.
+
+   Read from what this browser already knows, never from the network at
+   share time:
+     - the session cache (auth/session.js), which holds the handle;
+     - the public-profile hint (KEY_PUBLIC, written by sync/publish.js
+       when the switch is turned on or off, and corrected from GET
+       /me/public each time the Account card or Your public page is
+       opened). It must belong to the signed-in account.
+
+   A build without accounts has no `gt-api` meta tag, and this answers
+   null there whatever is stored. */
+
+import { readSession } from "../auth/session.js";
+import { KEY_PUBLIC } from "../storage.js";
+
+/* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
+export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
+
+export function shareHandle() {
+  try {
+    if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]')) return null;
+    const s = readSession();
+    const user = s && s.user;
+    if (!user || !user.id || !HANDLE_RE.test(String(user.handle || ""))) return null;
+    const hint = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
+    if (!hint || hint.account !== user.id || hint.on !== true) return null;
+    return user.handle;
+  } catch {
+    return null;
+  }
+}
+
+export default shareHandle;

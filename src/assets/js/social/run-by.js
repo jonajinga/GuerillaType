@@ -1,8 +1,14 @@
 /* Whose run this is, on /r/, with Follow beside the handle (plans/quiet.md,
-   the profiles board). Only in builds with accounts, and only for a run
-   opened by Watch on a public profile or a leaderboard: that link names
-   the handle in `by`. A run somebody shared themselves names nobody,
-   and this does nothing.
+   the profiles board). Only in builds with accounts, and only for a link
+   that names a handle in `by`: a run opened by Watch on a public profile
+   or a leaderboard, or a run its owner shared while signed in with their
+   public profile on (share/share-handle.js, the owner's rule of 14
+   November 2026). Any other run names nobody, and this does nothing.
+
+   The handle links to the public page, /u/<handle>. Whether that page
+   is still public is not asked here: that would send the account
+   service a request naming whose run is being looked at. A page made
+   private since says so itself when the link is followed.
 
    The handle is checked against the shape every handle has before it
    is shown, and written as text. Signed out, Follow is the link to Sign
@@ -17,7 +23,11 @@ const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 export function mountRunBy(by) {
   const box = document.getElementById("tt-shared-by");
   if (!box || !HANDLE_RE.test(String(by || ""))) return;
-  box.querySelector("[data-person-handle]").textContent = by;
+  const label = box.querySelector("[data-person-handle]");
+  const a = document.createElement("a");
+  a.href = "/u/" + encodeURIComponent(by);
+  a.textContent = by;
+  label.replaceChildren(a);
   fillDisc(box.querySelector("[data-person-disc]"), by);
   /* On your own run there is nobody to follow. */
   if (signedInHandle() === by) for (const el of box.querySelectorAll("[data-signed-out-only], [data-follow]")) el.remove();

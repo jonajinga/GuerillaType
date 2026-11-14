@@ -370,7 +370,11 @@ const MUST = [
   ["/privacy/", "Share may ask this site to keep the run so that its link can be short"],
   ["/privacy/", "To make one, your browser sends this site everything the long link carries, the part after the # included"],
   ["/privacy/", "The site keeps exactly that for a year, and then deletes it."],
-  ["/privacy/", "Nothing kept with it says who made it: no account, no IP address, no name."],
+  ["/privacy/", "Nothing kept with it says who made it: no account, no IP address, no name.", "off"],
+  /* A shared run names its sharer only with their public profile on
+     (the owner's rule of 14 November 2026; share/share-handle.js). */
+  ["/privacy/", "A run you share while signed in with your public profile on also carries your handle, so the share page can name you and link to your public page; signed out, or with the profile off, the link names nobody.", "on"],
+  ["/privacy/", "If the link carries your handle, that is kept too. Nothing else kept with it says who made it: no account, no IP address, no name.", "on"],
   ["/privacy/", "Anyone with the short link can open the run, as with the long one; it is listed nowhere, and nobody can find it without the link."],
   ["/privacy/", "When a short link cannot be made, Share uses the long link instead."],
   ["/privacy/", "The one exception is a short link, below, which Share makes by sending the run to this site itself."],
