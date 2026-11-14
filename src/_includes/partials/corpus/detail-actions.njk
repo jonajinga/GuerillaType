@@ -25,7 +25,7 @@
 <div class="corpus-page__actions">
   <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
   <div class="menu-anchor">
-    <button type="button" class="btn btn--icon" id="corpus-more" aria-haspopup="menu" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
+    <button type="button" class="btn btn--icon" id="corpus-more" aria-haspopup="menu" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
     <div class="more-menu" id="corpus-more-menu" role="menu" aria-labelledby="corpus-more" hidden>
       <a class="more-menu__item" role="menuitem" tabindex="-1" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read">
         <span class="more-menu__icon">{% inlineSvg "book-open-text" %}</span><span class="more-menu__label">Read</span>

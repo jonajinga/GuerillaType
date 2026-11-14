@@ -360,7 +360,9 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       chk(/Garamond/i.test(got.h1Family), `L2 ${kind}: the text is the title, in the reading face`, got.h1Family.split(",")[0]);
     }
     chk(got.primary.length === 1, `L3 ${kind}: one primary action`, got.primary.join(", "));
-    chk(got.icons >= 2 && got.unnamed === 0, `L4 ${kind}: ${got.icons} icon buttons, each named and with a tooltip`, `${got.unnamed} unnamed`);
+    // Since 14 November 2026 the quiet ones are in More, the one icon
+    // button beside Type this (plans/quiet.md, section 7, answer 7).
+    chk(got.icons >= 1 && got.unnamed === 0, `L4 ${kind}: ${got.icons} icon buttons, each named and with a tooltip`, `${got.unnamed} unnamed`);
     chk(got.rules.length === 0, `L5 ${kind}: no rules or outlines`, got.rules.join(" "));
     chk(got.glyphs === "", `L6 ${kind}: no text glyph for an icon`, got.glyphs);
     await c2.close();
