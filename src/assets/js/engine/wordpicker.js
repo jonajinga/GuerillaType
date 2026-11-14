@@ -228,7 +228,7 @@ export function testText(words, n) {
   return out.join(" ");
 }
 
-/* decorate(words, { punctuation, numbers }, rng) -> words
+/* decorate(words, { punctuation, numbers, lang }, rng) -> words
 
    The punctuation and numbers toggles of a plain word test. Takes the
    list of words a test would have shown and returns a list of the same
@@ -249,9 +249,25 @@ export function testText(words, n) {
    symbols drill (there is a challenge for that). `rng` is injectable
    (a function returning [0, 1)) so a gate can ask for the same output
    twice; it defaults to Math.random. Pure: no DOM, no storage. */
+/* The marks and digits of a language whose own keyboard has no key for
+   the Latin ones (layout-registry.js): Arabic, Persian and Urdu write
+   their own comma and question mark, Urdu its own full stop, Persian
+   its guillemets and its own digits. Every mark here is on that
+   language's layout. Any other language takes the Latin marks and
+   Western digits; so do Arabic and Urdu digits, which their layouts
+   type in the number row. */
+export const LANG_MARKS = {
+  ar: { comma: "\u060C", question: "\u061F", stop: ".", open: "\"", close: "\"" },
+  fa: { comma: "\u060C", question: "\u061F", stop: ".", open: "\u00AB", close: "\u00BB", digits: "\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9" },
+  ur: { comma: "\u060C", question: "\u061F", stop: "\u06D4", open: "\"", close: "\"" },
+};
+const LATIN_MARKS = { comma: ",", question: "?", stop: ".", open: "\"", close: "\"" };
+
 export function decorate(words, opts = {}, rng = Math.random) {
   const src = (words || []).filter(Boolean);
   const { punctuation, numbers } = opts;
+  const marks = LANG_MARKS[opts.lang] || LATIN_MARKS;
+  const digit = marks.digits ? (d) => marks.digits[d] : (d) => String(d);
   if (!punctuation && !numbers) return src.slice();
   const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
   let out = src.slice();
@@ -259,8 +275,8 @@ export function decorate(words, opts = {}, rng = Math.random) {
     out = out.map((w) => {
       if (rng() >= 0.11) return w;
       const digits = int(1, 4);
-      let s = String(int(1, 9));
-      for (let i = 1; i < digits; i++) s += String(int(0, 9));
+      let s = digit(int(1, 9));
+      for (let i = 1; i < digits; i++) s += digit(int(0, 9));
       return s;
     });
   }
@@ -275,12 +291,12 @@ export function decorate(words, opts = {}, rng = Math.random) {
     const last = i === out.length - 1;
     if (left <= 0 || last) {
       const r = rng();
-      w += r < 0.75 ? "." : r < 0.9 ? "?" : "!";
+      w += r < 0.75 ? marks.stop : r < 0.9 ? marks.question : "!";
       start = true;
     } else {
       const r = rng();
-      if (r < 0.12) w += ",";
-      else if (r < 0.15) w = '"' + w + '"';
+      if (r < 0.12) w += marks.comma;
+      else if (r < 0.15) w = marks.open + w + marks.close;
       else if (r < 0.18 && left >= 1 && /^[a-z]+$/i.test(w) && /^[a-z]+$/i.test(out[i + 1] || "")) {
         /* A hyphen joins this word to the next: one token fewer, so
            borrow the join without changing the count by leaving the

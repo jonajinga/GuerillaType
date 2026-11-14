@@ -25,6 +25,7 @@
 import { readRunLink, runMsFor, testFromLink, testLabel } from "./run-link.js";
 import { HeadlessRun, reachedText } from "./replay.js";
 import { videoSupport } from "./share.js";
+import { dirForList } from "../engine/text-direction.js";
 
 export const SIZE = 720;
 const FPS = 30;
@@ -140,6 +141,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const adv = ctx.measureText("M").width || FS * 0.6;
   const perLine = Math.max(8, Math.floor((SIZE - PAD * 2) / adv));
   const lines = wrap(shown, perLine);
+  const rtl = dirForList(run.model && run.model.lang) === "rtl";
   const LH = Math.round(FS * 1.6);
   const SHOW = Math.min(4, lines.length);
   /* The block sits in the middle of the frame, between the header and
@@ -174,6 +176,49 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     }
   }
 
+  /* A line written right to left (an Arabic, Hebrew, Persian or Urdu
+     list). Its letters join, so it is drawn whole, from the right edge,
+     never a letter at a time: first faint, then the part typed in ink
+     (clipped to the width of the typed letters), a wrong letter in red
+     with a line under it, and the cursor at the left edge of the typed
+     part. */
+  function drawLineRtl(a, b, y, cur, k) {
+    const right = SIZE - PAD;
+    const line = shown.slice(a, b);
+    const edge = (n) => right - ctx.measureText(line.slice(0, n)).width;
+    ctx.save();
+    ctx.direction = "rtl";
+    ctx.textAlign = "right";
+    ctx.fillStyle = FAINT;
+    ctx.fillText(line, right, y);
+    const typed = Math.max(0, Math.min(b, cur) - a);
+    const clipDraw = (x0, x1, color) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, y - FS - 8, x1 - x0, FS + 24);
+      ctx.clip();
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(x0, y - FS - 8, x1 - x0, FS + 24);
+      ctx.fillStyle = color;
+      ctx.fillText(line, right, y);
+      ctx.restore();
+    };
+    if (typed) clipDraw(edge(typed), right, INK);
+    for (let i = a; i < a + typed; i++) {
+      const c = head.charAt(i);
+      if (!c || c.state !== "incorrect") continue;
+      const x0 = edge(i - a + 1), x1 = edge(i - a);
+      clipDraw(x0, x1, BAD);
+      ctx.fillStyle = BAD;
+      ctx.fillRect(x0, y + 6, Math.max(2, x1 - x0 - 2), 3);
+    }
+    if (cur >= a && (cur < b || (k === lines.length - 1 && cur === b))) {
+      ctx.fillStyle = INK;
+      ctx.fillRect(edge(cur - a) - 2, y - FS + 2, 3, FS + 6);
+    }
+    ctx.restore();
+  }
+
   function drawTyping(runT) {
     head.advanceTo(runT);
     const e = head.engine;
@@ -188,6 +233,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     for (let k = first; k < Math.min(lines.length, first + SHOW); k++) {
       const [a, b] = lines[k];
       const y = textTop + (k - first) * LH + FS;
+      if (rtl) { drawLineRtl(a, b, y, cur, k); continue; }
       for (let i = a; i < b; i++) {
         const c = head.charAt(i);
         if (!c) continue;

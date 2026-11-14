@@ -42,6 +42,7 @@ import { getActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
+import { dirForList } from "../engine/text-direction.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "./codec.js";
 
 /* The four speeds with buttons. play() takes any number -- the gate
@@ -158,6 +159,13 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
      duration in every ordinary case, because a timed run's last
      keystroke lands before its buzzer. */
   const deadlineMs = Math.max((model.dur || 0) * 1000, duration + 1);
+  /* An Arabic, Hebrew, Persian or Urdu list replays right to left, as it
+     was typed (practice-boot.js sets the same on the typist's text). Set
+     before the engine draws, so it measures the text that way. */
+  if (textEl) {
+    if (dirForList(model && model.lang) === "rtl") textEl.setAttribute("dir", "rtl");
+    else textEl.removeAttribute("dir");
+  }
   return {
     host,
     inputEl: null,

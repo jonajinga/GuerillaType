@@ -22,3 +22,7 @@ Each line: the list, how many words came out, and the words. Lists marked "refil
 - **tl-5k** (2): titi, ulol
 - **tr-5k** (1): seks
 - **uk-5k** (1): хуй
+
+## 14 November 2026
+
+- **he-1k** (1): מין ("kind", and also "sex"), taken out as Arabic جنس was, by the owner's decision of this date. The list is 999 words long; it was not refilled, because the wordfreq ranking it came from is not in the repository.
