@@ -160,7 +160,7 @@ const sections = [
     page: {
       href: "/menu/library/",
       list: "all",
-      description: "Everything in the library to read and type, in one list: books, stories, speeches, quotes, poems, songs, word lists, and facts.",
+      description: "Everything in the library to read and type, in one list: today's picks, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
     },
     /* Four groups since Speeches and Songs came (8 November 2026): a
        panel holds at most eight links in one group, or fourteen in four
@@ -169,8 +169,18 @@ const sections = [
        they sit with the long texts; songs sit with the poems they are
        most like. Self-talk joined the short texts and Facts the word
        lists on 8 November 2026 (the owner: both in Library, the link
-       limit raised as needed; plans/navigation.md, section 17). */
+       limit raised as needed; plans/navigation.md, section 17). Today,
+       the day's book, passage, fact and speech, is a group of one
+       without a name at the top since 14 November 2026, when it left
+       the home page for a page of its own (plans/quiet.md, section 7). */
     groups: [
+      {
+        id: "today",
+        label: null,
+        items: [
+          { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+        ],
+      },
       {
         id: "long",
         label: "Long texts",
