@@ -105,6 +105,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
+- **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.
 
 ## Release 38, Avatars and the mascot (https://claude.ai/artifact/Sj6jQrVLaMM59xRV7QV4U1)
 
