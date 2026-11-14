@@ -269,6 +269,10 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          /* Your collections of quotes, a page of their own since 14
+             November 2026 (plans/quiet.md, section 7, answer 4; the
+             owner's answer of that day put the row here). */
+          { label: "Your collections", href: "/you/collections/", keywords: "collections quote collections playlist lists of quotes warm-up" },
           { label: "Settings", href: "/settings/", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           /* The account's pages (plans/quiet.md, the profiles board):
              Friends and Your public page in a group of their own, then

@@ -43,7 +43,9 @@
         the owner having allowed the cap to grow, 38 and 43 since
         Settings, one of those links all along, came back into You's
         panel from its button, and 45 with accounts on for Friends and
-        Your public page in You, the quiet redesign); and the footer is exactly Guide, Contact, Privacy, Terms,
+        Your public page in You, the quiet redesign; 39 and 46 for Your
+        collections in You, the owner's answer of 14 November 2026, which
+        lets You's panel hold 9); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -540,17 +542,19 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-/* One more since Settings came back into You's panel (N6), and with
+/* One more since Settings came back into You's panel (N6), one more
+   for Your collections in You (the owner's answer of 14 November 2026),
+   and with
    accounts on two more for Friends and Your public page in You (the
    quiet redesign, the profiles board). */
-const PANEL_MAX = site.accounts.enabled ? 45 : 38;
+const PANEL_MAX = site.accounts.enabled ? 46 : 39;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
-chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+chk(perSection.every(([l, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? 9 : 8))), "G. at most 8 links in a section's panel (9 in You), or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
-   panel; none is, so the panels hold all 38 (45 with accounts on). */
+   panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
