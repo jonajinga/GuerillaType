@@ -296,7 +296,8 @@ try {
   pF = await profileOf(page);
   chk(pF.ratings[q1].r === 0, "pressing the same star again clears it, as a stamped 0", JSON.stringify(pF.ratings[q1]));
   await page.click('.reader__quote-marks [data-rate="5"]');
-  // The idiom pages share the partial and must not grow the controls.
+  /* An idiom's page has its own favourite and rating in More (the
+     owner's answer of 14 November 2026), kept apart from the quotes'. */
   const idiom = await page.evaluate(async () => {
     const r = await fetch("/data/idioms.json");
     const all = await r.json();
@@ -305,7 +306,20 @@ try {
   if (idiom) {
     const ip = await ctx.newPage();
     await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
-    chk(!(await ip.$(".reader__quote-marks")), "an idiom's page has no favourite or rating");
+    await ip.click("#corpus-more");
+    await ip.click("#corpus-marks [data-quote-fav]");
+    await ip.click('#corpus-marks [data-rate="3"]');
+    const st = await ip.evaluate(() => ({ fav: document.querySelector("#corpus-marks [data-quote-fav]").getAttribute("aria-pressed"), lit: document.querySelectorAll("#corpus-marks .quote-marks__star.is-lit").length, open: !document.getElementById("corpus-more-menu").hidden }));
+    const pI = await profileOf(ip);
+    chk(st.fav === "true" && st.lit === 3 && st.open, "an idiom's More offers Favorite and the stars, and stays open while they are pressed", JSON.stringify(st));
+    chk(JSON.stringify((pI.itemFavorites || []).map((f) => f.id)) === JSON.stringify([`idiom:${idiom}`]) && pI.itemRatings && pI.itemRatings[`idiom:${idiom}`].r === 3,
+      "they are kept as itemFavorites and itemRatings, named idiom:<id>", JSON.stringify({ f: pI.itemFavorites, r: pI.itemRatings }));
+    chk(pI.favorites.length === 1 && pI.favorites[0].id === q1 && !(`idiom:${idiom}` in pI.ratings), "and the quotes' favourites and ratings are untouched", JSON.stringify(pI.favorites));
+    await ip.click("#corpus-marks [data-quote-fav]");
+    await ip.click('#corpus-marks [data-rate="3"]');
+    const pJ = await profileOf(ip);
+    chk(!(pJ.itemFavorites || []).length && (pJ.resets || {})[`fav:idiom:${idiom}`] && pJ.itemRatings[`idiom:${idiom}`].r === 0,
+      "pressed again, the favourite goes with a reset note, and the rating clears to a stamped 0", JSON.stringify({ f: pJ.itemFavorites, r: pJ.itemRatings }));
     await ip.close();
   }
 

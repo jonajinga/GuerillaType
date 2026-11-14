@@ -51,7 +51,7 @@ export function isEmptyProfile(p) {
   if (arr(p.collections).length || arr(obj(p.preferences).customThemes).length) return false;
   /* Social-lite (M9): a favourite quote, a rating, a saved preset or a
      choice of result tags is something a person did. */
-  if (arr(p.favorites).length || Object.keys(obj(p.ratings)).length || Object.keys(obj(p.presets)).length || Object.keys(obj(p.tagDefs)).length) return false;
+  if (arr(p.favorites).length || Object.keys(obj(p.ratings)).length || arr(p.itemFavorites).length || Object.keys(obj(p.itemRatings)).length || Object.keys(obj(p.presets)).length || Object.keys(obj(p.tagDefs)).length) return false;
   for (const bp of Object.values(obj(p.bookProgress))) if (bp && Object.keys(obj(bp.typed)).length) return false;
   for (const kind of Object.values(obj(p.corpusProgress))) if (Object.keys(obj(kind)).length) return false;
   /* A place kept in a text, or a read mark (engine/reading.js): reading
@@ -101,8 +101,8 @@ export function lastActivity(p) {
   for (const r of arr(p && p.lessonResults)) later(r && r.at);
   // Social-lite (M9): each of these carries the time it was chosen.
   for (const s of arr(p && p.sessions)) later(s && s.tagsAt);
-  for (const f of arr(p && p.favorites)) later(f && f.at);
-  for (const m of [obj(p && p.ratings), obj(p && p.presets), obj(p && p.tagDefs)]) for (const v of Object.values(m)) later(v && v.at);
+  for (const f of [...arr(p && p.favorites), ...arr(p && p.itemFavorites)]) later(f && f.at);
+  for (const m of [obj(p && p.ratings), obj(p && p.itemRatings), obj(p && p.presets), obj(p && p.tagDefs)]) for (const v of Object.values(m)) later(v && v.at);
   return t || str(p && p.createdAt);
 }
 

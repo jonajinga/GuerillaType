@@ -289,3 +289,38 @@ export function ratingOf(profile, id) {
   return Number.isInteger(r) && r >= 1 && r <= 5 ? r : 0;
 }
 export const isRating = (r) => Number.isInteger(r) && r >= 0 && r <= 5;
+
+/* ---------------- favourite poems, idioms and parables, and ratings ----------------
+
+   The owner's answer of 14 November 2026: a poem, an idiom or a parable
+   can be a favourite and be rated from its page's More, as a quote can.
+   They are kept apart from the quotes' (profile.favorites and
+   profile.ratings stay exactly as they were, quotes only), under two
+   keys of their own, each entry named "<kind>:<id>":
+
+     profile.itemFavorites: [{ id: "poem:p-blake-tyger", at }], newest first
+     profile.itemRatings:   { "poem:p-blake-tyger": { r: 0..5, at } }
+
+   They travel and fold by the quotes' rules (sync/merge.js): ratings by
+   last writer per entry, favourites by union with resets, where
+   un-favouriting leaves the note "fav:<kind>:<id>". A quote id holds no
+   colon, so that note can never be read as a quote's. A device on an
+   older build does not know these keys, keeps none of them and sends
+   none, and a newer device keeps its own when it folds that device in. */
+export const ITEM_KINDS = Object.freeze(["poem", "idiom", "parable"]);
+const ITEM_KEY = /^(poem|idiom|parable):[a-z0-9-]{1,80}$/;
+export const isItemKey = (k) => typeof k === "string" && ITEM_KEY.test(k);
+export const itemKey = (kind, id) => `${kind}:${id}`;
+
+export function itemFavoritesOf(profile) {
+  const raw = profile && profile.itemFavorites;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((f) => f && isItemKey(f.id) && typeof f.at === "string");
+}
+export const isItemFavorite = (profile, kind, id) => itemFavoritesOf(profile).some((f) => f.id === itemKey(kind, id));
+export function itemRatingOf(profile, kind, id) {
+  const raw = profile && profile.itemRatings;
+  const e = raw && typeof raw === "object" && !Array.isArray(raw) ? raw[itemKey(kind, id)] : null;
+  const r = e && Number(e.r);
+  return Number.isInteger(r) && r >= 1 && r <= 5 ? r : 0;
+}

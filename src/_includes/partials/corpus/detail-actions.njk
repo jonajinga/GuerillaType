@@ -9,31 +9,35 @@
      typeHref  the practice deep link for this item
      shareTitle, shareText   what the Share sheet offers
 
-   One Type button and one More menu (plans/quiet.md, section 7, answer
-   7). More holds Read, which opens the text in the reader (/read/,
-   src/read.njk), Save to my texts and Share, and, while there is a mark
-   to clear, the rows that clear it. The menu is .more-menu, the same as
-   the typing test's, wired by util/menu-button.js. Every control is in
-   the HTML, so nothing moves when the script below arrives.
+   One Type button and one More (plans/quiet.md, section 7, answer 7).
+   More holds Read, which opens the text in the reader (/read/,
+   src/read.njk), Save to my texts, Share, Favorite and the rating, and,
+   while there is a mark to take off, the rows that take it off. It looks
+   like the typing test's More (.more-menu, components/test-bar.css) and
+   is a disclosure, not a menu, since the rating is a group of radios
+   with keys of its own; the reader's More is built the same way
+   (util/menu-button.js). Every control is in the HTML, so nothing moves
+   when the script below arrives.
 
-   Favorite and rating are kept for quotes only (personal.js), so none of
-   these pages offers them.
+   Favorite and the rating are wired by marks-ui.js, and kept apart from
+   a quote's (engine/social.js, itemFavoritesOf; the owner's answer of
+   14 November 2026).
 
-   The Share item carries ONLY data attributes: share.js wires every
+   The Share row carries ONLY data attributes: share.js wires every
    button[data-share] on every page from main.js. #}
 {% set kindName = ITEM.kind %}
 <div class="corpus-page__actions">
   <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
   <div class="menu-anchor">
-    <button type="button" class="btn btn--icon" id="corpus-more" aria-haspopup="menu" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
-    <div class="more-menu" id="corpus-more-menu" role="menu" aria-labelledby="corpus-more" hidden>
-      <a class="more-menu__item" role="menuitem" tabindex="-1" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read">
+    <button type="button" class="btn btn--icon" id="corpus-more" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
+    <div class="more-menu" id="corpus-more-menu" role="group" aria-label="More" hidden>
+      <a class="more-menu__item" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read">
         <span class="more-menu__icon">{% inlineSvg "book-open-text" %}</span><span class="more-menu__label">Read</span>
       </a>
-      <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="corpus-save">
+      <button type="button" class="more-menu__item" id="corpus-save">
         <span class="more-menu__icon">{% inlineSvg "file-plus" %}</span><span class="more-menu__label">Save to my texts</span>
       </button>
-      <button type="button" class="more-menu__item" role="menuitem" tabindex="-1"
+      <button type="button" class="more-menu__item"
         data-share
         data-share-title="{{ shareTitle }}"
         data-share-text="{{ shareText }}"
@@ -42,12 +46,24 @@
         data-share-kind="{{ ITEM.kind }}">
         <span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share</span>
       </button>
+      {#- Favorite stays open when pressed, so the stars under it can
+          follow; marks-ui.js says what each press did. -#}
+      <div class="quote-marks corpus-page__marks" id="corpus-marks">
+        <button type="button" class="more-menu__item more-menu__item--rule quote-marks__fav" data-quote-fav data-keep-open aria-pressed="false">
+          <span class="more-menu__icon">{% inlineSvg "heart" %}</span><span class="more-menu__label">Favorite</span>
+        </button>
+        <span class="quote-marks__stars" role="radiogroup" aria-label="Your rating of this {{ kindName }}">
+          {%- for n in [1, 2, 3, 4, 5] %}
+          <button type="button" class="quote-marks__star" role="radio" data-rate="{{ n }}" aria-checked="false" aria-label="{{ n }} {{ 'star' if n == 1 else 'stars' }}"{% if n != 1 %} tabindex="-1"{% endif %}>{% inlineSvg "star" %}</button>
+          {%- endfor %}
+        </span>
+      </div>
       {#- The marks' rows, shown only while the mark is on. -#}
-      <button type="button" class="more-menu__item more-menu__item--rule" role="menuitem" tabindex="-1" id="corpus-clear" hidden>
-        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Clear the typed mark</span>
+      <button type="button" class="more-menu__item more-menu__item--rule" id="corpus-clear" hidden>
+        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Take the typed mark off</span>
       </button>
-      <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="corpus-read-clear" hidden>
-        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Clear the read mark</span>
+      <button type="button" class="more-menu__item" id="corpus-read-clear" hidden>
+        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Take the read mark off</span>
       </button>
     </div>
   </div>
@@ -76,6 +92,7 @@
   import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
   {% if ITEM.changed %}import { dropStaleMarks } from "/assets/js/engine/stale-marks.js?v={{ cssVersion }}";{% endif %}
   import { menuButton } from "/assets/js/util/menu-button.js?v={{ cssVersion }}";
+  import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";
 
   /* The item as JSON rather than data- attributes: a poem's text is
      multi-line and the HTML minifier is free to collapse whitespace
@@ -83,11 +100,12 @@
      saved and typed. */
   const ITEM = {{ ITEM | dump | safe }};
   menuButton(document.getElementById("corpus-more"), document.getElementById("corpus-more-menu"));
+  mountQuoteMarks(document.getElementById("corpus-marks"), ITEM.id, ITEM.kind);
 
   /* The completion mark. corpusProgress[kind][id] is written by
      practice-boot's handleFinish when a run reaches the end of the
      text at >= 80% accuracy -- the same record the list pages read.
-     "Clear the typed mark" in More takes the mark off, here and (after
+     "Take the typed mark off" in More takes the mark off, here and (after
      a sync) on the person's other devices, as the list pages' Clear all
      marks does for every piece at once. */
   /* A typed mark made before this text last changed does not mark it,
@@ -116,7 +134,7 @@
   }
 
   /* The read mark (engine/reading.js): read in the reader to its end,
-     apart from typed. "Clear the read mark" in More takes it off, and
+     apart from typed. "Take the read mark off" in More takes it off, and
      the place in the text with it, here and (after a sync) on the person's other
      devices. */
   const readMark = document.getElementById("corpus-read");

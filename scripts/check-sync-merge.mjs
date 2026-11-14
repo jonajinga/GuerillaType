@@ -946,6 +946,45 @@ test("M9 ratings: last writer per quote, and clearing a rating travels", () => {
   assert.equal(a.p.ratings["q-do-love"].r, 0);
 });
 
+/* A poem's, an idiom's or a parable's favourite and rating (the owner's
+   answer of 14 November 2026): keys of their own, folded by the quotes'
+   rules, and nothing of a quote's moves. */
+test("Item favourites and ratings: a union with resets, last writer per entry, and the quotes' keys untouched", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  a.p.itemFavorites = [{ id: "poem:p-blake-tyger", at: T(1) }];
+  b.p.itemFavorites = [{ id: "idiom:id-acid-test", at: T(2) }, { id: "poem:p-blake-tyger", at: T(1) }, { id: "q-do-love", at: T(3) }, { id: "song:x", at: T(3) }];
+  a.p.itemRatings = { "parable:p-aesop-ant": { r: 5, at: T(1) } };
+  b.p.itemRatings = { "parable:p-aesop-ant": { r: 2, at: T(2) }, "q-do-love": { r: 4, at: T(2) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  eq(a.p.itemFavorites.map((f) => f.id), ["idiom:id-acid-test", "poem:p-blake-tyger"], "newest first, and only a poem's, an idiom's or a parable's");
+  eq(b.p.itemFavorites, a.p.itemFavorites);
+  for (const d of [a, b]) eq(d.p.itemRatings, { "parable:p-aesop-ant": { r: 2, at: T(2) } }, d.id);
+  eq(a.p.favorites, [{ id: "q-do-love", at: T(1) }], "a quote's favourite stays where it was");
+  assert.ok(!("ratings" in a.p), "and no quote rating appears");
+  // Un-favourited on A: removed, and the note "fav:<kind>:<id>".
+  a.p.itemFavorites = a.p.itemFavorites.filter((f) => f.id !== "poem:p-blake-tyger");
+  a.p.resets = { ...(a.p.resets || {}), "fav:poem:p-blake-tyger": T(3) };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  eq(b.p.itemFavorites.map((f) => f.id), ["idiom:id-acid-test"], "the un-favourite travels and stays");
+  a.p.itemRatings = { ...a.p.itemRatings, "parable:p-aesop-ant": { r: 0, at: T(4) } };
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.itemRatings["parable:p-aesop-ant"].r, 0, "a cleared rating travels");
+  eq(comparable(a.p), comparable(catchUp(b, [upload(a)]).p));
+});
+
+test("Item favourites and ratings: a device on an older build drops nothing on a newer one, and an old profile keeps its shape", () => {
+  const a = type(device("devA"), { day: "2026-07-01" });
+  const b = type(device("devB"), { day: "2026-07-02" });
+  catchUp(a, [upload(b)]);
+  for (const k of ["itemFavorites", "itemRatings"]) assert.ok(!(k in a.p), k + " is not written into a profile that has none");
+  a.p.itemFavorites = [{ id: "poem:p-blake-tyger", at: T(1) }];
+  /* An older build's blob has neither key. */
+  const old = upload(b); delete old.itemFavorites; delete old.itemRatings;
+  catchUp(a, [old]);
+  eq(a.p.itemFavorites, [{ id: "poem:p-blake-tyger", at: T(1) }], "the newer device keeps its own");
+});
+
 test("M9 inbox: gone (8 November 2026); no device carries the read mark on, and none brings it back", () => {
   const a = device("devA"), b = device("devB"), c = device("devC");
   a.p.inboxReadAt = T(3); b.p.inboxReadAt = T(5);

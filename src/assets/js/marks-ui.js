@@ -1,9 +1,10 @@
 /* The small controls social-lite (M9) puts on other pages' cards:
 
      mountRunTags(el, sessionId)    the tag chips on a results card
-     mountQuoteMarks(el, quoteId)   the favorite switch and the 1-to-5
-                                    rating, on a quote's results card and
-                                    on its page at /quotes/<id>/
+     mountQuoteMarks(el, id, kind)  the favorite switch and the 1-to-5
+                                    rating, on a quote's results card, in
+                                    the reader's More, and in the More of a
+                                    poem's, an idiom's or a parable's page
 
    Both draw from the profile each time they are mounted and write
    through personal.js, so the card, the quote page, the stats page and
@@ -14,8 +15,8 @@
    (util/icons.js). */
 
 import { getActive } from "./profiles.js";
-import { setSessionTags, setFavorite, setRating } from "./personal.js";
-import { enabledTags, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId } from "./engine/social.js";
+import { setSessionTags, setFavorite, setRating, setItemFavorite, setItemRating } from "./personal.js";
+import { enabledTags, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
 import { iconNode } from "./util/icons.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left.";
@@ -85,13 +86,22 @@ function tip(target, text) {
   if (target._tippy) target._tippy.setContent(text);
 }
 
-/* Two shapes. A quote's page draws its controls in its own HTML, as
-   icon buttons (partials/corpus/detail-actions.njk), so nothing on the
-   page moves when this script arrives: they are wired here, not
-   rebuilt. The results card draws none, and gets a labeled button and
-   the five stars built here. */
-export function mountQuoteMarks(el, quoteId) {
-  if (!el || !isQuoteId(quoteId)) return;
+/* Two shapes. A page that draws the controls in its own HTML (a
+   poem's, an idiom's or a parable's More, partials/corpus/detail-
+   actions.njk, and the reader's More) has them wired here, not rebuilt,
+   so nothing moves when this script arrives. The results card draws
+   none, and gets a labeled button and the five stars built here.
+
+   `kind` is "quote" (the default), or "poem", "idiom" or "parable",
+   whose favourite and rating are kept apart from the quotes'
+   (engine/social.js, itemFavoritesOf). */
+export function mountQuoteMarks(el, quoteId, kind = "quote") {
+  const isQuote = kind === "quote";
+  if (!el || !isQuoteId(quoteId) || (!isQuote && !ITEM_KINDS.includes(kind))) return;
+  const favOf = (p) => (isQuote ? isFavorite(p, quoteId) : isItemFavorite(p, kind, quoteId));
+  const rateOf = (p) => (isQuote ? ratingOf(p, quoteId) : itemRatingOf(p, kind, quoteId));
+  const saveFav = (on) => (isQuote ? setFavorite(quoteId, on) : setItemFavorite(kind, quoteId, on));
+  const saveRate = (r) => (isQuote ? setRating(quoteId, r) : setItemRating(kind, quoteId, r));
   let fav = el.querySelector("[data-quote-fav]");
   let starBtns = [...el.querySelectorAll("[data-rate]")];
   const drawn = !!fav && starBtns.length === 5;
@@ -106,7 +116,7 @@ export function mountQuoteMarks(el, quoteId) {
     stars = document.createElement("span");
     stars.className = "quote-marks__stars";
     stars.setAttribute("role", "radiogroup");
-    stars.setAttribute("aria-label", "Your rating of this quote");
+    stars.setAttribute("aria-label", `Your rating of this ${kind}`);
     starBtns = [1, 2, 3, 4, 5].map((n) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -125,13 +135,13 @@ export function mountQuoteMarks(el, quoteId) {
 
   function paint() {
     const p = getActive();
-    const on = isFavorite(p, quoteId);
+    const on = favOf(p);
     fav.setAttribute("aria-pressed", on ? "true" : "false");
     // The page's icon button keeps its name, Favorite; its tooltip says
     // what a press does. The card's button says it in words.
     if (drawn) tip(fav, on ? "Remove from favorites" : "Add to favorites");
     else fav.replaceChildren(iconNode("heart"), document.createTextNode(on ? "Favorite" : "Add to favorites"));
-    const r = ratingOf(p, quoteId);
+    const r = rateOf(p);
     for (const b of starBtns) {
       const n = Number(b.dataset.rate);
       b.setAttribute("aria-checked", n === r ? "true" : "false");
@@ -139,18 +149,18 @@ export function mountQuoteMarks(el, quoteId) {
       // One star in the tab order: the chosen one, or the first.
       b.tabIndex = (r ? n === r : n === 1) ? 0 : -1;
     }
-    tip(stars, r ? `You rated this ${r} of 5. Press it again to clear.` : "Rate this quote from 1 to 5.");
+    tip(stars, r ? `You rated this ${r} of 5. Press it again to clear.` : `Rate this ${kind} from 1 to 5.`);
   }
 
   fav.addEventListener("click", () => {
     const on = fav.getAttribute("aria-pressed") !== "true";
-    if (!setFavorite(quoteId, on)) { say(NOT_SAVED); return; }
+    if (!saveFav(on)) { say(NOT_SAVED); return; }
     say(on ? "Added to your favorites." : "Removed from your favorites.");
     paint();
   });
   const rate = (n) => {
-    const next = ratingOf(getActive(), quoteId) === n ? 0 : n;
-    if (!setRating(quoteId, next)) { say(NOT_SAVED); return; }
+    const next = rateOf(getActive()) === n ? 0 : n;
+    if (!saveRate(next)) { say(NOT_SAVED); return; }
     say(next ? `Rated ${next} of 5.` : "Rating cleared.");
     paint();
   };

@@ -4,5 +4,5 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 - **Type** starts a test with exactly that text.
 - **Save to my texts**, in More, adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
-- An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. On an entry's page the marks show between Previous and Next, and **Clear the typed mark** and **Clear the read mark**, in More, take them off. **Clear all marks** on a list takes off every typed mark and every read mark on it.
+- An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. On an entry's page the marks show between Previous and Next, and More has a row to take each one off. **Clear all marks** on a list takes off every typed mark and every read mark on it.
 - **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.

@@ -1,70 +1,60 @@
-/* A More button and its menu (.more-menu, components/test-bar.css), for
-   a page that is not the typing test (the test wires its own in
-   practice-boot.js, with the same keys).
+/* A More button and what it opens (.more-menu, components/test-bar.css),
+   for a page that is not the typing test: a disclosure, not a menu,
+   because it may hold a rating, a group of radios with keys of its own
+   (the reader's More is built the same way, reader/reader.js).
 
      <div class="menu-anchor">
-       <button id="x-more" aria-haspopup="menu" aria-expanded="false" aria-controls="x-menu" aria-label="More">…</button>
-       <div class="more-menu" id="x-menu" role="menu" aria-labelledby="x-more" hidden>
-         <button class="more-menu__item" role="menuitem" tabindex="-1">…</button>
+       <button id="x-more" aria-expanded="false" aria-controls="x-menu" aria-label="More">…</button>
+       <div class="more-menu" id="x-menu" role="group" aria-label="More" hidden>
+         <button class="more-menu__item">…</button>
        </div>
      </div>
 
-   Enter, Space or Down opens it on the first item, Up on the last; the
-   arrows, Home and End move; Escape closes it and returns to the
-   button; Tab or a press outside closes it; choosing an item closes it,
-   and focus goes back to the button unless the item's own handler sent
-   it somewhere else. On a phone the menu rises from the bottom (its
-   CSS). Items that are [hidden] are skipped. */
+   A press on the button opens it, with focus on its first row, and
+   closes it. Escape closes it and returns to the button; Tab moves
+   through its rows, and leaving it, or a press outside, closes it. Up
+   and Down move between the rows. A row chosen closes it first, before
+   the row does its work, so what the row opens (the share sheet) finds
+   focus on the button and gives it back there; a row marked
+   data-keep-open (Favorite), and the stars, leave it open. On a phone
+   it rises from the bottom (its CSS). */
 
 export function menuButton(btn, menu, { onOpen } = {}) {
   if (!btn || !menu) return null;
-  const items = () => [...menu.querySelectorAll(".more-menu__item")]
-    .filter((el) => !el.hidden && !el.closest("[hidden]:not(.more-menu)") && el.getAttribute("aria-disabled") !== "true");
-  const open = (last) => {
+  const wrap = btn.parentElement;
+  const rows = () => [...menu.querySelectorAll(".more-menu__item")]
+    .filter((el) => !el.hidden && !el.disabled && el.getClientRects().length);
+  const open = () => {
     if (!menu.hidden) return;
     if (onOpen) onOpen();
     menu.hidden = false;
     btn.setAttribute("aria-expanded", "true");
-    const list = items();
-    const target = last ? list[list.length - 1] : list[0];
-    if (target) target.focus({ preventScroll: true });
+    const first = rows()[0];
+    if (first) first.focus({ preventScroll: true });
   };
-  const close = (returnFocus) => {
+  const close = ({ focus = true } = {}) => {
     if (menu.hidden) return;
+    const had = menu.contains(document.activeElement);
     menu.hidden = true;
     btn.setAttribute("aria-expanded", "false");
-    if (returnFocus) btn.focus({ preventScroll: true });
+    if (focus && had) btn.focus({ preventScroll: true });
   };
-  btn.addEventListener("click", () => { if (menu.hidden) open(false); else close(false); });
-  btn.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(e.key === "ArrowUp"); }
-  });
-  menu.addEventListener("keydown", (e) => {
-    const list = items();
+  btn.addEventListener("click", () => { if (menu.hidden) open(); else close(); });
+  menu.addEventListener("click", (e) => {
+    const row = e.target.closest && e.target.closest("button.more-menu__item, a.more-menu__item");
+    if (row && !row.disabled && !row.hasAttribute("data-keep-open")) close();
+  }, true);
+  wrap.addEventListener("keydown", (e) => {
+    if (menu.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); btn.focus({ preventScroll: true }); return; }
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !menu.contains(e.target) || e.target.closest("[role='radiogroup']")) return;
+    const list = rows();
     const i = list.indexOf(document.activeElement);
-    let j = null;
-    if (e.key === "ArrowDown") j = (i + 1) % list.length;
-    else if (e.key === "ArrowUp") j = (i - 1 + list.length) % list.length;
-    else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = list.length - 1;
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }
-    else if (e.key === "Tab") { close(false); return; }
-    if (j == null || !list.length) return;
+    const j = e.key === "ArrowDown" ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
     e.preventDefault();
     list[j].focus({ preventScroll: true });
   });
-  /* A choice closes the menu. This runs after the item's own handler,
-     which may have moved focus on purpose; only focus left inside the
-     closing menu comes back to the button. A link leaves the page, so
-     it is left alone. */
-  menu.addEventListener("click", (e) => {
-    const item = e.target.closest(".more-menu__item");
-    if (!item || item.tagName === "A") return;
-    close(menu.contains(document.activeElement) || document.activeElement === document.body);
-  });
-  document.addEventListener("click", (e) => {
-    if (menu.hidden || menu.contains(e.target) || btn.contains(e.target)) return;
-    close(false);
-  });
+  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !wrap.contains(e.target)) close({ focus: false }); }, true);
+  wrap.addEventListener("focusout", (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close({ focus: false }); });
   return { open, close };
 }
