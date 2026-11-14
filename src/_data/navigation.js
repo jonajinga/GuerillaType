@@ -290,7 +290,7 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          { label: "Settings", href: "/settings/", headerButton: "settings", pageBreak: true, keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           /* The account's pages (plans/quiet.md, the profiles board):
              Friends and Your public page in a group of their own, then
              Account. On the You page, signed out, these groups are not
