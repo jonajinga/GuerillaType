@@ -1,0 +1,8 @@
+{
+  "page": "/lessons/?view=training",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 145, "first": 11, "screens": 1.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 150, "first": 11, "screens": 1.3 }
+  }
+}
