@@ -49,9 +49,9 @@ cta:
 {% include "partials/guide/challenges.md" %}
 {% include "partials/guide/your-texts.md" %}
 {% include "partials/guide/library.md" %}
+{% include "partials/guide/plays.md" %}
 {% include "partials/guide/short-stories.md" %}
 {% include "partials/guide/speeches.md" %}
-{% include "partials/guide/plays.md" %}
 {% include "partials/guide/songs.md" %}
 {% include "partials/guide/self-talk.md" %}
 {% include "partials/guide/facts.md" %}

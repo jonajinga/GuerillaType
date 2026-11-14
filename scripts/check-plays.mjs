@@ -94,7 +94,7 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
   console.log("  SKIP  no build in _site/ (npm run build)");
 } else {
   const list = fs.readFileSync(path.join(SITE, "plays/index.html"), "utf8");
-  const rows = [...list.matchAll(/<li class="lib-item lc-row" data-id="([^"]+)"/g)].map((m) => m[1]);
+  const rows = [...list.matchAll(/<li class="?[^>]*?\blc-row\b[^>]*?\bdata-id="?([a-z0-9-]+)/g)].map((m) => m[1]);
   chk(rows.length === M.length && slugs.every((s) => rows.includes(s)), "the list has a row for every play", `${rows.length} rows, ${M.length} plays`);
   chk(new RegExp(`>${M.length.toLocaleString("en-US")} plays<`).test(list), "the list's count is the number of plays");
   const noPage = [], noCredit = [], noFiles = [];
@@ -104,7 +104,7 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
     const html = fs.readFileSync(file, "utf8");
     const json = JSON.parse(fs.readFileSync(jsonFile(p), "utf8"));
     const year = json.released.slice(0, 4);
-    if (!html.includes(`href="${json.sourceUrl}"`) || !html.includes("Standard Ebooks edition") || !new RegExp(`first released on [A-Z][a-z]+ \\d{1,2}, ${year}`).test(html)) noCredit.push(p.slug);
+    if (!new RegExp(`href="?${json.sourceUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[" >]`).test(html) || !html.includes("Standard Ebooks edition") || !new RegExp(`first released on [A-Z][a-z]+ \\d{1,2}, ${year}`).test(html)) noCredit.push(p.slug);
     const idx = path.join(SITE, "data/books", p.slug, "index.json");
     if (!fs.existsSync(idx)) { noFiles.push(p.slug); continue; }
     const o = JSON.parse(fs.readFileSync(idx, "utf8"));
@@ -117,10 +117,10 @@ if (!fs.existsSync(path.join(SITE, "plays/index.html"))) {
   chk(cards.length === 0 && !fs.existsSync(path.join(SITE, "data/plays")), "no link-preview card per play, and no whole files under /data/plays/", some(cards));
   const col = path.join(SITE, "collections/index.html");
   const colHtml = fs.existsSync(col) ? fs.readFileSync(col, "utf8") : "";
-  chk(/href="\/plays\/"/.test(colHtml) && new RegExp(`>${M.length.toLocaleString("en-US")} plays<`).test(colHtml), "/collections/ lists Plays with the number of plays");
+  chk(/href="?\/plays\/[" >]/.test(colHtml) && new RegExp(`>${M.length.toLocaleString("en-US")} plays<`).test(colHtml), "/collections/ lists Plays with the number of plays");
   const hum = fs.existsSync(path.join(SITE, "sitemap/index.html")) ? fs.readFileSync(path.join(SITE, "sitemap/index.html"), "utf8") : "";
-  const offMap = slugs.filter((s) => !hum.includes(`href="/plays/${s}/"`));
-  chk(offMap.length === 0 && hum.includes('href="/collections/"'), "the human site map has the collections and every play", some(offMap));
+  const offMap = slugs.filter((s) => !new RegExp(`href="?/plays/${s}/[" >]`).test(hum));
+  chk(offMap.length === 0 && /href="?\/collections\/[" >]/.test(hum), "the human site map has the collections and every play", some(offMap));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

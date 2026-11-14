@@ -1,6 +1,6 @@
-## Plays
+### Plays
 
-The [plays](/plays/) are {{ plays.length | num }} scenes from longer plays and short plays whole, comedies and tragedies, the first of the [collections](/collections/). A play is typed the way a story is: a page at a time, with your place kept. Each speech is a paragraph that begins with the speaker's name in capitals, and the stage directions are typed too, in square brackets, as the edition prints them.
+The [plays](/plays/) are {{ plays.length | num }} scenes and short plays, comedies and tragedies, the first of the [collections](/collections/). A play is typed as a story is, with the speaker's name before each speech and the stage directions in square brackets, as the edition prints them.
 
 <details class="article-more">
 <summary>Sources and suggestions</summary>

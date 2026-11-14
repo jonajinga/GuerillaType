@@ -16,7 +16,7 @@ Know a public-domain book that belongs here? [Suggest a book](/contact/?about=ty
 
 ### Authors and sources
 
-An author's name is a link wherever it shows, when they have two texts or more here: under the title of a book, a story, a speech or a poem, under a quote or a book on the practice page and in the reader, and in the lists of quotes, poems, stories, speeches, songs, rhymes and self-talk.
+An author's name is a link wherever it shows, when they have two texts or more here.
 
 It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; the library's Filters link it too.
 

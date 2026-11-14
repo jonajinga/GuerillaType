@@ -1,0 +1,8 @@
+{
+  "page": "/collections/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 16, "first": 8, "screens": 1.4, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 15, "first": 7, "screens": 1.3 }
+  }
+}
