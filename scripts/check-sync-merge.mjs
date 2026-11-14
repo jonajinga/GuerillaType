@@ -434,6 +434,23 @@ test("sessions are a union by id, newest first, capped; nothing is counted twice
   assert.equal(a.p.sessions[0].at.slice(0, 10), "2026-03-03");
 });
 
+/* Release 33 (plans/boards.md, E6): a long run keeps its reading with
+   it, an optional `en` beside its minutes. A run from before has none,
+   and a fold leaves both as they came. */
+test("a long run's reading travels with it, and an older long run is left as it was", () => {
+  const a = device("devA");
+  const b = device("devB");
+  const read = { id: "s_long", at: "2026-03-05T10:00:00.000Z", mode: "time", duration: 1800, wpm: 66, acc: 96, chars: 9900, correctChars: 9800, ms: 1800000, suspect: false, noBest: "paused",
+    sp: [[70, 97], [68, 96], [66, 96], [64, 95]], en: { tk: [["q", 212, 268], ["p", 180, 226]], tw: 2, b: 1, bm: 240000 } };
+  const old = { id: "s_old", at: "2026-03-05T09:00:00.000Z", mode: "time", duration: 600, wpm: 60, acc: 97, chars: 3000, correctChars: 2950, ms: 600000, suspect: false, sp: [[60, 97], [60, 97]] };
+  b.p.sessions = [read, old];
+  catchUp(a, [upload(b)]);
+  const got = Object.fromEntries(a.p.sessions.map((s) => [s.id, s]));
+  eq(got.s_long, read, "the keys that tired, the breaks and the minutes arrive as they left");
+  eq(got.s_old, old, "a long run kept before has no reading, and gains none");
+  eq(mergeRemote(a.p, [upload(b)], { deviceId: "devA" }).sessions, a.p.sessions, "a second fold changes nothing");
+});
+
 test("a run's setup and its reason for no best travel with it, untouched by a fold", () => {
   const a = device("devA");
   const b = device("devB");

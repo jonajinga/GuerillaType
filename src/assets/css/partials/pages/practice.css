@@ -40,6 +40,30 @@ html[data-endurance] .tt-endurance-note{display:block;min-height:1.6em;margin:.5
 @media (max-width:767.98px){.endurance-resume{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}}
 .endurance-bars{display:flex;align-items:flex-end;gap:2px;height:4rem;margin:.5rem 0;border-bottom:1px solid var(--rule)}
 .endurance-bars__bar{flex:1 1 0;min-width:2px;height:calc(var(--h) * 100%);background:var(--accent);border-radius:2px 2px 0 0}
+/* Release 33: fatigue as one figure on the card (plans/boards.md, E2),
+   and the row that opens the run in full. */
+.endurance-hero{display:flex;flex-direction:column;gap:2px;margin:var(--space-2) 0;max-width:none}
+.endurance-hero__label{font-size:var(--fs-200);color:var(--fg-2)}
+.endurance-hero__value{font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.endurance-hero__line{font-size:var(--fs-300);color:var(--fg-1)}
+.results__endurance-open{margin-top:var(--space-2)}
+/* A long run in full (/long-run/, pages/long-run.js): three
+   figures, the bars with the steadiest stretch solid, the keys that
+   tired, and each minute behind a summary. */
+.long-run__missing{color:var(--fg-1)}
+.long-run__figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:var(--space-3) 0}
+.long-run__fig{display:flex;flex-direction:column;min-width:0}
+.long-run__fig dt{font-size:var(--fs-200);color:var(--fg-2)}
+.long-run__fig dd{margin:0}
+.long-run__value{font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.long-run__sub{font-size:var(--fs-200);color:var(--fg-2)}
+.long-run__note{font-size:var(--fs-200);color:var(--fg-2);margin:var(--space-2) 0}
+.long-run__bars{height:6rem}
+.long-run__bars:has(.endurance-bars__bar--steady) .endurance-bars__bar:not(.endurance-bars__bar--steady){opacity:.4}
+.long-run__part{margin-top:var(--space-5)}
+.long-run__title{font-size:var(--fs-400);font-weight:var(--fw-semibold);margin:0}
+.long-run__minutes{margin-top:var(--space-4)}
+.long-run__minutes summary{display:flex;align-items:center;min-height:var(--tap-target);cursor:pointer;font-weight:var(--fw-medium)}
 
 /* Dictation (pages/dictation-run.js; release 26). While the attribute is
    empty the text is hidden: a letter shows once it is typed right, and a
