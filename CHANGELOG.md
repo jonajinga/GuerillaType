@@ -64,6 +64,37 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Links to GuerillaType now share with a new tagline, "Power to the typists.", and the GuerillaType gorilla on the picture.
 - A shared run's card ends with "power to the typists".
 - The printed stats report's cover carries the tagline under the name.
+- Every share picture now shows the GuerillaType gorilla.
+- When your public profile is on, a run you share from that profile names you and links to your public page; any other run names nobody, as before.
+
+### Lists
+
+- Every list (quotes, poems, the library, lessons, drills and the rest) now starts with one line: search, Filters and Random. The sort and the filters are under Filters.
+- A row on every list opens its text ready to type. On a wide screen, Read beside it opens the reader or the text's own page.
+- Your collections of quotes have a page of their own, a row under You.
+- First and last lines are now one page, with a switch between them. A line opens its paragraph ready to type.
+- The notes under each list, on where the texts come from and how to suggest one, are now in the guide.
+
+### Poems, idioms and parables
+
+- A poem, an idiom or a parable has one Type this button and one More menu, which holds Read, Save to my texts, Share, Favorite and its stars.
+- You can now favorite and rate a poem, an idiom or a parable; they sync with your account like your favorite quotes, and their lists show a heart on your favorites.
+- Your typed and read marks show quietly between Previous and Next; take them off from More.
+- A word list's page is simpler: its source, licence and what it is best for are behind the information button.
+- Links into the guide that named a Settings group, such as /guide/#keyboard, still work; the guide gives those headings ids of their own.
+
+### Replays
+
+- A replay now shows only the words you reached. A timed test no longer lays out the whole word list under the few lines you typed, on the results card or on a shared run's page.
+- On a shared run's page, the words you typed show once, in the replay.
+
+### Games and modes
+
+- The games open on their modes and Start. Each mode's tab shows your personal best in it, and How to play is in the guide, behind the information button, where it opens with one tap.
+- Typing Race shows all five ghosts on a phone, with no sideways scroll.
+- The line under the text is one line on a phone; a lesson's keys and a challenge's rules show whole. In letter practice it shows all 26 letters in one row, the focus letter underlined.
+- A lesson's pass mark now reads "Pass at 18 wpm and 90% accuracy."
+- A ranked run says so under its text, with the board's name, for example "Ranked: 60 seconds".
 
 ## A quieter site (2026-11-14)
 
