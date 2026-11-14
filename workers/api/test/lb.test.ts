@@ -840,3 +840,22 @@ describe("a quote's own board", () => {
     expect((await call("GET", "/lb/q-no-such-quote", anonHeaders())).status).toBe(404);
   });
 });
+
+/* Release 37 (plans/boards.md, the owner's answer of 14 November):
+   deleting an account removes everything at once, closed seasons'
+   entries included, and its quote boards' entries with them. */
+describe("deleting an account and closed seasons", () => {
+  it("removes the entries of a closed season and of a quote's board at once", async () => {
+    const me = await signIn();
+    const other = await signIn();
+    await putEntry(me.u.id, "time-60", "2026-Q2", 80, "2026-05-01T10:00:00.000Z");
+    await putEntry(me.u.id, "time-60", "2026-Q3", 85, "2026-08-01T10:00:00.000Z");
+    await putEntry(me.u.id, "q-anthony-failure", "all", 90, "2026-11-01T10:00:00.000Z");
+    await putEntry(other.u.id, "time-60", "2026-Q3", 70, "2026-08-02T10:00:00.000Z");
+    expect((await call("DELETE", "/auth/account", me.h)).status).toBe(200);
+    const mine = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(me.u.id).first<any>();
+    expect(mine.n).toBe(0);
+    const theirs = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>();
+    expect(theirs.n).toBe(1);
+  });
+});
