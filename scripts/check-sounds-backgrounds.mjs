@@ -90,6 +90,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+/* Since the quiet redesign (plans/quiet.md, decision 3) a row of Settings
+   is a name and a value: what it said under the name is kept in
+   util/settings-copy.js, where Search reads it, and the guide explains
+   the setting. A check of those words reads them there. */
+const SAID = (await import(new URL("../src/assets/js/util/settings-copy.js", import.meta.url).href)).controls;
+const said = (id) => String((SAID[id] || {}).hint || "").replace(/<[^>]+>/g, "");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL || "";
@@ -777,7 +783,7 @@ if (!BASE) {
     const thumbs = () => requests.filter((u) => u.includes("/assets/img/backgrounds/thumbs/"));
     const early = await page.evaluate(() => ({ cards: document.querySelectorAll("#bg-grid .bg-card").length, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height }));
     chk(thumbs().length === 0 && early.cards === 0, "while the picker is out of sight, no card is drawn and no thumbnail loads", `${early.cards} cards, ${thumbs().length} thumbnails`);
-    await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
     await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 0, null, { timeout: 10000 }).catch(() => {});
     const st = await page.evaluate(() => ({
       cards: document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover):not(.bg-card--space)").length,
@@ -786,7 +792,6 @@ if (!BASE) {
       pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
       tabbable: [...document.querySelectorAll("#bg-grid .bg-card__pick")].filter((b) => b.tabIndex === 0).length,
       headings: [...document.querySelectorAll("#bg-grid .bg-grid__heading:not([data-cover-group])")].map((h) => h.textContent),
-      hint: document.getElementById("pref-background-hint").textContent,
       boxNow: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, boxStart: window.__boxAtStart,
       frames: [...document.querySelectorAll("#bg-grid .bg-card__frame")].slice(0, 5).map((f) => f.getBoundingClientRect().height),
       selectHidden: (() => { const s = document.getElementById("pref-background"); return s.getAttribute("aria-hidden") === "true" && s.tabIndex === -1; })(),
@@ -795,7 +800,7 @@ if (!BASE) {
     chk(st.cards === N + 2 && st.own === "own" && st.none === "", `scrolled near, the grid holds Your picture and None first, and every museum picture (${st.cards} cards)`);
     chk(JSON.stringify(st.headings) === JSON.stringify([...B.BACKGROUND_GROUPS.map((g) => g.name), "Space"]), "the pictures are grouped by kind, under headings, and Space follows them", st.headings.join(" | "));
     chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
-    chk(st.hint.includes(`${N} to choose from`), "the hint's count is the number of pictures", st.hint);
+    chk(said("pref-background").includes("{pictures} to choose from") && /one of \{\{ backgrounds\.length \}\}/.test(fs.readFileSync(new URL("../src/_includes/partials/guide/settings.md", import.meta.url), "utf8")), "the guide counts the pictures from the data, and Search still knows the row by what it said");
     chk(st.selectHidden, "the select behind the grid is hidden from screen readers and from Tab");
     chk(st.boxStart > 0 && Math.abs(st.boxStart - early.box) < 1 && Math.abs(st.boxStart - st.boxNow) < 1 && st.frames.every((h) => h > 20), "the grid's box keeps its size before and after its cards are drawn, and each card has its shape before its thumbnail loads, so nothing shifts", `${st.boxStart} ${early.box} ${st.boxNow} ${st.frames.join(",")}`);
     await page.waitForTimeout(800);
@@ -921,7 +926,7 @@ if (!BASE) {
     await settled(page);
     const coverReq = () => requests.filter((u) => /\/data\/cover-|\/assets\/img\/covers\//.test(u)).map((u) => new URL(u).pathname);
     chk(coverReq().length === 0, "while the picker is out of sight, nothing of the covers is fetched", coverReq().join(" "));
-    await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
     await page.waitForFunction((n) => document.querySelectorAll("#bg-grid .bg-card--cover").length === n, total, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(500);
     const st = await page.evaluate(() => {
@@ -1056,7 +1061,7 @@ if (!BASE) {
     const spaceReq = () => requests.filter((u) => u.includes("/assets/img/space/")).map((u) => new URL(u).pathname);
     await page.goto(BASE + "/settings/");
     await settled(page);
-    await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
     await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card--space").length > 0, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
     chk(spaceReq().length === 0, "while the Space group is out of the grid's view, none of its sheets or pictures loads", spaceReq().join(" "));
@@ -1071,12 +1076,11 @@ if (!BASE) {
         cards: list ? list.querySelectorAll(".bg-card--space").length : 0,
         between: all.slice(0, firstSpace).every((c) => !c.classList.contains("bg-card--cover")) && all.slice(firstSpace, lastSpace + 1).every((c) => c.classList.contains("bg-card--space")),
         options: [...document.querySelectorAll('#pref-background optgroup[label="Space"] option')].length,
-        hint: document.getElementById("pref-background-hint").textContent,
       };
     });
     chk(st.heading === "Space" && st.labelled && st.cards === SN && st.between, `the picker has a Space group, after the museum's kinds and before the covers, with all ${SN} pictures`, JSON.stringify(st));
     chk(st.options === SN, "the hidden select holds an option for each, so the page's Reset and search know them", st.options);
-    chk(st.hint.includes(`${SN} pictures of space`), "the hint counts them", st.hint);
+    chk(said("pref-background").includes("{space} pictures of space"), "Search knows the row by the pictures of space too");
     /* Scroll to Space: its sheets load, a sheet for many cards, and never a full picture. */
     await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const c = b.querySelector(".bg-card--space"); b.scrollTop = c.offsetTop - b.offsetTop - 30; });
     await page.waitForTimeout(800);
@@ -1183,10 +1187,11 @@ if (!BASE) {
     await settled(page);
     const row = await page.evaluate(() => {
       const sel = document.getElementById("pref-randomBackground");
-      return sel && { value: sel.value, opts: [...sel.options].map((o) => o.value), hint: document.getElementById("pref-randomBackground-hint").textContent, label: document.querySelector('label[for="pref-randomBackground"]').textContent };
+      return sel && { value: sel.value, opts: [...sel.options].map((o) => o.value), hint: "", label: document.querySelector('label[for="pref-randomBackground"]').textContent };
     });
     chk(!!row && row.value === "off" && row.label === "Random picture after each run", "Settings has Random picture after each run beside the picture, and it starts off", JSON.stringify(row && { value: row.value, label: row.label }));
     chk(!!row && JSON.stringify(row.opts) === JSON.stringify(["off", "any", "light", "dark", "space", "covers", "everything", ...B.BACKGROUND_GROUPS.map((g) => "kind:" + g.id)]), "its choices are Off, Any picture, a light or a dark picture, a space picture, a cover, any picture or cover, and each kind", row && row.opts.join(" "));
+    if (row) row.hint = said("pref-randomBackground");
     chk(!!row && /the Space pictures join in only with A space picture/.test(row.hint), "its hint says Any picture leaves the Space pictures out", row && row.hint);
     chk(!!row && /the covers join in only with A cover or Any picture or cover/.test(row.hint), "its hint says Any picture leaves the covers out", row && row.hint);
     chk(!!row && /picked at random from this set/.test(row.hint) && /dimming and blur stay/.test(row.hint), "its hint says what happens, and that the dimming and blur stay", row && row.hint);
@@ -1331,7 +1336,8 @@ if (!BASE) {
     chk(med.dim === "0.88" && med.halo === "none", "under Medium there is no halo", JSON.stringify(med));
     await page.goto(BASE + "/settings/");
     await settled(page);
-    const hint = await page.evaluate(() => ({ text: document.getElementById("pref-backgroundDim-hint").textContent, opts: [...document.getElementById("pref-backgroundDim").options].map((o) => o.value) }));
+    const hint = await page.evaluate(() => ({ text: "", opts: [...document.getElementById("pref-backgroundDim").options].map((o) => o.value) }));
+    hint.text = said("pref-backgroundDim");
     chk(/None shows the picture at full strength/.test(hint.text) && /At Strong, Medium and Light/.test(hint.text), "the Dimming hint names None and says what it does", hint.text);
     chk(JSON.stringify(hint.opts) === JSON.stringify(B.DIM_LEVELS.map((d) => d.id)), "the Dimming choices are Strong, Medium, Light and None", hint.opts.join(" "));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
