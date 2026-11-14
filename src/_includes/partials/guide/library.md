@@ -55,7 +55,7 @@ A paragraph with a skipped part is not marked typed, a poem or parable with one 
 
 The [first lines](/first-lines/) page gives the first sentence of {{ bookLines[0].rows.length | num }} of the books, and the [last lines](/last-lines/) page the last sentence of {{ bookLines[1].rows.length | num }}. Each is taken from the book's first or last paragraph as the text stands here, so a few are an epigraph or a heading, and a last line may give the ending away.
 
-Plays and books of verse are left out, and so is a preface, an introduction, an appendix or a page of notes. Search the lines, titles and authors, filter by genre or length, or press Random. A line opens the paragraph it belongs to, ready to type, and the run counts toward the book.
+Plays and books of verse are left out, and so is a preface, an introduction, an appendix or a page of notes. A line opens the paragraph it belongs to, ready to type, and the run counts toward the book.
 
 ### Today's picks
 
