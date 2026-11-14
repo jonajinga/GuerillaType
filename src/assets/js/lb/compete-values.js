@@ -19,7 +19,7 @@
    forth does not ask again. */
 
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
-import { dailyBoardFor, boardSpec } from "../engine/ranked.js";
+import { boardFor, boardSpec, periodOf } from "../engine/ranked.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -30,13 +30,14 @@ let skew = 0;       // the service's clock minus this device's, in ms
 let timer = 0;
 
 const isDaily = (b) => !!(boardSpec(b) && boardSpec(b).daily);
-/* "daily" in an address means the daily board in the language last
-   chosen on the leaderboards page. */
+/* A board in an address means that board in the language last chosen
+   in the leaderboards' Filters (release 31: every test has a board in
+   every language; "daily" is the daily board). */
 function resolve(b) {
-  if (b !== "daily") return b;
+  if (b === "year" || !boardSpec(b) || boardSpec(b).lang) return b;
   let l = null;
   try { l = localStorage.getItem("tt:lb-lang"); } catch {}
-  return dailyBoardFor(l);
+  return boardFor(boardSpec(b).daily ? "daily" : b, l);
 }
 
 /* What a row asks for, from its address. */
@@ -79,7 +80,14 @@ async function places(who, boards) {
   const out = {};
   await Promise.all(boards.map(async (b) => {
     try {
-      const d = await lb.getBoard(b);
+      /* A test's board opens on this week, so its place is this
+         week's; a service from before release 31 has only all time. */
+      const week = boardSpec(b).windowed ? periodOf("week", Date.now() + skew) : undefined;
+      let d;
+      try { d = await lb.getBoard(b, { period: week }); } catch (err) {
+        if (!week || !err || err.code !== "bad_period") throw err;
+        d = await lb.getBoard(b);
+      }
       const t = Date.parse(d.now);
       if (Number.isFinite(t)) skew = t - Date.now();
       out[b] = d.me ? { rank: d.me.rank, total: Number(d.total) || 0 } : { rank: null };

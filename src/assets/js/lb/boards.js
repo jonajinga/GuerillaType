@@ -16,7 +16,7 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS } from "../engine/ranked.js";
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, windowOf, periodOf, periodStart, boardTest, boardLang } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
@@ -40,11 +40,55 @@ const NAMES = {
 /* "English", "Polish": the language of a daily board. */
 export const dailyLanguage = (board) => (board === "daily" ? "English" : RANKED_LANG_NAMES[String(board).replace(/^daily-/, "")] || "");
 
+/* "Polish": the language of any board ("English" for one that names none). */
+export const boardLanguage = (board) => {
+  const l = boardLang(board);
+  return l === "en" ? "English" : RANKED_LANG_NAMES[l] || "";
+};
+
 export function boardName(board, form = "long") {
   if (/^daily-/.test(String(board)) && boardSpec(board)) return form === "short" ? "Daily" : `Daily 50 words, ${dailyLanguage(board)}`;
+  /* A test in another language: "60-second test, Polish". */
+  const spec = boardSpec(board);
+  if (spec && spec.test && spec.lang) {
+    const n = NAMES[spec.test];
+    return form === "short" ? n.short : `${n.long}, ${boardLanguage(board)}`;
+  }
   const n = NAMES[board];
   return n ? n[form] || n.long : String(board || "");
 }
+
+/* ── Windows, in words (release 31) ────────────────────────────────
+   The names in the Filters sheet, and the name of the period on
+   screen: "This week" while it runs, "Week of November 2" once it has
+   closed. */
+export const WINDOW_NAMES = { week: "This week", month: "This month", season: "This season", all: "All time" };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function periodName(period, now = Date.now()) {
+  const win = windowOf(period);
+  if (win === "all") return "All time";
+  if (win === "day") return longDate(period);
+  if (win === "year") return period;
+  if (win && periodOf(win, now) === period) return WINDOW_NAMES[win];
+  const start = periodStart(period);
+  if (start == null) return "";
+  const d = new Date(start);
+  const m = d.getUTCMonth(), y = d.getUTCFullYear();
+  if (win === "week") return `Week of ${MONTHS[m]} ${d.getUTCDate()}${y === new Date(now).getUTCFullYear() ? "" : `, ${y}`}`;
+  if (win === "month") return `${MONTHS[m]} ${y}`;
+  if (win === "season") return `${MONTHS[m]} to ${MONTHS[m + 2]} ${y}`;
+  return "";
+}
+/* "this week's board", "the November 2026 board": a period inside a sentence. */
+export function periodPhrase(period, now = Date.now()) {
+  const win = windowOf(period);
+  if (win === "all") return "the all-time board";
+  if (win === "day") return periodOf("day", now) === period ? "today's board" : `the board of ${longDate(period)}`;
+  if (win && periodOf(win, now) === period) return `this ${win}'s board`;
+  if (win === "week") return `the board of the ${periodName(period, now).replace(/^Week/, "week")}`;
+  return `the ${periodName(period, now)} board`;
+}
+export { boardTest };
 
 export const isBoard = (b) => !!boardSpec(b);
 
@@ -98,7 +142,7 @@ const REASONS = {
   skip: "part of its text was skipped. Ranked runs type every word.",
   overrun: "keys were typed after the run was over.",
   overtime: "keys were typed after the bell.",
-  accuracy: "accuracy was under 75%.",
+  accuracy: "accuracy was under 95%. A ranked run needs 95% or better.",
   speed: "it was faster than 250 wpm, which the boards do not accept.",
   empty: "nothing was typed.",
   too_long: "its keystroke record is longer than any real run of this board.",
@@ -124,6 +168,7 @@ export function errorText(err) {
     case "unauthenticated": return "You are signed out. Sign in again to use the leaderboards.";
     case "not_found": return "That entry is no longer on the board.";
     case "self": return "That is your own entry.";
+    case "no_board": case "bad_board": return "That board is not open yet.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }

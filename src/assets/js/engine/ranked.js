@@ -16,6 +16,7 @@ import { mulberry32, shuffle } from "../util/rng.js";
 import { RANKED_WORDS } from "./ranked-words.js";
 import { RANKED_LANGS } from "./ranked-words/langs.js";
 import { YEAR_TEXTS } from "./ranked-year-texts.js";
+import { ALL_REGISTRY } from "./layout-registry.js";
 
 /* Release 22 (plans/leaderboards.md, sections 10 and 11): a daily board
    for each language the site shows with a 1,000-word list, "daily-<code>",
@@ -30,6 +31,14 @@ import { YEAR_TEXTS } from "./ranked-year-texts.js";
    browser only the one a run needs (pages/ranked-run.js). */
 /** @type {Record<string, readonly string[]>} */
 const WORDS = { en: RANKED_WORDS };
+/* The quote boards' frozen quotes, { short, medium, long }, registered
+   the same way (ranked-quotes.js): the account service registers them,
+   the browser only for a quote run. */
+let QUOTES = {};
+export function useRankedQuotes(q) {
+  if (q && typeof q === "object") QUOTES = q;
+}
+export const hasRankedQuotes = () => !!(QUOTES.short && QUOTES.short.length);
 export function useRankedWords(lang, list) {
   if (typeof lang === "string" && Array.isArray(list) && list.length) WORDS[lang] = list;
 }
@@ -44,18 +53,93 @@ export const RANKED_LIST_VERSION = 1;
    words    how many words of text. Time boards get far more than anyone
             can type in the time (250 wpm for 60 s is 250 words).
    daily    the seed is the UTC date, so everyone types the same text
-            that day; its period is that date. */
-export const BOARDS = Object.freeze({
-  "time-15": Object.freeze({ id: "time-15", mode: "time", duration: 15, words: 400, daily: false }),
-  "time-60": Object.freeze({ id: "time-60", mode: "time", duration: 60, words: 400, daily: false }),
-  "words-50": Object.freeze({ id: "words-50", mode: "words", duration: 0, words: 50, daily: false }),
-  "daily": Object.freeze({ id: "daily", mode: "words", duration: 0, words: 50, daily: true }),
-  ...Object.fromEntries(RANKED_LANGS.map((c) => [`daily-${c}`, Object.freeze({ id: `daily-${c}`, mode: "words", duration: 0, words: 50, daily: true, lang: c })])),
-  "year": Object.freeze({ id: "year", mode: "words", duration: 0, words: 0, daily: false, yearly: true }),
+            that day; its period is that date.
+   weekly   the same for the ISO week (release 31); its period is the week.
+   yearly   the text of the year; its period is the year.
+   windowed a test whose text is fresh on every run, kept in four
+            windows: this week, this month, this season, all time.
+   decor    "pn": punctuation and numbers are added to the words.
+   list     "code": the code list; "quote": a quote of `bucket` length,
+            picked by the seed from a frozen list (ranked-quotes.js).
+   ttlMin   how long a ticket lasts, in minutes: ten, or more for a
+            long run, which must fit inside it.
+
+   Release 31 (plans/boards.md, L4, and the owner's "More ranked runs"
+   of 14 November 2026): every test has a board in every language where
+   that makes sense. "time-15" is English; "time-15-pl" is the same test
+   on the Polish words. Quotes are English, as the site's quotes are;
+   the code run is its own list. */
+const T = (mode, n, extra = {}) => Object.freeze({
+  mode, duration: mode === "time" ? n : 0,
+  /* Enough words that 250 wpm never runs out, and never fewer than the
+     400 the first two time boards were built with (their proofs replay
+     against these texts). */
+  words: mode === "time" ? Math.max(400, Math.ceil((n / 60) * 250 * 1.05)) : n,
+  ...extra,
 });
+export const TESTS = Object.freeze({
+  "time-15": T("time", 15),
+  "time-30": T("time", 30),
+  "time-60": T("time", 60),
+  "time-120": T("time", 120, { ttlMin: 13 }),
+  "time-300": T("time", 300, { ttlMin: 16 }),
+  "time-600": T("time", 600, { ttlMin: 21 }),
+  "words-10": T("words", 10),
+  "words-25": T("words", 25),
+  "words-50": T("words", 50),
+  "words-100": T("words", 100, { ttlMin: 15 }),
+  "words-200": T("words", 200, { ttlMin: 25 }),
+  "words-500": T("words", 500, { ttlMin: 45 }),
+  "quote-short": T("words", 0, { list: "quote", bucket: "short", english: true }),
+  "quote-medium": T("words", 0, { list: "quote", bucket: "medium", english: true }),
+  "quote-long": T("words", 0, { list: "quote", bucket: "long", english: true, ttlMin: 15 }),
+  "daily": T("words", 50, { fixed: "day" }),
+  "weekly": T("words", 100, { fixed: "week", decor: "pn", ttlMin: 15 }),
+  "year": T("words", 0, { fixed: "year", english: true }),
+  "time-60-pn": T("time", 60, { decor: "pn" }),
+  "time-60-code": T("time", 60, { list: "code", english: true }),
+});
+/* The longest a ticket lasts, for the sweep of unspent ones. */
+export const MAX_TTL_MIN = Math.max(10, ...Object.values(TESTS).map((t) => t.ttlMin || 10));
+
+function specOf(test, lang) {
+  const t = TESTS[test];
+  /* "daily" keeps its old id, and "daily-pl" its: a language goes after
+     the test's name, as it does for every board. */
+  const id = lang ? `${test}-${lang}` : test;
+  return [id, Object.freeze({
+    id, test, mode: t.mode, duration: t.duration, words: t.words,
+    daily: t.fixed === "day", weekly: t.fixed === "week", yearly: t.fixed === "year",
+    windowed: !t.fixed,
+    ...(t.decor ? { decor: t.decor } : {}),
+    ...(t.list ? { list: t.list } : {}),
+    ...(t.bucket ? { bucket: t.bucket } : {}),
+    ...(lang ? { lang } : {}),
+    ttlMin: t.ttlMin || 10,
+  })];
+}
+export const BOARDS = Object.freeze(Object.fromEntries(Object.entries(TESTS).flatMap(([test, t]) => [
+  specOf(test, null),
+  ...(t.english ? [] : RANKED_LANGS.map((c) => specOf(test, c))),
+])));
 export { RANKED_LANGS };
 /* The board of a language's daily text: "daily" for English. */
-export const dailyBoardFor = (lang) => (lang && lang !== "en" && RANKED_LANGS.includes(lang) ? `daily-${lang}` : "daily");
+export const dailyBoardFor = (lang) => boardFor("daily", lang);
+/* The board of a test in a language: "time-15" for English,
+   "time-15-pl" for Polish; the test itself where it has no languages. */
+export function boardFor(test, lang) {
+  if (!TESTS[test]) return test;
+  if (TESTS[test].english) return test;
+  return lang && lang !== "en" && RANKED_LANGS.includes(lang) ? `${test}-${lang}` : test;
+}
+/* Does this test have a board in each language? */
+export const testHasLanguages = (test) => !!TESTS[test] && !TESTS[test].english;
+/* How long a board's ticket lasts, in ms. */
+export const ticketTtlMs = (board) => ((boardSpec(board) || {}).ttlMin || 10) * 60000;
+/* The test a board is of ("time-15" for "time-15-pl"; "daily" for every
+   daily board) and its language ("en" when it names none). */
+export const boardTest = (board) => { const s = boardSpec(board); return s ? s.test : null; };
+export const boardLang = (board) => { const s = boardSpec(board); return (s && s.lang) || "en"; };
 
 export const BOARD_IDS = Object.freeze(Object.keys(BOARDS));
 
@@ -88,8 +172,113 @@ export function periodFor(board, ms) {
   const spec = boardSpec(board);
   if (!spec) return null;
   if (spec.yearly) return utcDay(ms).slice(0, 4);
+  if (spec.weekly) return periodOf("week", ms);
   return spec.daily ? utcDay(ms) : "all";
 }
+
+/* ── Windows (release 31; plans/boards.md, L2 and L3) ──────────────
+   A test's board is kept four times over: this week, this month, this
+   season and all time. Weeks run from Monday, seasons are the calendar
+   quarters, and every window turns over at 00:00 UTC, as the daily
+   boards do. A period names its window by its shape:
+     "all"          all time
+     "2026-W46"     an ISO week (Monday to Sunday, UTC)
+     "2026-11"      a month
+     "2026-Q4"      a season, a calendar quarter
+     "2026-11-14"   a day (the daily boards)
+     "2026"         a year (the text of the year) */
+export const WINDOWS = Object.freeze(["week", "month", "season", "all"]);
+const DAY = 86400000;
+const pad2 = (n) => String(n).padStart(2, "0");
+/* The Monday 00:00 UTC on or before `ms`. 1970-01-01 was a Thursday. */
+function mondayOf(ms) {
+  const d = Math.floor(ms / DAY);
+  return (d - ((d + 3) % 7)) * DAY;
+}
+export function windowOf(period) {
+  const p = String(period || "");
+  if (p === "all") return "all";
+  if (/^\d{4}-W\d{2}$/.test(p)) return "week";
+  if (/^\d{4}-Q[1-4]$/.test(p)) return "season";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(p)) return "day";
+  if (/^\d{4}-\d{2}$/.test(p)) return "month";
+  if (/^\d{4}$/.test(p)) return "year";
+  return null;
+}
+/* The period of a window that holds the moment `ms`. */
+export function periodOf(win, ms) {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  switch (win) {
+    case "all": return "all";
+    case "day": return utcDay(ms);
+    case "month": return `${y}-${pad2(d.getUTCMonth() + 1)}`;
+    case "season": return `${y}-Q${Math.floor(d.getUTCMonth() / 3) + 1}`;
+    case "year": return String(y);
+    case "week": {
+      const thu = mondayOf(ms) + 3 * DAY;
+      const iy = new Date(thu).getUTCFullYear();
+      return `${iy}-W${pad2(Math.floor((thu - Date.UTC(iy, 0, 1)) / DAY / 7) + 1)}`;
+    }
+    default: return null;
+  }
+}
+/* When a period begins, in ms; null for "all" or a period that is not one. */
+export function periodStart(period) {
+  const p = String(period || "");
+  const win = windowOf(p);
+  const y = Number(p.slice(0, 4));
+  switch (win) {
+    case "day": return Date.parse(`${p}T00:00:00Z`);
+    case "month": return Date.UTC(y, Number(p.slice(5, 7)) - 1, 1);
+    case "season": return Date.UTC(y, (Number(p.slice(6)) - 1) * 3, 1);
+    case "year": return Date.UTC(y, 0, 1);
+    case "week": {
+      const w = Number(p.slice(6));
+      if (w < 1 || w > 53) return null;
+      const start = mondayOf(Date.UTC(y, 0, 4)) + (w - 1) * 7 * DAY;
+      return periodOf("week", start) === p ? start : null;
+    }
+    default: return null;
+  }
+}
+/* The period `n` steps after `period` in its own window (n < 0: before). */
+export function shiftPeriod(period, n) {
+  const win = windowOf(period);
+  const start = periodStart(period);
+  if (start == null) return null;
+  const d = new Date(start);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth();
+  switch (win) {
+    case "day": return periodOf("day", start + n * DAY);
+    case "week": return periodOf("week", start + n * 7 * DAY);
+    case "month": return periodOf("month", Date.UTC(y, m + n, 1));
+    case "season": return periodOf("season", Date.UTC(y, m + 3 * n, 1));
+    case "year": return String(y + n);
+    default: return null;
+  }
+}
+/* When a period ends, which is when the next begins; null for "all". */
+export const periodEnd = (period) => { const n = shiftPeriod(period, 1); return n == null ? null : periodStart(n); };
+
+/* Every period a run started at `ms` counts toward on its board: a
+   test's four windows, the daily board's day, the year's board's year. */
+export function periodsFor(board, ms) {
+  const spec = boardSpec(board);
+  if (!spec) return [];
+  if (spec.windowed) return WINDOWS.map((w) => periodOf(w, ms));
+  return [periodFor(board, ms)];
+}
+
+/* ── Layouts (release 31; plans/boards.md, L5) ─────────────────────
+   A run's layout is the keyboard layout setting it was typed with. It
+   shows on the entry and makes a board for each layout. The server
+   cannot check it, so it only takes an id from the site's own list,
+   never words. */
+export const RANKED_LAYOUTS = Object.freeze(ALL_REGISTRY.map((l) => l.id));
+const LAYOUT_NAMES = Object.fromEntries(ALL_REGISTRY.map((l) => [l.id, l.name]));
+export const isRankedLayout = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(LAYOUT_NAMES, id);
+export const layoutName = (id) => (isRankedLayout(id) ? LAYOUT_NAMES[id] : "");
 
 /* FNV-1a, 32 bit. Turns the date into the daily seed. */
 function fnv1a(str) {
@@ -104,6 +293,11 @@ function fnv1a(str) {
 /* The daily board's seed for a UTC date ("YYYY-MM-DD"). */
 export function dailySeed(day) {
   return fnv1a("guerillatype-daily-v1:" + String(day));
+}
+
+/* The weekly challenge's seed for an ISO week ("2026-W46"). */
+export function weeklySeed(week) {
+  return fnv1a("guerillatype-weekly-v1:" + String(week));
 }
 
 /* Is `seed` a usable seed: an integer in [0, 2^32). */
@@ -123,18 +317,55 @@ export function rankedWords(board, seed) {
     if (!t) throw new Error("no text for the year " + seed);
     return String(t.text).split(" ");
   }
-  const RANKED_WORDS = WORDS[spec.lang || "en"];
-  if (!RANKED_WORDS) throw new Error("the words of " + spec.lang + " are not loaded");
+  /* A quote board: the seed picks one quote of the length. */
+  if (spec.list === "quote") {
+    const list = QUOTES[spec.bucket];
+    if (!list || !list.length) throw new Error("the ranked quotes are not loaded");
+    return String(list[seed % list.length].text).split(" ");
+  }
+  const key = spec.list === "code" ? "code" : spec.lang || "en";
+  const RANKED_WORDS = WORDS[key];
+  if (!RANKED_WORDS) throw new Error("the words of " + key + " are not loaded");
   const rng = mulberry32(seed >>> 0);
   const out = [];
-  /* A fresh shuffle per pass, so a board longer than the list (none is
-     today) still never repeats a word inside one pass. */
+  /* A fresh shuffle per pass, so a board longer than the list still
+     never repeats a word inside one pass. */
   while (out.length < spec.words) {
     const pass = shuffle(RANKED_WORDS, rng);
     for (const w of pass) {
       if (out.length >= spec.words) break;
       out.push(w);
     }
+  }
+  return spec.decor === "pn" ? decorate(out, rng) : out;
+}
+
+/* Punctuation and numbers, drawn from the same generator after the
+   words, so the server and the browser build the same text: a number
+   in place of about one word in ten, sentences of a few words with a
+   capital at the start and a full stop, question mark or exclamation
+   mark at the end, and now and then a comma, a colon or a semicolon
+   after a word. Written for the ranked runs; it is not the practice
+   page's own punctuation, which may change, while a board's text may
+   not. */
+function decorate(words, rng) {
+  const out = [];
+  let start = true;
+  for (let i = 0; i < words.length; i++) {
+    let w = rng() < 0.1 ? String(Math.floor(rng() * (rng() < 0.5 ? 100 : 10000))) : words[i];
+    if (start) w = w.charAt(0).toUpperCase() + w.slice(1);
+    start = false;
+    const last = i === words.length - 1;
+    const r = rng();
+    if (last || r < 0.1) {
+      const e = rng();
+      w += e < 0.8 ? "." : e < 0.9 ? "?" : "!";
+      start = true;
+    } else if (r < 0.2) {
+      const e = rng();
+      w += e < 0.8 ? "," : e < 0.9 ? ";" : ":";
+    }
+    out.push(w);
   }
   return out;
 }
@@ -149,4 +380,4 @@ export function rankedText(board, seed) {
 export const yearSeed = (year) => Number(year);
 export const yearText = (year) => YEAR_TEXTS[String(year)] || null;
 
-export default { BOARDS, BOARD_IDS, RANKED_PREFS, boardSpec, periodFor, utcDay, dailySeed, isSeed, rankedWords, rankedText };
+export default { BOARDS, BOARD_IDS, RANKED_PREFS, boardSpec, periodFor, utcDay, dailySeed, weeklySeed, isSeed, rankedWords, rankedText };

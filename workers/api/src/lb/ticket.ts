@@ -1,7 +1,7 @@
 import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } from "../crypto.js";
 import { HttpError } from "../http.js";
 import { secretOf } from "../auth/state.js";
-import { boardSpec, dailySeed, periodFor, yearSeed } from "../../../../src/assets/js/engine/ranked.js";
+import { MAX_TTL_MIN, boardSpec, dailySeed, periodFor, ticketTtlMs, weeklySeed, yearSeed } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
 /* Leaderboard tickets.
@@ -20,7 +20,11 @@ import type { Env } from "../env.js";
    of the same ticket finds nothing to delete. Unspent rows are swept
    hourly once they have expired (src/sweep.ts). */
 
-export const TICKET_TTL_MS = 10 * 60 * 1000;
+/* A ticket lasts ten minutes, or longer for a board whose run takes
+   longer (engine/ranked.js ttlMin: a 10-minute run gets 21). The sweep
+   waits for the longest. */
+export const TICKET_TTL_MS = MAX_TTL_MIN * 60 * 1000;
+export { ticketTtlMs };
 const DOMAIN = "lb-ticket.v1.";
 
 export interface TicketPayload {
@@ -52,7 +56,7 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
     u: userId,
     b: board,
     /* The year's board types the year's passage: its seed is the year. */
-    s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : randomSeed(),
+    s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : spec.weekly ? weeklySeed(period) : randomSeed(),
     i: nowMs,
   };
   const body = b64urlText(JSON.stringify(payload));
@@ -68,7 +72,7 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
       board,
       period,
       issuedAt: new Date(nowMs).toISOString(),
-      expiresAt: new Date(nowMs + TICKET_TTL_MS).toISOString(),
+      expiresAt: new Date(nowMs + ticketTtlMs(board)).toISOString(),
     },
   };
 }

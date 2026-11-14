@@ -105,6 +105,11 @@ console.log("\nB. the word lists");
     if (hits.length) rbad.push(`${file}: ${few(hits, 4)}`);
   }
   chk(rn >= 40 && rbad.length === 0, `no daily board's word copy holds a blocked word, by its language (${rn} languages)`, few(rbad, 4));
+  {
+    const code = (await import(pathToFileURL(join(rdir, "code.js")).href)).default;
+    const hits = code.flatMap((w) => f.blockedIn(w));
+    chk(hits.length === 0, "the code board's word copy holds no blocked word", few(hits, 4));
+  }
 }
 
 console.log("\nC. lessons, drills and challenges");
@@ -178,7 +183,10 @@ console.log("\nE. the site's own copy");
   /* The daily boards' word copies are word lists, checked by their own
      language under B; the year texts are passages, which the filter
      never touches. */
-  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js|ranked-year-texts\.js|ranked-words\/[a-z]{2,3}\.js|ranked-words\/all\.js)$/;
+  /* The quote boards' frozen quotes (release 31) are quotes, which the
+     filter never touches either; the code board's words are a word
+     list, checked under B. */
+  const EXEMPT = /(^|\/)(wordfilter(-langs)?\.js|lessons\.js|drills\.js|challenges\.js|story-boot\.js|ranked-words\.js|ranked-year-texts\.js|ranked-quotes\.js|ranked-words\/[a-z]{2,3}\.js|ranked-words\/code\.js|ranked-words\/all\.js)$/;
   const SKIP_DIRS = new Set(["vendor", "content", "data", "books", "img", "fonts"]);
   const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(p, out); } else out.push(p); } return out; };
   const bad = [];

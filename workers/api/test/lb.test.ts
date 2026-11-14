@@ -1,7 +1,8 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runSweep } from "../src/sweep.js";
-import { rankedText, utcDay, dailySeed } from "../../../src/assets/js/engine/ranked.js";
+import { rankedText, utcDay, dailySeed, periodOf, shiftPeriod, useRankedWords } from "../../../src/assets/js/engine/ranked.js";
+import PL_WORDS from "../../../src/assets/js/engine/ranked-words/pl.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url } from "../../../src/assets/js/share/codec.js";
 import { analyseRun } from "../../../src/assets/js/engine/metrics.js";
@@ -43,7 +44,7 @@ describe("POST /lb/ticket", () => {
     const { token, h } = await signIn();
     const cookieOnly = { Cookie: `__Host-gt_session=${token}`, Origin: "https://evil.example" };
     expect((await call("POST", "/lb/ticket", cookieOnly, { board: "time-15" })).status).toBe(403);
-    const bad = await call("POST", "/lb/ticket", h, { board: "time-30" });
+    const bad = await call("POST", "/lb/ticket", h, { board: "time-31" });
     expect(bad.status).toBe(400);
     expect((await bad.json<any>()).error).toBe("bad_board");
     const young = await signIn(3_600_000);
@@ -110,9 +111,9 @@ describe("tickets at submit", () => {
     expect(res.accepted).toBe(false);
   });
 
-  it("an unspent ticket is swept an hour after it expired; a fresh one is not", async () => {
+  it("an unspent ticket is swept once the longest ticket would have expired; a fresh one is not", async () => {
     const { u } = await signIn();
-    await ticketFor(u.id, "time-15", 11 * 60_000);
+    await ticketFor(u.id, "time-15", 46 * 60_000);
     await ticketFor(u.id, "time-15", 0);
     await runSweep(env);
     const { results } = await env.DB.prepare("SELECT issued_at FROM lb_tickets").all<any>();
@@ -134,9 +135,9 @@ describe("POST /lb/submit", () => {
     expect(out.period).toBe("all");
     expect(Math.abs(out.best.wpm - s.body.claimed.wpm)).toBeLessThan(0.01);
     expect(out.computed.wpm).toBe(out.best.wpm);
-    const row = await env.DB.prepare("SELECT * FROM lb_entries WHERE user_id = ?").bind(u.id).first<any>();
+    const row = await env.DB.prepare("SELECT * FROM lb_entries WHERE user_id = ? AND period = 'all'").bind(u.id).first<any>();
     expect(row.seed).toBe(s.t.seed);
-    expect(row.proof_key).toBe(`u/${u.id}/lb/words-50/all/${s.t.nonce}.bin`);
+    expect(row.proof_key).toBe(`u/${u.id}/lb/words-50/${s.t.nonce}.bin`);
     const obj = await env.SYNC.get(row.proof_key);
     expect(obj).not.toBeNull();
     expect(decodeLog(new Uint8Array(await obj!.arrayBuffer())).entries).toEqual(s.log);
@@ -283,9 +284,9 @@ describe("POST /lb/submit", () => {
     expect((await (await submit(h, { ...s3.body, log: pack(paused) })).json<any>()).reason).toBe("paused");
   });
 
-  it("refuses a body over 64 KB and one without the parts", async () => {
+  it("refuses a body over 256 KB and one without the parts", async () => {
     const { h } = await signIn();
-    const big = await submit(h, JSON.stringify({ ticket: "x", log: "A".repeat(70 * 1024), claimed: {} }));
+    const big = await submit(h, JSON.stringify({ ticket: "x", log: "A".repeat(260 * 1024), claimed: {} }));
     expect(big.status).toBe(413);
     expect((await submit(h, { ticket: "x" })).status).toBe(400);
   });
@@ -301,7 +302,7 @@ describe("POST /lb/submit", () => {
     };
     const first = await send(fastGap);
     expect(first.improved).toBe(true);
-    const firstKey = (await env.DB.prepare("SELECT proof_key FROM lb_entries WHERE user_id = ?").bind(u.id).first<any>()).proof_key;
+    const firstKey = (await env.DB.prepare("SELECT proof_key FROM lb_entries WHERE user_id = ? AND period = 'all'").bind(u.id).first<any>()).proof_key;
 
     const slower = await send(slowGap);
     expect(slower.accepted).toBe(true);
@@ -319,8 +320,10 @@ describe("POST /lb/submit", () => {
     listed = await env.SYNC.list({ prefix: `u/${u.id}/lb/` });
     expect(listed.objects).toHaveLength(1);
     expect(listed.objects[0]!.key).not.toBe(firstKey);
-    const rows = await env.DB.prepare("SELECT * FROM lb_entries WHERE user_id = ?").bind(u.id).all();
-    expect(rows.results).toHaveLength(1);
+    // One row in each of the four windows, all on the one proof.
+    const rows = await env.DB.prepare("SELECT * FROM lb_entries WHERE user_id = ?").bind(u.id).all<any>();
+    expect(rows.results).toHaveLength(4);
+    expect(new Set(rows.results.map((x) => x.proof_key))).toEqual(new Set([listed.objects[0]!.key]));
   });
 
   it("ranks against the board", async () => {
@@ -374,7 +377,7 @@ describe("GET /lb/:board", () => {
     expect(out.entries[1].public).toBe(false);
     expect(out.entries[2].proof).toBe(`/lb/time-60/proof/${encodeURIComponent(a.u.handle)}?period=all`);
     expect(out.entries[0].proof).toBeNull();
-    expect(Object.keys(out.entries[0]).sort()).toEqual(["acc", "at", "consistency", "handle", "ms", "proof", "public", "rank", "raw", "wpm"]);
+    expect(Object.keys(out.entries[0]).sort()).toEqual(["acc", "at", "consistency", "handle", "layout", "ms", "proof", "public", "rank", "raw", "wpm"]);
   });
 
   it("is private when signed in, and adds my entry and rank even outside the top 100", async () => {
@@ -469,10 +472,11 @@ describe("DELETE /lb/me", () => {
     expect((await env.SYNC.list({ prefix: `u/${me.u.id}/lb/` })).objects).toHaveLength(2);
     const r = await call("DELETE", "/lb/me", me.h);
     expect(r.status).toBe(200);
-    expect((await r.json<any>()).removed).toBe(2);
+    // Two runs on test boards, each kept in four windows.
+    expect((await r.json<any>()).removed).toBe(8);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(me.u.id).first<any>()).n).toBe(0);
     expect((await env.SYNC.list({ prefix: `u/${me.u.id}/lb/` })).objects).toHaveLength(0);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>()).n).toBe(1);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>()).n).toBe(4);
     expect((await env.SYNC.list({ prefix: `u/${other.u.id}/lb/` })).objects).toHaveLength(1);
     expect((await call("DELETE", "/lb/me", { Authorization: me.h.Authorization! })).status).toBe(200);
   });
@@ -520,3 +524,248 @@ describe("POST /lb/report", () => {
   });
 });
 
+
+/* Release 31: windows, a board for each language and layout, near me,
+   and the spread behind "faster than N%" (plans/boards.md, L1 to L10). */
+describe("release 31: windows, languages and layouts", () => {
+  const now = () => Date.now();
+  const week = () => periodOf("week", now())!;
+  const month = () => periodOf("month", now())!;
+  const season = () => periodOf("season", now())!;
+
+  it("keeps a test's run in this week, this month, this season and all time", async () => {
+    const { u, h } = await signIn();
+    const out = await (await submit(h, (await honestSubmission(u.id, "time-15")).body)).json<any>();
+    expect(out.accepted).toBe(true);
+    expect(out.period).toBe("all");
+    expect(out.windows.map((w: any) => [w.window, w.period, w.improved, w.rank])).toEqual([
+      ["week", week(), true, 1], ["month", month(), true, 1], ["season", season(), true, 1], ["all", "all", true, 1],
+    ]);
+    const rows = await env.DB.prepare("SELECT period FROM lb_entries WHERE user_id = ? ORDER BY period").bind(u.id).all<any>();
+    expect(rows.results.map((r) => r.period).sort()).toEqual(["all", month(), season(), week()].sort());
+    // The daily board keeps its day only.
+    const d = await (await submit(h, (await honestSubmission(u.id, "daily")).body)).json<any>();
+    expect(d.windows.map((w: any) => w.window)).toEqual(["day"]);
+  });
+
+  it("serves each window by its period, with the reset and the first period that has an entry", async () => {
+    const a = await signIn(), b = await signIn();
+    await putEntry(a.u.id, "time-60", week(), 80, new Date().toISOString());
+    await putEntry(b.u.id, "time-60", "all", 120, "2026-02-02T00:00:00.000Z");
+    await putEntry(b.u.id, "time-60", "2026-W10", 120, "2026-03-03T00:00:00.000Z");
+    const out = await (await call("GET", `/lb/time-60?period=${week()}`, anonHeaders())).json<any>();
+    expect(out.period).toBe(week());
+    expect(out.version).toBe(2);
+    expect(out.entries.map((e: any) => e.handle)).toEqual([a.u.handle]);
+    expect(out.first).toBe("2026-W10");
+    expect(Date.parse(out.resetsAt)).toBeGreaterThan(Date.now());
+    expect(new Date(out.resetsAt).getUTCDay()).toBe(1);   // a Monday
+    expect(out.resetsAt.slice(11)).toBe("00:00:00.000Z");
+    const closed = await (await call("GET", `/lb/time-60?period=${shiftPeriod(week(), -1)!}`, anonHeaders())).json<any>();
+    expect(closed.resetsAt).toBeNull();
+    expect((await (await call("GET", "/lb/time-60", anonHeaders())).json<any>()).period).toBe("all");
+    for (const bad of ["2026-W60", "2025-W10", shiftPeriod(week(), 1)!, "2026-13", "2026-Q5", "2026-11-14", "week"]) {
+      const r = await call("GET", `/lb/time-60?period=${bad}`, anonHeaders());
+      expect(r.status, String(bad)).toBe(400);
+    }
+    expect((await call("GET", `/lb/time-60?period=${month()}`, anonHeaders())).status).toBe(200);
+    expect((await call("GET", `/lb/time-60?period=${season()}`, anonHeaders())).status).toBe(200);
+  });
+
+  it("has a board for each test in each language, on that language's words", async () => {
+    useRankedWords("pl", PL_WORDS as string[]);
+    const { u, h } = await signIn();
+    const t = await (await call("POST", "/lb/ticket", h, { board: "words-50-pl" })).json<any>();
+    expect(t.board).toBe("words-50-pl");
+    const s = await honestSubmission(u.id, "words-50-pl");
+    expect(rankedText("words-50-pl", s.t.seed).split(" ").every((w) => (PL_WORDS as string[]).includes(w))).toBe(true);
+    const out = await (await submit(h, s.body)).json<any>();
+    expect(out.accepted).toBe(true);
+    const pl = await (await call("GET", `/lb/words-50-pl?period=${week()}`, anonHeaders())).json<any>();
+    expect(pl.entries.map((e: any) => e.handle)).toEqual([u.handle]);
+    const en = await (await call("GET", `/lb/words-50?period=${week()}`, anonHeaders())).json<any>();
+    expect(en.entries).toEqual([]);
+  });
+
+  it("states the run's layout on the entry and keeps a board for each layout", async () => {
+    const a = await signIn(), b = await signIn();
+    const sa = await honestSubmission(a.u.id, "words-50");
+    expect((await (await submit(a.h, { ...sa.body, layout: "dvorak" })).json<any>()).layout).toBe("dvorak");
+    const sb = await honestSubmission(b.u.id, "words-50", { seed: 9 });
+    await submit(b.h, { ...sb.body, layout: "qwerty" });
+    const all = await (await call("GET", `/lb/words-50?period=${week()}`, anonHeaders())).json<any>();
+    expect(all.entries.map((e: any) => e.layout).sort()).toEqual(["dvorak", "qwerty"]);
+    const dv = await (await call("GET", `/lb/words-50?period=${week()}&layout=dvorak`, anonHeaders())).json<any>();
+    expect(dv.layout).toBe("dvorak");
+    expect(dv.entries.map((e: any) => [e.handle, e.layout])).toEqual([[a.u.handle, "dvorak"]]);
+    expect(dv.entries[0].proof).toBe(`/lb/words-50/proof/${encodeURIComponent(a.u.handle)}?period=${encodeURIComponent(week())}&layout=dvorak`);
+    const p = await call("GET", dv.entries[0].proof, anonHeaders());
+    expect(p.status).toBe(200);
+    expect((await p.json<any>()).layout).toBe("dvorak");
+    // A layout is an id from the site's list, never words.
+    expect((await call("GET", "/lb/words-50?layout=my%20own", anonHeaders())).status).toBe(400);
+    const sc = await honestSubmission(a.u.id, "time-15");
+    expect((await (await submit(a.h, { ...sc.body, layout: "<b>hi</b>" })).json<any>()).layout).toBe("");
+    // A slower run on another layout still makes that layout's board,
+    // and the board itself keeps the faster one; the proofs both stay.
+    const slow = await ticketFor(a.u.id, "words-50");
+    const log = typeRun(rankedText("words-50", slow.seed), "words-50", { gap: (r) => 200 + Math.floor(r() * 120) });
+    const res = await (await submit(a.h, { ticket: slow.ticket, log: pack(log), claimed: claimFor(log, "words-50", slow.seed), layout: "colemak" })).json<any>();
+    expect(res.accepted).toBe(true);
+    expect(res.improved).toBe(false);
+    const cm = await (await call("GET", `/lb/words-50?period=all&layout=colemak`, anonHeaders())).json<any>();
+    expect(cm.entries.map((e: any) => e.handle)).toEqual([a.u.handle]);
+    expect((await (await call("GET", `/lb/words-50?period=all`, anonHeaders())).json<any>()).entries.find((e: any) => e.handle === a.u.handle).layout).toBe("dvorak");
+    const keys = (await env.SYNC.list({ prefix: `u/${a.u.id}/lb/words-50/` })).objects;
+    expect(keys).toHaveLength(2);
+    // The public profile's verified bests leave the layout boards out.
+    const prof = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ? AND period = 'all' AND board NOT LIKE '%~%'").bind(a.u.id).first<any>();
+    expect(prof.n).toBe(2);
+  });
+
+  it("lists the five places above mine and the five below with near=1", async () => {
+    const me = await signIn();
+    const others = [];
+    for (let i = 0; i < 30; i++) {
+      const o = await signIn();
+      others.push(o);
+      await putEntry(o.u.id, "time-15", "all", 200 - i, "2026-02-01T00:00:00.000Z");
+    }
+    await putEntry(me.u.id, "time-15", "all", 180.5, "2026-02-01T00:00:00.000Z");   // 21st
+    const out = await (await call("GET", "/lb/time-15?period=all&near=1", me.h)).json<any>();
+    expect(out.near).toBe(true);
+    expect(out.me.rank).toBe(21);
+    expect(out.entries.map((e: any) => e.rank)).toEqual([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
+    expect(out.entries[5].handle).toBe(me.u.handle);
+    // Signed out, or not on the board, near=1 is the top of the board.
+    const anon = await (await call("GET", "/lb/time-15?period=all&near=1", anonHeaders())).json<any>();
+    expect(anon.near).toBe(false);
+    expect(anon.entries[0].rank).toBe(1);
+  });
+
+  it("gives the spread of speeds without anyone in it, and only from ten entries", async () => {
+    for (let i = 0; i < 9; i++) await putEntry((await signIn()).u.id, "time-60", "all", 50 + i * 10.4, "2026-02-01T00:00:00.000Z");
+    const few = await call("GET", "/lb/time-60/spread?period=all", anonHeaders());
+    expect(few.status).toBe(200);
+    expect(few.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(await few.json<any>()).toEqual({ board: "time-60", period: "all", layout: null, total: 9, bands: [] });
+    await putEntry((await signIn()).u.id, "time-60", "all", 50.9, "2026-02-01T00:00:00.000Z");
+    const out = await (await call("GET", "/lb/time-60/spread?period=all", anonHeaders())).json<any>();
+    expect(out.total).toBe(10);
+    expect(out.bands[0]).toEqual([50, 2]);
+    expect(out.bands.reduce((a: number, b: number[]) => a + b[1]!, 0)).toBe(10);
+    expect(JSON.stringify(out)).not.toMatch(/handle|at"|user/);
+    expect((await call("GET", "/lb/time-61/spread", anonHeaders())).status).toBe(404);
+  });
+
+  it("takes a report on an entry in any window", async () => {
+    const me = await signIn(), other = await signIn();
+    await putEntry(other.u.id, "time-15", week(), 99, new Date().toISOString());
+    const r = await call("POST", "/lb/report", me.h, { board: "time-15", period: week(), handle: other.u.handle, reason: "bot" });
+    expect(r.status).toBe(200);
+  });
+});
+
+/* The owner's "More ranked runs" of 14 November 2026: six time runs,
+   six word runs, quotes by length, the weekly challenge, a run with
+   punctuation and numbers and a run of code; a 95% accuracy floor. */
+describe("release 31: more ranked runs", () => {
+  it("issues a ticket for every new board, in English and in a language where it has one", async () => {
+    const { h } = await signIn();
+    const boards = ["time-30", "time-120", "time-300", "time-600", "words-10", "words-25", "words-100", "words-200", "words-500",
+      "quote-short", "quote-medium", "quote-long", "weekly", "weekly-pl", "time-60-pn", "time-60-pn-de", "time-60-code", "time-600-fr"];
+    for (const b of boards) {
+      const r = await call("POST", "/lb/ticket", h, { board: b });
+      expect(r.status, b).toBe(200);
+    }
+    // Quotes, the code run and the text of the year are English only.
+    for (const b of ["quote-short-pl", "time-60-code-pl", "year-pl"]) {
+      expect((await call("POST", "/lb/ticket", h, { board: b })).status, b).toBe(400);
+    }
+    // A long run's ticket lasts long enough for the run.
+    const t = await (await call("POST", "/lb/ticket", h, { board: "time-600" })).json<any>();
+    expect(Date.parse(t.expiresAt) - Date.parse(t.issuedAt)).toBe(21 * 60_000);
+  });
+
+  it("builds each board's text: fresh words, a quote of the length, code, punctuation and numbers", async () => {
+    const quote = rankedText("quote-short", 12345);
+    expect(quote.length).toBeLessThan(80);
+    expect(quote).toMatch(/^[\x20-\x7e]+$/);
+    expect(rankedText("quote-long", 7).length).toBeGreaterThanOrEqual(200);
+    expect(rankedText("time-60-code", 3)).toMatch(/\b(function|const|return|let)\b/);
+    const pn = rankedText("time-60-pn", 99);
+    expect(pn).toMatch(/[.,?!;:]/);
+    expect(pn).toMatch(/\d/);
+    expect(pn).toMatch(/^[A-Z0-9]/);
+    expect(rankedText("words-500", 1).split(" ")).toHaveLength(500);
+    expect(rankedText("time-600", 1).split(" ").length).toBeGreaterThanOrEqual(2500);
+    // Two runs of a word test are two texts; the weekly challenge is one text for everyone all week.
+    expect(rankedText("words-25", 1)).not.toBe(rankedText("words-25", 2));
+    const a = await signIn(), b = await signIn();
+    const ta = await (await call("POST", "/lb/ticket", a.h, { board: "weekly" })).json<any>();
+    const tb = await (await call("POST", "/lb/ticket", b.h, { board: "weekly" })).json<any>();
+    expect(ta.seed).toBe(tb.seed);
+    expect(ta.period).toBe(periodOf("week", Date.now()));
+    expect(rankedText("weekly", ta.seed).split(" ")).toHaveLength(100);
+  });
+
+  it("accepts an honest run on a new board, and keeps the weekly challenge by its week", async () => {
+    const { u, h } = await signIn();
+    for (const board of ["words-10", "quote-short", "time-60-pn", "weekly"]) {
+      const out = await (await submit(h, (await honestSubmission(u.id, board)).body)).json<any>();
+      expect(out.accepted, `${board} ${out.reason}`).toBe(true);
+    }
+    const weekly = await env.DB.prepare("SELECT period FROM lb_entries WHERE user_id = ? AND board = 'weekly'").bind(u.id).all<any>();
+    expect(weekly.results.map((r) => r.period)).toEqual([periodOf("week", Date.now())]);
+    const w = await (await call("GET", "/lb/weekly", anonHeaders())).json<any>();
+    expect(w.period).toBe(periodOf("week", Date.now()));
+    expect(w.entries).toHaveLength(1);
+  });
+
+  it("refuses a run under 95% accuracy", async () => {
+    const { u, h } = await signIn();
+    const t = await ticketFor(u.id, "words-50");
+    const log = typeRun(rankedText("words-50", t.seed), "words-50", { errRate: 0.08 });
+    const v = verifyRun({ target: rankedText("words-50", t.seed), log, board: "words-50" });
+    expect(v.acc).toBeLessThan(95);
+    expect(v.acc).toBeGreaterThan(75);
+    const out = await (await submit(h, { ticket: t.ticket, log: pack(log), claimed: claimFor(log, "words-50", t.seed) })).json<any>();
+    expect(out.accepted).toBe(false);
+    expect(out.reason).toBe("accuracy");
+  });
+
+  it("replays a 10-minute run within the budget", async () => {
+    const target = rankedText("time-600", 77);
+    const log: Entry[] = Array.from(target).slice(0, 4500).map((ch, i) => [ch, i ? 60 + (i * 37) % 120 : 0]);
+    const v = verifyRun({ target, log, board: "time-600" });
+    expect(v.flags).not.toContain("too_long");
+    const tick = () => env.DB.prepare("SELECT 1").first();
+    await tick();
+    const a0 = Date.now(); await tick(); const io = Date.now() - a0;
+    const N = 20;
+    const t0 = Date.now();
+    for (let i = 0; i < N; i++) verifyRun({ target, log, board: "time-600" });
+    await tick();
+    const per = Math.max(0, Date.now() - t0 - io) / N;
+    expect(per).toBeLessThan(10);
+  });
+
+  it("lists my entries in the period each board opens on, with places, in one request", async () => {
+    const me = await signIn(), other = await signIn();
+    const wk = periodOf("week", Date.now())!;
+    await putEntry(me.u.id, "time-30", wk, 70, new Date().toISOString());
+    await putEntry(other.u.id, "time-30", wk, 90, new Date().toISOString());
+    await putEntry(me.u.id, "time-30", "all", 70, new Date().toISOString());
+    await putEntry(me.u.id, "time-30~dvorak", wk, 70, new Date().toISOString());
+    await putEntry(me.u.id, "daily", utcDay(Date.now()), 60, new Date().toISOString());
+    await putEntry(me.u.id, "daily", "2026-01-02", 60, "2026-01-02T10:00:00.000Z");
+    const r = await call("GET", "/lb/mine", me.h);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("Cache-Control")).toBe("private, no-store");
+    const out = await r.json<any>();
+    expect(out.entries.map((e: any) => [e.board, e.period, e.rank, e.total]).sort()).toEqual([
+      ["daily", utcDay(Date.now()), 1, 1], ["time-30", wk, 2, 2],
+    ].sort());
+    expect((await call("GET", "/lb/mine", anonHeaders())).status).toBe(401);
+  });
+});

@@ -4593,7 +4593,9 @@ document.addEventListener("keydown", (e) => {
   const free = !a || a === document.body || a === resultsEl
     || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
   if (!free) return;
-  const primary = resultsEl.querySelector(".results__actions .btn--primary");
+  /* The action that carries Enter; on a ranked run's card that is
+     Another ranked run, never Submit, which is pressed on purpose. */
+  const primary = resultsEl.querySelector('.results__actions [aria-keyshortcuts="Enter"]') || resultsEl.querySelector(".results__actions .btn--primary");
   if (!primary) return;
   e.preventDefault();
   primary.click();
@@ -5113,6 +5115,7 @@ function renderResults(r) {
   };
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
+  paintPercentile(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
@@ -5364,6 +5367,27 @@ document.addEventListener("click", (e) => {
    screen, from the editor in Settings opened over it ("gt:results-card"
    as each change is made) or from the command line in Search. The
    chart is drawn again only for other smoothing or another height. */
+/* "Faster than 74% of the people on the 60-second board", one line
+   under the figures, for a run typed with a ranked test's setup
+   (lb/percentile.js; plans/boards.md, L8 and L9). Only with accounts;
+   the run's speed stays in this browser. A card drawn again before the
+   answer comes keeps its own line out. */
+function paintPercentile(r) {
+  if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return;
+  if (resultsEl.dataset.glarses === "true") return;
+  const card = resultsEl._card;
+  if (!card) return;
+  const run = { mode: state.mode, duration: state.duration, words: state.words, list: state.language, extras: r.extras, rule: r.rule, mods: r.mods, context: r.context, prefs: runPrefs };
+  import("../lb/percentile.js")
+    .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
+    .then((line) => {
+      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
+      layoutCard();
+    })
+    .catch(() => {});
+}
+
 function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;

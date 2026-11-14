@@ -3,12 +3,20 @@ import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
-import { TICKET_TTL_MS, issueTicket, readTicket } from "./ticket.js";
-import { boardSpec, periodFor, rankedText, utcDay, useRankedWords } from "../../../../src/assets/js/engine/ranked.js";
+import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
+import {
+  boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
+  rankedText, utcDay, useRankedWords, useRankedQuotes,
+} from "../../../../src/assets/js/engine/ranked.js";
 import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
+import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code.js";
+import RANKED_QUOTES from "../../../../src/assets/js/engine/ranked-quotes.js";
 
-/* Every language's frozen words, for its daily board (release 22). */
+/* Every language's frozen words, for its boards (release 22 and 31),
+   the code board's words, and the quote boards' quotes. */
 for (const [lang, list] of Object.entries(ALL_WORDS)) useRankedWords(lang, list as string[]);
+useRankedWords("code", CODE_WORDS as unknown as string[]);
+useRankedQuotes(RANKED_QUOTES);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import type { Env } from "../env.js";
@@ -32,7 +40,8 @@ import type { Env } from "../env.js";
    deleting the account removes them too (the rows cascade; the proofs
    live under the account's R2 prefix, which deleteAccount sweeps). */
 
-const MAX_SUBMIT_BYTES = 64 * 1024;
+/* A 10-minute run's log is far longer than a 15-second one's. */
+const MAX_SUBMIT_BYTES = 256 * 1024;
 const MIN_ACCOUNT_AGE_MS = DAY_MS;
 const CLAIM_TOLERANCE = 1;        // wpm, raw wpm, accuracy points
 const TIME_SHORT_MS = 250;        // a time run may end this early and count
@@ -43,8 +52,25 @@ const REPORT_REASONS = ["bot", "impossible", "other"];
 /* The first daily board. Nothing before it can exist. */
 const FIRST_DAY = "2026-01-01";
 
-export const proofPath = (board: string, period: string, handle: string) =>
-  `/lb/${encodeURIComponent(board)}/proof/${encodeURIComponent(handle)}?period=${encodeURIComponent(period)}`;
+/* Fewer entries than this on a board, and its spread is not given: a
+   handful of counts would come too close to saying who typed what. */
+const SPREAD_MIN = 10;
+
+export const proofPath = (board: string, period: string, handle: string, layout = "") =>
+  `/lb/${encodeURIComponent(board)}/proof/${encodeURIComponent(handle)}?period=${encodeURIComponent(period)}${layout ? `&layout=${encodeURIComponent(layout)}` : ""}`;
+
+/* The rows of a layout's board are kept under "<board>~<layout>"
+   (migration 0013). A board id never holds "~", so the two cannot meet. */
+const rowBoard = (board: string, layout: string) => (layout ? `${board}~${layout}` : board);
+
+/* The layout a request names: "" for every layout, else an id from the
+   site's own list. */
+function layoutParam(url: URL): string {
+  const l = url.searchParams.get("layout");
+  if (l === null || l === "") return "";
+  if (!isRankedLayout(l)) throw new HttpError(400, "bad_layout", "No such keyboard layout.");
+  return l;
+}
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -92,7 +118,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const body = await readJsonObject(request, MAX_SUBMIT_BYTES, "A leaderboard submission is at most 64 KB.");
+  const body = await readJsonObject(request, MAX_SUBMIT_BYTES, "A leaderboard submission is at most 256 KB.");
   if (typeof body.ticket !== "string" || typeof body.log !== "string" || !isPlainObject(body.claimed)) {
     throw new HttpError(400, "bad_request", "A ticket, a log and the claimed numbers are required.");
   }
@@ -101,7 +127,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   if (t.u !== user.id) throw new HttpError(403, "wrong_ticket", "That ticket was issued to someone else.");
   if (body.board !== undefined && body.board !== t.b) throw new HttpError(400, "wrong_board", "That ticket is for another board.");
   const now = Date.now();
-  if (now > t.i + TICKET_TTL_MS) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
+  if (now > t.i + ticketTtlMs(t.b)) throw new HttpError(410, "ticket_expired", "That ticket has expired. Start a new ranked run.");
   if (!(await accountAgeOk(env, user.id, now))) throw tooNew();
 
   // Spend it. From here on the ticket is gone whatever the verdict.
@@ -153,45 +179,68 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   // A run cannot have taken longer than the ticket has existed.
   if (now - t.i < v.ms) return refuse("too_quick", [], computed);
 
-  /* Best only. The proof is written under a key of its own (the ticket's
-     nonce) BEFORE the row that points at it, and the row only moves to a
-     faster run, so a row never points at a missing or a different log.
-     Whichever object loses (the old proof, or this one if the row did not
-     move) is deleted afterwards. The insert only happens while the
-     account exists, so a submission racing an account deletion leaves no
-     row, and its object is removed here or by the hourly sweep. */
+  /* Best only, in every period the run counts toward (a test's week,
+     month, season and all time; the daily board's day; the year's
+     board's year), on the board and on its layout's board. The proof is
+     written once, under a key of its own (the ticket's nonce), BEFORE
+     the rows that point at it, and a row only moves to a faster run, so
+     a row never points at a missing or a different log. A proof no row
+     points at any more (the ones the faster run replaced, or this one if
+     no row moved) is deleted afterwards. A row is only written while the
+     account exists, so a submission racing an account deletion leaves
+     none, and its object is removed here or by the hourly sweep. */
+  const layout = isRankedLayout(body.layout) ? (body.layout as string) : "";
   const at = new Date(now).toISOString();
-  const current = await env.DB.prepare(
-    `SELECT wpm, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
-  ).bind(board, period, user.id).first<{ wpm: number; proof_key: string | null }>();
+  const periods = periodsFor(board, t.i) as string[];
+  const targets = periods.flatMap((p) => [{ b: board, p }, ...(layout ? [{ b: rowBoard(board, layout), p }] : [])]);
+  const before = await env.DB.batch<{ wpm: number; proof_key: string | null }>(targets.map(({ b, p }) =>
+    env.DB.prepare(`SELECT wpm, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`).bind(b, p, user.id)));
+  const was = before.map((r) => r.results?.[0] ?? null);
 
-  let improved = false;
-  if (!current || computed.wpm > current.wpm) {
-    const key = `u/${user.id}/lb/${board}/${period}/${t.n}.bin`;
+  const moved: boolean[] = targets.map(() => false);
+  if (was.some((w) => !w || computed.wpm > w.wpm)) {
+    const key = `u/${user.id}/lb/${board}/${t.n}.bin`;
     await env.SYNC.put(key, bytes, { httpMetadata: { contentType: "application/octet-stream" } });
-    const r = await env.DB.prepare(
-      `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
+    const writes = await env.DB.batch(targets.map(({ b, p }) => env.DB.prepare(
+      `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed, layout)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)
        ON CONFLICT (board, period, user_id) DO UPDATE SET
          wpm = excluded.wpm, raw = excluded.raw, acc = excluded.acc, consistency = excluded.consistency,
-         ms = excluded.ms, at = excluded.at, proof_key = excluded.proof_key, seed = excluded.seed
+         ms = excluded.ms, at = excluded.at, proof_key = excluded.proof_key, seed = excluded.seed, layout = excluded.layout
        WHERE excluded.wpm > lb_entries.wpm`,
-    ).bind(board, period, user.id, computed.wpm, computed.raw, computed.acc, computed.consistency,
-      computed.ms, at, key, t.s, user.id).run();
-    improved = (r.meta.changes ?? 0) > 0;
-    const doomed = improved ? (current?.proof_key ?? null) : key;
-    if (doomed) {
-      try { await env.SYNC.delete(doomed); } catch (e) {
+    ).bind(b, p, user.id, computed.wpm, computed.raw, computed.acc, computed.consistency,
+      computed.ms, at, key, t.s, layout, user.id)));
+    writes.forEach((w, i) => { moved[i] = (w.meta.changes ?? 0) > 0; });
+    const doomed = new Set<string>([key]);
+    was.forEach((w, i) => { if (moved[i] && w?.proof_key) doomed.add(w.proof_key); });
+    for (const k of doomed) {
+      const used = await env.DB.prepare(`SELECT 1 FROM lb_entries WHERE user_id = ? AND proof_key = ? LIMIT 1`).bind(user.id, k).first();
+      if (used) continue;
+      try { await env.SYNC.delete(k); } catch (e) {
         console.error("[guerillatype-api] could not delete a superseded proof", e);
       }
     }
   }
 
-  const best = await env.DB.prepare(
-    `SELECT wpm, raw, acc, consistency, ms, at FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
-  ).bind(board, period, user.id).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string }>();
-  const rank = best ? await rankOf(env, board, period, best.wpm, best.at) : null;
-  return json({ accepted: true, improved, rank, best, computed, board, period }, request, env);
+  /* The answer, for each period on the board itself: whether this run
+     moved it, the best that stands, and its place. `period`, `rank`,
+     `best` and `improved` are the first period's (all time for a test),
+     as before release 31. */
+  const windows = [];
+  for (let i = 0; i < targets.length; i++) {
+    const { b, p } = targets[i]!;
+    if (b !== board) continue;
+    const best = await env.DB.prepare(
+      `SELECT wpm, raw, acc, consistency, ms, at FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
+    ).bind(b, p, user.id).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string }>();
+    const rank = best ? await rankOf(env, b, p, best.wpm, best.at) : null;
+    windows.push({ window: windowOf(p), period: p, improved: moved[i]!, rank, best });
+  }
+  const primary = windows.find((w) => w.period === periodFor(board, t.i)) ?? windows[0]!;
+  return json({
+    accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
+    period: primary.period, layout, windows,
+  }, request, env);
 }
 
 /* 1 + how many entries are ahead: faster, or as fast and earlier. */
@@ -202,61 +251,99 @@ async function rankOf(env: Env, board: string, period: string, wpm: number, at: 
   return (r?.n ?? 0) + 1;
 }
 
+/* The period a request names. A test's board takes "all" (when none is
+   named, as before release 31) or a week, month or season that has
+   begun; the daily boards a day; the year's board a year. */
 function periodParam(url: URL, board: string): string {
   const spec = boardSpec(board)!;
   const asked = url.searchParams.get("period");
+  const nowMs = Date.now();
   if (spec.yearly) {
-    const year = utcDay(Date.now()).slice(0, 4);
+    const year = utcDay(nowMs).slice(0, 4);
     const p = asked ?? year;
     if (!/^\d{4}$/.test(p) || p < "2026" || p > year) throw new HttpError(400, "bad_period", "The year's board's period is a year, YYYY.");
     return p;
   }
-  if (!spec.daily) {
-    if (asked !== null && asked !== "all") throw new HttpError(400, "bad_period", "This board has one period: all.");
-    return "all";
+  if (spec.weekly) {
+    const p = asked ?? periodOf("week", nowMs)!;
+    const start = periodStart(p);
+    if (windowOf(p) !== "week" || start === null || start > nowMs || (periodEnd(p) ?? 0) <= Date.parse(FIRST_DAY + "T00:00:00Z")) {
+      throw new HttpError(400, "bad_period", "The weekly challenge's period is a week, YYYY-Www.");
+    }
+    return p;
   }
-  const today = utcDay(Date.now());
+  if (!spec.daily) {
+    if (asked === null || asked === "all") return "all";
+    const win = windowOf(asked);
+    const start = periodStart(asked);
+    if (!(win === "week" || win === "month" || win === "season") || start === null || start > nowMs || (periodEnd(asked) ?? 0) <= Date.parse(FIRST_DAY + "T00:00:00Z")) {
+      throw new HttpError(400, "bad_period", "A test's board's period is all, a week (YYYY-Www), a month (YYYY-MM) or a season (YYYY-Qn).");
+    }
+    return asked;
+  }
+  const today = utcDay(nowMs);
   const p = asked ?? today;
-  const tomorrow = utcDay(Date.now() + DAY_MS);
+  const tomorrow = utcDay(nowMs + DAY_MS);
   if (!isDay(p) || p < FIRST_DAY || p > tomorrow) throw new HttpError(400, "bad_period", "The daily board's period is a date, YYYY-MM-DD.");
   return p;
 }
 
 interface Row {
   user_id: string; handle: string; wpm: number; raw: number; acc: number; consistency: number;
-  ms: number; at: string; proof_key: string | null; pub: number;
+  ms: number; at: string; proof_key: string | null; pub: number; layout: string;
 }
 
-const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key,
+const SELECT_ROWS = `SELECT e.user_id, u.handle, e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.layout,
          (p.user_id IS NOT NULL) AS pub
     FROM lb_entries e JOIN users u ON u.id = e.user_id
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 
-const entryOf = (r: Row, rank: number, board: string, period: string) => ({
+/* `view` is the layout the board is read for ("" for every layout): the
+   proof link names it, so Watch plays the run that row shows. */
+const entryOf = (r: Row, rank: number, board: string, period: string, view: string) => ({
   rank, handle: r.handle, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
-  public: !!r.pub, proof: r.proof_key ? proofPath(board, period, r.handle) : null,
+  layout: r.layout || null, public: !!r.pub, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
 
-/* GET /lb/:board?period=all|YYYY-MM-DD&friends=1
-   -> { board, period, entries: [{ rank, handle, wpm, raw, acc, consistency, ms, at, public, proof }], me? }
+/* The GLOB that matches every period of one window, for "first". */
+const WINDOW_GLOB: Record<string, string> = {
+  week: "[0-9][0-9][0-9][0-9]-W[0-9][0-9]",
+  month: "[0-9][0-9][0-9][0-9]-[0-9][0-9]",
+  season: "[0-9][0-9][0-9][0-9]-Q[1-4]",
+  day: "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]",
+  year: "[0-9][0-9][0-9][0-9]",
+};
+
+/* GET /lb/:board?period=&layout=&friends=1&near=1
+   -> { board, period, layout, entries: [{ rank, handle, wpm, raw, acc, consistency, ms, at, layout, public, proof }],
+        total, now, resetsAt, first, near, version, me? }
 
    Public. Signed out it is the same for everyone and cached for a
    minute. Signed in it hides the entries of people you blocked (ranks
    stay the board's ranks), adds `me` (your entry and rank, even outside
    the top 100), and is private. friends=1 needs a session and lists you
-   and your mutual follows, ranked among themselves. */
+   and your mutual follows, ranked among themselves. near=1, signed in
+   and on the board, lists the five places above yours and the five
+   below instead of the top 100 ("near me"; plans/boards.md, L6).
+   layout=<id> is that layout's board. `first` is the earliest period of
+   this window that has an entry, so the page knows how far back its
+   arrows go (L7). */
 export async function board(request: Request, env: Env, ctx: ExecutionContext, boardId: string): Promise<Response> {
   if (!boardSpec(boardId)) throw new HttpError(404, "no_board", "No such board.");
   const url = new URL(request.url);
   const session = await authenticate(request, env, ctx);
   if (session) await limitUser(env, session.user.id); else await limitClient(env, request);
   const period = periodParam(url, boardId);
+  const layout = layoutParam(url);
+  const key = rowBoard(boardId, layout);
   const friends = url.searchParams.get("friends") === "1";
   if (friends && !session) throw new HttpError(401, "unauthenticated", "Sign in to see your friends' board.");
   const me = session?.user.id;
+  const entry = (r: Row, rank: number) => entryOf(r, rank, boardId, period, layout);
 
   let entries: ReturnType<typeof entryOf>[];
   let mine: ReturnType<typeof entryOf> | null = null;
+  let near = false;
   if (friends) {
     const { results } = await env.DB.prepare(
       `${SELECT_ROWS}
@@ -265,49 +352,81 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
             JOIN follows g ON g.user_id = f.follows_id AND g.follows_id = f.user_id
            WHERE f.user_id = ?))
         ORDER BY e.wpm DESC, e.at ASC LIMIT ?`,
-    ).bind(boardId, period, me, me, BOARD_SIZE + 1).all<Row>();
+    ).bind(key, period, me, me, BOARD_SIZE + 1).all<Row>();
     const rows = results ?? [];
-    entries = rows.map((r, i) => entryOf(r, i + 1, boardId, period));
+    entries = rows.map((r, i) => entry(r, i + 1));
     const at = rows.findIndex((r) => r.user_id === me);
     if (at >= 0) mine = entries[at]!;
   } else {
-    const { results } = await env.DB.prepare(
-      `${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ORDER BY e.wpm DESC, e.at ASC LIMIT ?`,
-    ).bind(boardId, period, BOARD_SIZE).all<Row>();
-    let rows = (results ?? []).map((r, i) => ({ r, rank: i + 1 }));
+    let hide = new Set<string>();
+    let own: Row | null = null;
+    let ownRank = 0;
     if (me) {
       const blocked = await env.DB.prepare(`SELECT blocked_id FROM blocks WHERE user_id = ?`).bind(me).all<{ blocked_id: string }>();
-      const hide = new Set((blocked.results ?? []).map((b) => b.blocked_id));
-      if (hide.size) rows = rows.filter(({ r }) => !hide.has(r.user_id));
-      const own = rows.find(({ r }) => r.user_id === me);
-      if (own) mine = entryOf(own.r, own.rank, boardId, period);
-      else {
-        const r = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`)
-          .bind(boardId, period, me).first<Row>();
-        if (r) mine = entryOf(r, await rankOf(env, boardId, period, r.wpm, r.at), boardId, period);
-      }
+      hide = new Set((blocked.results ?? []).map((b) => b.blocked_id));
+      own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`)
+        .bind(key, period, me).first<Row>();
+      if (own) ownRank = await rankOf(env, key, period, own.wpm, own.at);
     }
-    entries = rows.map(({ r, rank }) => entryOf(r, rank, boardId, period));
+    near = url.searchParams.get("near") === "1" && !!own;
+    const offset = near ? Math.max(0, ownRank - 6) : 0;
+    const { results } = await env.DB.prepare(
+      `${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ORDER BY e.wpm DESC, e.at ASC LIMIT ? OFFSET ?`,
+    ).bind(key, period, near ? 11 : BOARD_SIZE, offset).all<Row>();
+    const rows = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id));
+    if (own) mine = entry(own, ownRank);
+    entries = rows.map(({ r, rank }) => entry(r, rank));
   }
 
   /* How many are on this board and period (for "of 230" and the
      percentile), the service's own time, and when the board resets, so
      the page counts down by this clock and not the visitor's
      (plans/leaderboards.md, section 10). */
-  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
-  const spec = boardSpec(boardId)!;
+  const win = windowOf(period) ?? "all";
+  const [count, firstRow] = await env.DB.batch<{ n: number; p: string | null }>([
+    env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ?`).bind(key, period),
+    env.DB.prepare(`SELECT MIN(period) AS p FROM lb_entries WHERE board = ? AND period GLOB ?`).bind(key, WINDOW_GLOB[win] ?? "all"),
+  ]);
   const nowMs = Date.now();
-  const today = utcDay(nowMs);
-  let resetsAt: string | null = null;
-  if (spec.daily && period === today) resetsAt = new Date(Date.parse(today + "T00:00:00Z") + DAY_MS).toISOString();
-  if (spec.yearly && period === today.slice(0, 4)) resetsAt = `${Number(period) + 1}-01-01T00:00:00.000Z`;
-  const out: Record<string, unknown> = { board: boardId, period, entries, total: count?.n ?? entries.length, now: new Date(nowMs).toISOString(), resetsAt };
+  const current = win === "all" ? null : periodOf(win, nowMs);
+  const resetsAt = current && period === current ? new Date(periodEnd(period)!).toISOString() : null;
+  const out: Record<string, unknown> = {
+    board: boardId, period, layout: layout || null, entries,
+    total: count?.results?.[0]?.n ?? entries.length, now: new Date(nowMs).toISOString(), resetsAt,
+    first: firstRow?.results?.[0]?.p ?? null, near, version: 2,
+  };
   if (session) out.me = mine;
   return json(out, request, env, { headers: cacheHeaders(!!session) });
 }
 
-/* GET /lb/:board/proof/:handle?period= -> the stored proof of an entry:
-   { board, period, handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at }
+/* GET /lb/:board/spread?period=&layout= -> { board, period, layout, total, bands: [[wpm, count], ...] }
+
+   How the board's entries are spread across speeds, in bands one wpm
+   wide (a band is its lower edge), and nothing else: no handle, no
+   time, no account. The results card works out "faster than N%" from
+   it in the browser, so the speed of the run never leaves the device
+   (plans/boards.md, L8 and L9). Under ten entries the bands are left
+   out. Public and the same for everyone: no session is read. */
+export async function spread(request: Request, env: Env, boardId: string): Promise<Response> {
+  if (!boardSpec(boardId)) throw new HttpError(404, "no_board", "No such board.");
+  await limitClient(env, request);
+  const url = new URL(request.url);
+  const period = periodParam(url, boardId);
+  const layout = layoutParam(url);
+  const key = rowBoard(boardId, layout);
+  const { results } = await env.DB.prepare(
+    `SELECT CAST(wpm AS INTEGER) AS band, COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ? GROUP BY band ORDER BY band`,
+  ).bind(key, period).all<{ band: number; n: number }>();
+  const rows = results ?? [];
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  return json({
+    board: boardId, period, layout: layout || null, total,
+    bands: total >= SPREAD_MIN ? rows.map((r) => [r.band, r.n]) : [],
+  }, request, env, { headers: cacheHeaders(false) });
+}
+
+/* GET /lb/:board/proof/:handle?period=&layout= -> the stored proof of an entry:
+   { board, period, handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at, layout }
 
    `log` is the encodeLog bytes, base64url, not deflated: the "ru" form
    of a /r/ fragment. `text` is the full ranked text the run was typed
@@ -316,12 +435,14 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
 export async function proof(request: Request, env: Env, boardId: string, handle: string): Promise<Response> {
   await limitClient(env, request);
   if (!boardSpec(boardId) || !HANDLE_RE.test(handle)) throw new HttpError(404, "not_found", "No such proof.");
-  const period = periodParam(new URL(request.url), boardId);
+  const url = new URL(request.url);
+  const period = periodParam(url, boardId);
+  const layout = layoutParam(url);
   const r = await env.DB.prepare(
-    `SELECT e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.seed
+    `SELECT e.wpm, e.raw, e.acc, e.consistency, e.ms, e.at, e.proof_key, e.seed, e.layout
        FROM lb_entries e JOIN users u ON u.id = e.user_id
       WHERE e.board = ? AND e.period = ? AND u.handle = ?`,
-  ).bind(boardId, period, handle).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string; proof_key: string | null; seed: number }>();
+  ).bind(rowBoard(boardId, layout), period, handle).first<{ wpm: number; raw: number; acc: number; consistency: number; ms: number; at: string; proof_key: string | null; seed: number; layout: string }>();
   if (!r || !r.proof_key) throw new HttpError(404, "not_found", "No such proof.");
   const obj = await env.SYNC.get(r.proof_key);
   if (!obj) throw new HttpError(404, "not_found", "No such proof.");
@@ -329,7 +450,38 @@ export async function proof(request: Request, env: Env, boardId: string, handle:
   return json({
     board: boardId, period, handle, seed: r.seed, text: rankedText(boardId, r.seed), prefs: 0,
     log: toBase64Url(bytes), wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
+    layout: r.layout || null,
   }, request, env, { headers: cacheHeaders(false) });
+}
+
+/* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }] }
+
+   Your entries on every board in the period a board opens on: this
+   week for a test, today for a daily board, this week for the weekly
+   challenge, this year for the text of the year. One request for the
+   Ranked runs page's twenty rows. Private. */
+export async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const nowMs = Date.now();
+  const periods = [...new Set(["day", "week", "year"].map((w) => periodOf(w, nowMs)!))];
+  const { results } = await env.DB.prepare(
+    `SELECT board, period, wpm, at FROM lb_entries
+      WHERE user_id = ? AND board NOT LIKE '%~%' AND period IN (${periods.map(() => "?").join(", ")})`,
+  ).bind(user.id, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
+  const rows = (results ?? []).filter((r) => {
+    const spec = boardSpec(r.board);
+    return !!spec && r.period === (spec.windowed ? periodOf("week", nowMs) : periodFor(r.board, nowMs));
+  });
+  const counts = rows.length ? await env.DB.batch<{ ahead: number; n: number }>(rows.map((r) => env.DB.prepare(
+    `SELECT SUM(CASE WHEN wpm > ?1 OR (wpm = ?1 AND at < ?2) THEN 1 ELSE 0 END) AS ahead, COUNT(*) AS n
+       FROM lb_entries WHERE board = ?3 AND period = ?4`,
+  ).bind(r.wpm, r.at, r.board, r.period))) : [];
+  const entries = rows.map((r, i) => ({
+    board: r.board, period: r.period, wpm: r.wpm,
+    rank: (counts[i]?.results?.[0]?.ahead ?? 0) + 1, total: counts[i]?.results?.[0]?.n ?? 1,
+  }));
+  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
 }
 
 /* DELETE /lb/me -- remove every entry and proof of mine, on every board.
@@ -355,7 +507,7 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
   const body = await readJsonObject(request, 1024, "Request too large.");
   const { board: b, period, handle, reason } = body;
   if (typeof b !== "string" || !boardSpec(b)) throw new HttpError(400, "bad_board", "No such board.");
-  if (typeof period !== "string" || (period !== "all" && !isDay(period))) throw new HttpError(400, "bad_period", "Bad period.");
+  if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   if (typeof reason !== "string" || !REPORT_REASONS.includes(reason)) throw new HttpError(400, "bad_reason", "Reason must be bot, impossible or other.");
   if (typeof handle !== "string") throw new HttpError(400, "bad_handle", "A handle is required.");
   const target = await userIdByHandle(env, handle);
