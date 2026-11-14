@@ -61,7 +61,7 @@ export type Entry = [string, number];
 export function typeRun(target: string, board: string, opts: { seed?: number; errRate?: number; gap?: (r: () => number) => number } = {}): Entry[] {
   const rng = mulberry32(opts.seed ?? 7);
   const gap = opts.gap ?? ((r) => 80 + Math.floor(r() * 180));
-  const errRate = opts.errRate ?? 0.03;
+  const errRate = opts.errRate ?? 0.01;
   const spec = BOARDS[board as keyof typeof BOARDS];
   const limit = spec.mode === "time" ? spec.duration * 1000 : Infinity;
   const out: Entry[] = [];

@@ -222,12 +222,14 @@ export async function myBadges(request: Request, env: Env, ctx: ExecutionContext
 }
 
 /* The leaderboard bests the server verified itself: each all-time board,
-   and the fastest daily run. */
+   and the fastest daily run. A layout's board (its rows are named
+   "<board>~<layout>", migration 0013) holds the same runs again, so it
+   is left out. */
 export async function verifiedFor(env: Env, userId: string, handle: string) {
   const [all, daily] = await env.DB.batch<any>([
     env.DB.prepare(
       `SELECT board, period, wpm, raw, acc, consistency, ms, at, proof_key FROM lb_entries
-        WHERE user_id = ? AND period = 'all'`,
+        WHERE user_id = ? AND period = 'all' AND board NOT LIKE '%~%'`,
     ).bind(userId),
     env.DB.prepare(
       `SELECT board, period, wpm, raw, acc, consistency, ms, at, proof_key FROM lb_entries

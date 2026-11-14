@@ -83,6 +83,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/submit") return lb.submit(request, env, ctx);
   if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
   if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/mine") return lb.mine(request, env, ctx);
+  const spread = match(pathname, "/lb/:board/spread");
+  if (spread && m === "GET") return lb.spread(request, env, spread.board!);
   const board = match(pathname, "/lb/:board");
   if (board && m === "GET") return lb.board(request, env, ctx, board.board!);
   const proof = match(pathname, "/lb/:board/proof/:handle");

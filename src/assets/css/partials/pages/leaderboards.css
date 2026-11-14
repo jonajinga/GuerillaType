@@ -5,7 +5,7 @@
    sheet. */
 
 /* The page (plans/quiet.md, P4 to P6; src/leaderboards.njk). The title,
-   the board's segmented control, the buttons, the information button,
+   the Filters sheet, the buttons, the information button,
    the dialog and the grouped lists are the shared components; what is
    here is the page's own layout, the table and a row's sheet.
 
@@ -16,29 +16,22 @@
    figures (P6). */
 .lb{--page-col:60rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
 .lb__title{margin-bottom:var(--space-3)}
-.lb__tabs{margin-bottom:var(--space-2)}
-/* Five names in 288 px: each as wide as its words, the room left shared. */
-.lb__tabs .seg__opt{flex:1 1 auto;padding:0 .3rem}
-.lb__filter{display:flex;gap:var(--space-2);margin-bottom:var(--space-2)}
-.lb__filters{flex:1 1 auto;width:auto;max-width:24rem}
-.lb .lb__lang{flex:0 1 auto;width:auto;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto;padding-block:0;border:0;border-radius:var(--radius);background-color:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
 .lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 
 /* The board's name or day, how many are on it, and the reset. */
 .lb__head{display:flex;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
 .lb__head-main{position:relative;flex:1 1 auto;min-width:0;min-height:var(--tap-target);display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--radius)}
 .lb__heading{display:flex;align-items:center;gap:4px;margin:0;max-width:none;font-family:var(--font-sans);font-size:1.125rem;font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
-.lb__caret{display:inline-flex;color:var(--fg-2)}
-.lb__caret .icon{width:16px;height:16px}
 .lb__sub{margin:0;max-width:none;font-size:var(--fs-150);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .lb__reset::before{content:"\00B7";margin:0 .4em}
 #lb-summary:empty + .lb__reset::before{content:none}
-/* The daily board's date picker lies over its day, unseen: a press on
-   the day opens it. */
-.lb__date{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.lb__head-main:has(> .lb__date:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.lb__day{flex:none;display:flex;align-items:center}
-
+/* Filters, beside the board's name; the window's name between its
+   arrows (L7); near me's way back to the top. */
+.lb__filters-open{flex:none;gap:6px}
+.lb__filters-open .icon{width:18px;height:18px}
+.lb__window{display:flex;align-items:center;gap:var(--space-1);margin:var(--space-1) 0 var(--space-2)}
+.lb__period{flex:0 1 auto;min-width:0;margin:0;max-width:none;font-size:var(--fs-300);font-weight:var(--fw-medium);text-align:center;color:var(--fg-0)}
+.lb__near{margin:0 0 var(--space-2);max-width:none}
 .lb__table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .lb__table th{padding:.4rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal;white-space:nowrap}
 .lb__table td{height:var(--tap-target);padding:0 .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle;white-space:nowrap}
@@ -123,13 +116,6 @@
 .lb-report__note{color:var(--fg-2);font-size:var(--fs-200);max-width:52ch}
 
 /* The Ranked runs page (/ranked/, src/ranked.njk): the section pages'
-   column, and a grouped list whose row is the run (its target is the
-   whole row, .glist__hit) with the board as a quiet link at the right,
-   above that target and 44 px of its own. */
+   column, and a grouped list whose row is the run, a link. */
 .ranked{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
-.ranked__run{flex:1 1 auto;display:flex;align-items:center;min-width:0;color:inherit;text-decoration:none}
-.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}
-.ranked__run:focus-visible{outline:none}
-.ranked__row:has(.ranked__run:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
-.ranked__board{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-target);min-height:var(--tap-target);margin:-6px calc(-1 * var(--space-2)) -6px 0;padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-2);font-size:var(--fs-200);text-decoration:none}
-.ranked__board:hover,.ranked__board:focus-visible{color:var(--fg-0);background:var(--bg-2);text-decoration:none}
+.ranked__run,.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}

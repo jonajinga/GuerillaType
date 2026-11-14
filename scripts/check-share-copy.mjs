@@ -259,7 +259,7 @@ const MUST = [
   /* Wikipedia (8 November 2026): looking up an article asks this site. */
   /* A background picture from an address (9 November 2026) asks that site for it. */
   ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous count of each run for the site totals.", "on"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals and a ranked board's spread of speeds.", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
@@ -290,7 +290,10 @@ const MUST = [
      comes down, what a signed-out visitor's browser asks for, reports
      and blocks, and board conduct. */
   ["/privacy/", "A run reaches a leaderboard only when you press Submit on its results card; nothing is sent when a run ends.", "on"],
-  ["/privacy/", "Submitting sends the run's numbers and its keystroke log.", "on"],
+  ["/privacy/", "Submitting sends the run's numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
+  /* Release 31: "faster than N%" compares a run with a board's spread
+     in the browser; the request carries nothing about the run. */
+  ["/privacy/", "your speed is not sent, and the comparison is made in your browser.", "on"],
   ["/privacy/", "All of that is public: anyone can see the entry and watch the replay of the keystroke log", "on"],
   ["/privacy/", "Remove my entries on the leaderboards page deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
@@ -315,7 +318,7 @@ const MUST = [
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
   ["/guide/", "Accounts, leaderboards and public profiles", "on"],
-  ["/guide/", "When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board", "on"],
+  ["/guide/", "When the run ends, nothing is sent. Submit, the first button on the card, sends it", "on"],
   ["/guide/", "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
   ["/guide/", "Every number on a board was measured by the server", "on"],
@@ -360,7 +363,7 @@ const MUST = [
   ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/guide/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals.", "on"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and, after a run typed with a ranked run's setup, a request for how that run's board is spread across speeds, which carries nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it"],

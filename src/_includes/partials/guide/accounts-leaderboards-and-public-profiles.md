@@ -8,7 +8,7 @@ Once signed in you can add a passkey there, under Passkeys, and after that sign 
 
 **Ranked runs.** Compete → [Ranked runs](/ranked/) lists them, and a tap starts one; [Ranked runs](#ranked-runs), below, has the rules.
 
-**What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
+**What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept for this week, this month, this season and all time, and anyone can watch the replay of any entry.
 
 **Public profile.** You → Your public page. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed for timed and word-count tests, each with the accuracy of that run, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed.
 
@@ -22,11 +22,11 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 <details class="article-more"><summary>The rules</summary>
 
-[Ranked runs](/ranked/), under Compete, lists five: 15 seconds, 60 seconds, 50 words, Daily and Text of the year. Signed in, each row shows your best on its board and your place, and the daily row says when its board starts again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. **Board**, at the right of a row, opens its leaderboard. An account has to be a day old before it can play a ranked run.
+[Ranked runs](/ranked/), under Compete, lists them in four groups. Time: 15, 30 and 60 seconds, 2, 5 and 10 minutes. Words: 10, 25, 50, 100, 200 and 500 words. Texts: a short, a medium and a long quote, the Daily, the Weekly challenge and the Text of the year. Other: 60 seconds with punctuation and numbers, and 60 seconds of each code word list. Signed in, each row shows your best and your place, and the Daily and Weekly rows say when their boards start again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. An account has to be a day old before it can play a ranked run.
 
-The daily run is the same text for everyone that day (the day is UTC), in the language last chosen on the leaderboards; its board starts again the next day. The text of the year is one text, the same all year.
+A time or word run gets fresh words on every run, drawn by the server from the language's list. Every run but the quotes, the Weekly challenge, the code and the text of the year is typed in the language last chosen in the leaderboards' Filters. A quote run gets a quote of its length, chosen by the server each time. The Daily is the same text for everyone that day, the Weekly challenge the same passage from a book of the library for everyone that week, and the text of the year one text all year. Days and weeks are UTC, and weeks start on Monday.
 
-There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The card then shows your rank, or why it was refused.
+There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted. A run under 95% accuracy cannot be submitted either. When the run ends, nothing is sent. Submit, the first button on the card, sends it: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The card then shows your place, or why it was refused, and Submit becomes See the board.
 
 A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
 
@@ -34,9 +34,19 @@ A ranked run counts on its board, not here: it is saved like practice and sets n
 
 ### How ranking works
 
-A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Your best run on a board is your entry; a faster one replaces it. The daily boards and the text of the year's board start empty at 00:00 UTC, the daily boards each day and the year's on January 1, and each says how long is left until then. An earlier day stays readable: on a daily board, press the day to pick a date, or the arrows beside it to go back or forward a day.
+<details class="article-more"><summary>How the boards are kept</summary>
 
-A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place. On the [Compete](/menu/compete/) page, signed in, Leaderboards shows your best place.
+A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Speed counts only the characters typed right (net speed), as everywhere on the site, and a run needs 95% accuracy or better.
+
+Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year. Your best run in a window is your entry there; a faster one replaces it. A board opens on this week. Filters chooses the test, the window, the language, the keyboard layout and, signed in, Everyone or Friends, and the arrows beside the window's name go back to the ones that have closed. A closed window never changes.
+
+Each entry shows the keyboard layout its typist had chosen in Settings when the run was typed. The server cannot check it. Each layout has a board of its own, under Layout in Filters.
+
+A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
+
+After any run typed with a ranked run's setup, ranked or not, the results card can say how many people on that run's board you were faster than. It asks the service only for how the board's speeds are spread, with no names in it, and compares your run in your browser: your speed is not sent. A board with fewer than ten entries says nothing. On the [Compete](/menu/compete/) page, signed in, Leaderboards shows your best place.
+
+</details>
 
 ### Site totals
 

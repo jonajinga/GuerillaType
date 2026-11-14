@@ -28,25 +28,40 @@ export const getTicket = (board) =>
    { quantum: 1 }), not deflated. `prefs` is the share mask, always 0 for
    a ranked run. A refused run is a 200 with accepted: false; problems
    with the ticket are HTTP errors (ApiError with .code). */
-export const submitRun = ({ ticket, log, claimed, board }) =>
-  apiFetch("/lb/submit", { method: "POST", body: JSON.stringify({ ticket, log, claimed, board, prefs: 0 }) });
+export const submitRun = ({ ticket, log, claimed, board, layout }) =>
+  apiFetch("/lb/submit", { method: "POST", body: JSON.stringify({ ticket, log, claimed, board, prefs: 0, ...(layout ? { layout } : {}) }) });
 
 /* GET /lb/:board. `quiet` because a board is readable signed out, and a
    401 here (friends=1 after the session ended elsewhere) must not send
    the person through the sign-out path from a page that is only
    reading. */
-export function getBoard(board, { period, friends } = {}) {
+export function getBoard(board, { period, friends, layout, near } = {}) {
   const q = new URLSearchParams();
   if (period) q.set("period", period);
+  if (layout) q.set("layout", layout);
   if (friends) q.set("friends", "1");
+  if (near) q.set("near", "1");
   const qs = q.toString();
   return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true });
 }
 
-/* GET /lb/:board/proof/:handle?period= -> { board, period, handle, seed,
-   text, prefs, log, wpm, raw, acc, consistency, ms, at }. Public. */
-export const getProof = (board, handle, period) =>
-  apiFetch(`/lb/${enc(board)}/proof/${enc(handle)}?period=${enc(period)}`, { quiet: true });
+/* GET /lb/:board/proof/:handle?period=&layout= -> { board, period,
+   handle, seed, text, prefs, log, wpm, raw, acc, consistency, ms, at,
+   layout }. Public. */
+export const getProof = (board, handle, period, layout) =>
+  apiFetch(`/lb/${enc(board)}/proof/${enc(handle)}?period=${enc(period)}${layout ? `&layout=${enc(layout)}` : ""}`, { quiet: true });
+
+/* GET /lb/:board/spread?period= -> { board, period, layout, total,
+   bands: [[wpm, count], ...] }: how a board's entries are spread across
+   speeds, with nobody in it. Asked for without credentials: it is the
+   same for everyone, and the run it is compared with stays in this
+   browser (lb/percentile.js). */
+export const getSpread = (board, period) =>
+  apiFetch(`/lb/${enc(board)}/spread?period=${enc(period)}`, { quiet: true, anonymous: true });
+
+/* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }] }:
+   your places on every board, in the period each opens on. Signed in. */
+export const getMine = () => apiFetch("/lb/mine", { quiet: true });
 
 /* DELETE /lb/me -> { ok, removed }. Every entry and every proof. */
 export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });

@@ -231,7 +231,8 @@ const CSS_ORDER = [
 const PAGE_BUNDLES = {
   totals: ["pages/totals.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
-  leaderboards: ["pages/leaderboards.css", "pages/profile.css"],
+  /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
+  leaderboards: ["pages/leaderboards.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/public-profile.css", "pages/quotes.css", "pages/profile.css"],
