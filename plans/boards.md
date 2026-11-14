@@ -91,6 +91,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **The owner's exception (14 November):** race notices start on, with a switch to turn them off, because a notice reaches only its recipient and publishes nothing. Every other social feature starts off, as the social plan says.
 - Phrases use "Nice run." and "Thank you.", never an exclamation mark.
 - **The Inbox row (owner, 14 November, evening):** with accounts on, the caps and ceilings rise by exactly what the Inbox row at the top of You adds, and nothing else: check-menu-coverage's panel total from 48 to 49, and the calm ceilings of /menu/you/ and the header's You panel. Nothing changes with accounts off.
+- **The privacy page (owner, 14 November, evening):** with accounts on, /privacy/'s `screens` ceiling rises by exactly what the new section "The inbox" and its line under How long add (to 20.2 at 390 and 12.7 at 1440, as measured on the branch), and nothing else.
 
 ## Release 36 (owner, 14 November, evening)
 
@@ -156,6 +157,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **P7, B.** The stretch screen has words with simple drawings. A drawing of a stretch is a picture, not an icon (CLAUDE.md).
 - **P8, A.** The training charts are a Training report in Stats.
 - **P9, A.** The next-unlock estimate is given in lessons.
+- **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 
 ## Other answers of 14 November
 
