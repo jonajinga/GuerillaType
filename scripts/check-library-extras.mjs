@@ -25,8 +25,9 @@
      G. The daily goal on the page: nothing with no goal; Settings chooses
         it; the practice page's line in the first paint; Stats; the
         results card after a run; and the count growing with the run.
-     H. A cover, larger: the button on a book's page (Enter opens it,
-        Esc closes it and focus comes back), a list's thumbnail (the
+     H. A cover, larger: the cover beside a book's title opens its
+        details with the cover larger (Enter opens them, Esc closes them
+        and focus comes back), a list's thumbnail (the
         whole picture, fetched on the click only), a click outside, the
         title, credit and license, and reduced motion.
      I. Nothing spills sideways at 390 px.
@@ -373,23 +374,28 @@ console.log("\nH. a cover, larger");
   const got = [];
   page.on("request", (r) => { if (/\/data\/covers\.json/.test(r.url())) got.push(r.url()); });
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
-  const btn = page.locator(".item-cover__open");
-  chk(await btn.count() === 1, "H. the cover on a book's page is a button");
+  /* Since 14 November 2026 a book's cover is small beside its title, and
+     opens the book's details, with the cover larger and its credit and
+     license (plans/quiet.md, section 7, answer 1). */
+  const btn = page.locator("#book-details-open.book-header__details--cover");
+  chk(await btn.count() === 1 && await page.locator(".book-header__cover-img").count() === 1, "H. the cover beside a book's title is a button");
   await btn.focus();
   await page.keyboard.press("Enter");
-  await page.waitForSelector("dialog.pv[open]", { timeout: 5000 }).catch(() => {});
+  await page.waitForSelector("#book-details[open]", { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => { const i = document.querySelector("#book-details .item-cover img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
   const v = await page.evaluate(() => {
-    const d = document.querySelector("dialog.pv");
-    return d && { open: d.open, src: d.querySelector(".pv__img").getAttribute("src"), title: d.querySelector(".pv__title").textContent, credit: d.querySelector(".pv__credit").textContent, license: d.querySelector(".pv__license").textContent, focus: document.activeElement && document.activeElement.className, anim: getComputedStyle(d.querySelector(".pv__inner")).animationName };
+    const d = document.getElementById("book-details");
+    const img = d && d.querySelector(".item-cover img");
+    return d && img && { open: d.open, src: img.getAttribute("src"), wide: img.getBoundingClientRect().width, small: document.querySelector(".book-header__cover-img").getBoundingClientRect().width, credit: d.querySelector(".item-cover__credit").textContent, license: (d.querySelector(".book-details__license") || {}).textContent || "", dialogs: document.querySelectorAll("dialog[open]").length };
   });
-  chk(v && v.open && /\/assets\/img\/covers\/.+\.avif$/.test(v.src), "H. Enter opens the whole picture", v && v.src);
-  chk(v && v.title && v.credit.length > 20 && v.license.length > 20, "H. with its title, credit and license", v && `${v.title} | ${v.credit.slice(0, 60)}`);
-  chk(v && v.focus === "pv__close", "H. focus moves into it, on Close", v && v.focus);
+  chk(v && v.open && /\/assets\/img\/covers\/.+\.avif$/.test(v.src) && v.wide > v.small, "H. Enter opens the details, with the cover larger", v && `${v.src} ${v.small} then ${v.wide} px`);
+  chk(v && v.credit.length > 10 && v.license.length > 20, "H. with its credit and license", v && v.credit.slice(0, 80));
+  chk(v && v.dialogs === 1, "H. and nothing else open", v && v.dialogs);
   await page.keyboard.press("Tab");
-  chk(await page.evaluate(() => !!document.activeElement.closest("dialog.pv")), "H. Tab stays inside while it is open");
+  chk(await page.evaluate(() => !!document.activeElement.closest("#book-details")), "H. Tab stays inside while it is open");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
-  chk(await page.evaluate(() => !document.querySelector("dialog.pv").open && document.activeElement.classList.contains("item-cover__open")), "H. Esc closes it, and focus is back on the cover");
+  chk(await page.evaluate(() => !document.getElementById("book-details").open && document.activeElement.id === "book-details-open"), "H. Esc closes it, and focus is back on the cover");
   chk(got.length === 0, "H. a page's own cover fetches nothing more");
   await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
   chk(got.length === 0, "H. a list loads no larger picture up front");
@@ -426,7 +432,18 @@ console.log("\nI. 390 px");
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `I. ${path}: nothing spills sideways`, over);
   }
+  /* The details rise from the bottom of a phone and fit its width. */
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
+  await page.click("#book-details-open");
+  await page.waitForSelector("#book-details[open]", { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const sheet = await page.$eval("#book-details", (e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.bottom, innerWidth, innerHeight]; });
+  chk(sheet[0] >= 0 && sheet[1] <= sheet[3] + 0.5 && Math.abs(sheet[2] - sheet[4]) < 2, "I. the book's details are a sheet at the bottom of the screen", sheet.join(","));
+  await page.keyboard.press("Escape");
+  /* The whole picture, from a parable's page. */
+  await page.goto(`${B}/parables/`, { waitUntil: "networkidle" });
+  const fable = await page.$eval('#corpus-list .lib-item__cover[data-cover]', (e) => e.closest("li").querySelector(".lib-item__title").getAttribute("href")).catch(() => null);
+  await page.goto(B + fable, { waitUntil: "networkidle" });
   await page.click(".item-cover__open");
   await page.waitForSelector("dialog.pv[open]", { timeout: 5000 }).catch(() => {});
   const box = await page.$eval("dialog.pv .pv__inner", (e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, innerWidth]; });

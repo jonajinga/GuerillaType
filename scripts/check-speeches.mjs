@@ -246,7 +246,7 @@ if (B) {
   // The page, the reader, and typing a short speech to its end.
   const sp = speeches.find((s) => s.slug === "gettysburg-address") || speeches.find((s) => s.chapterCount === 1);
   await page.goto(`${B}/speeches/${sp.slug}/`, { waitUntil: "load" });
-  const head = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, by: document.querySelector(".book-header__byline").textContent, credit: document.querySelector(".book-header__credit").textContent }));
+  const head = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, by: document.querySelector(".book-details__byline").textContent, credit: document.querySelector(".book-details__credit").textContent }));
   chk(head.h1 === sp.title && head.by.includes(sp.author) && head.by.includes(sp.dateText), "a speech's page names it, its speaker and its date", JSON.stringify(head).slice(0, 160));
   await page.goto(`${B}/read/?book=${sp.slug}`, { waitUntil: "load" });
   await page.waitForTimeout(1500);

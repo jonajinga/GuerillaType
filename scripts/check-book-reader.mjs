@@ -78,8 +78,10 @@ const shellOf = (html) => {
       if (p0 && !article.includes(shown(readingForm(p0.text)).slice(0, 60)) && !article.includes(readingForm(p0.text).replace(/\n/g, "<br>").slice(0, 60))) noFirst.push(b.slug);
       const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
       if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
-      /* The author is a link since release 10: read the text, tags out. */
-      const byline = ((html.match(/class="?book-header__byline"?>([\s\S]*?)(?:<\/p>|<p\b)/) || [])[1] || "").replace(/<[^>]*>/g, "").trim();
+      /* The author is a link since release 10: read the text, tags out.
+         The year is in the details sheet since 14 November 2026, after
+         the author, as it was under the title. */
+      const byline = ((html.match(/class="?book-details__byline"?>([\s\S]*?)(?:<\/p>|<p\b)/) || [])[1] || "").replace(/<[^>]*>/g, "").trim();
       const meta = bookMeta[b.slug];
       const want = meta && meta.pubYear ? (meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`) : null;
       // A release date names a month; a curated year must be the one shown.
@@ -217,8 +219,33 @@ if (!B) {
     await Promise.all([page.waitForURL(/\/practice\//, { timeout: 8000 }).catch(() => {}), page.click("#book-resume")]);
     const u = new URL(page.url());
     chk(u.searchParams.get("book") === whole.slug && u.searchParams.get("ch") === "0" && u.searchParams.get("page") === "1",
-      "Continue typing opens the first page not yet typed", page.url().replace(B, ""));
+      "Continue opens the first page not yet typed", page.url().replace(B, ""));
     await ctx.close();
+    /* The page opens at the reader's place (plans/quiet.md, section 7,
+       answer 1): with the first page typed, on the second, unless the
+       address names a page. */
+    if (startsOf(whole, 0)[1]) {
+      const at = async ([slug, sig, n]) => {
+        const m = await import("/assets/js/profiles.js");
+        m.updateActive((p) => {
+          const typed = {};
+          for (let i = 0; i < n; i++) typed[`0:p${i}`] = { at: new Date(Date.UTC(2026, 10, 1, 0, 0, i)).toISOString() };
+          p.bookProgress = { ...(p.bookProgress || {}), [slug]: { typed, lastChapter: 0, lastParagraphId: null, sig } };
+          return p;
+        });
+      };
+      const o = await open(whole.slug);
+      await o.page.evaluate(at, [whole.slug, sig, firstPage]);
+      await o.page.goto(`${B}/library/${whole.slug}/`, { waitUntil: "load" });
+      await o.page.waitForFunction(() => /^Page 2 /.test(document.getElementById("book-page-label").textContent), null, { timeout: 8000 }).catch(() => {});
+      chk(same(await shown(o.page), texts(whole, 0, 1)), "the page opens at the reader's place: the page after the last paragraph typed", await o.page.textContent("#book-page-label"));
+      /* A change of the hash alone does not load the page again. */
+      await o.page.goto(`${B}/library/${whole.slug}/#ch=0&page=0`, { waitUntil: "load" });
+      await o.page.reload({ waitUntil: "load" });
+      await o.page.waitForTimeout(600);
+      chk(same(await shown(o.page), texts(whole, 0, 0)), "and where the address says, when it names a page");
+      await o.ctx.close();
+    }
   }
 
   console.log("\nF. when the text cannot be fetched");
