@@ -34,7 +34,7 @@ Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 
 
 Use this mode to measure your current speed.
 
-### Words
+<h3 id="words-mode">Words</h3>
 
 Type a fixed count of words: 10, 25, 50 or 100, or a custom count from 1 to 1,000. Ends after you finish the last word.
 
@@ -72,7 +72,7 @@ Use this once you've done a few runs in any other mode and want to drill your we
 
 The model keeps a rolling average of your speed and errors for every character and every pair of letters, and a key with few samples is smoothed toward the average so one slip does not dominate. After a few runs the heatmap on the [stats page](/stats/) shows the keys you struggle with, and adaptive words lean on those keys.
 
-### Letters
+<h3 id="letters-mode">Letters</h3>
 
 [Letter practice](/practice/?mode=letters) teaches the keyboard a letter at a time. You start with six letters and type words made of those letters alone. When every unlocked letter is fast and accurate enough, the next letter unlocks and joins the words.
 

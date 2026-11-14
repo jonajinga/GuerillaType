@@ -1,4 +1,4 @@
-## Profiles
+<h2 id="your-profiles">Profiles</h2>
 
 Multiple profiles per device. Each profile has its own:
 

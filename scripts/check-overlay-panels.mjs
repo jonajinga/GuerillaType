@@ -98,14 +98,10 @@ console.log("\nS. the source");
       if (!existsSync(join(site, p))) continue;
       const html = readFileSync(join(site, p), "utf8");
       const all = ids(html);
-      /* The guide's h2 and h3 ids were added by auto-toc.js after load
-         until 14 November 2026, when markdown-it began writing them at
-         build (same slugs, same addresses). They clashed with Settings'
-         group ids at run time before and still do; that is noted as
-         follow-up work in plans/quiet.md, so the guide's heading ids are
-         left out here rather than renamed, which would break links. */
-      const headings = p === "guide/index.html" ? new Set([...html.matchAll(/<h[23][^>]*\sid=(?:"([^"]+)"|([^\s>"]+))/g)].map((m) => m[1] ?? m[2])) : new Set();
-      for (const id of [...s, ...t]) if (all.has(id) && !headings.has(id)) clash.push(`${p}#${id}`);
+      /* The guide's heading ids count too. Those that were Settings'
+         ids took new ones on 14 November 2026, with aliases so the old
+         addresses still lead there (util/guide-aliases.js). */
+      for (const id of [...s, ...t]) if (all.has(id)) clash.push(`${p}#${id}`);
     }
     for (const id of s) if (ids(readFileSync(join(site, "stats/index.html"), "utf8")).has(id)) clash.push(`stats#${id}`);
     for (const id of t) if (ids(readFileSync(join(site, "settings/index.html"), "utf8")).has(id)) clash.push(`settings#${id}`);
@@ -493,19 +489,25 @@ console.log("\nH. open, close, open again: nothing twice");
   chk(gone.items === 0 && gone.stray === 0, "closed, the dialog's copy of the page is gone", JSON.stringify(gone));
   await ctx.close();
 }
-/* The guide's contents name its headings as it loads (auto-toc.js), and
-   its Keyboard heading is #keyboard, as is Settings' Keyboard section.
-   The guide's is set aside while Settings is open and given back after. */
+/* The guide's Keyboard heading was #keyboard, as is Settings' Keyboard
+   group, until 14 November 2026; it is #keyboard-settings now. Settings
+   opens over the guide at its own #keyboard with the id on the page once,
+   and the old address into the guide still leads to its heading. */
 {
   const { ctx, p } = await open("/guide/");
-  const had = await p.evaluate(() => { window.__ovlKb = document.getElementById("keyboard"); return !!window.__ovlKb && !document.getElementById("gt-panel"); });
+  const had = await p.evaluate(() => !!document.getElementById("keyboard-settings") && !document.getElementById("keyboard") && !document.getElementById("gt-panel"));
   await p.evaluate(() => window.gtOpenPanel("/settings/#keyboard", null));
   await ready(p, "settings");
   await p.waitForTimeout(300);
   const s = await p.evaluate(() => ({ dups: document.querySelectorAll("[id='keyboard']").length, inPanel: document.getElementById("gt-panel").contains(document.getElementById("keyboard")), focus: document.activeElement && document.activeElement.id }));
   await closeWith(p, "esc");
-  const back = await p.evaluate(() => document.getElementById("keyboard") === window.__ovlKb);
-  chk(had && s.dups === 1 && s.inPanel && s.focus === "keyboard-title" && back, "the guide's #keyboard is set aside while Settings is open at its own #keyboard, and given back", JSON.stringify(s) + " back=" + back);
+  const back = await p.evaluate(() => !!document.getElementById("keyboard-settings") && !document.getElementById("keyboard"));
+  chk(had && s.dups === 1 && s.inPanel && s.focus === "keyboard-title" && back, "Settings opens over the guide at its own #keyboard, the id on the page once, and the guide's heading is #keyboard-settings", JSON.stringify(s) + " back=" + back);
+  await p.goto(B + "/guide/#keyboard", { waitUntil: "load" });
+  await p.waitForFunction(() => location.hash === "#keyboard-settings", null, { timeout: 5000 }).catch(() => {});
+  await p.waitForTimeout(600);
+  const old = await p.evaluate(() => ({ hash: location.hash, top: Math.round(document.getElementById("keyboard-settings").getBoundingClientRect().top) }));
+  chk(old.hash === "#keyboard-settings" && old.top >= 0 && old.top < 300, "the old address /guide/#keyboard leads to the guide's Keyboard heading", JSON.stringify(old));
   await ctx.close();
 }
 

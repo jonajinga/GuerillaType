@@ -197,10 +197,12 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   await p.goto(B + `/parables/${first}/`, { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForSelector("#corpus-save", { timeout: 30000 }).catch(() => {});
+  await p.waitForSelector("#corpus-save", { state: "attached", timeout: 30000 }).catch(() => {});
   const saveBtn = await p.$("#corpus-save");
   chk(!!saveBtn, "a parable's page: a save control exists");
   if (saveBtn) {
+    // Save to my texts is in the page's More menu.
+    await p.click("#corpus-more");
     await saveBtn.click();
     await p.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length > 0, null, { timeout: 30000 }).catch(() => {});
     const n = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length);

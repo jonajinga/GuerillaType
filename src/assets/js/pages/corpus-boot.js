@@ -4,8 +4,9 @@
    own page, one quiet line, a space kept for its marks, and Type.
    This runs the list controls every list page shares
    (util/list-controls.js: the search, the filters, the sort), adds a
-   check to the rows this profile has typed and an open book to the ones
-   it has read to the end (engine/reading.js), picks one at random from
+   check to the rows this profile has typed, an open book to the ones
+   it has read to the end (engine/reading.js) and a heart to its
+   favorites (engine/social.js, itemFavoritesOf), picks one at random from
    the ones shown, and clears the marks. Saving and sharing are on the
    piece's own page, beside Type this. */
 
@@ -16,6 +17,7 @@ import { icon } from "../util/icons.js";
 import { readIds, clearReadOfKind } from "../engine/reading.js";
 import { mountListControls } from "../util/list-controls.js";
 import { dropStaleMarks } from "../engine/stale-marks.js";
+import { itemFavoritesOf, itemRatingOf } from "../engine/social.js";
 
 const NOUN = { idiom: ["idiom", "idioms"], parable: ["parable", "parables"], poem: ["poem", "poems"] };
 
@@ -29,6 +31,11 @@ if (host) {
   const progress = () => ((getActive().corpusProgress || {})[kind]) || {};
   const TYPED = `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>`;
   const READ = `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this to the end">${icon("book-open-check")}</span>`;
+  /* The heart the quotes list draws (pages/quotes-boot.js): the same
+     mark, name and words, for a piece favorited in More on its page
+     (the owner's answer of 14 November 2026). A mark, not a control:
+     the list has no favorites filter of its own. */
+  const FAV = (rating) => `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${rating ? `, rated ${rating} of 5` : ""}">${icon("heart")}</span>`;
 
   /* A typed mark made on a text that has changed since goes, quietly
      (engine/stale-marks.js), before the marks are drawn. */
@@ -45,13 +52,15 @@ if (host) {
     progress() {
       if (changedOf.size) dropStaleMarks(kind, (id) => changedOf.get(id));
       const done = progress();
-      const read = readIds(getActive(), kind);
+      const p = getActive();
+      const read = readIds(p, kind);
+      const favs = new Set(itemFavoritesOf(p).filter((f) => f.id.startsWith(kind + ":")).map((f) => f.id.slice(kind.length + 1)));
       const out = new Map();
       for (const el of host.querySelectorAll(".lib-item[data-id]")) {
         const id = el.dataset.id;
         const d = done[id];
         const marks = el.querySelector(".lib-item__marks");
-        if (marks) marks.innerHTML = (d ? TYPED : "") + (read.has(id) ? READ : "");
+        if (marks) marks.innerHTML = (d ? TYPED : "") + (read.has(id) ? READ : "") + (favs.has(id) ? FAV(itemRatingOf(p, kind, id)) : "");
         el.classList.toggle("is-done", !!d);
         if (d || read.has(id)) out.set(id, { status: [d ? "done" : "todo", ...(read.has(id) ? ["read"] : [])], best: d ? d.wpm : null, recent: d ? Date.parse(d.at) || null : null });
       }

@@ -2,8 +2,7 @@
    /poetry/<id>/ (the owner's request of 1 November 2026: cleaner and
    more minimal). One piece of public-domain text in a centered column:
    its title, a quiet line under it, the text in the reading face, one
-   primary action, quiet icon buttons beside it, and the pieces either
-   side. No rules, no boxes. The book page (library.css) is set the
+   Type button and one More, and the pieces either side. No rules, no boxes. The book page (library.css) is set the
    same way.
 
    A quote and an idiom are their own title (.corpus-page__title--text),
@@ -79,23 +78,27 @@
   font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
 }
 
-/* One primary action, then the quiet ones. A quote's favorite and
-   rating sit on a line of their own below, and the line that confirms
-   a press (marks-ui.js) below them. */
+/* One Type button and one More (plans/quiet.md, section 7, answer 7).
+   The menu is .more-menu (components/test-bar.css): it drops from the
+   button on a computer and rises from the bottom on a phone. */
 .corpus-page__actions{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-2);
 }
-.corpus-page__actions .btn--primary{margin-right:var(--space-2)}
-.corpus-page__marks.quote-marks{
-  flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-1) var(--space-3);
-  margin:var(--space-2) 0 0;
-}
-.corpus-page__marks .quote-marks__fav[aria-pressed="true"]{background:transparent;border-color:transparent;color:var(--fg-0)}
-.corpus-page__marks .quote-marks__fav[aria-pressed="true"]:hover{background:var(--bg-2)}
-.corpus-page__marks .quote-marks__note{text-align:center}
+.corpus-page__actions .menu-anchor{position:relative;display:inline-flex}
+.corpus-page__actions .more-menu{text-align:left}
+/* Favorite and the rating (marks-ui.js wires them), as the reader's More
+   draws them (pages/reader.css): Favorite is a row, and the five stars
+   sit under it, in from the icon's edge. */
+.corpus-page__actions .quote-marks{display:flex;flex-wrap:wrap;margin:0}
+.corpus-page__actions .quote-marks__fav{flex:1 1 100%}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"]{background:transparent;color:var(--fg-0)}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .more-menu__icon{color:var(--accent)}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.corpus-page__actions .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
+.corpus-page__actions .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem;text-align:left}
 
-/* Previous and next, with the completion mark between them in a cell
-   of its own, so showing it moves nothing. */
+/* Previous and next, as plain links, with the marks between them as a
+   quiet line in a cell of its own, so showing it moves nothing. */
 .corpus-page__nav{
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-3);
   margin-top:var(--space-8);
@@ -120,11 +123,9 @@
 .corpus-page__done[hidden]{display:none}
 .corpus-page__done{
   display:inline-flex;align-items:center;gap:.35rem;margin:0;
-  color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap;
+  color:var(--fg-2);white-space:nowrap;
 }
 .corpus-page__done > .icon{width:16px;height:16px}
-.corpus-page__clear.btn--icon{color:var(--fg-2)}
-.corpus-page__clear.btn--icon .icon{width:16px;height:16px}
 
 @media (max-width:600px){
   .corpus-page__title,.corpus-page__title--text{font-size:var(--fs-600)}

@@ -10,7 +10,7 @@ Settings opens over the page you are on, as Stats does: from the Settings button
 - **Changed settings.** A setting you have changed from its default has a dot before its name. **Show only changed** lists only those, from every group, with how many there are, and each has a **Reset** button that puts it back.
 - **A link to any setting.** Each setting has its own address: /settings/#set-layout opens the keyboard layout, for example, in its group, and marks it.
 
-### Typing test
+<h3 id="typing-test-settings">Typing test</h3>
 
 What you type and how strict a test is. The levels, the assists, difficulty, the minimums, mistakes, and the restart keys are described under [Test behavior](#test-behavior), above. Restart, Letter training, Minimums, and the rest of Mistakes each open from a row, one level down, and so does Modifiers.
 
@@ -38,15 +38,15 @@ Quote, your-text, lesson, drill, and challenge modes ignore this setting: they u
 
 #### Training
 
-**Letter training**, a row of Typing test, opens these. **Training**, on the lessons page, and **Letters**, in the test bar, start you on six letters and unlock the next when every unlocked letter is fast and accurate enough; the letter you are least sure of is in every word, and each profile keeps its progress for each language and layout. A letter's speed is the average time you take to press it. The target every unlocked letter must reach before the next one unlocks in [letters](#letters) and Training: 35 wpm and 95% accuracy at first, the speed in your own unit. **Lesson length** is how long one lesson lasts, about 45 seconds at first: as many words as your unlocked letters take that long at your own speed. Under them, the progress for the word list's language on your keyboard layout, with **Unlock every letter** and **Reset letter progress**. A reset asks first, and keeps your runs, stats and XP.
+**Letter training**, a row of Typing test, opens these. **Training**, on the lessons page, and **Letters**, in the test bar, start you on six letters and unlock the next when every unlocked letter is fast and accurate enough; the letter you are least sure of is in every word, and each profile keeps its progress for each language and layout. A letter's speed is the average time you take to press it. The target every unlocked letter must reach before the next one unlocks in [letters](#letters-mode) and Training: 35 wpm and 95% accuracy at first, the speed in your own unit. **Lesson length** is how long one lesson lasts, about 45 seconds at first: as many words as your unlocked letters take that long at your own speed. Under them, the progress for the word list's language on your keyboard layout, with **Unlock every letter** and **Reset letter progress**. A reset asks first, and keeps your runs, stats and XP.
 
 Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, games, letter practice, and facts. The books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
-### Modifiers
+<h3 id="modifiers-settings">Modifiers</h3>
 
 **Modifiers**, a row of Typing test, opens the picker of the test's modifiers, the same picker a test's own Modifiers opens. They are described under [Test modifiers](#test-modifiers), above.
 
-### While you type
+<h3 id="while-you-type-settings">While you type</h3>
 
 - **Speed unit:** wpm (words per minute) by default, or cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). A word is five characters. Every speed the site shows you uses it: the readout above the text, the results card and its charts, your stats, history and its CSV, your personal bests, achievements, the goals of lessons and challenges, the games, {% if site.accounts.enabled %}the leaderboards and public profiles, {% endif %}and a run someone shares with you. What you share stays in wpm for whoever reads it: the text, the picture and the video. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded. This guide gives speeds in wpm.
 - **Live speed** (once Show live speed during test) shows your speed above the text while you type. It starts off, so only the time or the words left show. **Live accuracy** shows beside it, and, under Advanced, **Live burst**, your speed over the last two seconds.
@@ -67,7 +67,7 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 - **Frame rate**, under Advanced, draws the live numbers, the timer bar and the pace cursor at most 60, 30 or 15 times a second, for an old or busy computer. It is kept on this device.
 - **Ticker of your last keys** (once Show ticker) adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 
-### Look
+<h3 id="look-settings">Look</h3>
 
 The sun or moon in the header opens a small theme panel: Light or Dark, which keeps the theme you last chose for each; Follow my system; the theme for each side, with your favorites and recent themes first; a search of every theme; and Random theme after each run. The speaker beside it opens the same kind of panel for sound: the key sound and its volume, the error sound, and the background sound with Play or Pause and its volume. On a phone, the menu has a Dark theme switch, and Sound and Theme open the two panels from the bottom of the screen. Esc or a click outside closes a panel. The first visit follows your system's light or dark setting; your choice is remembered.
 
@@ -85,7 +85,7 @@ Settings → Look → Theme shows all {{ themes.length }} color themes as a grid
 
 **Your own theme** builds a theme from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
-### Text and cursor
+<h3 id="text-and-cursor-settings">Text and cursor</h3>
 
 A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
 
@@ -101,7 +101,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - Under **Advanced**: **Cursor thickness**, from 1 to 6 pixels, for the bars, the I-beam, the outline, the box, the brackets, and the underline; **Cursor height**, the text's height, the full line or a capital letter's height, for the bars and the shapes around the character; **Color the next character**, which gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read, with any style, None included; **Show a mistake in the cursor**, the error color while the word you are typing holds a mistake; **Cursor trail**, a faint copy of the cursor left behind at each move, which fades away (none with reduced motion); and **Cursor place on the tape**, where the cursor stays on the tape, from 10 to 90 percent of the width; the words start there and slide past it. **How the tape moves** slides the line with each letter, or once for each word, with the cursor walking along the word.
 - The cursor keeps its shape in a high contrast mode, drawn in your system's highlight color, and a filled shape becomes an outline so the character in it stays readable.
 
-### Reading
+<h3 id="reading-settings">Reading</h3>
 
 - **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Font for books and long texts**: the reader shows a book, a quote or a poem in EB Garamond, and you type it in your typing font, as you type a test. You may choose to type it in EB Garamond instead, as in the reader, or to read it in your typing font too.
@@ -110,7 +110,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - **Swipe to turn pages**, on at first: on a touch screen, a swipe left or right goes to the next or previous page, paragraph or text wherever you read.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 
-### Sound
+<h3 id="sound-settings">Sound</h3>
 
 - **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
 - **Background sound** plays a steady sound under your typing and reading: noise, rain, a fan or waves made in your browser, recordings of real places, or music, one piece or all of it shuffled. It has its own volume, 30% at first, apart from the key sounds'. It never starts by itself: press **Play** in Settings, choose it in More's Sound list, or press the sound button beside More, which shows while a sound is chosen. With **Start with my first key** on, the first key of a test starts it instead; that switch starts off. The sounds made in your browser download nothing and work offline; a recording downloads from this site the first time you play it.
@@ -120,7 +120,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - **Time warning** plays a soft double tick, once in a run, 5, 10 or 15 seconds before a timed test ends. It needs a sound theme other than Off.
 - **Background volume** is apart from the key sounds' volume. On an iPhone the phone's volume buttons set the music's volume, and the silent switch mutes every background sound but the music.
 
-### Keyboard
+<h3 id="keyboard-settings">Keyboard</h3>
 
 #### Keyboard layout
 
@@ -144,7 +144,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.
 
-### After a run
+<h3 id="after-a-run-settings">After a run</h3>
 
 **Results card** opens the card's layout, with a preview of a sample run beside it. Choose a layout to start from; the **top row**, up to four numbers of which the first is drawn large; and the **parts**, each with a switch that shows or hides it and arrows, or a handle to drag, that move it. **XP change** is what the run did to your XP and level. Under **Chart**, the speed line is your net speed so far, second by second; the raw line is the raw pace, with every key counted; the mistakes are a cross on each second with a wrong key; **Chart smoothing** sets how much the raw line is evened out; and **Chart height** sets how tall the chart is. **Edit** on the card opens the same layout, and the picture a shared run makes keeps its own.
 
@@ -156,7 +156,7 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 
 **Show decimals on the results card** shows speed, raw speed, accuracy and consistency with the one decimal each run is saved with, such as 71.5 wpm; the stats page rounds the same number to 72. **Speed charts start at zero**, on at first, starts the scale of the speed charts on the results card and on the stats page at 0 wpm; turned off, each chart starts a little under its slowest speed.
 
-### Accessibility
+<h3 id="accessibility-settings">Accessibility</h3>
 
 **Read the test aloud** sets what a screen reader says during a test.
 
@@ -166,11 +166,11 @@ If you use a screen reader, the words come through one of the two, never both. W
 
 **Turn off the one-key shortcuts** stops `?` and `/` from acting when you are not typing. **Command line list** sets how the command line in Search lists settings: one list that filters as you type, or menus, the sections of Settings first, then their settings, then a setting's choices. Under **Easier to read** are links to the typing font (Atkinson Hyperlegible, Lexend and Intel One Mono are made to be easy to read), the text size, the line width (shorter lines, so the eyes travel less), the themes, the high-contrast ones among them, and smooth cursor motion (turned off, the cursor jumps from letter to letter).
 
-### Privacy
+<h3 id="privacy-settings">Privacy</h3>
 
 **Count my visits**, on at first, covers what this site counts: visits, through Umami, with no cookie and nothing you type{% if site.accounts.enabled %}, and the anonymous count of each run for the [site totals](/totals/){% endif %}. Turned off, your device does not load Umami at all{% if site.accounts.enabled %} and sends no count of its runs{% endif %}. The section also says what is kept on your device and what is not. This site sets no tracking cookie, so it asks for no consent, and it has no ads.
 
-### Profile and data
+<h3 id="profile-and-data-settings">Profile and data</h3>
 
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
 - **Presets** save your test settings into a slot; see Tags, presets and favorites, above.

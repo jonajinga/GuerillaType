@@ -310,7 +310,8 @@ for (const [kind, id, dir] of ITEMS) {
   else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
   /* A row past the first page of the list is not shown: go to its address. */
   if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
-  else await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
+  // Read is in the page's More menu (plans/quiet.md, section 7, answer 7).
+  else { await p.click("#corpus-more"); await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]); }
   await p.waitForSelector(".reader__para", { timeout: 10000 });
   const item = JSON.parse(readFileSync(resolve(`_site/data/${files[kind]}.json`), "utf8")).find((x) => x.id === id);
   const t = itemTarget(kind, item);
@@ -380,10 +381,11 @@ const row = await p.evaluate((id) => { const el = document.querySelector(`.lib-i
 chk(row.read && !row.typed, "the poetry list shows an open book on its row, named Read, and no typed tick", JSON.stringify(row));
 chk(/\b1 read\b/.test(await p.$eval("#corpus-count", (e) => e.textContent)), "and counts it", await p.$eval("#corpus-count", (e) => e.textContent));
 await p.goto(B + `/poetry/${longPoem.id}/`, { waitUntil: "load" });
+await p.click("#corpus-more");
 await p.click("#corpus-read-clear");
 await p.waitForTimeout(200);
-chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})[`read:poem:${longPoem.id}`] && await p.evaluate(() => document.activeElement && document.activeElement.id === "corpus-read-link"),
-  "the eraser takes the read mark off, leaves a reset note for sync, and puts focus on Read");
+chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})[`read:poem:${longPoem.id}`] && await p.evaluate(() => document.activeElement && document.activeElement.id === "corpus-more"),
+  "Clear the read mark, in More, takes the mark off, leaves a reset note for sync, and puts focus on More, where Read is");
 /* Clear all marks says it clears read marks, and does. */
 await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
 await p.goto(B + "/poetry/", { waitUntil: "load" });
@@ -596,12 +598,13 @@ await p.waitForSelector(".reader__para", { timeout: 10000 });
 /* The buttons shown: Type this poem and one More (plans/quiet.md,
    section 7, answer 7); no text size and no Print (the owner's request
    of 8 November 2026). More holds the rest, and a poem's own: Save to
-   my texts and Share. No reading or typing time is shown. */
+   my texts, Share, and Favorite with its stars. No reading or typing
+   time is shown. */
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
 chk(same(names, ["More"]), "the reader's row: Type this poem and More", JSON.stringify(names));
 await p.click(".reader__more");
 const rows = await p.evaluate(() => ({ expanded: document.querySelector(".reader__more").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.textContent.trim(), rows: [...document.querySelectorAll(".reader__menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.querySelector(".more-menu__label").textContent), time: !!document.querySelector(".reader__time") }));
-chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share; no time line", JSON.stringify(rows));
+chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share", "Favorite"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share, Favorite (with its stars, since 14 November 2026); no time line", JSON.stringify(rows));
 await p.keyboard.press("Escape");
 chk(await p.evaluate(() => document.querySelector(".reader__menu").hidden && document.activeElement === document.querySelector(".reader__more")), "Escape closes More and focus goes back to it");
 

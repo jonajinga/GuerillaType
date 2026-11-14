@@ -12,13 +12,17 @@
 .wordlist-group__note a{color:var(--fg-1)}
 
 /* ── A list's page ────────────────────────────────────────────────── */
-.wordlist-detail__meta{margin-top:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+/* The page title block (components/page-title.css): the name and the
+   information button, one quiet line, and Practice this list. */
+.wordlist-detail__meta{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 /* As wide as the heading, not the 68ch a paragraph gets by default (a
    ch changes when the fonts arrive; quotes.css says more). */
 .wordlist-detail__meta p{margin:0;max-width:none}
-.wordlist-detail__source{max-width:46em;margin:var(--space-3) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.wordlist-detail__source a{color:var(--fg-1)}
-.wordlist-detail__actions{display:flex;justify-content:center;gap:var(--space-2);margin-top:var(--space-4)}
+.wordlist-detail__actions{display:flex;gap:var(--space-2);margin-top:var(--space-2)}
+/* The About dialog: what the list is best for, its source and licence. */
+.wordlist-detail__about p{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.55;color:var(--fg-1)}
+.wordlist-detail__about p:last-child{margin-bottom:0}
+.wordlist-detail__term{color:var(--fg-2)}
 
 /* The search, held under the header on the page's own ground. */
 .wordlist-detail__bar{

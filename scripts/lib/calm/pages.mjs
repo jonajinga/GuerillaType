@@ -209,6 +209,13 @@ export const STATES = [
       390: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
       1440: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
     } },
+  /* An item page's More (a poem, an idiom, a parable): Read, Save to my
+     texts and Share (plans/quiet.md, section 7, answer 7). */
+  { slug: "open-item-more", name: "a poem's More menu", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#corpus-more-menu",
+    at: { 390: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] }, 1440: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] } } },
+  /* A word list's source and licence, behind its information button. */
+  { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words

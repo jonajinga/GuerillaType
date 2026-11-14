@@ -54,7 +54,7 @@
    before the latest reset are ignored by everyone. */
 
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
-import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP } from "../engine/social.js";
+import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP, isItemKey } from "../engine/social.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
 import { mergeLetters } from "../engine/letters.js";
@@ -486,6 +486,10 @@ export function toBlob(profile, deviceId, nowIso) {
     presets: obj(p.presets),
     favorites: arr(p.favorites),
     ratings: obj(p.ratings),
+    /* The same for a poem, an idiom or a parable (14 November 2026),
+       under keys of their own; an older build ignores them. */
+    itemFavorites: arr(p.itemFavorites),
+    itemRatings: obj(p.itemRatings),
 
     resets: obj(p.resets),
   };
@@ -848,6 +852,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
                   dropped here, on each side, before the union. Newest
                   first, capped at FAVORITES_CAP, the id breaking ties so
                   every device cuts the same ones.
+     itemRatings, itemFavorites   a poem's, an idiom's or a parable's,
+                  each entry "<kind>:<id>", by the same two rules
+                  (14 November 2026). Un-favouriting leaves the note
+                  "fav:<kind>:<id>".
      inboxReadAt  gone with the inbox (8 November 2026): dropped from
                   the folded profile, so a device still on an older
                   build cannot bring the read mark back.
@@ -882,6 +890,7 @@ function lwwById(maps, keyOk, clean) {
 const cleanTagDef = (d) => (d && typeof d === "object" && str(d.at) ? { on: d.on === true, at: str(d.at) } : null);
 const cleanRating = (e) => (e && typeof e === "object" && str(e.at) && isRating(e.r) ? { r: e.r, at: str(e.at) } : null);
 const cleanFavorite = (f) => (f && typeof f === "object" && isQuoteId(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
+const cleanItemFavorite = (f) => (f && typeof f === "object" && isItemKey(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
 
 function foldSocial(P, L, remotes, resets) {
   const all = [L, ...remotes];
@@ -910,6 +919,22 @@ function foldSocial(P, L, remotes, resets) {
     .sort((x, y) => y.at.localeCompare(x.at) || x.id.localeCompare(y.id))
     .slice(0, FAVORITES_CAP);
   put("favorites", favorites, !favorites.length);
+
+  /* A poem's, an idiom's or a parable's: the same two rules. */
+  const itemRatings = lwwById(all.map((s) => s.itemRatings), isItemKey, cleanRating);
+  put("itemRatings", itemRatings, !Object.keys(itemRatings).length);
+  const ifavs = new Map();
+  for (const s of all) {
+    for (const raw of arr(s.itemFavorites)) {
+      const f = cleanItemFavorite(raw);
+      if (!f || resetCovers(resets, f.at, "fav:" + f.id)) continue;
+      ifavs.set(f.id, laterRecord(ifavs.get(f.id), f));
+    }
+  }
+  const itemFavorites = [...ifavs.values()]
+    .sort((x, y) => y.at.localeCompare(x.at) || x.id.localeCompare(y.id))
+    .slice(0, FAVORITES_CAP);
+  put("itemFavorites", itemFavorites, !itemFavorites.length);
 
   put("inboxReadAt", null, true);
 

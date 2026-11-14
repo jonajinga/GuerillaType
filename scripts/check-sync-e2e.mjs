@@ -31,6 +31,8 @@
         the other device with its note; one on a text of your own is in
         no blob; a restyle and a delete travel, the delete as a record
         of it, and more syncs bring nothing back.
+     D3. A poem's favourite and an idiom's rating (itemFavorites,
+        itemRatings) travel; an un-favourite travels and stays.
 
    Needs a build with accounts ON pointing at a local Worker:
      GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build
@@ -452,6 +454,29 @@ try {
     lp = await listOf(laptop);
     ph = await listOf(phone);
     chk(!lp.some((r) => r.id === lib.id) && !ph.some((r) => r.id === lib.id) && lp.some((r) => r.id === own.id), "and stays deleted on both after more syncs; the laptop keeps its private one", `${lp.length} ${ph.length}`);
+  }
+
+  /* =============================================================== D3 */
+  console.log("\n## D3. A poem's favourite and an idiom's rating travel, under their own keys, and an un-favourite stays");
+  /* A fresh minute of the account's sync allowance, after D2's rounds. */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    const write = (d, fn, args) => d.page.evaluate(async ([fn, args]) => { const m = await import("/assets/js/personal.js"); return !!m[fn](...args); }, [fn, args]);
+    const prof = (d) => d.page.evaluate(async () => { const { getActive } = await import("/assets/js/profiles.js"); const p = getActive(); return { f: p.itemFavorites || null, r: p.itemRatings || null, q: p.favorites || null }; });
+    await write(laptop, "setItemFavorite", ["poem", "p-blake-tyger", true]);
+    await write(laptop, "setItemRating", ["idiom", "id-acid-test", 4]);
+    await openSettings(laptop); await syncNow(laptop);
+    await openSettings(phone); await syncNow(phone);
+    let ph = await prof(phone);
+    chk((ph.f || []).some((f) => f.id === "poem:p-blake-tyger") && ph.r && ph.r["idiom:id-acid-test"] && ph.r["idiom:id-acid-test"].r === 4,
+      "the laptop's favourite poem and its idiom rated 4 reach the phone", JSON.stringify(ph));
+    chk(!(ph.q || []).some((f) => /:/.test(f.id)), "and nothing of theirs goes into the quotes' favourites", JSON.stringify(ph.q));
+    await write(phone, "setItemFavorite", ["poem", "p-blake-tyger", false]);
+    await openSettings(phone); await syncNow(phone);
+    for (let i = 0; i < 2; i++) { await openSettings(laptop); await syncNow(laptop); await openSettings(phone); await syncNow(phone); }
+    const lp = await prof(laptop);
+    ph = await prof(phone);
+    chk(!(lp.f || []).length && !(ph.f || []).length, "the phone's un-favourite reaches the laptop and stays gone after more syncs", JSON.stringify([lp.f, ph.f]));
   }
 
   /* ================================================================ E */

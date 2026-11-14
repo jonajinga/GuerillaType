@@ -20,7 +20,7 @@ In Progress. Your average speed and accuracy over the runs of this month, the ti
 
 **Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
 
-### Accuracy
+<h3 id="accuracy-in-stats">Accuracy</h3>
 
 In Progress, from your recent runs that counted. A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
 
@@ -31,15 +31,15 @@ In Progress, from your recent runs that counted. A best accuracy says little onc
 
 A flagged run enters none of these.
 
-### Totals
+<h3 id="totals-in-stats">Totals</h3>
 
 In Runs and bests. Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
-### This year
+<h3 id="this-year-in-stats">This year</h3>
 
 In Progress. The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
 
-### Daily goal
+<h3 id="daily-goal-in-stats">Daily goal</h3>
 
 In Progress. Today's count against your daily goal, with a bar, when you have set one under Settings → After a run → Daily goal. Without one, a row opens that setting.
 
@@ -49,7 +49,7 @@ Activity, in Progress, is a calendar of one month. The darker the day, the more 
 
 From the keyboard, Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). Home and End go to the first and last day of the month. Enter opens the day.
 
-### Speed trend
+<h3 id="speed-trend-in-stats">Speed trend</h3>
 
 Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
 
@@ -57,17 +57,17 @@ Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }}
 
 **Day**, **Week** and **Month**, in Speed, draw the average speed of your runs in each period, from the runs the profile keeps. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period's runs, speed and accuracy.
 
-### Lesson trends
+<h3 id="lesson-trends-in-stats">Lesson trends</h3>
 
 Speed and accuracy for each lesson you have practiced, one panel each, for your 24 most recent. Every panel uses the same speed scale, so the panels compare.
 
-### Keyboard heatmap
+<h3 id="keyboard-heatmap-in-stats">Keyboard heatmap</h3>
 
 Each key's speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it.
 
 On a phone the keyboard shows the letters, and **123** shows the numbers and marks.
 
-### Slowest keys
+<h3 id="slowest-keys-in-stats">Slowest keys</h3>
 
 Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average. The list opens to 30 keys. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
 
@@ -75,21 +75,21 @@ Your slowest keys in order, slowest first, each with its speed as a bar and a ma
 
 Point at, tap or focus a letter for its average speed, samples and error rate. Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
 
-### Character report
+<h3 id="character-report-in-stats">Character report</h3>
 
 Every character you have typed, with its samples, errors, error rate and average time. Sort by any column.
 
-### Bigram chord
+<h3 id="bigram-chord-in-stats">Bigram chord</h3>
 
 Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
 
 The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
 
-### Missed words
+<h3 id="missed-words-in-stats">Missed words</h3>
 
 The words you mistype most, weighted by how often and how recently you missed them, newest first. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
 
-### Personal bests
+<h3 id="personal-bests-in-stats">Personal bests</h3>
 
 One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. They are grouped as timed tests, word tests and quotes, and ordered by length. Each quote you have typed keeps a best of its own. A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
@@ -99,17 +99,17 @@ The results card draws your speed second by second. The solid line is net speed 
 
 Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
 
-### Timeline of records
+<h3 id="timeline-of-records-in-stats">Timeline of records</h3>
 
 Each new personal best among the runs the profile keeps, in the order you set it, and each achievement on the day you earned it, newest first.
 
-### History
+<h3 id="history-in-stats">History</h3>
 
 Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters. A histogram shows your speeds. Export the rows that match as CSV.
 
 The Setup column gives a run's extras and rules, such as **punctuation · assisted**, or **standard** when there is nothing to add. A run from before these were kept says **not kept**. Failed runs are never saved, so they are not here.
 
-### Recent runs
+<h3 id="recent-runs-in-stats">Recent runs</h3>
 
 Your last 60 runs, each with its mode, length, speed, accuracy and Share. For a timed test the length is the time you chose; for any other, the time it took. Sort by date, speed, accuracy or duration.
 

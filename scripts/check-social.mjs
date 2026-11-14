@@ -299,7 +299,8 @@ try {
   pF = await profileOf(page);
   chk(pF.ratings[q1].r === 0, "pressing the same star again clears it, as a stamped 0", JSON.stringify(pF.ratings[q1]));
   await page.click('.reader__quote-marks [data-rate="5"]');
-  // The idiom pages share the partial and must not grow the controls.
+  /* An idiom's page has its own favourite and rating in More (the
+     owner's answer of 14 November 2026), kept apart from the quotes'. */
   const idiom = await page.evaluate(async () => {
     const r = await fetch("/data/idioms.json");
     const all = await r.json();
@@ -308,7 +309,37 @@ try {
   if (idiom) {
     const ip = await ctx.newPage();
     await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
-    chk(!(await ip.$(".reader__quote-marks")), "an idiom's page has no favourite or rating");
+    await ip.click("#corpus-more");
+    await ip.click("#corpus-marks [data-quote-fav]");
+    await ip.click('#corpus-marks [data-rate="3"]');
+    const st = await ip.evaluate(() => ({ fav: document.querySelector("#corpus-marks [data-quote-fav]").getAttribute("aria-pressed"), lit: document.querySelectorAll("#corpus-marks .quote-marks__star.is-lit").length, open: !document.getElementById("corpus-more-menu").hidden }));
+    const pI = await profileOf(ip);
+    chk(st.fav === "true" && st.lit === 3 && st.open, "an idiom's More offers Favorite and the stars, and stays open while they are pressed", JSON.stringify(st));
+    chk(JSON.stringify((pI.itemFavorites || []).map((f) => f.id)) === JSON.stringify([`idiom:${idiom}`]) && pI.itemRatings && pI.itemRatings[`idiom:${idiom}`].r === 3,
+      "they are kept as itemFavorites and itemRatings, named idiom:<id>", JSON.stringify({ f: pI.itemFavorites, r: pI.itemRatings }));
+    chk(pI.favorites.length === 1 && pI.favorites[0].id === q1 && !(`idiom:${idiom}` in pI.ratings), "and the quotes' favourites and ratings are untouched", JSON.stringify(pI.favorites));
+    /* Its list marks it with the quotes list's heart, named Favorite. */
+    await ip.goto(`${B}/idioms/`, { waitUntil: "load" });
+    await ip.waitForFunction((id) => !!document.querySelector(`.lib-item[data-id="${id}"] .lib-item__mark--fav`), idiom, { timeout: 10000 }).catch(() => {});
+    const heart = await ip.evaluate((id) => {
+      const m = document.querySelector(`.lib-item[data-id="${id}"] .lib-item__mark--fav`);
+      return { on: !!m && m.getAttribute("role") === "img" && m.getAttribute("aria-label") === "Favorite" && /rated 3 of 5/.test(m.dataset.tip || ""), others: document.querySelectorAll(".lib-item__mark--fav").length };
+    }, idiom);
+    chk(heart.on && heart.others === 1, "the idioms list marks that idiom, and only it, with the heart the quotes list uses", JSON.stringify(heart));
+    /* The reader's More shows the same favourite and rating. */
+    await ip.goto(`${B}/read/?idiom=${idiom}`, { waitUntil: "load" });
+    await ip.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 }).catch(() => {});
+    await ip.click(".reader__more").catch(() => {});
+    await ip.waitForTimeout(300);
+    const inReader = await ip.evaluate(() => { const el = document.querySelector(".reader__quote-marks"); return el ? { fav: el.querySelector("[data-quote-fav]").getAttribute("aria-pressed"), lit: el.querySelectorAll(".quote-marks__star.is-lit").length } : null; });
+    chk(!!inReader && inReader.fav === "true" && inReader.lit === 3, "the idiom in the reader shows the same favourite and rating in its More", JSON.stringify(inReader));
+    await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
+    await ip.click("#corpus-more");
+    await ip.click("#corpus-marks [data-quote-fav]");
+    await ip.click('#corpus-marks [data-rate="3"]');
+    const pJ = await profileOf(ip);
+    chk(!(pJ.itemFavorites || []).length && (pJ.resets || {})[`fav:idiom:${idiom}`] && pJ.itemRatings[`idiom:${idiom}`].r === 0,
+      "pressed again, the favourite goes with a reset note, and the rating clears to a stamped 0", JSON.stringify({ f: pJ.itemFavorites, r: pJ.itemRatings }));
     await ip.close();
   }
 

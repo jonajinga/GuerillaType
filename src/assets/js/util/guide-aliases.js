@@ -1,0 +1,45 @@
+/* Guide headings that changed their id, and the id each old address now
+   leads to (auto-toc.js follows them on /guide/).
+
+   On 14 November 2026 these headings of the guide shared their id with
+   a group or a control of Settings or a section of Stats, which open
+   over the guide, so one page held the same id twice (plans/quiet.md,
+   section 6). The guide's side was renamed, since the ids of Settings
+   and Stats are the addresses of their controls and sections. scripts/lib/anchors/guide-ids.json, "aliases", holds the
+   same list; check-anchors keeps the two together. Where two headings
+   had the same id (Privacy and Reading, each a chapter and a group in
+   the chapter on settings), the old address leads to the chapter. */
+export const GUIDE_ALIASES = {
+  "words": "words-mode",
+  "letters": "letters-mode",
+  "reading": "the-reader",
+  "daily-goal": "daily-goal-in-stats",
+  "typing-test": "typing-test-settings",
+  "modifiers": "modifiers-settings",
+  "while-you-type": "while-you-type-settings",
+  "look": "look-settings",
+  "text-and-cursor": "text-and-cursor-settings",
+  "sound": "sound-settings",
+  "keyboard": "keyboard-settings",
+  "after-a-run": "after-a-run-settings",
+  "accessibility": "accessibility-settings",
+  "privacy": "your-privacy",
+  "profile-and-data": "profile-and-data-settings",
+  "profiles": "your-profiles",
+  "accuracy": "accuracy-in-stats",
+  "totals": "totals-in-stats",
+  "this-year": "this-year-in-stats",
+  "speed-trend": "speed-trend-in-stats",
+  "lesson-trends": "lesson-trends-in-stats",
+  "keyboard-heatmap": "keyboard-heatmap-in-stats",
+  "slowest-keys": "slowest-keys-in-stats",
+  "character-report": "character-report-in-stats",
+  "bigram-chord": "bigram-chord-in-stats",
+  "missed-words": "missed-words-in-stats",
+  "personal-bests": "personal-bests-in-stats",
+  "timeline-of-records": "timeline-of-records-in-stats",
+  "history": "history-in-stats",
+  "recent-runs": "recent-runs-in-stats",
+  "games": "typing-games",
+  "assists": "test-assists",
+};

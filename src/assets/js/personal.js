@@ -14,6 +14,9 @@
      favorites     one stamp per favourite; un-favouriting leaves a
                    reset note ("fav:<id>") that travels like any reset
      ratings       one stamp per quote; clearing writes r: 0 with a stamp
+     itemFavorites, itemRatings   the same two for a poem, an idiom or
+                   a parable, each entry named "<kind>:<id>"; un-favouriting
+                   leaves "fav:<kind>:<id>"
 
    Each returns what updateActive returns: the saved profile, or null
    when the browser refused the write (a full localStorage), so a
@@ -24,6 +27,7 @@ import {
   isTagId, enabledTags, tagDefsOf, cleanTags, TAGS_MAX_ENABLED, TAGS_PER_RUN,
   isPresetSlot, capturePreset, cleanPreset, practiceById,
   isQuoteId, favoritesOf, FAVORITES_CAP, isRating,
+  isItemKey, itemKey, itemFavoritesOf,
 } from "./engine/social.js";
 
 const nowIso = () => new Date().toISOString();
@@ -135,6 +139,35 @@ export function setRating(id, r) {
   return updateActive((p) => {
     const cur = p.ratings && typeof p.ratings === "object" && !Array.isArray(p.ratings) ? p.ratings : {};
     p.ratings = { ...cur, [id]: { r, at: nowIso() } };
+    return p;
+  });
+}
+
+/* ---- a poem's, an idiom's or a parable's favourite and rating ----
+   The same rules as a quote's, under keys of their own
+   (engine/social.js, itemFavoritesOf). */
+export function setItemFavorite(kind, id, on) {
+  const key = itemKey(kind, id);
+  if (!isItemKey(key)) return null;
+  return updateActive((p) => {
+    const list = itemFavoritesOf(p).filter((f) => f.id !== key);
+    if (on) {
+      list.unshift({ id: key, at: nowIso() });
+      p.itemFavorites = list.slice(0, FAVORITES_CAP);
+      return p;
+    }
+    if (list.length) p.itemFavorites = list; else delete p.itemFavorites;
+    return markReset(p, "fav:" + key);
+  });
+}
+
+/* Rate a poem, an idiom or a parable 1..5, or 0 to clear the rating. */
+export function setItemRating(kind, id, r) {
+  const key = itemKey(kind, id);
+  if (!isItemKey(key) || !isRating(r)) return null;
+  return updateActive((p) => {
+    const cur = p.itemRatings && typeof p.itemRatings === "object" && !Array.isArray(p.itemRatings) ? p.itemRatings : {};
+    p.itemRatings = { ...cur, [key]: { r, at: nowIso() } };
     return p;
   });
 }

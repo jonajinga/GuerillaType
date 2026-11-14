@@ -238,7 +238,10 @@ function itemMore(kind, item) {
   share.dataset.shareImage = location.origin + (kind === "quote" ? "/og/quotes.png" : `/og/${kind}/${encodeURIComponent(item.id)}.png`);
   share.dataset.shareKind = kind;
   rows.push(share);
-  if (kind === "quote") {
+  /* A quote's favorite and rating, and since 14 November 2026 a poem's,
+     an idiom's or a parable's (kept apart from the quotes', engine/
+     social.js), as their own pages have them in More. */
+  if (kind === "quote" || kind === "poem" || kind === "idiom" || kind === "parable") {
     /* Drawn here, so marks-ui.js wires them as they are (its "drawn"
        shape): the favorite as a row that stays open, the five stars under it. */
     const el = document.createElement("div");
@@ -250,10 +253,10 @@ function itemMore(kind, item) {
     const stars = document.createElement("span");
     stars.className = "quote-marks__stars";
     stars.setAttribute("role", "radiogroup");
-    stars.setAttribute("aria-label", "Your rating of this quote");
+    stars.setAttribute("aria-label", `Your rating of this ${kind}`);
     stars.innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" class="quote-marks__star" role="radio" data-rate="${n}" aria-checked="false" aria-label="${n} ${n === 1 ? "star" : "stars"}"${n === 1 ? "" : ' tabindex="-1"'}>${icon("star")}</button>`).join("");
     el.append(fav, stars);
-    import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, item.id)).catch(() => el.remove());
+    import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, item.id, kind)).catch(() => el.remove());
     rows.push(el);
   }
   return rows;

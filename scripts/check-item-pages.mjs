@@ -731,6 +731,9 @@ chk(tickHidden === false && /typed/i.test(tickText || "") && /\d+\s*wpm/i.test(t
 
 /* The eraser beside the mark takes it off (1 November 2026: it moved here
    from the list's rows), and the list agrees. */
+/* "Clear the typed mark" is a row of More (plans/quiet.md, section 7,
+   answer 7), shown only while there is a mark. */
+await page.click("#corpus-more").catch(() => {});
 await page.click("#corpus-clear").catch(() => {});
 await page.waitForTimeout(200);
 chk((await progressFor("idiom", shortestIdiom.id)) === null && await page.isHidden("#corpus-done"),
@@ -745,9 +748,11 @@ console.log("\nH. Save to my texts");
 
 const customTexts = () => page.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]"));
 await page.goto(B + `/parables/${moralParable.id}/`, { waitUntil: "domcontentloaded" });
-chk(await seen("#corpus-save"), "the parable page offers Save to my texts");
+chk(await seen("#corpus-save", { state: "attached" }), "the parable page offers Save to my texts");
 const before = await customTexts();
 chk(before.length === 0, "no saved texts before the click", `${before.length} record(s)`);
+/* Save to my texts is in More. */
+await page.click("#corpus-more").catch(() => {});
 await page.click("#corpus-save").catch(() => {});
 await page.waitForFunction(() => (JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")).length > 0,
   null, { timeout: 10000 }).catch(() => {});
