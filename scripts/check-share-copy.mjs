@@ -293,8 +293,10 @@ const MUST = [
   ["/privacy/", "Submitting sends the run's numbers and its keystroke log.", "on"],
   ["/privacy/", "All of that is public: anyone can see the entry and watch the replay of the keystroke log", "on"],
   ["/privacy/", "Remove my entries on the leaderboards page deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
-  ["/privacy/", "Signed out, the leaderboards page asks the account service for the public boards only when you press Show the boards.", "on"],
-  ["/privacy/", "That request carries no cookie and nothing about you, and it is the only request a signed-out visit makes to the account service.", "on"],
+  /* The boards load on open, for everyone (plans/quiet.md, section 7,
+     answer 2): what that request is, and that nothing of it is kept. */
+  ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen.", "on"],
+  ["/privacy/", "Signed out, the request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
@@ -317,9 +319,9 @@ const MUST = [
   ["/guide/", "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
   ["/guide/", "Every number on a board was measured by the server", "on"],
-  // One line since the quiet redesign (13 November 2026); the privacy
-  // page keeps the rest ("only when you press Show the boards", above).
-  ["/leaderboards/", "The request carries no cookie and nothing about you.", "on"],
+  // The ranked runs' rules, from the practice page's Start panel to the
+  // guide, behind the Ranked runs page's information button (quiet sweep).
+  ["/guide/", "There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted.", "on"],
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/guide/", "Sign in on both devices", "on"],
   ["/guide/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],

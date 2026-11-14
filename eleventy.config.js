@@ -292,6 +292,8 @@ const PAGE_CSS_RULES = [
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
   [/^\/leaderboards\/$/, "leaderboards"],
+  // The Ranked runs page (src/ranked.njk) is the boards' companion.
+  [/^\/ranked\/$/, "leaderboards"],
   [/^\/u\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\//, "profile"],

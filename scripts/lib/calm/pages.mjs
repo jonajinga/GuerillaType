@@ -25,6 +25,9 @@ export const PAGES = [
   { slug: "practice", url: "/practice/", builds: BOTH, test: true },
   { slug: "practice-lesson", url: "/practice/?lesson=1", builds: BOTH, test: true },
   { slug: "practice-book", url: "/practice/?book=pinocchio&ch=0&page=0", builds: BOTH, test: true },
+  /* A ranked run as a new visitor meets it: signed out (or, with accounts
+     off, not available), the panel where the surface would be. */
+  { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
   { slug: "endurance", url: "/endurance/", builds: BOTH },
   { slug: "dictation", url: "/dictation/", builds: BOTH },
   { slug: "custom", url: "/custom/", builds: BOTH },
@@ -70,6 +73,7 @@ export const PAGES = [
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
+  { slug: "ranked", url: "/ranked/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */

@@ -24,10 +24,11 @@ eleventyComputed:
     every lesson is passed (data-next-lesson, data-nav-item), and writes
     the line beside Stats (data-you-summary); account.js writes who is
     signed in beside Account (data-account-line). On Compete,
-    lb/compete-values.js writes a signed-in person's place beside a
-    board and the daily board's reset beside the daily run
-    (data-compete-value); signed out it writes nothing and asks the
-    account service for nothing. The title is the
+    lb/compete-values.js writes a signed-in person's best place beside
+    Leaderboards (data-compete-value); signed out it writes nothing and
+    asks the account service for nothing. Ranked runs is one row, to
+    its own page (/ranked/, plans/quiet.md, section 7, answer 3), which
+    shows each run's best and place. The title is the
     page title block (.page-title), the rows are the grouped list
     (.glist) and the button is .btn--primary .btn--big .btn--block, all
     shared components; pages/section-page.css holds this page's own

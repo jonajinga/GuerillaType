@@ -1,0 +1,53 @@
+---
+layout: layouts/base.njk
+title: "Ranked runs"
+description: "Five ranked runs, each one tap from its start: 15 seconds, 60 seconds, 50 words, the daily run and the text of the year."
+pageSlug: ranked
+---
+{#
+  Ranked runs (plans/quiet.md, section 7, answer 3): Compete's one row
+  for the ranked runs opens this short list. Built only with accounts
+  (ranked.11tydata.js), and painted by assets/js/pages/ranked-boot.js.
+
+  A row is the run: a tap opens /practice/?ranked=<board>, and the run
+  begins there at once. Its value is your best and your place on that
+  board, signed in; the daily row says when its board resets. Each
+  row's board is the quiet link at its right. The rules of a ranked run
+  are in the guide, behind the information button.
+
+  The row is the grouped list's row with two controls: the run, whose
+  target is the whole row (.glist__hit), and the board link above it,
+  which keeps a 44 px target of its own.
+#}
+{%- set RUNS = [["time-15", "15 seconds"], ["time-60", "60 seconds"], ["words-50", "50 words"], ["daily", "Daily"], ["year", "Text of the year"]] -%}
+<div class="ranked" data-ranked>
+  <header class="page-title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading" id="ranked-title">Ranked runs</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/#ranked-runs" aria-label="How ranked runs work">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <div class="glist">
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="ranked-title">
+        {%- for r in RUNS %}
+        <li>
+          <div class="glist__row glist__row--stretch ranked__row" data-ranked-row="{{ r[0] }}">
+            <a class="glist__hit ranked__run" id="ranked-{{ r[0] }}" href="/practice/?ranked={{ r[0] }}">
+              <span class="glist__label"><span data-ranked-name>{{ r[1] }}</span>{% if r[0] == "daily" %}<span class="glist__sub" data-ranked-reset hidden></span>{% endif %}</span>
+            </a>
+            <span class="glist__value" data-ranked-value hidden></span>
+            <a class="ranked__board" href="/leaderboards/?board={{ r[0] }}">Board<span class="visually-hidden">: <span data-ranked-name>{{ r[1] }}</span></span></a>
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+      {#- Signed out, a tap still opens the run, which says the same and
+          offers Sign in; this line saves the tap. -#}
+      <p class="glist__footnote" id="ranked-signed-out" hidden>A ranked run needs an account. <a href="/you/account/">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/ranked-boot.js?v={{ cssVersion }}"></script>

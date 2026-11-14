@@ -6,9 +6,7 @@ Once signed in you can add a passkey there, under Passkeys, and after that sign 
 
 **Sync.** Sign in on both devices and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.
 
-**Ranked runs.** Open [Leaderboards](/leaderboards/), choose a board and press Play. A ranked run is typed against a text the server picks, with the default settings whatever yours are, and no pause; an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board; the card then shows your rank, or why it was refused.
-
-Esc or End test ends a ranked run without submitting it. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
+**Ranked runs.** Compete → [Ranked runs](/ranked/) lists them, and a tap starts one; [Ranked runs](#ranked-runs), below, has the rules.
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
@@ -20,11 +18,21 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
 
+### Ranked runs
+
+[Ranked runs](/ranked/), under Compete, lists five: 15 seconds, 60 seconds, 50 words, Daily and Text of the year. Signed in, each row shows your best on its board and your place, and the daily row says when its board starts again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. **Board**, at the right of a row, opens its leaderboard. An account has to be a day old before it can play a ranked run.
+
+The daily run is the same text for everyone that day (the day is UTC), in the language last chosen on the leaderboards; its board starts again the next day. The text of the year is one text, the same all year.
+
+There is no pause. Esc or End test ends a ranked run, and a run ended early cannot be submitted. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The card then shows your rank, or why it was refused.
+
+A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
+
 ### How ranking works
 
 A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Your best run on a board is your entry; a faster one replaces it. The daily boards and the text of the year's board start empty at 00:00 UTC, the daily boards each day and the year's on January 1, and each says how long is left until then. An earlier day stays readable: on a daily board, press the day to pick a date, or the arrows beside it to go back or forward a day.
 
-A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place. On the [Compete](/menu/compete/) page, signed in, a board's row shows your place on it.
+A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place. On the [Compete](/menu/compete/) page, signed in, Leaderboards shows your best place.
 
 ### Site totals
 

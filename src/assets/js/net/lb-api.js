@@ -7,21 +7,20 @@
    (workers/api/src/lb/routes.ts and social/routes.ts; the contract is
    written down in the design under "Unit 1 as built").
 
-   Nothing here is loaded in a build without accounts, and nothing here
-   runs for a visitor who has not asked for it: the practice page calls
-   it only for a signed-in person who pressed Start, and the leaderboards
-   page only for a signed-in person or after a signed-out visitor pressed
-   "Show the boards". */
+   Nothing here is loaded in a build without accounts. The practice page
+   calls it only for a signed-in person who opened a ranked run, the
+   Ranked runs page only for a signed-in person, and the leaderboards
+   page on open, for everyone: signed out, that is the public board,
+   with no cookie (plans/quiet.md, section 7, answer 2). */
 
 import { apiFetch } from "./api.js";
 
 const enc = encodeURIComponent;
 
 /* POST /lb/ticket -> { ticket, seed, board, period, issuedAt, expiresAt }.
-   Asked for the moment the person says they are ready, never on page
-   load: a ticket lives ten minutes and its age is checked against the
-   length of the run, so a ticket fetched early only shortens the time
-   the person has. */
+   Asked for when the person opens a ranked run, which begins at once:
+   a ticket lives ten minutes and its age is checked against the length
+   of the run. */
 export const getTicket = (board) =>
   apiFetch("/lb/ticket", { method: "POST", body: JSON.stringify({ board }) });
 

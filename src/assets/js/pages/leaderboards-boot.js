@@ -2,20 +2,16 @@
 
    Who asks for what, which is the part of this page that matters most:
 
-   - A signed-out visitor asks for nothing until they press "Show the
-     boards". The page exists only in builds with accounts, the account
-     code is loaded here as on every page of such a build, and with no
-     session cached it answers "signed out" without a request (account.js,
-     promise 1). The promise that an anonymous visit never calls the
-     account service then holds on this page too, up to the moment the
-     visitor asks, and the gate says in plain words what the request is.
-     Once asked, the boards are the public, cached ones: no cookie exists
-     to send, and the answer is the same for everyone.
+   - The board loads on open, for everyone (plans/quiet.md, section 7,
+     answer 2). This page is the one place a signed-out visit asks the
+     account service for something on its own: the board on screen, the
+     public, cached one, the same for everyone. No session exists, so no
+     cookie goes with it, and the service keeps nothing about the
+     request (the privacy page, "Looking at the boards").
 
-   - A signed-in person's board loads at once. Their browser already
-     talks to the service (sync), and their board is personal: their own
-     row and rank even outside the top 100, the people they blocked left
-     out, and a friends filter.
+   - A signed-in person's board is personal: their own row and rank
+     even outside the top 100, the people they blocked left out, and a
+     friends filter.
 
    Nothing on the page is free text from anyone: a row is a generated
    handle, numbers and a date. Report has three fixed reasons and no box
@@ -51,8 +47,6 @@ const el = {
   caret: $("lb-caret"),
   reset: $("lb-reset"),
   summary: $("lb-summary"),
-  gate: $("lb-gate"),
-  show: $("lb-show"),
   status: $("lb-status"),
   boardBox: $("lb-board"),
   heading: $("lb-heading"),
@@ -95,7 +89,6 @@ let board = isBoard(params.get("board")) ? params.get("board") : BOARD_ORDER[0];
 /* null means "today": the server's today, which is the UTC day. */
 let day = validDay(params.get("day"));
 let friends = false;
-let asked = false;          // signed out: has the visitor pressed Show
 let account = null;         // the account module
 let api = null;             // net/lb-api.js
 let social = null;          // net/social-api.js
@@ -160,7 +153,6 @@ function paintControls() {
   el.next.disabled = !day;
   el.yesterday.disabled = (day || todayUtc()) <= FIRST_DAY;
   el.mine.hidden = !signedIn();
-  el.gate.hidden = signedIn() || asked;
 }
 
 async function loadApi() {
@@ -186,16 +178,16 @@ async function load() {
   } catch (err) {
     if (mine !== seq) return;
     el.boardBox.hidden = true;
-    say(errorText(err));
+    say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
   }
 }
 
 /* A change of board, day or filter: the address, the controls, and the
-   board again if this visitor may ask for it. */
+   board again. */
 function go() {
   writeAddress();
   paintControls();
-  if (signedIn() || asked) load();
+  load();
 }
 
 /* "Resets in 4 h 12 min", by the service's clock. The hour it falls on,
@@ -563,11 +555,6 @@ function wire() {
     paintControls();
     load();
   });
-  el.show.addEventListener("click", () => {
-    asked = true;
-    paintControls();
-    load();
-  });
   el.remove.addEventListener("click", removeMine);
   sheet.close.addEventListener("click", closeEntry);
   /* A press on the dimmed page behind closes the sheet. */
@@ -583,16 +570,15 @@ async function boot() {
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) {
     // Not reachable in a real build (the page is only built with
-    // accounts), but a page with no service must not offer to ask it.
-    el.gate.hidden = true;
+    // accounts), but a page with no service must not ask it.
     say("Leaderboards are not available on this version of the site.");
     return;
   }
   try {
     account = await import("../account.js");
     await account.bootAccount();
-    /* Signing in or out in another tab: follow it. Signed out, the
-       board stays on screen only if this visitor had asked for it. */
+    /* Signing in or out in another tab: follow it, with the board
+       asked for again as the person now is. */
     let who = myHandle();
     account.onAccountChange(() => {
       // The same person confirmed again (a background check) is not a change.
@@ -602,14 +588,13 @@ async function boot() {
       if (!signedIn()) friends = false;
       closeEntry();
       paintControls();
-      if (signedIn() || asked) load();
-      else el.boardBox.hidden = true;
+      load();
     });
   } catch {
     account = null;
   }
   paintControls();
-  if (signedIn()) load();
+  load();
 }
 
 boot();

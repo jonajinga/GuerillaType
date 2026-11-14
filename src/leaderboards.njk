@@ -10,10 +10,11 @@ pageSlug: leaderboards
   assets/js/pages/leaderboards-boot.js.
 
   What the markup promises before any script runs:
-  - Nothing is fetched for a signed-out visitor until they press "Show
-    the boards". A signed-in person's boards load at once: they already
-    talk to the account service, and their board is personal (their own
-    row, their blocks, their friends).
+  - The board loads on open, for everyone (plans/quiet.md, section 7,
+    answer 2). Signed out, the request is the public board, with no
+    cookie and nothing about the visitor; the privacy page says so.
+    Signed in, it is personal (their own row, their blocks, their
+    friends).
   - No free text from anyone is ever shown. A row is a generated handle
     and numbers.
 
@@ -49,11 +50,6 @@ pageSlug: leaderboards
       <button type="button" class="seg__opt" id="lb-friends" aria-pressed="false">Friends</button>
     </div>
     <select class="lb__lang" id="lb-lang" aria-label="Language of the daily board" hidden>{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
-  </div>
-
-  <div class="lb__gate" id="lb-gate" hidden>
-    <p>The request carries no cookie and nothing about you.</p>
-    <button type="button" class="btn btn--primary" id="lb-show">Show the boards</button>
   </div>
 
   <p class="lb__status" id="lb-status" role="status" hidden></p>

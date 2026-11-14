@@ -495,8 +495,10 @@ chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from 
 // ----------------------------------------------------- C. the two builds
 const compete = new Set(panelItems.filter((i) => i.section === "compete").map((i) => i.href));
 if (site.accounts.enabled) {
-  chk(compete.has("/practice/?ranked=daily") && compete.has("/practice/?ranked=time-15") && compete.has("/leaderboards/") && one.has("/practice/?ranked=daily") && one.has("/leaderboards/"),
-    "C. with accounts on, Leaderboards and the ranked runs are in Compete, a section of the bar");
+  /* The ranked runs are one row, Ranked runs, whose page lists the five
+     (plans/quiet.md, section 7, answer 3): each run is two clicks away. */
+  chk(compete.has("/ranked/") && compete.has("/leaderboards/") && one.has("/ranked/") && one.has("/leaderboards/") && two.has("/practice/?ranked=daily") && two.has("/practice/?ranked=time-15"),
+    "C. with accounts on, Leaderboards and Ranked runs are in Compete, a section of the bar, and each ranked run is on the Ranked runs page");
 } else {
   chk(![...one].some((u) => u.startsWith("/leaderboards/") || params(u).has("ranked")), "C. with accounts off, no menu or footer link goes to a leaderboard");
 }
