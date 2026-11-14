@@ -24,38 +24,57 @@ import {
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
 } from "../share/codec.js";
 
-/* The order the tabs and the menus list the boards in. */
-export const BOARD_ORDER = ["time-15", "time-60", "words-50", "daily", "year"];
+/* The runs, in the groups the Ranked runs page and the Filters sheet
+   list them in (the owner's "More ranked runs" of 14 November 2026). */
+export const TEST_GROUPS = [
+  ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
+  ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
+  ["Texts", ["quote-short", "quote-medium", "quote-long", "daily", "weekly", "year"]],
+  ["Other", ["time-60-pn", "time-60-code"]],
+];
+/* Every run, in that order. */
+export const BOARD_ORDER = TEST_GROUPS.flatMap(([, list]) => list);
 /* The daily boards, English first, then each language by its name. */
 export const DAILY_BOARDS = ["daily", ...RANKED_LANGS.map((c) => `daily-${c}`)];
 
-/* Names a person reads. Short ones for tabs, long ones for headings. */
+/* Names a person reads. Short ones for rows and the sheet, long ones
+   for headings. */
 const NAMES = {
   "time-15": { short: "15 seconds", long: "15-second test" },
+  "time-30": { short: "30 seconds", long: "30-second test" },
   "time-60": { short: "60 seconds", long: "60-second test" },
+  "time-120": { short: "2 minutes", long: "2-minute test" },
+  "time-300": { short: "5 minutes", long: "5-minute test" },
+  "time-600": { short: "10 minutes", long: "10-minute test" },
+  "words-10": { short: "10 words", long: "10-word test" },
+  "words-25": { short: "25 words", long: "25-word test" },
   "words-50": { short: "50 words", long: "50-word test" },
+  "words-100": { short: "100 words", long: "100-word test" },
+  "words-200": { short: "200 words", long: "200-word test" },
+  "words-500": { short: "500 words", long: "500-word test" },
+  "quote-short": { short: "Short quote", long: "Short quotes" },
+  "quote-medium": { short: "Medium quote", long: "Medium quotes" },
+  "quote-long": { short: "Long quote", long: "Long quotes" },
   "daily": { short: "Daily", long: "Daily 50 words" },
+  "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
   "year": { short: "Text of the year", long: "Text of the year" },
+  "time-60-pn": { short: "Punctuation and numbers", long: "60 seconds with punctuation and numbers" },
+  "time-60-code": { short: "Code", long: "60 seconds of code" },
 };
-/* "English", "Polish": the language of a daily board. */
-export const dailyLanguage = (board) => (board === "daily" ? "English" : RANKED_LANG_NAMES[String(board).replace(/^daily-/, "")] || "");
-
 /* "Polish": the language of any board ("English" for one that names none). */
-export const boardLanguage = (board) => {
+export function boardLanguage(board) {
   const l = boardLang(board);
   return l === "en" ? "English" : RANKED_LANG_NAMES[l] || "";
-};
+}
+export const dailyLanguage = boardLanguage;
 
+/* "60-second test", "60-second test, Polish"; short: "60 seconds". */
 export function boardName(board, form = "long") {
-  if (/^daily-/.test(String(board)) && boardSpec(board)) return form === "short" ? "Daily" : `Daily 50 words, ${dailyLanguage(board)}`;
-  /* A test in another language: "60-second test, Polish". */
   const spec = boardSpec(board);
-  if (spec && spec.test && spec.lang) {
-    const n = NAMES[spec.test];
-    return form === "short" ? n.short : `${n.long}, ${boardLanguage(board)}`;
-  }
-  const n = NAMES[board];
-  return n ? n[form] || n.long : String(board || "");
+  const n = spec ? NAMES[spec.test] : NAMES[board];
+  if (!n) return String(board || "");
+  if (form === "short") return n.short;
+  return spec && spec.lang ? `${n.long}, ${boardLanguage(board)}` : n.long;
 }
 
 /* ── Windows, in words (release 31) ────────────────────────────────

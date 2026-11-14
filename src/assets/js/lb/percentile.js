@@ -2,10 +2,10 @@
    under the results card's figures (plans/boards.md, L8 and L9).
 
    It shows for any run typed with a ranked test's setup, for everyone,
-   signed in or not: a ranked run, or a plain 15-second, 60-second or
-   50-word test on a language's 1,000 words, with nothing added (no
-   punctuation, numbers, modifiers or rules) and the settings a ranked
-   run uses. A run with another setup is a different test, and the line
+   signed in or not: a ranked run, or a plain time or words test of a
+   ranked length (15 seconds to 10 minutes, 10 to 500 words) on a
+   language's 1,000 words, with nothing added (no punctuation, numbers,
+   modifiers or rules) and the settings a ranked run uses. A run with another setup is a different test, and the line
    would compare it with runs it is not like.
 
    How it stays private: the browser asks the account service for the
@@ -20,26 +20,35 @@
    Only in a build with accounts: the caller checks the gt-api tag
    before it imports this file. */
 
-import { boardFor, boardSpec, periodFor, RANKED_LANGS, RANKED_PREFS } from "../engine/ranked.js";
-import { boardLanguage } from "./boards.js";
+import { boardFor, boardSpec, periodFor, RANKED_LANGS, TESTS } from "../engine/ranked.js";
+import { boardLanguage, boardName } from "./boards.js";
 
 const KEEP_KEY = "tt:lb-spread";
 const KEEP_MS = 60 * 60 * 1000;
 const LANGS = new Set(["en", ...RANKED_LANGS]);
 
 /* The board whose setup a run was typed with, or null.
-   run: { mode, duration, words, list, extras, rule, mods, context, prefs } */
+   run: { mode, duration, words, quote, list, extras, rule, mods, context, prefsMask } */
 export function rankedSetupBoard(run) {
   const r = run || {};
   if (r.context && r.context !== "repeat") return null;
-  if (r.extras || (r.rule && r.rule !== "standard") || r.mods) return null;
-  const prefs = r.prefs || {};
-  if (Object.keys(RANKED_PREFS).some((k) => !!prefs[k] !== RANKED_PREFS[k])) return null;
+  if ((r.rule && r.rule !== "standard") || r.mods) return null;
+  /* Punctuation and numbers both on: the 60-second run that has them. */
+  const pn = r.extras === "pn";
+  if (r.extras && !pn) return null;
+  /* The share mask of the settings that change what a key means: 0 for
+     a ranked run's, as share/codec.js prefsMask counts them. */
+  if (r.prefsMask) return null;
+  /* A quote of a length chosen in the bar: that length's quote board. */
+  if (r.mode === "quote") return !r.extras && /^(short|medium|long)$/.test(String(r.quote || "")) ? `quote-${r.quote}` : null;
+  /* The code run: 60 seconds of the JavaScript list. */
+  if (r.list === "code-js") return !pn && r.mode === "time" && Number(r.duration) === 60 ? "time-60-code" : null;
   const m = /^([a-z]{2,3})-1k$/.exec(String(r.list || ""));
   if (!m || !LANGS.has(m[1])) return null;
+  if (pn) return r.mode === "time" && Number(r.duration) === 60 ? boardFor("time-60-pn", m[1]) : null;
   let test = null;
-  if (r.mode === "time" && (Number(r.duration) === 15 || Number(r.duration) === 60)) test = `time-${Number(r.duration)}`;
-  if (r.mode === "words" && Number(r.words) === 50) test = "words-50";
+  if (r.mode === "time" && TESTS[`time-${Number(r.duration)}`]) test = `time-${Number(r.duration)}`;
+  if (r.mode === "words" && TESTS[`words-${Number(r.words)}`]) test = `words-${Number(r.words)}`;
   return test ? boardFor(test, m[1]) : null;
 }
 
@@ -76,15 +85,19 @@ export function percentBelow(spread, wpm) {
 }
 
 /* "the 60-second board", "the Polish 60-second board", "today's
-   daily board", "the board of the text of the year". */
-const TEST_WORDS = { "time-15": "15-second", "time-60": "60-second", "words-50": "50-word" };
+   daily board", "the short quotes board", "the board of the text of the
+   year". */
 export function percentileText(board, pct) {
   const spec = boardSpec(board);
   if (!spec || pct == null || pct < 1) return "";
   const lang = spec.lang ? `${boardLanguage(board)} ` : "";
+  const name = /^(time|words)-\d+$/.test(spec.test) ? boardName(spec.test).replace(/ test$/, "")
+    : spec.list === "quote" ? boardName(spec.test).toLowerCase()
+    : boardName(spec.test, "short").toLowerCase();
   const where = spec.yearly ? "the board of the text of the year"
     : spec.daily ? `today's ${lang}daily board`
-    : `the ${lang}${TEST_WORDS[spec.test]} board`;
+    : spec.weekly ? `this week's ${lang}weekly challenge board`
+    : `the ${lang}${name} board`;
   return pct >= 100 ? `Faster than everyone on ${where}.` : `Faster than ${pct}% of the people on ${where}.`;
 }
 

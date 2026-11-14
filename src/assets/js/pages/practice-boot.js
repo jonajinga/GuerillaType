@@ -5377,7 +5377,7 @@ function paintPercentile(r) {
   if (resultsEl.dataset.glarses === "true") return;
   const card = resultsEl._card;
   if (!card) return;
-  const run = { mode: state.mode, duration: state.duration, words: state.words, list: state.language, extras: r.extras, rule: r.rule, mods: r.mods, context: r.context, prefs: runPrefs };
+  const run = { mode: state.mode, duration: state.duration, words: state.words, quote: state.quote, list: state.language, extras: r.extras, rule: r.rule, mods: r.mods, context: r.context, prefsMask: prefsMask(runPrefs) };
   import("../lb/percentile.js")
     .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
     .then((line) => {

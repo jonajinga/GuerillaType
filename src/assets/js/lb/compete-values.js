@@ -19,7 +19,7 @@
    forth does not ask again. */
 
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
-import { boardFor, boardSpec, periodOf } from "../engine/ranked.js";
+import { boardFor, boardSpec } from "../engine/ranked.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -72,27 +72,32 @@ function kept(who) {
   return null;
 }
 
-/* { <board>: { rank, total } | { rank: null } }, for the boards asked. */
+/* { <board>: { rank, total } | { rank: null } }, for the boards asked:
+   one request for every board you are on (GET /lb/mine, release 31),
+   in the period each board opens on. An account service from before
+   release 31 has no such request, and the boards it has are asked for
+   one by one. */
+const OLD = new Set(["time-15", "time-60", "words-50", "year"]);
 async function places(who, boards) {
   const k = kept(who);
   if (k && boards.every((b) => k.boards[b])) { skew = k.skew || 0; return k.boards; }
   const lb = await import("../net/lb-api.js");
   const out = {};
-  await Promise.all(boards.map(async (b) => {
-    try {
-      /* A test's board opens on this week, so its place is this
-         week's; a service from before release 31 has only all time. */
-      const week = boardSpec(b).windowed ? periodOf("week", Date.now() + skew) : undefined;
-      let d;
-      try { d = await lb.getBoard(b, { period: week }); } catch (err) {
-        if (!week || !err || err.code !== "bad_period") throw err;
-        d = await lb.getBoard(b);
-      }
-      const t = Date.parse(d.now);
-      if (Number.isFinite(t)) skew = t - Date.now();
-      out[b] = d.me ? { rank: d.me.rank, total: Number(d.total) || 0 } : { rank: null };
-    } catch { /* a board that could not be read shows no value */ }
-  }));
+  try {
+    const d = await lb.getMine();
+    const t = Date.parse(d.now);
+    if (Number.isFinite(t)) skew = t - Date.now();
+    const mine = Object.fromEntries((d.entries || []).map((e) => [e.board, e]));
+    for (const b of boards) out[b] = mine[b] ? { rank: mine[b].rank, total: Number(mine[b].total) || 0 } : { rank: null };
+  } catch (err) {
+    if (!err || (err.code !== "no_board" && err.status !== 404)) return out;
+    await Promise.all(boards.filter((b) => OLD.has(b) || isDaily(b)).map(async (b) => {
+      try {
+        const d = await lb.getBoard(b);
+        out[b] = d.me ? { rank: d.me.rank, total: Number(d.total) || 0 } : { rank: null };
+      } catch { /* a board that could not be read shows no value */ }
+    }));
+  }
   try { sessionStorage.setItem(KEEP_KEY, JSON.stringify({ who, at: Date.now(), skew, boards: out })); } catch {}
   return out;
 }

@@ -472,8 +472,9 @@ describe("DELETE /lb/me", () => {
     expect((await env.SYNC.list({ prefix: `u/${me.u.id}/lb/` })).objects).toHaveLength(2);
     const r = await call("DELETE", "/lb/me", me.h);
     expect(r.status).toBe(200);
-    // Two runs on test boards, each kept in four windows.
-    expect((await r.json<any>()).removed).toBe(8);
+    // Two runs, each kept in four windows: two runs removed.
+    expect((await r.json<any>()).removed).toBe(2);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(me.u.id).first<any>()).n).toBe(0);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(me.u.id).first<any>()).n).toBe(0);
     expect((await env.SYNC.list({ prefix: `u/${me.u.id}/lb/` })).objects).toHaveLength(0);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>()).n).toBe(4);

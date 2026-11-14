@@ -59,6 +59,10 @@ export const getProof = (board, handle, period, layout) =>
 export const getSpread = (board, period) =>
   apiFetch(`/lb/${enc(board)}/spread?period=${enc(period)}`, { quiet: true, anonymous: true });
 
+/* GET /lb/mine -> { now, entries: [{ board, period, wpm, rank, total }] }:
+   your places on every board, in the period each opens on. Signed in. */
+export const getMine = () => apiFetch("/lb/mine", { quiet: true });
+
 /* DELETE /lb/me -> { ok, removed }. Every entry and every proof. */
 export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });
 

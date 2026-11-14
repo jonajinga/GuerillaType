@@ -29,6 +29,11 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **L9, A.** That line shows for any run with a ranked test's setup, for everyone.
 - **L10, A.** On a ranked run's card, Submit is the first of the three buttons and becomes See the board once accepted.
 - Swiping between windows is left out: it fights the phone's own back gesture.
+- **More ranked runs (owner, 14 November).**
+  1. Ranked runs and boards for: Time, 15, 30 and 60 seconds, 2, 5 and 10 minutes; Words, 10, 25, 50, 100, 200 and 500 words; Texts, quotes by length (short, medium, long; a server-chosen quote each run), the Daily (as before), a new Weekly challenge (one text a week, the same for everyone, weeks from Monday UTC, beside the Daily) and the Text of the year (as before); Other, a 60-second run with punctuation and numbers, and a 60-second run in a code word list. Each has a board in each language where that makes sense, and in each window (L2, L3). As built: quotes are English, as the site's quotes are; the code run is the JavaScript list; the text of the year is English; everything else has a board in each of the 41 languages with a 1,000-word list. The Weekly challenge is 100 words of the language's list with punctuation and numbers.
+  2. Time and word runs draw fresh words from the language's list on every run, picked by the server. Daily, Weekly, Text of the year and quote runs are the same text for everyone (a quote run's quote is chosen by the server for each run).
+  3. A run under 95% accuracy is not accepted; speed counts only correct characters (net speed), as the site computes it. The guide's closed "How ranking works" says so, and so does the refusal a run shows.
+  4. The Ranked runs page is a grouped list, Time, Words, Texts and Other, one row per run with your best and your place. On the leaderboards page the test is chosen in the Filters sheet with the window and the language, and the page names the chosen test, so the tab row gives way (this changes L1: the test tabs go into Filters).
 
 ## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
 

@@ -484,16 +484,22 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
 }
 
-/* DELETE /lb/me -- remove every entry and proof of mine, on every board.
+/* DELETE /lb/me -> { ok, removed } -- remove every entry and proof of
+   mine, on every board; `removed` is how many runs that was.
    Reports made about my entries are kept (they are not public, and they
    would otherwise be wiped by deleting and resubmitting). */
 export async function deleteMine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const gone = await env.DB.prepare(`DELETE FROM lb_entries WHERE user_id = ?`).bind(user.id).run();
+  /* `removed` counts runs, not rows: since release 31 one run is kept
+     in several windows and on its layout's board, all on one proof. */
+  const runs = await env.DB.prepare(
+    `SELECT COUNT(DISTINCT COALESCE(proof_key, board || '|' || period)) AS n FROM lb_entries WHERE user_id = ?`,
+  ).bind(user.id).first<{ n: number }>();
+  await env.DB.prepare(`DELETE FROM lb_entries WHERE user_id = ?`).bind(user.id).run();
   await deletePrefix(env, `u/${user.id}/lb/`);
-  return json({ ok: true, removed: gone.meta.changes ?? 0 }, request, env);
+  return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }
 
 /* POST /lb/report { board, period, handle, reason: "bot"|"impossible"|"other" }
