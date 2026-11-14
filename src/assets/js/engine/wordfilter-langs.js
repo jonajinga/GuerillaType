@@ -226,9 +226,11 @@ export const BLOCKED_BY_LANG = {
   ar: L(`
     كس كسك كسها زب زبي طيز طيزك نيك ينيك نياك منيوك منيوكة متناك شرموطة شرموط شراميط قحبة قحاب عاهرة
     عاهرات لوطي خول زنجي جنس الجنس جنسي الجنسي جنسيا سكس إباحي إباحية اغتصاب مغتصب اغتصبها`),
-  /* Hebrew "כוס" is also a cup and "תחת" also "under": both stay. */
+  /* Hebrew "כוס" is also a cup and "תחת" also "under": both stay. "מין"
+     is "kind" as well as "sex", and goes, as Arabic "جنس" does (the
+     owner's decision of 14 November 2026). */
   he: L(`
-    זונה זונות זין זיון לזיין מזדיין מזדיינת שרמוטה שרמוטות מניאק חרא ישבן בולבול ציצים פורנו סקס
+    מין זונה זונות זין זיון לזיין מזדיין מזדיינת שרמוטה שרמוטות מניאק חרא ישבן בולבול ציצים פורנו סקס
     אונס אנס לאנוס נאנסה כושי כושים הומו`),
   /* Persian "کس" alone is "person" (هیچ کس, nobody) and stays. */
   fa: L(`
