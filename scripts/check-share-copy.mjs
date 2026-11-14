@@ -329,7 +329,10 @@ const MUST = [
   ["/you/account/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id", "off"],
+  /* A shared run names its sharer only with their public profile on
+     (the owner's rule of 14 November 2026; share/share-handle.js). */
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle on a run from your public profile, a version number for the link format, and a public content id", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],
@@ -372,7 +375,10 @@ const MUST = [
   ["/privacy/", "Share may ask this site to keep the run so that its link can be short"],
   ["/privacy/", "To make one, your browser sends this site everything the long link carries, the part after the # included"],
   ["/privacy/", "The site keeps exactly that for a year, and then deletes it."],
-  ["/privacy/", "Nothing kept with it says who made it: no account, no IP address, no name."],
+  ["/privacy/", "Nothing kept with it says who made it: no account, no IP address, no name.", "off"],
+  /* With accounts, "else": the short link keeps what the long one
+     carries, the handle included when it carries one. */
+  ["/privacy/", "Nothing else kept with it says who made it: no account, no IP address, no name.", "on"],
   ["/privacy/", "Anyone with the short link can open the run, as with the long one; it is listed nowhere, and nobody can find it without the link."],
   ["/privacy/", "When a short link cannot be made, Share uses the long link instead."],
   ["/privacy/", "The one exception is a short link, below, which Share makes by sending the run to this site itself."],
@@ -407,6 +413,9 @@ const VALIDATOR_KEYS = {
   pb: "personal best", ok: "challenge was cleared",
   d: "the date", src: "public content id",
   v: "version number",
+  /* The sharer's handle, carried only with accounts and a public profile
+     on (share/share-handle.js), so only that build's page owes it. */
+  by: "your handle",
 };
 const validatorSrc = readFileSync(resolve(ROOT, "lib/og/validate.js"), "utf8");
 /* Three shapes in that file: the num/pick/date helpers take the key as
@@ -444,7 +453,7 @@ chk(shareSection.length > 800, "the sharing section is a real section, not a hea
 chk(shareSection.includes("after #") || shareSection.includes("fragment"), "the sharing section explains the part after # / the fragment");
 chk(shareSection.includes("after #") && shareSection.includes("fragment"), "the sharing section uses both 'after #' and 'fragment'");
 
-const missingFromCopy = [...new Set(accepted.map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
+const missingFromCopy = [...new Set(accepted.filter((k) => k !== "by" || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
   .filter((phrase) => !shareSection.toLowerCase().includes(phrase.toLowerCase()));
 chk(missingFromCopy.length === 0,
   "the sharing section names every field validate.js lets into a link", missingFromCopy.join(", "));

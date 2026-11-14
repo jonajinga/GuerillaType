@@ -957,6 +957,91 @@ chk(stored.hasHash && stored.hashIsNotTheText,
   "F. and a short hash of the target, not the target itself");
 chk(stored.keep === 50, "F. the store keeps the newest 50 runs", String(stored.keep));
 
+// =============================================================== H
+/* Whose run it is (the owner's rule of 14 November 2026; nothing is
+   public by default). A shared run carries its sharer's handle, as `by`,
+   only when they are signed in, their public profile is on, AND the run
+   is from the local profile that page shows, which
+   this browser knows from the session cache and the public-profile
+   hint (share/share-handle.js). Signed in with it off, or signed out,
+   the link names nobody, byte for byte as before. In a build without
+   accounts nothing changes, whatever is stored. On /r/, a link that
+   names a handle shows it, linked to /u/<handle>, with accounts on. */
+console.log("\nH. a shared run names its sharer only with a public profile");
+{
+  const { validate } = await import("../lib/og/validate.js");
+  const base = "v=1&wpm=62&acc=96&d=2026-09-16";
+  chk(validate(`${base}&by=AmberFox123`)?.by === "AmberFox123", "H. validate() reads a handle");
+  chk(validate(base)?.by === null, "H. and a link without one is as it was");
+  chk(validate(`${base}&by=a%20b`) === null && validate(`${base}&by=x`) === null, "H. a value that is not a handle is refused, like any other bad value");
+}
+const ACCOUNTS_ON = /<meta[^>]+name="?gt-api"?/.test(await fetch(`${B}/`).then((r) => r.text()));
+const pageH = await context.newPage();
+await pageH.goto(`${B}/practice/`, { waitUntil: "load" });
+const ACCT = "acct-h-1", HANDLE = "AmberFox123";
+const byFor = await pageH.evaluate(async ({ fx, acct, handle }) => {
+  const m = await import("/assets/js/share/result-link.js");
+  const one = async () => new URLSearchParams(new URL((await m.build({ result: fx.result, state: fx.state, origin: "https://guerillatype.com" })).shortUrl).search);
+  const session = JSON.stringify({ user: { id: acct, handle }, expiresAt: null, lastVerifiedAt: new Date().toISOString() });
+  const out = {};
+  localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile");
+  out.signedOut = (await one()).get("by");
+  localStorage.setItem("tt:session.v1", session);
+  out.noHint = (await one()).get("by");
+  localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: false, profileId: null }));
+  out.off = (await one()).get("by");
+  localStorage.setItem("tt:public-profile", JSON.stringify({ account: "someone-else", on: true, profileId: "p1" }));
+  out.otherAccount = (await one()).get("by");
+  const activeBefore = localStorage.getItem("tt:active-profile");
+  localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: true, profileId: "p1" }));
+  localStorage.setItem("tt:active-profile", JSON.stringify("p2"));
+  out.otherProfile = (await one()).get("by");
+  localStorage.setItem("tt:active-profile", JSON.stringify("p1"));
+  const q = await one();
+  out.on = q.get("by");
+  out.onQuery = q.toString();
+  localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile");
+  if (activeBefore === null) localStorage.removeItem("tt:active-profile"); else localStorage.setItem("tt:active-profile", activeBefore);
+  return out;
+}, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE });
+chk(byFor.signedOut === null, "H. signed out: the link names nobody", String(byFor.signedOut));
+chk(byFor.noHint === null && byFor.off === null, "H. signed in with the public profile off: the link names nobody", `${byFor.noHint} ${byFor.off}`);
+chk(byFor.otherAccount === null, "H. a public-profile hint for another account names nobody", String(byFor.otherAccount));
+chk(byFor.otherProfile === null, "H. signed in with the public profile on, a run from another local profile names nobody", String(byFor.otherProfile));
+if (ACCOUNTS_ON) {
+  chk(byFor.on === HANDLE, "H. signed in with the public profile on: the link carries the handle", byFor.onQuery.slice(-60));
+  chk(canonicalQuery(byFor.onQuery) === byFor.onQuery, "H. and the query is still canonical, the handle last (a short link keeps it)", byFor.onQuery.slice(-60));
+  const hq = new URLSearchParams(byFor.onQuery); hq.delete("by");
+  chk(byFor.onQuery === `${hq.toString()}&by=${HANDLE}`, "H. without the handle it is the link it always was");
+} else {
+  chk(byFor.on === null, "H. accounts off: nothing names anybody, whatever is stored", String(byFor.on));
+}
+await pageH.close();
+
+{
+  const p = await context.newPage();
+  await p.goto(`${B}/r/?${SHARE_Q}&by=${HANDLE}`, { waitUntil: "load" });
+  await p.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
+  if (ACCOUNTS_ON) {
+    await p.waitForSelector(`#tt-shared-by:not([hidden]) a[href="/u/${HANDLE}"]`, { timeout: 10000 }).catch(() => {});
+    const seen = await p.evaluate(() => {
+      const box = document.getElementById("tt-shared-by");
+      const a = box && box.querySelector("[data-person-handle] a");
+      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent };
+    });
+    chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page", JSON.stringify(seen));
+  } else {
+    const has = await p.evaluate(() => !!document.getElementById("tt-shared-by"));
+    chk(!has, "H. accounts off: /r/ has no place to name anybody");
+  }
+  const plain = await context.newPage();
+  await plain.goto(`${B}/r/?${SHARE_Q}`, { waitUntil: "load" });
+  await plain.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
+  const named = await plain.evaluate(() => { const b = document.getElementById("tt-shared-by"); return !!b && !b.hidden; });
+  chk(!named, "H. a link without a handle names nobody on /r/");
+  await p.close(); await plain.close();
+}
+
 // ---------------------------------------------------------------- done
 await browser.close();
 server.close();
