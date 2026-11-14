@@ -20,9 +20,9 @@
         "Short books to start with" for a new visitor, and Recommended
         for you from a profile's typing and reading, leaving out what it
         has started, with nothing sent but the shared file.
-     F. A poem's and a parable's page, and the stories and speeches
-        lists show their times; the reader shows none (the quiet sweep,
-        plans/quiet.md, section 7).
+     F. The poem, parable, story and speech lists show each row's typing
+        time; a poem's and a parable's page and the reader show none (the
+        quiet sweep, plans/quiet.md, section 7; plans/boards.md).
      G. The daily goal on the page: nothing with no goal; Settings chooses
         it; the practice page's line in the first paint; Stats; the
         results card after a run; and the count growing with the run.
@@ -273,10 +273,18 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
   const { ctx, page, errors } = await fresh();
   for (const [list, item] of [["/poetry/", "/poetry/"], ["/parables/", "/parables/"]]) {
     await page.goto(B + list, { waitUntil: "domcontentloaded" });
-    const href = await page.$eval("#corpus-list .lib-item__title", (a) => a.getAttribute("href"));
+    /* Each row's line ends with its typing time, as on the stories and
+       speeches lists, and the bar names the speed (the owner's answer
+       of 14 November 2026, plans/boards.md). */
+    const got = await page.$$eval("#corpus-list .lib-item__line", (ls) => [ls.length, ls.filter((l) => /(about [\d.,]+ (minutes?|hours?)|under a minute) to type$/.test(l.textContent)).length]);
+    chk(got[0] > 10 && got[0] === got[1], `F. ${item.replace(/\//g, "")} list: every row's typing time`, got.join(" of "));
+    const basis = await page.textContent("[data-time-basis]").catch(() => "");
+    chk(basis === "Typing times at 40 wpm.", `F. ${item.replace(/\//g, "")} list: the line naming the speed`, basis);
+    const href = await page.$eval("#corpus-list .lib-item__type", (a) => a.getAttribute("href"));
     await page.goto(B + href, { waitUntil: "networkidle" });
-    const t = await page.textContent(".corpus-page__time");
-    chk(/^(About [\d.,]+ (minutes?|hours?)|Under a minute) to read · (about [\d.,]+ (minutes?|hours?)|under a minute) to type at 40 wpm$/.test(t), `F. ${item.replace(/\//g, "")}: reading and typing time`, t);
+    /* The piece's own page has no time line under its title. */
+    const lines = await page.$$eval(".corpus-page [data-time-est], .corpus-page [data-time-type]", (ls) => ls.length);
+    chk(await page.$(".corpus-page__title") && lines === 0, `F. ${item.replace(/\//g, "")}: no time line on the page`, lines);
     const id = href.split("/").filter(Boolean).pop();
     const kind = list === "/poetry/" ? "poem" : "parable";
     await page.goto(`${B}/read/?${kind}=${id}`, { waitUntil: "networkidle" });
@@ -416,7 +424,7 @@ console.log("\nH. a cover, larger");
   await ctx.close();
   const rm = await fresh(DESK, { reducedMotion: "reduce" });
   await rm.page.goto(`${B}/parables/`, { waitUntil: "networkidle" });
-  const ph = await rm.page.$eval('#corpus-list .lib-item__cover[data-cover]', (e) => e.closest("li").querySelector(".lib-item__title").getAttribute("href")).catch(() => null);
+  const ph = await rm.page.$eval('#corpus-list .lib-item__cover[data-cover]', (e) => e.closest("li").querySelector(".lib-item__type").getAttribute("href")).catch(() => null);
   if (ph) {
     await rm.page.goto(B + ph, { waitUntil: "networkidle" });
     await rm.page.click(".item-cover__open");
@@ -446,7 +454,7 @@ console.log("\nI. 390 px");
   await page.keyboard.press("Escape");
   /* The whole picture, from a parable's page. */
   await page.goto(`${B}/parables/`, { waitUntil: "networkidle" });
-  const fable = await page.$eval('#corpus-list .lib-item__cover[data-cover]', (e) => e.closest("li").querySelector(".lib-item__title").getAttribute("href")).catch(() => null);
+  const fable = await page.$eval('#corpus-list .lib-item__cover[data-cover]', (e) => e.closest("li").querySelector(".lib-item__type").getAttribute("href")).catch(() => null);
   await page.goto(B + fable, { waitUntil: "networkidle" });
   await page.click(".item-cover__open");
   await page.waitForSelector("dialog.pv[open]", { timeout: 5000 }).catch(() => {});
