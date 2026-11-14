@@ -118,7 +118,7 @@ const PROFILE_AND_DATA = {
       title: "Profiles",
       sub: "Each profile keeps its own data on this device.",
       footnote: null,
-      guide: "profile-and-data",
+      guide: "profile-and-data-settings",
       controls: {},
     },
     {
@@ -136,7 +136,7 @@ const PROFILE_AND_DATA = {
       subAccounts: 'Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result, or add a profile to your account. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.',
       footnote: "Everything stays on your device until you export it, or share a result.",
       footnoteAccounts: "Everything stays on your device until you export it, or share a result, or add a profile to your account.",
-      guide: "profile-and-data",
+      guide: "profile-and-data-settings",
       controls: {},
     },
     {
@@ -144,7 +144,7 @@ const PROFILE_AND_DATA = {
       title: "Start over",
       sub: "These cannot be undone.",
       footnote: "These cannot be undone.",
-      guide: "profile-and-data",
+      guide: "profile-and-data-settings",
       controls: {},
     },
   ],
@@ -180,19 +180,19 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: null,
-      guide: "typing-test",
+      guide: "typing-test-settings",
       controls: {
         "set-language": {
           label: "Word list",
           hint: null,
-          guide: "typing-test",
+          guide: "typing-test-settings",
           oldNames: [],
           choicesFrom: "src/_data/wordlists.js",
         },
         "pref-britishSpelling": {
           label: "British spelling",
           hint: null,
-          guide: "typing-test",
+          guide: "typing-test-settings",
           oldNames: [],
         },
       },
@@ -228,13 +228,13 @@ const TYPING_TEST = {
       title: "Assists",
       sub: null,
       footnote: "Any assist makes a test assisted.",
-      guide: "assists",
+      guide: "test-assists",
       controls: {
-        "pref-forgiveErrors": { label: "Forgive errors", hint: null, guide: "assists", oldNames: [] },
-        "pref-spaceSkipsWords": { label: "Space skips words", hint: null, guide: "assists", oldNames: [] },
-        "pref-ignoreCapitalization": { label: "Ignore capitalization", hint: null, guide: "assists", oldNames: [] },
-        "pref-skipPunctuation": { label: "Skip punctuation", hint: null, guide: "assists", oldNames: [] },
-        "pref-lazyMode": { label: "Accents optional", hint: null, guide: "assists", oldNames: ["Lazy mode"] },
+        "pref-forgiveErrors": { label: "Forgive errors", hint: null, guide: "test-assists", oldNames: [] },
+        "pref-spaceSkipsWords": { label: "Space skips words", hint: null, guide: "test-assists", oldNames: [] },
+        "pref-ignoreCapitalization": { label: "Ignore capitalization", hint: null, guide: "test-assists", oldNames: [] },
+        "pref-skipPunctuation": { label: "Skip punctuation", hint: null, guide: "test-assists", oldNames: [] },
+        "pref-lazyMode": { label: "Accents optional", hint: null, guide: "test-assists", oldNames: ["Lazy mode"] },
       },
     },
     {
@@ -406,13 +406,13 @@ const TYPING_TEST = {
       title: null,
       sub: null,
       footnote: "The next letter unlocks when every unlocked letter is this fast and this accurate.",
-      guide: "typing-test",
+      guide: "typing-test-settings",
       controls: {
-        "pref-lettersWpm": { label: "Target speed for each letter", unit: "speed", hint: null, guide: "typing-test", oldNames: [] },
+        "pref-lettersWpm": { label: "Target speed for each letter", unit: "speed", hint: null, guide: "typing-test-settings", oldNames: [] },
         "pref-lettersAcc": {
           label: "Target accuracy for each letter",
           hint: null,
-          guide: "typing-test",
+          guide: "typing-test-settings",
           oldNames: [],
           choices: [
             { value: "90", label: "90%" },
@@ -425,7 +425,7 @@ const TYPING_TEST = {
         "pref-lettersSeconds": {
           label: "Lesson length",
           hint: null,
-          guide: "typing-test",
+          guide: "typing-test-settings",
           oldNames: [],
           choices: [
             { value: "30", label: "About 30 seconds" },
@@ -516,14 +516,14 @@ const WHILE_YOU_TYPE = {
       shortLabel: "Live readouts",
       sub: null,
       footnote: null,
-      guide: "while-you-type",
+      guide: "while-you-type-settings",
       controls: {
-        "set-live-wpm": { label: "Live speed", shortLabel: "Speed", startLabel: "Live speed", hint: null, guide: "while-you-type", oldNames: ["Show live speed during test"] },
-        "pref-showLiveAccuracy": { label: "Live accuracy", shortLabel: "Accuracy", hint: null, guide: "while-you-type", oldNames: ["Show live accuracy"] },
+        "set-live-wpm": { label: "Live speed", shortLabel: "Speed", startLabel: "Live speed", hint: null, guide: "while-you-type-settings", oldNames: ["Show live speed during test"] },
+        "pref-showLiveAccuracy": { label: "Live accuracy", shortLabel: "Accuracy", hint: null, guide: "while-you-type-settings", oldNames: ["Show live accuracy"] },
         "pref-timerStyle": {
           label: "Timer and progress",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "both", label: "Bar and text" },
@@ -535,7 +535,7 @@ const WHILE_YOU_TYPE = {
         "pref-speedUnit": {
           label: "Speed unit",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "wpm", label: "wpm: words per minute" },
@@ -553,13 +553,13 @@ const WHILE_YOU_TYPE = {
       title: null,
       sub: null,
       footnote: null,
-      guide: "while-you-type",
+      guide: "while-you-type-settings",
       controls: {
-        "pref-showLiveBurst": { label: "Live burst", hint: null, guide: "while-you-type", oldNames: ["Show live burst"] },
+        "pref-showLiveBurst": { label: "Live burst", hint: null, guide: "while-you-type-settings", oldNames: ["Show live burst"] },
         "pref-liveBurst": {
           label: "Live burst measures",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "seconds", label: "The last two seconds" },
@@ -569,7 +569,7 @@ const WHILE_YOU_TYPE = {
         "pref-showAverage": {
           label: "Recent average",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -578,12 +578,12 @@ const WHILE_YOU_TYPE = {
             { value: "both", label: "Speed and accuracy", short: "Both" },
           ],
         },
-        "pref-timerFlash": { label: "Flash the timer", hint: null, guide: "while-you-type", oldNames: [] },
+        "pref-timerFlash": { label: "Flash the timer", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-liveStyle": {
           label: "Readout style",
           shortLabel: "Style",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "text", label: "Text" },
@@ -595,7 +595,7 @@ const WHILE_YOU_TYPE = {
           label: "Timer and live numbers color",
           shortLabel: "Color",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "accent", label: "Accent" },
@@ -607,7 +607,7 @@ const WHILE_YOU_TYPE = {
           label: "Timer and live numbers strength",
           shortLabel: "Strength",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "100", label: "100%" },
@@ -619,7 +619,7 @@ const WHILE_YOU_TYPE = {
         "pref-reportFrequency": {
           label: "Update speed and accuracy every",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "word", label: "Word" },
@@ -630,7 +630,7 @@ const WHILE_YOU_TYPE = {
         "pref-fpsLimit": {
           label: "Frame rate",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "0", label: "As the screen draws" },
@@ -646,12 +646,12 @@ const WHILE_YOU_TYPE = {
       title: "Pace cursor",
       sub: null,
       footnote: "A second cursor that moves at a speed you choose, to type against.",
-      guide: "while-you-type",
+      guide: "while-you-type-settings",
       controls: {
         "pref-paceCaret": {
           label: "Pace cursor",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -663,12 +663,12 @@ const WHILE_YOU_TYPE = {
             { value: "custom", label: "A speed I choose", short: "A set speed" },
           ],
         },
-        "pref-paceCaretWpm": { label: "Pace cursor speed", shortLabel: "Speed", unit: "speed", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-paceCaretTag": { label: "Pace cursor tag", hint: null, guide: "while-you-type", oldNames: [], choicesFrom: "the result tags (engine/social.js, TAGS), filled in by settings-boot.js" },
+        "pref-paceCaretWpm": { label: "Pace cursor speed", shortLabel: "Speed", unit: "speed", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-paceCaretTag": { label: "Pace cursor tag", hint: null, guide: "while-you-type-settings", oldNames: [], choicesFrom: "the result tags (engine/social.js, TAGS), filled in by settings-boot.js" },
         "pref-paceCaretStyle": {
           label: "Pace cursor style",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: [],
           choices: [
             { value: "line", label: "Line" },
@@ -679,7 +679,7 @@ const WHILE_YOU_TYPE = {
             { value: "dot", label: "Dot" },
           ],
         },
-        "pref-paceRepeat": { label: "Race your last try on Repeat", hint: null, guide: "while-you-type", oldNames: [] },
+        "pref-paceRepeat": { label: "Race your last try on Repeat", hint: null, guide: "while-you-type-settings", oldNames: [] },
       },
     },
     {
@@ -687,12 +687,12 @@ const WHILE_YOU_TYPE = {
       title: "Around the text",
       sub: null,
       footnote: null,
-      guide: "while-you-type",
+      guide: "while-you-type-settings",
       controls: {
         "pref-testBar": {
           label: "Test bar",
           hint: null,
-          guide: "while-you-type",
+          guide: "while-you-type-settings",
           oldNames: ["Hide UI", "Hide the mode bar"],
           choices: [
             { value: "shown", label: "Shown" },
@@ -700,10 +700,10 @@ const WHILE_YOU_TYPE = {
             { value: "hidden", label: "Hidden" },
           ],
         },
-        "pref-hideUI": { label: "Hide UI", aliasOf: "pref-testBar", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-hideToolbar": { label: "Hide the mode bar", aliasOf: "pref-testBar", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-capsLockWarning": { label: "Caps Lock warning", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-autoScroll": { label: "Auto-scroll", hint: null, guide: "while-you-type", oldNames: [] },
+        "pref-hideUI": { label: "Hide UI", aliasOf: "pref-testBar", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-hideToolbar": { label: "Hide the mode bar", aliasOf: "pref-testBar", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-capsLockWarning": { label: "Caps Lock warning", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-autoScroll": { label: "Auto-scroll", hint: null, guide: "while-you-type-settings", oldNames: [] },
       },
     },
     {
@@ -712,11 +712,11 @@ const WHILE_YOU_TYPE = {
       title: null,
       sub: null,
       footnote: null,
-      guide: "while-you-type",
+      guide: "while-you-type-settings",
       controls: {
-        "pref-focusWarning": { label: "Out-of-focus warning", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type", oldNames: [] },
-        "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type", oldNames: ["Show ticker"] },
+        "pref-focusWarning": { label: "Out-of-focus warning", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
+        "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
       },
     },
   ],
@@ -738,13 +738,13 @@ const LOOK = {
         "pref-themeFollowSystem": {
           label: "Follow my system",
           hint: "When your device switches between light and dark, the site switches to your light theme or your dark theme with it.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
         },
         "pref-randomTheme": {
           label: "Random theme after each run",
           hint: "Each time a run is saved, the site changes to a theme picked at random from this set. With Follow my system on, it picks only themes of the kind your system shows.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -767,7 +767,7 @@ const LOOK = {
           label: "Picture behind the page",
           shortLabel: "Picture",
           hint: "A painting, a print, a textile or a decorated paper from the public domain, behind every page: {pictures} to choose from. Then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {covers} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choices: [
             { value: "", label: "None" },
@@ -779,49 +779,49 @@ const LOOK = {
         "pref-randomBackground": {
           label: "Random picture after each run",
           hint: "Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundDim": {
           label: "Dimming",
           hint: "How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundBlur": {
           label: "Blur",
           hint: "Softens the picture, so it pulls the eye away from the text less.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundBrightness": {
           label: "Brightness",
           hint: "Makes the picture darker or brighter.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundSaturation": {
           label: "Saturation",
           hint: "How strong the picture's colors are, from gray to much richer.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundOpacity": {
           label: "Opacity",
           hint: "Lets the page color show through the picture, under the dimming. Text keeps its contrast whatever you choose here, except under None.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundFit": {
           label: "Fit",
           hint: "How the picture fits the window.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
           choices: [
             { value: "cover", label: "Cover: fill the window, cutting off what does not fit" },
@@ -832,7 +832,7 @@ const LOOK = {
         "pref-backgroundUrl": {
           label: "A picture from an address",
           hint: "The address of a picture on another site, starting https://. Your browser loads the picture from that site on every page, so that site sees your IP address and when you visit. This site never sees the picture.",
-          guide: "look",
+          guide: "look-settings",
           oldNames: [],
         },
       },
@@ -870,7 +870,7 @@ const READING = {
         "pref-readerSize": {
           label: "Text size in the reader",
           hint: "The size of the text you read in the reader. Kept on this device, since a size suits a screen.",
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
           choices: [
             { value: "1", label: "Smallest" },
@@ -883,7 +883,7 @@ const READING = {
         "pref-readingFont": {
           label: "Font for books and long texts",
           hint: 'The font of the reader, and of a book, a quote or a poem as you type it. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
           choices: [
             { value: "site", label: "The site's: EB Garamond in the reader, Inter on the practice page" },
@@ -893,7 +893,7 @@ const READING = {
         "pref-readerWidth": {
           label: "Text width in the reader",
           hint: 'How wide a line of the reader may run, at any text size. Kept on this device, since a width suits a screen. Line height, paragraph spacing, justify and indent are under <a href="#text-layout">Text layout</a>.',
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
           choices: [
             { value: "narrow", label: "Narrow" },
@@ -905,13 +905,13 @@ const READING = {
         "pref-readerZen": {
           label: "Open the reader in Zen",
           hint: "Only the text, full screen where the browser allows it. The reader's Zen button and the Z key switch it too, and the reader remembers the last choice on this device.",
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
         },
         "pref-swipePages": {
           label: "Swipe to turn pages",
           hint: "On a touch screen, swipe left for the next page, paragraph or text, and right for the one before, wherever you read. The Next and Previous buttons work either way.",
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
         },
       },
@@ -925,7 +925,7 @@ const READING = {
         "pref-highlightsWhileTyping": {
           label: "Highlights while typing",
           hint: "On the practice page, highlights show before a run and after it. During a run they are hidden, so they never mix with the colors of typed and untyped text, unless you choose a thin underline.",
-          guide: "reading",
+          guide: "reading-settings",
           oldNames: [],
           choices: [
             { value: "hidden", label: "Hidden during a run" },
@@ -949,7 +949,7 @@ const TEXT_AND_CURSOR = {
       title: "Preview",
       sub: null,
       footnote: null,
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {},
     },
     {
@@ -957,10 +957,10 @@ const TEXT_AND_CURSOR = {
       title: "Text",
       sub: null,
       footnote: null,
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
-        "pref-fontSize": { label: "Text size", shortLabel: "Size", hint: null, guide: "text-and-cursor", oldNames: ["Typing font size"] },
-        "pref-maxLineWidth": { label: "Line width", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-fontSize": { label: "Text size", shortLabel: "Size", hint: null, guide: "text-and-cursor-settings", oldNames: ["Typing font size"] },
+        "pref-maxLineWidth": { label: "Line width", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
       },
     },
     {
@@ -969,20 +969,20 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "Only the font you pick is downloaded. A font file of yours stays in this browser.",
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
         "pref-typingFont": {
           label: "Typing font",
           shortLabel: "Font",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "file", label: "Your font file", short: "Your font file" },
           ],
           choicesFrom: "before this one, src/_data/typingFonts.js",
         },
-        "pref-typingFontLocal": { label: "Local font", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-typingFontLocal": { label: "Local font", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
       },
     },
     {
@@ -991,13 +991,13 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "For the text you type and the text you read in the reader.",
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
-        "pref-textJustify": { label: "Justify", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-textJustify": { label: "Justify", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-textIndent": {
           label: "Paragraph indent",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "0", label: "None" },
@@ -1005,9 +1005,9 @@ const TEXT_AND_CURSOR = {
             { value: "3", label: "Large" },
           ],
         },
-        "pref-lineHeight": { label: "Line height", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-paraGap": { label: "Paragraph spacing", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-letterSpacing": { label: "Letter spacing", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-lineHeight": { label: "Line height", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-paraGap": { label: "Paragraph spacing", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-letterSpacing": { label: "Letter spacing", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
       },
     },
     {
@@ -1017,13 +1017,13 @@ const TEXT_AND_CURSOR = {
       shortLabel: "How the text looks",
       sub: null,
       footnote: "None of these moves the text. A system set to reduce motion gets no sliding, fading or glow.",
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
-        "pref-smoothLines": { label: "Smooth line scrolling", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-smoothLines": { label: "Smooth line scrolling", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-highlightWord": {
           label: "Highlight",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -1033,12 +1033,12 @@ const TEXT_AND_CURSOR = {
             { value: "next3", label: "And the next three", short: "And the next three" },
           ],
         },
-        "pref-flipColors": { label: "Flip the colors", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-colorfulWords": { label: "Colorful words", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-flipColors": { label: "Flip the colors", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-colorfulWords": { label: "Colorful words", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-typedEffect": {
           label: "Typed letters",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "No effect" },
@@ -1049,7 +1049,7 @@ const TEXT_AND_CURSOR = {
         "pref-wordEffect": {
           label: "Finished words",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "keep", label: "Keep", short: "Keep" },
@@ -1062,11 +1062,11 @@ const TEXT_AND_CURSOR = {
             { value: "shrink", label: "Shrink", short: "Shrink" },
           ],
         },
-        "pref-showAllLines": { label: "Show all lines in word tests", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-showAllLines": { label: "Show all lines in word tests", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-whitespaceMark": {
           label: "Whitespace mark",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "none", label: "None" },
@@ -1081,12 +1081,12 @@ const TEXT_AND_CURSOR = {
       title: "Cursor",
       sub: null,
       footnote: null,
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
         "set-caret": {
           label: "Cursor style",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "line", label: "Line", group: "Bars" },
@@ -1107,7 +1107,7 @@ const TEXT_AND_CURSOR = {
             { value: "none", label: "None", group: "None" },
           ],
         },
-        "set-smooth-caret": { label: "Smooth cursor motion", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "set-smooth-caret": { label: "Smooth cursor motion", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
       },
     },
     {
@@ -1116,12 +1116,12 @@ const TEXT_AND_CURSOR = {
       title: null,
       sub: null,
       footnote: "A system set to reduce motion gets no blinking and no trail.",
-      guide: "text-and-cursor",
+      guide: "text-and-cursor-settings",
       controls: {
         "pref-cursorColor": {
           label: "Cursor color",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "accent", label: "Accent" },
@@ -1130,11 +1130,11 @@ const TEXT_AND_CURSOR = {
             { value: "custom", label: "My own color" },
           ],
         },
-        "pref-cursorColorCustom": { label: "My cursor color", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-cursorColorCustom": { label: "My cursor color", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-cursorBlink": {
           label: "Cursor blink",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "normal", label: "Normal" },
@@ -1147,7 +1147,7 @@ const TEXT_AND_CURSOR = {
         "pref-caretSmoothSpeed": {
           label: "Cursor glide speed",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "fast", label: "Fast" },
@@ -1158,7 +1158,7 @@ const TEXT_AND_CURSOR = {
         "pref-cursorThickness": {
           label: "Cursor thickness",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "shape", label: "As the style draws it" },
@@ -1172,7 +1172,7 @@ const TEXT_AND_CURSOR = {
         "pref-cursorHeight": {
           label: "Cursor height",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "text", label: "Text" },
@@ -1180,14 +1180,14 @@ const TEXT_AND_CURSOR = {
             { value: "letter", label: "Letter" },
           ],
         },
-        "pref-cursorLetter": { label: "Color the next character", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-cursorShowsErrors": { label: "Show a mistake in the cursor", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-cursorTrail": { label: "Cursor trail", hint: null, guide: "text-and-cursor", oldNames: [] },
-        "pref-tapeMargin": { label: "Cursor place on the tape", hint: null, guide: "text-and-cursor", oldNames: [] },
+        "pref-cursorLetter": { label: "Color the next character", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-cursorShowsErrors": { label: "Show a mistake in the cursor", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-cursorTrail": { label: "Cursor trail", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
+        "pref-tapeMargin": { label: "Cursor place on the tape", hint: null, guide: "text-and-cursor-settings", oldNames: [] },
         "pref-tapeBy": {
           label: "How the tape moves",
           hint: null,
-          guide: "text-and-cursor",
+          guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
             { value: "letter", label: "Letter by letter" },
@@ -1216,7 +1216,7 @@ const SOUND = {
           label: "Mute all sounds",
           headerLabel: "Sound",
           hint: "Silences every sound at once and keeps your choices.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
         "pref-soundTheme": {
@@ -1224,34 +1224,34 @@ const SOUND = {
           shortLabel: "Key sound",
           startLabel: "Key sound",
           hint: "A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
           choicesFrom: "src/_data/soundThemes.js",
         },
         "pref-errorSound": {
           label: "Error sound",
           hint: "What a wrong key sounds like. Needs a sound theme other than Off, unless the switch below is on. Backspace in the try-it box above plays it.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
           choicesFrom: "src/_data/errorSounds.js",
         },
         "pref-errorSoundAlone": {
           label: "Error sound with the key sounds off",
           hint: "Plays the error sound on a wrong key even when the sound theme is Off, so only mistakes make a sound. Off by default.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
         "pref-soundVolume": {
           label: "Volume",
           headerLabel: "Key sound volume",
           hint: null,
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
         "pref-timeWarning": {
           label: "Time warning",
           hint: "A soft double tick, once per run. Needs a sound theme other than Off.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
           choices: [
             { value: "0", label: "Off" },
@@ -1263,7 +1263,7 @@ const SOUND = {
         "pref-haptics": {
           label: "Buzz on a mistake",
           hint: "A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
       },
@@ -1277,7 +1277,7 @@ const SOUND = {
         "pref-bgSound": {
           label: "Background sound",
           hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or the sound button beside the text. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -1288,13 +1288,13 @@ const SOUND = {
         "pref-bgVolume": {
           label: "Background volume",
           hint: "Separate from the key sound volume. On an iPhone, the phone's volume buttons set the music's volume, and the silent switch mutes every background sound but the music.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
         "pref-bgFirstKey": {
           label: "Start with my first key",
           hint: "The first key of a test starts the background sound, with no press of Play. Pausing it in a tab keeps it paused there.",
-          guide: "sound",
+          guide: "sound-settings",
           oldNames: [],
         },
       },
@@ -1318,14 +1318,14 @@ const KEYBOARD = {
         "set-layout": {
           label: "Keyboard layout",
           hint: `Tells the heatmap, the live keyboard, and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.`,
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choicesFrom: "src/_data/layouts.js",
         },
         "pref-layoutEmulate": {
           label: "Emulate this layout",
           hint: "Type as if the keyboard above were installed: each physical key produces that layout's character, whatever your operating system is set to. Practice Dvorak on a QWERTY machine. Covers the unshifted and Shift layers only; AltGr characters, phone keyboards, input methods, and the games keep using your system layout.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
       },
@@ -1340,14 +1340,14 @@ const KEYBOARD = {
           label: "On-screen keyboard",
           shortLabel: "Show the keyboard",
           hint: "A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-keyboardMode": {
           label: "What the keyboard lights",
           shortLabel: "What it lights",
           hint: "Only matters while the on-screen keyboard is on.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "next", label: "The next key to press, and the finger for it", short: "The next key to press" },
@@ -1358,14 +1358,14 @@ const KEYBOARD = {
         "pref-keyboardSize": {
           label: "Keyboard size",
           hint: "How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-keyboardShape": {
           label: "Keyboard shape",
           shortLabel: "Shape",
           hint: "How the keys are laid out in the drawing. Alice turns each half inward. Steno draws the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs. It changes the picture only, not what a key types.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "staggered", label: "Staggered rows, like most keyboards", short: "Staggered" },
@@ -1380,7 +1380,7 @@ const KEYBOARD = {
         "pref-keyboardLayout": {
           label: "Layout the keyboard draws",
           hint: "Draw another layout than the one you type on, to learn where its keys are. The keyboard then lights each key where that layout has it. Typing still follows the keyboard layout above.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "", label: "The keyboard layout above" },
@@ -1391,7 +1391,7 @@ const KEYBOARD = {
           label: "Key labels",
           shortLabel: "Labels",
           hint: "Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "lower", label: "Lowercase" },
@@ -1404,7 +1404,7 @@ const KEYBOARD = {
           label: "Keys to draw",
           shortLabel: "Keys",
           hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "letters", label: "Letters only", short: "Letters" },
@@ -1415,13 +1415,13 @@ const KEYBOARD = {
         "pref-keyboardFingerColors": {
           label: "Color-code keyboard by finger",
           hint: "Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-handGuide": {
           label: "Hand guide",
           hint: "Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
           choices: [
             { value: "lessons", label: "In the lessons that teach the keys", short: "First lessons" },
@@ -1442,14 +1442,14 @@ const KEYBOARD = {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
           hint: "On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard here, and each run takes your keys at once.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
           shortLabel: "Type on it by touch",
           hint: "Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.",
-          guide: "keyboard",
+          guide: "keyboard-settings",
           oldNames: [],
         },
       },
@@ -1494,7 +1494,7 @@ const AFTER_A_RUN = {
           label: "Layout",
           spoken: " of the results card",
           hint: "Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: [
             { value: "minimal", label: "Minimal: speed, accuracy and the actions" },
@@ -1507,7 +1507,7 @@ const AFTER_A_RUN = {
           label: "First number",
           spoken: " in the results card's top row",
           hint: null,
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: CARD_NUMBERS,
         },
@@ -1515,7 +1515,7 @@ const AFTER_A_RUN = {
           label: "Second number",
           spoken: " in the results card's top row",
           hint: null,
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: CARD_NUMBERS,
         },
@@ -1523,7 +1523,7 @@ const AFTER_A_RUN = {
           label: "Third number",
           spoken: " in the results card's top row",
           hint: null,
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: CARD_NUMBERS,
         },
@@ -1531,7 +1531,7 @@ const AFTER_A_RUN = {
           label: "Fourth number",
           spoken: " in the results card's top row",
           hint: null,
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: CARD_NUMBERS,
         },
@@ -1539,101 +1539,101 @@ const AFTER_A_RUN = {
           label: "Speed",
           spoken: " on the results card",
           hint: "Your speed, in the unit chosen under While you type.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-accuracy": {
           label: "Accuracy",
           spoken: " on the results card",
           hint: "The share of keys you typed right the first time.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-raw": {
           label: "Raw speed",
           spoken: " on the results card",
           hint: "Your speed counting every key, right or wrong.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-consistency": {
           label: "Consistency",
           spoken: " on the results card",
           hint: "How steady your speed was from word to word.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-time": {
           label: "Time",
           spoken: " on the results card",
           hint: "How long you typed.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-chart": {
           label: "Chart",
           spoken: " on the results card",
           hint: "Your speed second by second. Its lines, smoothing and height are below.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-xp": {
           label: "XP change",
           spoken: " on the results card",
           hint: "What the run did to your XP and level.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-pb": {
           label: "Personal best",
           spoken: " on the results card",
           hint: "A line that says when the run set a new personal best.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-missed": {
           label: "Missed words",
           spoken: " on the results card",
           hint: "Each word you hit a wrong key in.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-details": {
           label: "Details",
           spoken: " on the results card",
           hint: "The characters, each word, the keys that slowed you down, tags, the replay and every other action.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardShow-actions": {
           label: "Actions",
           spoken: " on the results card",
           hint: "Next test, Repeat and the rest. Hidden, Enter still starts the next test.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardChartSpeed": {
           label: "Speed line on the chart",
           hint: "Your net speed so far, second by second.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardChartRaw": {
           label: "Raw line on the chart",
           hint: "The raw pace, every key counted.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardChartErrors": {
           label: "Mistakes on the chart",
           hint: "A cross on each second with a wrong key.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-cardChartSmooth": {
           label: "Chart smoothing",
           hint: "How much the raw line is evened out.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off: each second as it was" },
@@ -1644,7 +1644,7 @@ const AFTER_A_RUN = {
         "pref-cardChartHeight": {
           label: "Chart height",
           hint: null,
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choices: [
             { value: "short", label: "Short" },
@@ -1663,79 +1663,79 @@ const AFTER_A_RUN = {
         "pref-autoAdvance-time": {
           label: "Time tests",
           hint: "Fresh text, same duration and language.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-words": {
           label: "Word tests",
           hint: "Fresh text, same word count and language.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-quote": {
           label: "Quotes",
           hint: "Next quote in the collection, or a new random one of the same length.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-adaptive": {
           label: "Adaptive",
           hint: "A fresh weak-key set each run.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-letters": {
           label: "Letters",
           hint: "The next run, with a new letter in it when one unlocks.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-custom": {
           label: "Your texts",
           hint: "Next segment of the text. The results card still shows on the last segment.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-book": {
           label: "Library books",
           hint: "Next page, rolling into the next chapter.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-lesson": {
           label: "Lessons",
           hint: "Straight into the next lesson. The one-line strip says whether you passed; mastery is recorded only on a pass.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-drill": {
           label: "Drills",
           hint: "Next drill in the list.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-challenge": {
           label: "Challenges",
           hint: "Straight into the next challenge, cleared or missed. The strip says which, and by how much.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-idiom": {
           label: "Idioms",
           hint: "Next idiom you have not completed.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-poem": {
           label: "Poems",
           hint: "Next poem you have not completed.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-autoAdvance-parable": {
           label: "Parables",
           hint: "Next parable you have not completed.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
       },
@@ -1749,31 +1749,31 @@ const AFTER_A_RUN = {
         "pref-showDecimals": {
           label: "Show decimals on the results card",
           hint: "Speed, raw speed, accuracy and consistency with one decimal, as each run is saved: 71.5 wpm in place of 72. The stats page shows whole numbers, rounded from the same saved number. Off by default.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-graphsFromZero": {
           label: "Speed charts start at zero",
           hint: "The speed charts on the results card and on the stats page start their scale at 0 wpm. Off, each chart starts a little under its slowest speed, so small changes look larger. On by default.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-statsSummary": {
           label: "Summary in words",
           hint: "A few plain sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often. Off by default.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-teasing": {
           label: "Teasing remarks",
           hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-glarses": {
           label: "Results in the console",
           hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
         },
       },
@@ -1787,7 +1787,7 @@ const AFTER_A_RUN = {
         "pref-dailyGoal": {
           label: "Daily goal",
           hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.",
-          guide: "daily-goal",
+          guide: "daily-goal-in-stats",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -1799,7 +1799,7 @@ const AFTER_A_RUN = {
         "goal-amount": {
           label: "Goal for each day",
           hint: "How much of it makes a day's goal. A new day starts at midnight, by this device's clock.",
-          guide: "after-a-run",
+          guide: "after-a-run-settings",
           oldNames: [],
           choicesFrom: "the amounts for the kind chosen, in pages/settings-goal.js",
         },
@@ -1832,7 +1832,7 @@ const ACCESSIBILITY = {
         "pref-readAloud": {
           label: "Read the test aloud",
           hint: "What a screen reader says while you type. The start and the end of a test are always said; your speed is never read out during it.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
           choices: [
             { value: "words", label: "Each word as you reach it" },
@@ -1851,7 +1851,7 @@ const ACCESSIBILITY = {
         "pref-speech": {
           label: "Read aloud while you type",
           hint: "Your browser reads the text in a voice on this device, so nothing you type leaves it. With this on, a screen reader is told only when a test starts and ends, so you hear one voice at a time. Pause, the end of a test and leaving the page stop it.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
@@ -1864,7 +1864,7 @@ const ACCESSIBILITY = {
         "pref-speechVoice": {
           label: "Voice",
           hint: "The voices on this device for the language of your word list. Each language keeps its own choice.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
           choices: [
             { value: "", label: "The browser's choice" },
@@ -1874,13 +1874,13 @@ const ACCESSIBILITY = {
         "pref-speechRate": {
           label: "Speaking rate",
           hint: "How fast the voice speaks, from half its usual rate to twice it.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
         },
         "pref-speechVolume": {
           label: "Speaking volume",
           hint: "The voice's volume, apart from the typing sounds.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
         },
       },
@@ -1894,13 +1894,13 @@ const ACCESSIBILITY = {
         "pref-singleKeyShortcutsOff": {
           label: "Turn off the one-key shortcuts",
           hint: "When you are not typing, the ? key opens the list of keyboard shortcuts and the / key opens search. Turn this on if they get in your way, or if you use speech input. Ctrl+/ still opens the list, and Ctrl+K still opens search.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
         },
         "pref-commandList": {
           label: "Command line list",
           hint: "How the command line in Search (Ctrl+K) lists settings. With Menus, the empty field lists the sections; choose one to see its settings, and a list to see its choices. Typing still finds any setting by name.",
-          guide: "accessibility",
+          guide: "accessibility-settings",
           oldNames: [],
           choices: [
             { value: "flat", label: "One list: every setting and choice, found as you type" },
@@ -1932,13 +1932,13 @@ const PRIVACY = {
       sub: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       subAccounts: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       footnote: "This site sets no cookie for tracking, shows no ads, and sells or shares nothing.",
-      guide: "privacy",
+      guide: "privacy-settings",
       controls: {
         "pref-countVisits": {
           label: "Count my visits",
           hint: "This site counts visits with Umami: the page, the kind of browser and screen, the country, and which tests and settings are used, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted. Kept on this device only.",
           hintAccounts: "This site counts visits with Umami: the page, the kind of browser and screen, the country, and which tests and settings are used, never what you type and never with a cookie. Off, this device does not load Umami at all, so none of its visits are counted, and its runs are left out of the site totals. Kept on this device only.",
-          guide: "privacy",
+          guide: "privacy-settings",
           oldNames: [],
         },
       },
