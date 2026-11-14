@@ -312,8 +312,10 @@ console.log("\nG. the daily goal on the page");
   await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
   chk(await page.$eval("#tt-goal", (e) => e.hidden), "G. no goal: nothing under the test");
   await page.goto(`${B}/stats/`, { waitUntil: "networkidle" });
-  const off = await page.$eval("#stats-goal-off", (e) => !e.hidden && e.textContent);
-  chk(/^No daily goal is set\./.test(off || "") && await page.$eval("#stats-goal", (e) => e.hidden), "G. Stats says where to set one", off);
+  /* Since the quiet Stats (14 November 2026) a row, not a sentence:
+     "Set a daily goal", its value None, leading to Settings. */
+  const off = await page.$eval("#stats-goal-off", (e) => { const a = e.querySelector("a.glist__row"); return !e.hidden && a ? [a.querySelector(".glist__label").textContent.trim(), a.querySelector(".glist__value").textContent.trim(), a.getAttribute("href")] : null; });
+  chk(off && off[0] === "Set a daily goal" && off[1] === "None" && off[2] === "/settings/#daily-goal" && await page.$eval("#stats-goal", (e) => e.hidden), "G. Stats says where to set one", JSON.stringify(off));
   await page.goto(`${B}/settings/#daily-goal`, { waitUntil: "networkidle" });
   chk(await page.$eval("#goal-amount", (e) => e.disabled), "G. Settings: the amount waits for a kind");
   await page.selectOption("#pref-dailyGoal", "words");

@@ -105,6 +105,14 @@ const HOME = /[\\/]\.cache[\\/]release-check[\\/]accounts$/.test(ROOT) ? resolve
 const CEILINGS = join(HOME, "scripts", "lib", "calm", "ceilings");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const WRITE = process.env.CALM_WRITE === "1";
+/* CALM_RAISE="<the owner's decision>" with CALM_WRITE=1 also raises a
+   ceiling a page is over, to what it measures. A ceiling only goes down
+   on its own; a rise needs a decision of the owner's, recorded in
+   plans/quiet.md and named here and in the commit. It never lets a page
+   go deeper than the standard's two levels. First used on 14 November
+   2026, when the owner chose to raise the ceilings the quiet redesign
+   exceeds by design. */
+const RAISE = WRITE ? (process.env.CALM_RAISE || "").trim() : "";
 const JOBS = Math.max(1, Number(process.env.CALM_JOBS) || 4);
 const args = process.argv.slice(2);
 const flag = (name) => { const a = args.find((x) => x === `--${name}` || x.startsWith(`--${name}=`)); return !a ? undefined : a.includes("=") ? a.slice(a.indexOf("=") + 1) : true; };
@@ -389,7 +397,7 @@ const worstLines = (task, key) => {
   if (key === "first") return w.map((o) => `${o.name}  ${o.n} controls`);
   return [];
 };
-const notes = { made: 0, lowered: 0, canLower: 0 };
+const notes = { made: 0, lowered: 0, canLower: 0, raised: 0 };
 const wanted = new Map();    // slug -> [[size, key, value]] to write
 function judge(task) {
   if (task.error) { chk(false, `${task.label}: could not be measured`, task.error); return; }
@@ -409,6 +417,7 @@ function judge(task) {
     else chk(false, `${task.label}: no ceiling yet for ${missing.join(", ")}`, `run with CALM_WRITE=1 in this build, and commit ${relative(HOME, fileOf(task.slug))}`);
   }
   for (const [key, value, ceiling] of over) {
+    if (RAISE && !(key === "depth" && value > MAX_DEPTH)) { want(key, value); notes.raised++; note(`${task.label}: ${CALLED[key]}: ${ceiling} RAISED to ${value} (${RAISE})`); continue; }
     chk(false, `${task.label}: ${CALLED[key]}: ${value}, and the ceiling is ${ceiling}`, key === "depth" ? `(the standard is ${MAX_DEPTH})` : "");
     for (const line of worstLines(task, key)) console.log(`          ${line}`);
   }
@@ -507,7 +516,7 @@ if (TABLE) {
 }
 
 console.log("");
-if (WRITE) console.log(`ceilings: ${notes.made} made, ${notes.lowered} lowered, in ${relative(HOME, CEILINGS)} (accounts ${BUILD}). Commit them with the change that earned them.`);
+if (WRITE) console.log(`ceilings: ${notes.made} made, ${notes.lowered} lowered, ${notes.raised} raised, in ${relative(HOME, CEILINGS)} (accounts ${BUILD}). Commit them with the change that earned them.`);
 else if (notes.canLower) console.log(`${notes.canLower} ${notes.canLower === 1 ? "ceiling" : "ceilings"} can go down: run again with CALM_WRITE=1 in this build, and commit the files.`);
 console.log(`${tasks.length} measurements in ${Math.round(took / 1000)} s`);
 console.log(`\n${pass} passed, ${fail} failed`);
