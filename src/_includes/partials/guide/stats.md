@@ -1,6 +1,6 @@
 ## Stats
 
-The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are six reports: Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
+The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are ten reports in three groups: Progress, Habits and By kind of typing; Keys and fingers, Errors, and Letters and words; Runs and bests, Library, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
 
 The buttons above the summary choose 7 days, 30 days, 12 months or all time. The line under your speed compares it with the same length of time before. The choice changes the summary only; each report keeps its own range.
 
@@ -8,7 +8,41 @@ The buttons above the summary choose 7 days, 30 days, 12 months or all time. The
 
 Before your first run the page shows one line and one button, which starts a 30-second test.
 
-Choose Stats from the You menu, the phone's menu, a results card, or with `Alt + S`. It opens over the page you are on. A test you were typing is paused, not ended, and goes on with your next key. Close, Escape or Back returns you to it. The address /stats/ opens the page on its own, and so does a middle click or a Ctrl click.
+Choose Stats from the You menu, a results card, or with `Alt + S`. It opens over the page you are on, and a test you were typing is paused until your next key. Close, Escape or Back returns you to it.
+
+<h3 id="errors-in-stats">Errors</h3>
+
+<details class="article-more"><summary>How the kinds are counted</summary>
+
+Each wrong key is named as one of six kinds: **next key** (a key beside the right one on your layout), **missed key** (a letter left out), **extra key** (a letter added), **swapped letters** (two letters in the wrong order), **doubled letter** (one letter typed twice) and **wrong case** (a capital missed or added). A key that is none of these is **other**. Each row gives its kind's share of your wrong keys, and a kind opens the mistakes it is made of, most often first. A letter left out with Stop on error off puts the keys after it one place off; those count once.
+
+A run keeps its wrong keys from this report's first day on, so runs typed before it are not counted. **Early and late in a run** compares your errors per 1,000 keys in the first and the second half of each run's time.
+
+</details>
+
+<h3 id="habits-in-stats">Habits</h3>
+
+<details class="article-more"><summary>How habits are worked out</summary>
+
+Your average speed by the hour and by the day of the week, from your device's clock, with the fastest named once it has 3 runs and another hour or day to compare with. **Through a sitting** takes runs less than 10 minutes apart as one sitting, and draws your average speed at each run of a sitting, the first eight, once 3 sittings reach it.
+
+</details>
+
+<h3 id="by-kind-in-stats">By kind of typing</h3>
+
+<details class="article-more"><summary>What each view groups</summary>
+
+Your runs, their count, average speed and accuracy, grouped by **Mode** (dictation and endurance by their own name), by **Text** (word lists, code, quotes, books and stories, lessons, training and the rest), by **Language** and by **Layout**. Language and Layout show once you have typed in more than one; a run's language is its word list's.
+
+</details>
+
+<h3 id="library-in-stats">Library</h3>
+
+<details class="article-more"><summary>What the library counts</summary>
+
+Books, stories and poems you typed to the end, never those only read: the books, the pages and the paragraphs you typed (a page counts once every paragraph on it is typed), the time your book, story and poem runs took, and the longest book, then each text, newest first. A book or story counts on the day you typed its last paragraph. It opens on all time; the other reports open on 30 days.
+
+</details>
 
 ### Lifetime tiles
 
@@ -81,9 +115,13 @@ Every character you have typed, with its samples, errors, error rate and average
 
 <h3 id="bigram-chord-in-stats">Bigram chord</h3>
 
+<details class="article-more"><summary>How to read the chord</summary>
+
 Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
 
 The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
+
+</details>
 
 <h3 id="missed-words-in-stats">Missed words</h3>
 
@@ -95,9 +133,13 @@ One for each setup of a timed, word or quote test: its length, word list, punctu
 
 ### Run detail
 
+<details class="article-more"><summary>How to read the charts</summary>
+
 The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
 
 Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
+
+</details>
 
 <h3 id="timeline-of-records-in-stats">Timeline of records</h3>
 
@@ -105,9 +147,13 @@ Each new personal best among the runs the profile keeps, in the order you set it
 
 <h3 id="history-in-stats">History</h3>
 
+<details class="article-more"><summary>What History holds</summary>
+
 Every run kept on this device, up to 1,000. Sort any column. Filter by mode, word list, length, dates or personal bests, and save up to eight filters. A histogram shows your speeds. Export the rows that match as CSV.
 
 The Setup column gives a run's extras and rules, such as **punctuation · assisted**, or **standard** when there is nothing to add. A run from before these were kept says **not kept**. Failed runs are never saved, so they are not here.
+
+</details>
 
 <h3 id="recent-runs-in-stats">Recent runs</h3>
 

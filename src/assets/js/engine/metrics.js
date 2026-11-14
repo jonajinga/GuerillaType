@@ -123,6 +123,13 @@ export function analyseRun(keylog, target, opts = {}) {
   let wordStartPos = 0;
   const words = [];
   let stoppedEarly = false;
+  /* Each wrong key, for the kinds of error (engine/error-kinds.js):
+     where it fell, what was typed, what the text had there, and the
+     character key typed straight after it (`next`), which stays
+     undefined when a backspace came first or the run ended. A hole
+     (a letter passed over) is marked. */
+  const slips = [];
+  let lastSlip = null;
 
   /* `t0` is when the word was begun. It rides on the record so that a
      backspace which reopens the word can put the clock back where the
@@ -160,6 +167,7 @@ export function analyseRun(keylog, target, opts = {}) {
       continue;
     }
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
+      lastSlip = null;
       if (cursor === 0) continue;
       let steps = 1;
       if (op === MARK_WORD_BACKSPACE) {
@@ -193,6 +201,7 @@ export function analyseRun(keylog, target, opts = {}) {
 
     const ch = String(op);
     totalKeys++;
+    if (lastSlip) { lastSlip.next = ch; lastSlip = null; }
     let expected = arr[cursor];
     /* `c0` is the count of correct characters before this key. After
        the walk each event learns how many characters it CREDITED (the
@@ -231,6 +240,7 @@ export function analyseRun(keylog, target, opts = {}) {
     }
 
     if (f.spaceSkipsWords && !f.strictSpace && ch === " " && expected !== " ") {
+      if (!typed[cursor]) slips.push({ pos: cursor, ch, exp: expected, t, hole: true });
       while (cursor < arr.length && arr[cursor] !== " ") {
         if (!typed[cursor]) { typed[cursor] = { ch: "", ok: false, hole: true }; wrongKeys++; ev.ok = false; }
         cursor++;
@@ -255,6 +265,7 @@ export function analyseRun(keylog, target, opts = {}) {
         typed[cursor] = { ch: "", ok: false, hole: true };
         erroredAt.add(cursor);
         wrongKeys++;
+        slips.push({ pos: cursor, ch, exp: arr[cursor], t, hole: true });
         /* The character dropped was the space between two words
            ("ab cd" typed "abcd"). The engine still treats that space as
            the end of a word, and so must the strip: close the word
@@ -278,6 +289,8 @@ export function analyseRun(keylog, target, opts = {}) {
       wrongKeys++;
       erroredAt.add(cursor);
       typed[cursor] = { ch, ok: false };
+      lastSlip = { pos: cursor, ch, exp: expected, t };
+      slips.push(lastSlip);
     }
     if (!correct || forgave) ev.ok = false;
 
@@ -328,7 +341,23 @@ export function analyseRun(keylog, target, opts = {}) {
     chars: charClasses(arr, typed, cursor),
     series: bucketSeries(events, ms, opts.smooth),
     words: words.map((w) => describeWord(arr, typed, erroredAt, w)),
+    slips,
+    freedom,
+    halves: halvesOf(events, ms),
   };
+}
+
+/* Keys and wrong keys in the first half of the run's time and in the
+   second: [keys, wrong, keys, wrong]. */
+function halvesOf(events, ms) {
+  const out = [0, 0, 0, 0];
+  const mid = ms / 2;
+  for (const e of events) {
+    const i = e.t <= mid ? 0 : 2;
+    out[i]++;
+    if (!e.ok) out[i + 1]++;
+  }
+  return out;
 }
 
 function nextSpace(arr, from) {
