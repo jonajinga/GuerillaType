@@ -10,7 +10,8 @@
    that suit the kind (a poem's poet, a length), your marks, a sort and a
    random pick. corpus-boot.js adds the marks and runs them.
 
-   Expects `lib`: { kind, search, label, random, suggest, suggestLink }. #}
+   Expects `lib`: { kind, search, label, random }. The way to suggest a
+   piece is in the guide (plans/quiet.md, section 7, answer 4). #}
 {% import "partials/list-controls.njk" as lc %}
 {% if lib.kind == "poem" %}{% set items = poems %}{% set dir = "poetry" %}{% set noun = "poems" %}{% set one = "poem" %}
 {% elif lib.kind == "idiom" %}{% set items = idioms %}{% set dir = "idioms" %}{% set noun = "idioms" %}{% set one = "idiom" %}
@@ -55,5 +56,3 @@
   </div>
   {{ lc.tail(cfg) }}
 </div>
-
-<p class="lib-suggest">{{ lib.suggest }} <a href="/contact/?about=type&amp;kind={{ lib.kind }}">{{ lib.suggestLink }}</a>.</p>

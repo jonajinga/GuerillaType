@@ -6,5 +6,5 @@ description: "Public-domain parables and short fables. Pick one to type, or save
 {% import "partials/list-controls.njk" as lc %}
 {{ lc.head("Parables", "quotes-idioms-parables-and-poems", "the parables") }}
 
-{% set lib = { kind: "parable", search: "Search parables", label: "Search parables", random: "Random parable", suggest: "Know a public-domain parable or fable that belongs here?", suggestLink: "Suggest a parable" } %}
+{% set lib = { kind: "parable", search: "Search parables", label: "Search parables", random: "Random parable" } %}
 {% include "partials/corpus/list.njk" %}

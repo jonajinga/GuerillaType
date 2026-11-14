@@ -96,8 +96,6 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 </nav>
 {% endif %}
 
-<p class="lib-suggest">Know a public-domain book that belongs here? <a href="/contact/?about=type&amp;kind=book">Suggest a book</a>.</p>
-
 {# The list of every book is asked for at once, before the page's
    scripts arrive; pages/library-boot.js waits for it. #}
 <script>try{window.__libraryList=fetch("/data/library-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__libraryList.catch(function(){})}catch(e){}</script>
