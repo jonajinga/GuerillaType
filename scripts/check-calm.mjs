@@ -411,13 +411,13 @@ function judge(task) {
     if (value > ceiling + (TOLERANCE[key] || 0) + 1e-9) over.push([key, value, ceiling]);
     else if (value < ceiling - 1e-9) under.push([key, value, ceiling]);
   }
-  const want = (key, value) => { if (!wanted.has(task.slug)) wanted.set(task.slug, []); wanted.get(task.slug).push([task.size, key, value]); };
+  const want = (key, value, raised = false) => { if (!wanted.has(task.slug)) wanted.set(task.slug, []); wanted.get(task.slug).push([task.size, key, value, raised]); };
   if (missing.length) {
     if (WRITE) { for (const key of missing) want(key, task.m[key]); notes.made += missing.length; }
     else chk(false, `${task.label}: no ceiling yet for ${missing.join(", ")}`, `run with CALM_WRITE=1 in this build, and commit ${relative(HOME, fileOf(task.slug))}`);
   }
   for (const [key, value, ceiling] of over) {
-    if (RAISE && !(key === "depth" && value > MAX_DEPTH)) { want(key, value); notes.raised++; note(`${task.label}: ${CALLED[key]}: ${ceiling} RAISED to ${value} (${RAISE})`); continue; }
+    if (RAISE && !(key === "depth" && value > MAX_DEPTH)) { want(key, value, true); notes.raised++; note(`${task.label}: ${CALLED[key]}: ${ceiling} RAISED to ${value} (${RAISE})`); continue; }
     chk(false, `${task.label}: ${CALLED[key]}: ${value}, and the ceiling is ${ceiling}`, key === "depth" ? `(the standard is ${MAX_DEPTH})` : "");
     for (const line of worstLines(task, key)) console.log(`          ${line}`);
   }
@@ -476,10 +476,11 @@ if (WRITE && wanted.size && !measureIsSound) {
       const task = tasks.find((t) => t.slug === slug);
       const data = readCeilings(slug) || (task.state ? { opens: task.shown, page: task.url, final: false } : { page: task.url, final: false });
       data[BUILD] = data[BUILD] || {};
-      for (const [size, key, value] of changes) {
+      for (const [size, key, value, raised] of changes) {
         const row = (data[BUILD][size] = data[BUILD][size] || {});
-        /* Never up: only a missing ceiling, or a lower one. */
-        if (typeof row[key] !== "number" || value < row[key]) row[key] = value;
+        /* Never up: only a missing ceiling, or a lower one, or a raise
+           the owner decided (CALM_RAISE), which was printed above. */
+        if (typeof row[key] !== "number" || value < row[key] || raised) row[key] = value;
       }
       /* The measures in the order they are listed above. */
       for (const size of Object.keys(data[BUILD])) {
