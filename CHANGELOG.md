@@ -20,6 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Fixes (2026-11-14)
 
 - On Training, the keyboard map no longer jumps down while your letters load.
+- Poem and parable pages no longer show a time under the title. The poetry and parables lists show how long each one takes to type, at your recent speed, as the lists of books, stories and speeches do.
 - On a narrow phone, a book's way back no longer sits under Pause during a run.
 - After Share in the results card's More, closing the sheet returns the keyboard to More.
 - The guide no longer says the background sound can be chosen in More; it is chosen in Settings, or played with the sound button beside More.
