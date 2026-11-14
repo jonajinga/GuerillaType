@@ -55,8 +55,6 @@ import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers
 import { createEmulator } from "../engine/layout-emulation.js";
 import { LAYOUT_LIST, fingerForKey } from "../engine/layouts.js";
 import { paintView, startMemory, stopMemory, needsWordMarks } from "../pages/practice-mods.js";
-import { readSession } from "../auth/session.js";
-
 /* The shape every generated handle has (share/share-handle.js). */
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
@@ -632,9 +630,19 @@ export class GhostTest {
   _mountTell(res) {
     const by = this.run.model && this.run.model.by;
     if (!by || !HANDLE_RE.test(by) || res._notSaved || !document.querySelector('meta[name="gt-api"]')) return;
-    const s = readSession();
-    const me = s && s.user && s.user.handle;
-    if (!me || me === by) return;
+    /* The session cache is read through its module, loaded only here, so
+       a build without accounts never fetches account code. */
+    import("../auth/session.js").then(({ readSession }) => {
+      const s = readSession();
+      const me = s && s.user && s.user.handle;
+      if (!me || me === by) return;
+      /* The result may have been left while the module loaded. */
+      if (this.result !== res || this.root.querySelector("[data-race-tell]")) return;
+      this._tellButton(res, by);
+    }).catch(() => {});
+  }
+
+  _tellButton(res, by) {
     const box = document.createElement("div");
     box.className = "race-tell";
     box.dataset.raceTell = "";

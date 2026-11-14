@@ -46,7 +46,9 @@
         Your public page in You, the quiet redesign; 40 and 47 for Today
         at the top of Library and Your collections in You, the owner's
         answers of 14 November 2026, which let You's panel hold 9; 41 and 48
-        for Shelves under Today, release 34); and the footer is exactly Guide, Contact, Privacy, Terms,
+        for Shelves under Today, release 34; and 49 with accounts on for
+        Inbox at the top of You, release 35, which lets You's panel hold
+        10 with accounts on (the owner's answer of 14 November 2026)); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -576,7 +578,9 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    of 14 November 2026). */
 /* And one more for Shelves, under Today (the owner's answer of 14
    November 2026 on release 34). */
-const PANEL_MAX = site.accounts.enabled ? 48 : 41;
+/* And with accounts on one more for Inbox, at the top of You (release
+   35, the owner's answer of 14 November 2026). */
+const PANEL_MAX = site.accounts.enabled ? 49 : 41;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -587,8 +591,11 @@ const PANEL_MAX = site.accounts.enabled ? 48 : 41;
    (the owner's answer of 14 November 2026). */
 /* Shelves joined Today across the top (release 34, the owner's answer
    of 14 November 2026): two rows there, 16 in all. */
+/* With accounts on, You may hold 10, for Inbox at the top of You
+   (release 35, the owner's answer of 14 November 2026). */
+const YOU_MAX = site.accounts.enabled ? 10 : 9;
 const topFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 2;
-chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 16 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? 9 : 8); }), "G. at most 8 links in a section's panel (9 in You), or 14 in four groups of at most five, or 16 with Today's and Shelves' rows across the top", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? topFirst(s) && c <= 16 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? YOU_MAX : 8); }), `G. at most 8 links in a section's panel (${YOU_MAX} in You), or 14 in four groups of at most five, or 16 with Today's and Shelves' rows across the top`, perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
