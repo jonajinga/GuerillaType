@@ -182,6 +182,13 @@
      (.lc-row--start), and as Add or Remove while a collection is being
      filled (a button, not a link). */
   .lc-row:not(.lib-item--type,.lc-row--start) > a.lib-item__type{display:none}
+  /* A poem's or parable's line on a phone: the poet and the typing time
+     on one line (partials/corpus/list.njk); a long name is cut short,
+     never the time. */
+  .lib-item__line--timed{display:flex;white-space:nowrap}
+  .lib-item__line--timed .lib-item__wide{display:none}
+  .lib-item__line--timed .lib-item__by{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .lib-item__line--timed .lib-item__when{flex:none}
   /* How far you are, in less room: the check says Typed, and the word
      stays for a screen reader. */
   .library-row__progress{min-width:3.5rem}

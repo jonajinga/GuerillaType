@@ -10,7 +10,13 @@
 html:not([data-learn="training"]) [data-learn-view="training"],
 html[data-learn="training"] [data-learn-view="course"]{display:none}
 .learn-training__lede,.learn-training__status{max-width:none}
-.learn-training__status{min-height:3.2em;color:var(--fg-0)}
+/* The status is one sentence of two to five lines, by the width; its
+   lines are kept before the script writes it, so the map under it does
+   not move. */
+.learn-training__status{min-height:3.4em;min-height:2lh;color:var(--fg-0)}
+@media (max-width:600px){.learn-training__status{min-height:5.1em;min-height:3lh}}
+@media (max-width:440px){.learn-training__status{min-height:6.8em;min-height:4lh}}
+@media (max-width:350px){.learn-training__status{min-height:8.5em;min-height:5lh}}
 .learn-training__actions{display:flex;flex-wrap:wrap;gap:.5rem;max-width:none}
 /* The keyboard map: the person's layout, each letter key with its state
    and confidence. State is shown by more than color: a thick outline for

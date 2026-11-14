@@ -318,7 +318,9 @@ const eventsAC = await pageA.evaluate(() => window.__ttEvents.slice());
 // =============================================================== E
 console.log("\nE. the stats page's Share takes the same path");
 {
-  await pageA.goto(`${B}/stats/`, { waitUntil: "domcontentloaded" });
+  /* The list of runs is in the Runs and bests report since the quiet
+     redesign (plans/quiet.md, phase 6); its address opens that report. */
+  await pageA.goto(`${B}/stats/#recent-runs`, { waitUntil: "domcontentloaded" });
   const sel = "button[data-share][data-share-ready]";
   const there = await pageA.waitForSelector(sel, { timeout: 15000 }).then(() => true).catch(() => false);
   chk(there, "E. a past run has its Share button");
