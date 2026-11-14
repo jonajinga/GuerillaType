@@ -708,7 +708,7 @@ export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = M
      written, and the word filter never reads them (as in the library). */
   ({ words, from } = shapeWords(words, from, [...on], { blocked: textSource ? () => false : blocked, pick: textSource ? null : pickBase }));
   if (on.has("moreNumbers")) words = numbersIn(words, rng);
-  if (extras && (extras.punctuation || extras.numbers)) words = decorate(words, { punctuation: !!extras.punctuation, numbers: !!extras.numbers }, rng);
+  if (extras && (extras.punctuation || extras.numbers)) words = decorate(words, { punctuation: !!extras.punctuation, numbers: !!extras.numbers, lang: ps.length === 1 ? (/^([a-z]{2,3})-\d+k$/.exec(ps[0].id) || [])[1] : undefined }, rng);
   words = dressWords(words, [...on], { rng, locale });
   return { words, from };
 }

@@ -84,7 +84,9 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   user-select:none;
   -webkit-user-select:none;
   cursor:text;
-  text-align:left;
+  /* The start of the line: the left edge, and the right edge in a text
+     written right to left (practice-boot.js sets dir="rtl"). */
+  text-align:start;
   /* Three-line viewport, lines slide up as you progress.
      Disabled for long-form modes (custom / book / quote / parable /
      idiom / poem / lesson-literal) where the user wants the full text
@@ -766,6 +768,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 .letter-strip__key{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:1.1em;color:var(--fg-0)}
 .letter-strip__ch{display:block;text-align:center}
 .letter-strip__bar{display:block;width:100%;min-width:.9em;height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) calc(var(--conf,0) * 100%),var(--rule-soft) 0)}
+.letter-strip[dir="rtl"] .letter-strip__bar{background:linear-gradient(to left,var(--accent) calc(var(--conf,0) * 100%),var(--rule-soft) 0)}
 .letter-strip__key--ready .letter-strip__bar{background:var(--good)}
 .letter-strip__key--locked{color:var(--fg-3)}
 .letter-strip__key--locked .letter-strip__bar{background:none}
