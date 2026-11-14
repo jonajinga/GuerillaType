@@ -6,11 +6,12 @@ permalink: /thanks-wall/
 ---
 
 <div class="article-body" style="max-width:920px;margin:var(--space-5) auto;padding:0 var(--space-4)">
-  <header class="page__head">
-    <p class="eyebrow">Community</p>
-    <h1>Thanks wall</h1>
-    <p class="article-lede">Short notes of appreciation from people who took the time to send one. Each one made the project a little brighter. <a href="/contact/?about=thanks">Add yours →</a></p>
+  {#- One sentence and one button (plans/quiet.md, section 7, stream G). -#}
+  <header class="page-title">
+    <h1 class="page-title__heading">Thanks wall</h1>
+    <p class="page-title__lede">Notes of thanks are published here only with their writers' permission{% if thanks_notes.length == 0 %}, and there are none yet{% endif %}.</p>
   </header>
+  <p class="walls__cta" style="margin:0 0 var(--space-6)"><a class="btn btn--primary" href="/contact/?about=thanks">Say thank you</a></p>
 
   {% if thanks_notes.length > 0 %}
   <div class="thanks-wall">
@@ -23,11 +24,6 @@ permalink: /thanks-wall/
       </p>
     </article>
     {% endfor %}
-  </div>
-  {% else %}
-  <div class="stats-empty" style="padding:var(--space-6);text-align:center">
-    <p>No notes on the wall yet. The first one could be yours.</p>
-    <p style="margin-top:var(--space-3)"><a class="btn btn--primary" href="/contact/?about=thanks">Send a thanks note →</a></p>
   </div>
   {% endif %}
 </div>

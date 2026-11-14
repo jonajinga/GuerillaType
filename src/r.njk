@@ -37,9 +37,8 @@ hidePageHeader: true
   {# Invalid or absent query. Plain, no stack trace, no empty card. #}
   <div id="tt-invalid" class="share-landing__invalid" hidden
        style="text-align:center;padding:var(--space-7) var(--space-4)">
-    <p class="eyebrow">Shared result</p>
-    <h1 style="margin-top:var(--space-2)">This link is not a result I can show</h1>
-    <p class="article-lede">The numbers in it are missing or out of range, which usually means the link was cut short somewhere between there and here.</p>
+    <h1>This link is not a result I can show</h1>
+    <p style="margin-top:var(--space-3);color:var(--fg-1)">The numbers in it are missing or out of range, so the link may have been cut short on its way here.</p>
     <p style="margin-top:var(--space-5)">
       <a class="btn btn--primary" href="/practice/">Type something yourself</a>
     </p>
@@ -49,7 +48,6 @@ hidePageHeader: true
      the same object, not a lookalike that drifts. #}
   <article id="tt-shared" class="results" hidden aria-labelledby="tt-shared-heading">
     <header class="results__intro">
-      <p class="results__eyebrow">Shared run</p>
       <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
       <p class="results__sub" id="tt-shared-sub"></p>
     </header>
@@ -98,10 +96,16 @@ hidePageHeader: true
       <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
         <span class="results__btn-label">Try this yourself</span>
       </a>
-      <button type="button" class="btn results__btn" id="tt-reshare">
-        <span class="results__btn-label">Share this</span>
-      </button>
-      <a class="btn results__btn" href="/stats/"><span class="results__btn-label">Your own stats</span></a>
+      {#- One filled button and More (plans/quiet.md, section 7, stream
+          G): the results card's own menu (.more-menu), wired by
+          share-boot.js. -#}
+      <div class="results__more-wrap">
+        <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-shared-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-shared-menu">{% inlineSvg "ellipsis" %}<span class="results__btn-label">More</span></button>
+        <div class="more-menu results__menu" id="tt-shared-menu" role="menu" aria-labelledby="tt-shared-more" hidden>
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-reshare"><span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share this</span></button>
+          <a class="more-menu__item" role="menuitem" tabindex="-1" href="/stats/"><span class="more-menu__icon">{% inlineSvg "gauge" %}</span><span class="more-menu__label">Your own stats</span></a>
+        </div>
+      </div>
     </div>
 
 

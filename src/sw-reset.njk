@@ -1,28 +1,23 @@
 ---
 layout: layouts/base.njk
-title: "Reset the service worker and caches"
+title: "Reset the stored site"
 description: "Clears this site's stored copies from your browser and reloads the home page. Use it if the site seems stuck on an old version."
 permalink: /sw-reset/
 pageSlug: sw-reset
 noindex: true
 ---
-<div class="prose" style="max-width:620px;margin:var(--space-5) auto;padding:var(--space-4)">
-  {#- Plain words first (plans/quiet.md, decisions 2 and 3): what the
-      page does and the one button. The steps, in a programmer's words,
-      sit one level down. -#}
-  <h1>Reset the stored site</h1>
-  <p>Your browser keeps a copy of this site so that it opens fast and works offline. This page clears that copy and opens the home page afresh. Use it if the site seems stuck on an old version.</p>
-  <p>Your profiles, settings, runs and texts are not touched.</p>
-
-  <div id="sw-reset-status" class="prose" style="margin:var(--space-4) 0;padding:var(--space-3);background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--font-mono);font-size:var(--fs-150);white-space:pre-line">Press the button to begin.</div>
-
-  <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:var(--space-4)">
+{#- One sentence and one button (plans/quiet.md, section 7, stream G).
+    What the reset did shows under the button once it is pressed, and
+    the steps, in a programmer's words, sit one level down. -#}
+<section class="notfound">
+  <h1 class="notfound__title">Reset the stored site</h1>
+  <p class="notfound__text">If the site seems stuck on an old version, this clears the copy your browser keeps and opens the home page afresh; your profiles, settings, runs, and texts stay.</p>
+  <div class="notfound__cta">
     <button type="button" class="btn btn--primary" id="sw-reset-go">Reset the stored site</button>
-    <a class="btn" href="/">Cancel</a>
   </div>
-
-  <details>
-    <summary style="display:list-item;min-height:var(--tap-target);padding:.7rem 0;cursor:pointer">What it does, step by step</summary>
+  <div id="sw-reset-status" class="notfound__log" role="status"></div>
+  <details class="notfound__more">
+    <summary>What it does, step by step</summary>
     <ul>
       <li><code>navigator.serviceWorker.getRegistrations()</code>, and each one is unregistered.</li>
       <li><code>caches.keys()</code>, and <code>caches.delete(name)</code> for every cache.</li>
@@ -30,7 +25,7 @@ noindex: true
       <li><code>location.replace("/")</code> opens the home page, which installs a fresh service worker.</li>
     </ul>
   </details>
-</div>
+</section>
 
 <script>
 (function() {
@@ -39,7 +34,7 @@ noindex: true
   function log(line) { out.textContent += "\n" + line; }
   btn.addEventListener("click", async () => {
     btn.disabled = true;
-    out.textContent = "Starting reset...";
+    out.textContent = "Resetting…";
     let regsCleared = 0;
     let cachesCleared = 0;
     try {
@@ -72,7 +67,7 @@ noindex: true
     }
     log("");
     log("Done. " + regsCleared + " worker(s) unregistered, " + cachesCleared + " cache(s) cleared.");
-    log("Reloading in 1.5 s...");
+    log("Opening the home page…");
     setTimeout(() => { location.replace("/"); }, 1500);
   });
 })();

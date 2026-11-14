@@ -69,6 +69,10 @@ if (form) {
     const radio = form.querySelector(`input[name="about"][value="${CSS.escape(about)}"]`);
     if (radio) radio.checked = true;
   }
+  /* The topics sit under two titles that open in place (src/contact.njk);
+     the group of the choice made is open. */
+  const openGroupOf = (el) => { const d = el && el.closest("details"); if (d) d.open = true; };
+  openGroupOf(form.querySelector('input[name="about"]:checked'));
   if (params.get("kind") && KIND_NAMES[params.get("kind")]) kindSelect.value = params.get("kind");
 
   const fill = (name, value) => { const el = form.querySelector(`[data-fill="${name}"]`); if (el && value && !el.value) el.value = value; };
@@ -175,7 +179,7 @@ if (form) {
   };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!choice()) { say("Choose what you would like to do first.", "bad"); form.querySelector('input[name="about"]').focus(); return; }
+    if (!choice()) { say("Choose what you would like to do first.", "bad"); const r = form.querySelector('input[name="about"]'); openGroupOf(r); r.focus(); return; }
     if (!form.checkValidity()) { form.reportValidity(); return; }
     if (form.querySelector('[name="botcheck"]').checked) return;   // a bot filled the hidden box
     const send = form.querySelector(".contact__send");

@@ -55,26 +55,22 @@ process.on("unhandledRejection", (e) => {
 const browser = await chromium.launch();
 const THEMES = ["light", "dark"];
 
-// ── A. the eyebrow this codebase already defines, read once ─────────
-console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
+// ── A. the eyebrow, gone from the last page that had one ─────────
+/* The guide lost its eyebrow on 31 October 2026 (headings keep only
+   titles), and the book page its on 1 November 2026. The thanks wall,
+   the last page that kept one as this gate's reference, lost it in the
+   quiet sweep (plans/quiet.md, section 7, stream G): a page title is the
+   title alone, with one sentence under it. Nothing is left to compare F5
+   against, and F5 no longer needs it (the header has no subtitle). */
+console.log("\nA. no eyebrow over the thanks wall's title");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
-  // The guide lost its eyebrow on 31 October 2026 (headings keep only
-  // titles), and the book page its on 1 November 2026 (its link back to
-  // Books took the place, plans/navigation.md section 12). The support
-  // page went on 8 November 2026; the thanks wall keeps one.
   await p.goto(B + "/thanks-wall/", { waitUntil: "domcontentloaded" });
-  var eyebrow = await p.evaluate(() => {
-    const el = document.querySelector(".eyebrow, .section-label");
-    if (!el) return null;
-    const cs = getComputedStyle(el);
-    return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
-  });
-  chk(!!eyebrow, "an .eyebrow/.section-label element exists to compare against", JSON.stringify(eyebrow));
+  const got = await p.evaluate(() => ({ eyebrow: !!document.querySelector("main .eyebrow, main .section-label"), title: !!document.querySelector("main .page-title h1") }));
+  chk(!got.eyebrow && got.title, "the thanks wall has a page title and no eyebrow", JSON.stringify(got));
   await ctx.close();
 }
-if (!eyebrow) { console.log("\nRUN ABORTED — no reference eyebrow found."); console.log(`\n${pass} passed, ${fail + 1} failed`); process.exit(1); }
 
 for (const theme of THEMES) {
   console.log(`\nB. / and /practice/ -- ${theme} theme`);

@@ -118,29 +118,30 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// ── C. The contact page's choice tiles, both themes ──────────────
+// ── C. The contact page's choices, both themes ───────────────────
 /* The contribute hub and its chips went on 31 October 2026, when one
-   contact page replaced it (plans/app.md, decisions 28 to 31). Its choice
-   tiles carry the same duty: readable text on their own ground, and the
-   design's corner. */
+   contact page replaced it (plans/app.md, decisions 28 to 31). Its
+   choices were tiles with a line each; since the quiet sweep
+   (plans/quiet.md, section 7, stream G) they are rows of the grouped
+   list, a name each. They carry the same duty: readable text on their
+   own ground, and the design's corner. */
 for (const theme of ["light", "dark"]) {
   const { ctx, p } = await open("/contact/", theme);
   const got = await p.evaluate(() => {
-    const tile = document.querySelector(".contact__choice");
-    const title = tile && tile.querySelector(".contact__choice-title");
-    const desc = tile && tile.querySelector(".contact__choice-desc");
-    if (!tile || !title || !desc) return null;
-    const c = getComputedStyle(tile);
-    return { title: getComputedStyle(title).color, desc: getComputedStyle(desc).color, bg: c.backgroundColor, radius: c.borderRadius };
+    const row = document.querySelector(".contact__choice");
+    const title = row && row.querySelector(".contact__choice-title");
+    const rows = row && row.closest(".glist__rows");
+    if (!row || !title || !rows) return null;
+    const c = getComputedStyle(rows);
+    return { title: getComputedStyle(title).color, bg: c.backgroundColor, radius: c.borderRadius };
   });
-  chk(got !== null, `C1 ${theme}: a contact choice tile exists`);
+  chk(got !== null, `C1 ${theme}: a contact choice row exists, in a grouped list`);
   if (got) {
     const page = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const bg = /rgba\(0, 0, 0, 0\)/.test(got.bg) ? page : got.bg;
-    const r1 = contrast(got.title, bg), r2 = contrast(got.desc, bg);
-    chk(r1 >= 4.5 && r2 >= 4.5, `C2 ${theme}: its title and description are readable on its own ground`,
-        `${r1.toFixed(2)}:1 and ${r2.toFixed(2)}:1 on ${bg}`);
-    chk(got.radius === "8px", `C3 ${theme}: it has the design's corner (8 px)`, got.radius);
+    const r1 = contrast(got.title, bg);
+    chk(r1 >= 4.5, `C2 ${theme}: its name is readable on its own ground`, `${r1.toFixed(2)}:1 on ${bg}`);
+    chk(got.radius === "8px", `C3 ${theme}: the list has the design's corner (8 px)`, got.radius);
   }
   await ctx.close();
 }

@@ -161,7 +161,8 @@ a.hl-item__quote{text-decoration:none}
 .hl-page__text > h3{margin:0 0 var(--space-1);font-size:var(--fs-300)}
 .hl-page__text > h3 a{color:inherit}
 .hl-page__by{margin:0 0 var(--space-2);color:var(--fg-2);font-size:var(--fs-200)}
-.hl-page__empty{color:var(--fg-2)}
+.hl-page__empty{color:var(--fg-1)}
+.hl-page__empty-cta{margin:var(--space-4) 0 0}
 .hl-page__status{min-height:1.5em;color:var(--fg-2);font-size:var(--fs-200)}
 .hl-page__export{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 0}
 .hl-page__export .btn .icon{width:16px;height:16px}

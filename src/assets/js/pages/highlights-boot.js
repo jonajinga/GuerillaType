@@ -82,7 +82,8 @@ function itemHtml(r, { lost = false } = {}) {
 function paint() {
   if (!recs.length) {
     status.textContent = "";
-    list.innerHTML = `<p class="hl-page__empty">No highlights yet. Open a text from the <a href="/library/">library</a> in the reader, select some words and choose a style. Your highlights and notes will be listed here.</p>`;
+    /* One sentence and one button (plans/quiet.md, section 7, stream G). */
+    list.innerHTML = `<p class="hl-page__empty">Select words of a text in the reader, and your highlights and notes will be listed here.</p><p class="hl-page__empty-cta"><a class="btn btn--primary" href="/library/">Open the library</a></p>`;
     return;
   }
   const words = fold(search.value).split(/\s+/).filter(Boolean);

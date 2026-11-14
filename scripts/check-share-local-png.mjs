@@ -858,6 +858,7 @@ for (const [label, url, wantLocal] of [["a text in the fragment", R_PRIVATE, tru
   if (!shown) await bail(`H. [${label}] /r/ renders the shared card`);
   chk(true, `H. [${label}] /r/ renders the shared card`);
   wH.on = true;
+  await pageH.click("#tt-shared-more"); // Share this is in More (stream G of the quiet sweep)
   await pageH.click("#tt-reshare");
   await pageH.waitForTimeout(250);
   const noteH = await inPage(() => pageH.evaluate(() => {

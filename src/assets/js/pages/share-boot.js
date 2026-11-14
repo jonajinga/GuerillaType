@@ -66,7 +66,55 @@ const invalidEl = $("#tt-invalid");
 
 /* Everything below assumes the /r/ markup. On any other page this
    module is a no-op rather than a console full of nulls. */
-if (cardEl && invalidEl) boot();
+if (cardEl && invalidEl) { wireMoreMenu(); boot(); }
+
+/* More (plans/quiet.md, section 7, stream G): Share this and Your own
+   stats, in the results card's menu. It works as the card's More does
+   on the practice page: Enter, Space or a press opens it on its first
+   row, the arrows, Home and End move, Escape closes it and returns to
+   the button, Tab or a press outside closes it, and a choice closes it. */
+function wireMoreMenu() {
+  const menu = $("#tt-shared-menu");
+  const btn = $("#tt-shared-more");
+  if (!menu || !btn) return;
+  const items = () => [...menu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && el.getClientRects().length > 0);
+  const close = (returnFocus) => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) btn.focus({ preventScroll: true });
+  };
+  const open = (last) => {
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    const list = items();
+    const to = last ? list[list.length - 1] : list[0];
+    if (to) to.focus({ preventScroll: true });
+  };
+  btn.addEventListener("click", () => { if (menu.hidden) open(false); else close(false); });
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (menu.hidden) open(e.key === "ArrowUp"); }
+  });
+  menu.addEventListener("keydown", (e) => {
+    const list = items();
+    const i = list.indexOf(document.activeElement);
+    let j = null;
+    if (e.key === "ArrowDown") j = (i + 1) % list.length;
+    else if (e.key === "ArrowUp") j = (i - 1 + list.length) % list.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = list.length - 1;
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }
+    else if (e.key === "Tab") { close(false); return; }
+    if (j == null) return;
+    e.preventDefault();
+    list[j].focus({ preventScroll: true });
+  });
+  menu.addEventListener("click", (e) => { if (e.target.closest(".more-menu__item")) close(false); });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || e.target.closest("#tt-shared-menu, #tt-shared-more")) return;
+    close(false);
+  });
+}
 
 function showInvalid() {
   cardEl.hidden = true;
@@ -341,7 +389,9 @@ async function boot() {
         mode: model.mode || "",
         surface: "share-landing",
         private: !!fragText,
-        opener: reshare,
+        /* Share this is in More, which is closed by now: focus goes
+           back to More. */
+        opener: $("#tt-shared-more") || reshare,
       });
     });
   }
