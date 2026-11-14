@@ -78,9 +78,9 @@ export function mountEndurance({ root = document, profile, sp, spv, fromZero = t
     }
   }
 
-  root.querySelectorAll("[data-report-range="endurance-report"] [data-range]").forEach((b) => b.addEventListener("click", () => {
+  root.querySelectorAll('[data-report-range="endurance-report"] [data-range]').forEach((b) => b.addEventListener("click", () => {
     range = b.dataset.range;
-    root.querySelectorAll("[data-report-range="endurance-report"] [data-range]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    root.querySelectorAll('[data-report-range="endurance-report"] [data-range]').forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     paint();
   }, { signal }));
   paint();
