@@ -115,4 +115,4 @@ Each answer is the board's question id and the letter chosen, with what it means
 ## Other answers of 14 November
 
 - Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
-- Poems and parables lose the read and type time line under the title; the length shows on the lists.
+- Poems and parables lose the read and type time line under the title, and the poem and parable lists show each row's typing time instead, as the lists of books, stories and speeches do (owner, 14 November, after a correction: the lists did not show it before).
