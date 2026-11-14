@@ -5,8 +5,9 @@
     shown on the start screen. -#}
 <div class="gx" id="gx" data-game="{{ g.id }}" data-state="start">
   {#- The start screen of the quiet sweep (plans/quiet.md, section 7,
-      stream F): the page's title with the way back to the games and an
-      information button, the game's goal, then the modes and Start. Each
+      stream F): the page's title with an information button, as on the
+      setup pages (Dictation, Endurance), the game's goal, then the modes
+      and Start; the tab bar's Learn leads back to the games. Each
       mode's tab carries its name and your personal best for it, so there
       is no line for the mode and none for the best; how to play is in
       the guide (partials/guide/games.md), behind the information button.
@@ -14,7 +15,6 @@
       cannot start yet (Typing Race's Your best, before a win). -#}
   <section class="gx-start" id="gx-start" aria-labelledby="gx-title">
     <header class="page-title gx-start__head">
-      <a class="page-title__back" href="/games/">{% inlineSvg "chevron-left" %}<span>Games</span></a>
       <h1 class="page-title__heading" id="gx-title">{{ g.title }}</h1>
       <div class="page-title__actions">
         <a class="info-btn" href="/guide/#{{ g.title | slugify }}" aria-label="How to play {{ g.title }}, in the guide">{% inlineSvg "info" %}</a>
