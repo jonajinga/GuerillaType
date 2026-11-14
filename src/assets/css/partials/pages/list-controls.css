@@ -106,7 +106,7 @@ span.lib-item__title:hover{text-decoration:none}
 /* The facts run as one line of text that wraps between them, each kept
    whole, with a dot between. */
 .lc-meta{
-  display:block;margin:.3rem 0 0;max-width:none;
+  display:block;margin:.2rem 0 0;max-width:none;
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
 }
 .lc-meta > *{display:inline;white-space:nowrap}
