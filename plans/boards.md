@@ -99,6 +99,7 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **A9, A.** The top three on a leaderboard stay plain rows, now with pictures.
 - **A10, A.** The picture follows the public profile switch; with the profile off, others see the letter disc and a plain handle.
 - **Also in release 38 (owner, 14 November):** a shared run's card shows the sharer's picture when it names them; a book cover or background picture may be chosen as your picture; season tiers from release 37 color the bandana.
+- **Owner, 14 November:** the redraw approved (`src/assets/img/mark/mark.svg`); a colored bandana keeps its stripe; a simpler cut for 24 px and below (`src/assets/img/mark/mark-small.svg`, awaiting approval).
 
 ## Release 39, Social: the feed and groups (https://claude.ai/artifact/W3xUTmgj6xhEomUPgA6g5Q)
 
