@@ -2,7 +2,7 @@
 
 The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search, **Filters** and Random. A quote opens ready to type (on a wide screen, **Read** opens it in the reader); a poem, an idiom or a parable opens on its page.
 
-Every quote was published in 1930 or earlier, or is the work of a United States official in office; the [license page](/license/#quotes) names where they were found. Suggest a [quote](/contact/?about=type&kind=quote), [poem](/contact/?about=type&kind=poem), [idiom](/contact/?about=type&kind=idiom) or [parable](/contact/?about=type&kind=parable).
+Every quote was published in 1930 or earlier, or is a United States official's words in office; the [license page](/license/#quotes) names the sources. Suggest a [quote](/contact/?about=type&kind=quote), [poem](/contact/?about=type&kind=poem), [idiom](/contact/?about=type&kind=idiom) or [parable](/contact/?about=type&kind=parable).
 
 - **Type** starts a test with exactly that text.
 - **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
