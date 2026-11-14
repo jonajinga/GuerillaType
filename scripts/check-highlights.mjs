@@ -49,9 +49,10 @@
         no print (the owner's request of 8 November 2026).
      N. The practice page: shown before a run, hidden during one (or a
         line, with the setting), made from a selection.
-     O. No printing: the reader has no Print, no text size buttons and no
-        More, and nothing asks to print (the owner's request of 8
-        November 2026; the size is in Settings, Reading).
+     O. No printing: the reader has no Print and no text size buttons,
+        and nothing asks to print (the owner's request of 8 November
+        2026; the size is in Settings, Reading). Its More (the quiet
+        sweep, 14 November 2026) holds Highlights and notes and Zen.
      P. A phone: the bar docks at the foot, clear of the selection;
         nothing wider than 320 px.
      Q. Settings > Reading, after Look; the backup file carries them.
@@ -337,6 +338,12 @@ async function open(path, { viewport = { width: 1280, height: 900 }, mobile = fa
 /* Ready once the highlights module has drawn its bar (the reader loads
    it after the text, highlights/reader-hl.js): on a busy machine the
    button was there well before the module. */
+/* Highlights and notes is a row of the reader's More (plans/quiet.md,
+   section 7): More is opened first, then the row. */
+const openHl = async (p) => {
+  await p.evaluate(() => { const b = document.querySelector(".reader__more"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); });
+  await p.click(".reader__hl");
+};
 const readerReady = (p) => p.waitForFunction(() => document.querySelector(".reader__para") && document.querySelector(".reader__hl") && !document.querySelector(".reader__hl").disabled && document.querySelector(".hl-bar") && window.CSS && CSS.highlights, null, { timeout: 20000 }).then(() => p.waitForTimeout(700));
 /* Select words the way a person's drag or long press leaves them. */
 const selectIn = (p, sel, from, to) => p.evaluate(([sel, from, to]) => {
@@ -478,7 +485,7 @@ try {
 
   /* ── K ── */
   console.log("\nK. The text's list");
-  await p.click(".reader__hl");
+  await openHl(p);
   await p.waitForSelector(".hl-panel[open]");
   const panel = await p.evaluate(() => ({ label: document.getElementById(document.querySelector(".hl-panel").getAttribute("aria-labelledby")).textContent, items: [...document.querySelectorAll(".hl-panel .hl-item__quote")].map((b) => b.textContent.trim().slice(0, 30)), focus: document.activeElement.className }));
   chk(panel.label === "Highlights and notes" && panel.items.length === 3, "Highlights and notes lists this text's highlights", JSON.stringify(panel));
@@ -491,7 +498,7 @@ try {
   await p.fill(".hl-note-dialog textarea", "A note on the whole poem.");
   await p.click(".hl-note-dialog [data-save]");
   await p.waitForTimeout(400);
-  await p.click(".reader__hl");
+  await openHl(p);
   await p.waitForSelector(".hl-panel[open]");
   chk(await p.evaluate(() => /A note on the whole poem/.test(document.querySelector(".hl-panel__text-note").textContent)), "one note on the whole text, above the highlights");
   await p.click('.hl-panel .hl-item:nth-child(2) [data-go]');
@@ -502,8 +509,8 @@ try {
   /* ── O ── */
   console.log("\nO. No printing, no size buttons");
   {
-    const o = await p.evaluate(() => ({ print: !!document.querySelector(".reader__print, .hl-print, [data-print-hl]"), size: !!document.querySelector(".reader__size, .reader__more, .reader__extra"), tools: [...document.querySelectorAll(".reader__tools button, .reader__tools a")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()) }));
-    chk(!o.print && !o.size, "the reader has no Print, no text size buttons and no More", JSON.stringify(o));
+    const o = await p.evaluate(() => ({ print: !!document.querySelector(".reader__print, .hl-print, [data-print-hl]"), size: !!document.querySelector(".reader__size, .reader__extra"), tools: [...document.querySelectorAll(".reader__tools button, .reader__tools a")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()) }));
+    chk(!o.print && !o.size, "the reader has no Print and no text size buttons", JSON.stringify(o));
   }
 
   /* ── L ── */
@@ -521,7 +528,7 @@ try {
     chk(fixed && fixed.start === one.start && fixed.sig === one.sig && JSON.stringify(await hlState(p)).includes("And sweetest in the gale is heard"), "a highlight saved against an older text is found again, and saved where it is now", JSON.stringify(fixed).slice(0, 160));
     const lost = after.find((r) => r.id === "h_lost00000001");
     chk(lost && !!lost.lost, "one whose words are gone is kept, marked not found", JSON.stringify(lost).slice(0, 160));
-    await p.click(".reader__hl");
+    await openHl(p);
     await p.waitForSelector(".hl-panel[open]");
     chk(await p.evaluate(() => /Not found in the current text/.test(document.querySelector(".hl-panel").textContent) && !!document.querySelector(".hl-panel [data-find]")), "and listed under Not found in the current text, with Find it again");
     await p.click(".hl-panel [data-find]");

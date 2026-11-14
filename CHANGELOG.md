@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The quiet sweep (2026-11-14)
+
+### The reader
+
+- The reader is calmer: at the top there is only Type this and More. More holds the chapters, Highlights and notes, Zen and the rest.
+- In the reader, a quote, idiom, poem or parable has Save to my texts and Share in More, as on its own page. A quote's favorite and stars are there too.
+- Under a quote, idiom, poem or parable, a quiet line shows whether you typed it and read it. More takes either mark off.
+- The reader no longer shows how long a text takes to read and to type. The text's own page still does.
+- In the reader, a Wikipedia article's Type the introduction, Continue typing and Read it on Wikipedia are in More.
+
 ## A quieter site (2026-11-14)
 
 ### The phone's bar and menu

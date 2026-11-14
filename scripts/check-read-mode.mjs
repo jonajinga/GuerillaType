@@ -594,10 +594,17 @@ chk(await p.evaluate(() => document.getElementById("tt-stage").dataset.state ===
 await p.click("#tt-read-btn");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-/* The buttons shown: no text size and no Print (the owner's request of
-   8 November 2026), so no More on a phone either. */
+/* The buttons shown: Type this poem and one More (plans/quiet.md,
+   section 7, answer 7); no text size and no Print (the owner's request
+   of 8 November 2026). More holds the rest, and a poem's own: Save to
+   my texts and Share. No reading or typing time is shown. */
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["Highlights and notes", "Zen"]), "the reader's tools are named", JSON.stringify(names));
+chk(same(names, ["More"]), "the reader's row: Type this poem and More", JSON.stringify(names));
+await p.click(".reader__more");
+const rows = await p.evaluate(() => ({ expanded: document.querySelector(".reader__more").getAttribute("aria-expanded"), focus: document.activeElement && document.activeElement.textContent.trim(), rows: [...document.querySelectorAll(".reader__menu .more-menu__item")].filter((b) => b.getClientRects().length).map((b) => b.querySelector(".more-menu__label").textContent), time: !!document.querySelector(".reader__time") }));
+chk(rows.expanded === "true" && same(rows.rows, ["Highlights and notes", "Zen", "Save to my texts", "Share"]) && rows.focus === "Highlights and notes" && !rows.time, "More opens on its first row: Highlights and notes, Zen, Save to my texts, Share; no time line", JSON.stringify(rows));
+await p.keyboard.press("Escape");
+chk(await p.evaluate(() => document.querySelector(".reader__menu").hidden && document.activeElement === document.querySelector(".reader__more")), "Escape closes More and focus goes back to it");
 
 /* ---------------------------------------------------------------- K */
 console.log("\nK. at 320 px");
@@ -640,7 +647,7 @@ console.log("\nL. the text size, from Settings");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const fs0 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
-chk(await p.evaluate(() => !document.querySelector(".reader__size, .reader__print, .reader__more, [data-step]")), "the reader has no size buttons, no Print and no More");
+chk(await p.evaluate(() => !document.querySelector(".reader__size, .reader__print, [data-step]")), "the reader has no size buttons and no Print");
 await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = x.preferences || {}; x.preferences.readerSize = 4; return x; }); });
 await p.reload({ waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
@@ -858,6 +865,7 @@ console.log("\nN. zen reading");
   });
   let z = await chrome();
   chk(!z.zen && z.header !== "none" && z.exit === "none", "out of zen reading, the site is all there", JSON.stringify(z));
+  await q.click(".reader__more");
   await q.click(".reader__zen");
   await q.waitForTimeout(300);
   z = await chrome();
@@ -872,7 +880,7 @@ console.log("\nN. zen reading");
   await q.keyboard.press("Escape");
   await q.waitForTimeout(300);
   z = await chrome();
-  chk(!z.zen && z.header !== "none" && z.tools !== "none" && z.stored === "0" && /reader__zen/.test(z.focus || "") && /Zen is off/.test(z.said || ""), "Escape leaves it: the site back, focus on its button, and it is said", JSON.stringify(z));
+  chk(!z.zen && z.header !== "none" && z.tools !== "none" && z.stored === "0" && /reader__more/.test(z.focus || "") && /Zen is off/.test(z.said || ""), "Escape leaves it: the site back, focus on More, which holds Zen, and it is said", JSON.stringify(z));
   chk(await q.evaluate(() => !document.fullscreenElement), "and the browser's full screen goes with it");
   await q.mouse.click(5, 300);
   await q.keyboard.press("z");
@@ -922,6 +930,7 @@ console.log("\nN. zen reading");
     const mp = await m.newPage();
     await mp.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
     await mp.waitForSelector(".reader__para", { timeout: 10000 });
+    await mp.click(".reader__more");
     await mp.click(".reader__zen");
     await mp.waitForTimeout(300);
     const t = await mp.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).transitionDuration);
@@ -933,6 +942,7 @@ console.log("\nN. zen reading");
     const mp = await m.newPage();
     await mp.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
     await mp.waitForSelector(".reader__para", { timeout: 10000 });
+    await mp.click(".reader__more");
     await mp.click(".reader__zen");
     await mp.waitForTimeout(300);
     const t = await mp.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).transitionDuration);
@@ -1116,8 +1126,9 @@ console.log("\nP. no typing control while reading");
         const typing = during.filter((c) => !KEEP.has(c.id) && !/^tt-back-link/.test(c.id));
         const where = `${name}, ${w} x ${h}${zen ? ", Zen" : ""}`;
         chk(typing.length === 0 && (!zen || during.length === 0), `${where}: no typing control shows while the text is read${zen ? " (nothing of the bar in Zen)" : ""}`, JSON.stringify(typing.length ? typing : during));
-        const own = await q.evaluate(() => [".reader__type", ".reader__zen", ".reader__hl"].map((s) => { const el = document.querySelector("#tt-read " + s); return !!el && !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }));
-        if (!zen) chk(own.every(Boolean), `${where}: the reader's own controls stay (Type this, Highlights, Zen)`, JSON.stringify(own));
+        /* Type this and More, which holds Highlights and notes and Zen. */
+        const own = await q.evaluate(() => [".reader__type", ".reader__more"].map((s) => { const el = document.querySelector("#tt-read " + s); return !!el && !!el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; }));
+        if (!zen) chk(own.every(Boolean), `${where}: the reader's own controls stay (Type this, and More with Highlights and Zen)`, JSON.stringify(own));
         else {
           const ox = await q.evaluate(OVER_X);
           chk(!!ox.x && ox.over.length === 0, `${where}: nothing overlaps Zen's X`, JSON.stringify(ox));

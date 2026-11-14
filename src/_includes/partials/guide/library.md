@@ -25,7 +25,7 @@ Where a quote, a poem or a self-talk line names the work it is from, and that wo
 
 ### How long a text takes
 
-A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the reader, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.
+A book's page says how long it takes to read and to type, and so do the pages of stories, speeches, poems and parables, the lists of books, stories and speeches, your texts and the Wikipedia articles you opened. Under the page you are on, a book also gives the time for that page and its chapter.
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
 
