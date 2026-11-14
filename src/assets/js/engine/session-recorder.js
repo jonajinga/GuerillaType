@@ -266,6 +266,20 @@ export function recordSession(result, modelSerialized, link) {
   /* How many characters of a long text were skipped without typing
      (Skip sentence, Skip paragraph), when any were: they are in no
      count above. */
+  /* The kinds of error (engine/error-kinds.js; release 30): the keys
+     and wrong keys in each half of the run, on every run read at its
+     end; the seven counts when there was a wrong key; and up to eight
+     of the mistakes, as characters, never words. Optional, like `cs`:
+     a run recorded before these existed has none, an older copy of the
+     site carries them through sync untouched, and Stats counts kinds
+     only from the runs that have them. */
+  const kinds = result.errorKinds;
+  if (kinds && typeof kinds === "object" && Array.isArray(kinds.eh) && kinds.eh.length === 4) {
+    const whole = (n) => Math.max(0, Math.round(Number(n) || 0));
+    entry.eh = kinds.eh.map(whole);
+    if (Array.isArray(kinds.ek) && kinds.ek.length === 7) entry.ek = kinds.ek.map(whole);
+    if (Array.isArray(kinds.ex) && kinds.ex.length) entry.ex = kinds.ex.slice(0, 8).map((x) => [Math.min(5, whole(x[0])), String(x[1] || "").slice(0, 2), String(x[2] || "").slice(0, 2)]);
+  }
   const sk = result.skipped && Number(result.skipped.chars);
   if (sk > 0) entry.sk = Math.round(sk);
   if (link) entry.link = linkRecord(result, link);

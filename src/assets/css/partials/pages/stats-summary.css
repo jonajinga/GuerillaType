@@ -1,4 +1,5 @@
-/* Stats as a summary and six reports (plans/quiet.md, phase 6, T1 to T7).
+/* Stats as a summary and ten reports in three groups (plans/quiet.md,
+   phase 6, T1 to T7; plans/boards.md, release 30, S1 to S9).
    It rides in the "stats" bundle after stats.css.
 
    The frame: .stats-app holds the list of reports (.stats-nav) and the
@@ -263,6 +264,40 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .ach-group__list .ach:nth-child(2)::before{display:none}
 }
 
+/* ---- The reports of release 30 (stats/reports-paint.js) ---- */
+.stats-range{margin-bottom:var(--space-4)}
+.stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.stats-report__empty[hidden],.stats-view [hidden]{display:none}
+.stats-nav .glist__group .glist__title{padding-inline:var(--space-4)}
+/* Errors: a kind is a row with its share and a bar under it; a kind
+   with mistakes kept opens them. */
+.stats-kind{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
+.stats-kind .glist__value{color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+.stats-kind__meter{order:9;flex:1 0 100%;display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.stats-kind__meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
+.stats-kind__more > summary{list-style:none;cursor:pointer}
+.stats-kinds > li:not(:first-child) > .stats-kind__more > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.stats-kind__more > summary::-webkit-details-marker{display:none}
+@media (hover:hover){.stats-kind__more > summary:hover{background:var(--bg-2)}}
+.stats-kind__more[open] .stats-kind__chev .icon{transform:rotate(180deg)}
+.stats-kind__pairs{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0;padding:var(--space-1) var(--space-4) var(--space-3);list-style:none}
+.stats-kind__pairs .key-cap{width:auto;padding:0 var(--space-2);font-size:var(--fs-200)}
+/* Habits: bars by hour and by day; the fastest is the dark one. */
+.stats-bars svg{display:block;width:100%;height:160px;overflow:visible}
+.bc .bc-bar{fill:var(--bg-3)}
+.bc .bc-bar--on{fill:var(--fg-0)}
+.stats-sitting svg{height:180px}
+.stats-sitting[hidden]{display:none}
+/* Library: three figures, the longest book, then what was finished. */
+.stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+@media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
+.stats-lib__longest{margin:0 0 var(--space-2)}
+.stats-lib__row{gap:var(--space-3)}
+.stats-lib__row > .glist__value{flex:none;max-width:none}
+.stats-lib__longest i{font-style:italic}
+.stats-lib__cover{flex:none;width:32px;height:48px;border-radius:3px;background-color:var(--bg-3);background-repeat:no-repeat;box-shadow:inset 0 0 0 1px var(--sep)}
+.stats-lib__cover--none{background:var(--bg-2)}
+
 /* ---- Paper: every report, one after another ---- */
 @media print{
   .stats-app{display:block}
@@ -272,7 +307,6 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-view#summary{break-before:auto}
 }
 
-/* Endurance (release 33; stats/endurance-view.js): its range above the
-   speed by length, a curve as tall as the bars of a long run's page. */
-.stats-endurance__range{margin:0 0 var(--space-4)}
+/* Endurance (release 33; stats/endurance-view.js): a curve shorter than
+   the summary's chart. */
 .stats-endurance__chart svg{height:180px}

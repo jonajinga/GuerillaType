@@ -1,7 +1,7 @@
 {
   "opens": "the results card's Details",
   "page": "/practice/?mode=words&words=10",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 176, "first": 17, "screens": 1.9, "depth": 2, "layers": 0 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 176, "first": 29, "screens": 1, "depth": 2, "layers": 0 }

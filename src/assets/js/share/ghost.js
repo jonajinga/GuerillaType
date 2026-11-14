@@ -36,6 +36,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { recordSession } from "../engine/session-recorder.js";
 import { charStats, netWpm } from "../engine/metrics.js";
+import { errorKinds } from "../engine/error-kinds.js";
 import { textHash } from "../engine/replay-store.js";
 import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
@@ -490,6 +491,7 @@ export class GhostTest {
     res.touch = isMobileLike() && !physicalKeyboardOn();
     res.ime = !!res.ime && !res.touch;
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
+    try { res.errorKinds = errorKinds(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang), layout: res.layout || undefined }); } catch {}
     let rec = null;
     try {
       rec = recordSession(res, this.model.serializeForSave(), {

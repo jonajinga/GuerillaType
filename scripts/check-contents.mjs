@@ -11,7 +11,8 @@
    have been rebuilt.
 
    Stats left the component on 13 November 2026 (plans/quiet.md, T1 and
-   T6): it is a summary and six reports, one shown at a time, and its
+   T6): it is a summary and reports, one shown at a time (ten reports in
+   three groups since release 30, plans/boards.md, S1), and its
    list of reports is its own (stats.njk, stats/views.js). This gate
    still holds what the component gave Stats: every older address lands
    on its part (M, below).
@@ -91,7 +92,7 @@ console.log("\nS. the source");
   const stats = read("src/stats.njk");
   const settings = pageSource("src/settings.njk");
   chk(!/partials\/contents\.njk"\s*%\}|data-contents-level/.test(stats), "Stats no longer uses the component: its reports are its own list (plans/quiet.md, T1)");
-  chk((stats.match(/data-stats-view/g) || []).length >= 7 && /class="stats-nav"/.test(stats) && ["progress", "keys-and-fingers", "letters-and-words", "runs-and-bests", "games", "achievements"].every((id) => new RegExp(`id: "${id}"`).test(stats) && new RegExp(`<section class="stats-view[^"]*" id="${id}"`).test(stats)), "Stats is a summary and six reports, each a view, listed in one navigation");
+  chk((stats.match(/data-stats-view/g) || []).length >= 11 && /class="stats-nav"/.test(stats) && ["progress", "habits", "by-kind", "keys-and-fingers", "errors", "letters-and-words", "runs-and-bests", "library-stats", "games", "achievements"].every((id) => new RegExp(`id: "${id}"`).test(stats) && new RegExp(`<section class="stats-view[^"]*" id="${id}"`).test(stats)), "Stats is a summary and ten reports, each a view, listed in one navigation");
   chk(!/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(settings) && !/data-contents-list|settings-sections-toggle/.test(settings) && /id="start-here"/.test(settings),
     "Settings includes no contents and has no Sections sheet: its list of groups is the page");
   const cfg = read("eleventy.config.js");
@@ -656,7 +657,7 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary" && r.current.join() === "#summary", "/stats/ opens on the summary, and nothing else is shown", JSON.stringify(r));
       chk(r.nav && r.sticky, "on a wide screen the reports are a sidebar that stays in view");
       const rows = await p.evaluate(() => [...document.querySelectorAll("#stats-nav a.glist__row")].map((a) => a.getAttribute("href") + "=" + (a.querySelector(".glist__value") || { textContent: "" }).textContent.trim()));
-      chk(rows.length === 8 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the seven reports (Endurance since release 33) are listed after the summary, with a figure where there is one", rows.join(" | "));
+      chk(rows.length === 12 && rows.slice(1).filter((x) => /=.+/.test(x)).length >= 1, "the eleven reports (Endurance since release 33) are listed after the summary, with a figure where there is one", rows.join(" | "));
       await p.click('#stats-nav a[href="#progress"]');
       await p.waitForTimeout(300);
       r = await state(p);
@@ -668,7 +669,7 @@ try {
       chk(r.view === "summary" && r.shown.join() === "summary", "Back returns to the summary", JSON.stringify(r));
       await ctx.close();
     }
-    for (const [hash, view] of [["#achievements-grid", "achievements"], ["#mode-bests", "runs-and-bests"], ["#contribution", "progress"], ["#trend", "progress"], ["#level", "progress"], ["#heatmap", "keys-and-fingers"], ["#perfinger-svg", "keys-and-fingers"], ["#char-table-host", "letters-and-words"], ["#bigram-chord-svg", "letters-and-words"], ["#missed-words-section", "letters-and-words"], ["#lesson-trends-svg", "progress"], ["#keys-and-fingers", "keys-and-fingers"], ["#letters-and-words", "letters-and-words"], ["#runs-and-bests", "runs-and-bests"], ["#progress", "progress"], ["#game-stats", "games"], ["#totals", "runs-and-bests"], ["#accuracy", "progress"]]) {
+    for (const [hash, view] of [["#achievements-grid", "achievements"], ["#mode-bests", "runs-and-bests"], ["#contribution", "progress"], ["#trend", "progress"], ["#level", "progress"], ["#heatmap", "keys-and-fingers"], ["#perfinger-svg", "keys-and-fingers"], ["#char-table-host", "letters-and-words"], ["#bigram-chord-svg", "letters-and-words"], ["#missed-words-section", "letters-and-words"], ["#lesson-trends-svg", "progress"], ["#keys-and-fingers", "keys-and-fingers"], ["#letters-and-words", "letters-and-words"], ["#runs-and-bests", "runs-and-bests"], ["#progress", "progress"], ["#game-stats", "games"], ["#totals", "runs-and-bests"], ["#accuracy", "progress"], ["#errors", "errors"], ["#error-kinds", "errors"], ["#habits", "habits"], ["#by-kind", "by-kind"], ["#library-stats", "library-stats"]]) {
       const { ctx, p } = await open(pg, { path: "/stats/" + hash });
       await p.waitForTimeout(3000);
       const r = await state(p, hash.slice(1));
@@ -685,7 +686,7 @@ try {
       chk(t.view === "progress" && t.top >= t.header - 2 && t.top < t.header + 140, "a later change of address goes there", JSON.stringify(t));
       await p.emulateMedia({ media: "print" });
       const printed = await p.evaluate(() => [...document.querySelectorAll("[data-stats-view]")].filter((v) => getComputedStyle(v).visibility === "visible" && v.getBoundingClientRect().height > 40).length + ":" + getComputedStyle(document.getElementById("stats-nav")).display);
-      chk(printed === "8:none", "on paper every report is printed, and the list of reports is not", printed);
+      chk(printed === "12:none", "on paper every report is printed, and the list of reports is not", printed);
       await ctx.close();
     }
     {

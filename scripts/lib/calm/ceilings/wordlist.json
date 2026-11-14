@@ -1,6 +1,6 @@
 {
   "page": "/wordlists/en-1k/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 28, "first": 11, "screens": 18.8, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 27, "first": 10, "screens": 4.9 }

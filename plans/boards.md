@@ -15,6 +15,10 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **S7, A.** Library counts texts typed to the end only.
 - **S8, A.** Library opens on its figures, then what you finished.
 - **S9, A.** Each report opens on 30 days; Library on all time.
+- **Owner, 14 November** (after the build):
+  1. Errors keeps letter pairs only; no words are stored with a run.
+  2. Library counts both paragraphs and pages. A page counts as typed when every paragraph on it is typed, read from the paragraph marks the profile already keeps (a book's pages are fixed, engine/book-structure.js), with no new stored field; a story or a speech of one page is one page when whole. Pages shows beside Paragraphs.
+  3. "Other" stays as the name for a wrong key that fits none of the six kinds.
 
 ## Release 31, Leaderboards (https://claude.ai/artifact/KU8wp43hgHv3v79msU1z1q)
 
@@ -96,6 +100,7 @@ Each answer is the board's question id and the letter chosen, with what it means
 - **A9, A.** The top three on a leaderboard stay plain rows, now with pictures.
 - **A10, A.** The picture follows the public profile switch; with the profile off, others see the letter disc and a plain handle.
 - **Also in release 38 (owner, 14 November):** a shared run's card shows the sharer's picture when it names them; a book cover or background picture may be chosen as your picture; season tiers from release 37 color the bandana.
+- **Owner, 14 November:** the redraw approved (`src/assets/img/mark/mark.svg`); a colored bandana keeps its paper band line; the one redraw is used at every size (the owner declined a simpler cut for small sizes).
 
 ## Release 39, Social: the feed and groups (https://claude.ai/artifact/W3xUTmgj6xhEomUPgA6g5Q)
 

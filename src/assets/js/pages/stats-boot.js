@@ -80,6 +80,7 @@ const PARTS = {
   "../stats/mode-names.js": ["modeName"],
   "../stats/skill-view.js": ["paintSkill"],
   "../stats/games-view.js": ["renderGames"],
+  "../stats/reports-paint.js": ["mountReports"],
   "../stats/endurance-view.js": ["mountEndurance"],
 };
 const loaded = new Map();
@@ -129,6 +130,7 @@ const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const modeName = lazy("../stats/mode-names.js", "modeName");
 const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
+const mountReports = lazy("../stats/reports-paint.js", "mountReports");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
@@ -1227,6 +1229,13 @@ part("#summary-svg", () => {
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   pv("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
 });
+/* The reports of release 30: Errors, Habits, By kind of typing and
+   Library (stats/reports-paint.js), each with its own range, and the
+   figure on each one's row. */
+part("#error-kinds-list", () => mountReports({
+  root, profile, sp, spv, fromZero, signal,
+  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+}));
 /* Endurance (release 33; stats/endurance-view.js): the speed by
    length and the long runs, with its own range, and its row's figure. */
 part("#endurance-curve-svg", () => mountEndurance({
