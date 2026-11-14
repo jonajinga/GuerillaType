@@ -310,7 +310,8 @@ for (const [kind, id, dir] of ITEMS) {
   else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
   /* A row past the first page of the list is not shown: go to its address. */
   if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
-  else await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
+  // Read is in the page's More menu (plans/quiet.md, section 7, answer 7).
+  else { await p.click("#corpus-more"); await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]); }
   await p.waitForSelector(".reader__para", { timeout: 10000 });
   const item = JSON.parse(readFileSync(resolve(`_site/data/${files[kind]}.json`), "utf8")).find((x) => x.id === id);
   const t = itemTarget(kind, item);
@@ -379,10 +380,11 @@ const row = await p.evaluate((id) => { const el = document.querySelector(`.lib-i
 chk(row.read && !row.typed, "the poetry list shows an open book on its row, named Read, and no typed tick", JSON.stringify(row));
 chk(/\b1 read\b/.test(await p.$eval("#corpus-count", (e) => e.textContent)), "and counts it", await p.$eval("#corpus-count", (e) => e.textContent));
 await p.goto(B + `/poetry/${longPoem.id}/`, { waitUntil: "load" });
+await p.click("#corpus-more");
 await p.click("#corpus-read-clear");
 await p.waitForTimeout(200);
-chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})[`read:poem:${longPoem.id}`] && await p.evaluate(() => document.activeElement && document.activeElement.id === "corpus-read-link"),
-  "the eraser takes the read mark off, leaves a reset note for sync, and puts focus on Read");
+chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})[`read:poem:${longPoem.id}`] && await p.evaluate(() => document.activeElement && document.activeElement.id === "corpus-more"),
+  "Clear the read mark, in More, takes the mark off, leaves a reset note for sync, and puts focus on More, where Read is");
 /* Clear all marks says it clears read marks, and does. */
 await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
 await p.goto(B + "/poetry/", { waitUntil: "load" });

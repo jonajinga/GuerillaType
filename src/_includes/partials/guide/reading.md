@@ -1,6 +1,6 @@
-## Reading
+<h2 id="the-reader">Reading</h2>
 
-Every book, quote, idiom, parable, and poem can be read as well as typed. A quote opens in the reader from its list; for the others, **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
+Every book, quote, idiom, parable, and poem can be read as well as typed. A quote opens in the reader from its list; an idiom, a parable, or a poem from **Read**, in More on its page; and a book from **Read** on its page. The reader shows the text as plain prose, in your theme, about 65 characters to a line.
 
 - The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes** and **Zen**. The text size is in Settings, Reading.
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
