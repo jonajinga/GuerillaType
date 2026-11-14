@@ -23,7 +23,11 @@ eleventyComputed:
     points Next lesson at this browser's next lesson and hides it once
     every lesson is passed (data-next-lesson, data-nav-item), and writes
     the line beside Stats (data-you-summary); account.js writes who is
-    signed in beside Account (data-account-line). The title is the
+    signed in beside Account (data-account-line). On Compete,
+    lb/compete-values.js writes a signed-in person's place beside a
+    board and the daily board's reset beside the daily run
+    (data-compete-value); signed out it writes nothing and asks the
+    account service for nothing. The title is the
     page title block (.page-title), the rows are the grouped list
     (.glist) and the button is .btn--primary .btn--big .btn--block, all
     shared components; pages/section-page.css holds this page's own
@@ -34,6 +38,7 @@ eleventyComputed:
   <header class="page-title">
     <h1 class="page-title__heading" id="section-page-title">{{ section.label }}</h1>
   </header>
+  {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
   {%- if p.primary %}
   <a class="btn btn--primary btn--big btn--block section-page__primary" href="{{ p.primary.href }}"
      {%- if p.primary.id %} data-nav-item="{{ p.primary.id }}"{% endif %}
@@ -59,6 +64,8 @@ eleventyComputed:
             <span class="glist__value" data-you-summary hidden></span>
             {%- elif i.note == "account" %}
             <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
+            {%- elif section.id == "compete" %}
+            <span class="glist__value" data-compete-value hidden></span>
             {%- endif %}
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
@@ -69,3 +76,6 @@ eleventyComputed:
     {%- endfor %}
   </div>
 </div>
+{%- if section.id == "compete" %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

@@ -71,7 +71,10 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 /* ── S. the source ──────────────────────────────────────────────────── */
 console.log("\nS. the source");
 {
-  const page = pageSource("src/settings.njk");
+  /* The modifiers picker is one file that Settings and the test's
+     dialog share (partials/mods-picker.njk), not a part of the page, so
+     it is read beside it. */
+  const page = pageSource("src/settings.njk") + read("src/_includes/partials/mods-picker.njk");
   const js = read("src/assets/js/util/settings-meta.js");
   /* The Modifiers group draws its rows from the modifiers' list
      (src/_data/modifiers.js): its templated ids are read as the ids they
@@ -85,10 +88,16 @@ console.log("\nS. the source");
     : id.includes("{{ n }}") ? Array.from({ length: SLOTS }, (_, i) => id.replace("{{ n }}", String(i + 1))) : [id]);
   /* An id is written out (id="..."), or handed to a macro of
      partials/settings/row.njk, which writes it: row.toggle("pref-x"),
-     row.select("pref-x", ...), and a part's own part("speed", "pref-x"). */
+     row.select("pref-x", ...), a part's own part("speed", "pref-x"),
+     Text and cursor's slider("pref-x", ...), a range with Automatic,
+     and the modifiers picker's opt(), below. */
   const written = [...page.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   const byMacro = [...page.matchAll(/\brow\.(?:group|subpage|toggle|select|range|number|text|custom|opens|action)\("([^"]+)"/g)].map((m) => m[1])
-    .concat([...page.matchAll(/\{\{ part\("[^"]+", "([^"]+)"\) \}\}/g)].map((m) => m[1]));
+    .concat([...page.matchAll(/\{\{ part\("[^"]+", "([^"]+)"\) \}\}/g)].map((m) => m[1]))
+    .concat([...page.matchAll(/\{\{ slider\("([^"]+)"/g)].map((m) => m[1]))
+    /* the picker's own opt("for", "modAhead") writes pref-modAhead, and
+       opt("mixed", "modList" + n) one for each slot */
+    .concat([...page.matchAll(/\bopt\("[^"]+", "(\w+)"( \+ n)?/g)].map((m) => `pref-${m[1]}${m[2] ? "{{ n }}" : ""}`));
   const ids = new Set([...written, ...byMacro].flatMap((id) => expand(id)).filter((id) => !/[{}]/.test(id)));
   const defaults = js.slice(js.indexOf("const DEFAULTS = {"), js.indexOf("};", js.indexOf("const DEFAULTS = {")));
   const defaultIds = [...defaults.matchAll(/"((?:set|pref)-[^"]+)":/g)].map((m) => m[1]).filter((id) => !heldId(id));

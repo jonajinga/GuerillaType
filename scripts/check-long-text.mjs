@@ -345,7 +345,7 @@ console.log("\nE. The setting, Off, and confidence mode");
   await p.keyboard.press("Tab");
   await p.waitForTimeout(200);
   const refused = await p.evaluate(() => ({ c: window.__tt.cursor, toast: [...document.querySelectorAll(".toast, [role=status], [role=alert]")].map((t) => t.textContent).join(" ") }));
-  chk(refused.c === c1 && /Confidence mode is on/.test(refused.toast), "E. confidence mode: no paragraph restart, and a note says why", JSON.stringify(refused).slice(0, 200));
+  chk(refused.c === c1 && /Backspace is limited/.test(refused.toast), "E. Backspace limited (once confidence mode): no paragraph restart, and a note says why", JSON.stringify(refused).slice(0, 200));
   await freshWith(p, { paragraphRestart: "tab", confidenceMode: "off", quickRestart: "tab" });
   await p.goto(B + BOOK, { waitUntil: "load" });
   await ready(p);

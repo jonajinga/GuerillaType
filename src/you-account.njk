@@ -1,0 +1,114 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Account",
+  description: "Sign in to keep your profiles in step on every device, or sign out. Optional, and nothing is locked without it.",
+  pageSlug: "you-account",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on (src/_data/site.js): with them off
+     there is no account, so there is no page about one. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/account/" : false),
+  },
+}
+---
+{#- Account (plans/quiet.md, the profiles board): the Account card that
+    was on Settings, as a page of grouped lists. Signed out it is the
+    sign-in page; signed in it is the handle, the ways of signing in,
+    sync, the two ways of signing out, and Delete account, set apart at
+    the bottom. Every control keeps the id it had on Settings, and
+    pages/account-panel.js wires them as it did (pages/you-boot.js
+    mounts it). Signing in is optional and locks nothing. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="account">
+  {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts") }}
+
+  <div id="account-signed-out" class="glist">
+    <div class="glist__group">
+      <div class="you-signin" role="group" aria-label="Ways to sign in">
+        <button type="button" class="btn btn--block" id="signin-google">Continue with Google</button>
+        <button type="button" class="btn btn--block" id="signin-github">Continue with GitHub</button>
+        {#- Passkeys (release 28; auth/passkey.js). Shown only where the
+            browser supports them: the line at the foot of this page
+            shows it before the first paint. -#}
+        <button type="button" class="btn btn--block" id="signin-passkey" data-needs-passkey hidden>Sign in with a passkey</button>
+      </div>
+    </div>
+    <div class="glist__group">
+      <h2 class="glist__title"><label for="signin-email">Or get a sign-in link</label></h2>
+      <form id="signin-email-form" class="glist__rows" novalidate>
+        <div class="glist__row you-field">
+          <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="Email" required>
+          <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
+        </div>
+      </form>
+      <p class="glist__footnote" id="account-devlink" hidden></p>
+      <p class="glist__footnote">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
+    </div>
+  </div>
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <div class="glist__row">
+          <span class="glist__label"><span class="glist__sub you-over">Handle</span><strong id="account-handle" class="you-handle"></strong></span>
+          <button type="button" class="btn btn--small" id="account-reroll">New handle</button>
+        </div>
+      </div>
+      <p class="glist__footnote" id="account-offline" hidden></p>
+    </div>
+
+    <section class="glist__group" aria-labelledby="account-methods-h">
+      <h2 class="glist__title" id="account-methods-h">Sign-in methods</h2>
+      <ul class="glist__rows" id="account-providers">
+        <li><div class="glist__row" data-provider="google"><span class="glist__label">Google</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li><div class="glist__row" data-provider="github"><span class="glist__label">GitHub</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li><div class="glist__row" data-provider="email"><span class="glist__label">Email link</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li>
+          <a class="glist__row" href="/you/account/passkeys/" id="account-passkeys">
+            <span class="glist__label">Passkeys</span>
+            <span class="glist__value" data-passkey-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    {#- Sync. The engine is account.js's; this row says what it says and
+        relays Sync now. A question it asks ("this profile has progress
+        that is not in your account") is a row of its own under it. -#}
+    <div class="glist__group" id="account-sync">
+      <div class="glist__rows">
+        <div class="glist__row">
+          <span class="glist__label">Sync<span class="glist__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</span></span>
+          <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+        </div>
+      </div>
+      <ul class="glist__rows you-asks" id="sync-asks" hidden></ul>
+    </div>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="signout"><span class="glist__label">Sign out</span></button>
+        <button type="button" class="glist__row" id="signout-all"><span class="glist__label">Sign out everywhere</span></button>
+      </div>
+    </div>
+
+    <div class="glist__group you-apart">
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="account-delete"><span class="glist__label">Delete account</span></button>
+      </div>
+    </div>
+  </div>
+
+  {{ you.help("account-help", "About accounts", [
+    ["Optional", "Everything on this site works signed out."],
+    ["No password", "There is no password to choose or forget."],
+    ["Your handle", "Generated, never typed. A new handle changes the address of your public page."],
+    ["Sync", "Your profiles stay up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on."]
+  ]) }}
+  <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
+</div>

@@ -1,18 +1,23 @@
 {# ═══════════════════════════ Typing test ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3; the board's
+    Typing test page is the model), written with the row macros
+    (partials/settings/row.njk). Most-used first; the rows few people
+    change sit one level down, in sub-pages that open from a row:
+    Modifiers (the picker, partials/settings/modifiers.njk), Restart,
+    Letter training, Minimums, and the rest of Mistakes. Every hint has
+    left the page for the guide (partials/guide/test-behavior.md), which
+    the information button on a group's title opens. -#}
+{% import "partials/settings/row.njk" as row with context %}
 <section class="settings-section" id="typing-test" aria-labelledby="typing-test-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="typing-test-title" tabindex="-1">{{ settingsCopy.title("typing-test") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("typing-test") | safe }}</p>
 </header>
 
-  <div class="settings__group settings-group" id="words">
-    <div class="settings__row">
-      <div class="field">
-        <label for="set-language">{{ settingsCopy.label("set-language") | safe }}</label>
-        <select id="set-language">
-          {# Auto-populated from the wordlists registry so every list
-             registered in src/_data/wordlists.js shows up here without
-             a second source-of-truth. #}
+  {{ row.group("words") }}
+    {# Auto-populated from the wordlists registry so every list
+       registered in src/_data/wordlists.js shows up here without
+       a second source-of-truth. #}
+    {% call row.select("set-language") %}
           {% for g in wordlistGroups %}
           <optgroup label="{{ g }}">
             {% for w in wordlists %}{% if w.group == g %}
@@ -20,258 +25,125 @@
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("set-language") | safe }}</span>
-      </div>
-    </div>
+    {% endcall %}
     {# British spelling (plans/parity.md, sections 6 and 12): the map is
        src/data/spelling/en-gb.json, from VarCon (THIRD-PARTY-NOTICES.md). #}
-    <div class="settings__row">
-      <span><span id="pref-britishSpelling-name">{{ settingsCopy.label("pref-britishSpelling") | safe }}</span><span class="field__hint" id="pref-britishSpelling-hint">{{ settingsCopy.hint("pref-britishSpelling") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-britishSpelling" aria-labelledby="pref-britishSpelling-name" aria-describedby="pref-britishSpelling-hint"><span class="toggle__track"></span></label>
+    {{ row.toggle("pref-britishSpelling") }}
+    {{ row.opens("modifiers-open", { label: "Modifiers", value: "modifiers-now", sub: "modifiers" }) }}
+    {{ row.opens("restart-open", { label: "Restart", value: "restart-now", sub: "restart-page" }) }}
+    {{ row.opens("letters-open", { label: "Letter training", sub: "letters-page" }) }}
+  {{ row.endgroup("words") }}
+
+  {#- The level follows the rules in the three groups under it, and
+      choosing one sets them (pages/settings-typing.js), as Test rules
+      beside a test does. -#}
+  {{ row.group("test-level") }}
+    {{ row.select("pref-ruleLevel", { selected: "standard" }) }}
+  {{ row.endgroup("test-level") }}
+
+  {{ row.group("assists") }}
+    {{ row.toggle("pref-forgiveErrors") }}
+    {{ row.toggle("pref-spaceSkipsWords") }}
+    {{ row.toggle("pref-ignoreCapitalization") }}
+    {{ row.toggle("pref-skipPunctuation") }}
+    {{ row.toggle("pref-lazyMode") }}
+  {{ row.endgroup("assists") }}
+
+  {{ row.group("difficulty") }}
+    {{ row.select("pref-difficulty", { selected: "normal" }) }}
+    {# The input extras (plans/parity.md, sections 6 and 12;
+       engine/typing-engine.js). #}
+    {{ row.toggle("pref-oppositeShift") }}
+    {{ row.opens("minimums-open", { label: "Minimums", value: "minimums-now", sub: "minimums" }) }}
+  {{ row.endgroup("difficulty") }}
+
+  {#- id="test-behaviour": the old Test behavior card's address, which
+      the guide and older links use. The two hidden boxes in the first
+      row are the controls that did what Stop on error set to Each
+      letter does ("Stop cursor on error", "Allow forward typing past
+      errors"): one control now, and their ids kept as aliases, which
+      settings-boot.js keeps in step with the list (decision 2). -#}
+  {{ row.group("test-behaviour") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="pref-stopOnErrorMode">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}</label>
+      <select id="pref-stopOnErrorMode">
+        {{ settingsCopy.options("pref-stopOnErrorMode", "off", 8) | safe }}
+      </select>
+      <input type="checkbox" id="pref-stopOnError" data-alias-of="pref-stopOnErrorMode" hidden>
+      <input type="checkbox" id="set-freedom" data-alias-of="pref-stopOnErrorMode" hidden>
     </div>
-  </div>
+    {{ row.select("pref-deleteOnError", { selected: "off" }) }}
+    {{ row.select("pref-indicateTypos", { selected: "below" }) }}
+    {{ row.opens("mistakes-more-open", { label: "Advanced", sub: "mistakes-more" }) }}
+  {{ row.endgroup("test-behaviour") }}
+
+  {#- ───────── one level down ───────── -#}
+  {% set modifiersInTypingTest = true %}
+  {% include "partials/settings/modifiers.njk" %}
+  {% set modifiersInTypingTest = false %}
+
+  {{ row.subpage("mistakes-more", "Mistakes") }}
+    {{ row.group("mistakes-advanced") }}
+      {{ row.toggle("pref-blindMode") }}
+      {{ row.select("pref-confidenceMode", { selected: "off" }) }}
+      {{ row.toggle("pref-strictSpace") }}
+      {# The configurable test's remaining input settings (9 November 2026;
+         engine/typing-engine.js). Each default is the test as it was. #}
+      {{ row.toggle("pref-ignoreLeadSpace") }}
+      {{ row.toggle("pref-lockCorrectWords") }}
+      {{ row.toggle("pref-quickEnd", { checked: true }) }}
+      {{ row.toggle("pref-hideExtraLetters") }}
+    {{ row.endgroup("mistakes-advanced") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("minimums", "Minimums") }}
+    {{ row.group("fail-minimums") }}
+      {{ row.number("pref-minWpm", { min: 0, max: 400, step: 1, placeholder: "off" }) }}
+      {{ row.number("pref-minAcc", { min: 0, max: 100, step: 1, placeholder: "off" }) }}
+      {{ row.number("pref-minBurst", { min: 0, max: 400, step: 1, placeholder: "off" }) }}
+      {{ row.select("pref-minBurstMode", { selected: "fixed" }) }}
+    {{ row.endgroup("fail-minimums") }}
+    {# Where difficulty and the minimums apply besides tests (the owner's
+       decision of 2 November 2026; engine/test-rules.js, RULE_GROUPS).
+       One switch per kind of practice. The hidden input holds the row's
+       value as one list ("lessons drills"), so the changed marker and
+       Reset treat the row as one setting; settings-boot.js keeps it and
+       the boxes in step. #}
+    {{ row.group("fail-rules-practice") }}
+      {% call row.custom("pref-failRulesAlso", { plain: true, block: true, row: 'id="fail-rules-also"' }) %}
+        <input type="hidden" id="pref-failRulesAlso" value="">
+        <span class="settings-checks__list" role="group" aria-labelledby="pref-failRulesAlso-name">
+          {%- for g in ruleGroups %}
+          <label class="settings-check"><span class="settings-check__name">{{ g.label }}</span><span class="toggle"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span class="toggle__track"></span></span></label>
+          {%- endfor %}
+        </span>
+      {% endcall %}
+    {{ row.endgroup("fail-rules-practice") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("restart-page", "Restart") }}
+    {{ row.group("restart") }}
+      {{ row.select("pref-quickRestart", { selected: "off" }) }}
+      {{ row.select("pref-paragraphRestart", { selected: "tab" }) }}
+      {{ row.toggle("pref-repeatQuotes") }}
+    {{ row.endgroup("restart") }}
+  {{ row.endsubpage() }}
 
   {#- Letter practice (engine/letters.js; pages/settings-letters.js): the
       target every unlocked letter must reach, and the progress of the
       word list's language on the layout chosen under Keyboard. -#}
-  <div class="settings__group settings-group" id="letters" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("letters") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("letters") | safe }}</p>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-lettersWpm">{{ settingsCopy.label("pref-lettersWpm") | safe }}</label>
-        <input type="number" id="pref-lettersWpm" min="10" max="150" step="1" value="35" inputmode="numeric" data-speed-input aria-describedby="pref-lettersWpm-hint">
-        <span class="field__hint" id="pref-lettersWpm-hint">{{ settingsCopy.hint("pref-lettersWpm") | safe }}</span>
+  {{ row.subpage("letters-page", "Letter training") }}
+    {{ row.group("letters") }}
+      {{ row.number("pref-lettersWpm", { min: 10, max: 150, step: 1, value: 35, speed: true }) }}
+      {{ row.select("pref-lettersAcc", { selected: "95" }) }}
+      {{ row.select("pref-lettersSeconds", { selected: "45" }) }}
+    {{ row.endgroup("letters") }}
+    <div class="settings__group settings-group glist__group" id="letters-progress">
+      <div class="glist__rows">
+        {{ row.action("letters-unlock-all", { label: "Unlock every letter", row: 'id="letters-progress-row"' }) }}
+        {{ row.action("letters-reset", { label: "Reset letter progress" }) }}
       </div>
+      <p class="glist__footnote settings-group__note settings-letters__status" id="letters-status" role="status">Your letter progress shows here.</p>
     </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-lettersAcc">{{ settingsCopy.label("pref-lettersAcc") | safe }}</label>
-        <select id="pref-lettersAcc" aria-describedby="pref-lettersAcc-hint">
-          {{ settingsCopy.options("pref-lettersAcc", "95") | safe }}
-        </select>
-        <span class="field__hint" id="pref-lettersAcc-hint">{{ settingsCopy.hint("pref-lettersAcc") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-lettersSeconds">{{ settingsCopy.label("pref-lettersSeconds") | safe }}</label>
-        <select id="pref-lettersSeconds" aria-describedby="pref-lettersSeconds-hint">
-          {{ settingsCopy.options("pref-lettersSeconds", "45") | safe }}
-        </select>
-        <span class="field__hint" id="pref-lettersSeconds-hint">{{ settingsCopy.hint("pref-lettersSeconds") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row settings__row--letters" id="letters-progress-row">
-      <div class="field">
-        <span class="settings-letters__status" id="letters-status" role="status">Your letter progress shows here.</span>
-        <span class="field__hint" id="letters-progress-hint">For the word list and layout chosen on this page. Unlock every letter to practice with all of them now; reset to start again from six.</span>
-        <span class="settings-letters__actions">
-          <button type="button" class="btn btn--small" id="letters-unlock-all" aria-describedby="letters-progress-hint">Unlock every letter</button>
-          <button type="button" class="btn btn--small" id="letters-reset" aria-describedby="letters-progress-hint">Reset letter progress</button>
-        </span>
-      </div>
-    </div>
-  </div>
-
-  {#- id="test-behaviour": the old Test behavior card's address, which
-      the guide and older links use. -#}
-  <div class="settings__group settings-group" id="test-behaviour" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("test-behaviour") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("test-behaviour") | safe }}</p>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-stopOnErrorMode">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}</label>
-        <select id="pref-stopOnErrorMode">
-          {{ settingsCopy.options("pref-stopOnErrorMode", "off") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-stopOnErrorMode") | safe }}</span>
-      </div>
-    </div>
-    {# The input extras (plans/parity.md, sections 6 and 12;
-       engine/typing-engine.js). Test rules beside a test has both. #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-deleteOnError">{{ settingsCopy.label("pref-deleteOnError") | safe }}</label>
-        <select id="pref-deleteOnError" aria-describedby="pref-deleteOnError-hint">
-          {{ settingsCopy.options("pref-deleteOnError", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-deleteOnError-hint">{{ settingsCopy.hint("pref-deleteOnError") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-oppositeShift-name">{{ settingsCopy.label("pref-oppositeShift") | safe }}</span><span class="field__hint" id="pref-oppositeShift-hint">{{ settingsCopy.hint("pref-oppositeShift") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-oppositeShift" aria-labelledby="pref-oppositeShift-name" aria-describedby="pref-oppositeShift-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-indicateTypos">{{ settingsCopy.label("pref-indicateTypos") | safe }}</label>
-        <select id="pref-indicateTypos">
-          {{ settingsCopy.options("pref-indicateTypos", "below") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-indicateTypos") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-blindMode-name">{{ settingsCopy.label("pref-blindMode") | safe }}</span><span class="field__hint" id="pref-blindMode-hint">{{ settingsCopy.hint("pref-blindMode") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-blindMode" aria-labelledby="pref-blindMode-name" aria-describedby="pref-blindMode-hint"><span class="toggle__track"></span></label>
-    </div>
-  <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
-    <div class="settings__row">
-      <span><span id="pref-stopOnError-name">{{ settingsCopy.label("pref-stopOnError") | safe }}</span><span class="field__hint" id="pref-stopOnError-hint">{{ settingsCopy.hint("pref-stopOnError") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-stopOnError" aria-labelledby="pref-stopOnError-name" aria-describedby="pref-stopOnError-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="set-freedom-name">{{ settingsCopy.label("set-freedom") | safe }}</span><span class="field__hint" id="set-freedom-hint">{{ settingsCopy.hint("set-freedom") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-confidenceMode">{{ settingsCopy.label("pref-confidenceMode") | safe }}</label>
-        <select id="pref-confidenceMode">
-          {{ settingsCopy.options("pref-confidenceMode", "off") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-confidenceMode") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-strictSpace-name">{{ settingsCopy.label("pref-strictSpace") | safe }}</span><span class="field__hint" id="pref-strictSpace-hint">{{ settingsCopy.hint("pref-strictSpace") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-strictSpace" aria-labelledby="pref-strictSpace-name" aria-describedby="pref-strictSpace-hint"><span class="toggle__track"></span></label>
-    </div>
-    {# The configurable test's remaining input settings (9 November 2026;
-       engine/typing-engine.js). Each default is the test as it was. #}
-    <div class="settings__row">
-      <span><span id="pref-ignoreLeadSpace-name">{{ settingsCopy.label("pref-ignoreLeadSpace") | safe }}</span><span class="field__hint" id="pref-ignoreLeadSpace-hint">{{ settingsCopy.hint("pref-ignoreLeadSpace") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-ignoreLeadSpace" aria-labelledby="pref-ignoreLeadSpace-name" aria-describedby="pref-ignoreLeadSpace-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-lockCorrectWords-name">{{ settingsCopy.label("pref-lockCorrectWords") | safe }}</span><span class="field__hint" id="pref-lockCorrectWords-hint">{{ settingsCopy.hint("pref-lockCorrectWords") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-lockCorrectWords" aria-labelledby="pref-lockCorrectWords-name" aria-describedby="pref-lockCorrectWords-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-quickEnd-name">{{ settingsCopy.label("pref-quickEnd") | safe }}</span><span class="field__hint" id="pref-quickEnd-hint">{{ settingsCopy.hint("pref-quickEnd") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-quickEnd" aria-labelledby="pref-quickEnd-name" aria-describedby="pref-quickEnd-hint" checked><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-hideExtraLetters-name">{{ settingsCopy.label("pref-hideExtraLetters") | safe }}</span><span class="field__hint" id="pref-hideExtraLetters-hint">{{ settingsCopy.hint("pref-hideExtraLetters") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-hideExtraLetters" aria-labelledby="pref-hideExtraLetters-name" aria-describedby="pref-hideExtraLetters-hint"><span class="toggle__track"></span></label>
-    </div>
-  </details>
-  </div>
-
-  <div class="settings__group settings-group" id="difficulty" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("difficulty") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("difficulty") | safe }}</p>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-difficulty">{{ settingsCopy.label("pref-difficulty") | safe }}</label>
-        <select id="pref-difficulty">
-          {{ settingsCopy.options("pref-difficulty", "normal") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-difficulty") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-minWpm">{{ settingsCopy.label("pref-minWpm") | safe }}</label>
-        <input type="number" id="pref-minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">{{ settingsCopy.hint("pref-minWpm") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-minAcc">{{ settingsCopy.label("pref-minAcc") | safe }}</label>
-        <input type="number" id="pref-minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">{{ settingsCopy.hint("pref-minAcc") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-minBurst">{{ settingsCopy.label("pref-minBurst") | safe }}</label>
-        <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">{{ settingsCopy.hint("pref-minBurst") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-minBurstMode">{{ settingsCopy.label("pref-minBurstMode") | safe }}</label>
-        <select id="pref-minBurstMode" aria-describedby="pref-minBurstMode-hint">
-          {{ settingsCopy.options("pref-minBurstMode", "fixed") | safe }}
-        </select>
-        <span class="field__hint" id="pref-minBurstMode-hint">{{ settingsCopy.hint("pref-minBurstMode") | safe }}</span>
-      </div>
-    </div>
-    {# Where the four above apply besides tests (the owner's decision of
-       2 November 2026; engine/test-rules.js, RULE_GROUPS). One switch
-       per kind of practice, the same field Test rules writes. The
-       hidden input holds the row's value as one list ("lessons drills"),
-       so the changed marker and Reset treat the row as one setting;
-       settings-boot.js keeps it and the boxes in step. #}
-    <div class="settings__row" id="fail-rules-also">
-      <div class="field settings-checks" role="group" aria-labelledby="pref-failRulesAlso-name" aria-describedby="pref-failRulesAlso-hint">
-        <span class="settings-checks__name" id="pref-failRulesAlso-name">{{ settingsCopy.label("pref-failRulesAlso") | safe }}</span>
-        <input type="hidden" id="pref-failRulesAlso" value="">
-        <span class="settings-checks__list">
-          {%- for g in ruleGroups %}
-          <label class="settings-check"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
-          {%- endfor %}
-        </span>
-        <span class="field__hint" id="pref-failRulesAlso-hint">{{ settingsCopy.hint("pref-failRulesAlso", { passAcc: course.passAcc, passWpm: course.passWpm }) | safe }}</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="settings__group settings-group" id="assists" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("assists") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("assists") | safe }}</p>
-    <div class="settings__row">
-      <span><span id="pref-forgiveErrors-name">{{ settingsCopy.label("pref-forgiveErrors") | safe }}</span><span class="field__hint" id="pref-forgiveErrors-hint">{{ settingsCopy.hint("pref-forgiveErrors") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-forgiveErrors" aria-labelledby="pref-forgiveErrors-name" aria-describedby="pref-forgiveErrors-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-spaceSkipsWords-name">{{ settingsCopy.label("pref-spaceSkipsWords") | safe }}</span><span class="field__hint" id="pref-spaceSkipsWords-hint">{{ settingsCopy.hint("pref-spaceSkipsWords") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-ignoreCapitalization-name">{{ settingsCopy.label("pref-ignoreCapitalization") | safe }}</span><span class="field__hint" id="pref-ignoreCapitalization-hint">{{ settingsCopy.hint("pref-ignoreCapitalization") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-ignoreCapitalization" aria-labelledby="pref-ignoreCapitalization-name" aria-describedby="pref-ignoreCapitalization-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-skipPunctuation-name">{{ settingsCopy.label("pref-skipPunctuation") | safe }}</span><span class="field__hint" id="pref-skipPunctuation-hint">{{ settingsCopy.hint("pref-skipPunctuation") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-skipPunctuation" aria-labelledby="pref-skipPunctuation-name" aria-describedby="pref-skipPunctuation-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-lazyMode-name">{{ settingsCopy.label("pref-lazyMode") | safe }}</span><span class="field__hint" id="pref-lazyMode-hint">{{ settingsCopy.hint("pref-lazyMode") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-lazyMode" aria-labelledby="pref-lazyMode-name" aria-describedby="pref-lazyMode-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
-
-  <div class="settings__group settings-group" id="restart" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("restart") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("restart") | safe }}</p>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-quickRestart">{{ settingsCopy.label("pref-quickRestart") | safe }}</label>
-        <select id="pref-quickRestart">
-          {{ settingsCopy.options("pref-quickRestart", "off") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-quickRestart") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-paragraphRestart">{{ settingsCopy.label("pref-paragraphRestart") | safe }}</label>
-        <select id="pref-paragraphRestart" aria-describedby="pref-paragraphRestart-hint">
-          {{ settingsCopy.options("pref-paragraphRestart", "tab") | safe }}
-        </select>
-        <span class="field__hint" id="pref-paragraphRestart-hint">{{ settingsCopy.hint("pref-paragraphRestart") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-repeatQuotes-name">{{ settingsCopy.label("pref-repeatQuotes") | safe }}</span><span class="field__hint" id="pref-repeatQuotes-hint">{{ settingsCopy.hint("pref-repeatQuotes") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-repeatQuotes" aria-labelledby="pref-repeatQuotes-name" aria-describedby="pref-repeatQuotes-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+  {{ row.endsubpage() }}
 </section>

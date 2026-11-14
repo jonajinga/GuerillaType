@@ -42,6 +42,22 @@
 
   Every block starts hidden; nothing here says anything until the data
   has been read and checked.
+
+  The page since the quiet redesign (plans/quiet.md, P1 to P4 and P6):
+  about two phone screens. A centered header: the disc with the
+  handle's first letter, the handle, Follow, and four figures. Then
+  grouped lists: the verified runs, each with Watch at every width; the
+  year as 52 weekly bars; three pinned achievements; favorites; the
+  library. What was a table, a calendar and a wall of badges sits one
+  level down, each in a dialog a row opens: All best runs (where the
+  browser's own bests are), Day by day, All achievements, Library. The
+  two kinds of number are explained once, behind the information
+  button, and the labels stay on every row of All best runs.
+
+  Follow (P3): a visitor who is not signed in sees it, and it leads to
+  Sign in. It is a plain link, so that visitor's browser still asks the
+  account service nothing. Signed in, pages/u-boot.js asks whether you
+  follow this person, and Block and Report sit behind the three dots.
 #}
 
 <div class="u-profile">
@@ -51,81 +67,162 @@
   {# Unknown handle, a profile that is not public, or no handle at all.
      The API does not say which, and neither does this. #}
   <div id="u-missing" class="u-profile__missing" hidden>
-    <p class="eyebrow">Public profile</p>
     <h1>No such profile</h1>
     <p class="article-lede" id="u-missing-text">There is no public profile at this address. It may never have existed, its owner may have turned it off, or they may have picked a new handle, which changes the address.</p>
     <p><a class="btn btn--primary" href="/practice/">Type something yourself</a></p>
   </div>
 
   <div id="u-error" class="u-profile__missing" hidden>
-    <p class="eyebrow">Public profile</p>
     <h1>This profile could not be loaded</h1>
     <p class="article-lede">The server could not be reached. Try again in a minute.</p>
   </div>
 
-  <article id="u-card" hidden aria-labelledby="u-handle">
-    <header class="u-profile__head">
-      <p class="eyebrow">Public profile</p>
-      <h1 id="u-handle" class="u-profile__handle"></h1>
-      <p class="u-profile__sub" id="u-since"></p>
-      <ul class="u-profile__badges" id="u-badges" aria-label="Badges" hidden></ul>
-      {#- Share (TODO 5a): only for the profile's owner, signed in on this
-          browser. Everyone else can copy the address bar. -#}
-      <p class="u-profile__share" id="u-share" hidden><button type="button" class="btn btn--small" id="u-share-btn" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}<span>Share your profile</span></button></p>
+  <article id="u-card" class="u-card" hidden aria-labelledby="u-handle">
+    <header class="u-head">
+      <span class="disc disc--huge" id="u-disc" aria-hidden="true"></span>
+      <h1 id="u-handle" class="u-head__handle"></h1>
+      <p class="u-head__sub" data-u="level-line"><span data-u="level-word">Level </span><span data-u="level">1</span> <span data-u="into"></span></p>
+      <p class="u-head__meta"><span class="u-head__badges" id="u-badges" role="list" aria-label="Badges" hidden></span> <span id="u-since"></span></p>
+      <div class="u-head__acts">
+        {#- Follow (P3). Signed out it is a link to Sign in; signed in it
+            is a button, shown by u-boot.js once it knows this is not
+            your own page. -#}
+        <a class="btn btn--primary u-head__follow" id="u-follow-signin" href="/you/account/" data-signed-out-only>Follow</a>
+        <button type="button" class="btn btn--primary u-head__follow" id="u-follow" data-follow hidden>Follow</button>
+        <button type="button" class="btn btn--icon" id="u-share-btn" aria-label="Share this profile" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}</button>
+        <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
+      </div>
+      <p class="u-head__note" id="u-follow-note" role="status" hidden></p>
+      <dl class="u-figs">
+        <div class="u-fig"><dd><span data-u="best">0</span> <small data-speed-unit>wpm</small></dd><dt>Best speed <span class="u-fig__check" data-u="best-verified" hidden>{% inlineSvg "check" %}<span class="visually-hidden">verified</span></span></dt></div>
+        <div class="u-fig"><dd><span data-u="streak">0</span> <small data-u="streak-unit">days</small></dd><dt>Streak</dt></div>
+        <div class="u-fig"><dd data-u="achievements">0</dd><dt>Achievements</dt></div>
+        <div class="u-fig"><dd data-u="xp">0</dd><dt>XP</dt></div>
+      </dl>
     </header>
 
-    <div class="stats-grid u-profile__tiles">
-      <div class="stats-tile">
-        <span class="stats-tile__label">Level</span>
-        <span class="stats-tile__value" data-u="level">1</span>
-        <span class="stats-tile__sub" data-u="into"></span>
-      </div>
-      <div class="stats-tile"><span class="stats-tile__label">XP</span><span class="stats-tile__value" data-u="xp">0</span></div>
-      <div class="stats-tile"><span class="stats-tile__label">Current streak</span><span class="stats-tile__value" data-u="streak">0d</span></div>
-      <div class="stats-tile"><span class="stats-tile__label">Achievements</span><span class="stats-tile__value" data-u="achievements">0</span></div>
-    </div>
-    <p class="u-profile__label" data-u="self-label">Level, XP, streak, and achievements: <span class="u-tag u-tag--self">As recorded in the owner&rsquo;s browser</span></p>
+    <div class="u-body glist">
+      <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records">
+        <div class="u-title">
+          <h2 class="glist__title" id="u-bests-h">Best runs</h2>
+          <span class="u-title__note">{% inlineSvg "check" %} Verified</span>
+          <button type="button" class="info-btn info-btn--hang" aria-label="About these numbers" aria-haspopup="dialog" data-opens="u-help">{% inlineSvg "info" %}</button>
+        </div>
+        <ul class="glist__rows" id="u-verified">
+          <li data-u-all-bests><button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-all-bests"><span class="glist__label">All best runs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button></li>
+        </ul>
+        <p class="glist__footnote" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
+      </section>
 
-    <section class="stats-section" aria-labelledby="u-bests-h" data-u-part="records">
-      <div class="stats-section__title"><h2 id="u-bests-h">Best runs</h2></div>
-      <p class="muted" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
-      <table class="u-bests" id="u-bests" hidden>
+      <section class="glist__group" aria-labelledby="u-activity-h" data-u-part="activity">
+        <div class="u-title">
+          <h2 class="glist__title" id="u-activity-h">Activity</h2>
+          <span class="u-title__note" id="u-activity-sum"></span>
+        </div>
+        <div class="glist__rows">
+          <div class="u-weeks" id="u-weeks" role="img"></div>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-days"><span class="glist__label">Day by day</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+        </div>
+      </section>
+
+      {#- The parts the owner chose (release 23), each hidden until the
+          summary says it is on. -#}
+      <section class="glist__group" aria-labelledby="u-ach-h" data-u-part="achievements" hidden>
+        <h2 class="glist__title" id="u-ach-h">Achievements</h2>
+        <div class="glist__rows">
+          <ul class="u-pins" id="u-pinned" aria-label="Pinned"></ul>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-ach-all"><span class="glist__label">All achievements</span><span class="glist__value" data-u="ach-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+        </div>
+      </section>
+
+      <section class="glist__group" aria-labelledby="u-fav-h" data-u-part="favorites" hidden>
+        <h2 class="glist__title" id="u-fav-h">Favorites</h2>
+        <dl class="glist__rows u-fav" id="u-fav"></dl>
+      </section>
+
+      <section class="glist__group" aria-label="Library" data-u-part="library" hidden>
+        <div class="glist__rows">
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-lib-all"><span class="glist__label">Library</span><span class="glist__value" data-u="lib-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+        </div>
+      </section>
+    </div>
+
+    <script type="application/json" id="u-lang-names">{{ uLangNames | dump | safe }}</script>
+  </article>
+
+  {#- One level down: each a dialog that a row above opens. -#}
+  <dialog class="dialog" id="u-help" aria-labelledby="u-help-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="u-help-title">About these numbers</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <dl class="you-help">
+        <div><dt>Verified</dt><dd>The server replayed the run keystroke by keystroke before accepting it to a leaderboard.</dd></div>
+        <div><dt>The rest</dt><dd data-u="self-label">As recorded in the owner&rsquo;s browser: the owner&rsquo;s browser published the number and nothing checked it. Level, XP, streak and achievements are of this kind.</dd></div>
+        <div><dt>The page</dt><dd>Numbers only, published by its owner, who can turn it off at any time.</dd></div>
+        <div id="u-updated-row" hidden><dt>Published</dt><dd id="u-updated"></dd></div>
+      </dl>
+    </div>
+  </dialog>
+
+  <dialog class="dialog u-wide" id="u-all-bests" aria-labelledby="u-all-bests-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="u-all-bests-title">All best runs</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <table class="u-bests" id="u-bests">
         <thead><tr><th scope="col">Test</th><th scope="col" data-speed-unit>wpm</th><th scope="col">Accuracy</th><th scope="col">Source</th></tr></thead>
         <tbody></tbody>
       </table>
-    </section>
+    </div>
+  </dialog>
 
-    <section class="stats-section" aria-labelledby="u-activity-h" data-u-part="activity">
-      <div class="stats-section__title"><h2 id="u-activity-h">Activity, last 12 months</h2></div>
-      <div class="contrib"><svg id="u-activity" class="contrib__svg" aria-label="Sessions per day over the last year"></svg></div>
-      <p class="muted" id="u-activity-sum"></p>
-    </section>
+  <dialog class="dialog u-wide" id="u-days" aria-labelledby="u-days-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="u-days-title">Day by day</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="contrib u-days"><svg id="u-activity" class="contrib__svg" aria-label="Runs on each day of the last year"></svg></div>
+      <p class="dialog__foot">The last 12 months. A darker day had more runs. Recorded in the owner&rsquo;s browser.</p>
+    </div>
+  </dialog>
 
-    {#- The parts the owner chose (release 23), each hidden until the
-        summary says it is on. -#}
-    <section class="stats-section" aria-labelledby="u-fav-h" data-u-part="favorites" hidden>
-      <div class="stats-section__title"><h2 id="u-fav-h">Favorites</h2></div>
-      <dl class="u-fav" id="u-fav"></dl>
-    </section>
+  <dialog class="dialog u-wide" id="u-ach-all" aria-labelledby="u-ach-all-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="u-ach-all-title">All achievements</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body" id="u-ach"></div>
+  </dialog>
 
-    <section class="stats-section" aria-labelledby="u-ach-h" data-u-part="achievements" hidden>
-      <div class="stats-section__title"><h2 id="u-ach-h">Achievements</h2></div>
-      <ul class="u-badges u-badges--pinned" id="u-pinned" aria-label="Pinned"></ul>
-      <div id="u-ach"></div>
-    </section>
-
-    <section class="stats-section" aria-labelledby="u-lib-h" data-u-part="library" hidden>
-      <div class="stats-section__title"><h2 id="u-lib-h">The library</h2></div>
+  <dialog class="dialog u-wide" id="u-lib-all" aria-labelledby="u-lib-all-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="u-lib-all-title">Library</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
       <p class="muted" id="u-lib-sum"></p>
       <ul class="lib-list u-lib" id="u-lib"></ul>
-    </section>
+    </div>
+  </dialog>
 
-    <script type="application/json" id="u-lang-names">{{ uLangNames | dump | safe }}</script>
-
-    <p class="muted u-profile__foot">
-      <span class="u-tag u-tag--verified">Verified</span> means the server replayed the run keystroke by keystroke before accepting it to a leaderboard.
-      <span class="u-tag u-tag--self">As recorded in the owner&rsquo;s browser</span> means the owner&rsquo;s browser published the number and nothing checked it.
-      A profile holds numbers only, published by its owner, who can turn it off at any time.
-    </p>
-  </article>
+  {#- Behind the three dots, signed in and on somebody else's page.
+      Report is the contact form. -#}
+  <dialog class="dialog" id="u-more" aria-labelledby="u-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title person" id="u-more-title"><span class="disc" data-person-disc aria-hidden="true"></span><span data-person-handle></span></h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="u-block"><span class="glist__label">Block</span></button>
+          <a class="glist__row" href="/contact/?about=problem"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </div>

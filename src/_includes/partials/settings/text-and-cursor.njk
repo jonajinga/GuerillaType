@@ -1,8 +1,23 @@
 {# ═══════════════════════════ Text and cursor ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3), written
+    with the row macros (partials/settings/row.njk). It joins While you
+    type among the ten groups (S1). The font, the text's layout, how the
+    text looks and the rest of the cursor each sit one level down. Every
+    hint has left the page for the guide (partials/guide/settings.md,
+    Text and cursor). -#}
+{% import "partials/settings/row.njk" as row with context %}
+{#- A slider with the value now set beside its name and a button that
+    gives the choice back to the page (data-pref-auto; settings-boot.js). -#}
+{% macro slider(id, key, min, max, step, value) -%}
+      {% call row.custom(id, { row: "data-auto" }) %}
+        <output id="{{ id }}-out" class="field__out" for="{{ id }}"></output>
+        <input type="range" id="{{ id }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}">
+        <button type="button" class="btn btn--small" data-pref-auto="{{ key }}">Automatic</button>
+      {% endcall %}
+{%- endmacro %}
 <section class="settings-section" id="text-and-cursor" aria-labelledby="text-and-cursor-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="text-and-cursor-title" tabindex="-1">{{ settingsCopy.title("text-and-cursor") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("text-and-cursor") | safe }}</p>
 </header>
 
   {#- A few words drawn with the practice page's own classes, so the
@@ -20,20 +35,39 @@
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="typing-text" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("typing-text") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-typingFont">{{ settingsCopy.label("pref-typingFont") | safe }}</label>
-        {#- A box that narrows the list as you type (settings-text-layout.js):
-            {{ typingFonts.length - 1 }} fonts is a long list to scroll. #}
+  {{ row.group("typing-text") }}
+    {{ row.opens("font-open", { label: "Typing font", value: "typing-font-now", sub: "font-page" }) }}
+    {{ slider("pref-fontSize", "fontSize", 1.2, 3.2, 0.1, 1.8) }}
+    {{ slider("pref-maxLineWidth", "maxLineWidth", 40, 120, 5, 120) }}
+    {{ row.opens("text-layout-open", { label: "Text layout", sub: "text-layout-page" }) }}
+    {{ row.opens("text-look-open", { label: "How the text looks", sub: "text-look-page" }) }}
+  {{ row.endgroup("typing-text") }}
+
+  {# The cursor (util/cursor-look.js; notes/cursor-parity.md). The shape
+     is profile.settings.caret; the rest are preferences. The practice
+     page draws them from the first paint (tt:first-test c, x, xc), and
+     the preview above shows them as they change. #}
+  {{ row.group("cursor") }}
+    {{ row.select("set-caret") }}
+    {{ row.toggle("set-smooth-caret") }}
+    {{ row.opens("cursor-more-open", { label: "Advanced", sub: "cursor-more" }) }}
+  {{ row.endgroup("cursor") }}
+
+  {#- ───────── one level down ───────── -#}
+  {{ row.subpage("font-page", "Typing font") }}
+    {{ row.group("typing-font") }}
+      {#- A box that narrows the list as you type (settings-text-layout.js):
+          {{ typingFonts.length - 1 }} fonts is a long list to scroll. #}
+      <div class="settings__row glist__row settings__row--block" data-kind="custom">
         <input type="search" class="font-find" id="font-find" placeholder="Find a font, or a kind: serif, Cyrillic" autocomplete="off" spellcheck="false" aria-label="Find a font" aria-controls="pref-typingFont" aria-describedby="font-find-count">
-        {# Generated from assets/js/engine/typing-fonts.js via
-           src/_data/typingFonts.js, under the groups of
-           src/_data/typingFontGroups.js. The script tags tell a typist in
-           a Cyrillic, Greek or Vietnamese list which families will
-           draw their letters. #}
-        <select id="pref-typingFont">
+        <span class="font-find__count" id="font-find-count" role="status"></span>
+      </div>
+      {# Generated from assets/js/engine/typing-fonts.js via
+         src/_data/typingFonts.js, under the groups of
+         src/_data/typingFontGroups.js. The script tags tell a typist in
+         a Cyrillic, Greek or Vietnamese list which families will
+         draw their letters. #}
+      {% call row.select("pref-typingFont") %}
           {% for g in typingFontGroups %}
           <optgroup label="{{ g.label }}">
           {% for f in typingFonts %}{% if f.group == g.id %}
@@ -44,264 +78,72 @@
           <optgroup label="Your own">
           <option value="file" data-find="your own file upload">{{ settingsCopy.choice("pref-typingFont", "file") | safe }}</option>
           </optgroup>
-        </select>
-        <span class="field__hint font-find__count" id="font-find-count" role="status"></span>
-        <span class="field__hint">{{ settingsCopy.hint("pref-typingFont", { fonts: typingFonts.length - 1 }) | safe }}</span>
-      </div>
-    </div>
-    {#- Your font file (own-font.js): kept in this browser, like your
-        background picture. #}
-    <div class="settings__row settings__row--block" id="own-font">
-      <div class="own-font">
-        <p class="field__hint" id="own-font-hint">Your font file: a WOFF2, WOFF, TTF or OTF file of up to 10 MB from this device, for the text you type. It is kept in this browser only, for this profile: it is never uploaded or synced, and it is left out of backups and of the settings file. On another device this profile shows the default font until you choose the file there.</p>
-        <div class="own-picture__actions">
-          <button type="button" class="btn btn--small" id="own-font-choose" aria-describedby="own-font-hint">Choose a font file</button>
-          <button type="button" class="btn btn--small" id="own-font-delete" hidden>Delete your font file</button>
-          <input type="file" id="own-font-file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" hidden>
+      {% endcall %}
+      {#- Your font file (own-font.js): kept in this browser, like your
+          background picture. #}
+      <div class="settings__row glist__row settings__row--block" data-kind="custom" id="own-font">
+        <span class="glist__label">Your font file</span>
+        <div class="own-font">
+          <div class="own-picture__actions">
+            <button type="button" class="btn btn--small" id="own-font-choose">Choose a font file</button>
+            <button type="button" class="btn btn--small" id="own-font-delete" hidden>Delete your font file</button>
+            <input type="file" id="own-font-file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" hidden>
+          </div>
+          <p class="own-font__status" id="own-font-status" role="status"></p>
         </div>
-        <p class="field__hint" id="own-font-status" role="status"></p>
       </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-fontSize">{{ settingsCopy.label("pref-fontSize") | safe }} <output id="pref-fontSize-out" class="field__out"></output></label>
-        <input type="range" id="pref-fontSize" min="1.2" max="3.2" step="0.1" value="1.8">
-        <button type="button" class="btn btn--small" data-pref-auto="fontSize">Automatic</button>
-        <span class="field__hint">{{ settingsCopy.hint("pref-fontSize") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-maxLineWidth">{{ settingsCopy.label("pref-maxLineWidth") | safe }} <output id="pref-maxLineWidth-out" class="field__out"></output></label>
-        <input type="range" id="pref-maxLineWidth" min="40" max="120" step="5" value="120">
-        <button type="button" class="btn btn--small" data-pref-auto="maxLineWidth">Automatic</button>
-        <span class="field__hint">{{ settingsCopy.hint("pref-maxLineWidth") | safe }}</span>
-      </div>
-    </div>
-  <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-typingFontLocal">{{ settingsCopy.label("pref-typingFontLocal") | safe }}</label>
-        <input type="text" id="pref-typingFontLocal" maxlength="60" placeholder="For example, Berkeley Mono" autocomplete="off" spellcheck="false">
-        <span class="field__hint">{{ settingsCopy.hint("pref-typingFontLocal") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-whitespaceMark">{{ settingsCopy.label("pref-whitespaceMark") | safe }}</label>
-        <select id="pref-whitespaceMark">
-          {{ settingsCopy.options("pref-whitespaceMark", "none") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-whitespaceMark") | safe }}</span>
-      </div>
-    </div>
-  </details>
-  </div>
+      {{ row.text("pref-typingFontLocal", { maxlength: 60, placeholder: "For example, Berkeley Mono", attrs: 'spellcheck="false"' }) }}
+    {{ row.endgroup("typing-font") }}
+  {{ row.endsubpage() }}
 
   {# Text layout (look.js applyTextLayout; the owner's request of 9
      November 2026): the text you type and the text you read in the
      reader. Each is the page's own value until chosen. #}
-  <div class="settings__group settings-group" id="text-layout" data-contents-level="2" data-keywords="typography justify justified indent indentation line height leading paragraph spacing letter spacing tracking">
-    <h3 class="settings-group__title">{{ settingsCopy.title("text-layout") | safe }}</h3>
-    <div class="settings__row settings__row--block">
-      <p class="field__hint">For the text you type and the text you read in the reader.</p>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-textJustify-name">{{ settingsCopy.label("pref-textJustify") | safe }}</span><span class="field__hint" id="pref-textJustify-hint">{{ settingsCopy.hint("pref-textJustify") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-textJustify" aria-labelledby="pref-textJustify-name" aria-describedby="pref-textJustify-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-textIndent">{{ settingsCopy.label("pref-textIndent") | safe }}</label>
-        <select id="pref-textIndent" aria-describedby="pref-textIndent-hint">
-          {{ settingsCopy.options("pref-textIndent", "0") | safe }}
-        </select>
-        <span class="field__hint" id="pref-textIndent-hint">{{ settingsCopy.hint("pref-textIndent") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-lineHeight">{{ settingsCopy.label("pref-lineHeight") | safe }} <output id="pref-lineHeight-out" class="field__out"></output></label>
-        <input type="range" id="pref-lineHeight" min="1.2" max="2.4" step="0.05" value="1.55">
-        <button type="button" class="btn btn--small" data-pref-auto="lineHeight">Automatic</button>
-        <span class="field__hint">{{ settingsCopy.hint("pref-lineHeight") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-paraGap">{{ settingsCopy.label("pref-paraGap") | safe }} <output id="pref-paraGap-out" class="field__out"></output></label>
-        <input type="range" id="pref-paraGap" min="0" max="3" step="0.25" value="1">
-        <button type="button" class="btn btn--small" data-pref-auto="paraGap">Automatic</button>
-        <span class="field__hint">{{ settingsCopy.hint("pref-paraGap") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-letterSpacing">{{ settingsCopy.label("pref-letterSpacing") | safe }} <output id="pref-letterSpacing-out" class="field__out"></output></label>
-        <input type="range" id="pref-letterSpacing" min="-0.05" max="0.25" step="0.01" value="0">
-        <button type="button" class="btn btn--small" data-pref-auto="letterSpacing">Automatic</button>
-        <span class="field__hint">{{ settingsCopy.hint("pref-letterSpacing") | safe }}</span>
-      </div>
-    </div>
-  </div>
+  {{ row.subpage("text-layout-page", "Text layout") }}
+    {{ row.group("text-layout", { row: 'data-keywords="typography justify justified indent indentation line height leading paragraph spacing letter spacing tracking"' }) }}
+      {{ row.toggle("pref-textJustify") }}
+      {{ row.select("pref-textIndent", { selected: "0" }) }}
+      {{ slider("pref-lineHeight", "lineHeight", 1.2, 2.4, 0.05, 1.55) }}
+      {{ slider("pref-paraGap", "paraGap", 0, 3, 0.25, 1) }}
+      {{ slider("pref-letterSpacing", "letterSpacing", -0.05, 0.25, 0.01, 0) }}
+    {{ row.endgroup("text-layout") }}
+  {{ row.endsubpage() }}
 
   {# How the text looks (plans/parity.md, section 1, group 3). Tokens
      on the stage (util/text-look.js) that typing-surface.css reads; the
      preview above shows them too. #}
-  <div class="settings__group settings-group" id="text-look" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("text-look") | safe }}</h3>
-    <p class="settings-group__sub">{{ settingsCopy.sub("text-look") | safe }}</p>
-    <div class="settings__row">
-      <span><span id="pref-smoothLines-name">{{ settingsCopy.label("pref-smoothLines") | safe }}</span><span class="field__hint" id="pref-smoothLines-hint">{{ settingsCopy.hint("pref-smoothLines") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-smoothLines" aria-labelledby="pref-smoothLines-name" aria-describedby="pref-smoothLines-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-highlightWord">{{ settingsCopy.label("pref-highlightWord") | safe }}</label>
-        <select id="pref-highlightWord" aria-describedby="pref-highlightWord-hint">
-          {{ settingsCopy.options("pref-highlightWord", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-highlightWord-hint">{{ settingsCopy.hint("pref-highlightWord") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-flipColors-name">{{ settingsCopy.label("pref-flipColors") | safe }}</span><span class="field__hint" id="pref-flipColors-hint">{{ settingsCopy.hint("pref-flipColors") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-flipColors" aria-labelledby="pref-flipColors-name" aria-describedby="pref-flipColors-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-colorfulWords-name">{{ settingsCopy.label("pref-colorfulWords") | safe }}</span><span class="field__hint" id="pref-colorfulWords-hint">{{ settingsCopy.hint("pref-colorfulWords") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-colorfulWords" aria-labelledby="pref-colorfulWords-name" aria-describedby="pref-colorfulWords-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-typedEffect">{{ settingsCopy.label("pref-typedEffect") | safe }}</label>
-        <select id="pref-typedEffect" aria-describedby="pref-typedEffect-hint">
-          {{ settingsCopy.options("pref-typedEffect", "off") | safe }}
-        </select>
-        <span class="field__hint" id="pref-typedEffect-hint">{{ settingsCopy.hint("pref-typedEffect") | safe }}</span>
-      </div>
-    </div>
-    {# engine/word-effects.js: what a word does once the space after it
-       is typed. Opacity and color only on the word; the moving effects
-       play on a copy over it. #}
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-wordEffect">{{ settingsCopy.label("pref-wordEffect") | safe }}</label>
-        <select id="pref-wordEffect" aria-describedby="pref-wordEffect-hint">
-          {{ settingsCopy.options("pref-wordEffect", "keep") | safe }}
-        </select>
-        <span class="field__hint" id="pref-wordEffect-hint">{{ settingsCopy.hint("pref-wordEffect") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-showAllLines-name">{{ settingsCopy.label("pref-showAllLines") | safe }}</span><span class="field__hint" id="pref-showAllLines-hint">{{ settingsCopy.hint("pref-showAllLines") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>
-    </div>
-  </div>
+  {{ row.subpage("text-look-page", "How the text looks") }}
+    {{ row.group("text-look") }}
+      {{ row.toggle("pref-smoothLines") }}
+      {{ row.select("pref-highlightWord", { selected: "off" }) }}
+      {{ row.toggle("pref-flipColors") }}
+      {{ row.toggle("pref-colorfulWords") }}
+      {{ row.select("pref-typedEffect", { selected: "off" }) }}
+      {# engine/word-effects.js: what a word does once the space after it
+         is typed. Opacity and color only on the word; the moving effects
+         play on a copy over it. #}
+      {{ row.select("pref-wordEffect", { selected: "keep" }) }}
+      {{ row.toggle("pref-showAllLines") }}
+      {{ row.select("pref-whitespaceMark", { selected: "none" }) }}
+    {{ row.endgroup("text-look") }}
+  {{ row.endsubpage() }}
 
-  {# The cursor (util/cursor-look.js; notes/cursor-parity.md). The shape
-     is profile.settings.caret; the rest are preferences. The practice
-     page draws them from the first paint (tt:first-test c, x, xc), and
-     the preview above shows them as they change. #}
-  <div class="settings__group settings-group" id="cursor" data-contents-level="2">
-    <h3 class="settings-group__title">{{ settingsCopy.title("cursor") | safe }}</h3>
-    <div class="settings__row">
-      <div class="field">
-        <label for="set-caret">{{ settingsCopy.label("set-caret") | safe }}</label>
-        <select id="set-caret" aria-describedby="set-caret-hint">
-          {{ settingsCopy.options("set-caret") | safe }}
-        </select>
-        <span class="field__hint" id="set-caret-hint">{{ settingsCopy.hint("set-caret") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-cursorColor">{{ settingsCopy.label("pref-cursorColor") | safe }}</label>
-        <select id="pref-cursorColor" aria-describedby="pref-cursorColor-hint">
-          {{ settingsCopy.options("pref-cursorColor", "accent") | safe }}
-        </select>
-        <span class="field__hint" id="pref-cursorColor-hint">{{ settingsCopy.hint("pref-cursorColor") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row" id="pref-cursorColorCustom-row" hidden>
-      <div class="field">
-        <label for="pref-cursorColorCustom">{{ settingsCopy.label("pref-cursorColorCustom") | safe }}</label>
-        <input type="color" id="pref-cursorColorCustom" value="#e8590c" aria-describedby="pref-cursorColorCustom-hint pref-cursorColorCustom-check">
-        <span class="field__hint" id="pref-cursorColorCustom-hint">{{ settingsCopy.hint("pref-cursorColorCustom") | safe }}</span>
-        <span class="field__hint cursor-contrast" id="pref-cursorColorCustom-check" role="status"></span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-cursorBlink">{{ settingsCopy.label("pref-cursorBlink") | safe }}</label>
-        <select id="pref-cursorBlink" aria-describedby="pref-cursorBlink-hint">
-          {{ settingsCopy.options("pref-cursorBlink", "normal") | safe }}
-        </select>
-        <span class="field__hint" id="pref-cursorBlink-hint">{{ settingsCopy.hint("pref-cursorBlink") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="set-smooth-caret-name">{{ settingsCopy.label("set-smooth-caret") | safe }}</span><span class="field__hint" id="set-smooth-caret-hint">{{ settingsCopy.hint("set-smooth-caret") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="set-smooth-caret" aria-labelledby="set-smooth-caret-name" aria-describedby="set-smooth-caret-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-caretSmoothSpeed">{{ settingsCopy.label("pref-caretSmoothSpeed") | safe }}</label>
-        <select id="pref-caretSmoothSpeed">
-          {{ settingsCopy.options("pref-caretSmoothSpeed") | safe }}
-        </select>
-        <span class="field__hint">{{ settingsCopy.hint("pref-caretSmoothSpeed") | safe }}</span>
-      </div>
-    </div>
-  <details class="settings-more">
-    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-cursorThickness">{{ settingsCopy.label("pref-cursorThickness") | safe }}</label>
-        <select id="pref-cursorThickness" aria-describedby="pref-cursorThickness-hint">
-          {{ settingsCopy.options("pref-cursorThickness", "shape") | safe }}
-        </select>
-        <span class="field__hint" id="pref-cursorThickness-hint">{{ settingsCopy.hint("pref-cursorThickness") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-cursorHeight">{{ settingsCopy.label("pref-cursorHeight") | safe }}</label>
-        <select id="pref-cursorHeight" aria-describedby="pref-cursorHeight-hint">
-          {{ settingsCopy.options("pref-cursorHeight", "text") | safe }}
-        </select>
-        <span class="field__hint" id="pref-cursorHeight-hint">{{ settingsCopy.hint("pref-cursorHeight") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-cursorLetter-name">{{ settingsCopy.label("pref-cursorLetter") | safe }}</span><span class="field__hint" id="pref-cursorLetter-hint">{{ settingsCopy.hint("pref-cursorLetter") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-cursorLetter" aria-labelledby="pref-cursorLetter-name" aria-describedby="pref-cursorLetter-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-cursorShowsErrors-name">{{ settingsCopy.label("pref-cursorShowsErrors") | safe }}</span><span class="field__hint" id="pref-cursorShowsErrors-hint">{{ settingsCopy.hint("pref-cursorShowsErrors") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-cursorShowsErrors" aria-labelledby="pref-cursorShowsErrors-name" aria-describedby="pref-cursorShowsErrors-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <span><span id="pref-cursorTrail-name">{{ settingsCopy.label("pref-cursorTrail") | safe }}</span><span class="field__hint" id="pref-cursorTrail-hint">{{ settingsCopy.hint("pref-cursorTrail") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-cursorTrail" aria-labelledby="pref-cursorTrail-name" aria-describedby="pref-cursorTrail-hint"><span class="toggle__track"></span></label>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-tapeMargin">{{ settingsCopy.label("pref-tapeMargin") | safe }} <output id="pref-tapeMargin-out" class="field__out" for="pref-tapeMargin"></output></label>
-        <input type="range" id="pref-tapeMargin" min="10" max="90" step="5" value="30" aria-describedby="pref-tapeMargin-hint">
-        <span class="field__hint" id="pref-tapeMargin-hint">{{ settingsCopy.hint("pref-tapeMargin") | safe }}</span>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-tapeBy">{{ settingsCopy.label("pref-tapeBy") | safe }}</label>
-        <select id="pref-tapeBy" aria-describedby="pref-tapeBy-hint">
-          {{ settingsCopy.options("pref-tapeBy", "letter") | safe }}
-        </select>
-        <span class="field__hint" id="pref-tapeBy-hint">{{ settingsCopy.hint("pref-tapeBy") | safe }}</span>
-      </div>
-    </div>
-  </details>
-  </div>
+  {{ row.subpage("cursor-more", "Cursor") }}
+    {{ row.group("cursor-advanced") }}
+      {{ row.select("pref-cursorColor", { selected: "accent" }) }}
+      {% call row.custom("pref-cursorColorCustom", { row: 'id="pref-cursorColorCustom-row" hidden' }) %}
+        <span class="cursor-contrast" id="pref-cursorColorCustom-check" role="status"></span>
+        <input type="color" id="pref-cursorColorCustom" value="#e8590c" aria-describedby="pref-cursorColorCustom-check">
+      {% endcall %}
+      {{ row.select("pref-cursorBlink", { selected: "normal" }) }}
+      {{ row.select("pref-caretSmoothSpeed") }}
+      {{ row.select("pref-cursorThickness", { selected: "shape" }) }}
+      {{ row.select("pref-cursorHeight", { selected: "text" }) }}
+      {{ row.toggle("pref-cursorLetter") }}
+      {{ row.toggle("pref-cursorShowsErrors") }}
+      {{ row.toggle("pref-cursorTrail") }}
+      {{ row.range("pref-tapeMargin", { min: 10, max: 90, step: 5, value: 30, out: true }) }}
+      {{ row.select("pref-tapeBy", { selected: "letter" }) }}
+    {{ row.endgroup("cursor-advanced") }}
+  {{ row.endsubpage() }}
 </section>

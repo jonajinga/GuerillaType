@@ -15,7 +15,7 @@
         the panel stays open with focus on the switch, and each side
         keeps its theme. Escape closes the panel and focus returns to
         You; a click outside closes it.
-     D. Sound is a switch on the preference soundOn
+     D. Sound is a switch on the preference soundMuted
         (util/sound-switch.js, which nav.js works on every
         [data-sound-switch]): a press turns every sound off or on and
         loses none of the sounds chosen.
@@ -102,11 +102,11 @@ await p.click("#header-sound");
 await p.waitForFunction(() => document.getElementById("header-sound").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
 let pr = await prefs(p);
 s = await p.evaluate(() => ({ on: document.getElementById("header-sound").getAttribute("aria-checked"), open: !document.getElementById("section-panel-you").hidden }));
-chk(s.on === "false" && pr.soundOn === false && pr.soundTheme === "click" && s.open, "one press turns every sound off, keeps the key sound chosen, and leaves the panel open", JSON.stringify({ s, soundOn: pr.soundOn, soundTheme: pr.soundTheme }));
+chk(s.on === "false" && pr.soundMuted === true && pr.soundTheme === "click" && s.open, "one press turns every sound off, keeps the key sound chosen, and leaves the panel open", JSON.stringify({ s, soundMuted: pr.soundMuted, soundTheme: pr.soundTheme }));
 await p.click("#header-sound");
 await p.waitForFunction(() => document.getElementById("header-sound").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
 pr = await prefs(p);
-chk(pr.soundOn !== false && pr.soundTheme === "click", "and one more turns them on again, as they were", JSON.stringify({ soundOn: pr.soundOn, soundTheme: pr.soundTheme }));
+chk(pr.soundMuted !== true && pr.soundTheme === "click", "and one more turns them on again, as they were", JSON.stringify({ soundMuted: pr.soundMuted, soundTheme: pr.soundTheme }));
 
 console.log("\n## E. The links to Settings");
 for (const [name, hash, inside] of [["Sound settings", "#sound", "#pref-soundTheme"], ["Look settings", "#theme", "#theme-grid"]]) {

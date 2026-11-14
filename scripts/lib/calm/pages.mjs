@@ -72,6 +72,11 @@ export const PAGES = [
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
+  /* The account's pages under You (plans/quiet.md, the profiles board). */
+  { slug: "you-account", url: "/you/account/", builds: ON },
+  { slug: "you-passkeys", url: "/you/account/passkeys/", builds: ON },
+  { slug: "you-friends", url: "/you/friends/", builds: ON },
+  { slug: "you-page", url: "/you/page/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
@@ -110,17 +115,20 @@ export const PAGES = [
  *   at      the sizes it is measured at, where the way in differs
  *
  * Borrowed from the gates that already reach these: check-bottom-bar
- * (the phone menu, the sheets), check-quick-menu (More),
+ * (the phone menu), check-quick-menu (More),
  * check-mode-bar (Options), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
- * (Settings over the page), check-header-panels
- * (You's panel, with Sound and Dark theme), check-search (search). */
+ * (Settings over the page, and its Sections sheet), check-header-panels
+ * (You's panel, with Sound and Dark theme), check-search (search). No
+ * tab of the bar opens anything: each is a link to its section's page
+ * (decision 6), and the phone menu's Sound is a switch, not a sheet. */
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
-const phoneMenu = { press: "#tab-bar [data-tab='menu']", opens: "#phone-menu[open]" };
+/* The Menu button at the top right of the phone's header (decision 5). */
+const phoneMenu = { press: "#header-menu", opens: "#phone-menu[open]" };
 const phoneSettings = { press: "#phone-menu a[href='/settings/']", opens: "#gt-panel[open][data-panel='settings'][data-ready]" };
 
 export const STATES = [
@@ -128,21 +136,11 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [phoneMenu] } } },
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
     at: {
-      390: { depth: 2, steps: [phoneMenu, { press: "#phone-menu [data-menu-search]", opens: "#site-search[open]" }] },
+      390: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
       1440: { depth: 1, steps: [{ press: "#header-search", opens: "#site-search[open]" }] },
     } },
-  { slug: "open-learn-sheet", name: "the Learn tab's sheet", url: "/privacy/", builds: BOTH, scope: "#learn-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='learn']", opens: "#learn-sheet[open]" }] } } },
-  { slug: "open-library-sheet", name: "the Library tab's sheet", url: "/privacy/", builds: BOTH, scope: "#library-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='library']", opens: "#library-sheet[open]" }] } } },
-  { slug: "open-compete-sheet", name: "the Compete tab's sheet", url: "/privacy/", builds: ON, scope: "#compete-sheet",
-    at: { 390: { depth: 1, steps: [{ press: "#tab-bar [data-tab='compete']", opens: "#compete-sheet[open]" }] } } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
-  { slug: "open-sound", name: "Sound", url: "/privacy/", builds: BOTH,
-    at: {
-      390: { depth: 2, scope: "#hpanel-sheet", steps: [phoneMenu, { press: "#phone-menu [data-panel-sheet='sound']", opens: "#hpanel-sheet[open] .hpanel select" }] },
-    } },
   /* You's panel (N6): its links, then Sound and Dark theme. */
   { slug: "open-you-panel", name: "the header's You panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-you",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }] } } },
@@ -231,12 +229,11 @@ export const CONTENT = [
   "article.prose",                 //    why contribute
 ];
 
-/* The phone's bar of tabs, and how many it may hold. Six today, with
-   accounts on (Practice, Learn, Library, Compete, You, Menu). The
-   standard is five: phase 3 (navigation) moves Menu to the header and
-   lowers this to 5. */
+/* The phone's bar of tabs, and how many it may hold: the standard's
+   five (Practice, Learn, Library, Compete, You; four with accounts
+   off). Phase 3 moved Menu to the header and lowered this from 6. */
 export const BAR = "[data-tab-bar]";
-export const MAX_BAR_TABS = 6;
+export const MAX_BAR_TABS = 5;
 
 /* At most this many levels from a page to anything that opens. */
 export const MAX_DEPTH = 2;

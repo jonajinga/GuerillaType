@@ -102,7 +102,7 @@ console.log("\nonline: open the pages once");
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 }).catch(() => {});
   await p.goto(B + "/stats/", { waitUntil: "load" });
-  await p.waitForFunction(() => /\d+ of \d+ unlocked/.test((document.getElementById("achievements-count") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => /\d+ of \d+ earned/.test((document.getElementById("achievements-count") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   await p.goto(B + "/lessons/", { waitUntil: "load" });
   await p.waitForSelector(".lesson-card", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(800);
@@ -146,7 +146,7 @@ chk(!prac.errors.length, "E. no page error on the practice page", prac.errors.jo
 const stats = await visit("/stats/", async (p) => ({
   count: ((await p.$("#achievements-count")) ? await p.textContent("#achievements-count") : "") || "",
 }));
-chk(/\d+ of \d+ unlocked/.test(stats.count), "B. the stats page draws its numbers", JSON.stringify(stats));
+chk(/\d+ of \d+ earned/.test(stats.count), "B. the stats page draws its numbers", JSON.stringify(stats));
 chk(!stats.errors.length, "E. no page error on the stats page", stats.errors.join(" | "));
 
 const lessons = await visit("/lessons/", async (p) => ({ cards: await p.locator(".lesson-card").count() }));

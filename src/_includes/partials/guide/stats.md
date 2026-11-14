@@ -1,22 +1,28 @@
 ## Stats
 
-The [stats page](/stats/) shows everything you have typed, in eleven parts: This month, Level and XP, Accuracy, Totals, This year, Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. On a wide screen the parts are listed on the left, and the one you are reading is marked. On a phone or tablet, **Sections**, in the bar under the header, names the part you are in and opens the list.
+The [stats page](/stats/) opens on a summary: your average speed over the time you choose, one chart of it, your accuracy, the time you typed and your streak, and the keys to work on next. Under it are six reports: Progress, Keys and fingers, Letters and words, Runs and bests, Games and Achievements. Each row shows one figure from its report. On a wide screen the reports are listed on the left, and the one you are reading is marked. On a phone, a report opens over the summary, and **Stats**, at its top, goes back.
+
+The buttons above the summary choose 7 days, 30 days, 12 months or all time. The line under your speed compares it with the same length of time before. The choice changes the summary only; each report keeps its own range.
+
+**Print stats**, under the reports, prints the summary and every report, or saves them as a PDF, with a cover page.
+
+Before your first run the page shows one line and one button, which starts a 30-second test.
 
 Choose Stats from the You menu, the phone's menu, a results card, or with `Alt + S`. It opens over the page you are on. A test you were typing is paused, not ended, and goes on with your next key. Close, Escape or Back returns you to it. The address /stats/ opens the page on its own, and so does a middle click or a Ctrl click.
 
 ### Lifetime tiles
 
-Four numbers: runs completed, best speed, average accuracy and your streak. Best speed counts only tests that could set a personal best.
+Under Runs and bests, Totals: runs completed, best speed and average accuracy. Best speed counts only tests that could set a personal best. Your streak is on the summary, with the longest you have had.
 
 ### This month
 
-Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each beside last month's. Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
+In Progress. Your average speed and accuracy over the runs of this month, the time and words you typed, and the days you practiced, each with last month's under it. Months follow your own calendar, and a word is five characters, as in wpm. A flagged run enters none of these.
 
 **Summary in words**, under Settings → After a run, adds a few sentences above them, once this month has five runs: how its speed and accuracy compare with last month's, and the key you miss most often. It is off at first.
 
 ### Accuracy
 
-A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
+In Progress, from your recent runs that counted. A best accuracy says little once one run is perfect. Stats shows how you type from run to run instead.
 
 - **Average accuracy** is the mean of your last 30 counted runs, with its change from the 30 before.
 - **Clean runs** is the share of those runs with no error left in the text.
@@ -27,29 +33,29 @@ A flagged run enters none of these.
 
 ### Totals
 
-Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
+In Runs and bests. Characters typed, time typed, runs started, runs finished and restarts, for the profile you are on. A run starts with its first key and finishes when it ends without being stopped early. A restart is a run you began again before its end. A profile counts these from the day it first saw this version.
 
 ### This year
 
-The month's goal and the year's three ladders from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
+In Progress. The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
 
 ### Daily goal
 
-Today's count against your daily goal, with a thin bar, when you have set one under Settings → After a run → Daily goal.
+In Progress. Today's count against your daily goal, with a bar, when you have set one under Settings → After a run → Daily goal. Without one, a row opens that setting.
 
 ### Daily activity grid
 
-A heatmap of the days you typed. The darker the square, the more you typed. Buttons show a year, 12 weeks or 2 weeks. Choose a day to see its runs and an hourly strip of when you typed.
+Activity, in Progress, is a calendar of one month. The darker the day, the more you typed. The arrows move a month back or forward. Choose a day to see its runs and an hourly strip of when you typed.
 
-From the keyboard, Tab reaches the grid once. The arrow keys move a day (up and down) or a week (left and right). Home and End go to the first and last day. Enter opens the day.
+From the keyboard, Tab reaches the calendar once. The arrow keys move a day (left and right) or a week (up and down). Home and End go to the first and last day of the month. Enter opens the day.
 
 ### Speed trend
 
-Your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note by the heading says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
+Speed, in Progress, has four views. **Run** draws your last {{ site.trendRuns }} runs as a line. It helps you see a plateau. A flagged run (over 250 wpm) is left out. The note under the chart says how many were, and how many runs the chart holds until it has {{ site.trendRuns }}.
 
 ### Progress over time
 
-The average speed of your runs in each day, week or month, as a line, from the runs the profile keeps. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period's runs, speed and accuracy.
+**Day**, **Week** and **Month**, in Speed, draw the average speed of your runs in each period, from the runs the profile keeps. A ring marks a period in which a test set a new personal best. **Show as a table** gives each period's runs, speed and accuracy.
 
 ### Lesson trends
 
@@ -57,15 +63,17 @@ Speed and accuracy for each lesson you have practiced, one panel each, for your 
 
 ### Keyboard heatmap
 
-Each key's error rate or speed, as you choose, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Point at a key to read its sample count.
+Each key's speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout. A pale key is clean. A darker key is slower or less accurate, scaled against your worst key. A key with fewer than two samples is left unfilled. Press or point at a key to read its speed, its error rate and how often you pressed it.
+
+On a phone the keyboard shows the letters, and **123** shows the numbers and marks.
 
 ### Slowest keys
 
-Up to 30 keys as bars, slowest first, by average press time. These are the keys to work on next.
+Your slowest keys in order, slowest first, each with its speed as a bar and a mark at your average. The list opens to 30 keys. **Practice these keys** starts adaptive practice, which gives you more of the keys that slow you down.
 
 ### Keys at a glance and per-finger errors
 
-Point at, tap or focus a letter for its average speed, samples and error rate. The per-finger chart gives each finger's error rate and average key time, so you can see which one needs work.
+Point at, tap or focus a letter for its average speed, samples and error rate. Fingers gives each finger's error rate and average key time, so you can see which one needs work. The darker a bar, the slower that finger's average press.
 
 ### Character report
 
@@ -73,13 +81,13 @@ Every character you have typed, with its samples, errors, error rate and average
 
 ### Bigram chord
 
-Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
+Pairs of letters you type, and how often you miss them. Each ribbon is a pair of letters you have typed. It leaves the key you pressed first and lands on the key you pressed next. Its width is the number of samples the adaptive model holds for the pair. Its color is how often you got the pair wrong. Choose a ribbon to see the trigrams it leads into.
 
 The counts are recent, not lifetime: the model keeps about the last 100 samples of each pair. The space bar is left out, because every word boundary passes through it.
 
 ### Missed words
 
-The words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
+The words you mistype most, weighted by how often and how recently you missed them, newest first. **Practice these** starts a 25-word test from them, and **Clear** empties the list. The "My missed words" word list draws from it.
 
 ### Personal bests
 
@@ -107,4 +115,6 @@ Your last 60 runs, each with its mode, length, speed, accuracy and Share. For a 
 
 ### Games and achievements
 
-For each game and mode: your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP. Achievements shows a tile for each one.
+Games shows, for each game and mode, your best score, the rounds you kept, your wins and when you last played. Games keep their own bests and add nothing to your level or XP.
+
+Achievements shows how many you have earned, then **Next up**: the three goals you are nearest, each with a bar. Under them is a row for each group. A row shows a few of its badges and opens the whole group, with what each badge asks for and the day you earned it. An earned badge is brass; one you have not earned is gray.

@@ -36,7 +36,7 @@
         unknown one is refused by the server and said so. A unfollows;
         B's mark goes. B blocks A after a confirmation: A is in B's
         Blocked list, the follow is gone, and A can no longer follow B.
-        B unblocks A. A signed-out visitor's Settings page asks nothing.
+        B unblocks A. A signed-out visitor's Friends page asks nothing.
 
    Usage: BASE_URL=http://localhost:8787 node scripts/check-social.mjs */
 import { spawn, spawnSync } from "node:child_process";
@@ -209,7 +209,7 @@ try {
       return p;
     });
   });
-  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.goto(B + "/stats/#history", { waitUntil: "load" });
   await page.waitForSelector('#history-root [data-filter="tag"]', { timeout: 15000 });
   const opts = await page.$$eval('#history-root [data-filter="tag"] option', (os) => os.map((o) => o.value));
   chk(JSON.stringify(opts) === JSON.stringify(["", "tired", "travel"]), "History offers the tags its runs carry, in the list's order", JSON.stringify(opts));
@@ -442,16 +442,23 @@ async function signIn(p, email) {
   await p.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
   return p.evaluate(async (apiBase) => (await (await fetch(apiBase + "/auth/me", { credentials: "include" })).json()).user, API);
 }
-/* The card's lists, once the server has answered. */
+/* The lists of the Friends page (/you/friends/; they were on the Account
+   card of Settings until the quiet redesign), once the server has
+   answered. The three sit behind one segmented control, so a row is
+   read whether or not its list is the one showing. A row's one button
+   is Following (press to unfollow), Follow or Unblock; Block is behind
+   the three dots. */
 const lists = (p) => p.evaluate(() => {
   const rows = (id) => [...document.querySelectorAll(`#${id} .friends__row`)].map((li) => ({
     handle: li.dataset.handle, mutual: !!li.querySelector(".friends__mutual"), link: !!li.querySelector("a.friends__handle"),
-    actions: [...li.querySelectorAll("button")].map((b) => b.textContent),
+    actions: [...li.querySelectorAll("button:not([data-action='more'])")].map((b) => b.textContent),
+    dots: !!li.querySelector("[data-action='more']"), disc: (li.querySelector(".disc") || {}).textContent || "",
   }));
   return { following: rows("friends-following"), followers: rows("friends-followers"), blocked: rows("friends-blocked"), status: document.getElementById("friends-status").textContent };
 });
+const showList = (p, which) => p.click(`[data-friends-tab="${which}"]`);
 async function openCard(p) {
-  await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.goto(B + "/you/friends/", { waitUntil: "load" });
   await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await p.waitForFunction(() => document.querySelectorAll("#friends-following li, #friends-blocked li").length >= 2, null, { timeout: 15000 });
 }
@@ -501,13 +508,17 @@ try {
 
   await openCard(pb);
   let lb = await lists(pb);
-  chk(lb.followers.length === 1 && lb.followers[0].handle === userA.handle && lb.followers[0].actions.includes("Follow back"), "B sees A under Follow you, with Follow back", JSON.stringify(lb.followers));
+  chk(lb.followers.length === 1 && lb.followers[0].handle === userA.handle && lb.followers[0].actions.join() === "Follow", "B sees A under Followers, with Follow", JSON.stringify(lb.followers));
+  chk(lb.followers[0].disc === userA.handle[0] && lb.followers[0].dots, "the row has a disc with the first letter of the handle, and three dots", JSON.stringify(lb.followers[0]));
+  await showList(pb, "followers");
   chk(!lb.followers[0].link, "A has no public profile, so A's handle is plain text, not a link", JSON.stringify(lb.followers));
   await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${userA.handle}` && r.request().method() === "POST"), pb.click(`#friends-followers [data-handle="${userA.handle}"] [data-action="follow-back"]`)]);
   await pb.waitForFunction((h) => !!document.querySelector(`#friends-following [data-handle="${h}"] .friends__mutual`), userA.handle, { timeout: 10000 });
   lb = await lists(pb);
   chk(lb.following.length === 1 && lb.following[0].mutual && lb.followers.length === 0, "following back makes them friends, and A leaves Follow you", JSON.stringify(lb));
-  chk(/\(1, 1 friend\)/.test(await pb.textContent("#friends-following-count")), "the heading counts the friend");
+  chk((await pb.textContent("#friends-following-count")) === "1" && (await pb.textContent("#friends-followers-count")) === "0", "the control counts each list");
+  await showList(pb, "following");
+  chk(await pb.$eval(`#friends-following [data-handle="${userA.handle}"] .friends__mutual`, (e) => e.textContent) === "Friend" && await pb.$eval(`#friends-following [data-handle="${userA.handle}"] [data-action="unfollow"]`, (b) => b.textContent === "Following" && b.getAttribute("aria-pressed") === "true"), "a friend's row says Friend, and its button says Following");
 
   await openCard(pa);
   la = await lists(pa);
@@ -517,12 +528,18 @@ try {
   await pa.waitForFunction(() => /no longer follow/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });
   await pa.waitForTimeout(400);
   la = await lists(pa);
-  chk(la.following.length === 0 && la.followers.length === 1 && la.followers[0].handle === userB.handle, "A unfollows B: B moves to A's Follow you", JSON.stringify(la));
+  chk(la.following.length === 0 && la.followers.length === 1 && la.followers[0].handle === userB.handle, "A unfollows B: B moves to A's Followers", JSON.stringify(la));
   await openCard(pb);
   lb = await lists(pb);
   chk(lb.following.length === 1 && !lb.following[0].mutual, "and B's friend mark is gone", JSON.stringify(lb.following));
 
-  await pb.click(`#friends-following [data-handle="${userA.handle}"] [data-action="block"]`);
+  /* Block is away from Follow: behind the row's three dots, with Report. */
+  await showList(pb, "following");
+  await pb.click(`#friends-following [data-handle="${userA.handle}"] [data-action="more"]`);
+  await pb.waitForSelector("#friends-more[open]", { timeout: 5000 });
+  const more = await pb.evaluate(() => { const d = document.getElementById("friends-more"); return { who: d.querySelector("[data-person-handle]").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim()), report: d.querySelector('[data-action="report"]').getAttribute("href") }; });
+  chk(more.who === userA.handle && more.rows.join() === "Block,Report" && more.report === "/contact/?about=problem", "the three dots open Block and Report for that person; Report is the contact form", JSON.stringify(more));
+  await pb.click('#friends-more [data-action="block"]');
   const [blk] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/blocks/${userA.handle}`), confirmDialog(pb)]);
   chk(blk.status() === 200 && blk.request().method() === "POST", "Block is sent after a confirmation");
   await pb.waitForFunction((h) => !!document.querySelector(`#friends-blocked [data-handle="${h}"]`), userA.handle, { timeout: 10000 });
@@ -534,6 +551,8 @@ try {
   res = await followByTyping(pa, userB.handle);
   chk(res && res.status() === 404 && /No account has that handle/.test(la.status + (await pa.textContent("#friends-status"))), "and while blocked, A cannot follow B: to A, B looks like no account at all");
 
+  await showList(pb, "blocked");
+  chk(!lb.blocked[0].dots, "a blocked person's row has no three dots");
   await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/blocks/${userA.handle}` && r.request().method() === "DELETE"), pb.click(`#friends-blocked [data-handle="${userA.handle}"] [data-action="unblock"]`)]);
   await pb.waitForFunction(() => !document.querySelector("#friends-blocked .friends__row"), null, { timeout: 10000 });
   chk(/unblocked/.test(await pb.textContent("#friends-status")), "Unblock takes A off B's Blocked list");
@@ -545,10 +564,10 @@ try {
   const ap = await anon.newPage();
   const anonApi = [];
   ap.on("request", (r) => { if (looksLikeApi(r.url())) anonApi.push(r.method() + " " + new URL(r.url()).pathname); });
-  await ap.goto(B + "/settings/", { waitUntil: "load" });
+  await ap.goto(B + "/you/friends/", { waitUntil: "load" });
   await ap.waitForTimeout(1200);
-  chk(!anonApi.some((s) => /\/(friends|blocks)/.test(s)), "a signed-out Settings page never asks for friends or blocks", anonApi.join(", "));
-  chk(!(await ap.isVisible("#account-friends")), "and shows no Friends section");
+  chk(!anonApi.some((s) => /\/(friends|blocks)/.test(s)), "a signed-out Friends page never asks for friends or blocks", anonApi.join(", "));
+  chk(!(await ap.isVisible("#account-friends")) && (await ap.getAttribute("#account-signed-out a.glist__row", "href")) === "/you/account/", "and shows no lists: one row, to Sign in");
   await anon.close();
   await ctxA.close(); await ctxB.close();
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 3).join(" | "));

@@ -47,6 +47,10 @@ import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run
 import { CODE_RE, SHORT_PATH } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
+
+/* The handle a watched run's link names (social/run-by.js), read before
+   anything rewrites the address. */
+const RUN_BY = new URLSearchParams(location.search).get("by");
 export { targetFromPiece, runMsFor };
 
 /* What the page says about a run that came by a short link: it is kept
@@ -444,6 +448,10 @@ async function boot() {
     get ghost() { return ghost; },
     state: () => (ghost ? ghost.state() : { ready: false, available: canType }),
   };
+
+  /* Whose run it is, with Follow, when the link names a handle (Watch
+     on a public profile adds `by`; builds with accounts only). */
+  if (RUN_BY && document.getElementById("tt-shared-by")) import("../social/run-by.js").then((m) => m.mountRunBy(RUN_BY)).catch(() => {});
 
   /* The namespace the /r/ gate drives, and the shape D2 reserved.
      Every method is safe to call when there is no player: a link with

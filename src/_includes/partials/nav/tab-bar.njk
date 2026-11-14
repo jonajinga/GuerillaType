@@ -1,16 +1,16 @@
-{#- The bottom bar (plans/navigation.md, section 7; decision 9 of 31
-    October): on phones in portrait, narrower than 768 px and at least
-    500 px tall, five tabs, or six with accounts on (Compete, after
-    Library, opens a sheet of its four links: the owner's request of 12
-    November 2026). Practice and You go to their section's main
-    page; Learn opens a sheet of Next lesson, Lessons, Drills, Challenges
-    and Games (the owner's decision of 1 November, evening; plans/
-    parity.md, section 11, item 2); Library opens a sheet of its
-    fourteen links (section 12 of the navigation plan); Menu opens the
-    phone menu. Plain links with aria-current, not ARIA tabs: these load
-    pages. The tabs that open a sheet or the menu are buttons, like any
-    control that opens a dialog; a tab that opens a sheet carries
-    aria-current="true" on any page of its section.
+{#- The bottom bar (plans/quiet.md, decisions 5 and 6, and N7; plans/
+    navigation.md, section 7): on phones in portrait, narrower than
+    768 px and at least 500 px tall, five tabs: Practice, Learn,
+    Library, Compete and You, or four with accounts off, where Compete
+    is not a section. Every tab is a plain link to its section's page
+    (/menu/practice/ and its siblings, src/menu.njk), a short grouped
+    list of the section's places. No tab opens a sheet, and the Menu
+    button is in the header.
+
+    Plain links with aria-current, not ARIA tabs: these load pages. A
+    tab is aria-current="page" on its own section page and "true" on
+    every other page of its section (nav-current.js; nav.js corrects it
+    for the practice addresses whose query decides).
 
     It steps aside, at once and with no slide, whenever a text field,
     text area or select has focus, the visual viewport is under 80% of
@@ -19,51 +19,12 @@
     keeps the reasons in data-hide; CSS hides the bar while any is set. -#}
 {%- set here = navigation.sectionOf(page.url) -%}
 <nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar>
-  {%- for s in navigation.sections %}
-  {%- if s.noTab %}
-  {%- elif s.sheet %}
-  {#- Until nav.js has run, a press goes to the section's main page. -#}
-  <button type="button" class="tab-bar__tab" data-tab="{{ s.id }}" data-sheet-open="{{ s.id }}-sheet"
-          aria-expanded="false" aria-controls="{{ s.id }}-sheet"
-          {% if here == s.id %}aria-current="true"{% endif %}
-          onclick="window.gtSheets||(location.href='{{ s.href }}')">
-    <span class="tab-bar__icon">{% inlineSvg s.icon %}</span>
-    <span class="tab-bar__label">{{ s.label }}</span>
-  </button>
-  {%- else %}
-  <a class="tab-bar__tab" href="{{ s.href }}" data-tab="{{ s.id }}"
-     {% if here == s.id %}aria-current="{% if page.url == s.href %}page{% else %}true{% endif %}"{% endif %}
+  {%- for s in navigation.sectionPages %}
+  <a class="tab-bar__tab" href="{{ s.page.href }}" data-tab="{{ s.id }}"
+     {% if here == s.id %}aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}
      {% if s.id == "you" %}data-you-tab{% endif %}>
     <span class="tab-bar__icon">{% inlineSvg s.icon %}</span>
     <span class="tab-bar__label">{{ s.label }}</span>
   </a>
-  {%- endif %}
   {%- endfor %}
-  <button type="button" class="tab-bar__tab tab-bar__tab--menu" data-tab="menu" data-menu-open
-          aria-expanded="false" aria-controls="phone-menu">
-    <span class="tab-bar__icon">{% inlineSvg "menu" %}</span>
-    <span class="tab-bar__label">Menu</span>
-  </button>
 </nav>
-{#- A tab's sheet: the section's links as navigation.js lists them in
-    sheetItems, rising from the bottom in the bar's own fill. A native
-    modal <dialog>, so the page behind is inert and Escape closes it;
-    nav.js adds a tap outside, a swipe down and the Back button or
-    gesture, and returns focus to the tab. Next lesson's address is
-    worked out by nav.js, as it is in the menus. -#}
-{%- for s in navigation.sections %}{% if s.sheet %}
-<dialog class="tab-sheet" id="{{ s.id }}-sheet" aria-labelledby="{{ s.id }}-sheet-title" data-tab-sheet="{{ s.id }}">
-  <div class="tab-sheet__inner">
-    <span class="tab-sheet__handle" aria-hidden="true"></span>
-    <div class="tab-sheet__top">
-      <h2 class="tab-sheet__title" id="{{ s.id }}-sheet-title" tabindex="-1">{{ s.label }}</h2>
-      <button type="button" class="tab-sheet__close" aria-label="Close" data-sheet-close>{% inlineSvg "x" %}</button>
-    </div>
-    <ul class="tab-sheet__list">
-      {%- for i in s.sheetItems %}
-      <li{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}><a class="tab-sheet__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
-      {%- endfor %}
-    </ul>
-  </div>
-</dialog>
-{%- endif %}{% endfor %}

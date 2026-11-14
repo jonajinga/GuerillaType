@@ -29,7 +29,7 @@ import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/pi
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn, setFailRulesFor } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
@@ -46,7 +46,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules } from "../engine/test-rules.js";
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
@@ -360,7 +360,7 @@ import { wordEffectOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine } from "../engine/daily-goal.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -646,9 +646,6 @@ const LIVE_SPEED_TIP = "Speed";
 function applySpeedUnit() {
   unitNow = speedUnit();
   setTickerUnit(unitNow);
-  /* The test rules' two speed minimums, labeled in the unit. */
-  const rd = document.getElementById("tt-rules-dialog");
-  if (rd) fillUnitLabels(rd, unitNow);
   if (!liveEl) return;
   fillUnitLabels(liveEl, unitNow);
   const m = liveEl.querySelector(".live-stats__metric--wpm");
@@ -6510,7 +6507,7 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey"]);
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */
   start: (change) => applyChoice(change),
@@ -6565,21 +6562,21 @@ async function toggleTape(viaKeyboard = false) {
 window.ttToggleTape = toggleTape;
 document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
 
-/* ── Test rules (the owner's decision of 1 November 2026) ──────────────
-   The switches that decide how a test judges your keys, one press from
-   the test: a quiet button after the word list that names the rule
-   level (engine/test-rules.js: standard, assisted, expert or master),
-   the same button in the phone sheet, and "Test rules" in More. Each
-   opens one dialog (typing-shell.njk), whose controls write the very
-   profile fields Settings writes, the way Settings writes them. A
-   change takes effect when the dialog closes: the test starts again,
-   with the same words if it had not begun. */
+/* ── Test rules (the owner's decisions of 1 and 13 November 2026) ─────
+   The level a test is judged at (engine/test-rules.js: standard,
+   assisted, strict, expert or master), one press from the test: a quiet
+   button in the bar that names the level, the same button in the phone
+   sheet, and "Test rules" in More. Each opens one dialog (shell/
+   test-rules.njk) that offers the five levels as one choice (plans/
+   quiet.md, S7). Choosing one writes the rules behind it into the very
+   profile fields Settings writes; the rules themselves live in
+   Settings, Typing test, which Customize opens over the test. A change
+   takes effect when the dialog closes: the test starts again, with the
+   same words if it had not begun. */
 const rulesBtn = document.getElementById("tt-rules");
 const rulesItem = document.getElementById("tt-rules-item");
 const rulesDialog = document.getElementById("tt-rules-dialog");
 const rulesForm = document.getElementById("tt-rules-form");
-const RULE_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
-const SPEED_RULES = new Set(["minWpm", "minBurst"]);
 let rulesOpener = null;
 let rulesByKeyboard = false;
 let rulesChanged = false;
@@ -6613,71 +6610,46 @@ function syncRulesButton() {
   }
   /* A ranked run uses the default settings whatever these say. */
   if (rulesItem) rulesItem.hidden = !!(ranked || rankedParam);
-  const now = rulesDialog && rulesDialog.querySelector("[data-rules-now]");
-  if (now && now.textContent !== word) now.textContent = word;
 }
+/* The dialog from the profile: the level a test is typed at is the one
+   chosen. Where the run on the page is practice that Expert and Master
+   do not reach, the line under the levels says how it is typed. */
 function fillRules() {
   if (!rulesForm) return;
-  const cfg = testConfig(getActive() || profile);
-  const pr = ((getActive() || profile).preferences) || {};
-  const box = (name, on) => { const el = rulesForm.elements.namedItem(name); if (el) el.checked = !!on; };
-  for (const k of ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation"]) box(k, pr[k]);
-  box("lazyMode", cfg.lazyMode);
-  box("strictSpace", cfg.strictSpace);
-  box("oppositeShift", cfg.oppositeShift);
-  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode], ["deleteOnError", cfg.deleteOnError]]) {
-    for (const r of rulesForm.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
+  const level = ruleNow("test");
+  for (const r of rulesForm.querySelectorAll('input[name="level"]')) {
+    r.checked = r.value === level;
+    /* Assisted is any assist on: it can be kept, and left, but which
+       assist to turn on is chosen in Settings. */
+    if (r.value === "assisted") r.disabled = level !== "assisted";
   }
-  for (const k of Object.keys(RULE_FLOORS)) {
-    const el = rulesForm.elements.namedItem(k);
-    if (!el) continue;
-    /* The speed minimums show in the person's unit; they are kept in wpm. */
-    if (SPEED_RULES.has(k)) {
-      setSpeedInput(el, unitNow, 1, RULE_FLOORS[k]);
-      el.min = "0";
-      el.value = cfg[k] ? inputValue(cfg[k], unitNow) : "";
-    } else el.value = cfg[k] ? String(cfg[k]) : "";
+  const hint = rulesForm.querySelector("[data-rules-assisted-note]");
+  if (hint) hint.hidden = level === "assisted";
+  const note = rulesForm.querySelector("[data-rules-note]");
+  if (note) {
+    const here = ruleNow();
+    const row = RULE_LEVELS.find((l) => l.id === level);
+    const text = here !== level
+      ? `This practice is typed as ${here}: Expert and Master apply to tests, and to the practice you add under Customize.`
+      : row ? row.note : "";
+    if (note.textContent !== text) note.textContent = text;
   }
-  for (const r of rulesForm.querySelectorAll('input[name="failRulesAlso"]')) r.checked = cfg.failRulesAlso[r.value] === true;
   syncRulesButton();
 }
-/* One control's value into the profile, as Settings writes it: the
-   switches as booleans, the three choices as their words, a minimum as
-   a whole number within its limit, 0 for off. */
-function saveRule(el) {
-  if (!el || !el.name) return;
-  const key = el.name;
-  /* A kind of practice the difficulty and minimums also apply to: one
-     switch in a map, written the way Settings writes it. */
-  if (key === "failRulesAlso") {
-    if (!setFailRulesFor(el.value, el.checked)) return;
-    Analytics.prefToggled({ key: `failRulesAlso.${el.value}`, value: !!el.checked });
-    rulesChanged = true;
-    syncRulesButton();
-    return;
-  }
-  let value;
-  if (el.type === "checkbox") value = !!el.checked;
-  else if (el.type === "radio") { if (!el.checked) return; value = el.value; }
-  else if (el.type === "number") {
-    /* A speed minimum is typed in the person's unit and kept in wpm. */
-    const n = SPEED_RULES.has(key) ? inputWpm(parseFloat(el.value), unitNow) : parseInt(el.value, 10);
-    value = Number.isFinite(n) && n > 0 ? Math.min(RULE_FLOORS[key] || 400, n) : 0;
-  } else return;
-  const pr = ((getActive() || profile).preferences) || {};
-  const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
-  if (JSON.stringify(before) === JSON.stringify(value)) return;
+/* A level chosen: the rules behind it into the profile, as Settings
+   writes each of them. */
+function saveLevel(el) {
+  if (!el || el.name !== "level" || !el.checked) return;
+  const want = levelRules(el.value);
+  if (!want || ruleNow("test") === el.value) return;
   updateActive((p) => {
     p.preferences = p.preferences || {};
-    p.preferences[key] = value;
-    /* As Settings saves it: an old "Allow forward typing past errors"
-       turned off would keep the cursor stopped (profiles.js testConfig). */
-    if (key === "stopOnError" && value !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    Object.assign(p.preferences, want);
     return p;
   });
-  Analytics.prefToggled({ key, value });
+  Analytics.prefToggled({ key: "ruleLevel", value: el.value });
   rulesChanged = true;
-  syncRulesButton();
+  fillRules();
 }
 async function openRules(opener, viaKeyboard = false) {
   if (!rulesDialog || rulesDialog.open || ranked || rankedParam) return;
@@ -6691,19 +6663,29 @@ async function openRules(opener, viaKeyboard = false) {
   fillRules();
   rulesDialog.showModal();
   if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
-  const first = rulesForm && rulesForm.querySelector("input");
+  const first = rulesForm && (rulesForm.querySelector('input[name="level"]:checked') || rulesForm.querySelector("input:not(:disabled)"));
   if (first) first.focus({ preventScroll: true });
 }
 if (rulesDialog && rulesForm) {
-  rulesForm.addEventListener("change", (e) => saveRule(e.target));
+  rulesForm.addEventListener("change", (e) => saveLevel(e.target));
   rulesForm.addEventListener("submit", (e) => e.preventDefault());
   document.getElementById("tt-rules-close")?.addEventListener("click", () => rulesDialog.close());
   // A click on the dimmed page around the dialog closes it.
   rulesDialog.addEventListener("click", (e) => { if (e.target === rulesDialog) rulesDialog.close(); });
+  /* Customize: this dialog closes, and Settings opens over the test at
+     Typing test (panel-links.js), so one dialog is open at a time. A
+     click with a modifier key follows the link as any link. */
+  document.getElementById("tt-rules-customize")?.addEventListener("click", (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.currentTarget;
+    e.preventDefault();
+    const opener = rulesOpener && rulesOpener.isConnected ? rulesOpener : null;
+    rulesByKeyboard = false;
+    rulesDialog.close();
+    if (!(typeof window.gtOpenPanel === "function" && window.gtOpenPanel(a.href, opener))) location.href = a.href;
+  });
   rulesDialog.addEventListener("close", async () => {
     if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "false");
-    /* A minimum typed and not yet left still counts. */
-    for (const k of Object.keys(RULE_FLOORS)) saveRule(rulesForm.elements.namedItem(k));
     const changed = rulesChanged;
     rulesChanged = false;
     syncRulesButton();
@@ -6716,6 +6698,7 @@ if (rulesDialog && rulesForm) {
       resultsEl.hidden = true;
       await boot();
     }
+    if (document.documentElement.hasAttribute("data-panel-open")) return;
     if (rulesByKeyboard && back) back.focus({ preventScroll: true });
     else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
   });
@@ -7412,7 +7395,7 @@ function flashPrompt(line) {
 }
 function toldLongText(name, out) {
   if (name === "restart-paragraph") {
-    if (out === "refused") toast("Confidence mode is on, so there is no going back to the start of the paragraph. Turn it off in Settings to use Restart paragraph.");
+    if (out === "refused") toast("Backspace is limited, so there is no going back to the start of the paragraph. Set Backspace to Allowed in Settings to use Restart paragraph.");
     else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
     else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
     return;

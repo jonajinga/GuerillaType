@@ -20,6 +20,16 @@
        publisher, Account card) and, when the Pages Function has put the
        profile in the page, makes no request to the API at all.
 
+   Since the quiet redesign (plans/quiet.md, the profiles board, P1 to
+   P4) the switch and its parts are on a page of their own,
+   /you/page/, and the list of what is published is behind that page's
+   information button. The profile itself is a centered header with
+   four figures and short grouped lists: the verified runs on the page,
+   and the whole table of bests (where the browser's own are, each
+   labelled), the calendar, every achievement and the books one level
+   down, in dialogs. A visitor who is not signed in sees Follow, a link
+   to Sign in, and still sends the API nothing.
+
    Both builds:
      A. lib/og/u-meta.js in Node (the preview strings and the path rule),
         and src/_routes.json (the Function is routed, and Cloudflare will
@@ -32,7 +42,8 @@
    the real Worker (`wrangler dev`, local D1 and R2 in a throwaway
    directory), signs in by email with the local Worker's dev link, and
    drives the real pages against it:
-     B. The Account card: off by default, the sentence, nothing sent.
+     B. Your public page: off by default, the list of what it shows,
+        nothing sent.
      C. Turning it on: one PUT, carrying only the listed keys; the link.
      D. The API's GET /u/<handle> holds the numbers the profile has.
      E. The page, served the way production serves it: the real
@@ -377,13 +388,16 @@ try {
   }, [seededProfile()]);
   const expected = buildSummary(seededProfile(), now);
 
+  /* Your public page (the switch was on the Account card of Settings). */
   const openSettings = async () => {
-    await page.goto(B + "/settings/", { waitUntil: "load" });
-    await page.waitForSelector("#account-card");
+    await page.goto(B + "/you/page/", { waitUntil: "load" });
+    await page.waitForSelector("[data-account-root]");
     await page.waitForTimeout(500);
   };
   async function signIn(email) {
-    await openSettings();
+    await page.goto(B + "/you/account/", { waitUntil: "load" });
+    await page.waitForSelector("[data-account-root]");
+    await page.waitForTimeout(500);
     await page.fill("#signin-email", email);
     const [res] = await Promise.all([
       page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),
@@ -392,16 +406,17 @@ try {
     const body = await res.json();
     await page.goto(body.devLink, { waitUntil: "load" });
     await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
-    await page.waitForSelector("#account-card");
+    await page.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+    await openSettings();
   }
   const pubState = () => page.evaluate(() => ({
     checked: document.getElementById("account-public-toggle").checked,
     disabled: document.getElementById("account-public-toggle").disabled,
     linkShown: !document.getElementById("account-public-link").hidden,
     href: document.getElementById("account-public-href").getAttribute("href"),
-    text: document.getElementById("account-public-what").textContent,
+    text: document.getElementById("account-public-what").textContent.replace(/\s+/g, " "),
     status: document.getElementById("account-public-status").hidden ? "" : document.getElementById("account-public-status").textContent,
-    handle: document.getElementById("account-handle").textContent,
+    handle: ((JSON.parse(localStorage.getItem("tt:session.v1") || "null") || {}).user || {}).handle || "",
   }));
   const waitEnabled = () => page.waitForFunction(() => !document.getElementById("account-public-toggle").disabled, null, { timeout: 15000 });
 
@@ -415,8 +430,9 @@ try {
   const handle = st.handle;
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
   chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
-  chk(/level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have\. Under Show on my page you choose the rest: your best wpm and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first; the books you typed in, your achievements and your favorites, each off until you choose it/.test(st.text)
-    && /no profile name, no email, no text you typed/.test(st.text), "the sentence beside it says exactly what would be published");
+  chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
+    && /Your best speed and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first\. The books you typed in, your achievements and your favorites, each off until you choose it\./.test(st.text)
+    && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what would be published");
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   const pre = await fetch(`${API}/u/${handle}`);
@@ -429,7 +445,7 @@ try {
   apiCalls = [];
   const [putRes] = await Promise.all([
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
-    page.click("label.toggle:has(#account-public-toggle)"),
+    page.click("label:has(#account-public-toggle)"),
   ]);
   chk(putRes.status() === 200, "one PUT /me/public, accepted", putRes.status());
   const putBody = JSON.parse(putRes.request().postData() || "{}");
@@ -516,7 +532,13 @@ try {
       streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
-      badges: [...document.querySelectorAll("#u-badges li")].map((li) => li.textContent),
+      badges: [...document.querySelectorAll("#u-badges [data-badge]")].map((li) => li.textContent),
+      /* On the page itself: the verified runs only, and Follow. */
+      short: [...document.querySelectorAll("#u-verified > li[data-key]")].map((li) => ({ key: li.dataset.key, speed: li.querySelector(".u-run__speed strong").textContent, watch: !!li.querySelector(".u-bests__watch") })),
+      best: q('[data-u="best"]').textContent, bestVerified: !q('[data-u="best-verified"]').hidden,
+      follow: (() => { const a = q("#u-follow-signin"); return { shown: !!a && a.offsetParent !== null, href: a && a.getAttribute("href"), button: !q("#u-follow").hidden }; })(),
+      bars: document.querySelectorAll("#u-weeks .u-weeks__bar").length, barsOn: document.querySelectorAll("#u-weeks .u-weeks__bar:not([data-empty])").length,
+      disc: q("#u-disc").textContent,
       rows,
       cells: [...document.querySelectorAll("#u-activity .contrib__cell")].filter((c) => c.getAttribute("data-level") !== "0").map((c) => c.getAttribute("data-iso") + ":" + c.getAttribute("data-level")),
       sum: q("#u-activity-sum").textContent,
@@ -526,9 +548,14 @@ try {
   });
   let v = await view();
   chk(v.handle === handle, "the handle", v.handle);
-  chk(v.level === "13" && v.xp === "7,400" && v.streak === "3d" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(v.disc === handle[0], "the disc holds the first letter of the handle (P4)", v.disc);
+  chk(v.follow.shown && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Follow, a link to Sign in (P3)", JSON.stringify(v.follow));
+  chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "89", "the page lists the verified run, and only it", JSON.stringify(v.short));
+  chk(v.best === "89" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
+  chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
   chk(v.into === "on QWERTY (US)", "the layout the level is on", v.into);
-  chk(/As recorded in the owner.s browser/.test(v.selfLabel), "and those four are labelled as recorded in the owner's browser", v.selfLabel);
+  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, XP, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
   chk(row("verified", "time-60") && row("verified", "time-60").wpm === "89" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
@@ -537,7 +564,7 @@ try {
   chk(row("self", "time:15") && row("self", "words:50") && v.rows.length === 4, "every published best has a row, and nothing else does", v.rows.map((r) => r.kind + ":" + r.key).join(" "));
   chk(v.rows.filter((r) => r.kind === "self").every((r) => !/Verified/.test(r.label)) && v.rows.filter((r) => r.kind === "verified").every((r) => !/browser/.test(r.label)), "the two labels are never mixed up");
   chk(JSON.stringify(v.cells.sort()) === JSON.stringify([`${day(-2)}:4`, `${day(-1)}:1`, `${day(0)}:2`].sort()), "the calendar shades exactly the published days, by session count", v.cells.join(" "));
-  chk(/10 tests on 3 days in the last year/.test(v.sum), "and sums them", v.sum);
+  chk(v.sum === "3 days, 10 runs", "and sums them", v.sum);
   chk(!v.text.includes(SECRET_NAME) && !/@example\.com/.test(v.text), "the page shows no profile name and no email");
   chk(vApi.length === 0, "the visitor's browser made NO request to the API: the profile came in the page", vApi.map((c) => c.path).join(" "));
   chk(vJs.length === 0, "and loaded no sync engine, publisher or Account card", vJs.join(" "));
@@ -612,14 +639,22 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"activity":true,"library":false,"achievements":false,"favorites":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === '{"records":true,"activity":true,"achievements":false,"favorites":false,"library":false}', "best runs and activity start on, the rest off", JSON.stringify(partsAt));
+  /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
-  await Promise.all([putNext(), page.check('[data-pub-part="achievements"]')]);
+  await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
   const firstAch = await page.evaluate(() => (document.querySelector('[data-pub-pin="0"] option:nth-child(2)') || {}).value || "");
+  /* The pins and the favorites are rows that open a picker. */
+  await page.click('[data-opens="page-pins"]');
   await Promise.all([putNext(), page.selectOption('[data-pub-pin="0"]', firstAch)]);
-  await Promise.all([putNext(), page.check('[data-pub-part="favorites"]')]);
+  await page.click("#page-pins [data-closes]");
+  chk((await page.textContent("[data-pins-count]")) === "1", "the Pinned achievements row says how many are pinned");
+  await Promise.all([putNext(), page.click('label:has([data-pub-part="favorites"])')]);
+  await page.click('[data-opens="page-favs"]');
   await Promise.all([putNext(), page.selectOption('[data-pub-fav="layout"]', "dvorak")]);
-  const [lastPut] = await Promise.all([putNext(), page.uncheck('[data-pub-part="activity"]')]);
+  await page.click("#page-favs [data-closes]");
+  chk((await page.textContent("[data-favs-count]")) === "1 chosen", "and the Favorites row how many are chosen");
+  const [lastPut] = await Promise.all([putNext(), page.click('label:has([data-pub-part="activity"])')]);
   const sent = JSON.parse(lastPut.request().postData() || "{}").summary || {};
   chk(sent.show && sent.show.achievements && sent.show.favorites && !sent.show.activity && JSON.stringify(sent.activity) === "{}", "the summary says which parts show, and carries no activity once it is off", JSON.stringify(sent.show));
   chk(Array.isArray(sent.ach) && sent.ach.length === 3 && JSON.stringify(sent.pinned) === JSON.stringify([firstAch]) && sent.fav && sent.fav.layout === "dvorak", "the achievements by id, the pin and the favorite layout", JSON.stringify({ ach: sent.ach, pinned: sent.pinned, fav: sent.fav }));
@@ -637,10 +672,10 @@ try {
     badges: document.querySelectorAll("#u-ach .u-badge").length,
     fav: document.getElementById("u-fav").textContent,
   }));
-  chk(JSON.stringify(seen.parts) === '{"records":true,"activity":false,"favorites":true,"achievements":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"records":true,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */
-  chk(seen.pinned.length === 1 && seen.badges === 1, "the pinned achievement first, then the other real one as a badge; an unknown id is left out", JSON.stringify(seen));
+  chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
   chk(/Keyboard layout\s*Dvorak/.test(seen.fav), "the favorite layout, by its name", seen.fav);
   await v2.close();
 
@@ -652,7 +687,7 @@ try {
   chk((await pubState()).checked, "on a fresh visit the card reads the switch from the server: on");
   const [delRes] = await Promise.all([
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "DELETE", { timeout: 15000 }),
-    page.click("label.toggle:has(#account-public-toggle)"),
+    page.click("label:has(#account-public-toggle)"),
   ]);
   chk(delRes.status() === 200, "one DELETE /me/public", delRes.status());
   await page.waitForTimeout(400);
@@ -680,11 +715,17 @@ try {
   await waitEnabled();
   await Promise.all([
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
-    page.click("label.toggle:has(#account-public-toggle)"),
+    page.click("label:has(#account-public-toggle)"),
   ]);
   chk((await statusOf(`${API}/u/${handle}`)) === 200, "turned on again, the page is back");
+  /* New handle is on Account; the link is on Your public page. */
+  await page.goto(B + "/you/account/", { waitUntil: "load" });
+  await page.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
   await page.click("#account-reroll");
-  await page.waitForFunction((old) => document.getElementById("account-handle").textContent !== old, handle, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction((old) => { const t = document.getElementById("account-handle").textContent; return !!t && t !== old; }, handle, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  await openSettings();
+  await waitEnabled();
   await page.waitForTimeout(400);
   st = await pubState();
   chk(st.handle !== handle && st.href === `/u/${st.handle}` && st.checked, "the card links to the new address", `${handle} -> ${st.href}`);

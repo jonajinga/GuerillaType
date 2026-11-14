@@ -7,11 +7,19 @@
    so it is checked as hard as the ON build, not treated as "nothing to
    test".
 
+   The account has pages of its own under You since the quiet redesign
+   (plans/quiet.md, the profiles board): /you/account/ is the sign-in
+   page and the account, and Passkeys is one level down from it, at
+   /you/account/passkeys/. Every control kept the id it had on the
+   Account card of Settings, and this gate drives them where they are
+   now. Settings keeps a short Account group that leads there.
+
    This gate reads the built settings page to see which build it is
    looking at, says so, and runs the matching half:
 
    OFF (the default build):
-     A. No page carries the API tag, the Account card or the menu line.
+     A. No page carries the API tag, the Account group or the menu line,
+        and none of the You pages is built.
      B. A browsing session requests no account code and nothing that
         looks like the API. "Accounts are off" has to mean the bytes are
         not there, not merely hidden.
@@ -86,7 +94,9 @@ const apiOf = (html) => {
 };
 const settingsHtml = readFileSync(SETTINGS, "utf8");
 const API = apiOf(settingsHtml);
-const PAGES = ["/", "/practice/", "/settings/", "/stats/", "/lessons/", "/r/"];
+const PAGES = ["/", "/practice/", "/settings/", "/stats/", "/lessons/", "/r/", "/menu/you/"];
+/* With accounts on, the account's own pages too: signed out, they ask the API nothing. */
+const YOU_PAGES = ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/page/"];
 
 /* Is this URL the account API, or shaped like a call to it? */
 const looksLikeApi = (u) => {
@@ -113,7 +123,10 @@ if (!API) {
     const html = await fetchText(p);
     chk(html.length > 500, `${p} was fetched`, `${html.length} bytes`);
     chk(!/gt-api/i.test(html), `${p} carries no API tag`);
-    chk(!/account-card|data-account-line|signin-google|account-panel/i.test(html), `${p} carries no account markup`);
+    chk(!/account-card|data-account-line|data-account-root|data-you-head|signin-google|account-panel|you-boot/i.test(html), `${p} carries no account markup`);
+  }
+  for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/page/"]) {
+    chk((await fetch(B + p)).status === 404, `${p} is not built`);
   }
 
   console.log("\n## B. A browsing session loads no account code and calls nothing API-shaped");
@@ -216,15 +229,23 @@ try {
   const cardState = () => page.evaluate(() => ({
     signedIn: !document.getElementById("account-signed-in").hidden,
     signedOut: !document.getElementById("account-signed-out").hidden,
-    handle: document.getElementById("account-handle").textContent,
-    email: document.getElementById("account-email").textContent,
-    providers: document.getElementById("account-providers").textContent,
+    /* The handle is on Account; the Passkeys page has none. */
+    handle: (document.getElementById("account-handle") || {}).textContent || "",
+    /* The sign-in methods are rows, each In use or Not in use. */
+    providers: [...document.querySelectorAll("#account-providers [data-provider]")].filter((r) => r.querySelector("[data-provider-state]").textContent === "In use").map((r) => r.querySelector(".glist__label").textContent).join(", "),
+    text: document.querySelector("[data-account-root]").innerText,
     error: document.getElementById("account-error").hidden ? "" : document.getElementById("account-error").textContent,
     status: document.getElementById("account-status").hidden ? "" : document.getElementById("account-status").textContent,
   }));
+  /* The account's page (it was the Account card on Settings). */
   const openSettings = async () => {
-    await page.goto(B + "/settings/", { waitUntil: "load" });
-    await page.waitForSelector("#account-card");
+    await page.goto(B + "/you/account/", { waitUntil: "load" });
+    await page.waitForSelector("[data-account-root]");
+    await page.waitForTimeout(600);
+  };
+  const openPasskeys = async () => {
+    await page.goto(B + "/you/account/passkeys/", { waitUntil: "load" });
+    await page.waitForSelector("[data-account-root]");
     await page.waitForTimeout(600);
   };
 
@@ -232,7 +253,7 @@ try {
   console.log("\n## C. An anonymous visitor's browser never contacts the API");
   let moduleLoaded = false;
   page.on("request", (r) => { if (/\/assets\/js\/account\.js/.test(r.url())) moduleLoaded = true; });
-  for (const p of PAGES) {
+  for (const p of [...PAGES, ...YOU_PAGES]) {
     await page.goto(B + p, { waitUntil: "load" });
     await page.waitForTimeout(700);
   }
@@ -240,7 +261,7 @@ try {
   chk(apiRequests.length === 0, "and no request went to the API from any page", apiRequests.join(", "));
   // A marker somebody typed by hand costs exactly one request, which is refused.
   apiRequests = [];
-  await page.goto(B + "/settings/?auth=ok", { waitUntil: "load" });
+  await page.goto(B + "/you/account/?auth=ok", { waitUntil: "load" });
   await page.waitForTimeout(900);
   chk(apiRequests.length === 1 && apiRequests[0] === "GET /auth/me", "a hand-typed ?auth=ok costs one refused request and nothing else", apiRequests.join(", "));
   chk(!(new URL(page.url()).searchParams.has("auth")), "and the marker is stripped from the address", page.url());
@@ -262,8 +283,8 @@ try {
     await page.waitForTimeout(500);
     await page.unroute("**/auth/login**");
     const u = target ? new URL(target) : null;
-    chk(!!u && u.origin === apiUrl.origin && u.pathname === "/auth/login" && u.searchParams.get("provider") === provider && u.searchParams.get("redirect") === "/settings/",
-      `${provider}: /auth/login?provider=${provider}&redirect=/settings/ on the API`, target || "no navigation");
+    chk(!!u && u.origin === apiUrl.origin && u.pathname === "/auth/login" && u.searchParams.get("provider") === provider && u.searchParams.get("redirect") === "/you/account/",
+      `${provider}: /auth/login?provider=${provider}&redirect=/you/account/ on the API`, target || "no navigation");
   }
 
   /* ---- E ---- */
@@ -283,7 +304,7 @@ try {
   async function follow(link) {
     await page.goto(link, { waitUntil: "load" });
     await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
-    await page.waitForSelector("#account-card");
+    await page.waitForSelector("[data-account-root]");
     await page.waitForTimeout(900);
   }
 
@@ -315,8 +336,8 @@ try {
   await follow(asked.devLink);
   st = await cardState();
   chk(st.signedIn && HANDLE.test(st.handle), "pressing the button signs in, and the name shown is a generated handle", st.handle);
-  chk(st.email === EMAIL, "the card shows the address", st.email);
-  chk(/emailed link/.test(st.providers), "and how this account signs in", st.providers);
+  chk(!st.text.includes(EMAIL) && !/@/.test(st.text), "the page shows no email address", st.text.replace(/\s+/g, " ").slice(0, 120));
+  chk(st.providers === "Email link", "and says how this account signs in: the email link is in use, Google and GitHub are not", st.providers);
   chk(/signed in/i.test(st.status), "the page says so", st.status);
   chk(!new URL(page.url()).search, "the address bar carries no marker", page.url());
   const firstHandle = st.handle;
@@ -338,6 +359,24 @@ try {
   chk(navLine.length === 2 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle)) && navLine.some((l) => l.inPanel && l.visible), "the You panel and the phone menu say who is signed in", JSON.stringify(navLine));
   await page.keyboard.press("Escape");
 
+  /* The You page: who you are, then the rows to the account's pages. */
+  const youPage = async () => {
+    await page.goto(B + "/menu/you/", { waitUntil: "load" });
+    await page.waitForTimeout(700);
+    return page.evaluate(() => {
+      const vis = (e) => !!e && e.offsetParent !== null;
+      const h = document.querySelector("[data-you-head]");
+      return {
+        head: vis(h), disc: h.querySelector("[data-you-disc]").textContent, handle: h.querySelector("[data-you-handle]").textContent,
+        signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
+        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/")).join(),
+      };
+    });
+  };
+  let you = await youPage();
+  chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/friends/,/you/page/,/you/account/", "and lists Friends, Your public page and Account, with no Sign in row", JSON.stringify(you));
+
   await openSettings();
   st = await cardState();
   chk(st.signedIn && st.handle === firstHandle, "the session survives a reload");
@@ -346,10 +385,11 @@ try {
   console.log("\n## F. A link works once");
   await page.goto(asked.devLink, { waitUntil: "load" });
   await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
-  await page.waitForSelector("#account-card");
+  /* The account service sends the reason to /settings/, which sends it on to the sign-in page. */
+  await page.waitForSelector("[data-account-root]", { timeout: 15000 });
   await page.waitForTimeout(700);
   st = await cardState();
-  chk(/expired or was already used/.test(st.error), "the second use is refused, and the page explains", st.error);
+  chk(new URL(page.url()).pathname === "/you/account/" && /expired or was already used/.test(st.error), "the second use is refused, and the sign-in page explains", `${page.url()} ${st.error}`);
   chk(!new URL(page.url()).search, "the reason is stripped from the address so a refresh does not replay it", page.url());
   chk(st.signedIn && st.handle === firstHandle, "the existing session is not disturbed");
 
@@ -366,24 +406,27 @@ try {
       rows: [...document.querySelectorAll("#passkeys-list li")].map((li) => li.textContent.trim()),
       add: (() => { const b = document.getElementById("passkey-add"); return !!b && b.offsetParent !== null && !b.disabled; })(),
       signIn: (() => { const b = document.getElementById("signin-passkey"); return !!b && b.offsetParent !== null; })(),
-      about: document.getElementById("passkeys-about").textContent,
+      about: document.getElementById("passkeys-about").textContent.replace(/\s+/g, " "),
     }));
-    await openSettings();
+    await openPasskeys();
     await page.waitForFunction(() => /^No passkeys yet\.$/.test(document.getElementById("passkeys-status").textContent), null, { timeout: 10000 }).catch(() => {});
     let k = await pk();
     chk(k.status === "No passkeys yet." && k.rows.length === 0 && k.add, "signed in, the card says there are no passkeys and offers Add a passkey", JSON.stringify(k).slice(0, 200));
     const workerMax = Number((readFileSync(join(ROOT, "workers", "api", "src", "auth", "passkey.ts"), "utf8").match(/MAX_PASSKEYS = (\d+)/) || [])[1]);
-    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /keeps only its id and public key, a name taken from your browser, and the dates it was added and last used/.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
+    chk(workerMax > 0 && k.about.includes(`An account holds up to ${workerMax}.`) && /Its id and public key, a name taken from your browser, and the dates it was added and last used\./.test(k.about), "the card says what is kept, and the limit the account service holds", String(workerMax));
     await page.click("#passkey-add");
     await page.waitForFunction(() => document.querySelectorAll("#passkeys-list li").length === 1, null, { timeout: 15000 }).catch(() => {});
     k = await pk();
     st = await cardState();
-    chk(k.rows.length === 1 && /^Chrome on Linux · added [A-Z][a-z]+ \d{1,2}, \d{4} · not used yet\s+Remove$/.test(k.rows[0]) && k.status === `1 of ${workerMax} passkeys.`, "Add a passkey lists it, named from the browser, with the day it was added", `${k.status} | ${k.rows[0]}`);
+    chk(k.rows.length === 1 && /^Chrome on Linux\s*Added [A-Z][a-z]+ \d{1,2}, \d{4} · not used yet\s*Remove$/.test(k.rows[0]) && k.status === `1 of ${workerMax} passkeys.`, "Add a passkey lists it, named from the browser, with the day it was added", `${k.status} | ${k.rows[0]}`);
     chk(/passkey is added/.test(st.status), "and the page says so", st.status);
+    await openSettings();
+    const count = await page.evaluate(() => document.querySelector("#account-passkeys [data-passkey-count]").textContent);
+    chk(count === "1", "on Account, the Passkeys row says how many there are", count);
     await page.click("#signout");
     await page.waitForTimeout(500);
-    k = await pk();
-    chk((await cardState()).signedOut && k.signIn, "signed out, the card offers Sign in with a passkey");
+    const signIn = await page.evaluate(() => { const b = document.getElementById("signin-passkey"); return !!b && b.offsetParent !== null; });
+    chk((await cardState()).signedOut && signIn, "signed out, the sign-in page offers Sign in with a passkey");
     apiRequests = [];
     await page.click("#signin-passkey");
     await page.waitForFunction(() => !document.getElementById("account-signed-in").hidden, null, { timeout: 15000 }).catch(() => {});
@@ -393,6 +436,7 @@ try {
     chk(apiRequests.slice(0, 3).join(", ") === "POST /auth/passkey/options, POST /auth/passkey, GET /auth/me", "by three requests: the challenge, the answer, and who this is", apiRequests.slice(0, 5).join(", "));
     const sess2 = (await ctx.cookies(API)).find((c) => c.name === "gt_session");
     chk(!!sess2 && sess2.httpOnly && sess2.sameSite === "Lax", "the session is the same HttpOnly cookie as any other sign-in");
+    await openPasskeys();
     await page.waitForFunction(() => /last used/.test(document.getElementById("passkeys-list").textContent), null, { timeout: 10000 }).catch(() => {});
     k = await pk();
     chk(k.rows.length === 1 && /· last used [A-Z][a-z]+ \d{1,2}, \d{4}/.test(k.rows[0]), "the list says when it was last used", k.rows[0]);
@@ -411,6 +455,7 @@ try {
 
   /* ---- G ---- */
   console.log("\n## G. New handle, sign out, sign out everywhere, delete");
+  await openSettings();
   await page.click("#account-reroll");
   await page.waitForFunction((old) => document.getElementById("account-handle").textContent !== old, firstHandle, { timeout: 10000 }).catch(() => {});
   st = await cardState();
@@ -426,6 +471,9 @@ try {
   apiRequests = [];
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
+  you = await youPage();
+  chk(!you.head && you.signin === "Sign in Optional /you/account/" && you.rows === "" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows, and asks the API nothing", JSON.stringify(you));
+  await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));
 
@@ -501,13 +549,14 @@ try {
       if (path === "/me/public") return ok({ public: false });
       if (path === "/friends") return ok({ following: [], followers: [] });
       if (path === "/blocks") return ok({ blocked: [] });
+      if (path === "/auth/passkeys") return ok({ passkeys: [], max: 10 });
       if (path === "/auth/logout") return ok({ ok: true });
       return route.fulfill({ status: 404, headers: cors, body: "{}" });
     });
     // Two profiles with work in them, never in this account: two questions.
     // A visit stores no profile until the first save, so the page's
     // Default is stored first, as any first save would.
-    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.goto(B + "/you/account/", { waitUntil: "load" });
     await storeDefault(mp);
     await mp.evaluate((user) => {
       const ps = JSON.parse(localStorage.getItem("tt:profiles"));
@@ -527,7 +576,7 @@ try {
       await mp.waitForFunction(() => !/Syncing|Checking/.test(document.getElementById("sync-status").textContent), null, { timeout: 10000 }).catch(() => {});
       await mp.waitForTimeout(300);
     };
-    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.goto(B + "/you/account/", { waitUntil: "load" });
     await mp.waitForFunction(() => document.querySelectorAll("#sync-asks li").length === 2, null, { timeout: 10000 }).catch(() => {});
     await settle();
     chk((await asks()).length === 2, "both profiles are asked about", JSON.stringify(await asks()));
@@ -565,12 +614,12 @@ try {
     await mp.keyboard.press("Enter");
     await mp.waitForFunction(() => !document.getElementById("account-signed-out").hidden, null, { timeout: 10000 }).catch(() => {});
     await mp.waitForTimeout(200);
-    chk((await focusIs()).startsWith("#account-title"), "after Sign out, focus is on the card's heading, not the page", await focusIs());
+    chk((await focusIs()).startsWith("#you-title"), "after Sign out, focus is on the page's heading, not lost", await focusIs());
 
     // The sync code cannot be fetched.
     await mp.evaluate((user) => localStorage.setItem("tt:session.v1", JSON.stringify({ user, expiresAt: new Date(Date.now() + 86400000).toISOString(), lastVerifiedAt: new Date().toISOString() })), USER);
     await mp.route("**/assets/js/sync/engine.js*", (route) => route.abort());
-    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.goto(B + "/you/account/", { waitUntil: "load" });
     await mp.waitForTimeout(1500);
     const stuck = await mp.evaluate(() => document.getElementById("sync-status").textContent);
     chk(/could not start/.test(stuck) && !/Checking/.test(stuck), "when the sync code cannot be loaded, the card says so instead of 'Checking your account...' for ever", stuck);

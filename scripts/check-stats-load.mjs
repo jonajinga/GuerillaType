@@ -177,11 +177,16 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const q = await page(phone);
   await q.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await q.waitForTimeout(400);
-  await q.click("[data-you-tab]");
+  /* The You tab is a link to the You page (plans/quiet.md, decision
+     6); its Stats row opens Stats over that page. */
+  await Promise.all([q.waitForURL(/\/menu\/you\/$/, { timeout: 15000 }), q.click("[data-you-tab]")]);
+  await q.waitForLoadState("domcontentloaded");
+  await q.waitForTimeout(400);
+  await q.click('main a.glist__row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
   const v = await look(q);
-  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar", JSON.stringify(v));
+  chk(v.inDialog && whole(v, runs + 1), "on a phone, the You tab in the bottom bar and its Stats row", JSON.stringify(v));
   await phone.close();
 }
 
@@ -225,7 +230,7 @@ console.log("\nC. a part that never arrives, or throws");
   const c = await context({ storageState: state });
   const q = await page(c);
   let block = true;
-  await q.route("**/assets/js/stats/viz-per-key-d3.js*", (route) => (block ? route.abort("connectionreset") : route.continue()));
+  await q.route("**/assets/js/stats/viz-month.js*", (route) => (block ? route.abort("connectionreset") : route.continue()));
   /* Games (stats/games-view.js, since 8 November 2026) is a part too. */
   await q.route("**/assets/js/stats/games-view.js*", (route) => (block ? route.abort("connectionreset") : route.continue()));
   await q.route("**/assets/js/stats/viz-key-strip.js*", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "export function renderKeyStrip() { throw new Error('a part that meets data it does not expect'); }" }));
@@ -238,12 +243,12 @@ console.log("\nC. a part that never arrives, or throws");
   chk(whole(others, runs + 1), "the rest of Stats shows", JSON.stringify(v));
   const notes = await q.evaluate(() => [...document.querySelectorAll("#gt-panel [data-part-error]")].map((e) => ({ text: e.textContent, section: (e.closest("section") || {}).id, button: !!e.querySelector("button") })));
   chk(notes.length === 3 && notes.every((n) => /^This part of Stats could not be drawn\. Try again$/.test(n.text) && n.button) && notes.some((n) => n.section === "game-stats"), "each part that failed says so in its own section, with Try again, Games among them", JSON.stringify(notes));
-  const perkeyNote = await q.evaluate(() => { const svg = document.querySelector("#gt-panel #perkey-svg"); const sec = svg && svg.closest(".stats-section, .stats-category"); return !!(sec && sec.querySelector("[data-part-error]")); });
+  const perkeyNote = await q.evaluate(() => { const svg = document.querySelector("#gt-panel #contrib-month"); const sec = svg && svg.closest(".stats-section, .stats-category"); return !!(sec && sec.querySelector("[data-part-error]")); });
   chk(perkeyNote, "the note is beside the chart that is missing");
   block = false;
-  await q.evaluate(() => { const svg = document.querySelector("#gt-panel #perkey-svg"); const sec = svg.closest(".stats-section, .stats-category"); sec.querySelector("[data-part-error] button").click(); });
-  await q.waitForFunction(() => { const svg = document.querySelector("#gt-panel #perkey-svg"); return svg && svg.childElementCount > 0; }, null, { timeout: 15000 }).catch(() => {});
-  const after = await q.evaluate(() => { const svg = document.querySelector("#gt-panel #perkey-svg"); const sec = svg.closest(".stats-section, .stats-category"); return { drawn: svg.childElementCount, note: !!sec.querySelector("[data-part-error]") }; });
+  await q.evaluate(() => { const svg = document.querySelector("#gt-panel #contrib-month"); const sec = svg.closest(".stats-section, .stats-category"); sec.querySelector("[data-part-error] button").click(); });
+  await q.waitForFunction(() => { const svg = document.querySelector("#gt-panel #contrib-month"); return svg && svg.childElementCount > 0; }, null, { timeout: 15000 }).catch(() => {});
+  const after = await q.evaluate(() => { const svg = document.querySelector("#gt-panel #contrib-month"); const sec = svg.closest(".stats-section, .stats-category"); return { drawn: svg.childElementCount, note: !!sec.querySelector("[data-part-error]") }; });
   chk(after.drawn > 0 && !after.note, "Try again draws it once its code arrives, under a new address", JSON.stringify(after));
   await q.evaluate(() => document.querySelector("#gt-panel #game-stats [data-part-error] button").click());
   await q.waitForFunction(() => /No games yet/.test((document.querySelector("#gt-panel #game-stats-root") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});

@@ -22,7 +22,8 @@
         practice page, a lesson, a book and the home page, the header's
         Settings button and its You menu's Stats (the owner's request of
         7 November 2026 put both at the top right, Settings as a button
-        of its own), the Settings row of a test's More menu, the site search, Alt+S; on a phone the menu and the You tab; the
+        of its own), the Settings row of a test's More menu, the site search, Alt+S; on a phone the menu's Settings row (the You tab is a
+        link to the You page since the quiet redesign, decision 6); the
         results card's View stats. The page underneath is the same
         document (a mark left on it survives), at the same address
         once the dialog closes.
@@ -171,8 +172,7 @@ const WAYS = {
     return "settings";
   },
   async altS(p) { await p.keyboard.press("Alt+s"); return "stats"; },
-  async phoneMenuSettings(p) { await p.click("[data-menu-open][data-tab='menu']"); await p.click('#phone-menu a[href="/settings/"]'); return "settings"; },
-  async phoneYouTab(p) { await p.click("[data-you-tab]"); return "stats"; },
+  async phoneMenuSettings(p) { await p.click("#header-menu"); await p.click('#phone-menu a[href="/settings/"]'); return "settings"; },
 };
 
 /* ── A. every way in, on four pages ─────────────────────────────────── */
@@ -205,8 +205,7 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
   for (const vw of [{ width: 390, height: 844 }, { width: 320, height: 640 }]) {
     const { ctx, p } = await open(url, vw);
     const before = (await state(p)).address;
-    for (const way of ["phoneMenuSettings", "phoneYouTab"]) {
-      if (way === "phoneYouTab" && vw.height < 700) continue;
+    for (const way of ["phoneMenuSettings"]) {
       try {
         const kind = await WAYS[way](p);
         await ready(p, kind);
@@ -235,11 +234,11 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
   chk(s.open && s.kind === "stats" && s.mark === 7 && runs === "1", "the results card's View stats opens Stats over the card, with the run in it", `${JSON.stringify(s)} runs=${runs}`);
   /* Charts drawn to the width of their boxes, measured with the dialog showing. */
   const chart = await p.evaluate(() => {
-    const svg = document.querySelector("#gt-panel #trend-svg");
+    const svg = document.querySelector("#gt-panel #summary-svg");
     const box = svg && svg.parentElement;
     return svg ? { w: svg.getBoundingClientRect().width, box: box.getBoundingClientRect().width } : null;
   });
-  chk(!!chart && chart.w > 200 && Math.abs(chart.w - chart.box) < 40, "Stats draws its trend chart to the width of its box", JSON.stringify(chart));
+  chk(!!chart && chart.w > 200 && Math.abs(chart.w - chart.box) < 40, "Stats draws its speed chart to the width of its box", JSON.stringify(chart));
   await closeWith(p, "x");
   const t = await state(p);
   const card = await p.evaluate(() => !document.getElementById("tt-results").hidden && document.getElementById("tt-stage").dataset.state);
@@ -321,18 +320,17 @@ console.log("\nC. links to a part open there, with focus there");
   await ctx.close();
 }
 
-/* With accounts on, the You menu's Account goes to the Account card,
-   which is wired in the dialog as on the page. */
+/* With accounts on, the You menu's Account goes to the account's own
+   page, /you/account/ (it was the Account card of Settings until the
+   quiet redesign): a page, not a dialog over this one, and wired. */
 {
   const { ctx, p } = await open("/practice/");
   if (await p.$('meta[name="gt-api"]')) {
     await p.click("#section-button-you");
-    await p.click('.section-panel a.section-panel__link[href="/settings/#account-card"]');
-    await ready(p, "settings");
+    await Promise.all([p.waitForURL((u) => u.pathname === "/you/account/", { timeout: 15000 }), p.click('.section-panel a.section-panel__link[href="/you/account/"]')]);
     await p.waitForFunction(() => { const a = document.getElementById("account-signed-out"), b = document.getElementById("account-signed-in"); return a && b && (a.hidden !== b.hidden); }, null, { timeout: 8000 }).catch(() => {});
-    const s = await p.evaluate(() => ({ hash: location.hash, focusIn: !!(document.activeElement && document.activeElement.closest("#account-card, #account")), painted: !document.getElementById("account-signed-out").hidden || !document.getElementById("account-signed-in").hidden }));
-    chk(s.hash === "#account-card" && s.focusIn && s.painted, "accounts on: Account opens Settings at the Account card, wired", JSON.stringify(s));
-    await closeWith(p, "esc");
+    const s = await p.evaluate(() => ({ path: location.pathname, dialog: !!document.querySelector("dialog[open]"), painted: !document.getElementById("account-signed-out").hidden || !document.getElementById("account-signed-in").hidden }));
+    chk(s.path === "/you/account/" && !s.dialog && s.painted, "accounts on: Account opens the account's page, wired", JSON.stringify(s));
   }
   await ctx.close();
 }

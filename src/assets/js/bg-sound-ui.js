@@ -59,7 +59,16 @@ const ss = {
   set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
   del(k) { try { sessionStorage.removeItem(k); } catch {} },
 };
-const prefs = () => bgPrefsOf(((getActive() || {}).preferences) || {});
+/* The person's choice, whatever the Sound switch says: what the list in
+   Settings shows. */
+const chosenPrefs = () => bgPrefsOf(((getActive() || {}).preferences) || {});
+/* What plays. With the Sound switch off (util/sound-switch.js, the
+   preference soundMuted) that is nothing, and the choice is kept. */
+const prefs = () => {
+  const raw = ((getActive() || {}).preferences) || {};
+  const p = bgPrefsOf(raw);
+  return raw.soundMuted === true ? { ...p, sound: "off" } : p;
+};
 
 /* The first paint's copy of the choice, and the page's flag for it. */
 function mirror(sound) {
@@ -428,7 +437,7 @@ export function mountSettingsBg({ save, signal } = {}) {
   const o = signal ? { signal } : {};
   const sync = () => {
     const p = prefs();
-    sel.value = p.sound;
+    sel.value = chosenPrefs().sound;
     if (vol) vol.value = String(Math.round(p.volume * 100));
     if (vol) vol.setAttribute("aria-valuetext", `${vol.value}%`);
     if (out) out.textContent = `${Math.round(p.volume * 100)}%`;

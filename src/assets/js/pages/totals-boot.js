@@ -1,8 +1,8 @@
 /* The site totals page (src/totals.njk): the numbers from GET /totals on
    the account service (workers/api, src/totals; engine/site-totals.js).
    Every place is in the markup already, so filling it moves nothing. A
-   figure the service leaves out (fewer than ten runs) reads "Too few", and
-   a note under the table says why. */
+   figure the service leaves out (fewer than ten runs) reads "Too few";
+   the guide says why. */
 
 const root = document.querySelector("[data-totals]");
 const MODES = {
@@ -69,7 +69,7 @@ function paint(t) {
     });
   }
   for (const key of ["modes", "langs", "layouts"]) {
-    const body = root.querySelector(`[data-shares="${key}"] tbody`);
+    const body = root.querySelector(`[data-shares="${key}"]`);
     if (!body) continue;
     const list = (Array.isArray(t[key]) ? t[key] : []).map((x) => ({ name: label[key](x.id ?? x.band), share: x.share }));
     /* Two of the same name (two ids with no name here) are one row. */
@@ -83,8 +83,20 @@ function paint(t) {
       if (other) other.share += rest; else merged.push({ name: "Other", share: rest });
     }
     body.innerHTML = merged.length
-      ? merged.map((x) => `<tr><th scope="row">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</th><td><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></td></tr>`).join("")
-      : `<tr><td colspan="2" class="totals__empty">${TOO_FEW} yet.</td></tr>`;
+      ? merged.map((x) => `<li class="totals__share"><span class="totals__share-name">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></li>`).join("")
+      : `<li class="totals__share totals__empty">${TOO_FEW} yet.</li>`;
+  }
+}
+
+/* The period: the segmented control says which of the four figures
+   each row shows. */
+function wireRange() {
+  const picks = root.querySelectorAll("[data-range-pick]");
+  for (const b of picks) {
+    b.addEventListener("click", () => {
+      root.dataset.range = b.dataset.rangePick;
+      for (const x of picks) x.setAttribute("aria-pressed", String(x === b));
+    });
   }
 }
 
@@ -101,4 +113,4 @@ async function load() {
   }
 }
 
-if (root) load();
+if (root) { wireRange(); load(); }

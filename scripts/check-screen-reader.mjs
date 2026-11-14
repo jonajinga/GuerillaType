@@ -46,7 +46,7 @@
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
@@ -89,16 +89,38 @@ console.log("\nC. the setting");
 {
   /* The list's choices are printed from util/settings-copy.js;
      copyInPlace puts them back, as the page is built. */
-  /* Since the Settings shell (14 November 2026) its rows are printed
-     by a macro (partials/settings/row.njk), so the list is read as
-     built when there is a build, and from the source otherwise. */
-  let built = "";
-  try { built = readFileSync(join(ROOT, "_site/settings/index.html"), "utf8"); } catch {}
-  const s = built || copyInPlace(pageSource("src/settings.njk"));
-  const sel = (s.match(/<select[^>]*\bid="?pref-readAloud\b[\s\S]*?<\/select>/) || [""])[0];
-  const values = [...sel.matchAll(/value="?([^"\s>]+)"?/g)].map((m) => m[1]);
+  /* The row macro prints a select's choices from settings-copy.js, so
+     the source holds no <option>: the built page is read where there is
+     one. */
+  const builtPage = resolve(ROOT, "_site/settings/index.html");
+  const s = existsSync(builtPage) ? readFileSync(builtPage, "utf8") : copyInPlace(pageSource("src/settings.njk"));
+  const sel = (s.match(/<select id="?pref-readAloud[\s">][\s\S]*?<\/select>/) || [""])[0];
+  const values = [...sel.matchAll(/value="?([^"\s>]+)/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
   chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
+  /* A row is a name and a value (plans/quiet.md, decision 3): the hints
+     of Typing test, While you type and Text and cursor are in the guide,
+     so no control there is described by one. What is still described is
+     described by something on the page: a status line a script fills,
+     or a modifier's one line in the picker. */
+  const builtSettings = resolve(ROOT, "_site/settings/index.html");
+  if (existsSync(builtSettings)) {
+    const html = readFileSync(builtSettings, "utf8");
+    /* The built page is minified: an attribute may have lost its quotes. */
+    const ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
+    const at = (id) => html.search(new RegExp(`\\sid="?${id}["\\s>]`));
+    /* Each category, from its <section> to the next one (the panes no
+       longer keep them side by side). Modifiers is a sub-page inside
+       Typing test. */
+    const section = (id) => { const i = at(id); if (i < 0) return ""; const j = html.indexOf("<section", i + 1); return html.slice(i, j < 0 ? undefined : j); };
+    const parts = ["typing-test", "while-you-type", "text-and-cursor"].map(section);
+    const mine = parts.join("");
+    const refs = [...mine.matchAll(/aria-describedby=(?:"([^"]+)"|([^\s>]+))/g)].flatMap((m) => (m[1] || m[2]).split(/\s+/));
+    const dangling = refs.filter((id) => !ids.has(id));
+    const hints = refs.filter((id) => /-hint$/.test(id) && !/^pref-mod-/.test(id));
+    chk(parts.every(Boolean) && /id="?modifiers[\s"]/.test(mine) && dangling.length === 0, `in the typing settings, every aria-describedby names something on the page (${refs.length})`, dangling.slice(0, 8).join(", "));
+    chk(hints.length === 0 && !/class="?field__hint/.test(mine), "and none names a hint: the hints left the page for the guide", hints.slice(0, 8).join(", "));
+  } else console.log("  SKIP  no _site/settings/index.html: build first");
 }
 
 const B = process.env.BASE_URL;
@@ -311,19 +333,18 @@ if (!B) {
     const dialog = page.getByRole("dialog", { name: "Test rules" });
     chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
     const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
-    chk(/^These rules are standard\.$/.test(desc.trim()), "and is described by the level in force", desc.trim());
-    const groups = [];
-    /* Names matched exactly: "Difficulty and minimums in practice" (the
-       kinds of practice they also apply to) holds the words of two others. */
-    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g, exact: true }).count()]);
-    chk(groups.every(([, n]) => n === 1), "each set of choices is a named group", JSON.stringify(groups));
+    chk(/^No assists, at Normal difficulty\. Each level keeps its own personal bests\.$/.test(desc.replace(/\s+/g, " ").trim()), "and is described by the level in force", desc.trim());
+    /* The five levels are one named group of radios (plans/quiet.md,
+       S7); the rules behind them are in Settings, which Customize opens. */
+    chk(await dialog.getByRole("group", { name: "Level", exact: true }).count() === 1, "the levels are one named group");
     const named = [];
-    for (const [role, name] of [["checkbox", /^Forgive errors/], ["checkbox", /^Space skips words/], ["checkbox", /^Ignore capitalization/], ["checkbox", /^Skip punctuation/], ["checkbox", /^Lazy mode/], ["checkbox", /^Strict space/],
-      ["radio", "Normal"], ["radio", /^Expert/], ["radio", /^Master/], ["radio", "Type past them"], ["radio", /^Fix each word/], ["radio", /^Fix each letter/],
-      ["radio", "Allowed"], ["radio", /^Only within the word/], ["radio", "None"], ["spinbutton", "Speed (wpm)"], ["spinbutton", "Accuracy (%)"], ["spinbutton", "Burst (wpm)"]]) {
-      named.push([String(name), await dialog.getByRole(role, { name }).count()]);
-    }
-    chk(named.every(([, n]) => n === 1), "every switch, choice and number reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    for (const name of ["Standard", /^Assisted/, "Strict", "Expert", "Master"]) named.push([String(name), await dialog.getByRole("radio", { name }).count()]);
+    chk(named.every(([, n]) => n === 1), "each of the five levels reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    chk(await dialog.getByRole("radio", { name: "Standard" }).isChecked() && await dialog.getByRole("radio", { name: /^Assisted/ }).isDisabled(), "Standard is the one chosen, and Assisted cannot be chosen with no assist on");
+    const custom = dialog.getByRole("link", { name: "Customize" });
+    chk(await custom.count() === 1 && (await custom.getAttribute("href")) === "/settings/#typing-test", "Customize is a link to Typing test in Settings");
+    const wired = await page.evaluate(() => [...document.querySelectorAll("#tt-rules-dialog [aria-describedby]")].length);
+    chk(wired === 0, "no control in it is described by a hint: the hints are in the guide", wired);
     chk(await dialog.getByRole("button", { name: "Close" }).count() === 1, "and Close is a named button");
     await page.keyboard.press("Escape");
   }
@@ -332,14 +353,14 @@ if (!B) {
   {
     const t = Math.floor(Date.now() / 60000);
     const skill = { tracks: { "qwerty|keyboard": { pace: [1000, 10, 0, 300000, 1000, t], keys: {}, bg: {}, runs: [5, 80, t], at: t, lang: "en", cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: t } } }, days: {}, peak: 13 };
-    await page.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await page.goto(B + "/stats/#level", { waitUntil: "domcontentloaded" });
     await page.evaluate(async (sk) => {
       const prof = await import("/assets/js/profiles.js");
       prof.updateActive((x) => { x.lifetime = { ...(x.lifetime || {}), sessions: 1 }; x.sessions = [{ id: "s_sr", at: new Date().toISOString(), mode: "time", wpm: 61, acc: 97, chars: 300, ms: 60000, layout: "qwerty" }]; x.skill = sk; return x; });
     }, skill);
     await page.reload({ waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
-    const h = page.getByRole("heading", { name: "Level and XP", level: 2 });
+    const h = page.getByRole("heading", { name: "Level and XP", level: 3 });   // a part of the Progress report since 13 November 2026 (plans/quiet.md, T7)
     chk(await h.count() === 1 && await h.getAttribute("tabindex") === "-1", "the section has a named heading that can take focus from the contents");
     const sec = await page.evaluate(() => {
       const root = document.getElementById("level");

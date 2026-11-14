@@ -117,6 +117,11 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
 .reader[data-kind="quote"] .reader__p::after{content:"\201D"}
 .reader__after{margin:1em 0 0;text-align:center}
 .reader__after .reader__byline{font-size:max(.8em, var(--fs-100))}
+/* An author's name under a quote is a link alone on its line: its
+   target is 44 px tall (plans/quiet.md, the standard, 2), reaching
+   above and below the words as a small button's does. */
+.reader__byline a.src-link{position:relative}
+.reader__byline a.src-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%, var(--tap-target));height:var(--tap-target);transform:translate(-50%,-50%)}
 .reader__note{margin:.75em 0 0;font-family:var(--font-sans);font-size:max(.8em, var(--fs-100));line-height:1.55;color:var(--fg-1)}
 
 /* The cursor's place, on the practice page: the word it is on,

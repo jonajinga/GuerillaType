@@ -98,13 +98,75 @@
    A row of Options in the test bar, which names the modifiers on
    (test-bar.css draws it; practice-mods.js, paintModsButton, fills it). */
 
-/* ---- The dialog ----
-   Test rules' dialog, with the choices a modifier takes under its row
-   while it is on. */
-.mods-row__idle{color:var(--fg-2);font-size:var(--fs-200);font-style:italic}
-.mods-opts{margin:0 0 var(--space-2);padding:0 0 0 var(--space-3);border-left:2px solid var(--rule-soft)}
-.mods-opts[hidden]{display:none}
-.mods-opts--slots{display:grid;grid-template-columns:repeat(auto-fill, minmax(10rem, 1fr));gap:var(--space-2)}
-.mods-opts__wide{grid-column:1 / -1}
-.mods-opts select{box-sizing:border-box;width:100%;height:40px;padding:0 .5rem;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
-.mods-opts select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* ---- The picker (partials/mods-picker.njk, pages/mods-picker.js) ----
+   One picker, in the Modifiers dialog beside a test and in Settings
+   under Typing test (plans/quiet.md, S6): a search field, the modifiers
+   that are on as chips, and six groups that open in place, names only.
+   The look is the grouped list's (grouped-list.css): a tinted, rounded
+   surface, 44 px rows (48 on a touch screen), a hairline between them.
+   One column at every width: a group opens where it stands. */
+.mods{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
+.mods__search{position:relative;display:flex;align-items:center;margin:0}
+.mods__search .icon{position:absolute;left:var(--space-3);width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.mods__search input{box-sizing:border-box;width:100%;height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.6rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit}
+.mods__search input::placeholder{color:var(--fg-2)}
+.mods__search input:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mods__chips{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-2)}
+.mods__chips[hidden]{display:none}
+/* A chip looks 32 px tall; its target is 44 px, by the pseudo-element. */
+.mods__chip{position:relative;display:inline-flex;align-items:center;gap:.3rem;min-width:var(--tap-target);height:32px;margin:6px 0;padding:0 .55rem 0 .8rem;border:0;border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font:inherit;font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer}
+.mods__chip::after{content:"";position:absolute;inset:-6px 0}
+.mods__chip .icon{width:14px;height:14px;flex:none}
+.mods__chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mods__now,.mods__empty,.mods__note,.mods__footnote{margin:0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
+.mods__now,.mods__empty,.mods__note{padding:0 var(--space-4)}
+.mods__empty[hidden]{display:none}
+.mods__groups{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.mods__group{position:relative;margin:0;padding:0}
+.mods__group[data-miss]{display:none}
+.mods__head{margin:0;font:inherit}
+.mods__toggle{display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:var(--tap-target);margin:0;padding:6px var(--space-3) 6px var(--space-4);border:0;border-radius:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.mods__group + .mods__group > .mods__head{border-top:1px solid var(--sep)}
+.mods__title{flex:1 1 auto;min-width:0}
+.mods__count{flex:none;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.mods__toggle .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.mods__toggle[aria-expanded="true"] .icon{transform:rotate(180deg)}
+.mods__toggle:focus-visible,.mods__name:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+/* Closed by the script (data-mods-ready): with scripts off every group is open. */
+.mods[data-mods-ready] .mods__group:not([data-open]) > .mods__panel{display:none}
+.mods__panel{padding:0 0 var(--space-2) var(--space-3)}
+.mods__rows{margin:0;padding:0;list-style:none}
+.mods .mods__row,.mods .mods__opt{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);min-height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 var(--space-3);border:0;border-top:1px solid var(--sep);background:none}
+.mods .mods__row[data-miss],.mods .mods__opt[hidden]{display:none}
+/* The name is a button that shows the one line; it fills the row up to
+   the switch, so the whole row is a target. */
+.mods__name{flex:1 1 0;align-self:stretch;min-width:0;min-height:var(--tap-target);margin:0;padding:6px 0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.mods .mods__row > .mods__switch{flex:none;margin:0 0 0 auto}
+.mods__desc,.mods__idle{flex:1 0 100%;margin:0;padding:0 3.5rem var(--space-2) 0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
+.mods__desc[hidden],.mods__idle[hidden]{display:none}
+.mods__idle{font-style:italic}
+.mods .mods__opt{padding-left:var(--space-5);border-top:0}
+.mods__opt-name{flex:1 1 auto;min-width:0;margin:0;color:var(--fg-1);font:inherit;font-size:var(--fs-200)}
+.mods__opt select{flex:0 1 auto;width:auto;min-width:0;max-width:60%;height:var(--tap-target);min-height:var(--tap-target);margin:0 0 0 auto;padding:0 1.6rem 0 var(--space-2);border:0;border-radius:var(--radius-sm);background-color:transparent;color:var(--fg-1);font:inherit;text-overflow:ellipsis;cursor:pointer}
+.mods__opt select:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mods__footnote{padding:var(--space-2) var(--space-3) var(--space-1)}
+@media (pointer:coarse){
+  .mods__toggle,.mods__row,.mods__opt,.mods__name{min-height:var(--tap-row)}
+}
+/* A search shows every group that has a match, opened. */
+.mods[data-mods-ready][data-searching] .mods__group:not([data-miss]) > .mods__panel{display:block}
+.mods[data-searching] .mods__toggle{pointer-events:none}
+.mods[data-searching] .mods__toggle .icon{visibility:hidden}
+/* The search of Settings, and Show only changed, hide the rows that do
+   not match (data-settings-hidden, settings-page.js): the groups then
+   stand open, as for the picker's own search, and one with nothing left
+   goes. */
+.mods[data-mods-ready]:has([data-settings-hidden]) .mods__group:not([data-miss]) > .mods__panel{display:block}
+.mods:has([data-settings-hidden]) .mods__group:not(:has(.mods__row:not([data-settings-hidden]))){display:none}
+.mods:has([data-settings-hidden]) .mods__toggle .icon{visibility:hidden}
+/* In Settings a row may carry Reset (settings-page.js) and the dot of a
+   changed setting; neither moves the switch. */
+.mods .mods__row[data-changed]::before,.mods .mods__opt[data-changed]::before{content:none}
+.mods .mods__row > .settings-reset,.mods .mods__opt > .settings-reset{position:relative;top:auto;right:auto;flex:none;order:9;margin:0 0 0 var(--space-2)}
+.settings:not([data-changed-only]) .mods .settings-reset{display:none}
+.mods .mods__row[data-changed] > .mods__name::before,.mods .mods__opt[data-changed] > .mods__opt-name::before{content:"";display:inline-block;width:6px;height:6px;margin:0 .5em .15em 0;border-radius:50%;background:var(--fg-0);vertical-align:middle}

@@ -108,12 +108,16 @@ export function renderLessonTrends(svg, lessonResults, opts = {}) {
   const minAcc = Math.max(0, Math.floor(Math.min(...all.map((p) => p.acc)) - 3));
   const maxAcc = 100;
 
-  const cols = Math.min(MAX_COLS, series.length);
+  /* As many columns as fit the box at full size, so a panel's words are
+     never drawn under 12 px (plans/quiet.md, standard 3). */
+  const room = Math.floor((svg.clientWidth || MAX_COLS * PANEL_W) / PANEL_W);
+  const cols = Math.max(1, Math.min(MAX_COLS, series.length, room));
   const rows = Math.ceil(series.length / cols);
   const W = cols * PANEL_W;
   const H = rows * PANEL_H + 18;          // +18 for the legend strip
 
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.maxWidth = `${Math.round(W * 1.5)}px`;
   svg.setAttribute("class", "chart__svg chart__svg--grid");
   svg.innerHTML = "";
 
@@ -213,8 +217,10 @@ function num(v) {
 
 function emptyState(svg, msg) {
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", "0 0 600 80");
-  svg.appendChild(text(300, 44, msg, "chart__tick", "middle"));
+  /* At the width of its box, so the line is 12 px on a phone too. */
+  const w = Math.round(Math.max(280, svg.clientWidth || 600));
+  svg.setAttribute("viewBox", `0 0 ${w} 80`);
+  svg.appendChild(text(w / 2, 44, msg, "chart__tick", "middle"));
 }
 
 function text(x, y, str, cls, anchor) {

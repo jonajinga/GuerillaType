@@ -56,6 +56,27 @@ export const todayUtc = (now = Date.now()) => utcDay(now);
 /* The first daily board there can be (the Worker refuses earlier ones). */
 export const FIRST_DAY = "2026-01-01";
 
+/* "1st", "22nd", "113th": a place on a board. */
+export const ordinal = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+/* "November 13, 2026": a daily board's day, which is a UTC day, or the
+   moment an entry was typed, in the reader's own time. */
+export function longDate(v) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+  const d = new Date(day ? `${v}T12:00:00Z` : v);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", ...(day ? { timeZone: "UTC" } : {}) });
+}
+
+/* "Resets in 4 h 12 min", "Resets in 49 days": how long a board has
+   left, from the milliseconds to its reset. Empty once it is due. */
+export function resetText(left) {
+  if (!(left > 0)) return "";
+  const mins = Math.ceil(left / 60000);
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  return d ? `Resets in ${d} ${d === 1 ? "day" : "days"}` : `Resets in ${h ? `${h} h ` : ""}${m} min`;
+}
+
 /* ── Why a run was refused, in words ───────────────────────────────
    The server answers with a reason code (routes.ts submit) and the
    browser's own pre-check uses the verifier's flag names. One table for

@@ -1,9 +1,10 @@
-/* The sign-in button in the header, and the Compete menu (the owner's
-   request of 12 November 2026).
+/* Signing in from the header, and the Compete menu (the owner's
+   requests of 12 and 13 November 2026; plans/quiet.md, N7).
 
    Accounts ON:
-     A. The header has a sign-in button, a link to the Account card, named
-        "Sign in", at every width (a phone's header has no You button).
+     A. No width has a sign-in button in the header: from 768 px the You
+        button is the account button, and on a phone Sign in is the first
+        row of the You page (plans/quiet.md, N7).
      B. Signed in (a stored session, as the head reads it), the same
         button shows its other icon and the sign-in icon is gone, and the
         button does not move.
@@ -11,7 +12,7 @@
         and Daily ranked run; You no longer lists them; the phone's
         bottom bar still has its five tabs.
      D. /leaderboards/ and a ranked address belong to Compete.
-   Accounts OFF: no button, no Compete.
+   Accounts OFF: no button, no Compete, no Account row.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
@@ -33,16 +34,19 @@ if (!ON) {
   chk(!/id="header-signin"/.test(html), "no sign-in button");
   chk(!/data-section="compete"/.test(html), "no Compete section");
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
+  const you = await (await fetch(B + "/menu/you/")).text();
+  chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
 } else {
-  console.log("\nA. the sign-in button");
+  console.log("\nA. the account button, from 768 px");
   /* From 768 px the You button is the account button (the owner's
-     request of 13 November 2026): the sign-in button is a phone's only. */
+     request of 13 November 2026). */
   for (const [w, h] of [[1280, 800], [768, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
     const look = () => p.evaluate(() => {
-      const s = document.getElementById("header-signin").getBoundingClientRect();
+      const e = document.getElementById("header-signin");
+      const s = e ? e.getBoundingClientRect() : { width: 0 };
       const you = document.getElementById("section-button-you");
       const r = you.getBoundingClientRect();
       return { signin: s.width, x: Math.round(r.x), plain: getComputedStyle(you.querySelector(".header-signin__in")).display !== "none", check: getComputedStyle(you.querySelector(".header-signin__on")).display !== "none" };
@@ -55,29 +59,31 @@ if (!ON) {
     chk(!b.plain && b.check && b.x === a.x, `${w} px: signed in, You shows the check mark and does not move`, JSON.stringify(b));
     await ctx.close();
   }
+  /* A phone's header has no sign-in button since the quiet redesign
+     (plans/quiet.md, N7): Sign in is the Account row on You, the first
+     row of the You page while signed out, and the handle in its place
+     once signed in. */
   for (const [w, h] of [[390, 800]]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", hasTouch: true, isMobile: true });
     const p = await ctx.newPage();
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
     await p.goto(B + "/", { waitUntil: "load" });
-    const a = await p.evaluate(() => {
-      const e = document.getElementById("header-signin");
-      if (!e) return null;
-      const r = e.getBoundingClientRect();
-      return { shown: r.width > 0, href: e.getAttribute("href"), label: e.getAttribute("aria-label"), x: Math.round(r.x), inVisible: getComputedStyle(e.querySelector(".header-signin__in svg")).display !== "none", onVisible: getComputedStyle(e.querySelector(".header-signin__on")).display !== "none", w: Math.round(r.width) };
+    const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && e.getBoundingClientRect().width > 0; });
+    chk(!inHeader, `${w} px: no sign-in button in the header`);
+    await p.goto(B + "/menu/you/", { waitUntil: "load" });
+    const youRows = () => p.evaluate(() => {
+      const vis = (e) => !!e && e.getBoundingClientRect().width > 0;
+      const a = [...document.querySelectorAll(".you-head-signin a")].filter(vis)[0];
+      const head = document.querySelector("[data-you-head]");
+      return { signin: a ? { label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href") } : null, head: vis(head), attr: document.documentElement.hasAttribute("data-signed-in") };
     });
-    chk(a && a.shown && a.href === "/settings/#account-card" && a.label === "Sign in", `${w} px: a sign-in link to the Account card, named Sign in`, JSON.stringify(a));
-    chk(a && a.inVisible && !a.onVisible, `${w} px: the sign-in icon shows while signed out`);
-    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
+    const a = await youRows();
+    chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
+    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
     await p.reload({ waitUntil: "load" });
-    const b = await p.evaluate(() => {
-      const e = document.getElementById("header-signin");
-      const r = e.getBoundingClientRect();
-      return { attr: document.documentElement.hasAttribute("data-signed-in"), inDisplay: getComputedStyle(e.querySelector(".header-signin__in")).display, onDisplay: getComputedStyle(e.querySelector(".header-signin__on")).display, x: Math.round(r.x), w: Math.round(r.width) };
-    });
-    chk(b.attr && b.inDisplay === "none" && b.onDisplay !== "none", `${w} px: signed in, the account icon replaces it`, JSON.stringify(b));
-    chk(a && b.x === a.x && b.w === a.w, `${w} px: and the button does not move`, `${a && a.x} then ${b.x}`);
+    const b = await youRows();
+    chk(b.attr && !b.signin && b.head, `${w} px: signed in, the Sign in row gives way to who you are`, JSON.stringify(b));
     chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));
     await ctx.close();
   }
@@ -92,7 +98,7 @@ if (!ON) {
   });
   chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked run", "Daily ranked run", "Site totals"]), "Compete is in the bar with its four links (Site totals since release 19)", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
-  chk(c.tabs.join() === "practice,learn,library,compete,you,menu", "the bottom bar has a Compete tab after Library", c.tabs.join());
+  chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();
 
   console.log("\nD. the section a page belongs to");

@@ -408,5 +408,12 @@ const map = {
   wikipedia: () => import("./pages/wikipedia-boot.js" + _v),
   "share-result": () => import("./pages/share-boot.js" + _v),
   "public-profile": () => import("./pages/u-boot.js" + _v),
+  /* The You pages and the You section page's header (builds with
+     accounts only; plans/quiet.md, the profiles board). */
+  "you-account": () => import("./pages/you-boot.js" + _v),
+  "you-passkeys": () => import("./pages/you-boot.js" + _v),
+  "you-friends": () => import("./pages/you-boot.js" + _v),
+  "you-page": () => import("./pages/you-boot.js" + _v),
+  "menu-you": () => (document.querySelector("[data-you-head]") ? import("./pages/you-boot.js" + _v) : Promise.resolve()),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

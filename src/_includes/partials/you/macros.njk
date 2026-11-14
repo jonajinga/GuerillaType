@@ -1,0 +1,53 @@
+{#- The pieces the You pages share (src/you-*.njk; plans/quiet.md, the
+    profiles board). Each page is the page title block with a way back,
+    an information button that opens a dialog of fuller help (decision
+    3), and grouped lists. -#}
+
+{#- The title block: the way back, the title, and the information button. -#}
+{% macro title(heading, back, backHref, infoId, infoLabel) %}
+<header class="page-title">
+  <a class="page-title__back" href="{{ backHref }}">{% inlineSvg "chevron-left" %}<span>{{ back }}</span></a>
+  <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
+  {%- if infoId %}
+  <div class="page-title__actions">
+    <button type="button" class="info-btn" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</button>
+  </div>
+  {%- endif %}
+</header>
+<p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+<p id="account-status" class="you-notice" role="status" hidden></p>
+{% endmacro %}
+
+{#- A dialog of fuller help: a title and a list of terms. `rows` is a
+    list of [term, words]; `id` names the dialog and `bodyId` its list. -#}
+{% macro help(id, heading, rows, bodyId) %}
+<dialog class="dialog" id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="{{ id }}-title">{{ heading }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body">
+    <dl class="you-help"{% if bodyId %} id="{{ bodyId }}"{% endif %}>
+      {%- for r in rows %}
+      <div><dt>{{ r[0] }}</dt><dd>{{ r[1] | safe }}</dd></div>
+      {%- endfor %}
+    </dl>
+  </div>
+</dialog>
+{% endmacro %}
+
+{#- What a page other than Account shows signed out: one row to Sign in. -#}
+{% macro signedOut(why) %}
+<div id="account-signed-out" class="glist">
+  <div class="glist__group">
+    <div class="glist__rows">
+      <a class="glist__row" href="/you/account/">
+        <span class="glist__label">Sign in</span>
+        <span class="glist__value">Optional</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+    </div>
+    <p class="glist__footnote">{{ why }}</p>
+  </div>
+</div>
+{% endmacro %}

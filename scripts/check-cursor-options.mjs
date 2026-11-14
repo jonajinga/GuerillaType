@@ -439,9 +439,12 @@ console.log("H. The first paint matches the loaded page");
   await p.selectOption("#set-caret", "bracket");
   await p.selectOption("#pref-cursorColor", "text");
   await p.selectOption("#pref-cursorBlink", "off");
-  await p.evaluate(() => { document.querySelector("#cursor details.settings-more").open = true; });
+  /* The rest of the cursor's settings sit one level down now (the
+     sub-page #cursor-more), with no fold to open. */
   await p.selectOption("#pref-cursorThickness", "4");
-  await p.click("#pref-cursorLetter + .toggle__track").catch(async () => { await p.check("#pref-cursorLetter", { force: true }); });
+  /* The switch is a grouped-list row now: its label covers the whole
+     row (.glist__hit), so the press goes to the label. */
+  await p.click("label:has(> #pref-cursorLetter)");
   await p.waitForTimeout(100);
   const rec = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
   chk(rec.c === "bracket" && /color-text/.test(rec.x) && /blink-off/.test(rec.x) && /w4/.test(rec.x) && /letter/.test(rec.x), "H. Settings keeps the first paint's record told", JSON.stringify(rec));
@@ -501,7 +504,6 @@ console.log("J. Settings");
   await page.goto(BASE + "/settings/#cursor");
   await page.waitForSelector("#set-caret");
   await settingsReady(page);
-  await page.evaluate(() => document.querySelectorAll("#cursor details.settings-more").forEach((d) => { d.open = true; }));
   const rows = ["set-caret", "pref-cursorColor", "pref-cursorBlink", "pref-cursorThickness", "pref-cursorHeight", "pref-cursorLetter", "pref-cursorShowsErrors", "pref-cursorTrail", "pref-tapeMargin", "pref-paceCaretStyle", "pref-cursorColorCustom"];
   const labels = await page.evaluate((ids) => ids.map((id) => {
     const el = document.getElementById(id);
@@ -536,7 +538,7 @@ console.log("J. Settings");
   await settingsReady(page);
   const shown = await page.evaluate(() => ({ caret: document.getElementById("set-caret").value, color: document.getElementById("pref-cursorColor").value, own: document.getElementById("pref-cursorColorCustom").value, blink: document.getElementById("pref-cursorBlink").value, w: document.getElementById("pref-cursorThickness").value, h: document.getElementById("pref-cursorHeight").value, letter: document.getElementById("pref-cursorLetter").checked, wrong: document.getElementById("pref-cursorShowsErrors").checked, trail: document.getElementById("pref-cursorTrail").checked, tape: document.getElementById("pref-tapeMargin").value, tapeOut: document.getElementById("pref-tapeMargin-out").textContent, pace: document.getElementById("pref-paceCaretStyle").value }));
   chk(JSON.stringify(shown) === JSON.stringify({ caret: "half", color: "custom", own: "#3366cc", blink: "fade", w: "3", h: "line", letter: true, wrong: true, trail: true, tape: "55", tapeOut: "55%", pace: "outline" }), "J. after a reload, every control shows its saved value", JSON.stringify(shown));
-  const changed = await page.evaluate(() => [...document.querySelectorAll("#cursor .settings__row[data-changed], #pace-cursor .settings__row[data-changed]")].length);
+  const changed = await page.evaluate(() => [...document.querySelectorAll("#cursor .settings__row[data-changed], #cursor-more .settings__row[data-changed], #pace-cursor .settings__row[data-changed]")].length);
   chk(changed >= 11, "J. each changed row carries the changed marker", changed);
 
   /* A settings file carries them, and brings them back. */

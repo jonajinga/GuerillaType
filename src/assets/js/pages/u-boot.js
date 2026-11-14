@@ -12,11 +12,20 @@
       site that way), or an API the Function could not reach. A public
       read needs nobody's session, so it is not sent one.
 
-   Nothing on this page acts for whoever is looking at it. It does not
-   load the sync engine, the publisher or the Account card, and it does
-   not care whether the visitor is signed in; main.js loads account.js
-   on every page of a build with accounts, and for an anonymous visitor
-   that module returns before making a request (see the top of it).
+   For a visitor who is not signed in, nothing on this page acts for
+   whoever is looking at it: it does not load the sync engine, the
+   publisher or the account's pages, and Follow is a plain link to Sign
+   in (plans/quiet.md, P3). main.js loads account.js on every page of a
+   build with accounts, and for an anonymous visitor that module returns
+   before making a request (see the top of it). Somebody signed in, on
+   a page that is not their own, gets a Follow button (social/follow.js),
+   which reads their follows once, and Block behind the three dots.
+
+   The page is about two phone screens (the quiet redesign, P1 and P2):
+   the header and four figures, the verified runs, the year as 52 weekly
+   bars, the pinned achievements, the favorites and the library. The
+   whole table of bests, the calendar, every achievement and the books
+   are each in a dialog that a row opens (util/opens.js).
 
    Two kinds of number, and every one of them is labelled with which it
    is. "Verified" is a leaderboard run the server replayed keystroke by
@@ -36,8 +45,11 @@ import { trackLabel } from "../stats/xp-view.js";
 import { trackId } from "../engine/skill-summary.js";
 import { localDayIso } from "../util/format.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
-import { readSession } from "../auth/session.js";
 import { setProfileShare } from "../share/profile-share.js";
+import { fillDisc } from "../social/person.js";
+import { mountFollow, signedInHandle } from "../social/follow.js";
+import { wireOpens } from "../util/opens.js";
+import { icon } from "../util/icons.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -102,15 +114,20 @@ function paint(data) {
   const s = data.summary || {};
   document.title = `${data.handle} | GuerillaType`;
   $("u-handle").textContent = data.handle;
+  fillDisc($("u-disc"), data.handle);
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
-  $("u-since").textContent = [since && `On GuerillaType since ${since}.`, updated && `Last published ${updated}.`].filter(Boolean).join(" ");
+  $("u-since").textContent = since ? `Since ${since}` : "";
+  $("u-updated").textContent = updated;
+  $("u-updated-row").hidden = !updated;
 
   const badges = (Array.isArray(data.badges) ? data.badges : []).filter((b) => b && BADGE_NAMES[b.id]);
   const ul = $("u-badges");
   ul.textContent = "";
   for (const b of badges) {
-    const li = document.createElement("li");
+    const li = document.createElement("span");
+    li.setAttribute("role", "listitem");
+    li.className = "u-chip";
     li.textContent = BADGE_NAMES[b.id];
     li.dataset.badge = b.id;
     ul.append(li);
@@ -131,17 +148,22 @@ function paint(data) {
     set("into", `on ${label}`);
     set("xp", fmt(num(sk.xp, 0, 1e9) ?? 0));
   } else {
-    set("level", "None yet");
+    set("level", "");
     set("into", "");
-    set("xp", "None yet");
+    set("xp", "0");
   }
-  set("streak", `${fmt(num(s.streakDays, 0, 36500) ?? 0)}d`);
+  card.querySelector('[data-u="level-line"]').hidden = !(level != null && label);
+  const streak = num(s.streakDays, 0, 36500) ?? 0;
+  set("streak", fmt(streak));
+  set("streak-unit", streak === 1 ? "day" : "days");
   set("achievements", fmt(num(s.achievements, 0, 10000) ?? 0));
 
   /* Which parts the owner chose (release 23). A summary from before has
      no `show`: it showed best runs and activity, and still does. */
   const sh = s.show && typeof s.show === "object" ? s.show : { records: true, activity: true };
   for (const sec of document.querySelectorAll("[data-u-part]")) sec.hidden = sh[sec.dataset.uPart] !== true;
+  /* Best speed is one of the best runs, so it shows only with them. */
+  card.querySelector('[data-u="best"]').closest(".u-fig").hidden = sh.records !== true;
   if (sh.records) paintBests(s.bests || {}, data.verified || {}, data.handle);
   if (sh.activity) paintActivity(s.activity || {});
   if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});
@@ -176,21 +198,26 @@ async function paintLibrary(list, favBook) {
     const how = done ? "Typed to its end" : paras ? `${Math.max(1, Math.floor((x.n / paras) * 100))}% typed` : `${x.n} paragraphs typed`;
     return `<li class="lib-item">${coverHtml(b, sheets)}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(x.s)}/">${esc(b[1])}</a><p class="lib-item__line">${esc(b[2])} · ${how}${x.r ? " · read to its end" : ""}${x.s === favBook ? " · a favorite" : ""}</p></div></li>`;
   }).join("");
+  document.querySelector('[data-u="lib-count"]').textContent = `${rows.length} ${rows.length === 1 ? "book" : "books"}`;
   $("u-lib-sum").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "book" : "books"} typed in, ${finished} to ${finished === 1 ? "its" : "their"} end.` : "No book typed in yet.";
 }
 
-/* Achievements: the pinned first, as badges, then the rest by group. */
+/* Achievements: up to three pinned on the page, and every one, by
+   group, in All achievements. */
 async function paintAchievements(ids, pinned) {
   const { ACHIEVEMENTS } = await import("../engine/achievements.js");
   const { icon } = await import("../util/icons.js");
   const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
   const known = ids.filter((id) => by.has(id));
   const badge = (a, big) => `<li class="u-badge${big ? " u-badge--pinned" : ""}"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(a.name)}</span><span class="u-badge__desc">${esc(a.desc)}</span></li>`;
-  const pins = pinned.filter((id) => by.has(id));
-  $("u-pinned").innerHTML = pins.map((id) => badge(by.get(id), true)).join("");
+  const pins = pinned.filter((id) => by.has(id)).slice(0, 3);
+  /* The pinned, in the row of three: a mark and a name. What each is
+     for is in All achievements, with the rest. */
+  $("u-pinned").innerHTML = pins.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
   $("u-pinned").hidden = !pins.length;
+  document.querySelector('[data-u="ach-count"]').textContent = String(known.length);
   const groups = new Map();
-  for (const id of known) { if (pins.includes(id)) continue; const a = by.get(id); const g = a.group || "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
+  for (const id of known) { const a = by.get(id); const g = a.group || "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
   $("u-ach").innerHTML = known.length
     ? [...groups.entries()].map(([g, list]) => `<h3 class="u-ach__group">${esc(g)}</h3><ul class="u-badges">${list.map((a) => badge(a, false)).join("")}</ul>`).join("")
     : `<p class="muted">No achievements yet.</p>`;
@@ -213,14 +240,14 @@ async function paintFavorites(f) {
   if (f.book) {
     const { books } = await library();
     const b = books.get(f.book);
-    if (b) rows.push(["Book", `<a href="/library/${encodeURIComponent(f.book)}/"><i>${esc(b[1])}</i></a>, by ${esc(b[2])}`, true]);
+    if (b) rows.push(["Book", `<a class="glist__hit" href="/library/${encodeURIComponent(f.book)}/"><i>${esc(b[1])}</i>, by ${esc(b[2])}</a>`, true]);
   }
   if (Array.isArray(f.mods) && f.mods.length) {
     const { MODIFIERS } = await import("../engine/modifiers.js");
     const names = f.mods.map((id) => (MODIFIERS.find((m) => m.id === id) || {}).name).filter(Boolean);
     if (names.length) rows.push([names.length === 1 ? "Test modifier" : "Test modifiers", names.join(", ")]);
   }
-  $("u-fav").innerHTML = rows.length ? rows.map(([k, v, html]) => `<dt>${esc(k)}</dt><dd>${html ? v : esc(v)}</dd>`).join("") : "";
+  $("u-fav").innerHTML = rows.length ? rows.map(([k, v, html]) => `<div class="glist__row"><dt class="glist__label">${esc(k)}</dt><dd class="glist__value">${html ? v : esc(v)}</dd></div>`).join("") : "";
   $("u-fav").closest("section").hidden = !rows.length;
 }
 
@@ -266,6 +293,46 @@ function paintBests(bests, verified, handle) {
   }
   table.hidden = !rows.length;
   $("u-bests-empty").hidden = !!rows.length;
+
+  /* On the page itself: the verified runs only, each with Watch where
+     the server kept the keystrokes. The browser's own bests are in All
+     best runs, where every row says which kind it is. */
+  const list = $("u-verified"), all = list.querySelector("[data-u-all-bests]");
+  for (const li of [...list.children]) if (li !== all) li.remove();
+  for (const r of rows.filter((x) => x.kind === "verified")) {
+    const li = document.createElement("li");
+    li.className = "glist__row u-run";
+    li.dataset.key = r.key;
+    const what = document.createElement("span");
+    what.className = "glist__label";
+    what.textContent = r.name;
+    if (r.acc != null) {
+      const sub = document.createElement("span");
+      sub.className = "glist__sub";
+      sub.textContent = `${fmtAcc(r.acc)} accuracy`;
+      what.append(sub);
+    }
+    const speed = document.createElement("span");
+    speed.className = "u-run__speed";
+    const n = document.createElement("strong");
+    n.textContent = speedValue(r.wpm, UNIT);
+    const u = document.createElement("small");
+    u.textContent = UNIT;
+    speed.append(n, " ", u);
+    li.append(what, speed);
+    if (r.proof && handle) li.append(watchButton(r.proof, handle));
+    list.insertBefore(li, all);
+  }
+  all.hidden = !rows.length;
+  list.hidden = !rows.length;
+
+  /* The figure in the header: the fastest verified run, with its check
+     mark, or with none the fastest the browser recorded, with no mark. */
+  const top = (kind) => rows.filter((x) => x.kind === kind).reduce((m, x) => (m && m.wpm >= x.wpm ? m : x), null);
+  const best = top("verified") || top("self");
+  const card = $("u-card");
+  card.querySelector('[data-u="best"]').textContent = best ? speedValue(best.wpm, UNIT) : "0";
+  card.querySelector('[data-u="best-verified"]').hidden = !(best && best.kind === "verified");
 }
 
 /* A verified row is a run the server replayed, and its keystrokes are
@@ -276,18 +343,26 @@ function watchButton(proof, handle) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "btn btn--small u-bests__watch";
-  b.textContent = "Watch";
+  b.innerHTML = icon("play");
+  const word = document.createElement("span");
+  word.textContent = "Watch";
+  b.append(word);
   b.setAttribute("aria-label", "Watch the replay of this run");
   b.addEventListener("click", async () => {
     b.disabled = true;
-    b.textContent = "Opening…";
+    word.textContent = "Opening…";
     try {
       const [{ getProof }, { watchUrl }] = await Promise.all([import("../net/lb-api.js"), import("../lb/boards.js")]);
       const data = await getProof(proof.board, handle, proof.period);
-      location.assign(await watchUrl(data, location.origin));
+      /* The run's page says whose it is, so it can offer Follow: the
+         handle rides in the link (pages/share-boot.js reads `by`). */
+      const url = await watchUrl(data, location.origin);
+      const at = url.indexOf("#");
+      const by = "&by=" + encodeURIComponent(handle);
+      location.assign(at < 0 ? url + by : url.slice(0, at) + by + url.slice(at));
     } catch {
       b.disabled = false;
-      b.textContent = "Watch";
+      word.textContent = "Watch";
       let note = b.nextElementSibling;
       if (!note || !note.classList.contains("u-bests__watch-note")) {
         note = document.createElement("span");
@@ -318,9 +393,59 @@ function paintActivity(activity) {
   };
   const tip = (iso, d) => `<strong>${iso}</strong><br>${d ? `${d.sessions} ${d.sessions === 1 ? "test" : "tests"}` : "No activity"}`;
   renderContribution($("u-activity"), daily, { view: "year", anchorIso: localDayIso(new Date()), levelOf: level, tipOf: tip });
-  $("u-activity-sum").textContent = days
-    ? `${fmt(sessions)} ${sessions === 1 ? "test" : "tests"} on ${fmt(days)} day${days === 1 ? "" : "s"} in the last year. Recorded in the owner’s browser.`
-    : "No tests published for the last year.";
+  const sum = days
+    ? `${fmt(days)} ${days === 1 ? "day" : "days"}, ${fmt(sessions)} ${sessions === 1 ? "run" : "runs"}`
+    : "No runs in the last year";
+  $("u-activity-sum").textContent = sum;
+  paintWeeks(daily, sum);
+}
+
+/* The year as 52 weekly bars (P2): one bar a week, oldest first, the
+   last one the week that holds today; a bar's height is that week's
+   runs against the busiest week's. Drawn as plain boxes at the size
+   they are shown, so nothing is scaled, with four month names under
+   them. It is one picture to a screen reader, and its name is the sum;
+   the days themselves are in Day by day. */
+const WEEKS = 52;
+function paintWeeks(daily, sum) {
+  const host = $("u-weeks");
+  host.textContent = "";
+  const today = new Date();
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const totals = [], firsts = [];
+  for (let w = WEEKS - 1; w >= 0; w--) {
+    let n = 0;
+    for (let d = 6; d >= 0; d--) {
+      const day = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (w * 7 + d));
+      if (d === 6) firsts.push(day);
+      const rec = daily[localDayIso(day)];
+      if (rec) n += rec.sessions;
+    }
+    totals.push(n);
+  }
+  const max = Math.max(1, ...totals);
+  const bars = document.createElement("div");
+  bars.className = "u-weeks__bars";
+  for (const n of totals) {
+    const b = document.createElement("span");
+    b.className = "u-weeks__bar";
+    if (n) b.style.height = `${Math.max(6, Math.round((n / max) * 100))}%`;
+    else b.dataset.empty = "";
+    bars.append(b);
+  }
+  const names = document.createElement("div");
+  names.className = "u-weeks__months";
+  names.setAttribute("aria-hidden", "true");
+  for (const i of [0, 13, 26, 39]) {
+    const m = document.createElement("span");
+    m.textContent = firsts[i].toLocaleDateString(undefined, { month: "short" });
+    names.append(m);
+  }
+  const now = document.createElement("span");
+  now.textContent = "Now";
+  names.append(now);
+  host.append(bars, names);
+  host.setAttribute("aria-label", `Runs in each of the last 52 weeks. ${sum}.`);
 }
 
 async function boot() {
@@ -344,19 +469,62 @@ async function boot() {
     return;
   }
   paint(data);
-  paintShare(data.handle);
+  paintPeople(data.handle);
   show("u-card");
 }
 
-/* Share, for the owner only: the handle signed in on this browser is
-   this page's. The page is public, so the button gives nothing away,
-   but a stranger has no use for "Share your profile". */
-function paintShare(handle) {
-  const s = readSession();
-  const mine = !!(s && s.user && s.user.handle === handle);
-  const row = $("u-share");
-  if (mine) setProfileShare($("u-share-btn"), handle, location.origin + "/u/" + encodeURIComponent(handle));
-  row.hidden = !mine;
+/* Share, Follow, and Block.
+
+   Share is for anybody: the page is public, and what is shared is its
+   address. The owner's words are their own ("My typing profile");
+   anybody else's name the handle.
+
+   Follow: signed out it is the link in the page (P3), and nothing here
+   runs. On your own page there is none. Signed in on somebody else's
+   it is a button (social/follow.js), with Block and Report behind the
+   three dots. */
+function paintPeople(handle) {
+  const url = location.origin + "/u/" + encodeURIComponent(handle);
+  const share = $("u-share-btn");
+  const me = signedInHandle();
+  if (me === handle) {
+    setProfileShare(share, handle, url);
+    share.setAttribute("aria-label", "Share your profile");
+  } else {
+    share.dataset.shareUrl = url;
+    share.dataset.shareTitle = `${handle} on GuerillaType`;
+    share.dataset.shareText = `${handle} on GuerillaType.`;
+  }
+  if (!me || me === handle) return;
+  const note = $("u-follow-note");
+  mountFollow($("u-follow"), handle, note);
+  const more = $("u-more");
+  more.querySelector("[data-person-handle]").textContent = handle;
+  fillDisc(more.querySelector("[data-person-disc]"), handle);
+  $("u-more-btn").hidden = false;
+  $("u-block").addEventListener("click", async () => {
+    /* A dialog never opens over another: this one closes first. */
+    more.close();
+    const { confirmModal } = await import("../util/modal.js");
+    const ok = await confirmModal({
+      title: `Block ${handle}?`,
+      message: "Their leaderboard entries are hidden from you, any follow between you ends, both ways, and neither of you can follow the other while the block stands. They are not told.",
+      confirmLabel: "Block",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const api = await import("../net/social-api.js");
+      await api.blockHandle(handle);
+      $("u-follow").hidden = true;
+      note.textContent = `${handle} is blocked. Unblock them on your Friends page.`;
+    } catch (e) {
+      note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
+    }
+    note.hidden = false;
+  });
 }
+
+wireOpens();
 
 boot();

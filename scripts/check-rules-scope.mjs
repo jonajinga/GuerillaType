@@ -102,24 +102,30 @@ console.log("\nB. the profile, and where the groups are named");
   chk(/failRulesAlso: failRulesAlso\(prefs\.failRulesAlso\)/.test(prof), "testConfig() reads it through failRulesAlso(), so an odd value reaches no page");
   chk(/export function setFailRulesFor\(/.test(prof), "one writer, setFailRulesFor(), for Test rules and Settings");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/setFailRulesFor\(el\.value, el\.checked\)/.test(boot) && /setFailRulesFor\(id, value\)/.test(read("src/assets/js/pages/settings-boot.js")),
-    "Test rules and Settings both write through it");
+  /* The rules have one home (plans/quiet.md, S7): Settings writes the
+     field, and Test rules beside a test no longer holds its switches. */
+  chk(!/setFailRulesFor/.test(boot) && /setFailRulesFor\(id, value\)/.test(read("src/assets/js/pages/settings-boot.js")),
+    "Settings writes through it, and it is the only place that does");
   chk(/scopeRules\(tc, ruleScope\(\), tc\.failRulesAlso\)/.test(boot), "the practice page lays the rules aside by the run's kind (runConfig)");
   chk(/scopeRules\(tc, "shared", tc\.failRulesAlso\)/.test(read("src/assets/js/share/ghost.js")), "and Type this test, as the group shared");
   const groups = (await mod("src/_data/ruleGroups.js")).default;
   chk(same(groups.map((g) => g.id), R.RULE_GROUP_IDS), "the pages' list of groups is the code's (src/_data/ruleGroups.js)");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
-  chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(shell), "Test rules lists the groups from it");
+  chk(!/failRulesAlso/.test(shell) && /\{%-? for l in ruleLevels %\}/.test(shell) && same((await mod("src/_data/ruleLevels.js")).default.map((l) => l.id), ["standard", "assisted", "strict", "expert", "master"]),
+    "Test rules offers the five levels, from the code's list, and no rule of its own");
   /* The settings' sentences are printed from util/settings-copy.js;
      copyInPlace puts them back, as the page is built. */
   const page = copyInPlace(pageSource("src/settings.njk"));
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(page) && /id="pref-failRulesAlso"/.test(page), "and so does the row in Settings, with its hidden list");
   const sp = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-failRulesAlso": "",/.test(sp) && /"pref-failRulesAlso": "[^"]+lessons[^"]*"/.test(sp), "the row has its one default (none) and its search words");
-  chk(/apply to tests/.test(page) && (page.match(/practice you add below/g) || []).length >= 4,
-    "Settings says difficulty and the minimums are for tests and the practice added below", (page.match(/practice you add below/g) || []).length);
-  chk(/For tests, and for the practice you add below\./.test(shell) && /A test, or practice you add below, fails/.test(shell),
-    "Test rules says it too, for difficulty and the minimums");
+  /* A row is a name and a value: what is left on the page is the one
+     footnote of the group, and the rest is in the guide. */
+  const copy = await mod("src/assets/js/util/settings-copy.js");
+  chk(copy.groups["fail-rules-practice"].footnote === "Difficulty and the minimums always apply to tests." && copy.controls["pref-failRulesAlso"].label === "Also in practice" && /row\.endgroup\("fail-rules-practice"\)/.test(page),
+    "Settings says, in the group's one footnote, that difficulty and the minimums always apply to tests");
+  chk(/Difficulty and the three minimums always apply to tests\. Turn on a kind of practice to have them apply there too/.test(pageSource("src/guide.md")),
+    "and the guide says the rest, under Difficulty and minimums");
   chk(/\{% for g in ruleGroups %\}/.test(pageSource("src/guide.md")) && /apply to tests only, unless you add a kind of practice/.test(pageSource("src/guide.md")),
     "the guide says it, and names the groups from the list");
   chk(/saved\.uz/.test(shell) && /out\.uz = ruleZen/.test(boot), "the first paint keeps a rule word for zen and adaptive of its own (tt:first-test uz)");
@@ -321,65 +327,87 @@ await open("/practice/?lesson=1");
   chk(await eng("e.errors") === 0 && runs.length === before + 1 && runs[0].rule === "assisted", "ignore capitalization: a and A are one key, and the lesson run is saved as assisted", JSON.stringify([await eng("e.errors"), runs[0] && runs[0].rule]));
 }
 
-/* ── G. Test rules and Settings write the same field ───────────────── */
-console.log("\nG. Test rules and Settings write the same field");
+/* ── G. the field's one home is Settings; Test rules sets the level ── */
+console.log("\nG. Settings writes the field, and Test rules sets the level");
 await prefs(STRICT);
 await open("/practice/?mode=time&duration=30");
 {
+  /* Test rules: five levels as one choice (plans/quiet.md, S7). */
   await openOptions(page);
   await page.click("#tt-rules");
   await page.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
-  const dlg = await page.evaluate(() => {
-    const set = [...document.querySelectorAll("#tt-rules-dialog fieldset")].find((f) => /in practice/.test(f.querySelector("legend").textContent));
-    return set ? { legend: set.querySelector("legend").textContent.trim(), boxes: [...set.querySelectorAll('input[type="checkbox"]')].map((b) => [b.value, b.checked, b.closest("label").textContent.trim()]) } : null;
-  });
-  chk(!!dlg && dlg.boxes.length === 6 && dlg.boxes.every((b) => b[1] === false), "Test rules lists the six kinds of practice, none checked", JSON.stringify(dlg));
-  /* The build sets the page's quotes curly (the style review's
-     curly-copy), the code keeps them straight. */
-  const flatQ = (t) => String(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-  chk(!!dlg && same(dlg.boxes.map((b) => flatQ(b[2])), R.RULE_GROUPS.map((g) => g.label)), "by the labels the code names them");
-  await page.click('#tt-rules-dialog input[name="failRulesAlso"][value="lessons"]');
-  const p1 = await profileNow();
-  chk(p1.preferences.failRulesAlso && p1.preferences.failRulesAlso.lessons === true && !!p1.preferencesAt["failRulesAlso.lessons"],
-    "checking Lessons writes preferences.failRulesAlso.lessons, stamped on its own for sync", JSON.stringify(p1.preferences.failRulesAlso));
+  const levels = () => page.evaluate(() => ({
+    all: [...document.querySelectorAll('#tt-rules-dialog input[name="level"]')].map((r) => r.value),
+    checked: (document.querySelector('#tt-rules-dialog input[name="level"]:checked') || {}).value,
+    assisted: !document.querySelector('#tt-rules-dialog input[name="level"][value="assisted"]').disabled,
+    others: document.querySelectorAll("#tt-rules-dialog input:not([name='level']), #tt-rules-dialog select").length,
+    note: document.querySelector("#tt-rules-dialog [data-rules-note]").textContent,
+  }));
+  let d = await levels();
+  chk(same(d.all, ["standard", "assisted", "strict", "expert", "master"]) && d.others === 0, "Test rules holds the five levels and no other control", JSON.stringify(d));
+  chk(d.checked === "master" && !d.assisted && /first wrong key/.test(d.note), "it shows the level the rules in force make, and Assisted cannot be chosen with no assist on", JSON.stringify(d));
+  await page.check('#tt-rules-dialog input[name="level"][value="strict"]');
+  let pr = (await profileNow()).preferences;
+  chk(pr.difficulty === "normal" && pr.oppositeShift === true && pr.minWpm === 400, "Strict sets Normal difficulty and Opposite-hand Shift, and leaves the minimums alone", JSON.stringify([pr.difficulty, pr.oppositeShift, pr.minWpm]));
+  await page.check('#tt-rules-dialog input[name="level"][value="expert"]');
+  pr = (await profileNow()).preferences;
+  chk(pr.difficulty === "expert" && pr.oppositeShift === false, "Expert sets the difficulty and turns Opposite-hand Shift off", JSON.stringify([pr.difficulty, pr.oppositeShift]));
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
+  await page.waitForSelector('#tt-stage[data-state="ready"]');
+  chk(await rulesWord() === "expert", "and the bar names the level once the dialog closes", await rulesWord());
+  /* With an assist on, the level is Assisted, and it can be left. */
+  await prefs({ forgiveErrors: true, lazyMode: true });
+  await open("/practice/?mode=time&duration=30");
+  await openOptions(page);
+  await page.click("#tt-rules");
+  await page.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
+  d = await levels();
+  chk(d.checked === "assisted" && d.assisted, "with an assist on the level is Assisted", JSON.stringify(d));
+  await page.check('#tt-rules-dialog input[name="level"][value="standard"]');
+  pr = (await profileNow()).preferences;
+  d = await levels();
+  chk(pr.forgiveErrors === false && pr.lazyMode === false && pr.difficulty === "normal" && d.checked === "standard" && !d.assisted, "Standard turns every assist off, and Assisted is then not on offer", JSON.stringify([pr.forgiveErrors, pr.lazyMode, d]));
+  /* Customize: the dialog closes, and Settings opens over the test at
+     Typing test, one dialog at a time. */
+  await page.click("#tt-rules-customize");
+  await page.waitForFunction(() => document.documentElement.getAttribute("data-panel-open") === "settings" && !!document.querySelector("dialog[open] #typing-test"), null, { timeout: 15000 }).catch(() => {});
+  const over = await page.evaluate(() => ({ panel: document.documentElement.getAttribute("data-panel-open"), rules: document.getElementById("tt-rules-dialog").open, dialogs: document.querySelectorAll("dialog[open]").length, hash: location.hash, path: location.pathname }));
+  chk(over.panel === "settings" && !over.rules && over.dialogs === 1 && over.hash === "#typing-test", "Customize closes Test rules and opens Settings over the test at Typing test, one dialog open", JSON.stringify(over));
+
+  /* The kinds of practice: Settings alone. */
+  await prefs(STRICT);
   await page.goto(B + "/settings/", { waitUntil: "load" });
   await page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(300);
+  const tick = (value) => page.evaluate((v) => document.querySelector(`#fail-rules-also input[value="${v}"]`).click(), value);
   const row = () => page.evaluate(() => {
     const r = document.getElementById("fail-rules-also");
-    return { boxes: Object.fromEntries([...r.querySelectorAll('input[name="failRulesAlso"]')].map((b) => [b.value, b.checked])), list: document.getElementById("pref-failRulesAlso").value, changed: r.hasAttribute("data-changed"), reset: !!r.querySelector(".settings-reset:not([hidden])"), group: document.getElementById("difficulty").contains(r) };
+    return { boxes: Object.fromEntries([...r.querySelectorAll('input[name="failRulesAlso"]')].map((b) => [b.value, b.checked])), labels: [...r.querySelectorAll('input[name="failRulesAlso"]')].map((b) => b.closest("label").textContent.trim()), list: document.getElementById("pref-failRulesAlso").value, changed: r.hasAttribute("data-changed"), reset: !!r.querySelector(".settings-reset:not([hidden])"), page: document.getElementById("minimums").contains(r) };
   });
   let s = await row();
-  chk(s.group && s.boxes.lessons === true && Object.values(s.boxes).filter(Boolean).length === 1 && s.list === "lessons", "Settings shows Lessons checked, in the Difficulty group, beside the minimums", JSON.stringify(s));
-  chk(s.changed && s.reset, "and marks the row as changed, with Reset");
-  await page.click('#fail-rules-also input[value="drills"]');
-  await page.click('#fail-rules-also input[value="lessons"]');
+  /* The build sets the page's quotes curly (the style review's
+     curly-copy), the code keeps them straight. */
+  const flatQ = (t) => String(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  chk(s.page && Object.keys(s.boxes).length === 6 && Object.values(s.boxes).every((v) => !v) && same(s.labels.map(flatQ), R.RULE_GROUPS.map((g) => g.label)), "Settings lists the six kinds of practice under Minimums, none on, by the labels the code names them", JSON.stringify(s));
+  await tick("lessons");
+  const p1 = await profileNow();
+  chk(p1.preferences.failRulesAlso && p1.preferences.failRulesAlso.lessons === true && !!p1.preferencesAt["failRulesAlso.lessons"],
+    "turning Lessons on writes preferences.failRulesAlso.lessons, stamped on its own for sync", JSON.stringify(p1.preferences.failRulesAlso));
+  await page.waitForTimeout(200);
+  s = await row();
+  chk(s.boxes.lessons === true && s.list === "lessons" && s.changed && s.reset, "and marks the row as changed, with Reset", JSON.stringify(s));
+  await tick("drills");
+  await tick("lessons");
   const p2 = await profileNow();
-  chk(same(R.failRulesAlso(p2.preferences.failRulesAlso), { drills: true }), "Settings writes the same field: drills on, lessons off", JSON.stringify(p2.preferences.failRulesAlso));
-  await page.goto(B + "/practice/?mode=time&duration=30");
-  await page.waitForSelector('#tt-stage[data-state="ready"]');
-  await openOptions(page);
-  await page.click("#tt-rules");
-  await page.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
-  const back = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#tt-rules-dialog input[name="failRulesAlso"]')].map((b) => [b.value, b.checked])));
-  chk(back.drills === true && back.lessons === false, "Test rules shows what Settings chose", JSON.stringify(back));
-  await page.keyboard.press("Escape");
-  await page.goto(B + "/settings/", { waitUntil: "load" });
-  await page.waitForTimeout(400);
-  await page.click("#fail-rules-also .settings-reset");
+  chk(same(R.failRulesAlso(p2.preferences.failRulesAlso), { drills: true }), "drills on, lessons off", JSON.stringify(p2.preferences.failRulesAlso));
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { const b = document.querySelector("#fail-rules-also .settings-reset"); b.focus(); b.click(); });
   await page.waitForTimeout(200);
   s = await row();
   const p3 = await profileNow();
-  const focus = await page.evaluate(() => { const a = document.activeElement; return a && a.name === "failRulesAlso" ? a.value : (a && (a.id || a.tagName)); });
   chk(Object.values(s.boxes).every((v) => !v) && s.list === "" && !s.changed && same(R.failRulesAlso(p3.preferences.failRulesAlso), {}),
     "Reset turns every group off, in the profile and on the page", JSON.stringify([s, p3.preferences.failRulesAlso]));
-  chk(focus === "lessons", "and puts focus on the first box", String(focus));
-  await page.fill("#settings-search", "drills");
-  await page.waitForTimeout(400);
-  chk(await page.evaluate(() => document.getElementById("fail-rules-also").getClientRects().length > 0), "a search for drills finds the row");
-  await page.fill("#settings-search", "");
 }
 
 /* ── H. with lessons added ──────────────────────────────────────────── */

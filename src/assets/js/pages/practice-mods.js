@@ -1,5 +1,6 @@
 /* Test modifiers on the page (plans/parity.md, section 2): the view they
-   ask for, and the Modifiers dialog beside the test. The list, the
+   ask for, and the Modifiers dialog beside the test, which holds the
+   one picker (pages/mods-picker.js; plans/quiet.md, S6). The list, the
    rules for combining and the changes to the words are in
    engine/modifiers.js; saving is util/mods-pref.js, which the Modifiers
    group in Settings uses too.
@@ -27,6 +28,7 @@
 
 import { MODIFIERS, modifierById, idleReason, clashText, modsWords, memorySeconds } from "../engine/modifiers.js";
 import { profileMods, writeModifier, writeModOption, slotValues, fillSlotSelect } from "../util/mods-pref.js";
+import { mountModsPicker } from "./mods-picker.js";
 
 /* Every modifier that is not about the words is drawn from data-mods:
    the view, motion, listening, the keys and the run. */
@@ -110,6 +112,9 @@ export function modsList(set, ids = null) {
 }
 
 /* ── The dialog ──────────────────────────────────────────────────────
+   The picker inside it is the one Settings has (partials/mods-picker.njk,
+   pages/mods-picker.js draws it); this saves what it changes.
+
    mountModsDialog({ dialog, form, mode, current, adopt, onClose })
      mode()     the test's mode, for "Not for this test" notes;
      current()  the set in force (the address's, for this visit, or the
@@ -123,30 +128,25 @@ export function modsList(set, ids = null) {
 const WORD_OPTIONS = /^(modList\d|modLetter)$/;
 export function mountModsDialog({ dialog, form, mode, current, adopt, onClose }) {
   if (!dialog || !form) return { open() {}, sync() {} };
-  const now = dialog.querySelector("#tt-mods-now");
   let opener = null, byKeyboard = false, words = false, any = false;
+  /* The set the switches show: the one in force until the first change,
+     the profile's after it. */
+  let shown = null;
+  const picker = mountModsPicker(form.querySelector("[data-mods]"), {
+    idle: (id) => idleReason(id, mode(), shown || current()),
+  });
 
   const setVal = (name, v) => {
     const el = form.elements.namedItem(name);
     if (el && el.value !== String(v)) el.value = String(v);
   };
-  const say = (text) => { if (now) now.textContent = text; };
-  const summary = (set) => {
-    const w = modsWords(set);
-    return w.length ? `On: ${w.join(", ")}.` : "No modifiers are on.";
-  };
   function paintRows(set) {
-    for (const row of form.querySelectorAll("[data-mod]")) {
-      const id = row.dataset.mod;
-      const on = set.on.includes(id);
-      const box = row.querySelector("input");
-      if (box && box.checked !== on) box.checked = on;
-      const idle = on ? idleReason(id, mode(), set) : "";
-      const el = row.querySelector(".mods-row__idle");
-      if (el) { el.textContent = idle; el.hidden = !idle; }
-      const opts = form.querySelector(`[data-opts-for="${id}"]`);
-      if (opts) opts.hidden = !on;
+    shown = set;
+    for (const box of form.querySelectorAll('[data-mod-row] input[type="checkbox"]')) {
+      const on = set.on.includes(box.name);
+      if (box.checked !== on) box.checked = on;
     }
+    picker.refresh();
   }
   function fill() {
     for (const sel of form.querySelectorAll("select[data-fill]")) fillSlotSelect(sel);
@@ -158,7 +158,6 @@ export function mountModsDialog({ dialog, form, mode, current, adopt, onClose })
     slotValues(set.layouts).forEach((v, i) => setVal(`modLayout${i + 1}`, v));
     slotValues(set.lists).forEach((v, i) => setVal(`modList${i + 1}`, v));
     paintRows(set);
-    say(summary(set));
   }
 
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -170,9 +169,8 @@ export function mountModsDialog({ dialog, form, mode, current, adopt, onClose })
       const off = writeModifier(el.name, el.checked);
       if (modifierById(el.name).kind === "words") words = true;
       any = true;
-      const set = profileMods();
-      paintRows(set);
-      say(off.length ? `${clashText(el.name, off)} ${summary(set)}` : summary(set));
+      paintRows(profileMods());
+      picker.say(off.length ? clashText(el.name, off) : "");
       return;
     }
     if (el.tagName === "SELECT") {
@@ -203,11 +201,15 @@ export function mountModsDialog({ dialog, form, mode, current, adopt, onClose })
       opener = from || null;
       byKeyboard = !!viaKeyboard;
       words = any = false;
+      picker.reset();
       fill();
+      picker.say("");
       dialog.showModal();
       const btn = document.getElementById("tt-mods");
       if (btn) btn.setAttribute("aria-expanded", "true");
-      const first = form.querySelector("input");
+      /* On a phone the search would raise the keyboard over the list:
+         focus goes to the first group. A keyboard starts in the search. */
+      const first = (viaKeyboard && form.querySelector("[data-mods-search]")) || form.querySelector(".mods__toggle");
       if (first) first.focus({ preventScroll: true });
     },
     sync() { if (dialog.open) fill(); },

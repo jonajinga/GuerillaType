@@ -533,18 +533,23 @@ await page.waitForFunction(() => { const c = document.getElementById("settings-c
   chk(p.stopOnError === "word" && p.difficulty === "expert" && p.minAcc === 95, "O. the controls write the profile", JSON.stringify([p.stopOnError, p.difficulty, p.minAcc]));
   chk(!(await page.isChecked("#pref-stopOnError")), "O. and the old switch follows the select (word is not letter)");
 }
-/* Test rules, beside the test: the same fields, the same runs. */
+/* Settings opened over the test (Customize, in Test rules, opens it at
+   Typing test): the same fields, the same runs. The rules have one
+   home, so they are set there (plans/quiet.md, S7). */
 await open(WORDS);
 {
   await openOptions(page);
   await page.click("#tt-rules");
   await seen("#tt-rules-dialog[open]");
-  await page.check('#tt-rules-dialog input[name="stopOnError"][value="letter"]');
-  await page.check('#tt-rules-dialog input[name="confidenceMode"][value="max"]');
+  await page.click("#tt-rules-customize");
+  await page.waitForSelector("dialog[open] #pref-stopOnErrorMode", { state: "attached", timeout: 15000 });
+  await page.waitForFunction(() => (document.querySelector("dialog[open] #settings-changed-count") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.selectOption("dialog[open] #pref-stopOnErrorMode", "letter", { force: true });
+  await page.selectOption("dialog[open] #pref-confidenceMode", "max", { force: true });
   await page.keyboard.press("Escape");
   await until(() => window.__tt && window.__tt.freedom === false);
   const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
-  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Test rules writes the very fields Settings writes, as Settings writes them", JSON.stringify([p.stopOnError, p.confidenceMode]));
+  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Settings, opened from Test rules over the test, writes the fields, and the test takes them when it closes", JSON.stringify([p.stopOnError, p.confidenceMode]));
   const t = await target();
   await type(wrongFor(t[0]));
   chk(await eng("e.cursor") === 0 && await eng("e.errors") === 1, "O. letter, chosen there: the caret waits for the right key, as in B");

@@ -17,6 +17,68 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A quieter site (2026-11-14)
+
+### The phone's bar and menu
+
+- On a phone, the bottom bar now has a tab for each section: Practice, Learn, Library, Compete (with accounts on) and You. Each tab opens that section's page.
+- The phone menu is now at the top right of the header. It holds Search, Sound, Dark theme, Settings, the Guide and the site's other pages, all in one screen.
+- New: a Sound switch turns every sound off and back on, and keeps the sounds you chose. It is in the phone menu, in the You menu on a computer, and in Settings, Sound as "Mute all sounds".
+- On a phone, signing in is now done from the Sign in row on the You page.
+
+### The header
+
+- The header is quieter: Search and You are its only buttons. Settings, a Sound switch and a Dark theme switch are in the You menu, with links to Sound and to the themes in Settings.
+- On a phone, Search and Menu are at the top right of every page.
+- Opening a menu while the typing page is still loading no longer closes it.
+
+### Settings
+
+- Settings is now a short list of ten groups. Press a group to open it; on a computer the list stays beside it.
+- A setting shows its name and its value. What each one does is in the guide, and the information button beside a group's title opens it there.
+- The themes, the background pictures, a theme of your own, and the results card's layout each open from a row that shows your choice.
+- A changed setting has a dot before its name. "Show only changed" lists them all, each with Reset.
+- Search still finds a setting by what it does and by its choices.
+- Every old address into Settings still works.
+- Seven settings have plainer names, and Search still finds the old ones: Confidence mode is now Backspace; Lazy mode is now Accents optional; Strict space is now "Space inside a word is a mistake"; Hide UI and Hide the mode bar are now one setting, Test bar; Blind mode is now "Hide mistakes while typing"; Indicate typos is now "Show a wrong key"; Quick end is now "End on the last letter."
+- Test rules is one choice of five levels. Customize opens the rules in Settings.
+- Modifiers has a search field and six groups that open in place. A modifier's description shows when you press or focus it, and the ones you chose sit above as chips you can remove.
+- The guide has a table showing what the mistake settings do and which one wins.
+
+### Stats
+
+- Stats now opens on a short summary: your average speed for a range you choose, one chart, accuracy, time typed, streak, and the keys to work on next.
+- The rest of Stats sits one level down in six reports: Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a computer they are listed in a sidebar.
+- Activity shows a month of days you can tap to see that day's runs. Level and XP is now part of Progress.
+- Achievements show the three goals you are nearest first, then each group's badges.
+- The keyboard on a phone shows one layer of keys at a time, and slowest keys are a ranked list.
+- Every control in Stats is at least 44 px, and no text is under 12 px.
+- With no runs yet, Stats is one line and a button to start a test.
+- Explanations moved to the guide. Old links into Stats still open the right part.
+
+### You, your account and profiles
+
+- Your account now has pages of its own under You: Account (sign-in methods, passkeys, sync, sign out and delete account), Friends, and Your public page.
+- The You page shows who you are when you are signed in: your letter, your handle, your level and your streak. Signed out, it shows a single Sign in row.
+- Public profiles are shorter: your figures, your best runs with Watch on each, your year as weekly bars, three pinned achievements, and your favorites.
+- You can follow someone from their profile or from a run of theirs you watch. If you are signed out, Follow takes you to Sign in.
+- Your email address is no longer shown on the account page.
+
+### Dictation, Endurance, Games, your texts and the guide
+
+- Dictation, Endurance, Games and Your texts open on their controls, as a short list. How each one works is now in the guide, one tap away on the information button.
+- Endurance shows your best for each length beside it.
+- The guide's contents is easier to use: every row is a full-size target, the list shows the sections and opens the headings of the one you are reading, and links into the guide land before the page has finished loading.
+- Long paragraphs in the guide are split into shorter ones.
+- The reset page says what it does in plain words.
+
+### Compete
+
+- The leaderboards are quieter: one plain row per typist with accuracy under the name, medal colors on the top three, and your own row pinned at the bottom. Tap a row for the run's details and Watch, Follow, Report and Block. Nothing is hidden on a phone.
+- The daily board keeps its countdown, Today, the day before and after, and a date picker.
+- The Compete page shows your place on each board, and how long today's daily board has left.
+- Site totals show the figures and their names; how they are counted is now in the guide, as is how ranking works.
+
 ## Larger things to press, and no tiny text (2026-11-13)
 
 - Every button answers a press over at least 44 px, on a computer as on a phone. The small buttons (Type, Start, Reset and the like) look as they did; the space around them that answers a press grew.

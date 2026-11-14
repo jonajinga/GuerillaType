@@ -422,26 +422,15 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
    bottom, like the sheet, in large rows. */
 /* .rules-dialog and its title row, Close button and body are the dialog
    (components/dialog.css), and under 640 px the sheet (components/sheet.css). */
-.rules-dialog__now{margin:0 0 var(--space-1)}
-.rules-dialog__lede,.rules-dialog__hint{margin:0 0 var(--space-2);color:var(--fg-2);font-size:var(--fs-200);line-height:1.45}
-.rules-dialog__set{margin:var(--space-3) 0 0;padding:var(--space-3) 0 0;border:0;border-top:1px solid var(--rule-soft);min-width:0}
-.rules-dialog__set legend{float:left;width:100%;margin:0 0 var(--space-1);padding:0;font-weight:var(--fw-semibold);font-size:var(--fs-300)}
-.rules-dialog__set legend + *{clear:left}
-.rules-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0;padding:var(--space-1) 0;cursor:pointer}
-.rules-row__text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rules-row__name{color:var(--fg-0)}
-.rules-row__hint{color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
-.rules-row .toggle{flex:none;min-height:44px}
-.rules-choice{display:flex;align-items:center;gap:.6rem;min-height:40px;margin:0;cursor:pointer}
-.rules-choice input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fg-0)}
-.rules-choice input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rules-nums{display:grid;grid-template-columns:repeat(auto-fill, minmax(8.5rem, 1fr));gap:var(--space-2)}
-.rules-num{display:flex;flex-direction:column;gap:4px;margin:0;color:var(--fg-1);font-size:var(--fs-200)}
-.rules-num input{box-sizing:border-box;width:100%;height:40px;padding:0 .6rem;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
-.rules-num input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-@media (max-width:639.98px){
-  .rules-choice{min-height:48px}
-}
+/* The five levels: a grouped list of radios, the row the target. */
+.rules-dialog__body.glist{gap:var(--space-4)}
+.rules-levels{margin:0;padding:0;border:0;min-width:0}
+.rules-level input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
+.rules-level input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rules-level:has(input:disabled){cursor:default;color:var(--fg-2)}
+.rules-level input:disabled{opacity:.35;cursor:default}
+.rules-level:has(input:disabled):hover{background:none}
+.rules-level [hidden]{display:none}
 
 /* ---- Search quotes (pages/quote-search.js) ----
    The Test rules dialog's frame (a sheet from the bottom on a phone),
