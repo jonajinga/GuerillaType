@@ -133,7 +133,7 @@ if (tocEl && body) {
       if (!target) return;
       history.replaceState(history.state, "", `#${to}`);
       showGroup(to);
-      scrollToHeading(target);
+      scrollToHeading(target, true);
     });
 
     // If the URL already has a hash, jump to it after layout settles.
