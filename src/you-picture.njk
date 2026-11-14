@@ -45,7 +45,7 @@
     <legend class="glist__title">Face</legend>
     <div class="picture-page__tiles">
       {%- for f in pictureChoices.faces %}
-      <label class="picture-tile" title="{{ f.name }}">
+      <label class="picture-tile">
         <input type="radio" name="picture-face" value="{{ f.id }}" id="picture-face-{{ f.id }}" aria-label="{{ f.name }}">
         <span class="disc picture-tile__pic" data-pic="mark" data-face="{{ f.id }}">{{ f.svg | safe }}</span>
       </label>
@@ -57,7 +57,7 @@
     <legend class="glist__title">Bandana</legend>
     <div class="picture-page__tiles picture-page__tiles--bands">
       {%- for b in pictureChoices.bandanas %}
-      <label class="picture-swatch" title="{{ b.name }}">
+      <label class="picture-swatch">
         <input type="radio" name="picture-band" value="{{ b.id }}" id="picture-band-{{ b.id }}" aria-label="{{ b.name }}">
         <span class="picture-swatch__dot"{% if b.color %} style="background:{{ b.color }}"{% endif %} data-band="{{ b.id }}"></span>
       </label>

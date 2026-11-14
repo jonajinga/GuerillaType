@@ -1,11 +1,12 @@
 /* Your picture (release 38, plans/boards.md, A6; src/you-picture.njk):
    a large preview, then Cut, Face and Bandana. A face is a 56 px tile and
    a bandana a 44 px swatch, each a radio button, with a ring on the one
-   chosen. The pictures are the theme's ink and paper (components/
+   chosen. Two classes deep, so the disc's own size (components/
+   social.css, later in the bundle) does not win. The pictures are the theme's ink and paper (components/
    social.css); only the bandana keeps its color. */
 .picture-page{display:flex;flex-direction:column;gap:var(--space-5)}
 .picture-page__preview{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0}
-.picture-page__big{width:9rem;height:9rem;font-size:3.5rem}
+.picture-page .picture-page__big{width:9rem;height:9rem;font-size:3.5rem}
 .picture-page__name{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-align:center}
 .picture-page__set{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:0;border:0;min-width:0}
 .picture-page__set legend{padding-bottom:var(--space-2)}
@@ -15,7 +16,7 @@
 .picture-tile{width:56px;height:56px}
 .picture-swatch{width:44px;height:44px}
 .picture-tile input,.picture-swatch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.picture-tile__pic{width:56px;height:56px;pointer-events:none}
+.picture-page .picture-tile__pic{width:56px;height:56px;pointer-events:none}
 .picture-swatch__dot{display:block;width:32px;height:32px;border-radius:50%;background:var(--fg-0);box-shadow:inset 0 0 0 2px var(--bg-0);pointer-events:none}
 .picture-tile:has(input:checked),.picture-swatch:has(input:checked){box-shadow:0 0 0 2px var(--bg-0),0 0 0 4px var(--fg-0)}
 .picture-tile:has(input:focus-visible),.picture-swatch:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:4px}

@@ -149,7 +149,7 @@ if (BASE) {
   chk((await page.locator("#picture-name").textContent()).trim() === "Grin", "and names it");
   chk(await page.locator('[data-picture-preview][data-pic="mark"] svg').count() === 1, "the preview draws it");
   await page.locator("#picture-band-teal").check();
-  await page.locator("#picture-cut-whole").check();
+  await page.locator("label:has(#picture-cut-whole)").click();
   await page.waitForTimeout(200);
   chk(await pref() === "m:whole:grin:teal", "the bandana and the cut change it", await pref());
   chk(await page.locator(".picture-tile__pic").first().evaluate((el) => el.innerHTML.includes("#1F8585")), "the faces are shown in the chosen bandana");
