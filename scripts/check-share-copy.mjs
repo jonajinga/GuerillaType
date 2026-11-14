@@ -300,7 +300,7 @@ const MUST = [
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
-  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are the id of a piece from the site's own lists and a number, so none of those holds words you typed.", "on"],
+  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are an id from the site's lists and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "Four things do: the name of the profile, the names you give to saved history filters, the names of your quote collections, and your notes.", "on"],
