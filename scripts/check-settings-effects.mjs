@@ -645,6 +645,9 @@ await category("Look", async () => {
   await setting("Background picture", "pref-background", { pick: "twilight" }, { path: "p.background", value: "twilight", effect: async () => {
     const rows = await seen("#pref-backgroundDim-row") && await seen("#pref-backgroundBlur-row");
     await openPractice();
+    /* The picture is put on once it has loaded, so wait for it here as
+       on Stats below rather than reading the page the moment it is ready. */
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
     const a = await attr("html", "data-backdrop");
     await page.goto(BASE + "/stats/"); await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
     const b = await attr("html", "data-backdrop");
