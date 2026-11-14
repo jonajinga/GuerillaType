@@ -2,11 +2,11 @@
   "page": "/sw-reset/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 8, "screens": 1.4, "tabs": 4 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 10, "screens": 1.4, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 78, "first": 9, "screens": 1.3 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 10, "screens": 1.4, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 11, "screens": 1.4, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 10, "screens": 1.3 }
   }
 }
