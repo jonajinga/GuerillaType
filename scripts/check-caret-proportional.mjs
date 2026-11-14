@@ -14,6 +14,11 @@
    646px to the LEFT of its character after 24 substitutions, worsening
    with every further mistake.
 
+   Since 14 November 2026 a book is typed in the typing font by default
+   (the owner's answer 9); Inter, proportional, is still a choice in
+   Settings (Font for books and long texts: Inter when typing), and this
+   check makes it first.
+
    Usage: node scripts/check-caret-proportional.mjs  (needs _site on 8765) */
 import { chromium } from "./lib/gate-browser.mjs";
 
@@ -31,6 +36,11 @@ const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
 
+await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+await p.evaluate(async () => {
+  const m = await import("/assets/js/profiles.js");
+  m.updateActive((prof) => { prof.preferences = prof.preferences || {}; prof.preferences.readingFont = "site"; return prof; });
+});
 await p.goto(`${B}/practice/?book=alice-in-wonderland&ch=0`, { waitUntil: "domcontentloaded" });
 const rendered = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
 chk(rendered, "reader passage renders");
