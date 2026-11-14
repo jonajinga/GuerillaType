@@ -27,17 +27,23 @@
      D. An honest ranked 50-word run: Pause is hidden, the text is the
         ticket's (rankedText of its seed), nothing is sent when the run
         ends, Submit sends it, and the server's verdict is shown.
-     E. The board shows it with the server's numbers, marked as mine.
-     F. Watch opens its proof on /r/, with the numbers, the text and the
-        keystrokes the server stored.
+     E. The board shows it with the server's numbers, marked as mine: a
+        plain row with its number on a medal's color and no podium, my
+        own row pinned under the board, dates in words. A press on a
+        row opens its one sheet, with the run's details.
+     F. Watch, in the sheet, opens its proof on /r/, with the numbers,
+        the text and the keystrokes the server stored.
      G. A stopped run is not offered for submission.
      H. A ranked 15-second run: submitted, and its proof on /r/ carries
         only the part of the 400-word text that was reached.
-     I. A second account sees Report and Block on the first one's rows;
-        a report is accepted; Block hides the first account's entries for
-        the second; the friends filter shows nobody else.
+     I. A second account sees Follow, Report and Block in the sheet of
+        the first one's row; a report is accepted (the sheet closes
+        first: no dialog opens over another); the Friends filter shows
+        nobody else; Follow follows; Block hides the first account's
+        entries for the second.
      J. Signed out again: after "Show the boards", the entries are there,
-        with Watch but without Report or Block.
+        with Watch and Follow but without Report or Block, and Follow
+        leads to Sign in.
      K. Remove my entries takes every entry and proof down.
 
    Usage: node scripts/check-leaderboards.mjs   (needs _site served; BASE_URL)
@@ -250,6 +256,23 @@ async function startRanked(page, board) {
   return ticket;
 }
 
+/* Press a row and read its sheet: which actions it offers, and the
+   run's details. */
+async function openRow(page, handle) {
+  await page.click(`#lb-rows tr[data-handle="${handle}"] .lb__open`);
+  await page.waitForSelector("#lb-entry[open]", { timeout: 5000 });
+  return page.evaluate(() => {
+    const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; };
+    const text = (id) => document.getElementById(id).textContent.trim();
+    return {
+      watch: shown("lb-entry-watch"), follow: shown("lb-entry-follow"), report: shown("lb-entry-report"), block: shown("lb-entry-block"),
+      title: text("lb-entry-title"), place: text("lb-entry-place"), speed: text("lb-entry-speed"), acc: text("lb-entry-acc"), con: text("lb-entry-con"), date: text("lb-entry-date"),
+      dialogs: document.querySelectorAll("dialog[open]").length,
+    };
+  });
+}
+const closeRow = async (page) => { await page.click("#lb-entry-close"); await page.waitForSelector("#lb-entry:not([open])", { state: "attached", timeout: 5000 }); };
+
 const resultsShown = (page) => page.evaluate(() => !document.getElementById("tt-results").hidden);
 const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
 
@@ -348,14 +371,38 @@ try {
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const rowA = await pa.evaluate((h) => {
     const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
-    return { rank: tr.dataset.rank, wpm: tr.querySelector(".lb__wpm").textContent, acc: tr.querySelector(".lb__acc").textContent, mine: tr.classList.contains("is-me"), report: !!tr.querySelector(".lb__report"), watch: !!tr.querySelector(".lb__watch") };
+    return {
+      rank: tr.dataset.rank, wpm: tr.querySelector(".lb__wpm").textContent, acc: tr.querySelector(".lb__acc-n").textContent, mine: tr.classList.contains("is-me"),
+      medal: !!tr.querySelector(".lb__rank .lb__medal--1"), disc: tr.querySelector(".lb__disc").textContent, when: tr.querySelector(".lb__when").textContent,
+      buttons: tr.querySelectorAll("button, a").length, podium: !!document.querySelector(".lb__podium, #lb-podium"),
+    };
   }, handleA);
   chk(rowA.rank === "1" && rowA.wpm === fmt1(best50.wpm), "my entry is at rank 1 with the server's wpm", JSON.stringify(rowA));
   chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
-  chk(rowA.mine && !rowA.report && rowA.watch, "marked as mine, with Watch and without Report");
-  chk(/1st/.test(await pa.textContent("#lb-me")), "the page says where I am", await pa.textContent("#lb-me"));
-  chk(/^You are 1st of 1 on the 50-word test board\.$/.test((await pa.textContent("#lb-summary")).trim()), "a one-line summary comes first", await pa.textContent("#lb-summary"));
-  chk(await pa.evaluate(() => document.getElementById("lb-podium").hidden), "no podium with fewer than three on the board");
+  chk(rowA.mine && rowA.buttons === 1, "marked as mine, and the row is one control", JSON.stringify(rowA));
+  chk(rowA.medal && !rowA.podium, "the first place is a plain row with its number on a medal's color, and there is no podium");
+  chk(rowA.disc === handleA[0].toUpperCase(), "a disc shows the handle's first letter", rowA.disc);
+  chk(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(rowA.when), "the date is in words, not an ISO date", rowA.when);
+  const meRow = await pa.evaluate(() => { const b = document.querySelector("#lb-me .lb__me-row"); return b ? { n: b.querySelector(".lb__n").textContent, name: b.querySelector(".lb__me-name").textContent, wpm: b.querySelector(".lb__wpm").textContent, sticky: getComputedStyle(document.getElementById("lb-me")).position } : null; });
+  chk(meRow && meRow.n === "1" && meRow.name === "You" && meRow.wpm === fmt1(best50.wpm) && meRow.sticky === "sticky", "my own row is pinned under the board, with my place and speed", JSON.stringify(meRow));
+  chk((await pa.textContent("#lb-summary")).trim() === "1 person", "one line says how many are on the board", await pa.textContent("#lb-summary"));
+  const sheetA = await openRow(pa, handleA);
+  chk(sheetA.watch && !sheetA.follow && !sheetA.report && !sheetA.block, "my row's sheet has Watch, and no Follow, Report or Block", JSON.stringify(sheetA));
+  chk(sheetA.speed === fmt1(best50.wpm) && sheetA.acc === `${fmt1(best50.acc)}%` && /^\d+%$/.test(sheetA.con) && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(sheetA.date) && sheetA.place === "1st on the 50-word test board", "the sheet has the run's details: speed, accuracy, consistency, date and place", JSON.stringify(sheetA));
+  await closeRow(pa);
+  /* On a phone nothing is lost: accuracy is under the handle, and the
+     columns that do not fit are in the sheet. */
+  await pa.setViewportSize({ width: 390, height: 844 });
+  const phone = await pa.evaluate((h) => {
+    const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
+    const box = (sel) => tr.querySelector(sel).getBoundingClientRect();
+    return {
+      accUnder: box(".lb__acc").top >= box(".lb__open").bottom - 1 && tr.querySelector(".lb__acc").textContent, wideHidden: getComputedStyle(tr.querySelector(".lb__when")).display === "none",
+      rowH: tr.getBoundingClientRect().height, sideways: document.documentElement.scrollWidth - innerWidth,
+    };
+  }, handleA);
+  chk(/^\d+\.\d% accuracy$/.test(phone.accUnder || "") && phone.wideHidden && phone.rowH >= 44 && phone.sideways <= 0, "at 390 px a row is rank, handle and speed, with accuracy under the handle, and nothing scrolls sideways", JSON.stringify(phone));
+  await pa.setViewportSize({ width: 1280, height: 720 });
 
   /* Release 22: a language's daily board, its text and its reset. */
   const tpl = await startRanked(pa, "daily-pl");
@@ -370,23 +417,30 @@ try {
   await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, pressed: document.querySelector('.lb__tabs [data-board="daily"]').getAttribute("aria-pressed") }));
-  chk(/^Daily 50 words, Polish, \d{4}-\d{2}-\d{2} \(today\)$/.test(pl.h) && pl.lang === "pl" && pl.pressed === "true", "the Polish daily board, named, with Daily pressed and Polish chosen", JSON.stringify(pl));
-  chk(/^Resets in (\d+ h )?\d+ min, at .+ your time\.$/.test(pl.reset), "it says when it resets, in my own time", pl.reset);
+  chk(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(pl.h) && pl.lang === "pl" && pl.pressed === "true", "the Polish daily board, under its day in words, with Daily pressed and Polish chosen", JSON.stringify(pl));
+  chk(/^Resets in (\d+ h )?\d+ min$/.test(pl.reset), "it says how long is left until it resets", pl.reset);
+  /* The day before, and back: the daily board keeps its days. */
+  await pa.click("#lb-yesterday");
+  await pa.waitForFunction(() => /day=\d{4}-\d{2}-\d{2}/.test(location.search) && !document.getElementById("lb-today").hidden && !document.getElementById("lb-empty").hidden, null, { timeout: 10000 }).catch(() => {});
+  chk(await pa.evaluate(() => document.getElementById("lb-reset").hidden && /this day's board/.test(document.getElementById("lb-empty").textContent)), "the day before opens from the arrow, with no countdown, and Today leads back");
+  await pa.click("#lb-today");
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
   await pa.goto(`${B}/leaderboards/?board=year`, { waitUntil: "load" });
   await pa.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
   const yr = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, reset: document.getElementById("lb-reset").textContent, play: document.getElementById("lb-play").getAttribute("href") }));
-  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?, on January 1 at .+ your time\.$/.test(yr.reset) && yr.play === "/practice/?ranked=year", "the text of the year's board, with its reset on January 1", JSON.stringify(yr));
+  chk(yr.h === `Text of the year, ${new Date().getUTCFullYear()}` && /^Resets in \d+ days?$/.test(yr.reset) && yr.play === "/practice/?ranked=year", "the text of the year's board, with the days left to its reset", JSON.stringify(yr));
   /* Back to the 50-word board, where my row's Watch is (F). */
   await pa.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  chk(await pa.evaluate(() => !document.getElementById("lb-filters").hidden && !document.getElementById("lb-mine").hidden), "signed in: the friends filter and Remove my entries are there");
+  chk(await pa.evaluate(() => !document.getElementById("lb-filters").hidden && !document.getElementById("lb-mine").hidden), "signed in: the Friends filter and Remove my entries are there");
 
   /* ---- F ---- */
   console.log("\n## F. Watch the proof on /r/");
   const proof = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/words-50/proof/${h}?period=all`)).json(), [API, handleA]);
+  await openRow(pa, handleA);
   await Promise.all([
     pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }),
-    pa.click(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`),
+    pa.click("#lb-entry-watch"),
   ]);
   await pa.waitForSelector("#tt-shared:not([hidden])", { timeout: 15000 });
   const rUrl = new URL(pa.url());
@@ -428,8 +482,9 @@ try {
   }
   chk(sub15 && sub15.accepted === true && sub15.rank === 1, "and accepted", JSON.stringify(sub15 || {}).slice(0, 200));
   await pa.goto(`${B}/leaderboards/?board=time-15`, { waitUntil: "load" });
-  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`, { timeout: 15000 });
-  await Promise.all([pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }), pa.click(`#lb-rows tr[data-handle="${handleA}"] .lb__watch`)]);
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  await openRow(pa, handleA);
+  await Promise.all([pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }), pa.click("#lb-entry-watch")]);
   const f15 = new URLSearchParams(new URL(pa.url()).hash.replace(/^#/, ""));
   const proof15 = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/time-15/proof/${h}?period=all`)).json(), [API, handleA]);
   const entries15 = codec.decodeLog(codec.fromBase64Url(proof15.log)).entries;
@@ -448,12 +503,14 @@ try {
   await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
   const seenByB = await pb.evaluate((h) => {
     const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
-    return { report: !!tr.querySelector(".lb__report"), block: !!tr.querySelector(".lb__block"), mine: tr.classList.contains("is-me"), me: document.getElementById("lb-me").textContent };
+    return { mine: tr.classList.contains("is-me"), me: document.getElementById("lb-me").textContent };
   }, handleA);
-  chk(seenByB.report && seenByB.block && !seenByB.mine, "someone else's row has Report and Block", JSON.stringify(seenByB));
+  const sheetB = await openRow(pb, handleA);
+  chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Follow, Report and Block", JSON.stringify(sheetB));
   chk(/not on this board yet/.test(seenByB.me), "and the page says I am not on the board", seenByB.me);
-  await pb.click(`#lb-rows tr[data-handle="${handleA}"] .lb__report`);
+  await pb.click("#lb-entry-report");
   await pb.waitForSelector("#lb-report[open]", { timeout: 5000 });
+  chk(await pb.evaluate(() => document.querySelectorAll("dialog[open]").length === 1), "Report closes the sheet first: no dialog opens over another");
   chk(await pb.evaluate(() => document.querySelectorAll("#lb-report input[name=reason]").length === 3 && !document.querySelector("#lb-report textarea, #lb-report input[type=text]")), "Report offers three fixed reasons and nowhere to type");
   await pb.check('#lb-report input[value="impossible"]');
   const [repRes] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/lb/report`), pb.click("#lb-report-send")]);
@@ -463,13 +520,20 @@ try {
   chk(true, "and the page thanks the reporter");
 
   await pb.click("#lb-friends");
-  await pb.waitForFunction(() => /friends/.test(document.getElementById("lb-heading").textContent) && !document.getElementById("lb-board").hidden, null, { timeout: 10000 });
-  chk(await pb.evaluate(() => document.querySelectorAll("#lb-rows tr").length === 0 && !document.getElementById("lb-empty").hidden), "the friends filter shows nobody: B follows no one");
-  await pb.click("#lb-friends");
+  await pb.waitForFunction(() => document.getElementById("lb-friends").getAttribute("aria-pressed") === "true" && document.querySelectorAll("#lb-rows tr").length === 0 && !document.getElementById("lb-empty").hidden, null, { timeout: 10000 }).catch(() => {});
+  chk(await pb.evaluate(() => document.querySelectorAll("#lb-rows tr").length === 0 && /None of your friends/.test(document.getElementById("lb-empty").textContent)), "the Friends filter shows nobody: B follows no one");
+  await pb.click("#lb-everyone");
   await pb.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 10000 });
 
-  await pb.click(`#lb-rows tr[data-handle="${handleA}"] .lb__block`);
+  /* Follow, from the row's sheet. */
+  await openRow(pb, handleA);
+  const [folRes] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${handleA}` && r.request().method() === "POST"), pb.click("#lb-entry-follow")]);
+  await pb.waitForFunction(() => document.getElementById("lb-entry-follow").getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
+  chk(folRes.status() === 200 && (await pb.textContent("#lb-entry-follow")) === "Following", "Follow, in the sheet, follows the row's person, and the button says so", `${folRes.status()} ${await pb.textContent("#lb-entry-follow")}`);
+
+  await pb.click("#lb-entry-block");
   await pb.waitForSelector("dialog[open] [data-ok]", { timeout: 5000 });
+  chk(await pb.evaluate(() => document.querySelectorAll("dialog[open]").length === 1), "Block closes the sheet before it asks");
   const [blkRes] = await Promise.all([pb.waitForResponse((r) => r.url().startsWith(`${API}/blocks/`)), confirmOk(pb, "dialog[open] [data-ok]")]);
   chk(blkRes.status() === 200 && blkRes.request().method() === "POST", "Block is sent after a confirmation", `${blkRes.request().method()} ${blkRes.status()}`);
   await pb.waitForFunction((h) => !document.querySelector(`#lb-rows tr[data-handle="${h}"]`) && /blocked/.test(document.getElementById("lb-status").textContent), handleA, { timeout: 10000 });
@@ -481,11 +545,11 @@ try {
   await ap.goto(`${B}/leaderboards/?board=words-50`, { waitUntil: "load" });
   await ap.click("#lb-show");
   await ap.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  const pub = await ap.evaluate((h) => {
-    const tr = document.querySelector(`#lb-rows tr[data-handle="${h}"]`);
-    return { watch: !!tr.querySelector(".lb__watch"), report: !!tr.querySelector(".lb__report"), block: !!tr.querySelector(".lb__block"), me: document.getElementById("lb-me").hidden };
-  }, handleA);
-  chk(pub.watch && !pub.report && !pub.block && pub.me, "a signed-out visitor sees the entry with Watch only", JSON.stringify(pub));
+  const pub = await openRow(ap, handleA);
+  pub.me = await ap.evaluate(() => document.getElementById("lb-me").hidden);
+  chk(pub.watch && pub.follow && !pub.report && !pub.block && pub.me, "a signed-out visitor's sheet has Watch and Follow, and no Report or Block", JSON.stringify(pub));
+  await Promise.all([ap.waitForURL((u) => u.pathname === "/settings/", { timeout: 15000 }), ap.click("#lb-entry-follow")]);
+  chk(new URL(ap.url()).hash === "#account-card", "signed out, Follow leads to Sign in", ap.url());
 
   /* ---- K ---- */
   console.log("\n## K. Remove my entries");

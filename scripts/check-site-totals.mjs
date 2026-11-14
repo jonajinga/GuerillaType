@@ -16,9 +16,12 @@
         without credentials; with Count my visits off, or Global Privacy
         Control on, none. A build without accounts sends none and has no
         /totals/ page.
-     F. /totals/ (accounts on) shows the service's numbers, "Too few to
-        show" in place of a hidden one, with no layout shift and no
-        sideways scroll at 390 and 1280 px.
+     F. /totals/ (accounts on) shows the service's numbers, "Too few" in
+        place of a hidden one, with no layout shift and no sideways
+        scroll at 390 and 1280 px. The page is figures and their names:
+        no paragraph of explanation, which is in the guide behind the
+        information button. The period's control shows one figure a
+        row.
 
    Usage: node scripts/check-site-totals.mjs
           BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-site-totals.mjs */
@@ -181,8 +184,11 @@ if (B) {
         allDone: document.querySelector('[data-cell="all:done"]').textContent,
         todayDone: document.querySelector('[data-cell="today:done"]').textContent,
         time: document.querySelector('[data-cell="all:secs"]').textContent,
-        modes: [...document.querySelectorAll('[data-shares="modes"] tbody tr')].map((r) => r.textContent.trim()),
-        langs: [...document.querySelectorAll('[data-shares="langs"] tbody tr')].map((r) => r.textContent.trim()),
+        modes: [...document.querySelectorAll('[data-shares="modes"] li')].map((r) => r.textContent.trim()),
+        langs: [...document.querySelectorAll('[data-shares="langs"] li')].map((r) => r.textContent.trim()),
+        seen: [...document.querySelectorAll('[data-cell$=":done"]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.cell),
+        paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden]") && e.textContent.trim()).length,
+        info: (document.querySelector("[data-totals] .info-btn") || {}).href || "",
         status: document.querySelector("[data-totals-status]").textContent,
         speed: [...document.querySelectorAll('[data-hist="wpm"] [data-band-text]')].map((e) => e.textContent),
         shift: window.__ls,
@@ -190,6 +196,11 @@ if (B) {
       }));
       chk(got.allDone === "120" && got.time === "2 h 13 min", `${w}px: all time shows the service's numbers`, `${got.allDone} | ${got.time}`);
       chk(got.todayDone === "Too few", `${w}px: a hidden figure says so`, got.todayDone);
+      chk(got.seen.join() === "all:done", `${w}px: each row shows one period's figure, all time first`, got.seen.join());
+      await p.click('[data-range-pick="today"]');
+      const picked = await p.evaluate(() => [...document.querySelectorAll('[data-cell$=":done"]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.cell).join());
+      chk(picked === "today:done", `${w}px: the period's control changes which figure shows`, picked);
+      chk(got.paragraphs === 0 && /\/guide\/#site-totals$/.test(got.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${got.paragraphs} ${got.info}`);
       chk(got.modes.length === 2 && /^Timed tests/.test(got.modes[0]) && /76%$/.test(got.modes[0]), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
       chk(/^English 1k/.test(got.langs[0] || ""), `${w}px: word lists by their names`, got.langs.join(" | "));
       chk(got.speed.length === 16 && got.speed[4] === "40 to 49 wpm: 45%." && got.speed[0] === "0 to 9 wpm: too few to show.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(3, 7).join(" | "));
