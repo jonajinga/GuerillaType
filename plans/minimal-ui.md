@@ -166,3 +166,7 @@ Asked and answered in one sitting. Where the answer differs from the recommendat
 36. Nothing is off-limits: the games' screens, the book reader and all sixty themes are in scope. Every theme must still work in the new style.
 37. **The two-click rule, precisely**: every section and index page (Books, Quotes, All lessons, All drills, Stats, Settings and so on) is two clicks away: open the menu, click. A single item (one book, one quote, one drill, one lesson) is one more click from its index, and search finds any item by name. `check-menu-coverage` checks index pages at two and items at three.
 38. Header sections open their panel on click, not on hover.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Where this plan and quiet.md differ, quiet.md holds: it is the later decision (13 and 14 November 2026).

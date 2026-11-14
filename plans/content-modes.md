@@ -94,3 +94,7 @@ Each one follows the songs and rhymes model: an import script with a pinned sour
 3. Import from a web address: build it, given the server cost and that it fetches pages on a person's behalf.
 4. Where the new kinds sit in the menu, since the Library menu is at its cap.
 5. The children's path: an age range to write for, and whether it needs its own entry point.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. New modes open on their controls, with no explanatory intro; how a mode works is in the guide. New collections (release 41) and themed shelves (release 34) each add one row to Library's section page (a Collections row, a Shelves row), which opens the list, so the page stays short; decision 4 is answered this way unless the owner chooses otherwise. Each list uses the shared list bar.

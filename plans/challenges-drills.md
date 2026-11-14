@@ -281,3 +281,7 @@ About 21 days in all, after the list controls already built.
 10. **Achievements.** Recommendation: ladders per family and a few totals, as the achievements plan describes, not one achievement per challenge; the 21 existing ones stay, through the alias table where a challenge is renamed.
 11. **XP.** Recommendation: no XP for clearing anything. XP stays a measure of skill, and a good drill raises it by making the person faster.
 12. **The drill suggestions form** on /drills/. Recommendation: keep it, and turn a good suggestion into a recipe rather than a fixed list where it fits a family; the visitor's "Top right" drill stays as written.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Ladders open their tiers in place, each a 44 px target; lists use the shared list bar with filters in one sheet; a note that something needs a computer is one line.

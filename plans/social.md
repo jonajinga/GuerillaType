@@ -98,3 +98,7 @@ Reactions, phrases, nudges, duels and the feed are small rows in the account ser
 3. The daily caps.
 4. Whether the friends feed keeps 30 days or less.
 5. Whether groups come before or after the school features in [the lessons plan](lessons.md).
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Releases 35, 38 and 39 start with a design board for the owner. In particular: the inbox, the feed, groups and typing a book together live under You or Compete, never as a new bar tab; the new switches have one home, in Settings or on the You pages; no sheet opens another sheet (a duel from the share sheet, phrases from a friend's sheet); every picker target is 44 px.

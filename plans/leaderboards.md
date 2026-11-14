@@ -140,3 +140,7 @@ The free Cloudflare plan should carry sections 1, 2, 4, 5 and 9 if every board i
 3. How long a person's runs stay on a closed seasonal board after they delete their account (today, deleting the account removes everything at once; keeping that is the default).
 4. Whether group boards come before or after the school features in the lessons plan.
 5. ~~When each language's daily board resets~~: decided 13 November 2026, all at 00:00 UTC.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Release 31 and release 37 start with a design board for the owner. In particular: the windows, languages and layouts sit in one Filters sheet, not four segmented rows; "How ranking works" stays in the guide (section 11's note under the header goes); the results card keeps three buttons and More, so the percentile line, points and Submit fit inside that; no board appears on catalog rows; whether the top three gain a podium with avatars, against the plain rows chosen in P5, is settled on release 38's board. Boards load on open, without a button (quiet.md, section 7).

@@ -91,3 +91,7 @@ Decided 13 November 2026 (release 25): 1, up to 24 hours and "until I stop"; 2, 
 2. How long a pause a run may hold and still count for records (for example, no single pause over 2 minutes).
 3. Which lengths get leaderboards: 10 and 30 minutes, or 60 minutes as well.
 4. Whether break reminders start on for runs of 30 minutes or more, or always start off.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Releases 33 and 40 start with a design board. The results view opens no sheet inside the results card's More, where Details already sits; nothing is added to the test screen during a run; two heatmaps side by side must not scroll sideways at 390 px. Break reminders are one settings group with labels only; the 20-20-20 rule and the like belong in the guide; stretch screens come between runs, not over the test.

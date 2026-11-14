@@ -118,3 +118,7 @@ A public page of totals for the whole site, as rich as it can be without touchin
 2. Figures from fewer than **10** people or runs are hidden.
 3. People without accounts **do send** the anonymous end-of-run record (not when "Count my visits" is off, or Do Not Track or Global Privacy Control is on).
 4. The plain-words summary at the top of Stats starts **off**.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Release 30 starts with a design board; release 36 follows the standard directly. Each new Stats report is one row with a one-figure preview in the summary's grouped list (T1), keeps its own range (T5) and sits in the sidebar on a computer (T6). There is no hide control on each section. Chart labels are 12 px or more. The public profile stays centered and short (P1 to P4).

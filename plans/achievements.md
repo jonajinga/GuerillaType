@@ -136,3 +136,7 @@ The gate passes. The baseline table from phase 0 shows every achievement earnabl
 4. **The size of the catalog.** Recommendation: 150 to 180 achievements, every one earnable.
 5. **Rarity** ("earned by 4 percent of people"). Recommendation: no. It needs data from everyone's browser, which the site's privacy rules rightly forbid.
 6. **The hand-granted label on public profiles.** Decided 8 November 2026: removed. No badge is granted by hand; Early adopter, worked out from an account's age, is the only badge a public profile shows (migration 0010 drops the table that held hand-granted ones).
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Achievements follow T3 and T4 (quiet.md, section 2): the three nearest goals first, then groups that open their badges; new badges add rows inside those groups, never new sections on Stats.

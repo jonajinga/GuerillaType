@@ -88,3 +88,7 @@ Decided 13 November 2026 (release 24): 1, 35 wpm and 95%; 2, about 45 seconds; 3
 2. The default lesson length: about 45 seconds, or 40 words.
 3. Which the Learn page suggests first to a new visitor: Course or Training.
 4. Whether capitals, punctuation and numbers start on or off once all letters are unlocked.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. Release 32 follows the standard directly: the stages (capitals, punctuation, numbers, symbols) are one grouped list with labels only, and Training's settings have one home. Release 40's progress charts follow release 30's rules for Stats.

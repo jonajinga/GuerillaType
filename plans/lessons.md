@@ -222,3 +222,7 @@ Update `check-lesson-caps`, which pins exact generated strings for lessons 1 to 
 4. **How lessons are numbered for people.** Recommendation: "Unit 3, lesson 4" in the course, with the old "Lesson 175" style kept only in the archive.
 5. **What happens to the 475 fixed passages.** Recommendation: keep the best, about a hundred, in the specialized tracks after the audit, and archive the rest.
 6. **Languages after English.** Recommendation: the languages with the most practice on the site so far, as shown by your analytics, two at a time.
+
+## Quiet standard (added 14 November 2026)
+
+Every page this plan adds meets the standard in [quiet.md](quiet.md), section 3: 44 px targets, no text under 12 px, labels only with the help in the guide behind an information button, at most two levels, one primary action, and the calm gate passed with no ceiling raised unless the owner says so. A lesson's introduction is one screen with one primary button; grading and stars on Learn follow N1 and N2 (quiet.md, section 2), with the explanation in the guide.

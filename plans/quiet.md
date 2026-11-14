@@ -105,6 +105,7 @@ Every page, in both builds, at 390x844 (a phone) and at 1440x900 (a computer):
 - **Phase 4. Settings, the typing page and their words.** Done 14 November.
 - **Phase 6. Stats, profiles, leaderboards and social.** Done 14 November.
 - **Phase 7. The remaining pages, and the proof.** Built 14 November (index pages, the setup pages, the guide). Not yet done: no page is marked final, and the sweep and the screen reader hand tests are still to come (section 6).
+- **Phase 8. The quiet sweep.** Every page and mode the redesign did not reach, by the owner's answers of 14 November (section 7).
 - **Then release 29 resumes.**
 
 There is no phase 5. Words are cut with each surface as it is rebuilt, not in a pass of their own.
@@ -206,3 +207,52 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 - No page is marked `"final": true`. The ceilings now record where each page stands, not the final figure.
 - The sweep at both sizes in both builds, the screen reader hand tests, and a list for the owner to try on a real phone.
 - `check-upgrade` and the full `npm run release-check` were not run for this push, by the owner's instruction.
+
+## 7. Phase 8: the quiet sweep (the owner's answers of 14 November 2026)
+
+After the redesign went live, the owner looked at the site on a phone and found the rest still busy: a book page too crowded to simply begin, leaderboards behind a button, busy quotes pages, and ranked start pages with two paragraphs and three crowded buttons, their small heading half under the header. The standard of section 3 now applies to every page and mode.
+
+### The owner's answers
+
+1. **Book, story and speech pages open on the text, ready.** Title and author on one line, one Continue button, then the page of text at your place. A small cover sits beside the title; pressing it enlarges it in a sheet that holds the details: credits, translator, source, chapters, size, time, Share and Reset. Similar books stays at the bottom.
+2. **Leaderboards load on open, for everyone.** The "Show the boards" step goes. The privacy page says plainly that opening the page asks the account service for the board, and that nothing about the visitor is sent or kept.
+3. **Ranked runs: one list, tap to start.** Compete's ranked rows become one row, Ranked runs, which opens a short list: 15 seconds, 60 seconds, 50 words, Daily and Text of the year, each with your best and your place (the daily row shows when it resets). A tap starts the run. The rules move to the guide behind an information button, and each row's board is a quiet link. The start panel of each board goes.
+4. **Quotes, and every list page.** One line on top: search, Filters (with sort and length inside), and Random as an icon. Then the rows; a row opens the text ready to type. Your collections move to a page of their own. The closing note under a list moves to the guide.
+5. **Order.** The sweep first, then release 29.
+6. **Later releases.** A design board for the owner before building any release that adds a new kind of page or surface (30, 31, 33, 35, 37, 38, 39, 40); the others follow the standard directly. Every release passes the calm gate with no ceiling raised unless the owner says so. TODO.md section 00 says which is which, release by release.
+7. **Poems, idioms, parables and the reader.** The text, one Type button and one More menu (Read, Save to my texts, Share, favorite, rating). Typed and Read show as a quiet line, cleared from More. Previous and Next stay as plain links.
+8. **Shipping.** Several agents side by side, one for each shared template; each part goes live when its own gates pass in both builds. The full release check is not run.
+9. **One look while typing.** Reading keeps today's look: in the reader, a book, poem or quote keeps its book typeface and page. Typing takes the typing test's look by default: no bordered box, the test's typeface and size, the text running on in paragraphs (poems keep their lines, and long texts still show in full). The setting "Font for books and long texts" stays, so a person may still choose the book face while typing; its default while typing becomes the test's font.
+
+### The streams
+
+Each stream owns one shared template, so one change fixes every page built on it. The numbers are from the calm ceilings, accounts off, at 390 px.
+
+| Stream | Its files | What it does |
+|---|---|---|
+| A. Books | `partials/book-reader.njk`, `partials/cover.njk`, `pages/library.css`, `components/library-extras.css` | Answer 1, for every book, story and speech page, the busiest pages on the site (176 to 183 words, 16 controls in the first screen). |
+| B. The reader | `src/read.njk`, `assets/js/reader/reader.js`, `pages/reader.css` | Every `/read/` view: the toolbar keeps Type and one More (chapter, Highlights, Zen); the time lines go. A quote in the reader has 19 controls in the first screen today. |
+| C. Item pages | `partials/corpus/detail-actions.njk`, `pages/corpus-detail.css`, `src/wordlist-detail.njk` | Answer 7 for poems, idioms and parables; a word list's source and licence behind the information button; their old `.page__head` becomes `.page-title`. Also the id clash between the guide's headings and Settings' groups (section 6), settled with aliases. |
+| D. Lists | `partials/list-controls.njk`, `pages/list-controls.css`, `src/quotes.njk`, `assets/js/pages/quotes-boot.js`, `src/book-lines.njk` | Answer 4 for quotes and the twelve list pages that share the bar; collections on their own page under You; the `.lib-suggest` notes into the guide; first and last lines as one segmented control. |
+| E. Compete | `assets/js/pages/ranked-run.js`, `practice-boot.js` (where the ranked panel is placed), `src/leaderboards.njk`, `assets/js/pages/leaderboards-boot.js`, the Compete rows of `src/menu.njk` and `src/_data/navigation.js`, `src/privacy.md` | Answers 2 and 3: a Ranked runs page (accounts on only), and boards that load on open. `check-leaderboards` and `check-share-copy` change with the sentences they pin. |
+| F. Games and modes | `partials/game-shell.njk`, `pages/game.css`, `#tt-caption` and `renderHead` in `practice-boot.js` | The four games lose their mode line and best line (the tabs carry both), and How to play moves to the guide; each practice mode's caption is one line. |
+| G. Small pages | `src/r.njk`, `src/s.njk`, `src/404.njk`, `src/offline.njk`, `src/sw-reset.njk`, `src/contact.njk`, `src/why-contribute.njk`, `src/wikipedia.njk`, highlights, reviews, the thanks wall, search; `pages/404.css` | One sentence and one primary button on each; `/r/` has one primary button and More; contact's opening is cut and its topics are a grouped list; the last `.page__head` pages become `.page-title`. |
+| H. One typing look | `.tt-text--reader` in `components/typing-surface.css`, its switch in `practice-boot.js` (`isLiteraryText()`), the reading-font preference in `util/settings-meta.js` and `util/settings-copy.js` | Answer 9: every text typed on the practice page looks like the typing test; the reader is untouched. Gates that pin the box or the font change with it. |
+
+### How each stream works
+
+These are the rules learned on 13 and 14 November.
+
+- One agent for each stream, in its own git worktree, on a `task/sweep-<name>` branch from main. Link `node_modules` from the main checkout; do not install.
+- Gates need Chromium: `PLAYWRIGHT_BROWSERS_PATH` must point to the Chromium build the project's Playwright expects (revision 1217) if the machine's own does not match.
+- Builds run one at a time: `flock /tmp/gt-build.lock env OG_SKIP=1 npm run build`, and for accounts on, `flock /tmp/gt-build.lock env OG_SKIP=1 GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port> npm run build`. An in-place build leaves stale files behind (a deleted script, the accounts-on Compete page), so build from a clean `_site` before the final check. Disk is short: keep one `_site` and delete it when done.
+- Each stream uses its own ports. Gates run against `python3 -m http.server <port> -d _site`; with accounts on, run them with `GT_ACCOUNTS=1` and `BASE_URL=http://localhost:<port>`.
+- Gates that start a local account service (`account-card`, `public-profile`, `sync-e2e`) run one at a time; together they collide. Rerun a failed gate alone once before judging it.
+- Merge main into the branch early and again before reporting; never rebase or force-push. Files owned by another stream: keep their side and reapply only your lines, in a commit marked "SHARED:".
+- Checks: the stream's own gates in both builds, `npm run voice`, `npm run public-clean`, and `npm run calm` with `CALM_WRITE=1` to lower ceilings. A new page kind gets a line in `scripts/lib/calm/pages.mjs`. No ceiling is raised without the owner's word (section 5, `CALM_RAISE`).
+- A sentence a gate pins changes in the same commit as the gate. Control ids and stored preference keys never change; an id that leaves a page gets an alias (`npm run anchors`).
+- Report: commits, what was done against this section, choices made without asking, files outside the stream, gates and results in both builds, expected failures, changelog lines for visitors, screenshots, anything unfinished.
+
+### Integration
+
+The integrator merges each finished stream onto main by way of a `task/quiet-sweep` branch, runs that stream's gates and calm in both builds, adds its changelog lines, pushes main, and checks the live page on a phone-sized browser: a book opens on its text with the cover beside the title; `/leaderboards/` shows a board with no button; Compete's Ranked runs list starts a run on one tap; `/quotes/` has one line of controls; a poem typed on the practice page has no box.
