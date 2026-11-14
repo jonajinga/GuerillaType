@@ -2,7 +2,7 @@
 
 Every book, quote, idiom, parable, and poem can be read as well as typed. A quote opens in the reader from its list; for the others, **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
 
-- The bar at the top holds **Type this book** (or poem, parable, quote or idiom) and **More**. More holds a book's chapters, **Highlights and notes** and **Zen**; for a quote, an idiom, a parable or a poem, **Save to my texts** and **Share** too, and for a quote **Favorite** and its stars. The text size is in Settings, Reading.
+- The bar at the top holds **Type this book** (or poem, parable, quote or idiom) and **More**, which holds the chapters, **Highlights and notes**, **Zen**, and for a short text **Save to my texts** and **Share**. The text size is in Settings, Reading.
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list in More, or use Previous chapter and Next chapter at the end.
 - Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone, with nothing above it but a thin line that shows how far through the chapter you are. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one, one paragraph for each press; **Whole chapter**, the open book, or `Escape` goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
@@ -10,7 +10,7 @@ Every book, quote, idiom, parable, and poem can be read as well as typed. A quot
 - **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - It also marks where you stopped typing, with a line under the word, and in a book the paragraphs you typed, with a check. When you typed after you last read, it opens where you stopped typing, and **Type this book** (or poem, parable, quote or idiom) types from that very character when its paragraph is the one you are reading.
-- A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Under a quote, an idiom, a parable or a poem, a quiet line says Typed and Read, and More takes either mark off. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
+- A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. A quiet line under a short text shows both marks, and More takes them off. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
 
 ### Highlights and notes
 
