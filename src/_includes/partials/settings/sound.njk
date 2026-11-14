@@ -6,6 +6,10 @@
 </header>
 
   {{ row.group("sounds") }}
+    {#- Every sound off, and on again as it was (util/sound-switch.js):
+        the preference the Sound switch in the phone menu and in You's
+        panel changes. -#}
+    {{ row.toggle("pref-soundMuted") }}
     {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
     {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit" }) %}
           {% for s in soundThemes %}{% if s.kind == "off" %}

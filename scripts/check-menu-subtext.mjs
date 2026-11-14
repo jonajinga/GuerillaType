@@ -9,7 +9,9 @@
 
    What must hold:
      A. No description element is rendered in either menu, on any page:
-        a menu link holds its label and nothing else.
+        a panel link holds its label and nothing else, and a row of the
+        phone menu its label and a chevron or a switch, with no second
+        line, value or footnote.
      B. Every navigation link carries keywords richer than its label, and
         the site search finds a page by one of its old description words
         (copyright, License; cookies, Privacy; answered, Guide, which
@@ -17,11 +19,13 @@
      C. A panel link is one row, 44 px or taller, its label on one line,
         with no icon in it.
      D. The phone menu's rows are at least 48 px tall at 375 px, and
-        every one of its links can be reached by scrolling the menu on a
+        every one of its rows can be reached by scrolling the menu on a
         landscape phone (568x320).
      E. Nothing else in the menus changed: the same labels and hrefs as
         the navigation data, in the same order, in the panels and in the
-        phone menu (its two top buttons, then each section, then More).
+        phone menu (the section pages, shown only where the bar is not;
+        Settings; then the footer's links under More: plans/quiet.md,
+        N4).
         A link the header shows as a button of its own (Settings, from
         7 November 2026) is that button, named by its label, and not in
         its section's panel.
@@ -95,15 +99,20 @@ const pages = await walk(ROOT);
 let withPanels = 0, withMenu = 0, extra = 0;
 const extraOn = [];
 /* A menu link whose text is followed by an element before </a>. */
-const NOT_ALONE = /<a class="(?:section-panel__link|phone-menu__link)"[^>]*>[^<]*<(?!\/a>)/;
+const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>)/;
+/* The phone menu, whole: its rows are the grouped list's, and none has
+   the list's second line, value or footnote. */
+const PHONE_MENU = /<dialog\b[^>]*\bid="?phone-menu\b[\s\S]*?<\/dialog>/;
+const MORE_WORDS = /glist__(?:sub|value|footnote)/;
 for (const f of pages) {
   const h = await readFile(f, "utf8");
   if (h.includes("section-panel__link")) withPanels++;
-  if (h.includes("phone-menu__link")) withMenu++;
-  if (NOT_ALONE.test(h) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
+  const menu = (h.match(PHONE_MENU) || [""])[0];
+  if (menu.includes("glist__row")) withMenu++;
+  if (NOT_ALONE.test(h) || MORE_WORDS.test(menu) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
 }
 chk(withPanels > 100 && withMenu > 100, "A. the section panels and the phone menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, phone menu on ${withMenu}`);
-chk(extra === 0, "A. no page renders anything but the label inside a menu link", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
+chk(extra === 0, "A. no page renders anything but the label inside a panel link, or a second line in a row of the phone menu", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
 
 // ------------------------------------------------------------ browser
 const browser = await chromium.launch();
@@ -125,12 +134,14 @@ const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label,
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
 chk(buttonsExpected.length === 0 && buttonsRendered.length === 0, "E. no link of the menus is a header button of its own: Settings is in You's panel (N6)", JSON.stringify(buttonsRendered));
 const phoneExpected = [
-  ...items.filter((i) => i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
-  ...items.filter((i) => !i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...nav.sectionPages.map((s) => [s.label, s.page.href]),
+  ...items.filter((i) => i.href === "/settings/").map((i) => [i.label, i.href]),
   ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
 ];
-const phoneRendered = await page.$$eval("#phone-menu .phone-menu__action, #phone-menu .phone-menu__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the two top buttons, each section, then More", `${phoneRendered.length} of ${phoneExpected.length}`);
+const phoneRendered = await page.$$eval("#phone-menu a.glist__row", (els) => els.map((a) => [a.querySelector(".glist__label").textContent.trim(), a.getAttribute("href")]));
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the section pages, Settings, then More", `${phoneRendered.length} of ${phoneExpected.length}`);
+const phoneWords = await page.$$eval("#phone-menu .glist__row", (els) => els.filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".glist__label").textContent.trim()).map((r) => r.textContent.trim()));
+chk(phoneWords.length === 0, "A. a row of the phone menu holds no words but its label", phoneWords.join(" | "));
 
 // B. the old description words find their pages through the site search
 const thin = items.concat(nav.footer).filter((i) => !(typeof i.keywords === "string" && i.keywords.length > i.label.length + 2));
@@ -167,10 +178,10 @@ const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, ser
 phone.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
 await phone.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 await phone.goto(`${B}/`, { waitUntil: "load" });
-await phone.click(".tab-bar__tab--menu");
+await phone.click("#header-menu");
 await phone.waitForTimeout(300);
-const rows = await phone.$$eval("#phone-menu .phone-menu__link, #phone-menu .phone-menu__action", (els) => els.map((a) => Math.round(a.getBoundingClientRect().height)));
-chk(rows.length > 30 && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+const rows = await phone.$$eval("#phone-menu .glist__row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
+chk(rows.length === 10 && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
 const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
@@ -185,7 +196,7 @@ if (btn) {
     const menu = document.getElementById("phone-menu");
     const top = menu.querySelector(".phone-menu__top").getBoundingClientRect().bottom;
     const out = [];
-    for (const a of menu.querySelectorAll(".phone-menu__link, .phone-menu__action, [data-theme-switch]")) {
+    for (const a of [...menu.querySelectorAll(".glist__row")].filter((e) => e.getClientRects().length > 0)) {
       a.scrollIntoView({ block: "center" });
       await new Promise((r) => requestAnimationFrame(r));
       const r = a.getBoundingClientRect();
@@ -194,7 +205,7 @@ if (btn) {
     }
     return out;
   });
-  chk(unreachable.length === 0, "D. at 568x320 every link in the phone menu can be scrolled to and pressed", unreachable.join(", "));
+  chk(unreachable.length === 0, "D. at 568x320 every row of the phone menu can be scrolled to and pressed", unreachable.join(", "));
 }
 
 await browser.close();

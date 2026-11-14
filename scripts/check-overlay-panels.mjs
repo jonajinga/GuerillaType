@@ -22,7 +22,8 @@
         practice page, a lesson, a book and the home page, the header's
         Settings button and its You menu's Stats (the owner's request of
         7 November 2026 put both at the top right, Settings as a button
-        of its own), Quick settings' More link, the site search, Alt+S; on a phone the menu and the You tab; the
+        of its own), Quick settings' More link, the site search, Alt+S; on a phone the menu's Settings row (the You tab is a
+        link to the You page since the quiet redesign, decision 6); the
         results card's View stats. The page underneath is the same
         document (a mark left on it survives), at the same address
         once the dialog closes.
@@ -171,8 +172,7 @@ const WAYS = {
     return "settings";
   },
   async altS(p) { await p.keyboard.press("Alt+s"); return "stats"; },
-  async phoneMenuSettings(p) { await p.click("[data-menu-open][data-tab='menu']"); await p.click('#phone-menu a[href="/settings/"]'); return "settings"; },
-  async phoneYouTab(p) { await p.click("[data-you-tab]"); return "stats"; },
+  async phoneMenuSettings(p) { await p.click("#header-menu"); await p.click('#phone-menu a[href="/settings/"]'); return "settings"; },
 };
 
 /* ── A. every way in, on four pages ─────────────────────────────────── */
@@ -205,8 +205,7 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
   for (const vw of [{ width: 390, height: 844 }, { width: 320, height: 640 }]) {
     const { ctx, p } = await open(url, vw);
     const before = (await state(p)).address;
-    for (const way of ["phoneMenuSettings", "phoneYouTab"]) {
-      if (way === "phoneYouTab" && vw.height < 700) continue;
+    for (const way of ["phoneMenuSettings"]) {
       try {
         const kind = await WAYS[way](p);
         await ready(p, kind);

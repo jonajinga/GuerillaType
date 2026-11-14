@@ -1212,6 +1212,13 @@ const SOUND = {
       sub: null,
       footnote: null,
       controls: {
+        "pref-soundMuted": {
+          label: "Mute all sounds",
+          headerLabel: "Sound",
+          hint: "Silences every sound at once and keeps your choices.",
+          guide: "sound",
+          oldNames: [],
+        },
         "pref-soundTheme": {
           label: "Sound theme",
           shortLabel: "Key sound",

@@ -86,7 +86,7 @@ A setting that is on or off and takes effect at once.
 | `.switch` | A `<label>` around a checkbox and its track. The label is the target, 44 by 44 px at least. |
 | `.switch__track` | The track, 44 by 26 px, with its knob. Also used alone inside a `<button role="switch">`. |
 
-The same component, under older names: `.toggle` and `.toggle__track` (Settings, Test rules, Modifiers), and `.phone-menu__track` with `.phone-menu__knob` (the phone menu).
+The same component, under older names: `.toggle` and `.toggle__track` (Settings, Test rules, Modifiers). The phone menu's two switches are `.switch__track` inside a `<button role="switch">` since phase 3.
 
 In a grouped list the row is the label: `<label class="glist__row">` with the name in `.glist__label` and the `.switch` at the right.
 
@@ -126,7 +126,7 @@ Rules of use (standard 6): a dialog or a sheet never opens another one; a tab of
 
 The same components, under older names: `.rules-dialog` (Test rules, Modifiers, Search quotes), `.shortcuts-overlay` and `.mode-sheet`, each with its own `__top` or `__head`, `__title`, `__close` and `__body`. The Close button's size also serves `.info-modal__close` and `.share-sheet__close`.
 
-Not yet folded in, each with its own frame until its phase: `.tab-sheet` (the bar's sheets, which phase 3 removes), `.phone-menu`, `.info-modal` (confirmations and prompts), `.share-sheet`, the search dialog, the header panels' sheet (its rules are in `header-panels.js`) and the highlights dialogs.
+Not yet folded in, each with its own frame until its phase: `.tab-sheet` (the frame of the Sections sheet and of a list's Sort and Filters sheet; phase 3 removed the bar's own sheets), `.phone-menu` (its rows are the grouped list and its title and Close the sheet's since phase 3; only its full-screen frame is its own), `.info-modal` (confirmations and prompts), `.share-sheet`, the search dialog, the header panels' sheet (its rules are in `header-panels.js`) and the highlights dialogs.
 
 ## Page title block
 

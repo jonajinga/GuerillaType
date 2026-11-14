@@ -23,6 +23,9 @@ export function writePreference(key, value, { quiet = false } = {}) {
   const saved = updateActive((p) => {
     p.preferences = p.preferences || {};
     p.preferences[key] = value;
+    /* Choosing a sound while every sound is muted ends the mute
+       (util/sound-switch.js): a sound just chosen is one to hear. */
+    if (p.preferences.soundMuted === true && (((key === "soundTheme" || key === "bgSound") && value !== "off") || (key === "errorSoundAlone" && value === true))) p.preferences.soundMuted = false;
     return p;
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
@@ -113,6 +116,13 @@ export function applyPreference(key, prefs) {
     window.applyTextLayout(p);
   } else if (/^background/.test(key) && window.applyBackground) {
     return window.applyBackground(p);
+  } else if (key === "soundMuted") {
+    /* Mute all sounds (util/sound-switch.js): the key sounds and the
+       background sound both follow it. */
+    return Promise.all([
+      import("../engine/sounds.js").then((S) => S.setSoundPrefs(S.soundPrefsOf(p))),
+      import("../bg-sound-ui.js").then((m) => m.applyBgPrefs("bgSound")),
+    ]).catch(() => {});
   } else if (SOUND_KEYS.has(key)) {
     return import("../engine/sounds.js").then((S) => S.setSoundPrefs(S.soundPrefsOf(p))).catch(() => {});
   } else if (BG_KEYS.has(key)) {

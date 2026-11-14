@@ -152,6 +152,8 @@ export const DEFAULTS = {
   "pref-speechRate": "100",
   "pref-speechVolume": "100",
   "pref-singleKeyShortcutsOff": false,
+  /* Mute all sounds (util/sound-switch.js): off. */
+  "pref-soundMuted": false,
   "pref-soundTheme": "off",
   "pref-errorSound": "thud",
   "pref-haptics": false,
@@ -385,6 +387,7 @@ export const KEYWORDS = {
   "pref-keyboardFingerColors": "finger colors colours",
   "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard typing keyboard tap dvorak colemak layout custom keyboard",
   "pref-physicalKeyboard": "tablet ipad bluetooth keyboard",
+  "pref-soundMuted": "mute unmute silence silent quiet sound off on audio",
   "pref-soundTheme": "sound click audio noise",
   "pref-errorSound": "sound mistake audio",
   "pref-soundVolume": "sound loud quiet audio",

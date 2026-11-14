@@ -1,5 +1,5 @@
-/* The sign-in button in the header, and the Compete menu (the owner's
-   request of 12 November 2026).
+/* Signing in from the header, and the Compete menu (the owner's
+   requests of 12 and 13 November 2026; plans/quiet.md, N7).
 
    Accounts ON:
      A. No width has a sign-in button in the header: from 768 px the You
@@ -12,7 +12,7 @@
         and Daily ranked run; You no longer lists them; the phone's
         bottom bar still has its five tabs.
      D. /leaderboards/ and a ranked address belong to Compete.
-   Accounts OFF: no button, no Compete.
+   Accounts OFF: no button, no Compete, no Account row.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
@@ -34,10 +34,12 @@ if (!ON) {
   chk(!/id="header-signin"/.test(html), "no sign-in button");
   chk(!/data-section="compete"/.test(html), "no Compete section");
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
+  const you = await (await fetch(B + "/menu/you/")).text();
+  chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
 } else {
-  console.log("\nA. the sign-in button");
+  console.log("\nA. the account button, from 768 px");
   /* From 768 px the You button is the account button (the owner's
-     request of 13 November 2026): the sign-in button is a phone's only. */
+     request of 13 November 2026). */
   for (const [w, h] of [[1280, 800], [768, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
@@ -78,7 +80,7 @@ if (!ON) {
     });
     const a = await youRows();
     chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
-    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
+    await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
     await p.reload({ waitUntil: "load" });
     const b = await youRows();
     chk(b.attr && !b.signin && b.head, `${w} px: signed in, the Sign in row gives way to who you are`, JSON.stringify(b));
@@ -96,7 +98,7 @@ if (!ON) {
   });
   chk(c.button && JSON.stringify(c.compete) === JSON.stringify(["Leaderboards", "Ranked run", "Daily ranked run", "Site totals"]), "Compete is in the bar with its four links (Site totals since release 19)", JSON.stringify(c.compete));
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
-  chk(c.tabs.join() === "practice,learn,library,compete,you,menu", "the bottom bar has a Compete tab after Library", c.tabs.join());
+  chk(c.tabs.join() === "practice,learn,library,compete,you", "the bottom bar has five tabs, Compete after Library", c.tabs.join());
   await ctx.close();
 
   console.log("\nD. the section a page belongs to");

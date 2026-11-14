@@ -107,7 +107,7 @@ console.log("\nC. the closed phone menu is out of the Tab order");
   let inPanel = 0;
   for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
   chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
-  await p.focus(".tab-bar__tab--menu");
+  await p.focus("#header-menu");
   await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
   const opened = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, focus: document.activeElement.id, modal: document.getElementById("phone-menu").matches(":modal") }));
@@ -115,7 +115,7 @@ console.log("\nC. the closed phone menu is out of the Tab order");
   chk(opened.focus === "phone-menu-title", "and focus starts on its heading", opened.focus);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(300);
-  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, back: document.activeElement.classList.contains("tab-bar__tab--menu") }));
+  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, back: document.activeElement.id === "header-menu" }));
   chk(!closed.open && closed.back, "Escape closes it and focus is back on the Menu tab", JSON.stringify(closed));
   await ctx.close();
 

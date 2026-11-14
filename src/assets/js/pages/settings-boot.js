@@ -318,6 +318,8 @@ export async function mountSettings({ signal } = {}) {
     "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
     "timerFlash", "showKeyTips", "focusWarning", "glarses",
     "errorSoundAlone", "teasing",
+    /* Mute all sounds (util/sound-switch.js), off. */
+    "soundMuted",
   ];
   const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
     /* M7a look and feel. */
@@ -854,6 +856,20 @@ export async function mountSettings({ signal } = {}) {
   /* Sound > Background sound (bg-sound-ui.js): saved quietly, as no
      analytics event names what a person listens to. */
   const bgSettings = mountSettingsBg({ save: (k, v) => writePreference(k, v, { quiet: true }), signal });
+  /* Sound > Mute all sounds (util/sound-switch.js), the preference the
+     Sound switch in the phone menu and in the You panel changes: the
+     sounds stop or come back at once, and the switch follows a change
+     made elsewhere (a sound chosen while muted ends the mute). */
+  {
+    const mute = document.getElementById("pref-soundMuted");
+    if (mute) {
+      mute.addEventListener("change", () => setTimeout(() => { applyPreference("soundMuted").then(() => bgSettings.sync()); }, 0), { signal });
+      window.addEventListener("gt:profiles-saved", () => {
+        const on = (((getActive() || {}).preferences) || {}).soundMuted === true;
+        if (mute.checked !== on && document.activeElement !== mute) mute.checked = on;
+      }, { signal });
+    }
+  }
   /* Background picture: a grid of small pictures (background-picker.js)
      that writes the choice to the hidden #pref-background select, which
      bindPreference saved by the time this runs, since it was bound first.
