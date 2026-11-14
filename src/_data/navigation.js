@@ -182,7 +182,7 @@ const sections = [
           /* Themed shelves (release 34): one row, which opens the list of
              shelves (src/shelves.njk; plans/content-modes.md, Quiet
              standard). */
-          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure comedy satire travel sea short reads ancient world" },
+          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure science fiction comedy satire travel sea short reads ancient world" },
         ],
       },
       {

@@ -14,7 +14,8 @@
      a period  the books, speeches and poems from before a year.
 
    Which shelves there are, their names and their order are the owner's
-   to choose (release 34's report): SHELVES below is the only place they
+   (plans/boards.md, Release 34: the nine of the report, and Science
+   fiction): SHELVES below is the only place they
    are written. /shelves/ lists them in GROUPS (src/shelves.njk), and
    each has a list page at /shelves/<id>/ (src/shelf.njk). Every count
    on those pages is the length of a shelf's `items`.
@@ -37,6 +38,7 @@ const SHELVES = [
   { id: "mysteries", name: "Mysteries", group: "themes", tags: ["Mystery"] },
   { id: "horror", name: "Horror", group: "themes", tags: ["Horror"] },
   { id: "adventure", name: "Adventure", group: "themes", tags: ["Adventure"] },
+  { id: "science-fiction", name: "Science fiction", group: "themes", tags: ["Science Fiction"] },
   { id: "comedy", name: "Comedy and satire", group: "themes", tags: ["Comedy", "Satire"] },
   { id: "travel", name: "Travel", group: "themes", tags: ["Travel"] },
   { id: "sea", name: "The sea", group: "themes", songKinds: ["sea"], poemTags: ["sea"] },
