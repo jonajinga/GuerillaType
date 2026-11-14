@@ -38,6 +38,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Modifiers has a search field and six groups that open in place. A modifier's description shows when you press or focus it, and the ones you chose sit above as chips you can remove.
 - The guide has a table showing what the mistake settings do and which one wins.
 
+### Stats
+
+- Stats now opens on a short summary: your average speed for a range you choose, one chart, accuracy, time typed, streak, and the keys to work on next.
+- The rest of Stats sits one level down in six reports: Progress, Keys and fingers, Letters and words, Runs and bests, Games, and Achievements. On a computer they are listed in a sidebar.
+- Activity shows a month of days you can tap to see that day's runs. Level and XP is now part of Progress.
+- Achievements show the three goals you are nearest first, then each group's badges.
+- The keyboard on a phone shows one layer of keys at a time, and slowest keys are a ranked list.
+- Every control in Stats is at least 44 px, and no text is under 12 px.
+- With no runs yet, Stats is one line and a button to start a test.
+- Explanations moved to the guide. Old links into Stats still open the right part.
+
 ### Compete
 
 - The leaderboards are quieter: one plain row per typist with accuracy under the name, medal colors on the top three, and your own row pinned at the bottom. Tap a row for the run's details and Watch, Follow, Report and Block. Nothing is hidden on a phone.
