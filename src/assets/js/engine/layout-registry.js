@@ -76,7 +76,7 @@ function def(id, name, family, base, shift, extra) {
    (release 29, TODO.md section 00): until then they are written here but
    not offered, and their families are not listed. Empty the set to
    release them. */
-export const HELD_LAYOUTS = new Set(["arabic", "persian", "urdu", "hebrew"]);
+export const HELD_LAYOUTS = new Set([]);
 const HELD_FAMILIES = new Set(["Arabic script", "Hebrew"]);
 export const LAYOUT_FAMILIES = [
   "QWERTY", "National", "Cyrillic", "Greek", "Arabic script", "Hebrew", "Dvorak", "Colemak", "Alternative", "Pad",

@@ -1412,7 +1412,7 @@ function extrasNow() {
 function decorated(text) {
   const x = extrasNow();
   if (!x.punctuation && !x.numbers) return text;
-  return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers }).join(" ");
+  return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers, lang: listLang() }).join(" ");
 }
 
 async function buildText() {
@@ -2471,7 +2471,9 @@ function lettersStrip(rows, { card = false } = {}) {
     const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
-  return `<span class="letter-strip${card ? " letter-strip--card" : ""}" aria-hidden="true">${items}</span>`;
+  /* Arabic and Hebrew letters run right to left, the first at the right. */
+  const rtl = rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch) ? ' dir="rtl"' : "";
+  return `<span class="letter-strip${card ? " letter-strip--card" : ""}"${rtl} aria-hidden="true">${items}</span>`;
 }
 /* The letters in words: which are unlocked, the focus, how many are
    still locked. */
@@ -2750,9 +2752,15 @@ function startEngine(target) {
      before the engine draws the text, so the renderer measures it
      that way from the first letter. A run with Mixed languages keeps
      the first list's direction (that modifier offers no list written
-     right to left). */
-  if (dirForList(listLang() ? state.language : "") === "rtl") textEl.setAttribute("dir", "rtl");
-  else textEl.removeAttribute("dir");
+     right to left). The progress line under the text fills the same
+     way, from the right; take it out of this list to have it fill from
+     the left like the rest of the page. */
+  const rtl = dirForList(listLang() ? state.language : "") === "rtl";
+  for (const el of [textEl, document.querySelector(".tt-progress")]) {
+    if (!el) continue;
+    if (rtl) el.setAttribute("dir", "rtl");
+    else el.removeAttribute("dir");
+  }
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
     autoSkip: runAutoSkip(modIds),
@@ -4266,6 +4274,9 @@ function bookAuthorHtml() {
    left out. */
 function captionParts() {
   const esc = htmlEscape;
+  /* A ranked run, once on the surface: one line naming its board
+     (plans/quiet.md, section 7, the owner's answer of 14 November). */
+  if (ranked) return [["tt-ranked-caption", esc(`Ranked: ${ranked.label}`)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};

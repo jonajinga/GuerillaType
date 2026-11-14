@@ -25,6 +25,9 @@ export const PAGES = [
   { slug: "practice", url: "/practice/", builds: BOTH, test: true },
   { slug: "practice-lesson", url: "/practice/?lesson=1", builds: BOTH, test: true },
   { slug: "practice-book", url: "/practice/?book=pinocchio&ch=0&page=0", builds: BOTH, test: true },
+  /* A word list written right to left (release 29): Arabic, the script
+     whose letters are drawn smallest. */
+  { slug: "practice-rtl", url: "/practice/?mode=words&words=25&lang=ar-1k", builds: BOTH, test: true },
   /* A ranked run as a new visitor meets it: signed out (or, with accounts
      off, not available), the panel where the surface would be. */
   { slug: "practice-ranked", url: "/practice/?ranked=time-15", builds: BOTH },
