@@ -179,9 +179,11 @@ for (const theme of THEMES) {
   /* Since 31 October 2026 every field carries the flat look's tinted fill
      (plans/app.md, decision 3). What F9 guards is unchanged: these two
      fields look like their siblings. */
-  chk(bg["set-language"] !== "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: an ordinary field (#set-language) has the field fill, so the fill is a real signal here`, bg["set-language"]);
-  chk(bg["profile-select"] === bg["set-language"], `/settings/ [${theme}] F9: #profile-select has the same fill as its siblings`, bg["profile-select"]);
-  chk(bg["theme-builder-paste"] === bg["set-language"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as its siblings`, bg["theme-builder-paste"]);
+  /* #set-language was the ordinary field these two were held to. It is
+     the value of a grouped-list row now (plans/quiet.md, decision 3),
+     with no fill of its own, so the two are held to each other. */
+  chk(bg["profile-select"] !== "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: #profile-select has a field fill, so the fill is a real signal here`, bg["profile-select"]);
+  chk(bg["theme-builder-paste"] === bg["profile-select"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as #profile-select`, bg["theme-builder-paste"]);
 
   /* The sentence left the Settings page for the guide with the other
      hints (plans/quiet.md, decision 3); what it must say is unchanged. */
