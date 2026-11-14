@@ -619,19 +619,20 @@ if (pageInput && pageOut) {
 
   const renderPage = () => {
     const q = pageInput.value.trim();
-    /* Browsing everything lists each destination once: the per-layout
-       aliases (search-pages.njk) all open the one layout picker, which
-       the "Keyboard layouts" entry already lists, and counting them
-       made the summary claim 32 more pages than there are. A query
-       still searches the aliases, so a layout is found by its name. */
-    const hits = q ? search(q) : allPages().filter((p) => !p.alias).map(pageEntry);
+    /* Nothing is listed until something is typed (the owner's answer of
+       14 November 2026, plans/quiet.md section 7, stream G): the page
+       opens on its field alone. The site map lists every page. */
+    if (!q) {
+      if (pageSummary) pageSummary.textContent = "";
+      pageOut.innerHTML = "";
+      return;
+    }
+    const hits = search(q);
     if (pageSummary) {
-      pageSummary.textContent = q
-        ? (hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for "${q}"` : (loaded ? "" : "Searching…"))
-        : `Showing all ${hits.length} pages.`;
+      pageSummary.textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for "${q}"` : (loaded ? "" : "Searching…");
     }
     if (!hits.length) {
-      pageOut.innerHTML = loaded || !q
+      pageOut.innerHTML = loaded
         ? `<p class="search-page__empty">Nothing matches "${esc(q)}". Try another word, or look through the <a href="/sitemap/">site map</a>.</p>`
         : "";
       return;

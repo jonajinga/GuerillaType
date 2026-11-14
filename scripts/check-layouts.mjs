@@ -473,7 +473,7 @@ try {
      curated code lists and Code mode instead of only the twelve newer
      ones; layouts are "Keyboard layout", not "Settings", so a query for
      settings is not thirty-two rows that open one select; and every
-     per-layout entry but one is an alias, so browsing /search/ lists
+     per-layout entry but one is an alias, so a search for a layout lists
      that destination once. */
   /* The navigation's own entries (nav: true, src/_data/navigation.js)
      carry their menu's section, Practice, Learn, Library, You or More;
@@ -496,17 +496,18 @@ try {
   await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
   chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
-  /* Browsing /search/ counts each destination once (the per-layout
-     aliases share one URL). */
+  /* /search/ with nothing typed lists nothing (the owner's answer of
+     14 November 2026, plans/quiet.md section 7, stream G), so the
+     per-layout aliases cannot be counted there any more; a query for a
+     layout still finds it by name, above. */
   await page.goto(`${BASE}/search/`);
-  await page.waitForFunction(() => /Showing all \d+ pages/.test(document.getElementById("search-page-summary").textContent), null, { timeout: 15000 }).catch(() => {});
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(1500);
   const browse = await page.evaluate(() => ({
-    said: Number((document.getElementById("search-page-summary").textContent.match(/Showing all (\d+) pages/) || [])[1]),
-    cards: Array.from(document.querySelectorAll(".search-result")).map((a) => a.getAttribute("href")),
+    said: document.getElementById("search-page-summary").textContent.trim(),
+    cards: document.querySelectorAll(".search-result").length,
   }));
-  chk(browse.said === browse.cards.length && browse.said === new Set(browse.cards).size,
-    "browsing /search/ lists each destination once, and the count says so", JSON.stringify({ said: browse.said, cards: browse.cards.length, distinct: new Set(browse.cards).size }));
+  chk(browse.said === "" && browse.cards === 0,
+    "/search/ with nothing typed lists nothing and counts nothing", JSON.stringify(browse));
   /* A same-page result from the palette (any layout, while on
      /settings/) closes the palette, lands the picker below the sticky
      header and puts focus on it. It used to leave the dialog open with
