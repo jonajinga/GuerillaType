@@ -2,6 +2,8 @@
 
 The [games page](/games/) holds the site's four typing games. It is in the Learn menu, with the lessons, drills, and challenges. Each game is a list of its modes: press a mode to play it, and your personal best for that mode shows beside it. Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens how to play, below.
 
+<details class="article-more"><summary>How the games count</summary>
+
 In every game a wrong key is counted and not typed, so there is nothing to delete; accuracy is your right keys out of all your keys, and speed counts the time from a word's first letter to its last (in Typing Race, the whole race).
 
 Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone's keyboard pauses too. On a phone the game fills the screen above the keyboard, and the site's own typing keyboard works in the games when it is turned on (Settings, Keyboard).
@@ -9,6 +11,8 @@ Press <kbd>Escape</kbd> or Pause to stop; leaving the page or closing your phone
 A round with fewer than 10 right keys is not kept. Games keep their own personal bests and achievements, and add nothing to your level or XP. Stats, under Games, shows each game and mode: your best score, the rounds you kept, your wins and when you last played.
 
 Catch the Word, Typing Race and Boss Battle use the common words of your word list's language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}; the game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too. Punctuation Storm has its own fragments.
+
+</details>
 
 {#- How to play each game, which its start screen links to with the
     information button (partials/game-shell.njk, the quiet sweep): a
