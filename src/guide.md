@@ -19,12 +19,12 @@ cta:
     that part. src/_data/faqIndex.js and the gates read the guide with
     the parts in place, through scripts/lib/page-source.mjs. -#}
 <div class="guide-search">
-  <span class="guide-search__icon" aria-hidden="true">⌕</span>
+  <span class="guide-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
   <input
     type="search"
     class="guide-search__input"
     id="guide-search-input"
-    placeholder="Search this guide…"
+    placeholder="Search this guide"
     autocomplete="off"
     autocapitalize="off"
     spellcheck="false"

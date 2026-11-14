@@ -1,14 +1,22 @@
 ## Accounts, leaderboards and public profiles
 
-**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. You → Account signs you in and out. Once signed in you can add a passkey there, under Passkeys, and after that sign in with your fingerprint, face or screen lock, in any browser that supports passkeys. An account holds up to 10. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey.
+**Accounts.** Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your handle is made for you; you never type one. You → Account signs you in and out.
+
+Once signed in you can add a passkey there, under Passkeys, and after that sign in with your fingerprint, face or screen lock, in any browser that supports passkeys. An account holds up to 10. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey.
 
 **Sync.** Sign in on both devices and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.
 
-**Ranked runs.** Open [Leaderboards](/leaderboards/), choose a board and press Play. A ranked run is typed against a text the server picks, with the default settings whatever yours are, and no pause; an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board; the card then shows your rank, or why it was refused. Esc or End test ends a ranked run without submitting it. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
+**Ranked runs.** Open [Leaderboards](/leaderboards/), choose a board and press Play. A ranked run is typed against a text the server picks, with the default settings whatever yours are, and no pause; an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board; the card then shows your rank, or why it was refused.
+
+Esc or End test ends a ranked run without submitting it. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
-**Public profile.** You → Your public page. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed for timed and word-count tests, each with the accuracy of that run, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page at once.
+**Public profile.** You → Your public page. It is off until you turn it on. It shows your level with the keyboard layout it is on, its XP, your current streak, best speed for timed and word-count tests, each with the accuracy of that run, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed.
+
+Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead.
+
+A new handle changes the address, and turning the switch off deletes the page at once.
 
 **Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
 

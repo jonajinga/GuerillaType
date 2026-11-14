@@ -28,4 +28,6 @@ Select words in the reader, or on the practice page before a run starts or after
 
 ### Read on the practice page
 
-On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. While you read, the bar keeps only its way back and Read: the test's own buttons step aside until you type again. On a touch screen a swipe goes to the next or previous paragraph, or chapter, as in the reader. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. While you read, the bar keeps only its way back and Read: the test's own buttons step aside until you type again.
+
+On a touch screen a swipe goes to the next or previous paragraph, or chapter, as in the reader. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.

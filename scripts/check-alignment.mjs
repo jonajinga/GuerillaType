@@ -227,9 +227,9 @@ const PAGES = [
   /* Full-column pages: the head's hairline and the content on the column. */
   ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,
-    checks: () => [{ side: "left", items: [COL, ["the head", ".page__head", "box"], ["the content", sel, kind]] },
-      { side: "right", items: [COL, ["the head", ".page__head", "box"]] }] })),
-  { name: "games", url: "/games/", checks: () => [{ side: "left", items: [COL, ["the head", ".page__head", "box"]] }, { side: "right", items: [COL, ["the head", ".page__head", "box"]] }] },
+    checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the content", sel, kind]] },
+      { side: "right", items: [COL, ["the head", ".page-title", "box"]] }] })),
+  { name: "games", url: "/games/", checks: () => [{ side: "left", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }, { side: "right", items: [COL, ["the head", ".page-title", "box"], ["the games", ".game-grid", "box"]] }] },
   { name: "wordlist", url: "/wordlists/capitals/", checks: () => [
     { side: "left", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] },
     { side: "right", items: [COL, ["the head", ".page__head", "box"], ["the filter", ".wordlist-detail__bar", "box"]] }] },

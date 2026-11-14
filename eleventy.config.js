@@ -878,6 +878,24 @@ export default function (eleventyConfig) {
       .trim()
       .replace(/\s+/g, "-")
   );
+  /* Every h2 and h3 of a Markdown page (the guide, the legal pages) is
+     built with its id (plans/quiet.md, phase 7), so a link into the
+     guide lands before any script has run. The id is the one
+     auto-toc.js gave the heading when the page loaded, by the same
+     rule (slugify, above; scripts/check-anchors.mjs holds the three
+     together), so no address changes. A heading whose words make no
+     id is left to auto-toc.js. */
+  eleventyConfig.amendLibrary("md", (md) => {
+    md.core.ruler.push("heading-ids", (state) => {
+      const t = state.tokens;
+      for (let i = 0; i < t.length - 1; i++) {
+        if (t[i].type !== "heading_open" || !/^h[23]$/.test(t[i].tag) || t[i].attrGet("id")) continue;
+        const words = (t[i + 1].children || []).filter((c) => c.type === "text" || c.type === "code_inline").map((c) => c.content).join("");
+        const id = words.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+        if (id) t[i].attrSet("id", id);
+      }
+    });
+  });
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
   /* How long a text takes to read and to type (util/time-text.js), as
