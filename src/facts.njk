@@ -24,7 +24,7 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "By topic", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
-  random: { id: "facts-random", label: "Random fact", tip: "Read one picked at random from the ones shown" } } %}
+  random: { id: "facts-random", label: "Random fact", tip: "Type one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -33,17 +33,16 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
   {%- set tname = "" %}{% for t in TOPICS %}{% if t[0] == f.topic %}{% set tname = t[1] %}{% endif %}{% endfor %}
   <li class="lib-item lc-row short-row" data-id="{{ f.id }}" data-f-topic="{{ f.topic }}" data-f-length="{{ 'short' if f.words < 15 else ('medium' if f.words < 25 else 'long') }}" data-s-length="{{ f.words }}" data-more="{{ tname }}">
     <div class="lib-item__main">
-      <a class="lib-item__title short-row__text" id="ft-{{ f.id }}" href="/read/?fact={{ f.id }}">{{ f.text | reading }}</a>
+      <a class="lib-item__title short-row__text" id="ft-{{ f.id }}" href="/practice/?book=fact:{{ f.id }}">{{ f.text | reading }}</a>
       <p class="lib-item__line">{{ tname }} · {{ f.words }} words</p>
     </div>
     <span class="library-row__progress" data-slug="fact:{{ f.id }}" data-total="1"></span>
-    <a class="btn btn--small lib-item__type" href="/practice/?book=fact:{{ f.id }}" aria-describedby="ft-{{ f.id }}">Type</a>
+    <a class="btn btn--small lib-item__type" href="/read/?fact={{ f.id }}" aria-describedby="ft-{{ f.id }}">Read</a>
   </li>
   {%- endfor %}
 </ul>
 {{ lc.tail(cfg) }}
 </div>
-<p class="lib-suggest">I wrote every fact here in my own words and checked each against a source, mostly the science pages of NASA, NOAA, the U.S. Geological Survey and the National Institutes of Health. The reader links each fact's source, and the <a href="/data/fact-sources.json">list of sources</a> gives every one with the day it was checked. If you find a mistake, <a href="/contact/">tell me</a>.</p>
 
 <script type="module">
   import { mountShortList } from "/assets/js/shorts/list.js?v={{ cssVersion }}";

@@ -360,9 +360,9 @@ chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && 
 await page.goto(B + "/quotes/", { waitUntil: "load" });
 const row = await page.waitForFunction((id) => {
   const r = document.querySelector(`#quotes-list .lib-item[data-id="${id}"]`);
-  return r && r.querySelector(".lib-item__mark--done") ? { done: !!r.querySelector(".lib-item__mark--done"), fav: !!r.querySelector(".lib-item__mark--fav"), read: !!r.querySelector(".lib-item__mark--read"), href: r.querySelector(".lib-item__title").getAttribute("href") } : null;
+  return r && r.querySelector(".lib-item__mark--done") ? { done: !!r.querySelector(".lib-item__mark--done"), fav: !!r.querySelector(".lib-item__mark--fav"), read: !!r.querySelector(".lib-item__mark--read"), href: r.querySelector(".lib-item__title").getAttribute("href"), readHref: (r.querySelector("a.lib-item__type") || { getAttribute: () => "" }).getAttribute("href") } : null;
 }, QID, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
-chk(!!row && row.done && row.fav && row.read && row.href === `/read/?quote=${QID}`, "I. the quotes list shows the old typed, read and favorite marks on the quote, which opens in the reader", JSON.stringify(row));
+chk(!!row && row.done && row.fav && row.read && row.href === `/practice/?mode=quote&quote=id&qid=${QID}&from=quote`, "I. the quotes list shows the old typed, read and favorite marks on the quote, which opens ready to type", JSON.stringify(row));
 await page.goto(B + `/read/?quote=${QID}`, { waitUntil: "load" });
 const inReader = await page.waitForFunction(() => { const f = document.querySelector(".reader__quote-marks [data-quote-fav]"); return f ? { fav: f.getAttribute("aria-pressed"), lit: document.querySelectorAll(".reader__quote-marks .quote-marks__star.is-lit").length } : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
 chk(!!inReader && inReader.fav === "true" && inReader.lit === 4, "I. the reader shows the quote with its favorite and its rating", JSON.stringify(inReader));

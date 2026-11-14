@@ -25,10 +25,15 @@ const fail = await run("twister", {
   check({ chk, SITE }) {
     const drills = fs.readFileSync(path.join(SITE, "drills", "index.html"), "utf8");
     chk(/href="?\/tongue-twisters\/"?/.test(drills), "the Drills page links the tongue twisters");
-    const list = fs.readFileSync(path.join(SITE, "tongue-twisters", "index.html"), "utf8");
-    chk(list.includes("drill=speciality-twisters"), "the tongue twisters link the Tongue twisters drill");
-    const rhymes = fs.readFileSync(path.join(SITE, "rhymes", "index.html"), "utf8");
-    chk(/href="?\/tongue-twisters\/"?/.test(rhymes), "the Rhymes page links the tongue twisters");
+    /* The lists' closing notes, which held these links, moved into the
+       guide on 14 November 2026 (plans/quiet.md, section 7, answer 4). */
+    const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+    const at = guide.search(/id="?rhymes-and-tongue-twisters"?[\s>]/);
+    const part = at < 0 ? "" : guide.slice(at);
+    const end = part.indexOf("<h2", 10);
+    const section = end < 0 ? part : part.slice(0, end);
+    chk(section.includes("drill=speciality-twisters"), "the guide's section on rhymes and tongue twisters links the Tongue twisters drill");
+    chk(/href="?\/tongue-twisters\/"?/.test(section) && /href="?\/rhymes\/"?/.test(section), "and links the rhymes and the tongue twisters");
     const drillData = fs.readFileSync("src/_data/drills.js", "utf8");
     chk(/id: "speciality-twisters", name: "Tongue twisters"/.test(drillData), "the Tongue twisters drill is still there, as it was");
   },

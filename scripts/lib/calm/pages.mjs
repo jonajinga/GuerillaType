@@ -77,6 +77,9 @@ export const PAGES = [
   { slug: "stats", url: "/stats/", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
+  /* Your collections, a page of their own under You since 14 November
+     2026 (plans/quiet.md, section 7, answer 4). */
+  { slug: "you-collections", url: "/you/collections/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },

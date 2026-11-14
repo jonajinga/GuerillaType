@@ -37,7 +37,7 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
-  random: { id: "songs-random", label: "Random song", tip: "Read one picked at random from the ones shown" } } %}
+  random: { id: "songs-random", label: "Random song", tip: "Type one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -48,18 +48,17 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
   {%- set when = ("written by " + s.year) if s.yearIs == "written" else (("published " + s.year) if s.yearIs == "collection" else s.year) %}
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-era="{{ era }}" data-f-country="{{ s.country | slugify }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 200 else ('medium' if w < 500 else ('long' if w < 1000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ [s.music or '', s.work or '', s.country, s.source] | join(' ') }}">
     <div class="lib-item__main">
-      <a class="lib-item__title" id="s-{{ s.id }}" href="/read/?song={{ s.id }}">{{ s.title }}</a>
+      <a class="lib-item__title" id="s-{{ s.id }}" href="/practice/?book=song:{{ s.id }}">{{ s.title }}</a>
       <p class="lib-item__line">{{ s.writer }}{% if s.work %} · {{ s.work }}{% endif %} · {{ when }} · {{ w | num }} words</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="song:{{ s.id }}" data-total="{{ s.paras }}"></span>
-    <a class="btn btn--small lib-item__type" href="/practice/?book=song:{{ s.id }}" aria-describedby="s-{{ s.id }}">Type</a>
+    <a class="btn btn--small lib-item__type" href="/read/?song={{ s.id }}" aria-describedby="s-{{ s.id }}">Read</a>
   </li>
   {%- endfor %}
 </ul>
 {{ lc.tail(cfg) }}
 </div>
-<p class="lib-suggest">Every song here was published in 1930 or earlier, and each is typed from a dated printing on <a href="https://www.gutenberg.org/">Project Gutenberg</a>: the collections are named on the <a href="/license/#songs">license page</a>. Verse numbers, the word "Chorus" and directions to the singer are left out; a chorus is typed as often as the printing gives its words.</p>
 
 <script type="module">
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
@@ -136,6 +135,6 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
   if (rnd && list) rnd.addEventListener("click", () => {
     const pool = list.matched().length ? list.matched() : list.rows;
     const r = pool[Math.floor(Math.random() * pool.length)];
-    if (r) location.href = `/read/?song=${encodeURIComponent(r.id)}`;
+    if (r) location.href = r.el.querySelector(".lib-item__title").href;
   });
 </script>

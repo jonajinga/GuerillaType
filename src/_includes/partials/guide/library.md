@@ -9,11 +9,18 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+<details class="article-more">
+<summary>Suggest a book</summary>
+
+Know a public-domain book that belongs here? [Suggest a book](/contact/?about=type&kind=book).
+
+</details>
+
 ### Authors and sources
 
 An author's name is a link wherever it shows, when they have two texts or more here: under the title of a book, a story, a speech or a poem, under a quote or a book on the practice page and in the reader, and in the lists of quotes, poems, stories, speeches, songs, rhymes and self-talk.
 
-It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; Browse by author on the library page opens it too.
+It opens their entry on the [authors](/authors/) page, with every book, short story, poem and speech of theirs and links to their quotes, songs, rhymes, fables and self-talk lines. The authors page lists them all, with a search; the library's Filters link it too.
 
 Where a quote, a poem or a self-talk line names the work it is from, and that work is here, the work's title is a link to its page. A source that is not here stays plain. Following one in the middle of a run pauses the run first.
 
@@ -56,7 +63,7 @@ A paragraph with a skipped part is not marked typed, a poem or parable with one 
 
 The [first lines](/first-lines/) page gives the first sentence of {{ bookLines[0].rows.length | num }} of the books, and the [last lines](/last-lines/) page the last sentence of {{ bookLines[1].rows.length | num }}. Each is taken from the book's first or last paragraph as the text stands here, so a few are an epigraph or a heading, and a last line may give the ending away.
 
-Plays and books of verse are left out. Search the lines, titles and authors, filter by genre or length, or press **Random line**. A line leads to its book, and **Type** opens the paragraph the line belongs to, which counts toward the book.
+Plays and books of verse are left out, and so is a preface, an introduction, an appendix or a page of notes. Search the lines, titles and authors, filter by genre or length, or press Random. A line opens the paragraph it belongs to, ready to type, and the run counts toward the book.
 
 ### Today's picks
 

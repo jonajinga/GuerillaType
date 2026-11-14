@@ -31,7 +31,7 @@
         of its own), and after You's links come Sound and Dark theme, a
         switch each, with a link under each to its group in Settings.
         The phone menu holds Settings as a row.
-     G. At most 39 links in all the panels, or 46 with accounts on (the
+     G. At most 40 links in all the panels, or 47 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -43,8 +43,9 @@
         the owner having allowed the cap to grow, 38 and 43 since
         Settings, one of those links all along, came back into You's
         panel from its button, and 45 with accounts on for Friends and
-        Your public page in You, the quiet redesign, 39 and 46 for Today
-        at the top of Library, 14 November 2026); and the footer is exactly Guide, Contact, Privacy, Terms,
+        Your public page in You, the quiet redesign; 40 and 47 for Today
+        at the top of Library and Your collections in You, the owner's
+        answers of 14 November 2026, which let You's panel hold 9); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -564,21 +565,24 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-/* One more since Settings came back into You's panel (N6), and with
+/* One more since Settings came back into You's panel (N6), one more
+   for Your collections in You (the owner's answer of 14 November 2026),
+   and with
    accounts on two more for Friends and Your public page in You (the
    quiet redesign, the profiles board). */
 /* And one more for Today, at the top of Library (the owner's decision
    of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 46 : 39;
+const PANEL_MAX = site.accounts.enabled ? 47 : 40;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
 /* Today, at the top of Library since 14 November 2026, is a fifth
    group of one row, across the top of the panel (navigation.css,
-   .section-panel--5): 15 in all. */
+   .section-panel--5): 15 in all. You may hold 9, for Your collections
+   (the owner's answer of 14 November 2026). */
 const oneRowFirst = (s) => s.groups.length === 5 && !s.groups[0].label && s.groups[0].items.length === 1;
-chk(nav.sections.every((s, k) => { const [, c, g, most] = perSection[k]; return g === 5 ? oneRowFirst(s) && c <= 15 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8; }), "G. at most 8 links in a section's panel, or 14 in four groups of at most five, and Library's Today a row across the top", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
+chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return g === 5 ? oneRowFirst(s) && c <= 15 && most <= 5 : g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= (l === "You" ? 9 : 8); }), "G. at most 8 links in a section's panel (9 in You), or 14 in four groups of at most five, or 15 with Today's row across the top", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;

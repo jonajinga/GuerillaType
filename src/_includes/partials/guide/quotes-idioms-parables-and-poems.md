@@ -1,8 +1,15 @@
 ## Quotes, idioms, parables, and poems
 
-The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search box and a Random button. Open an entry to read it whole.
+The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search, **Filters** and Random. A row opens the text ready to type; its **Read** opens a quote in the reader, and a poem, an idiom or a parable on its own page.
 
 - **Type** starts a test with exactly that text.
 - **Save to my texts**, in More, adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
 - An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. On an entry's page the marks show between Previous and Next, and More has a row to take each one off. **Clear all marks** on a list takes off every typed mark and every read mark on it.
-- **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.
+- **Collections** are your own lists of quotes, typed in the order you set, on [Your collections](/you/collections/) under You.
+
+<details class="article-more">
+<summary>Sources and suggestions</summary>
+
+Every quote here was published in 1930 or earlier, or is the work of a United States official in office. Most are typed from the books, poems, plays, speeches and songs on this site; the rest from early printings, found through the quotation dictionaries named on the [license page](/license/#quotes). Know a quote, a poem, an idiom or a parable that belongs here? Suggest a [quote](/contact/?about=type&kind=quote), a [poem](/contact/?about=type&kind=poem), an [idiom](/contact/?about=type&kind=idiom) or a [parable](/contact/?about=type&kind=parable).
+
+</details>

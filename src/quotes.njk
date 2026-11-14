@@ -15,15 +15,18 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
 {{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }}
 
 {# The quotes (notes/quotes.md; the owner's decisions of 8 November
-   2026). No quote has a page of its own: each row opens the quote in the
-   reader (/read/?quote=<id>), and Type opens it on the practice page, by
-   its id. One row per quote, in the HTML so the list shows before any
-   script runs: the quote, a quiet line with its author, work and year, a
-   space kept for its marks, and Type. Above it the list controls every
-   list page shares (partials/list-controls.njk): a search over the
-   words, authors, works and years; the time, the author, where it was
-   found, the length and your marks; and a sort. quotes-boot.js adds the
-   marks, runs the filters and keeps the collections.
+   2026, and plans/quiet.md, section 7, answer 4). No quote has a page of
+   its own: each row opens the quote on the practice page, ready to type,
+   by its id, and Read (beside it where a pointer rests on the row) opens
+   it in the reader (/read/?quote=<id>). One row per quote, in the HTML
+   so the list shows before any script runs: the quote, a quiet line with
+   its author, work and year, and a space kept for its marks. Above it
+   the list controls every list page shares (partials/list-controls.njk):
+   a search over the words, authors, works and years, and in the Filters
+   sheet the time, the author, where it was found, the length, your marks
+   and a sort. quotes-boot.js adds the marks, runs the filters and fills
+   a collection (?collect=<id>); the collections themselves are on their
+   own page under You (src/you-collections.njk).
 
    The HTML holds this page's two hundred quotes, so without JavaScript
    the list is two hundred to a page with a pager (every quote in one
@@ -46,8 +49,9 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
     { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Author, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
-  random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" } } %}
-{% call lc.bar(cfg) %}<a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
+  random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" },
+  summaryLink: { id: "quote-favorites", href: "/practice/?mode=quote&quote=favorites", label: "Type my favorites" } } %}
+{% call lc.bar(cfg) %}<a class="lib-summary__link" id="quotes-collections" href="/you/collections/">Your collections</a>
   <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
 
 {#- A link to a quote taken off the site on 8 November 2026 lands here
@@ -55,9 +59,12 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
    quotes-boot.js shows this line. #}
 <p class="lib-gone" id="quotes-gone" role="status" hidden>The quote that link opened is no longer on the site. Pick another from the list below.</p>
 
+{#- While a collection is being filled (/quotes/?collect=<id>, from Add
+    quotes on /you/collections/): which one, and Done, which goes back
+    to it. #}
 <div id="quotes-collection-bar" class="lib-collecting" hidden>
   <p>Adding to <strong id="active-collection-name"></strong> <span id="active-collection-count" class="muted"></span></p>
-  <button type="button" class="btn btn--small btn--primary" id="quotes-clear-collection">Done</button>
+  <a class="btn btn--small btn--primary" id="quotes-clear-collection" href="/you/collections/">Done</a>
 </div>
 
 <div id="quotes-list" class="lib-list-host lc-results" data-lc-results>
@@ -69,11 +76,11 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
     {%- set n = q.text | length %}
     <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else ('long' if n < 400 else 'very-long')) }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
       <div class="lib-item__main">
-        <a class="lib-item__title" id="t-{{ q.id }}" href="/read/?quote={{ q.id }}"{% if q.opening %} data-passage="{{ n }}"{% endif %}>{{ (q.opening or q.text) | verseInline }}</a>
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote"{% if q.opening %} data-passage="{{ n }}"{% endif %}>{{ (q.opening or q.text) | verseInline }}</a>
         <p class="lib-item__line">{{ q.author }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
       </div>
       <span class="lib-item__marks"></span>
-      <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>
+      <a class="btn btn--small lib-item__type" href="/read/?quote={{ q.id }}" aria-describedby="t-{{ q.id }}">Read</a>
     </li>
     {%- endfor %}
   </ul>
@@ -91,16 +98,6 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
   {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
 </nav>
 {% endif %}
-
-<p class="lib-suggest">Every quote here was published in 1930 or earlier, or is the work of a United States official in office. Most are typed from the books, poems, plays, speeches and songs on this site; the rest from early printings, found through the quotation dictionaries named on the <a href="/license/#quotes">license page</a>. Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>
-
-<section class="lib-collections" id="collections-section" aria-labelledby="collections-title">
-  <div class="lib-collections__head">
-    <h2 id="collections-title">Your collections</h2>
-    <button type="button" class="btn btn--small" id="collection-new">New collection</button>
-  </div>
-  <div id="collections-grid" class="collections-grid"></div>
-</section>
 
 {# The list of every quote is asked for at once, before the page's
    scripts arrive; pages/quotes-boot.js waits for it. #}

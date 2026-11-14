@@ -301,12 +301,13 @@ const files = { quote: "quotes", idiom: "idioms", parable: "parables", poem: "po
 console.log("\nC. the reader opens from each kind of item page and from a book's page");
 for (const [kind, id, dir] of ITEMS) {
   /* A quote has no page of its own (notes/quotes.md): its row on the
-     list opens it in the reader. */
+     list opens it ready to type (plans/quiet.md, section 7, answer 4),
+     and the row's Read opens it in the reader. */
   await p.goto(B + (kind === "quote" ? dir : dir + id + "/"), { waitUntil: "load" });
   /* The list's HTML holds its first two hundred; the rest are drawn
      once /data/quotes-list.json is in (pages/quotes-boot.js). */
-  const link = kind === "quote" ? await p.waitForSelector(`#quotes-list .lib-item[data-id="${id}"] .lib-item__title`, { state: "attached", timeout: 15000 }).catch(() => null) : await p.$("#corpus-read-link");
-  if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row on the list opens it in the reader");
+  const link = kind === "quote" ? await p.waitForSelector(`#quotes-list .lib-item[data-id="${id}"] .lib-item__type`, { state: "attached", timeout: 15000 }).catch(() => null) : await p.$("#corpus-read-link");
+  if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row's Read on the list opens it in the reader");
   else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
   /* A row past the first page of the list is not shown: go to its address. */
   if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
@@ -389,6 +390,10 @@ chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})
 /* Clear all marks says it clears read marks, and does. */
 await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
 await p.goto(B + "/poetry/", { waitUntil: "load" });
+/* Clear all marks is in the list's Filters sheet (plans/quiet.md,
+   section 7, answer 4), which closes as the confirmation opens. */
+await p.click("[data-lc-open]");
+await p.waitForSelector("[data-lc-sheet][open] #corpus-clear-marks:not([hidden])", { timeout: 8000 });
 await p.click("#corpus-clear-marks");
 await p.waitForSelector("dialog[open], [role=dialog]:not([hidden])", { timeout: 5000 });
 const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); return d ? d.textContent : ""; });

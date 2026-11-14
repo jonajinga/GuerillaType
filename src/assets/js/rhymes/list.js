@@ -9,7 +9,7 @@
 import { getActive } from "../profiles.js";
 import { readIds } from "../engine/reading.js";
 import { mountListControls } from "../util/list-controls.js";
-import { SETS, loadAll, readUrl } from "./data.js";
+import { SETS, loadAll } from "./data.js";
 
 export function mountRhymeList(kind, icons) {
   const set = SETS[kind];
@@ -76,7 +76,7 @@ export function mountRhymeList(kind, icons) {
   if (rnd && list) rnd.addEventListener("click", () => {
     const pool = list.matched().length ? list.matched() : list.rows;
     const r = pool[Math.floor(Math.random() * pool.length)];
-    if (r) location.href = readUrl(kind, r.id);
+    if (r) location.href = r.el.querySelector(".lib-item__title").href;
   });
   return list;
 }

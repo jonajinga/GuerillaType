@@ -132,7 +132,10 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
   // The HTML is minified, so an address may stand without its quotes.
   const notListed = slugs.filter((s) => !list.includes(`href="/stories/${s}/"`) && !list.includes(`href=/stories/${s}/ `) && !list.includes(`href=/stories/${s}/>`));
   chk(notListed.length === 0, "/stories/ lists every story", some(notListed));
-  chk(list.includes("https://www.libraryofshortstories.com/"), "/stories/ thanks the Library of Short Stories, with a link");
+  /* The list's closing note moved into the guide on 14 November 2026
+     (plans/quiet.md, section 7, answer 4). */
+  const guide = fs.existsSync(path.join(SITE, "guide", "index.html")) ? fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8") : "";
+  chk(guide.includes("https://www.libraryofshortstories.com/"), "the guide's section on stories thanks the Library of Short Stories, with a link");
   const pageFaults = [];
   for (const st of stories) {
     const f = path.join(SITE, "stories", st.slug, "index.html");

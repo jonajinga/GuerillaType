@@ -2,8 +2,9 @@
    parables, and the word lists' search (the owner's request of 1
    November 2026: cleaner and more minimal). Calm lists rather than
    tables: a search, filters where they help, one row per piece with its
-   title, one quiet line, its marks and Type, and no rules or boxes. The
-   quotes page adds your collections.
+   title, one quiet line, its marks and Type, and no rules or boxes. Your
+   collections, once on the quotes page, are on /you/collections/, which
+   draws them with the rules at the end of this file.
 
    One row for every list (plans/quiet.md, the standard, 2 and 8): the
    whole row is the target, its title's link stretched over it, 44 px
@@ -14,7 +15,7 @@
 
 /* One reading column under the centered title, so a row's Type sits
    near its words. */
-.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
+.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list{max-width:var(--col-list);margin-inline:auto}
 /* A paragraph here is as wide as its box. The site's default for one is
    68ch, and a ch is the zero of whatever font is drawing, narrower in
    the stand-in that shows first: text in a box sized in ch moved when
@@ -140,17 +141,16 @@
 .lib-item__cover--art{width:40px;height:40px}
 .lib-item__cover--none{background:none}
 
-/* The way to suggest a piece, one quiet line under the list. */
-.lib-suggest{margin-block:var(--space-7) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* The way to suggest a piece, one quiet line under a list (the lists'
+   own notes moved into the guide on 14 November 2026; /wikipedia/
+   keeps one). */
+.lib-suggest{max-width:var(--col-list);margin:var(--space-7) auto 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .lib-suggest a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 .lib-suggest a:hover{color:var(--fg-0);text-decoration-color:currentColor}
 
-/* ── Your collections (the quotes page) ───────────────────────────── */
-.lib-collections{margin-top:var(--space-8)}
-.lib-collections__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
-.lib-collections__head h2{margin:0;font-size:var(--fs-600)}
+/* ── Your collections (/you/collections/) ─────────────────────────── */
+.collections-page #collection-new{margin-bottom:var(--space-5)}
 .collections-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
-@media (min-width:1024px){.collections-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}}
 .collections-grid > .lib-empty{grid-column:1 / -1;padding:var(--space-4) 0;text-align:left}
 .collection{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius)}
 .collection__head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}

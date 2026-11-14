@@ -365,7 +365,12 @@ try {
   chk(await page.isHidden("#quote-favorites"), "Type my favorites waits for the Favorites filter");
   /* One set of list controls on every list page since 8 November 2026:
      Favorites is a choice under "Your marks". */
+  /* The filters are in the Filters sheet (plans/quiet.md, section 7,
+     answer 4). */
+  await page.click("[data-lc-open]");
+  await page.waitForSelector("[data-lc-sheet][open]", { timeout: 3000 }).catch(() => {});
   await page.selectOption('[data-lc-filter="status"]', "fav");
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
   const favRows = await page.$$eval("#quotes-list .lib-item:not([hidden])", (els) => els.map((e) => e.dataset.id).sort());
   chk(JSON.stringify(favRows) === JSON.stringify([q1, q2].sort()), "the quotes page filters to favourites", JSON.stringify(favRows));

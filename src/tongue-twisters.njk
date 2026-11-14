@@ -24,7 +24,7 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
     { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Title, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
-  random: { id: "twisters-random", label: "Random tongue twister", tip: "Read one picked at random from the ones shown" } } %}
+  random: { id: "twisters-random", label: "Random tongue twister", tip: "Type one picked at random from the ones shown" } } %}
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
@@ -34,19 +34,18 @@ ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
   {%- set when = ("published " + s.year) if s.yearIs == "collection" else s.year %}
   <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-sound="{% for k in s.sounds %}{{ k | replace('-', 'end-') }} {% endfor %}" data-f-length="{{ 'short' if w < 15 else ('medium' if w < 40 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-more="{{ s.source }}">
     <div class="lib-item__main">
-      <a class="lib-item__title" id="t-{{ s.id }}" href="/read/?twister={{ s.id }}">{{ s.title }}</a>
+      <a class="lib-item__title" id="t-{{ s.id }}" href="/practice/?book=twister:{{ s.id }}">{{ s.title }}</a>
       <p class="lib-item__line">{% if s.sounds.length %}{% for k in s.sounds %}{{ k | soundLabel }}{{ ", " if not loop.last }}{% endfor %} · {% endif %}{{ w | num }} words · {{ s.writer }}, {{ when }}</p>
       <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
     </div>
     <span class="library-row__progress" data-slug="twister:{{ s.id }}" data-total="{{ s.paras }}"></span>
-    <a class="btn btn--small lib-item__type" href="/practice/?book=twister:{{ s.id }}" aria-describedby="t-{{ s.id }}">Type</a>
+    <a class="btn btn--small lib-item__type" href="/read/?twister={{ s.id }}" aria-describedby="t-{{ s.id }}">Read</a>
   </li>
   {%- endfor %}
 </ul>
 {{ lc.tail(cfg) }}
 </div>
-<p class="lib-suggest">Every tongue twister here was printed in 1930 or earlier, and each is typed from a dated printing on <a href="https://www.gutenberg.org/">Project Gutenberg</a> or the <a href="https://archive.org/">Internet Archive</a>: the books are named on the <a href="/license/#tongue-twisters">license page</a>. The Sound filter is worked out from each twister's words: the sounds that start or end most of them.</p>
-<p class="lib-suggest">The <a href="/practice/?drill=speciality-twisters">Tongue twisters drill</a> types a few of the best known as one run of words. For nursery rhymes, limericks and riddles, see the <a href="/rhymes/">rhymes</a>.</p>
+
 
 <script type="module">
   import { mountRhymeList } from "/assets/js/rhymes/list.js?v={{ cssVersion }}";

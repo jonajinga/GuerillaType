@@ -1,33 +1,32 @@
-/* The quotes page: the list and your collections (src/quotes.njk).
+/* The quotes page: the list, and filling a collection (src/quotes.njk).
 
-   A row per quote: the quote linked to the reader (no quote has a page
-   of its own; notes/quotes.md), its author, work and year, a space kept
-   for its marks, and Type. The page's HTML holds its own two hundred,
-   which is the list without JavaScript (two hundred to a page, with a
-   pager). This draws every other quote from /data/quotes-list.json
-   (src/quotes-list-data.njk), in the same order and with the same
-   words, hidden until the controls show them, as the library does
-   (library-boot.js): /quotes/ then shows every quote 200 at a time, with
-   Show more, and a page past the first shows its own two hundred and
-   the pager until a search, a filter or a sort is chosen. This adds a
-   check to the quotes this profile has typed, an open book to the ones
-   it has read in the reader (engine/reading.js) and a heart to its
-   favorites, runs the search and the length filters (which hide the rows
-   they rule out, so focus stays where it was), picks one at random, and
-   clears the marks. Favorite and rating are in the reader under the
-   quote, and on its results card.
+   A row per quote: the quote, linked to the practice page ready to type
+   (plans/quiet.md, section 7, answer 4), its author, work and year, a
+   space kept for its marks, and Read, which opens it in the reader (no
+   quote has a page of its own; notes/quotes.md). The page's HTML holds
+   its own two hundred, which is the list without JavaScript (two
+   hundred to a page, with a pager). This draws every other quote from
+   /data/quotes-list.json (src/quotes-list-data.njk), in the same order
+   and with the same words, hidden until the controls show them, as the
+   library does (library-boot.js): /quotes/ then shows every quote 200 at
+   a time, with Show more, and a page past the first shows its own two
+   hundred and the pager until a search, a filter or a sort is chosen.
+   This adds a check to the quotes this profile has typed, an open book
+   to the ones it has read in the reader (engine/reading.js) and a heart
+   to its favorites, runs the search and the filters, picks one at
+   random, and clears the marks. Favorite and rating are in the reader
+   under the quote, and on its results card.
 
    A collection is a list of quotes you choose, typed in the order you
-   set. "Add quotes" on a collection turns each row's Type into Add or
-   Remove until Done. */
+   set. The collections have their own page under You
+   (/you/collections/, pages/collections-boot.js); its Add quotes opens
+   this list with ?collect=<id>, and each row's Read becomes Add or
+   Remove until Done, which goes back there. */
 
 import { mountListControls } from "../util/list-controls.js";
-import {
-  listCollections, createCollection, renameCollection, deleteCollection,
-  addToCollection, removeFromCollection, reorderCollection, getCollection,
-} from "../engine/collections.js";
-import { htmlEscape, toast } from "../util/dom.js";
-import { confirmModal, promptModal } from "../util/modal.js";
+import { addToCollection, removeFromCollection, getCollection } from "../engine/collections.js";
+import { toast } from "../util/dom.js";
+import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { favoriteIds, ratingOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
@@ -37,7 +36,6 @@ import { goneQuoteIds, heldQuoteIds, forgetGone } from "../engine/gone-quotes.js
 const randomBtn = document.getElementById("quote-random");
 const favLink = document.getElementById("quote-favorites");
 const clearBtn = document.getElementById("quotes-clear-marks");
-const collsGrid = document.getElementById("collections-grid");
 const collsBar = document.getElementById("quotes-collection-bar");
 const activeCollName = document.getElementById("active-collection-name");
 const activeCollCount = document.getElementById("active-collection-count");
@@ -48,7 +46,7 @@ const rowsEl = document.getElementById("quotes-rows");
 const pager = document.getElementById("quotes-pager");
 const FROM = Number(rowsEl.dataset.from) || 0;
 
-/* Each row: its id, its text, its marks and its Type. */
+/* Each row: its id, its text, its marks and its Read. */
 const rowOf = (el) => {
   const title = el.querySelector(".lib-item__title");
   return {
@@ -86,7 +84,6 @@ got.then(mount).catch((e) => {
   const bar = lcRoot.querySelector(".lc-bar");
   if (bar) bar.style.display = "none";
   countEl.textContent = `${pageCount}. The rest of the list did not load, so search and the filters are off. Check your connection, then reload the page.`;
-  renderCollections();
 });
 
 /* A row as the page's HTML has it (src/quotes.njk), hidden until the
@@ -100,14 +97,14 @@ function rowHtml(q, authors) {
   const n = Number(whole) || text.length;
   const cite = !source ? "" : part ? `<cite class="work work--part">\u201C${esc(source)}\u201D</cite>` : `<cite class="work">${esc(source)}</cite>`;
   /* The author and the work are plain words, as in the page's own rows:
-     the whole row is one link, to the reader, whose byline links them
-     (plans/quiet.md, the standard, 2). */
+     the whole row is one link, to the practice page (plans/quiet.md, the
+     standard, 2). */
   const line = esc(author) + (cite ? ` · ${cite}` : "") + (year ? ` · ${year}` : "");
   const sy = y == null ? "" : ` data-s-year="${y}" data-s-newest="${y}"`;
   const e = esc(id);
   return `<li class="lib-item lc-row" data-id="${e}" data-f-era="${esc(era)}" data-f-by="${esc(by)}" data-f-from="${esc(from)}" data-f-length="${n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"}" data-s-length="${n}"${sy} data-more="${esc(source)}${year ? ` ${year}` : ""}" hidden>`
-    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/read/?quote=${e}"${whole ? ` data-passage="${n}"` : ""}>${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
-    + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote" aria-describedby="t-${e}">Type</a></li>`;
+    + `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote"${whole ? ` data-passage="${n}"` : ""}>${esc(text.replace(/[ \t]*\n+[ \t]*/g, " / "))}</a><p class="lib-item__line">${line}</p></div>`
+    + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/read/?quote=${e}" aria-describedby="t-${e}">Read</a></li>`;
 }
 
 function mount(data) {
@@ -125,8 +122,7 @@ function mount(data) {
   rows = [...rowsEl.querySelectorAll(".lib-item")].map(rowOf);
   byId = new Map(rows.map((r) => [r.id, r]));
   list = mountQuotes();
-  if (collectingFor) setActions();
-  renderCollections();
+  setCollecting(new URLSearchParams(location.search).get("collect"));
   forgetGoneMarks();
   /* Letters typed into the search before the list arrived. */
   if (typed && !searchEl.value) { searchEl.value = typed; searchEl.dispatchEvent(new Event("input")); }
@@ -204,7 +200,7 @@ function mark() { if (list) list.refresh(); }
 randomBtn.addEventListener("click", () => {
   const shown = list ? list.matched() : [];
   if (!shown.length) return;
-  window.location.href = shown[Math.floor(Math.random() * shown.length)].el.querySelector(".lib-item__type").getAttribute("href");
+  window.location.href = shown[Math.floor(Math.random() * shown.length)].el.querySelector(".lib-item__title").getAttribute("href");
 });
 
 /* Clear all marks: the typed marks and the read marks both (the hearts
@@ -235,8 +231,8 @@ clearBtn.addEventListener("click", async () => {
 
 /* ── Adding quotes to a collection ───────────────────────────────── */
 
-/* While a collection is being filled, each row's Type is a button that
-   adds the quote to it or removes it; Done puts Type back. */
+/* While a collection is being filled, each row's Read is a button that
+   adds the quote to it or removes it, shown on a phone too. */
 function setActions() {
   const inColl = new Set(collectingFor ? (getCollection(collectingFor) || {}).ids || [] : []);
   for (const r of rows) {
@@ -270,7 +266,6 @@ document.getElementById("quotes-list").addEventListener("click", (e) => {
   btn.textContent = adding ? "Remove" : "Add";
   toast(adding ? `Added to "${c.name}".` : `Removed from "${c.name}".`);
   syncCollectingBar();
-  renderCollections();
 });
 
 function syncCollectingBar() {
@@ -281,119 +276,18 @@ function syncCollectingBar() {
   collsBar.hidden = false;
 }
 
+/* A collection to fill, from the address (?collect=<id>). An id that
+   names no collection in this profile is let go, and the list is the
+   plain list. */
 function setCollecting(id) {
   collectingFor = id && getCollection(id) ? id : null;
   syncCollectingBar();
-  setActions();
-  renderCollections();
-  if (collectingFor) {
-    collsBar.scrollIntoView({ block: "center" });
-    document.getElementById("quotes-clear-collection").focus({ preventScroll: true });
-  }
-}
-document.getElementById("quotes-clear-collection").addEventListener("click", () => {
-  const id = collectingFor;
-  setCollecting(null);
-  const edit = id && collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] [data-coll="edit"]`);
-  if (edit) edit.focus();
-});
-
-/* ── Your collections ─────────────────────────────────────────────── */
-
-function renderCollections() {
-  const colls = listCollections();
-  if (!colls.length) {
-    collsGrid.innerHTML = `<p class="lib-empty">No collections yet. Make one with New collection, then add quotes to it from the list above.</p>`;
-    return;
-  }
-  collsGrid.innerHTML = colls.map((c) => {
-    const items = c.ids.map((qid) => byId.get(qid)).filter(Boolean);
-    const id = htmlEscape(c.id);
-    return `
-      <article class="collection" data-id="${id}">
-        <header class="collection__head">
-          <h3 class="collection__name">${htmlEscape(c.name)}</h3>
-          <span class="collection__count">${plural(items.length, "quote", "quotes")}</span>
-        </header>
-        ${items.length ? `<ol class="collection__list">
-          ${items.map((it, i) => `
-            <li data-qid="${htmlEscape(it.id)}" data-idx="${i}">
-              <span class="collection__text">${htmlEscape(it.text)}</span>
-              <span class="collection__row-actions">
-                <button type="button" class="btn btn--icon" data-coll="up" aria-label="Move up" data-tip="Move up"${i === 0 ? " disabled" : ""}>${icon("chevron-up")}</button>
-                <button type="button" class="btn btn--icon" data-coll="down" aria-label="Move down" data-tip="Move down"${i === items.length - 1 ? " disabled" : ""}>${icon("chevron-down")}</button>
-                <button type="button" class="btn btn--icon" data-coll="remove" aria-label="Remove from the collection" data-tip="Remove from the collection">${icon("x")}</button>
-              </span>
-            </li>`).join("")}
-        </ol>` : `<p class="collection__empty">No quotes in it yet. Press Add quotes, then Add beside each quote you want.</p>`}
-        <div class="collection__actions">
-          ${items.length ? `<a class="btn btn--small btn--primary" href="/practice/?mode=quote&amp;collection=${encodeURIComponent(c.id)}">Type collection</a>` : ""}
-          <button type="button" class="btn btn--small" data-coll="edit" aria-pressed="${collectingFor === c.id}">${collectingFor === c.id ? "Done adding" : "Add quotes"}</button>
-          <button type="button" class="btn btn--small" data-coll="rename">Rename</button>
-          <button type="button" class="btn btn--small" data-coll="delete">Delete</button>
-        </div>
-      </article>`;
-  }).join("");
+  if (collectingFor) setActions();
 }
 
-collsGrid.addEventListener("click", async (e) => {
-  const btn = e.target.closest("[data-coll]");
-  if (!btn) return;
-  const id = btn.closest(".collection").dataset.id;
-  const li = btn.closest("li[data-qid]");
-  const act = btn.dataset.coll;
-  const sel = (s) => collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] ${s}`);
-  if (act === "up" || act === "down") {
-    const idx = Number(li.dataset.idx);
-    reorderCollection(id, idx, act === "up" ? idx - 1 : idx + 1);
-    renderCollections();
-    // Focus stays with the quote that moved, on the same button if it can.
-    const moved = sel(`li[data-qid="${CSS.escape(li.dataset.qid)}"]`);
-    if (moved) (moved.querySelector(`[data-coll="${act}"]:not([disabled])`) || moved.querySelector("[data-coll]:not([disabled])")).focus();
-  } else if (act === "remove") {
-    removeFromCollection(id, li.dataset.qid);
-    renderCollections();
-    if (collectingFor === id) { syncCollectingBar(); setActions(); }
-    const again = sel('[data-coll="edit"]');
-    if (again) again.focus();
-  } else if (act === "edit") {
-    setCollecting(collectingFor === id ? null : id);
-  } else if (act === "rename") {
-    const cur = getCollection(id);
-    const name = await promptModal({ title: "Rename the collection", label: "Name", initial: cur ? cur.name : "", maxLength: 80, confirmLabel: "Rename" });
-    if (!name) return;
-    renameCollection(id, name);
-    renderCollections();
-    syncCollectingBar();
-  } else if (act === "delete") {
-    const cur = getCollection(id);
-    const ok = await confirmModal({
-      title: `Delete the collection "${cur ? cur.name : ""}"?`,
-      message: "The collection is deleted. The quotes in it are not.",
-      confirmLabel: "Delete collection",
-      danger: true,
-      typed: "delete",
-    });
-    if (!ok) return;
-    deleteCollection(id);
-    if (collectingFor === id) setCollecting(null);
-    renderCollections();
-    document.getElementById("collection-new").focus();
-  }
-});
-
-document.getElementById("collection-new").addEventListener("click", async () => {
-  const name = await promptModal({ title: "New collection", label: "Name", placeholder: "Morning warm-up", maxLength: 80, confirmLabel: "Make collection" });
-  if (!name) return;
-  const c = createCollection(name);
-  toast(`Made the collection "${c.name}". Add quotes to it from the list.`);
-  setCollecting(c.id);
-});
-
-/* Back to this page from the reader or a test: the browser may show
-   it from memory, so draw the marks, favorites and collections again. A
-   search the browser kept in the field is applied too. */
-window.addEventListener("pageshow", (e) => { if (e.persisted && list) renderCollections(); });
+/* The collections had a section at the foot of this page until 14
+   November 2026; an address into it opens their page. */
+if (/^#collection(s-section|s-title|s-grid|-new)$/.test(location.hash)) location.replace("/you/collections/");
 
 /* Quotes taken off the site (engine/gone-quotes.js). A link to one of
    their old pages lands here with ?gone=1, and the page says so. A mark this
@@ -404,6 +298,6 @@ if (new URLSearchParams(location.search).has("gone")) document.getElementById("q
 function forgetGoneMarks() {
   if (![...heldQuoteIds(getActive())].some((id) => !byId.has(id))) return;
   goneQuoteIds().then((gone) => {
-    if (forgetGone(gone)) { mark(); renderCollections(); }
+    if (forgetGone(gone)) mark();
   });
 }

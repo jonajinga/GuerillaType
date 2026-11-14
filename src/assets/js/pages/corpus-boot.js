@@ -78,7 +78,7 @@ if (host) {
     const shown = list ? list.matched() : [];
     if (!shown.length) return;
     const pick = shown[Math.floor(Math.random() * shown.length)];
-    window.location.href = pick.el.querySelector(".lib-item__type").href;
+    window.location.href = pick.el.querySelector(".lib-item__title").href;
   });
 
   /* Clear all marks: the typed marks and the read marks both, and the
