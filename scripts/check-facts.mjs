@@ -192,7 +192,9 @@ if (B) {
   await page.waitForTimeout(800);
   const row = await page.evaluate((s) => (document.querySelector(`.library-row__progress[data-slug="${s}"]`) || {}).textContent || "", `fact:${fact.id}`);
   chk(/Typed/.test(row), "the list marks it typed", row);
-  const statsMode = await page.goto(`${B}/stats/`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => /\bFact\b/.test(document.body.innerText)));
+  /* The list of runs is in Stats' Runs and bests report since the quiet
+     redesign (plans/quiet.md, phase 6); its address opens that report. */
+  const statsMode = await page.goto(`${B}/stats/#recent-runs`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => /\bFact\b/.test(document.body.innerText)));
   chk(statsMode, "the stats page names the run's mode, Fact");
   chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
   await browser.close();

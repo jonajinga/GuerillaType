@@ -4,7 +4,9 @@
    7 November 2026: noise made in the browser, recorded ambience and
    music; one sound at a time, its own volume; on the typing pages and
    in the reader, with a one-press resume; "Start with my first key",
-   off at first; Quick settings still eight items; no analytics.
+   off at first; no analytics. (Quick settings, which held it in the
+   test's More, went on 13 November 2026, plans/quiet.md, S3: it is
+   chosen in Settings, which More opens over the test.)
 
    Without a browser (always):
      A. The list: unique ids; Off first; the six sounds made in the
@@ -30,16 +32,19 @@
         those files a year, immutable, and the build copies them.
      F. No analytics: nothing in the player or its controls calls the
         tracker, and a background preference is never counted.
-     G. The copy the plan pins: Settings' Sound subtitle, the More
-        menu's eight items with "Sound" for "Key sound", the privacy
-        page's two lines.
+     G. The copy the plan pins: the guide's Sound settings name the
+        background sound and say sound starts off (the help that was
+        Settings' Sound subtitle, moved to the guide by the quiet
+        redesign, decision 3); Background sound is a group of its own in
+        Sound, chosen there and nowhere else, and the test's More opens
+        Settings; the privacy page's two lines.
 
    With a built site (_site; this gate serves it itself, with ranges):
      H. A new visitor: no button, no request under /assets/audio/, no
         AudioContext, on the practice page and in the reader.
-     I. Quick settings: eight items; Sound holds the key sound and the
-        background sound, each with its own volume; choosing Brown
-        noise plays it; the background's gain follows its volume while
+     I. Settings, opened over the test from More: Sound holds the key
+        sound and the background sound, each with its own volume;
+        choosing Brown noise and Play plays it; the background's gain follows its volume while
         the key sounds' does not move; the button beside More shows it
         playing, with a name; Pause pauses it.
      J. A page reached with no press on the way (an address typed): a
@@ -92,7 +97,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { join, resolve, dirname, extname, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
 
@@ -272,13 +277,17 @@ console.log("\nG. the copy");
   /* The words of the settings are printed from one file
      (util/settings-copy.js); copyInPlace puts them back where a template
      calls for them, so this reads the text the page is built with. */
-  const settings = copyInPlace(pageSource("src/settings.njk"));
-  chk(settings.includes("Sounds for each key, for a mistake, for the end of a timed test, and a background sound. Sound starts off."), "Settings' Sound subtitle names the background sound");
-  chk(/id="background-sound" data-contents-level="2"/.test(settings) && /<h3 class="settings-group__title">Background sound<\/h3>/.test(settings), "Background sound is a group in Sound");
-  const shell = copyInPlace(pageSource("src/_includes/partials/practice/typing-shell.njk"));
-  const qs = (/set quickSettings = \[([\s\S]*?)\]/.exec(shell) || [, ""])[1];
-  const labels = [...qs.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
-  chk(labels.length === 8 && labels.includes("Sound") && !labels.includes("Key sound"), "Quick settings keeps eight items, with Sound in place of Key sound", labels.join(", "));
+  const guide = read("src/_includes/partials/guide/settings.md");
+  const soundHelp = (/<h3 id="sound-settings">Sound<\/h3>([\s\S]*?)<h3 /.exec(guide) || [, ""])[1];
+  chk(/Sound starts off\./.test(soundHelp) && /\*\*Background sound\*\* plays a steady sound under your typing and reading/.test(soundHelp), "the guide's Sound settings name the background sound, and say sound starts off", soundHelp.slice(0, 80));
+  chk(!/More's Sound list/.test(guide), "and send no one to a Sound list in More, which is gone");
+  const copy = await import(pathToFileURL(join(ROOT, "src/assets/js/util/settings-copy.js")).href);
+  const sound = copyInPlace(pageSource("src/_includes/partials/settings/sound.njk"));
+  const bgPart = (/row\.group\("background-sound"\)([\s\S]*?)row\.endgroup\("background-sound"\)/.exec(sound) || [, ""])[1];
+  chk(copy.groups["background-sound"] && copy.groups["background-sound"].title === "Background sound" && /pref-bgSound/.test(bgPart) && /pref-bgVolume/.test(bgPart) && /pref-bgFirstKey/.test(bgPart), "Background sound is a group in Sound, with its picker, its volume and its switch");
+  const elsewhere = ["src/_includes/partials/practice/typing-shell.njk", "src/read.njk"].filter((f) => /pref-bgSound|bgs:/.test(copyInPlace(pageSource(f))));
+  const more = read("src/_includes/partials/practice/shell/more-menu.njk");
+  chk(!elsewhere.length && /id="tt-settings" href="\/settings\//.test(more), "it is chosen in Settings alone, which the test's More opens", elsewhere.join(", "));
   const privacy = read("src/privacy.md");
   chk(privacy.includes("Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot."), "the privacy page says what the tab keeps");
   chk(privacy.includes("The background sound: which one you choose, or whether you play one at all."), "and that analytics never records the background sound");
@@ -325,7 +334,9 @@ await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 const B = `http://127.0.0.1:${PORT}`;
 const audioAsked = () => served.filter((s) => s.path.startsWith("/assets/audio/"));
 
-const { chromium } = await import("./lib/gate-browser.mjs");
+const { chromium, settingsAsBuilt } = await import("./lib/gate-browser.mjs");
+/* Settings as a visitor sees it, one group at a time (I and N open it). */
+settingsAsBuilt();
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
 const errors = [];
 const DESK = { viewport: { width: 1280, height: 860 } };
@@ -367,13 +378,29 @@ const STATE = async (p) => p.evaluate(async () => {
   const el = [...document.querySelectorAll("audio")].concat(window.__bgAudio || []);
   return out;
 });
+/* Says on the console, once, when the sound button first offers or
+   plays the sound (J), without any call from the gate. */
+const DECIDED = () => {
+  const look = () => {
+    const b = document.getElementById("tt-bg-btn");
+    if (b && (b.hasAttribute("data-bg-offer") || b.getAttribute("aria-pressed") === "true")) { console.log("gate:bg-decided"); return true; }
+    return false;
+  };
+  const mo = new MutationObserver(() => { if (look()) mo.disconnect(); });
+  document.addEventListener("DOMContentLoaded", () => { if (!look()) mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["data-bg-offer", "aria-pressed"] }); });
+};
 const until = async (p, fn, ms = 8000) => { const t = Date.now(); let s; while (Date.now() - t < ms) { s = await STATE(p); if (fn(s)) return s; await p.waitForTimeout(150); } return s; };
 
+/* Settings over the test, at Sound: More, its Settings row, then the
+   Sound group in Settings' list (panels.js opens Settings over the
+   page). */
 async function openSound(p) {
   await p.click("#tt-more");
   await p.waitForTimeout(150);
-  if (!(await p.isVisible("#tt-qs-sound-list"))) await p.click("#tt-qs-sound");
-  await p.waitForTimeout(150);
+  await p.click("#tt-settings");
+  await p.waitForSelector("#gt-panel[open][data-panel='settings'][data-ready]", { timeout: 15000 });
+  await p.click("#gt-panel [data-settings-group='sound']");
+  await p.waitForSelector("#gt-panel #pref-bgSound", { state: "visible", timeout: 10000 });
 }
 
 /* ── H. a new visitor ── */
@@ -394,35 +421,34 @@ console.log("\nH. a new visitor");
   await ctx.close();
 }
 
-/* ── I. Quick settings ── */
-console.log("\nI. Quick settings");
+/* ── I. Settings, over the test ── */
+console.log("\nI. Settings, over the test");
 {
   const { ctx, p } = await fresh();
   await practice(p);
-  await p.click("#tt-more");
-  await p.waitForTimeout(150);
-  const items = await p.$$eval("#tt-qs .qs-item__open .more-menu__label", (els) => els.map((e) => e.textContent.trim()));
-  chk(items.length === 8 && items[2] === "Sound", "eight items, the third named Sound", items.join(", "));
-  await p.click("#tt-qs-sound");
-  await p.waitForTimeout(200);
-  const groups = await p.$$eval("#tt-qs-sound-list .qs-group", (gs) => gs.map((g) => g.getAttribute("aria-label") || (document.getElementById(g.getAttribute("aria-labelledby") || "") || {}).textContent || ""));
-  chk(["Key sound", "Volume", "Background sound", "Background volume"].every((n) => groups.includes(n)), "Sound holds the key sound and the background sound, each with its volume", groups.join(" | "));
+  await openSound(p);
+  const groups = await p.evaluate(() => {
+    const has = (g, ids) => !!g && ids.every((id) => g.querySelector("#" + id));
+    return { key: has(document.querySelector("#gt-panel #sounds"), ["pref-soundTheme", "pref-soundVolume"]), bg: has(document.querySelector("#gt-panel #background-sound"), ["pref-bgSound", "pref-bgVolume"]), title: ((document.querySelector("#gt-panel #background-sound .settings-group__title") || {}).textContent || "").trim() };
+  });
+  chk(groups.key && groups.bg && groups.title === "Background sound", "Sound holds the key sound and the background sound, each with its volume", JSON.stringify(groups));
   const before = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.soundVolume);
   served.length = 0;
-  await p.click('[data-qs-id="bgs:brown"]');
+  await p.selectOption("#gt-panel #pref-bgSound", "brown");
+  await p.click("#gt-panel #bg-play");
   let s = await until(p, (x) => x.status === "playing");
-  chk(s.status === "playing" && s.id === "brown", "choosing Brown noise plays it", JSON.stringify({ status: s.status, id: s.id, error: s.error }));
+  chk(s.status === "playing" && s.id === "brown", "choosing Brown noise and Play plays it", JSON.stringify({ status: s.status, id: s.id, error: s.error }));
   chk(s.ctxs === 1 && s.ctxState === "running", "one AudioContext, made by the press, running", `${s.ctxs} ${s.ctxState}`);
   chk(audioAsked().length === 0, "noise downloads nothing", audioAsked().length);
   chk(Math.abs(s.bgGain - 0.3) < 0.02, "the background starts at 30%", s.bgGain);
-  await p.click('[data-qs-id="bgvol:0.75"]');
+  await p.$eval("#gt-panel #pref-bgVolume", (r) => { r.value = "75"; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); });
   await p.waitForTimeout(400);
   s = await STATE(p);
   const pr = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
   chk(Math.abs(s.bgGain - 0.75) < 0.03 && pr.bgVolume === 0.75, "its volume follows the choice and is saved", `${s.bgGain} ${pr.bgVolume}`);
   chk(s.keyGain === 1 && pr.soundVolume === before, "the key sounds' volume does not move", `${s.keyGain} ${pr.soundVolume}`);
-  const toggle = await p.textContent('[data-qs-id="bgs:toggle"]');
-  chk(/Pause the background/.test(toggle), "the list offers Pause while it plays", toggle);
+  const toggle = await p.textContent("#gt-panel #bg-play");
+  chk(/Pause/.test(toggle), "Settings offers Pause while it plays", toggle);
   await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
   s = await STATE(p);
   chk(s.btn.shown && s.btn.pressed === "true" && s.btn.name === "Background sound", "the button beside More shows it playing, named Background sound", JSON.stringify(s.btn));
@@ -437,7 +463,20 @@ console.log("\nI. Quick settings");
   chk(s.status === "playing", "and plays it again", s.status);
   /* J. across pages */
   console.log("\nJ. across pages");
-  await practice(p);
+  /* Nothing may touch the page until it has decided: Playwright runs
+     its evaluate and its waitForSelector with a user gesture, which
+     Chromium counts as a press, so a page that decides a moment later
+     would be handed the very press this check says never came. The
+     page says when its button offers or plays the sound (DECIDED), and
+     the gate only listens. */
+  await ctx.addInitScript(DECIDED);
+  const decided = new Promise((res) => {
+    const on = (m) => { if (m.text() === "gate:bg-decided") { p.off("console", on); res(true); } };
+    p.on("console", on);
+    setTimeout(() => { p.off("console", on); res(false); }, 15000);
+  });
+  await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+  await decided;
   s = await STATE(p);
   chk(s.ctxs === 0 && s.status !== "playing", "reached by an address typed, with no press on the way, the next page plays nothing by itself and makes no AudioContext", JSON.stringify({ ctxs: s.ctxs, status: s.status }));
   chk(s.btn.shown && s.btn.pressed === "false" && s.btn.offer, "its button offers the sound again", JSON.stringify(s.btn));

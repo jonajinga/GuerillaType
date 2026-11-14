@@ -254,7 +254,6 @@ let sharedQuery = "";
   const card = await p.evaluate(() => ({
     num: document.querySelector("#tt-results .results__title-num").textContent.trim(),
     unit: document.querySelector("#tt-results .results__title-unit").textContent.trim(),
-    tip: document.querySelector("#tt-results .results__title").getAttribute("data-tip"),
     legend: (document.querySelector("#results-speed .run-detail__key--wpm") || {}).textContent || "",
     word: (document.querySelector("#results-words .run-words__word") || { dataset: {} }).dataset.detail || "",
     perWord: (document.querySelector("#results-wpm-chart text:last-of-type") || {}).textContent || "",
@@ -263,7 +262,17 @@ let sharedQuery = "";
   const pr = await prof(p);
   const s = pr.sessions[0];
   chk(card.unit === "cps" && card.num === U.speedValue(s.wpm, "cps"), "F. the results card: the speed in cps, the run's wpm converted", `${card.num} ${card.unit} for ${s.wpm} wpm`);
-  chk(/per second/.test(card.tip), "F. its tip says what the unit measures", card.tip);
+  /* The card's numbers carry no tips since the quiet redesign: each
+     shows its name (plans/quiet.md, decision 3; the results card of 13
+     November 2026). What a unit measures is said where it is chosen,
+     Settings' Speed unit, and in the guide. */
+  const told = await p.evaluate(async () => {
+    const doc = new DOMParser().parseFromString(await (await fetch("/settings/")).text(), "text/html");
+    const opt = doc.querySelector('#pref-speedUnit option[value="cps"]');
+    const guide = await (await fetch("/guide/")).text();
+    return { option: opt ? opt.textContent.trim() : null, guide: /cps \(characters per second\)/.test(guide) };
+  });
+  chk(told.option === "cps: characters per second" && told.guide, "F. what the unit measures is said where it is chosen, and in the guide", JSON.stringify(told));
   chk(card.raw.replace(/\s/g, "") === `${U.speedValue(s.raw, "cps")}raw`, "F. raw is in cps too", card.raw);
   chk(card.legend === "cps" && / cps\b/.test(card.word), "F. the speed chart's legend and each word's speed are in cps", `${card.legend} / ${card.word}`);
   chk(Number.isFinite(s.wpm) && s.wpm > 20 && pr.preferences.speedUnit === "cps", "F. the run is kept in wpm underneath", String(s.wpm));

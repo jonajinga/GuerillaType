@@ -45,7 +45,8 @@
         whole run: the same text, the replay ready with every keystroke,
         Type this test offered and working. Share this there hands on
         the same short link and asks for nothing.
-     G. The stats page shows the run's short link with Delete link;
+     G. The stats page (its Runs and bests report, where the list of
+        runs is) shows the run's short link with Delete link;
         deleting it removes the run from the store, the line goes, and
         the link then opens the expired page, which says so and what to
         do. Delete this link in the sheet does the same and leaves the
@@ -652,7 +653,10 @@ await ctxF.close();
 
 /* ---------------------------------------------------------------- G */
 console.log("\nG. Delete link on the stats page, and the expired page");
-await pageE.goto(`${B}/stats/`, { waitUntil: "domcontentloaded" });
+/* The list of runs is in the Runs and bests report since the quiet
+   redesign (plans/quiet.md, phase 6): one report shows at a time, and
+   the address of a part of it opens that report. */
+await pageE.goto(`${B}/stats/#recent-runs`, { waitUntil: "domcontentloaded" });
 const lineSel = ".session-row__link";
 const haveLine = await pageE.waitForSelector(lineSel, { timeout: 20000 }).then(() => true).catch(() => false);
 chk(haveLine, "G. the run's row shows its short link");

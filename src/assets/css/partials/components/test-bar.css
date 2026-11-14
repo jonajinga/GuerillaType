@@ -102,6 +102,11 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
 html[data-bar-in-header] .site-header__slot .test-bar__actions{position:relative}
 html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:2px}
 @media (max-width:360px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{gap:0;padding-right:0}}
+/* Under 360 px a book's header has no room for the way back beside
+   Pause, End test, Read, Restart, More and Menu. Read is disabled while
+   a run goes (practice-boot.js, paintReadBusy), so it steps aside until
+   the run ends, and the way back keeps its place. */
+@media (max-width:359px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__read{display:none}}
 .test-bar .test-bar__run{display:none}
 .test-bar__run-icon{display:inline-flex}
 .test-bar__run-icon--resume,

@@ -298,7 +298,9 @@ if (B) {
   await page.waitForTimeout(800);
   const row = await page.evaluate((slug) => (document.querySelector(`.library-row__progress[data-slug="${slug}"]`) || {}).textContent || "", sp.slug);
   chk(/Typed/.test(row), "the list marks it typed", row);
-  const statsMode = await page.goto(`${B}/stats/`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => document.body.innerText.includes("Speech")));
+  /* The list of runs is in Stats' Runs and bests report since the quiet
+     redesign (plans/quiet.md, phase 6); its address opens that report. */
+  const statsMode = await page.goto(`${B}/stats/#recent-runs`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => document.body.innerText.includes("Speech")));
   chk(statsMode, "the stats page names the runs' mode, Speech");
 
   /* A long speech in parts: the part list, and the place kept in part 2. */

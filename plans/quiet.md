@@ -105,8 +105,8 @@ Every page, in both builds, at 390x844 (a phone) and at 1440x900 (a computer):
 - **Phase 4. Settings, the typing page and their words.** Done 14 November.
 - **Phase 6. Stats, profiles, leaderboards and social.** Done 14 November.
 - **Phase 7. The remaining pages, and the proof.** Built 14 November (index pages, the setup pages, the guide). Not yet done: no page is marked final, and the sweep and the screen reader hand tests are still to come (section 6).
-- **Phase 8. The quiet sweep.** Every page and mode the redesign did not reach, by the owner's answers of 14 November (section 7).
-- **Then release 29 resumes.**
+- **Phase 8. The quiet sweep.** Done 14 November: every page and mode the redesign did not reach, by the owner's answers of 14 November (sections 7 and 8).
+- **Then release 29 resumes.** Release 29 shipped 14 November, right after the sweep.
 
 There is no phase 5. Words are cut with each surface as it is rebuilt, not in a pass of their own.
 
@@ -256,3 +256,22 @@ These are the rules learned on 13 and 14 November.
 ### Integration
 
 The integrator merges each finished stream onto main by way of a `task/quiet-sweep` branch, runs that stream's gates and calm in both builds, adds its changelog lines, pushes main, and checks the live page on a phone-sized browser: a book opens on its text with the cover beside the title; `/leaderboards/` shows a board with no button; Compete's Ranked runs list starts a run on one tap; `/quotes/` has one line of controls; a poem typed on the practice page has no box.
+
+## 8. Phase 8 shipped (14 November 2026)
+
+The sweep went live in four pushes on 14 November: the restored ceilings and the reader; then books, the typing look, Today, Compete, the small pages and the new tagline; then lists, item pages, replays, games and modes, the handle on shared runs and the ranked caption; then release 29. Twelve streams were built side by side, as section 7 sets out, with four the owner added during the day.
+
+**Added by the owner during the sweep:**
+- **Today** leaves the home page for /today/, a row at the top of Library; each pick shows its length and typing time and takes at most about ten minutes at 40 wpm (`MAX_WORDS` in src/_data/dailyPicks.js): a paragraph of a book, a whole short speech or a paragraph of a long one, a passage and a fact (`npm run today`).
+- **Replays** show only the text the typist reached (`reachedText()` in share/replay.js); on /r/ the words show once, in the replay.
+- **The tagline** is "Power to the typists."; the share cards carry the site's mark, and a shared run names its sharer only when their public profile is on and the run is from that profile (share/share-handle.js).
+- **Favorites and ratings** for poems, idioms and parables, stored apart from quotes' (`profile.itemFavorites`, `profile.itemRatings`), with a heart on their lists.
+
+**Decisions on the calm gate:**
+- The owner's 113 raises of 14 November (notes/calm-raised-2026-11-14.md) had never reached the ceiling files, because `CALM_RAISE` printed a raise and never wrote it. Both were fixed by the owner's word: the raises restored as recorded, and the writer now saves a raise it prints (and only those).
+- Raised by the owner's word during the sweep, each by what its change adds: practice-book's height (answer 9); /menu/library/, the Library panel and /today/ for the Today row; /menu/you/, the You panel and the menu's link cap for Your collections; /challenges/ and /wordlists/ for release 29's languages; the parable page's first screen once its time line went.
+- Help moved into the guide sits in a closed section under its heading (`<details class="article-more">`, components/toc.css; `openMore()` in auto-toc.js), so the guide stays within its ceiling. The guide is at its ceiling: anything added to it needs a cut elsewhere.
+
+**Other decisions:** books open on the text with Continue and Read beside the cover; the book face while typing is EB Garamond; search lists nothing until something is typed; contact's topics open from two titles; ranked runs show "Ranked: 60 seconds"; Sprint in the Learn menu names its challenge by its own id; the gates the redesign left behind were brought up to date, each still guarding its feature.
+
+**Still to do:** no page is marked `"final": true` yet; the screen reader hand tests; and a list for the owner to try on a real phone.

@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## 00. Release order (sorted 12 November 2026; read this first)
 
-**The quiet redesign (13 and 14 November 2026) came before release 29 and is live.** It is recorded in `plans/quiet.md`, section 6, with the owner's decision on the calm ceilings, the choices made without asking, and the follow-up work (the guide and Settings id clash, the final ceilings, the sweep and the screen reader hand tests). Phase 8, the quiet sweep, is next, then release 29.
+**The quiet redesign (13 and 14 November 2026) came before release 29 and is live.** It is recorded in `plans/quiet.md`, section 6, with the owner's decision on the calm ceilings, the choices made without asking, and the follow-up work (the guide and Settings id clash, the final ceilings, the sweep and the screen reader hand tests). Phase 8, the quiet sweep, and release 29 shipped on 14 November 2026 (plans/quiet.md, section 8).
 
 The owner wants the site to change quickly, with each feature live as soon as it is ready, and wants to spend as few tokens as possible. So the work is sorted from the smallest and easiest release to the largest and hardest, and the smallest are bundled so one build and one round of gates covers several. Each release is pushed to main on its own, confirmed live, and reported to the owner in a few lines with what to try.
 
