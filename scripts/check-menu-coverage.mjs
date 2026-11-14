@@ -311,8 +311,10 @@ for (const u of rowPages) await readLinks(u);
      quiet Sign in row, marked Optional, where the header would name
      them, and no Friends, Your public page or Account row, which have
      nothing to open until somebody signs in. The rows are in the page
-     and not shown. Signed in, check-account-card reads the page. */
-  const SIGNED_IN_ROWS = ["/you/friends/", "/you/page/", "/you/account/"];
+     and not shown. Signed in, check-account-card reads the page. The
+     Inbox row (release 35) is hidden with them: an inbox belongs to an
+     account (check-inbox S). */
+  const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
   const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
   const expectedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));

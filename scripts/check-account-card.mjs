@@ -377,7 +377,8 @@ try {
   };
   let you = await youPage();
   chk(you.head && you.disc === firstHandle[0] && you.handle === firstHandle, "signed in, the You page opens with a disc holding the handle's first letter, and the handle", JSON.stringify(you));
-  chk(you.signin === "" && you.rows === "/you/collections/,/you/friends/,/you/page/,/you/account/", "and lists Your collections, Friends, Your public page and Account, with no Sign in row", JSON.stringify(you));
+  /* Inbox first (release 35, plans/boards.md, R1). */
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/collections/,/you/friends/,/you/page/,/you/account/", "and lists Inbox, Your collections, Friends, Your public page and Account, with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
