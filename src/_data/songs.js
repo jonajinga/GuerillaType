@@ -42,6 +42,8 @@ function load() {
         words: s.words,
         parts: s.chapters.length,
         paras: s.chapters.reduce((n, c) => n + c.paragraphs.length, 0),
+        /* Its length in characters, for a shelf's typing times (shelves.js). */
+        chars: s.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0),
         first,
       };
     })

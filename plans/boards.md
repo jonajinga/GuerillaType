@@ -44,6 +44,7 @@ Each answer is the board's question id and the letter chosen, with what it means
   3. The Weekly challenge is a passage of about 100 to 150 words from a public-domain book in the library, the same for everyone that week (weeks from Monday, UTC), chosen by the account service from a frozen list of whole paragraphs on plain keys (`engine/ranked-passages.js`). English only, since the library is English. The word filter never touches it.
   4. No Board link on the Ranked runs rows, as built.
   5. "Faster than N%" compares with the all-time board, as built (the integrator's decision).
+- **Play on every board, on your own layout (owner, 14 November).** A filled Play button on the line with the board's name ("60-second test, Polish") starts a ranked run of the board shown, its test and its language, by the Ranked runs page's address (`/practice/?ranked=<board>`), always on the person's own keyboard layout setting: no address can type a run onto another layout's board. When the board shown is filtered to a layout other than the person's own, the label says which layout the run will use ("Play on QWERTY (US)"), and the run goes on that layout's board. Signed out it reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the board on screen, so while the site falls back to the older service, which has only its five boards, no board offers a run it cannot start. On a phone Play, Filters and the guide's button sit together under the board's name (owner: keep as built). Accounts-on build only, like the page. The leaderboards page's first-screen ceiling may rise by this one control.
 
 ## Release 32 (owner, 14 November)
 
@@ -66,6 +67,13 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
 - **Further answers (owner, 14 November):** the tired keys compare the first and last minutes, half the run at most and 10 minutes at most, as built; fatigue leaves out a last part minute for a run under 10 minutes; the Endurance report sits in release 30's "Speed and progress" group, after Progress; a long run's page stays at /long-run/.
+
+## Release 34 (owner, 14 November)
+
+- **Raises.** /menu/library/ and the header's Library panel are raised by exactly what the Shelves row adds, in both builds, and nothing else. check-menu-coverage holds Library at 16 links, its top group of two rows (Today and Shelves), and the panels' total at 41, or 48 with accounts on.
+- **The shelves.** The nine of the report are kept: Mysteries, Horror, Adventure, Comedy and satire, Travel, The sea; Under 15 minutes, 15 to 30 minutes; The ancient world.
+- **Science fiction.** A tenth shelf in Themes: every book tagged Science Fiction, and the stories of a collection with that theme alone, H. G. Wells's included (all 49). Its count is computed.
+- **header-panels.** The gate expects Your collections in You's panel, before Settings.
 
 ## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
 
