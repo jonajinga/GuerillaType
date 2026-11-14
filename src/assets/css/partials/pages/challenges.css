@@ -32,33 +32,17 @@
 .ch-tier.is-cleared::before{content:"";position:absolute;left:.4rem;top:50%;width:.4rem;height:.4rem;margin-top:-.2rem;border-radius:50%;background:var(--good)}
 .ch-tier.is-next{border-color:var(--fg-1);color:var(--fg-0);font-weight:var(--fw-medium)}
 
-/* Today's challenge and this week's: two quiet lines above the list,
-   their height kept before the script fills them. */
-.ch-daily{max-width:var(--col-list);margin:0 auto var(--space-3);display:grid;gap:.25rem}
-/* Each line's height is set, so filling it moves nothing: one line on a
-   wide screen, two on a phone. */
-.ch-daily__item{
-  margin:0;max-width:none;height:1.6em;overflow:hidden;
-  display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:.4rem;
-  font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1);
-}
-@media (max-width:600px){.ch-daily__item{height:3.2em}}
-.ch-daily__when{display:inline-block;min-width:6.5rem;font-weight:var(--fw-semibold);color:var(--fg-0)}
-.ch-daily__link{color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
-/* A line that holds a link is a row, 44 px tall at least, and the link
-   covers it. */
-.ch-daily__item:has(> .ch-daily__link){position:relative}
-.ch-daily__link::after{content:"";position:absolute;inset:0}
-@media (min-width:600.02px){.ch-daily__item:has(> .ch-daily__link){height:var(--tap-target);align-content:center}}
-.ch-daily__state{display:inline-flex;align-items:center;gap:.25rem;color:var(--fg-2)}
+/* Now: today's challenge and this week's, this month and this year, as
+   one grouped list above the ladders (src/challenges.njk). A row's
+   height is set, so filling it moves nothing: a picked challenge's name
+   and a line under it, each one line, cut short if it must be. */
+.ch-now{max-width:var(--col-list);margin:0 auto var(--space-6)}
+.ch-daily__item{height:3.75rem}
+.ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-daily__link{min-height:1.25em;color:var(--fg-0);text-decoration:none}
+.ch-daily__link:focus-visible{outline:none}
+.ch-daily__item:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
 .ch-daily__state .icon{width:1em;height:1em;vertical-align:-.125em;color:var(--good)}
-/* The month and the year (engine/periodic.js): the same quiet lines.
-   The text of the year's line is the build's own words, so it may wrap
-   as it needs to. */
-.ch-period{margin-top:calc(-1 * var(--space-2))}
-.ch-period__kind{font-weight:var(--fw-regular);color:var(--fg-1)}
-.ch-period__goal{color:var(--fg-0)}
-.ch-daily__item.ch-period__text{height:auto;min-height:var(--tap-target)}
 .ch-past{max-width:var(--col-list);margin:var(--space-5) auto 0}
 .ch-past__title{font-size:var(--fs-400);margin:0 0 var(--space-2)}
 .ch-past__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:var(--fs-300);color:var(--fg-1)}

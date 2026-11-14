@@ -2,8 +2,8 @@
   "page": "/challenges/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 170, "first": 10, "screens": 33.9, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 554, "tiny": 0, "words": 177, "first": 32, "screens": 23.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 108, "first": 10, "screens": 28.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 15, "screens": 23.8 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 12, "screens": 28.7, "tabs": 6 },

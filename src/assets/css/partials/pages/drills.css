@@ -13,3 +13,4 @@
   html:not([data-touch-show]) .drill-card:is([data-follows],[data-positional],[data-f-kind="numpad"]){display:none}
 }
 .lc-note--after{margin-top:var(--space-5);line-height:1.75}
+.lc-note--after a{white-space:nowrap}
