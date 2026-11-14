@@ -2,17 +2,15 @@
 {#- The honest answer to other sites' cookie banners (the owner's
     decision of 9 November 2026): this site sets no tracking cookie, so
     there is nothing to consent to; what it does count can be turned off
-    here, for this device (partials/analytics/umami.njk reads it). -#}
-<section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-contents-level="1" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
+    here, for this device (partials/analytics/umami.njk reads it). It
+    sits in the Profile and data group (plans/quiet.md, S1). -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
 <header class="settings-section__head">
   <h2 id="privacy-title" tabindex="-1">{{ settingsCopy.title("privacy") | safe }}</h2>
-  <p class="settings-section__sub">{{ settingsCopy.sub("privacy") | safe }}</p>
 </header>
-  <div class="settings__group settings-group" id="privacy-counting">
-    <div class="settings__row">
-      <span><span id="pref-countVisits-name">{{ settingsCopy.label("pref-countVisits") | safe }}</span><span class="field__hint" id="pref-countVisits-hint">{{ settingsCopy.hint("pref-countVisits") | safe }}</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-countVisits" aria-labelledby="pref-countVisits-name" aria-describedby="pref-countVisits-hint" checked><span class="toggle__track"></span></label>
-    </div>
-    <p class="settings-group__sub" id="privacy-kept">{{ settingsCopy.sub("privacy-counting") | safe }}</p>
-  </div>
+  {{ row.group("privacy-counting") }}
+    {{ row.toggle("pref-countVisits", { checked: true }) }}
+    {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
+  {{ row.endgroup("privacy-counting", { noteId: "privacy-kept" }) }}
 </section>

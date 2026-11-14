@@ -113,7 +113,7 @@ export const PAGES = [
  * (the phone menu, the sheets), check-quick-menu (More and a quick
  * setting), check-rules-scope and check-modifiers (the two dialogs),
  * check-results-card (the card and Details), check-overlay-panels
- * (Settings over the page, and its Sections sheet), check-header-panels
+ * (Settings over the page), check-header-panels
  * (You's panel, with Sound and Dark theme), check-search (search). */
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const moreMenu = { press: "#tt-more", opens: "#tt-more-menu:not([hidden])" };
@@ -175,10 +175,16 @@ export const STATES = [
       /* Two presses on a computer since N6: You, then Settings in its panel. */
       1440: { depth: 2, steps: [{ press: "#section-button-you", opens: "#section-panel-you:not([hidden])" }, { press: "#section-panel-you #header-settings", opens: "#gt-panel[open][data-panel='settings'][data-ready]" }] },
     } },
-  /* Three levels down on a phone, one more than the standard allows:
-     held at three until phase 4 gives Settings its own page of sections. */
-  { slug: "open-settings-sections", name: "Sections, in Settings over the page", url: "/practice/", builds: BOTH, test: true, scope: "#settings-sheet",
-    at: { 390: { depth: 3, steps: [phoneMenu, phoneSettings, { press: "#settings-sections-toggle", opens: "#settings-sheet[open]" }] } } },
+  /* Settings is a list of groups and one group (plans/quiet.md, S1): a
+     group is one press from the list on a phone, and a picker one more.
+     Nothing in Settings is deeper than that. */
+  { slug: "settings-group", name: "a group of Settings, on a phone (Look)", url: "/settings/", builds: BOTH, scope: "#settings-main",
+    at: { 390: { depth: 1, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }] } } },
+  { slug: "settings-picker", name: "the theme picker of Settings", url: "/settings/", builds: BOTH, scope: "#settings-main",
+    at: {
+      390: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+      1440: { depth: 2, steps: [{ press: "#start-here [data-settings-group='look']", opens: "#settings-pane-look[data-current]" }, { press: "#settings-theme-open", opens: "#theme-picker[data-current]" }] },
+    } },
 ];
 
 /* The page's content: what a person came to type or to read. Its words
