@@ -25,6 +25,12 @@ pageSlug: leaderboards
   Report and Block. How ranking works is in the guide, behind the
   information button. Runs start from the Ranked runs page (/ranked/),
   not from here: the owner's answer of 14 November dropped Play.
+
+  Release 31 (plans/boards.md, L1 to L10, and the owner's layout of 14
+  November): the test, the window, the language, the layout and who is
+  shown are chosen in one Filters sheet, and the page names the test. A
+  board opens on this week; arrows beside the window's name reach the
+  closed ones. Your pinned row opens near me.
 #}
 <div class="lb" id="lb">
   <header class="page-title lb__title">
@@ -32,46 +38,30 @@ pageSlug: leaderboards
     <h1 class="page-title__heading">Leaderboards</h1>
   </header>
 
-  <div class="seg seg--full lb__tabs" role="group" aria-label="Board">
-    <button type="button" class="seg__opt" data-board="time-15" aria-pressed="false" aria-label="15 seconds">15 s</button>
-    <button type="button" class="seg__opt" data-board="time-60" aria-pressed="false" aria-label="60 seconds">60 s</button>
-    <button type="button" class="seg__opt" data-board="words-50" aria-pressed="false">50 words</button>
-    <button type="button" class="seg__opt" data-board="daily" aria-pressed="false">Daily</button>
-    <button type="button" class="seg__opt" data-board="year" aria-pressed="false" aria-label="Text of the year">Year</button>
-  </div>
-
-  {#- Everyone or Friends (signed in), and the daily board's language:
-      each language has its own daily board and text (release 22). -#}
-  <div class="lb__filter" id="lb-filter" hidden>
-    <div class="seg seg--full lb__filters" id="lb-filters" role="group" aria-label="Who is shown" hidden>
-      <button type="button" class="seg__opt" id="lb-everyone" aria-pressed="true">Everyone</button>
-      <button type="button" class="seg__opt" id="lb-friends" aria-pressed="false">Friends</button>
-    </div>
-    <select class="lb__lang" id="lb-lang" aria-label="Language of the daily board" hidden>{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
-  </div>
-
   <p class="lb__status" id="lb-status" role="status" hidden></p>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
     <div class="lb__head">
-      {#- The board's name, or the daily board's day, which is also its
-          date picker. Under it, how many are on the board and the reset
-          by the service's clock; it ticks each minute and is read when
+      {#- The board on screen: its test, in its language, and under it
+          the layout, who is shown, how many are on it and the reset by
+          the service's clock, which ticks each minute and is read when
           reached, never announced. -#}
       <div class="lb__head-main">
-        <h2 class="lb__heading"><span id="lb-heading">Leaderboard</span><span class="lb__caret" id="lb-caret" hidden>{% inlineSvg "chevron-down" %}</span></h2>
+        <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
         <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" hidden></span></p>
-        <input type="date" class="lb__date" id="lb-date" min="2026-01-01" aria-label="Pick a day" hidden>
       </div>
-      {#- The daily board's day. Today is the UTC day: everyone types the
-          same daily text for the same 24 hours. -#}
-      <div class="lb__day" id="lb-day" hidden>
-        <button type="button" class="btn btn--quiet btn--small" id="lb-today" hidden>Today</button>
-        <button type="button" class="btn btn--quiet btn--icon" id="lb-yesterday" aria-label="The day before">{% inlineSvg "chevron-left" %}</button>
-        <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The day after">{% inlineSvg "chevron-right" %}</button>
-      </div>
+      <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
       <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
     </div>
+    {#- The window on screen, with arrows to the one before and after
+        (plans/boards.md, L7). All time has none. -#}
+    <div class="lb__window" id="lb-window" hidden>
+      <button type="button" class="btn btn--quiet btn--icon" id="lb-prev" aria-label="The one before">{% inlineSvg "chevron-left" %}</button>
+      <p class="lb__period" id="lb-period"></p>
+      <button type="button" class="btn btn--quiet btn--icon" id="lb-next" aria-label="The one after">{% inlineSvg "chevron-right" %}</button>
+    </div>
+    {#- Near me (L6): the five places above yours and the five below. -#}
+    <p class="lb__near" id="lb-near" hidden><button type="button" class="btn btn--quiet btn--small" id="lb-top">Back to the top</button></p>
 
     <table class="lb__table" id="lb-table" role="table" aria-labelledby="lb-heading">
       <thead role="rowgroup">
@@ -81,6 +71,7 @@ pageSlug: leaderboards
           <th scope="col" role="columnheader" class="lb__num lb__wpm" data-speed-unit>wpm</th>
           <th scope="col" role="columnheader" class="lb__num lb__acc">Accuracy</th>
           <th scope="col" role="columnheader" class="lb__num lb__wide">Consistency</th>
+          <th scope="col" role="columnheader" class="lb__wide">Layout</th>
           <th scope="col" role="columnheader" class="lb__wide">Date</th>
           <th scope="col" role="columnheader" class="lb__wide">Verified</th>
         </tr>
@@ -89,7 +80,7 @@ pageSlug: leaderboards
     </table>
     <p class="lb__empty" id="lb-empty" hidden></p>
     {#- Your own row, pinned to the bottom of the window; a press opens
-        your entry's sheet. Not on the board, it is one plain line. -#}
+        near me. Not on the board, it is one plain line. -#}
     <div class="lb__me" id="lb-me" hidden></div>
   </section>
 
@@ -103,6 +94,55 @@ pageSlug: leaderboards
     </div>
   </section>
 </div>
+
+{# The Filters sheet (plans/boards.md, L1, and the owner's layout of
+   14 November): the test, the window, the language, the layout, and
+   Everyone or Friends when signed in. A change shows its board at once;
+   the address carries it, so a board can be shared. The sheet opens
+   nothing over itself. #}
+<dialog class="sheet lc-sheet lb-filters" id="lb-filters" aria-labelledby="lb-filters-title">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="lb-filters-title" tabindex="-1">Filters</h2>
+    <button type="button" class="sheet__close" aria-label="Close" data-lb-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body lc-sheet__body">
+    <div class="lc-fields">
+      <label class="lc-field">
+        <span class="lc-field__label">Test</span>
+        <select class="lib-select" id="lb-test">
+          {%- for g in rankedTests %}
+          <optgroup label="{{ g.group }}">{% for t in g.tests %}<option value="{{ t[0] }}">{{ t[1] }}</option>{% endfor %}</optgroup>
+          {%- endfor %}
+        </select>
+      </label>
+      <label class="lc-field" id="lb-window-field">
+        <span class="lc-field__label">Window</span>
+        <select class="lib-select" id="lb-window-pick">
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+          <option value="season">This season</option>
+          <option value="all">All time</option>
+        </select>
+      </label>
+      <label class="lc-field" id="lb-lang-field">
+        <span class="lc-field__label">Language</span>
+        <select class="lib-select" id="lb-lang">{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
+      </label>
+      <label class="lc-field" id="lb-layout-field">
+        <span class="lc-field__label">Layout</span>
+        <select class="lib-select" id="lb-layout"><option value="">All layouts</option>{% for l in layouts %}{% if l.id != "numpad" %}<option value="{{ l.id }}">{{ l.name }}</option>{% endif %}{% endfor %}</select>
+      </label>
+      <label class="lc-field" id="lb-who-field" hidden>
+        <span class="lc-field__label">Who</span>
+        <select class="lib-select" id="lb-who"><option value="">Everyone</option><option value="friends">Friends</option></select>
+      </label>
+    </div>
+  </div>
+  <div class="lc-sheet__foot">
+    <button type="button" class="btn btn--primary" data-lb-close>Show the board</button>
+  </div>
+</dialog>
 
 {# One row's sheet: a sheet on a phone, a dialog on a computer. It never
    opens another: Report and Block close it first. #}
@@ -122,6 +162,7 @@ pageSlug: leaderboards
     <dl class="glist__rows lb-entry__facts">
       <div class="glist__row"><dt class="glist__label">Accuracy</dt><dd class="glist__value" id="lb-entry-acc"></dd></div>
       <div class="glist__row"><dt class="glist__label">Consistency</dt><dd class="glist__value" id="lb-entry-con"></dd></div>
+      <div class="glist__row" id="lb-entry-layout-row" hidden><dt class="glist__label">Layout</dt><dd class="glist__value" id="lb-entry-layout"></dd></div>
       <div class="glist__row"><dt class="glist__label">Date</dt><dd class="glist__value" id="lb-entry-date"></dd></div>
       <div class="glist__row"><dt class="glist__label">Verified</dt><dd class="glist__value lb-entry__verified">{% inlineSvg "check" %}<span>Replayed by the server</span></dd></div>
       <div class="glist__row" id="lb-entry-beat-row" hidden><dt class="glist__label">Faster than</dt><dd class="glist__value" id="lb-entry-beat"></dd></div>

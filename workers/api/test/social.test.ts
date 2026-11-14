@@ -137,7 +137,8 @@ describe("account deletion", () => {
     }
     expect((await env.SYNC.list({ prefix: `u/${me.u.id}/` })).objects).toHaveLength(0);
     // Everybody else's are untouched.
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>()).n).toBe(1);
+    // One run on a test's board is kept in four windows, one proof.
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>()).n).toBe(4);
     expect((await env.SYNC.list({ prefix: `u/${other.u.id}/lb/` })).objects).toHaveLength(1);
   });
 

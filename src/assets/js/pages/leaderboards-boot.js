@@ -25,30 +25,26 @@
    details and Watch, Follow, Report and Block. The sheet never opens
    another: Report and Block close it first. */
 
-import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl, dailyLanguage, ordinal, longDate, resetText } from "../lb/boards.js";
-import { dailyBoardFor, boardSpec } from "../engine/ranked.js";
+import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
+import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
+import { swipeToClose } from "../util/sheet-swipe.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
-  tabs: document.querySelectorAll(".lb__tabs [data-board]"),
-  filter: $("lb-filter"),
-  filters: $("lb-filters"),
-  everyone: $("lb-everyone"),
-  friends: $("lb-friends"),
-  lang: $("lb-lang"),
-  day: $("lb-day"),
-  today: $("lb-today"),
-  yesterday: $("lb-yesterday"),
-  next: $("lb-next"),
-  date: $("lb-date"),
-  caret: $("lb-caret"),
-  reset: $("lb-reset"),
-  summary: $("lb-summary"),
   status: $("lb-status"),
   boardBox: $("lb-board"),
   heading: $("lb-heading"),
+  summary: $("lb-summary"),
+  reset: $("lb-reset"),
+  open: $("lb-filters-open"),
+  win: $("lb-window"),
+  prev: $("lb-prev"),
+  next: $("lb-next"),
+  period: $("lb-period"),
+  near: $("lb-near"),
+  top: $("lb-top"),
   me: $("lb-me"),
   rows: $("lb-rows"),
   empty: $("lb-empty"),
@@ -58,6 +54,19 @@ const el = {
   reportWho: $("lb-report-who"),
   entry: $("lb-entry"),
 };
+/* The Filters sheet. */
+const f = {
+  sheet: $("lb-filters"),
+  test: $("lb-test"),
+  win: $("lb-window-pick"),
+  winField: $("lb-window-field"),
+  lang: $("lb-lang"),
+  langField: $("lb-lang-field"),
+  layout: $("lb-layout"),
+  layoutField: $("lb-layout-field"),
+  who: $("lb-who"),
+  whoField: $("lb-who-field"),
+};
 /* The parts of a row's sheet. */
 const sheet = {
   disc: $("lb-entry-disc"),
@@ -66,6 +75,8 @@ const sheet = {
   speed: $("lb-entry-speed"),
   acc: $("lb-entry-acc"),
   con: $("lb-entry-con"),
+  layoutRow: $("lb-entry-layout-row"),
+  layout: $("lb-entry-layout"),
   date: $("lb-entry-date"),
   beatRow: $("lb-entry-beat-row"),
   beat: $("lb-entry-beat"),
@@ -79,15 +90,48 @@ const sheet = {
   close: $("lb-entry-close"),
 };
 
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_MS = 86400000;
 /* Where Follow sends a visitor who is not signed in (P3). */
 const SIGN_IN = "/settings/#account-card";
+/* The language of the boards, remembered in this browser, as the
+   Ranked runs page and Compete read it. */
+const LANG_KEY = "tt:lb-lang";
+/* The boards an account service from before release 31 has: all time
+   for the three tests, a day for the daily boards, the year. */
+const OLD_TESTS = new Set(["time-15", "time-60", "words-50", "daily", "year"]);
+
 const params = new URLSearchParams(location.search);
-let board = isBoard(params.get("board")) ? params.get("board") : BOARD_ORDER[0];
-/* null means "today": the server's today, which is the UTC day. */
-let day = validDay(params.get("day"));
+let lang = "en";
+try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch {}
+let test = "time-15";
+{
+  const b = params.get("board");
+  if (isBoard(b)) { test = boardTest(b); lang = boardLang(b); }
+}
+/* The window of a test's board, and the period on screen: null is the
+   one that is running now (this week, today, this year). A board opens
+   on this week (L2). */
+let win = "week";
+let period = null;
+{
+  const p = params.get("period");
+  const w = windowOf(p);
+  const spec = boardSpec(boardFor(test, lang));
+  if (spec && spec.windowed && (w === "week" || w === "month" || w === "season" || w === "all")) { win = w; period = p; }
+  if (spec && !spec.windowed && w && w === fixedWindow(spec)) period = p;
+  /* Only a period that has begun and is over; the one running now is null. */
+  if (period && period !== "all") {
+    const start = periodStart(period);
+    if (start == null || start > Date.now() || period === periodOf(windowOf(period), Date.now())) period = null;
+  }
+  if (period === "all") period = null;
+}
+let layout = isRankedLayout(params.get("layout")) ? params.get("layout") : "";
 let friends = false;
+let near = false;
+/* An account service from before release 31: no windows, languages for
+   the daily boards only, no layouts, no near me. Found out from its
+   first answer, and the page then shows what it has. */
+let legacy = false;
 let account = null;         // the account module
 let api = null;             // net/lb-api.js
 let social = null;          // net/social-api.js
@@ -96,15 +140,17 @@ let seq = 0;                // the newest board request; older answers are dropp
 let current = null;         // the board on screen, as the server sent it
 let shown = null;           // the entry in the open sheet
 let skew = 0;               // the service's clock minus this device's, in ms
-const isDaily = (b) => !!(boardSpec(b) && boardSpec(b).daily);
-/* The daily board's language, remembered in this browser. */
-const LANG_KEY = "tt:lb-lang";
 
-function validDay(v) {
-  if (!v || !DAY_RE.test(v)) return null;
-  if (v < FIRST_DAY || v > todayUtc()) return null;
-  return v === todayUtc() ? null : v;
+function fixedWindow(spec) {
+  return spec.daily ? "day" : spec.weekly ? "week" : spec.yearly ? "year" : null;
 }
+const board = () => boardFor(test, testHasLanguages(test) ? lang : "en");
+const spec = () => boardSpec(board());
+const now = () => Date.now() + skew;
+/* The window of the board on screen, and the period that is running in it. */
+const winNow = () => (spec().windowed ? win : fixedWindow(spec()));
+const periodNow = () => (winNow() === "all" ? "all" : periodOf(winNow(), now()));
+const shownPeriod = () => period || periodNow();
 
 const signedIn = () => !!(account && account.getAccount());
 const myHandle = () => (signedIn() ? account.getAccount().user.handle : null);
@@ -122,34 +168,48 @@ const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
 const UNIT = speedUnit();
 fillUnitLabels(document, UNIT);
 
-/* The address says which board and day is on screen, so a link to a
-   board opens that board. replaceState, not pushState: switching tabs
-   is not a navigation worth a Back press each. */
+/* The address says which board, window and layout is on screen, so a
+   link to a board opens that board. replaceState, not pushState: a
+   filter is not a navigation worth a Back press each. */
 function writeAddress() {
   const q = new URLSearchParams();
-  q.set("board", board);
-  if (isDaily(board) && day) q.set("day", day);
+  q.set("board", board());
+  if (spec().windowed ? (win !== "week" || period) : period) q.set("period", shownPeriod());
+  if (layout) q.set("layout", layout);
   try { history.replaceState(history.state, "", `${location.pathname}?${q}`); } catch {}
 }
 
+/* The Filters sheet shows what applies to the test chosen. */
 function paintControls() {
-  const daily = isDaily(board);
-  for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board || (b.dataset.board === "daily" && daily)));
-  el.filters.hidden = !signedIn();
-  el.everyone.setAttribute("aria-pressed", String(!friends));
-  el.friends.setAttribute("aria-pressed", String(friends));
-  el.lang.hidden = !daily;
-  if (daily) el.lang.value = board === "daily" ? "en" : board.slice(6);
-  el.filter.hidden = el.filters.hidden && el.lang.hidden;
-  el.day.hidden = !daily;
-  el.date.hidden = !daily;
-  el.caret.hidden = !daily;
-  el.date.max = todayUtc();
-  el.date.value = day || todayUtc();
-  el.today.hidden = !day;
-  el.next.disabled = !day;
-  el.yesterday.disabled = (day || todayUtc()) <= FIRST_DAY;
+  const s = spec();
+  f.test.value = test;
+  f.win.value = win;
+  f.winField.hidden = !s.windowed || legacy;
+  f.lang.value = lang;
+  f.langField.hidden = !testHasLanguages(test) || (legacy && test !== "daily");
+  f.layout.value = layout;
+  f.layoutField.hidden = legacy;
+  f.who.value = friends ? "friends" : "";
+  f.whoField.hidden = !signedIn();
+  for (const o of f.test.options) o.disabled = legacy && !OLD_TESTS.has(o.value);
   el.mine.hidden = !signedIn();
+}
+
+/* The window's name between its arrows, and how far they go: back to
+   the first period with an entry, forward to the one running now. */
+function paintWindow(data) {
+  const w = winNow();
+  const p = data ? data.period : shownPeriod();
+  el.win.hidden = w === "all" || legacy && w !== "day";
+  el.period.textContent = periodName(p, now());
+  const word = w === "day" ? "day" : w === "year" ? "year" : w;
+  el.prev.setAttribute("aria-label", `The ${word} before`);
+  el.next.setAttribute("aria-label", `The ${word} after`);
+  const before = shiftPeriod(p, -1);
+  const first = data && data.first ? data.first : null;
+  const floor = w === "day" ? FIRST_DAY : w === "year" ? "2026" : first;
+  el.prev.disabled = !before || !floor || before < floor || (first != null && before < first && w !== "day");
+  el.next.disabled = !period;
 }
 
 async function loadApi() {
@@ -162,11 +222,16 @@ async function load() {
   say("Loading the board…");
   try {
     const lb = await loadApi();
-    const data = await lb.getBoard(board, {
-      period: isDaily(board) ? (day || undefined) : undefined,
+    const s = spec();
+    const data = await lb.getBoard(board(), {
+      period: legacy ? (s.windowed ? undefined : period || undefined) : shownPeriod(),
+      layout: legacy ? undefined : layout || undefined,
       friends: signedIn() && friends,
+      near: !legacy && near && signedIn() && !friends,
     });
     if (mine !== seq) return;
+    /* An older service answers a board it knows without `version`. */
+    if (!legacy && !data.version) { legacy = true; paintControls(); }
     current = data;
     const t = Date.parse(data.now);
     if (Number.isFinite(t)) skew = t - Date.now();
@@ -174,14 +239,30 @@ async function load() {
     render(data);
   } catch (err) {
     if (mine !== seq) return;
+    /* An older service does not know this board, window or layout:
+       show its own board of the same kind, quietly. */
+    /* A closed period the service will not give (a link from before
+       its first): the one running now. */
+    if (err && err.code === "bad_period" && period) { period = null; go(); return; }
+    if (!legacy && err && /^(bad_period|no_board|bad_layout)$/.test(err.code || "")) {
+      legacy = true;
+      if (!OLD_TESTS.has(test)) test = "time-15";
+      if (test !== "daily") lang = "en";
+      win = "all"; period = null; layout = ""; near = false;
+      writeAddress();
+      paintControls();
+      load();
+      return;
+    }
     el.boardBox.hidden = true;
     say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
   }
 }
 
-/* A change of board, day or filter: the address, the controls, and the
-   board again. */
+/* A change of test, window, language, layout or who: the address, the
+   controls, and the board again. */
 function go() {
+  near = false;
   writeAddress();
   paintControls();
   load();
@@ -189,11 +270,12 @@ function go() {
 
 /* "Resets in 4 h 12 min", by the service's clock. The hour it falls on,
    in the reader's own time, is the line's title. */
+const DAY_MS = 86400000;
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
   if (!Number.isFinite(at)) { el.reset.hidden = true; return; }
-  const left = at - (Date.now() + skew);
-  if (left <= 0) { el.reset.hidden = true; day = null; load(); return; }
+  const left = at - now();
+  if (left <= 0) { el.reset.hidden = true; period = null; load(); return; }
   const time = new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   el.reset.textContent = resetText(left);
   el.reset.title = left >= DAY_MS
@@ -203,23 +285,19 @@ function paintReset() {
 }
 setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
 
-/* "the daily board", "the Polish daily board", "the 15-second test board". */
-function whereText(id) {
-  if (isDaily(id)) return id === "daily" ? "the daily board" : `the ${dailyLanguage(id)} daily board`;
-  if (id === "year") return "the board of the text of the year";
-  return `the ${boardName(id).toLowerCase()} board`;
-}
-
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  const daily = isDaily(data.board);
-  const isToday = daily && data.period === todayUtc(Date.now() + skew);
-  el.heading.textContent = daily
-    ? longDate(data.period)
-    : data.board === "year" ? `${boardName("year")}, ${data.period}` : boardName(data.board);
+  const closed = data.period !== "all" && data.period !== periodNow() && !(legacy && !data.resetsAt && spec().windowed);
+  el.heading.textContent = boardName(data.board);
+  paintWindow(data);
   paintReset();
   const total = friends ? entries.length : Number(data.total) || entries.length;
-  el.summary.textContent = total ? `${total.toLocaleString("en-US")} ${total === 1 ? "person" : "people"}` : "";
+  const parts = [];
+  if (data.layout && layoutName(data.layout)) parts.push(layoutName(data.layout));
+  if (friends) parts.push("Friends");
+  if (total) parts.push(`${total.toLocaleString("en-US")} ${total === 1 ? "person" : "people"}`);
+  el.summary.textContent = parts.join(" · ");
+  el.near.hidden = !near;
 
   const me = myHandle();
   el.rows.textContent = "";
@@ -227,24 +305,24 @@ function render(data) {
   el.empty.hidden = entries.length > 0;
   el.empty.textContent = friends
     ? "None of your friends is on this board yet."
-    : daily && !isToday
-      ? "Nobody is on this day's board."
-      : "Nobody is on this board yet.";
-  paintMe(data, entries, total, daily && !isToday);
+    : closed ? "Nobody was on this board." : "Nobody is on this board yet.";
+  paintMe(data, entries, total, closed);
   el.boardBox.hidden = false;
 }
 
 /* Your own row, pinned at the bottom: your place, the way to the next
-   one, and your speed. Not on the board, one plain line says so. */
-function paintMe(data, entries, total, earlier) {
+   one, and your speed. A press opens near me (L6). Not on the board,
+   one plain line says so. In near me it is not needed: your row is in
+   the list. */
+function paintMe(data, entries, total, closed) {
   el.me.textContent = "";
-  el.me.hidden = !signedIn();
-  if (!signedIn()) return;
+  el.me.hidden = !signedIn() || near;
+  if (!signedIn() || near) return;
   const m = data.me;
   if (!m) {
     const p = document.createElement("p");
     p.className = "lb__me-none";
-    p.textContent = earlier ? "You have no entry on this day's board." : "You are not on this board yet.";
+    p.textContent = closed ? "You have no entry on this board." : "You are not on this board yet.";
     el.me.appendChild(p);
     return;
   }
@@ -252,7 +330,6 @@ function paintMe(data, entries, total, earlier) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "lb__me-row";
-  b.setAttribute("aria-haspopup", "dialog");
   b.innerHTML = `<span class="lb__rank"><span class="lb__n"></span><span class="lb__disc" aria-hidden="true"></span></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-sub"></span></span><span class="lb__num lb__wpm"></span>`;
   b.querySelector(".lb__n").textContent = String(m.rank);
   b.querySelector(".lb__disc").textContent = initial(m.handle);
@@ -260,8 +337,31 @@ function paintMe(data, entries, total, earlier) {
     ? `${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}`
     : `${fmt1(m.acc)}% accuracy`;
   b.querySelector(".lb__wpm").textContent = preciseValue(m.wpm, UNIT);
-  b.addEventListener("click", () => openEntry(m, total));
+  b.setAttribute("aria-label", `You, ${ordinal(m.rank)}. Show the places near you`);
+  b.addEventListener("click", () => openNear(m, total));
   el.me.appendChild(b);
+}
+
+/* Near me: the five places above yours and the five below. From an
+   older service, which cannot list them, near me is worked out from
+   the top 100 when you are in it, and otherwise your row's sheet
+   opens as before. */
+function openNear(m, total) {
+  if (friends) { openEntry(m, total); return; }
+  if (legacy) {
+    const list = (current.entries || []).filter((e) => Math.abs(e.rank - m.rank) <= 5);
+    if (!list.some((e) => e.rank === m.rank)) { openEntry(m, total); return; }
+    near = true;
+    render({ ...current, entries: list });
+    focusMine();
+    return;
+  }
+  near = true;
+  load().then(focusMine);
+}
+function focusMine() {
+  const mine = el.rows.querySelector("tr.is-me .lb__open");
+  if (mine) { try { mine.focus({ preventScroll: false }); } catch {} }
 }
 
 /* The disc that stands for a person until pictures exist (P4): the
@@ -319,6 +419,7 @@ function row(e, me) {
   acc.appendChild(span("lb__acc-word", " accuracy"));
   tr.appendChild(acc);
   tr.appendChild(cell(`${Math.round(Number(e.consistency) || 0)}%`, "lb__num lb__wide"));
+  tr.appendChild(cell(layoutName(e.layout), "lb__wide lb__layout"));
   tr.appendChild(cell(longDate(e.at), "lb__wide lb__when"));
   /* Every entry was measured by the service from its keystrokes. */
   const v = cell(null, "lb__wide lb__verified");
@@ -362,10 +463,14 @@ function openEntry(e, total) {
   const n = Number(total) || Number(current.total) || 0;
   sheet.disc.textContent = initial(e.handle);
   sheet.title.textContent = mine ? `${e.handle} (you)` : e.handle;
-  sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${whereText(current.board)}`;
+  sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
   sheet.speed.textContent = preciseValue(e.wpm, UNIT);
   sheet.acc.textContent = `${fmt1(e.acc)}%`;
   sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
+  /* The layout the run was typed on, as its typist's setting said
+     (L5). The server cannot check it, and older runs have none. */
+  sheet.layoutRow.hidden = !layoutName(e.layout);
+  sheet.layout.textContent = layoutName(e.layout);
   sheet.date.textContent = longDate(e.at);
   /* For your own entry: the share of the board you are faster than. */
   const beat = mine && !friends && n > 1 ? Math.round(((n - e.rank) / (n - 1)) * 100) : null;
@@ -423,7 +528,7 @@ async function watch() {
   label.textContent = "Opening…";
   try {
     const lb = await loadApi();
-    const proof = await lb.getProof(current.board, e.handle, current.period);
+    const proof = await lb.getProof(current.board, e.handle, current.period, current.layout || undefined);
     const url = await watchUrl(proof, location.origin);
     sheet.watch.dataset.url = url;
     location.assign(url);
@@ -440,7 +545,7 @@ function report() {
   closeEntry();
   const period = current.period;
   const boardId = current.board;
-  el.reportWho.textContent = `${e.handle}, ${ordinal(e.rank)}, ${preciseText(e.wpm, UNIT)} on ${whereText(boardId)}.`;
+  el.reportWho.textContent = `${e.handle}, ${ordinal(e.rank)}, ${preciseText(e.wpm, UNIT)} on ${periodPhrase(period, now())}, ${boardName(boardId).replace(/^./, (c) => c.toLowerCase())}.`;
   const form = el.report.querySelector("form");
   form.reset();
   el.report.returnValue = "";
@@ -501,57 +606,46 @@ async function removeMine() {
   }
 }
 
+function openFilters() {
+  paintControls();
+  try { f.sheet.showModal(); } catch { f.sheet.setAttribute("open", ""); }
+  try { $("lb-filters-title").focus({ preventScroll: true }); } catch {}
+}
+function closeFilters() {
+  if (f.sheet.open) f.sheet.close();
+}
+
 function wire() {
-  for (const b of el.tabs) {
-    b.addEventListener("click", () => {
-      if (b.dataset.board === board || (b.dataset.board === "daily" && isDaily(board))) return;
-      board = b.dataset.board;
-      /* Daily opens the language last chosen here. */
-      if (board === "daily") { let l = null; try { l = localStorage.getItem(LANG_KEY); } catch {} board = dailyBoardFor(l); }
-      go();
-    });
-  }
-  el.lang.addEventListener("change", () => {
-    try { localStorage.setItem(LANG_KEY, el.lang.value); } catch {}
-    board = dailyBoardFor(el.lang.value);
+  el.open.addEventListener("click", openFilters);
+  f.sheet.addEventListener("click", (ev) => {
+    if (ev.target === f.sheet || ev.target.closest("[data-lb-close]")) closeFilters();
+  });
+  f.sheet.addEventListener("close", () => { try { el.open.focus({ preventScroll: true }); } catch {} });
+  swipeToClose(f.sheet, closeFilters);
+  f.test.addEventListener("change", () => { test = TESTS[f.test.value] ? f.test.value : test; period = null; go(); });
+  f.win.addEventListener("change", () => { win = f.win.value; period = null; go(); });
+  f.lang.addEventListener("change", () => {
+    lang = f.lang.value;
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
     go();
   });
-  /* The day before the one shown (from today, yesterday), the day
-     after, today, and any day from the heading's date picker. */
-  const shownDay = () => day || todayUtc(Date.now() + skew);
-  el.yesterday.addEventListener("click", () => {
-    day = validDay(todayUtc(Date.parse(`${shownDay()}T12:00:00Z`) - DAY_MS)) || day;
+  f.layout.addEventListener("change", () => { layout = isRankedLayout(f.layout.value) ? f.layout.value : ""; go(); });
+  f.who.addEventListener("change", () => { friends = f.who.value === "friends" && signedIn(); go(); });
+  /* The period before the one shown, the one after, and back to the
+     one running now from near the end. */
+  el.prev.addEventListener("click", () => {
+    const p = shiftPeriod(shownPeriod(), -1);
+    if (!p) return;
+    period = p;
     go();
   });
   el.next.addEventListener("click", () => {
-    if (!day) return;
-    day = validDay(todayUtc(Date.parse(`${day}T12:00:00Z`) + DAY_MS));
+    if (!period) return;
+    const p = shiftPeriod(period, 1);
+    period = !p || p >= periodNow() ? null : p;
     go();
   });
-  el.today.addEventListener("click", () => {
-    day = null;
-    go();
-    el.yesterday.focus();
-  });
-  el.date.addEventListener("change", () => {
-    day = validDay(el.date.value);
-    go();
-  });
-  el.date.addEventListener("click", () => {
-    try { if (typeof el.date.showPicker === "function") el.date.showPicker(); } catch {}
-  });
-  el.everyone.addEventListener("click", () => {
-    if (!friends) return;
-    friends = false;
-    paintControls();
-    load();
-  });
-  el.friends.addEventListener("click", () => {
-    if (friends || !signedIn()) return;
-    friends = true;
-    paintControls();
-    load();
-  });
+  el.top.addEventListener("click", () => { near = false; load(); });
   el.remove.addEventListener("click", removeMine);
   sheet.close.addEventListener("click", closeEntry);
   /* A press on the dimmed page behind closes the sheet. */

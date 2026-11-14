@@ -125,8 +125,12 @@ page.on("pageerror", (e) => errors.push("local: " + String(e)));
 const apiSeen = [];
 /* Every request to the account service but the site totals' anonymous
    count (release 19), which goes without a cookie from every visitor and
-   is checked by check-site-totals. */
-page.on("request", (r) => { if (looksLikeApi(r.url()) && !(r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname) && !r.headers()["cookie"])) apiSeen.push(r.method() + " " + r.url()); });
+   is checked by check-site-totals, and a ranked board's spread of speeds
+   (release 31), asked for without a cookie after a run with a ranked
+   run's setup and checked by check-leaderboards. */
+const anonymousRead = (r) => !r.headers()["cookie"] && ((r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname))
+  || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname)));
+page.on("request", (r) => { if (looksLikeApi(r.url()) && !anonymousRead(r)) apiSeen.push(r.method() + " " + r.url()); });
 
 try {
   /* ---- I: the inbox is gone ---- */

@@ -38,8 +38,9 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, rankedText, useRankedWords, hasRankedWords, yearText } from "../engine/ranked.js";
-import { boardName, dailyLanguage, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
+import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText } from "../engine/ranked.js";
+import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE } from "../lb/boards.js";
+import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 
@@ -48,6 +49,7 @@ const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 /* The ordinary test closest to a board, for "take the ordinary test". */
 function ordinaryUrl(spec) {
   if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
+  if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
   return spec.mode === "time"
     ? `/practice/?mode=time&duration=${spec.duration}`
     : `/practice/?mode=words&words=${spec.words}`;
@@ -175,12 +177,24 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
         const t = await lb.getTicket(board);
         if (!t || t.board !== board) throw new Error("The server answered for another board.");
         ticket = t;
-        /* A language's daily board: its frozen words, loaded once. */
-        if (spec.lang && !hasRankedWords(spec.lang)) {
-          const m = await import(`../engine/ranked-words/${spec.lang}.js`);
-          useRankedWords(spec.lang, m.default);
+        /* A language's board, or the code board: its frozen words,
+           loaded once; a quote board: the frozen quotes. */
+        const words = spec.list === "code" ? `code-${spec.code}` : spec.lang;
+        if (words && !hasRankedWords(words)) {
+          const m = await import(`../engine/ranked-words/${words}.js`);
+          useRankedWords(words, m.default);
+        }
+        if (spec.list === "quote" && !hasRankedQuotes()) {
+          const m = await import("../engine/ranked-quotes.js");
+          useRankedQuotes(m.default);
+        }
+        if (spec.list === "passage" && !hasRankedPassages()) {
+          const m = await import("../engine/ranked-passages.js");
+          useRankedPassages(m.default);
         }
         text = rankedText(board, t.seed);
+        /* A quote's length is known only now. */
+        if (stateRef && spec.mode === "words") stateRef.words = text.split(" ").length;
         hidePanel();
         return text;
       } catch (err) {
@@ -203,11 +217,13 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     document.body.classList.add("is-ranked");
   }
 
+  let stateRef = null;
   function applyState(state) {
+    stateRef = state;
     state.mode = spec.mode;
     state.duration = spec.duration || 30;
-    state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(" ").length || 50) : spec.words;
-    state.language = spec.lang ? `${spec.lang}-1k` : "en-1k";
+    state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(" ").length || 50) : spec.words || 50;
+    state.language = spec.list === "code" ? `code-${spec.code}` : spec.lang ? `${spec.lang}-1k` : "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;
     state.ignoreCapitalization = false;
@@ -221,7 +237,12 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
 
   const engineConfig = () => RANKED_ENGINE;
 
-  /* The Submit block on the results card. */
+  /* The results card of a ranked run (plans/boards.md, L10): a line
+     over the figures says what kind of run it was and where it stands,
+     and Submit is the first of the card's buttons. Once the server has
+     answered, it becomes See the board. A run that cannot be submitted
+     has See the board there from the start. Enter stays on Another
+     ranked run: Submit is only ever pressed on purpose. */
   function decorateResults(resultsEl, r, { stopped } = {}) {
     if (!resultsEl) return;
     const head = resultsEl.querySelector(".results__head");
@@ -232,55 +253,87 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const boardLink = `/leaderboards/?board=${encodeURIComponent(board)}`;
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
     const verdictId = "tt-ranked-verdict";
+    const eyebrow = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>`;
     if (!check) {
-      box.innerHTML = `<p class="ranked-result__eyebrow">Ranked run</p>
+      box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it cannot be submitted.</p>`;
     } else if (!check.ok) {
       const why = check.reason === "ticket_expired" ? check.text : `This run cannot be submitted: ${inUnit(check.text, speedUnit())}`;
-      box.innerHTML = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>
-        <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>
-        <p class="ranked-result__actions"><a class="btn btn--ghost btn--small" href="${boardLink}">See the board</a></p>`;
+      box.innerHTML = `${eyebrow}
+        <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
     } else {
-      box.innerHTML = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>
-        <p class="ranked-result__verdict" id="${verdictId}" role="status">Not submitted. Submitting sends this run's keystrokes; the server replays them, and if they are faster than your entry, its numbers and the keystroke record go on the public board under your handle.</p>
-        <p class="ranked-result__actions">
-          <button type="button" class="btn btn--primary" id="tt-ranked-submit">Submit to leaderboard</button>
-          <a class="btn btn--ghost btn--small" href="${boardLink}">See the board</a>
-        </p>`;
-      const btn = box.querySelector("#tt-ranked-submit");
+      box.innerHTML = `${eyebrow}
+        <p class="ranked-result__verdict" id="${verdictId}" role="status">Not submitted. Submitting sends this run's keystrokes; the server replays them, and if they are faster than your entry, its numbers, your keyboard layout and the keystroke record go on the public board under your handle.</p>`;
+    }
+    if (head) head.parentNode.insertBefore(box, head);
+    else resultsEl.prepend(box);
+
+    /* The card's first action restarts the same mode; here that is a
+       new ranked run with a new ticket, and it says so. It keeps Enter
+       but gives its weight to Submit. */
+    const actions = resultsEl.querySelector(".results__actions");
+    const nextBtn = actions && actions.querySelector(".btn--primary");
+    const next = nextBtn && nextBtn.querySelector(".results__btn-label");
+    if (next && /Next test/.test(next.textContent)) {
+      next.textContent = "Another ranked run";
+      nextBtn.setAttribute("aria-label", "Another ranked run");
+      nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
+    }
+    if (!actions) return;
+    const seeBoard = () => {
+      const a = document.createElement("a");
+      a.className = "btn results__btn ranked-result__board";
+      a.id = "tt-ranked-board";
+      a.href = boardLink;
+      a.innerHTML = `${icon("trophy")}<span class="results__btn-label">See the board</span>`;
+      return a;
+    };
+    let first;
+    if (check && check.ok) {
+      if (nextBtn) nextBtn.classList.remove("btn--primary");
+      first = document.createElement("button");
+      first.type = "button";
+      first.className = "btn results__btn btn--primary";
+      first.id = "tt-ranked-submit";
+      first.innerHTML = `${icon("trophy")}<span class="results__btn-label">Submit</span>`;
+      first.dataset.tip = "Send this run to the leaderboard.";
       const verdict = box.querySelector("#" + verdictId);
       const spent = ticket;
-      btn.addEventListener("click", async () => {
-        btn.disabled = true;
-        btn.textContent = "Submitting…";
+      first.addEventListener("click", async () => {
+        first.disabled = true;
+        first.querySelector(".results__btn-label").textContent = "Submitting…";
         try {
           const lb = await loadApi();
-          const res = await lb.submitRun({ ticket: spent.ticket, log: check.log, claimed: check.claimed, board });
+          const res = await lb.submitRun({ ticket: spent.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout });
           verdict.textContent = verdictText(res);
           verdict.dataset.accepted = res && res.accepted ? "1" : "0";
           if (res && res.reason) verdict.dataset.reason = res.reason;
-          if (res && res.accepted && res.rank) verdict.dataset.rank = String(res.rank);
+          const shown = res && res.accepted ? shownWindow(res) : null;
+          if (shown && shown.rank) verdict.dataset.rank = String(shown.rank);
         } catch (err) {
           verdict.textContent = errorText(err);
           verdict.dataset.accepted = "0";
           if (err && err.code) verdict.dataset.reason = err.code;
         }
         /* The ticket is spent whatever the answer (routes.ts submit),
-           so the button does not come back. */
-        btn.remove();
+           so Submit does not come back: it becomes See the board. */
+        const see = seeBoard();
+        see.classList.add("btn--primary");
+        first.replaceWith(see);
+        try { see.focus({ preventScroll: true }); } catch {}
       });
+    } else {
+      first = seeBoard();
     }
-    if (head) head.parentNode.insertBefore(box, head);
-    else resultsEl.prepend(box);
+    actions.insertBefore(first, actions.firstChild);
+  }
 
-    /* The card's first action restarts the same mode; here that is a
-       new ranked run with a new ticket, and it says so. */
-    const next = resultsEl.querySelector(".results__actions .btn--primary .results__btn-label");
-    if (next && /Next test/.test(next.textContent)) {
-      next.textContent = "Another ranked run";
-      next.closest(".btn").setAttribute("aria-label", "Another ranked run");
-      next.closest(".btn").dataset.tip = "A new ranked run, on a new text from the server.";
-    }
+  /* The period a verdict speaks of: this week on a test's board (the
+     board opens on it), today on a daily board, the year on the year's
+     board. An older service answers without windows. */
+  function shownWindow(res) {
+    const list = Array.isArray(res.windows) ? res.windows : [];
+    return list.find((w) => w.window === "week") || list[0] || { period: res.period, rank: res.rank, best: res.best, improved: res.improved };
   }
 
   function verdictText(res) {
@@ -289,9 +342,11 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     const unit = speedUnit();
     if (!res.accepted) return `Not accepted: ${inUnit(reasonText(res.reason), unit)}`;
     const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
-    const where = spec.daily ? "today's board" : "the board";
-    if (res.improved) return `On ${where} at rank ${res.rank}, with ${wpm(res.best.wpm)}. The server's replay is what the board shows.`;
-    return `Accepted, but your entry on ${where} is still faster: ${wpm(res.best.wpm)}, rank ${res.rank}. The board keeps your best run only.`;
+    const w = shownWindow(res);
+    const where = Array.isArray(res.windows) ? periodPhrase(w.period) : spec.daily ? "today's board" : "the board";
+    const best = w.best || res.best || {};
+    if (w.improved) return `On ${where} at rank ${w.rank}, with ${wpm(best.wpm)}. The server's replay is what the board shows.`;
+    return `Accepted, but your entry on ${where} is still faster: ${wpm(best.wpm)}, rank ${w.rank}. A board keeps your best run only.`;
   }
 
   /* The board as the caption under the text names it: "60 seconds",
