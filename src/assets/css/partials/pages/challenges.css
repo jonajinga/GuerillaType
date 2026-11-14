@@ -6,7 +6,7 @@
    place. Each tier is a link to that tier, 44 px tall, a cleared one
    with its mark. The ladder sits above the row's Start, which covers
    the rest of the row. */
-.ch-ladder{position:relative;z-index:1;width:fit-content;max-width:100%;margin:var(--space-1) 0 calc(-1 * var(--space-2))}
+.ch-ladder{position:relative;z-index:1;width:fit-content;max-width:100%;margin:var(--space-1) 0 calc(-1 * var(--space-2) - 2px)}
 .ch-ladder[open]{width:auto;margin-bottom:0}
 .ch-ladder__open{
   display:inline-flex;align-items:center;gap:.25rem;min-height:var(--tap-target);margin-left:calc(-1 * var(--space-2));padding:0 var(--space-2);
