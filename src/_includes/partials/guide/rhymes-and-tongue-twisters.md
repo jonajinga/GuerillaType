@@ -7,3 +7,10 @@ The [rhymes](/rhymes/) are {{ rhymes.length | num }} nursery rhymes, limericks, 
 - What you type is the words as a dated printing gives them. The [license page](/license/#rhymes) names the books.
 - A run of a rhyme is its own mode, Rhyme, in your stats, and a run of a tongue twister is Tongue twister. Each counts toward your totals, your streak and XP, and sets no personal best.
 - The [Tongue twisters drill](/practice/?drill=speciality-twisters), one of the [drills](/drills/), is a short run of a few well-known twisters' words, apart from this list.
+
+<details class="guide-more">
+<summary>Sources and suggestions</summary>
+
+Every rhyme and tongue twister here was printed in 1930 or earlier, and each is typed from a dated printing on [Project Gutenberg](https://www.gutenberg.org/) or the [Internet Archive](https://archive.org/): the books are named on the license page, for the [rhymes](/license/#rhymes) and the [tongue twisters](/license/#tongue-twisters).
+
+</details>

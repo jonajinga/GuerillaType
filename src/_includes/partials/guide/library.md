@@ -1,12 +1,19 @@
 ## Library
 
-The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page. [Suggest a book](/contact/?about=type&kind=book).
+The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
 - **Continue typing** opens the first paragraph you have not typed yet.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
+
+<details class="guide-more">
+<summary>Suggest a book</summary>
+
+Know a public-domain book that belongs here? [Suggest a book](/contact/?about=type&kind=book).
+
+</details>
 
 ### Authors and sources
 
@@ -55,7 +62,7 @@ A paragraph with a skipped part is not marked typed, a poem or parable with one 
 
 The [first lines](/first-lines/) page gives the first sentence of {{ bookLines[0].rows.length | num }} of the books, and the [last lines](/last-lines/) page the last sentence of {{ bookLines[1].rows.length | num }}. Each is taken from the book's first or last paragraph as the text stands here, so a few are an epigraph or a heading, and a last line may give the ending away.
 
-Plays and books of verse are left out, and so is a preface, an introduction, an appendix or a page of notes. A line opens the paragraph it belongs to, ready to type, and the run counts toward the book.
+Plays and books of verse are left out, and so is a preface, an introduction, an appendix or a page of notes. Search the lines, titles and authors, filter by genre or length, or press Random. A line opens the paragraph it belongs to, ready to type, and the run counts toward the book.
 
 ### Today's picks
 

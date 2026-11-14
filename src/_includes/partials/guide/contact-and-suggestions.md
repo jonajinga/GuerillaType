@@ -7,7 +7,7 @@ Choose what you would like to do, and it shows only the fields that choice needs
 - **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
-Each kind of text's section of this guide has a **Suggest** link to the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is added by hand, only if its writer asked.
+Each kind of text's section of this guide has a **Suggest** link, under Sources and suggestions, that opens the contact page at the matching choice, and **Send feedback** on the practice page opens it with your test filled in. Nothing is published on its own: a suggestion's source is checked before it is added, and a review or a note is added by hand, only if its writer asked.
 
 Especially welcome:
 
