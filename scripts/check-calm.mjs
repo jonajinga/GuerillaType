@@ -478,8 +478,10 @@ if (WRITE && wanted.size && !measureIsSound) {
       data[BUILD] = data[BUILD] || {};
       for (const [size, key, value] of changes) {
         const row = (data[BUILD][size] = data[BUILD][size] || {});
-        /* Never up: only a missing ceiling, or a lower one. */
-        if (typeof row[key] !== "number" || value < row[key]) row[key] = value;
+        /* Never up: only a missing ceiling, or a lower one; up only with
+           CALM_RAISE, which is what the raises it noted are (until 14
+           November 2026 they were noted and never written). */
+        if (typeof row[key] !== "number" || value < row[key] || RAISE) row[key] = value;
       }
       /* The measures in the order they are listed above. */
       for (const size of Object.keys(data[BUILD])) {
