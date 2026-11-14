@@ -38,7 +38,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, isRankedLayout, layoutName, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText } from "../engine/ranked.js";
+import { boardSpec, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText } from "../engine/ranked.js";
 import { boardName, dailyLanguage, preflight, reasonText, errorText, periodPhrase, RANKED_ENGINE } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
@@ -55,12 +55,8 @@ function ordinaryUrl(spec) {
     : `/practice/?mode=words&words=${spec.words}`;
 }
 
-/* createRankedRun({ board, stage, hintEl, layout })
+/* createRankedRun({ board, stage, hintEl })
    -> null when `board` is not a board (the page then ignores ?ranked=),
-      `layout` is &layout= of the address, which the leaderboards page's
-      Play adds when a layout is chosen in Filters (the owner, 14
-      November 2026): this run is typed on that layout, whatever the
-      setting says, and the run says so in its line. Nothing is saved.
       or the controller practice-boot.js drives:
         applyState(state)        fixes mode, length and word list
         engineConfig()           the settings every ranked run uses
@@ -72,10 +68,9 @@ function ordinaryUrl(spec) {
         started(engine)          the run is on the surface
         decorateResults(el, r, { stopped })
                                  the Submit block on the results card */
-export function createRankedRun({ board, stage, hintEl, layout = null } = {}) {
+export function createRankedRun({ board, stage, hintEl } = {}) {
   const spec = boardSpec(board);
   if (!spec) return null;
-  const runLayout = isRankedLayout(layout) ? layout : null;
 
   let ticket = null;        // the response of POST /lb/ticket for the run on screen
   let text = "";            // rankedText(board, ticket.seed)
@@ -233,7 +228,6 @@ export function createRankedRun({ board, stage, hintEl, layout = null } = {}) {
     state.forgiveErrors = false;
     state.ignoreCapitalization = false;
     state.skipPunctuation = false;
-    if (runLayout) state.layout = runLayout;
     state.lessonId = null;
     state.drillId = null;
     state.customId = null;
@@ -357,8 +351,7 @@ export function createRankedRun({ board, stage, hintEl, layout = null } = {}) {
 
   /* The board as the caption under the text names it: "60 seconds",
      "Daily", "Daily, Polish", "Text of the year". */
-  const named = spec.lang ? `${boardName(board, "short")}, ${dailyLanguage(board)}` : boardName(board, "short");
-  const label = runLayout ? `${named}, ${layoutName(runLayout)}` : named;
+  const label = spec.lang ? `${boardName(board, "short")}, ${dailyLanguage(board)}` : boardName(board, "short");
 
   return { board, spec, label, applyState, engineConfig, nextText, started, decorateResults };
 }

@@ -27,8 +27,11 @@
 
    Play (the owner, 14 November 2026): one filled button beside the
    board's name starts a ranked run of the board on screen, by the
-   Ranked runs page's address, with the layout chosen in Filters.
-   Signed out it reads "Sign in to play". It shows only once the
+   Ranked runs page's address, always on the person's own keyboard
+   layout setting. When Filters shows another layout's board, the
+   label says which layout the run will use ("Play on QWERTY (US)"), and the
+   run goes on that layout's board. Signed out it reads "Sign in to
+   play". It shows only once the
    service has answered for the board on screen: the service the site
    falls back to (an older one) never has a board on screen that it did
    not answer for, so Play is never a dead button. */
@@ -36,6 +39,7 @@
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, resetText, periodName, periodPhrase } from "../lb/boards.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, TESTS } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
+import { getActive } from "../profiles.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 
@@ -322,15 +326,28 @@ function render(data) {
   el.boardBox.hidden = false;
 }
 
-/* Play: the board the service answered for, in its layout; signed
-   out, the way to sign in. */
+/* The keyboard layout setting of the profile in use: every run is
+   typed on it, whatever the board on screen is filtered to. */
+function ownLayout() {
+  try {
+    const p = getActive();
+    const id = p && p.settings && p.settings.layout;
+    return isRankedLayout(id) ? id : "qwerty";
+  } catch {
+    return "qwerty";
+  }
+}
+
+/* Play: the board the service answered for, on your own layout; when
+   the board shown is another layout's, the label says which layout the
+   run uses. Signed out, the way to sign in. */
 function paintPlay() {
   if (!current) { el.play.hidden = true; return; }
   if (signedIn()) {
-    const q = new URLSearchParams({ ranked: current.board });
-    if (!legacy && isRankedLayout(current.layout || layout)) q.set("layout", current.layout || layout);
-    el.play.href = `/practice/?${q}`;
-    el.play.textContent = "Play";
+    const mine = ownLayout();
+    const shownLayout = legacy ? "" : current.layout || layout;
+    el.play.href = `/practice/?${new URLSearchParams({ ranked: current.board })}`;
+    el.play.textContent = isRankedLayout(shownLayout) && shownLayout !== mine ? `Play on ${layoutName(mine)}` : "Play";
   } else {
     el.play.href = SIGN_IN;
     el.play.textContent = "Sign in to play";
@@ -675,6 +692,9 @@ function wire() {
   });
   el.top.addEventListener("click", () => { near = false; load(); });
   el.remove.addEventListener("click", removeMine);
+  /* A new layout setting, here or in another tab: Play's label follows. */
+  window.addEventListener("gt:settings-changed", paintPlay);
+  window.addEventListener("storage", paintPlay);
   sheet.close.addEventListener("click", closeEntry);
   /* A press on the dimmed page behind closes the sheet. */
   el.entry.addEventListener("click", (ev) => { if (ev.target === el.entry) closeEntry(); });
