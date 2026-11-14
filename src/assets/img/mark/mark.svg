@@ -3,7 +3,7 @@
   <!-- Redraw of gt-icon-512.png. 512 box, anchors on a half-pixel grid, keys on a 35 px pitch.
        Colors: --ink, --paper and --bandana. Leave --bandana unset for the mark's own
        bandana (an ink band); set it to color the band and tails. The stripe across
-       the band is always paper (owner, 14 November). For 24 px and below, use mark-small.svg. -->
+       the band is always paper (owner, 14 November). -->
   <style>
     svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
     .ink { fill: var(--ink-c); }
