@@ -1,0 +1,118 @@
+# The design boards for releases 30 to 40
+
+Written 14 November 2026. Each release marked "board first" in TODO.md section 00 began with a design board of choices for the owner. The owner accepted every recommended choice on all eight boards on 14 November 2026, and answered the questions the boards left open the same day. This file records both, so that a release is built from it without the boards. The boards are the owner's private artifacts; their links are here for the owner.
+
+Each answer is the board's question id and the letter chosen, with what it means.
+
+## Release 30, Stats (https://claude.ai/artifact/UnD886LZcVeNx3jckckQnz)
+
+- **S1, A.** The four new reports join the grouped list as ten rows in three groups; on a computer they sit in the sidebar.
+- **S2, A.** Each new row's preview is a finding, such as "Fastest at 9 pm".
+- **S3, A.** Errors opens on a ranked list of the six kinds of error, each with a bar. No run kept the wrong key pressed before release 30, so the kinds are counted from release 30 onward, and the page says so.
+- **S4, A.** Habits shows speed by hour, then by day.
+- **S5, A.** Speed through a sitting is a sentence and a chart.
+- **S6, A.** By kind of typing: one segmented control (Mode, Text, Language, Layout) above one list.
+- **S7, A.** Library counts texts typed to the end only.
+- **S8, A.** Library opens on its figures, then what you finished.
+- **S9, A.** Each report opens on 30 days; Library on all time.
+
+## Release 31, Leaderboards (https://claude.ai/artifact/KU8wp43hgHv3v79msU1z1q)
+
+- **L1, A.** The test tabs stay on the page; the windows and the other filters go in one Filters sheet.
+- **L2, A.** A board opens on this week.
+- **L3, A.** Weeks run from Monday; seasons are calendar quarters. Release 37's seasons use this.
+- **L4, A.** Every test has a board in every language.
+- **L5, A.** A run's layout comes from the keyboard layout setting and shows on the entry. The server cannot check it.
+- **L6, A.** Pressing your pinned row opens "near me".
+- **L7, A.** A closed window is reached by arrows beside the window's name.
+- **L8, A.** "Faster than N%" is one line under the results card's figures.
+- **L9, A.** That line shows for any run with a ranked test's setup, for everyone.
+- **L10, A.** On a ranked run's card, Submit is the first of the three buttons and becomes See the board once accepted.
+- Swiping between windows is left out: it fights the phone's own back gesture.
+
+## Release 33, Endurance analysis (https://claude.ai/artifact/MBW2ufTrzHDiq2ngxQYm2U)
+
+- **E1, B.** The analysis shows on the results card and has a page of its own with Back, which also opens from History.
+- **E2, A.** The Endurance section shows fatigue first, as one figure.
+- **E3, A.** Fatigue is worded "Speed fell 6%, from 74 to 68 wpm".
+- **E4, A.** Keys that tired first: the five keys that slowed most.
+- **E5, A.** At 390 px, long runs are drawn as bars that widen from 1 to 60 minutes each.
+- **E6, A.** The analysis is kept with the run, so History can reopen it.
+- **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
+- **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
+- **E9, A.** Any counted run feeds the curve.
+
+## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
+
+- **R1, A.** The inbox is the first row on You, with its count.
+- **R2, B.** A waiting notice shows as a dot on the You tab and the header's You button.
+- **R3, A.** Only a run that names its sharer (a run from the profile their public page shows, the rule of 14 November) can bring a race notice.
+- **R4, B.** A race notice names a friend by handle; anyone else shows as "Someone". Strangers still send nothing a person can read as their words.
+- **R5, A.** At the end of a race the racer sees a "Tell [handle]" button each time; nothing is sent without it.
+- **R6, A.** Friends react to race and duel results in the inbox.
+- **R7, A.** A duel's text is a fresh text the site picks, typed once each.
+- **R8, A.** A duel starts from Duel in the sheet behind a friend's three dots on Friends.
+- **R9, B.** "Beat my run": Send to a friend from the results card's More, landing in the friend's inbox.
+- **R10, A.** The switches are on the Inbox page, with race notices on and the rest off.
+- **The owner's exception (14 November):** race notices start on, with a switch to turn them off, because a notice reaches only its recipient and publishes nothing. Every other social feature starts off, as the social plan says.
+- Phrases use "Nice run." and "Thank you.", never an exclamation mark.
+
+## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
+
+- **Q1, A.** A quote's board opens from the quote's More in the reader and from its results card.
+- **Q2, A.** Any quote run can be submitted afterwards; nothing is sent until Submit.
+- **Q3, B.** On a quote run's card, Submit takes third place only when the run would make the top ten; otherwise it is in More.
+- **Q4, A.** Race sits beside Watch in an entry's sheet.
+- **Q5, A.** A raced run cannot be submitted; a race is practice.
+- **Q6, A.** The rating counts quotes and passages only.
+- **Q7, A.** The rating is a Rating row under Compete with its own page.
+- **Q8, A.** Tiers are Bronze, Silver, Gold, Platinum and Diamond.
+- **Q9, A.** A tier is reached by fixed points, the same every season.
+- **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
+- **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
+
+## Release 38, Avatars and the mascot (https://claude.ai/artifact/Sj6jQrVLaMM59xRV7QV4U1)
+
+- **A1, A.** The logo is redrawn cleanly on a grid, with head, bandana and face as separate layers, traced fresh from the logo image on the site (the owner has no original files). The owner approves the redraw before any avatar is made.
+- **A2, B.** Ten faces at first: the six approved faces plus sleepy, skeptical, proud and tired, for the mascot.
+- **A3, A.** The mark's own bandana plus eight colors.
+- **A4, A.** The color rule: ink and paper follow the viewer's theme; only the bandana keeps its color. (CLAUDE.md, How the site is written.)
+- **A5, A.** A "Your picture" row at the top of You, in both builds; the picker is two levels from You.
+- **A6, A.** The picture page: a large preview with Cut, Face and Bandana as choices on one page, nothing to save.
+- **A7, A.** Someone with no picture keeps the letter disc.
+- **A8, A.** The mascot appears only where a page would be empty and on a new personal best; achievements keep their brass medals. It is still, shows once per page, never while typing, and a setting keeps the results card plain.
+- **A9, A.** The top three on a leaderboard stay plain rows, now with pictures.
+- **A10, A.** The picture follows the public profile switch; with the profile off, others see the letter disc and a plain handle.
+- **Also in release 38 (owner, 14 November):** a shared run's card shows the sharer's picture when it names them; a book cover or background picture may be chosen as your picture; season tiers from release 37 color the bandana.
+
+## Release 39, Social: the feed and groups (https://claude.ai/artifact/W3xUTmgj6xhEomUPgA6g5Q)
+
+- **F1, A.** Friends opens on the friends feed, with the three lists one level down.
+- **F2, A.** One switch to share, then the kinds beneath it.
+- **F3, B.** The feed keeps an event 14 days.
+- **F4, A.** A phrase is sent from the sheet behind a friend's three dots, above Mute, Block and Report.
+- **F5, A.** All fifteen phrases, in the site's voice.
+- **F6, A.** The profile showcase is already built (release 23); nothing new.
+- **F7, A.** Groups live under Compete.
+- **F8, A.** Group members see each other's handles and time typed this week.
+- **F9, A.** Your study partner shows as a line at the top of You.
+- **F10, A.** Typing a book together is a Books together row on You, with a line on the book's page.
+- **Limits (owner, 14 November):** a notice is kept 30 days; one person may send at most 20 race notices, reactions or phrases a day.
+- **Groups first (owner, 14 November):** release 39's groups are small friend groups; school features get their own board later and build on them.
+
+## Release 40, Endurance training and breaks (https://claude.ai/artifact/At3zTiCDNH76sj7WGAMZnm)
+
+- **P1, A.** Endurance training lives on the Endurance page, above the lengths.
+- **P2, A.** The stamina plan is steps, with no calendar.
+- **P3, A.** An interval or tempo run shows the pace with the existing pace cursor and the line under the text.
+- **P4, A.** Break reminders are off for everyone until turned on.
+- **P5, A.** The Breaks settings sit inside While you type.
+- **P6, A.** A reminder that falls due waits for the run's end, as a row on the results card.
+- **P7, B.** The stretch screen has words with simple drawings. A drawing of a stretch is a picture, not an icon (CLAUDE.md).
+- **P8, A.** The training charts are a Training report in Stats.
+- **P9, A.** The next-unlock estimate is given in lessons.
+
+## Other answers of 14 November
+
+- Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
+- Poems and parables lose the read and type time line under the title; the length shows on the lists.
