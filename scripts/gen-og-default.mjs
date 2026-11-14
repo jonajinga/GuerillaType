@@ -33,6 +33,7 @@ import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { statSync } from "node:fs";
+import { MARK_SRC } from "../lib/og/mark.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(__dirname, "..", "src", "assets", "img", "og-default.png");
@@ -68,16 +69,8 @@ const html = `<!doctype html>
   .t { position: absolute; white-space: nowrap; line-height: 1; }
   .strut { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
-  /* Brand mark: 80x80 accent square at (80,150) with a 52x52 hole inset
-     14px, and an italic serif G centred in the hole. */
-  #tile { position: absolute; left: 80px; top: 150px; width: 80px; height: 80px; background: ${ACCENT}; }
-  #tile-inner { position: absolute; left: 14px; top: 14px; width: 52px; height: 52px; background: ${BG}; }
-  #g { left: 80px; width: 80px; text-align: center;
-       font-family: Lora, Georgia, serif; font-size: 62px; font-weight: 700;
-       font-style: italic; color: ${ACCENT}; }
-
-  #eyebrow { left: 180px; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
-             font-size: 22px; font-weight: 400; letter-spacing: 3px; color: ${MUTED}; }
+  /* The site's mark, as lib/og/card.js draws it: 112 px tall at (80,146). */
+  #mark { position: absolute; left: 80px; top: 146px; height: 112px; }
   #headline { left: 80px; font-family: Lora, Georgia, serif; font-size: 108px;
               font-weight: 500; font-style: italic; color: ${FG}; }
   #headline .accent { color: ${ACCENT}; }
@@ -88,11 +81,9 @@ const html = `<!doctype html>
 </style></head>
 <body>
 <div id="stage">
-  <div id="tile"><div id="tile-inner"></div></div>
-  <div class="t" id="g" data-baseline="214"><span class="strut"></span>G</div>
-  <div class="t" id="eyebrow" data-baseline="210"><span class="strut"></span>ISSUE NO. 01 &middot; NO ADS</div>
+  <img id="mark" src="${MARK_SRC}" alt="">
   <div class="t" id="headline" data-baseline="370"><span class="strut"></span>Guerilla <span class="accent">Type</span>.</div>
-  <div class="t" id="sub" data-baseline="470"><span class="strut"></span>A free typing tutor for everyone.</div>
+  <div class="t" id="sub" data-baseline="470"><span class="strut"></span>Power to the typists.</div>
   <div class="t" id="footer" data-baseline="560"><span class="strut"></span>guerillatype.com &middot; free &middot; no account needed</div>
 </div>
 </body></html>`;
@@ -108,7 +99,6 @@ await page.setContent(html, { waitUntil: "load" });
    asked for yet is fetched, so ask for each face explicitly first. */
 const fontsOk = await page.evaluate(async () => {
   const faces = [
-    'italic 700 62px Lora',
     '400 22px "JetBrains Mono"',
     'italic 500 108px Lora',
     '400 58px Lora',

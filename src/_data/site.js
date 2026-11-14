@@ -1,7 +1,11 @@
 export default {
   title: "GuerillaType",
   shortTitle: "GuerillaType",
-  description: "A free typing tutor for everyone, from your first lesson on the home row to 100 wpm. Lessons, drills, challenges and practice that adapts to you. No account needed.",
+  /* The tagline (the owner's decision of 14 November 2026). The
+     description is the tagline and one plain sentence, so a search
+     result still says what the site is. */
+  tagline: "Power to the typists.",
+  description: "Power to the typists. Lessons, tests, books and games, free for everyone, with no account needed.",
   url: process.env.SITE_URL || "https://guerillatype.com",
   author: "GuerillaType contributors",
   language: "en",
@@ -14,7 +18,7 @@ export default {
   ogImage: "/assets/img/og-default.png",
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: "GuerillaType, a free typing tutor for everyone",
+  ogImageAlt: "GuerillaType. Power to the typists.",
   // Analytics — fill these in to enable. Both are optional; both are
   // privacy-friendly and require no cookie banner.
   umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "7627d387-9e08-4f42-92cd-a36f19785920" },
