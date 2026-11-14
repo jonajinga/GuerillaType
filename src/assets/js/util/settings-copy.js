@@ -886,7 +886,7 @@ const READING = {
           guide: "reading",
           oldNames: [],
           choices: [
-            { value: "test", label: "Typing font" },
+            { value: "test", label: "As in a test" },
             { value: "site", label: "EB Garamond" },
             { value: "typing", label: "Typing font, all" },
           ],

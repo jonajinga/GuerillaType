@@ -397,7 +397,7 @@ console.log("\n## J. One look while typing");
   await page.waitForSelector("#pref-readingFont");
   await settingsReady();
   const sel = await page.evaluate(() => { const s = document.getElementById("pref-readingFont"); return { value: s.value, options: [...s.options].map((o) => o.value), labels: [...s.options].map((o) => o.textContent.trim()) }; });
-  chk(sel.value === "test" && sel.options.join() === "test,site,typing" && sel.labels.join("|") === "Typing font|EB Garamond|Typing font, all", "Settings shows the new default, with EB Garamond and the typing font in the reader to choose", JSON.stringify(sel));
+  chk(sel.value === "test" && sel.options.join() === "test,site,typing" && sel.labels.join("|") === "As in a test|EB Garamond|Typing font, all", "Settings shows the new default, with EB Garamond and the typing font in the reader to choose", JSON.stringify(sel));
 }
 
 await browser.close();
