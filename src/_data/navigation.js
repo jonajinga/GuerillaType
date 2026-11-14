@@ -160,7 +160,7 @@ const sections = [
     page: {
       href: "/menu/library/",
       list: "all",
-      description: "Everything in the library to read and type, in one list: today's picks, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
+      description: "Everything in the library to read and type, in one list: today's picks, themed shelves, books, stories, speeches, quotes, poems, songs, word lists, and facts.",
     },
     /* Four groups since Speeches and Songs came (8 November 2026): a
        panel holds at most eight links in one group, or fourteen in four
@@ -179,6 +179,10 @@ const sections = [
         label: null,
         items: [
           { label: "Today", href: "/today/", keywords: "today's picks daily book passage fact speech of the day same for everyone" },
+          /* Themed shelves (release 34): one row, which opens the list of
+             shelves (src/shelves.njk; plans/content-modes.md, Quiet
+             standard). */
+          { label: "Shelves", href: "/shelves/", keywords: "themed shelves themes mysteries horror adventure comedy satire travel sea short reads ancient world" },
         ],
       },
       {
