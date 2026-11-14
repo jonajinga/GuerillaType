@@ -163,6 +163,10 @@ async function chooseBookFace(p) {
   await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => { prof.preferences = prof.preferences || {}; prof.preferences.readingFont = "site"; return prof; });
+    /* As Settings does: put it on the page, which keeps the copy the
+       next page's first paint reads (look.js, tt:look). */
+    const w = await import("/assets/js/util/pref-write.js");
+    w.applyPreference("readingFont");
   });
 }
 for (const size of SIZES.filter((x) => x.w === 390 || x.w === 1440)) {
