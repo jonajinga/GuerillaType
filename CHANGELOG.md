@@ -34,6 +34,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Search still finds a setting by what it does and by its choices.
 - Every old address into Settings still works.
 
+### Compete
+
+- The leaderboards are quieter: one plain row per typist with accuracy under the name, medal colors on the top three, and your own row pinned at the bottom. Tap a row for the run's details and Watch, Follow, Report and Block. Nothing is hidden on a phone.
+- The daily board keeps its countdown, Today, the day before and after, and a date picker.
+- The Compete page shows your place on each board, and how long today's daily board has left.
+- Site totals show the figures and their names; how they are counted is now in the guide, as is how ranking works.
+
 ## Larger things to press, and no tiny text (2026-11-13)
 
 - Every button answers a press over at least 44 px, on a computer as on a phone. The small buttons (Type, Start, Reset and the like) look as they did; the space around them that answers a press grew.
