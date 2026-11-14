@@ -11,20 +11,22 @@ eleventyComputed:
 ---
 {% set FIRST = bl.which == "first" %}
 {% import "partials/list-controls.njk" as lc %}
-{% call lc.head("First lines" if FIRST else "Last lines", "first-lines-and-last-lines", "first and last lines") %}
-  <p class="page-title__lede">How {{ bl.rows.length | num }} books {{ "begin" if FIRST else "end" }}.</p>
-{% endcall %}
+{{ lc.head("First and last lines", "first-lines-and-last-lines", "first and last lines") }}
 
 {# First and last lines (plans/content-modes.md, section 1; release 27):
    the first sentence of each book's first paragraph and the last of its
    last, taken at build time (scripts/lib/book-lines.mjs,
-   src/_data/bookLines.js). No line has a page of its own: a row leads
-   to its book, and Type opens the paragraph the line belongs to
-   (?book=<slug>&ch=<n>&p=<id>), which counts toward the book. #}
+   src/_data/bookLines.js). One page since 14 November 2026
+   (plans/quiet.md, section 7, row D), with a segmented control between
+   the two lists under its title; each list keeps its address,
+   /first-lines/ and /last-lines/, and its own remembered search and
+   filters. No line has a page of its own: a row opens the paragraph the
+   line belongs to, ready to type (?book=<slug>&ch=<n>&p=<id>), which
+   counts toward the book. #}
 {% import "partials/list-controls.njk" as lc %}
-<nav class="lines-switch" aria-label="First or last lines">
-  <a class="btn btn--small" href="/first-lines/"{% if FIRST %} aria-current="page"{% endif %}>First lines</a>
-  <a class="btn btn--small" href="/last-lines/"{% if not FIRST %} aria-current="page"{% endif %}>Last lines</a>
+<nav class="seg seg--full lines-switch" aria-label="First or last lines">
+  <a class="seg__opt" href="/first-lines/"{% if FIRST %} aria-current="page"{% endif %}>First lines</a>
+  <a class="seg__opt" href="/last-lines/"{% if not FIRST %} aria-current="page"{% endif %}>Last lines</a>
 </nav>
 {% set cfg = { key: bl.which + "-lines", one: "line", many: "lines", search: "Search the lines", placeholder: "Search lines, titles and authors", searchId: "lines-search", countId: "lines-count", total: bl.rows.length,
   filters: [
@@ -38,22 +40,16 @@ eleventyComputed:
 {{ lc.wait(cfg) }}
 <ul class="lib-list" id="lines-list">
   {%- for r in bl.rows %}
-  <li class="lib-item lib-item--type lc-row short-row" data-id="{{ r.slug }}" data-f-genre="{{ r.genre }}" data-f-length="{{ 'short' if r.words < 15 else ('medium' if r.words < 40 else 'long') }}" data-s-length="{{ r.words }}" data-s-year="{{ r.pubYear }}" data-more="{{ r.title }} {{ r.author }}">
+  <li class="lib-item lc-row short-row" data-id="{{ r.slug }}" data-f-genre="{{ r.genre }}" data-f-length="{{ 'short' if r.words < 15 else ('medium' if r.words < 40 else 'long') }}" data-s-length="{{ r.words }}" data-s-year="{{ r.pubYear }}" data-more="{{ r.title }} {{ r.author }}">
     <div class="lib-item__main">
-      <a class="lib-item__title short-row__text" id="ln-{{ r.slug }}" href="/library/{{ r.slug }}/">{{ r.text }}</a>
+      <a class="lib-item__title short-row__text" id="ln-{{ r.slug }}" href="/practice/?book={{ r.slug }}&amp;ch={{ r.ch }}&amp;p={{ r.p }}">{{ r.text }}</a>
       <p class="lib-item__line"><cite>{{ r.title }}</cite>, {{ r.author }}{% if r.pubYear %} · {% if r.pubYear > 0 %}{{ r.pubYear }}{% else %}{{ -r.pubYear }} BC{% endif %}{% endif %}</p>
     </div>
-    <a class="btn btn--small lib-item__type" href="/practice/?book={{ r.slug }}&amp;ch={{ r.ch }}&amp;p={{ r.p }}" aria-describedby="ln-{{ r.slug }}">Type</a>
   </li>
   {%- endfor %}
 </ul>
 {{ lc.tail(cfg) }}
 </div>
-{% if FIRST %}
-<p class="lib-suggest">Each line is the first sentence of a book's first paragraph, as the text stands in the <a href="/library/">library</a>. A few are an epigraph, a heading or a line of speech, since that is how the book opens. Plays and books of verse are left out, and so is a preface or an introduction. A line leads to its book, and Type opens the paragraph the line begins, which counts toward the book.</p>
-{% else %}
-<p class="lib-suggest">Each line is the last sentence of a book's last paragraph, as the text stands in the <a href="/library/">library</a>, so it may give the ending away. Plays and books of verse are left out, and so is an appendix or a page of notes. A line leads to its book, and Type opens the paragraph the line ends, which counts toward the book.</p>
-{% endif %}
 
 <script type="module">
   import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
@@ -66,7 +62,14 @@ eleventyComputed:
   if (rnd && list) rnd.addEventListener("click", () => {
     const pool = list.matched().length ? list.matched() : list.rows;
     const r = pool[Math.floor(Math.random() * pool.length)];
-    const a = r && document.querySelector(`#lines-list [data-id="${CSS.escape(r.id)}"] .lib-item__type`);
+    const a = r && r.el.querySelector(".lib-item__title");
     if (a) location.href = a.href;
   });
+  /* The other list keeps the search you typed here. */
+  for (const a of document.querySelectorAll(".lines-switch a:not([aria-current])")) {
+    a.addEventListener("click", () => {
+      const q = new URLSearchParams(location.search).get("q");
+      if (q) a.href = `${a.pathname}?q=${encodeURIComponent(q)}`;
+    });
+  }
 </script>

@@ -10,14 +10,15 @@
         closing date give no line.
      B. The built lists (_site): every row's line is the start (or the
         end) of the paragraph its Type link opens, in the book's own
-        file; the count in the page's heading is the number of rows; no
-        book is listed twice.
+        file; the list's count is the number of rows; no book is listed
+        twice.
      C. The built picks: twelve files, a day for every day of the year
         (366), each naming a book, a passage, a fact and a speech that
         exist; no book twice in the year.
    Browser (BASE_URL):
-     D. A list page: the search narrows it and the count follows; Type
-        opens a run whose text begins with the line.
+     D. The page: the search narrows a list and the count follows; the
+        segmented control moves between the two lists; a row opens a run
+        whose text begins with the line.
      E. The home page: Today fills with the day's four picks, each a
         link, and filling it moves nothing.
 
@@ -73,8 +74,10 @@ else {
       const type = /href="?\/practice\/\?book=([a-z0-9-]+)&(?:amp;)?ch=(\d+)&(?:amp;)?p=([a-z0-9-]+)/.exec(part);
       rows.push({ slug: id[1], text: text ? unescape(text[1]) : "", type });
     }
-    const said = /How ([\d,]+) books (begin|end)\./.exec(html);
-    chk(rows.length > 1000 && said && Number(said[1].replace(/,/g, "")) === rows.length && said[2] === (which === "first" ? "begin" : "end"), `${which} lines: the heading's count is the number of rows`, `${rows.length} rows, heading ${said && said[1]}`);
+    /* One page for both since 14 November 2026 (plans/quiet.md, section
+       7, row D): the count is the list's own, beside its search. */
+    const said = /id="?lines-count"?[^>]*>([\d,]+) lines</.exec(html);
+    chk(rows.length > 1000 && said && Number(said[1].replace(/,/g, "")) === rows.length, `${which} lines: the list's count is the number of rows`, `${rows.length} rows, count ${said && said[1]}`);
     chk(new Set(rows.map((r) => r.slug)).size === rows.length, `${which} lines: no book twice`);
     const bad = [];
     for (const r of rows) {
@@ -85,7 +88,7 @@ else {
       const t = p ? p.text.trim() : "";
       if (!r.text || !(which === "first" ? t.startsWith(r.text) : t.endsWith(r.text))) bad.push(r.slug);
     }
-    chk(bad.length === 0, `${which} lines: every line ${which === "first" ? "begins" : "ends"} the paragraph its Type link opens`, bad.slice(0, 6).join(", "));
+    chk(bad.length === 0, `${which} lines: every line ${which === "first" ? "begins" : "ends"} the paragraph its row opens`, bad.slice(0, 6).join(", "));
   }
 
   console.log("\n## C. The built picks");
@@ -130,11 +133,11 @@ if (B) {
   chk(all > 1000 && found.shown.length >= 1 && found.shown.length < 20 && found.shown.includes("Call me Ishmael.") && found.count.includes(String(found.shown.length)), "the search narrows the list and the count follows", JSON.stringify({ all, count: found.count, shown: found.shown.length }));
   const sw = await p.evaluate(() => [...document.querySelectorAll(".lines-switch a")].map((a) => `${a.getAttribute("href")}${a.getAttribute("aria-current") ? "*" : ""}`).join(" "));
   chk(sw === "/first-lines/* /last-lines/", "the two lists are a click apart", sw);
-  const href = await p.evaluate(() => { const li = [...document.querySelectorAll("#lines-list > li, [data-lc-flat] > li")].find((x) => x.querySelector(".lib-item__title").textContent === "Call me Ishmael."); return li.querySelector(".lib-item__type").getAttribute("href"); });
+  const href = await p.evaluate(() => { const li = [...document.querySelectorAll("#lines-list > li, [data-lc-flat] > li")].find((x) => x.querySelector(".lib-item__title").textContent === "Call me Ishmael."); return li.querySelector(".lib-item__title").getAttribute("href"); });
   await p.goto(B + href, { waitUntil: "load" });
   await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
   const target = await p.evaluate(() => window.__tt.target);
-  chk(target.startsWith("Call me Ishmael."), "Type opens a run that begins with the line", target.slice(0, 60));
+  chk(target.startsWith("Call me Ishmael."), "a row opens a run that begins with the line", target.slice(0, 60));
 
   console.log("\n## E. Today on the home page");
   const shifts = [];
