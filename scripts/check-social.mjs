@@ -207,7 +207,7 @@ try {
       return p;
     });
   });
-  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.goto(B + "/stats/#history", { waitUntil: "load" });
   await page.waitForSelector('#history-root [data-filter="tag"]', { timeout: 15000 });
   const opts = await page.$$eval('#history-root [data-filter="tag"] option', (os) => os.map((o) => o.value));
   chk(JSON.stringify(opts) === JSON.stringify(["", "tired", "travel"]), "History offers the tags its runs carry, in the list's order", JSON.stringify(opts));

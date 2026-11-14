@@ -45,7 +45,9 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   }));
 
   // Clear + size.
-  const W = 720, H = 220;
+  /* Drawn at the width of its own box, so its words are 12 px on a
+     phone as on a computer (plans/quiet.md, standard 3). */
+  const W = Math.round(Math.max(300, Math.min(1100, svg.clientWidth || 720))), H = 220;
   const M = { top: 12, right: 16, bottom: 36, left: 40 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("preserveAspectRatio", "none");

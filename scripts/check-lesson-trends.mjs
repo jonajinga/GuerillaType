@@ -61,7 +61,7 @@ const p = await b.newPage({ viewport: { width: 1366, height: 1200 }, serviceWork
 p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
 async function seed(results) {
-  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/stats/#lesson-trends-svg", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForTimeout(300);

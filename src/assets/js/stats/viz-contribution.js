@@ -179,8 +179,15 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
 /* Per-day hourly strip — 24 columns, rendered into a separate <svg>
    when a day cell is selected. */
 export function renderDayStrip(svg, hourlyMap, iso) {
-  const cell = 22, gap = 2;
+  /* Sized to its box, so the hours' numbers are 12 px on a phone as on a
+     computer; a narrow strip names every sixth hour, a wide one every
+     third. */
+  const gap = 2;
+  const avail = svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 576;
+  const cell = Math.max(8, Math.min(22, Math.floor(avail / 24) - gap));
+  const every = cell < 16 ? 6 : 3;
   const W = 24 * (cell + gap);
+  svg.style.width = `${W}px`;
   const H = cell + 18;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "contrib__svg");
@@ -196,8 +203,8 @@ export function renderDayStrip(svg, hourlyMap, iso) {
       ? `<strong>${h}:00</strong><br>${e.sessions} ${e.sessions === 1 ? "run" : "runs"} · ${(e.timeMs / 60_000).toFixed(0)} min`
       : `<strong>${h}:00</strong><br>No activity`);
     svg.appendChild(rect);
-    if (h % 3 === 0) {
-      const lbl = el("text", { x: x + cell / 2, y: cell + 12, class: "chart__tick", "text-anchor": "middle" });
+    if (h % every === 0) {
+      const lbl = el("text", { x: x + cell / 2, y: cell + 13, class: "chart__tick", "text-anchor": "middle" });
       lbl.textContent = `${h}`;
       svg.appendChild(lbl);
     }

@@ -235,11 +235,11 @@ for (const [name, url] of [["the practice page", "/practice/"], ["the home page"
   chk(s.open && s.kind === "stats" && s.mark === 7 && runs === "1", "the results card's View stats opens Stats over the card, with the run in it", `${JSON.stringify(s)} runs=${runs}`);
   /* Charts drawn to the width of their boxes, measured with the dialog showing. */
   const chart = await p.evaluate(() => {
-    const svg = document.querySelector("#gt-panel #trend-svg");
+    const svg = document.querySelector("#gt-panel #summary-svg");
     const box = svg && svg.parentElement;
     return svg ? { w: svg.getBoundingClientRect().width, box: box.getBoundingClientRect().width } : null;
   });
-  chk(!!chart && chart.w > 200 && Math.abs(chart.w - chart.box) < 40, "Stats draws its trend chart to the width of its box", JSON.stringify(chart));
+  chk(!!chart && chart.w > 200 && Math.abs(chart.w - chart.box) < 40, "Stats draws its speed chart to the width of its box", JSON.stringify(chart));
   await closeWith(p, "x");
   const t = await state(p);
   const card = await p.evaluate(() => !document.getElementById("tt-results").hidden && document.getElementById("tt-stage").dataset.state);
