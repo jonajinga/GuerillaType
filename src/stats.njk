@@ -460,13 +460,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {{ range("library-stats", "Library", "all") }}
   <dl class="stats-figs stats-lib__figs">
     <div class="stats-fig"><dt>Books typed</dt><dd data-lib="books">0</dd></div>
+    <div class="stats-fig"><dt>Pages</dt><dd data-lib="pages">0</dd></div>
     <div class="stats-fig"><dt>Paragraphs</dt><dd data-lib="paras">0</dd></div>
     <div class="stats-fig"><dt>Time</dt><dd data-lib="time">None yet</dd></div>
   </dl>
   <p class="stats-section__lede stats-lib__longest" id="lib-longest" hidden></p>
   <section class="stats-section" id="typed-to-the-end">
     {{ head("typed-to-the-end-title", "Typed to the end") }}
-    <p class="stats-report__empty" data-report-empty="library-stats">No book, story or poem typed to its end in this time.</p>
+    <p class="stats-report__empty" data-report-empty="library-stats">Nothing typed to its end in this time.</p>
     <div class="glist"><ul class="glist__rows stats-lib__list" id="lib-finished"></ul></div>
   </section>
 </section>

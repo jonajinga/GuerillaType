@@ -226,25 +226,34 @@ const LIB_MODES = new Set(["book", "poem"]);
    counted.
 
    `lists`: { books: Map(slug -> { title, author, paras, words, cover }),
-   stories: Map(slug -> same), poems: Map(id -> { title, author }) }.
+   stories: Map(slug -> same), speeches: Set(slug), poems: Map(id ->
+   { title, author }), outlines: Map(slug -> [{ n, pages }] by chapter) }.
    A text the lists do not know is left out, as the profile page does.
 
-   { books, stories, poems, paras, ms, longest: { title, words } | null,
-   finished: [{ kind, id, title, author, at, cover }] newest first }.
+   { books, stories, poems, paras, pages, ms, longest: { title, words } |
+   null, finished: [{ kind, id, title, author, at, cover }] newest first }.
    A text counts in the range it was finished in: the day of its last
-   paragraph's mark. Paragraphs count by their own marks; time is the
-   runs kept of a book, a story or a poem. */
+   paragraph's mark. Paragraphs count by their own marks, in a book, a
+   story or a speech. A page (engine/book-structure.js pageStarts, kept
+   in each text's outline) counts once every paragraph on it has its mark,
+   in the range of its last one (the owner's answer of 14 November): a
+   story or a speech of one page is one page when whole. No page is
+   stored; it is read from the paragraph marks. Time is the runs kept of
+   a book, a story or a poem. */
 export function libraryReport(profile, range = "all", lists = {}, now = new Date()) {
   const p = profile || {};
   const from = rangeStart(range, now);
   const finished = [];
-  let paras = 0;
+  let paras = 0, pages = 0;
   for (const [slug, bp] of Object.entries(p.bookProgress || {})) {
-    const marks = bp && bp.typed && typeof bp.typed === "object" ? Object.values(bp.typed) : [];
+    const typed = bp && bp.typed && typeof bp.typed === "object" ? bp.typed : {};
+    const marks = Object.values(typed);
     if (!marks.length) continue;
-    const kind = lists.books && lists.books.has(slug) ? "book" : lists.stories && lists.stories.has(slug) ? "story" : null;
+    const kind = lists.books && lists.books.has(slug) ? "book" : lists.stories && lists.stories.has(slug) ? "story" : lists.speeches && lists.speeches.has(slug) ? "speech" : null;
     if (!kind) continue;
     paras += marks.filter((t) => stamp(t) >= from).length;
+    pages += pagesTyped(typed, lists.outlines && lists.outlines.get(slug), from);
+    if (kind === "speech") continue;
     const meta = (kind === "book" ? lists.books : lists.stories).get(slug);
     const at = marks.reduce((m, t) => Math.max(m, stamp(t)), 0);
     if (meta.paras > 0 && marks.length >= meta.paras && at >= from) finished.push({ kind, id: slug, title: meta.title, author: meta.author, at, words: meta.words || 0, cover: meta.cover || null });
@@ -260,8 +269,33 @@ export function libraryReport(profile, range = "all", lists = {}, now = new Date
   const longest = books.length ? books.reduce((a, b) => (b.words > a.words ? b : a)) : null;
   return {
     books: books.length, stories: finished.filter((x) => x.kind === "story").length, poems: finished.filter((x) => x.kind === "poem").length,
-    paras, ms, longest: longest && longest.words > 0 ? { title: longest.title, words: longest.words } : null, finished,
+    paras, pages, ms, longest: longest && longest.words > 0 ? { title: longest.title, words: longest.words } : null, finished,
   };
+}
+
+/* The pages of one text whose every paragraph is marked, the last mark
+   in the range. `typed` is its marks, keyed "<chapter>:p<index>";
+   `outline` its chapters, each { n, pages: [first paragraph of each
+   page] }. */
+export function pagesTyped(typed, outline, from = -Infinity) {
+  if (!Array.isArray(outline)) return 0;
+  let n = 0;
+  outline.forEach((c, ch) => {
+    const size = Math.max(0, num(c && c.n));
+    const starts = Array.isArray(c && c.pages) && c.pages.length ? c.pages : [0];
+    starts.forEach((a, k) => {
+      const b = k + 1 < starts.length ? starts[k + 1] : size;
+      if (!(b > a)) return;
+      let last = -Infinity;
+      for (let i = a; i < b; i++) {
+        const m = typed[`${ch}:p${i}`];
+        if (!m) return;
+        last = Math.max(last, stamp(m));
+      }
+      if (last >= from) n++;
+    });
+  });
+  return n;
 }
 
 /* Whether the profile has anything the Library report needs a list for:

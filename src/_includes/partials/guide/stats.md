@@ -40,7 +40,7 @@ Your runs, their count, average speed and accuracy, grouped by **Mode** (dictati
 
 <details class="article-more"><summary>What the library counts</summary>
 
-Books, stories and poems you typed to the end, never those only read: the books, the paragraphs you typed, the time your book, story and poem runs took, and the longest book, then each text, newest first. A book or story counts on the day you typed its last paragraph. It opens on all time; the other reports open on 30 days.
+Books, stories and poems you typed to the end, never those only read: the books, the pages and the paragraphs you typed (a page counts once every paragraph on it is typed), the time your book, story and poem runs took, and the longest book, then each text, newest first. A book or story counts on the day you typed its last paragraph. It opens on all time; the other reports open on 30 days.
 
 </details>
 

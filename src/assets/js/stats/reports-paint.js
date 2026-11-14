@@ -129,9 +129,10 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     if (lists) return lists;
     const want = libraryWanted(profile);
     const get = (u) => fetch(u).then((x) => (x.ok ? x.json() : null)).catch(() => null);
-    const [lib, stories, poems] = await Promise.all([
+    const [lib, stories, speeches, poems] = await Promise.all([
       want.books ? get("/data/library-list.json") : null,
       want.books ? get("/data/stories.json") : null,
+      want.books ? get("/data/speeches.json") : null,
       want.poems ? get("/data/poetry.json") : null,
     ]);
     const sheets = (lib && lib.sheets) || [];
@@ -139,8 +140,17 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     lists = {
       books: new Map(((lib && lib.books) || []).map((b) => [b[0], { title: b[1], author: b[2], paras: Number(b[6]) || 0, words: Number(b[10]) || 0, cover: b[7] >= 0 && sheets[b[7]] ? { url: sheets[b[7]][0], w: sheets[b[7]][1] * shown[0], h: sheets[b[7]][2] * shown[1], x: -b[8] * shown[0], y: -b[9] * shown[1] } : null }])),
       stories: new Map((Array.isArray(stories) ? stories : []).map((s) => [s.slug, { title: s.title, author: s.author, paras: Number(s.paras) || 0, words: Number(s.words) || 0 }])),
+      speeches: new Set((Array.isArray(speeches) ? speeches : []).map((x) => x.slug)),
       poems: new Map((Array.isArray(poems) ? poems : []).map((x) => [x.id, { title: x.title, author: x.author }])),
+      outlines: new Map(),
     };
+    /* Each typed text's outline (/data/books/<slug>/index.json), for
+       where its pages start: only the texts with a typed mark. */
+    const slugs = Object.entries(profile.bookProgress || {}).filter(([slug, bp]) => bp && bp.typed && Object.keys(bp.typed).length && (lists.books.has(slug) || lists.stories.has(slug) || lists.speeches.has(slug))).map(([slug]) => slug);
+    await Promise.all(slugs.map(async (slug) => {
+      const o = await get(`/data/books/${encodeURIComponent(slug)}/index.json`);
+      if (o && Array.isArray(o.chapters)) lists.outlines.set(slug, o.chapters.map((c) => ({ n: c.n, pages: c.pages })));
+    }));
     return lists;
   }
   const HREF = { book: (id) => `/library/${encodeURIComponent(id)}/`, story: (id) => `/stories/${encodeURIComponent(id)}/`, poem: (id) => `/poetry/${encodeURIComponent(id)}/` };
@@ -154,11 +164,12 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const set = (k, v) => { const el = root.querySelector(`[data-lib="${k}"]`); if (el) el.textContent = v; };
     set("books", r.books.toLocaleString("en-US"));
     set("paras", r.paras.toLocaleString("en-US"));
+    set("pages", r.pages.toLocaleString("en-US"));
     set("time", r.ms > 0 ? timeText(r.ms) : "None yet");
     const longest = $("lib-longest");
     longest.hidden = !r.longest;
     longest.innerHTML = r.longest ? `Longest finished: <i>${esc(r.longest.title)}</i>, ${r.longest.words.toLocaleString("en-US")} words.` : "";
-    empty("library-stats", r.finished.length ? "" : "No book, story or poem typed to its end in this time.");
+    empty("library-stats", r.finished.length ? "" : "Nothing typed to its end in this time.");
     $("lib-finished").hidden = !r.finished.length;
     $("lib-finished").innerHTML = r.finished.map((x) => {
       const c = x.cover;
@@ -191,7 +202,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   return lib.then((r) => { if (onPreview) onPreview("library-stats", reportPreviews(profile, r).library); return r; });
 
   function paintLibraryEmpty() {
-    lists = { books: new Map(), stories: new Map(), poems: new Map() };
+    lists = { books: new Map(), stories: new Map(), speeches: new Set(), poems: new Map(), outlines: new Map() };
     const r = libraryReport(profile, "all", lists);
     const set = (k, v) => { const el = root.querySelector(`[data-lib="${k}"]`); if (el) el.textContent = v; };
     set("time", r.ms > 0 ? timeText(r.ms) : "None yet");

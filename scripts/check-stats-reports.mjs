@@ -21,7 +21,8 @@
      E. By kind of typing: mode, text, language and layout; Language and
         Layout offered only with more than one; a flagged run left out.
      F. Library: typed to the end only (never read), finished in the
-        range, paragraphs by their marks, the longest book.
+        range, paragraphs by their marks, pages read from them (the
+        owner's answer of 14 November), the longest book.
      G. The rows' findings.
    Browser (BASE_URL):
      H. A typed run keeps its halves and its kinds; the stats page lists
@@ -159,9 +160,11 @@ console.log("\n## F. Library");
     books: new Map([["short-book", { title: "Short Book", author: "A", paras: 5, words: 900 }], ["long-book", { title: "Long Book", author: "B", paras: 8, words: 5000 }], ["half-book", { title: "Half", author: "C", paras: 10, words: 100 }]]),
     stories: new Map([["a-story", { title: "A Story", author: "D", paras: 3, words: 300 }]]),
     poems: new Map([["p-one", { title: "One", author: "E" }]]),
+    speeches: new Set(["a-speech"]),
+    outlines: new Map([["short-book", [{ n: 5, pages: [0, 3] }]], ["long-book", [{ n: 8, pages: [0, 4] }]], ["half-book", [{ n: 10, pages: [0, 4, 8] }]], ["a-story", [{ n: 3, pages: [0] }]], ["a-speech", [{ n: 2, pages: [0] }]]]),
   };
   const P = {
-    bookProgress: { "short-book": { typed: marks(5, 2) }, "long-book": { typed: marks(8, 60) }, "half-book": { typed: marks(4, 1) }, "a-story": { typed: marks(3, 5) }, "custom:x": { typed: marks(9, 1) }, "gone-book": { typed: marks(5, 1) } },
+    bookProgress: { "short-book": { typed: marks(5, 2) }, "long-book": { typed: marks(8, 60) }, "half-book": { typed: marks(4, 1) }, "a-story": { typed: marks(3, 5) }, "a-speech": { typed: marks(2, 4) }, "custom:x": { typed: marks(9, 1) }, "gone-book": { typed: marks(5, 1) } },
     corpusProgress: { poem: { "p-one": { wpm: 50, acc: 95, at: at(3, 9) }, "p-gone": { wpm: 50, acc: 95, at: at(3, 9) } } },
     reading: { "book:half-book": { at: at(1, 9), done: at(1, 9) } },
     sessions: [run("lb", at(2, 9), 50, { mode: "book", ms: 60000 }), run("lp", at(3, 9), 50, { mode: "poem", ms: 20000 }), run("lt", at(3, 9), 50, { ms: 50000 })],
@@ -170,9 +173,11 @@ console.log("\n## F. Library");
   chk(all.books === 2 && all.stories === 1 && all.poems === 1, "typed to the end only: a half-typed book read in the reader does not count, nor a text the lists do not know", JSON.stringify({ b: all.books, s: all.stories, p: all.poems }));
   chk(all.finished.map((x) => x.id).join() === "short-book,p-one,a-story,long-book", "what was finished, newest first", all.finished.map((x) => x.id).join());
   chk(all.longest && all.longest.title === "Long Book" && all.longest.words === 5000, "the longest book finished, by its words", JSON.stringify(all.longest));
-  chk(all.paras === 20 && all.ms === 80000, "paragraphs by their marks, time from book, story and poem runs", JSON.stringify({ paras: all.paras, ms: all.ms }));
+  chk(all.paras === 22 && all.ms === 80000, "paragraphs by their marks (a speech's too), time from book, story and poem runs", JSON.stringify({ paras: all.paras, ms: all.ms }));
+  chk(all.pages === 7, "a page counts once every paragraph on it is marked: two and two in the whole books, the first of the half-typed one, and a one-page story and speech when whole", String(all.pages));
+  chk(!all.finished.some((x) => x.id === "a-speech"), "a speech counts its pages and paragraphs, and is not listed among the books, stories and poems");
   const month = libraryReport(P, "30", lists, NOW);
-  chk(month.books === 1 && month.paras === 12 && !month.finished.some((x) => x.id === "long-book"), "a text counts in the range it was finished in", JSON.stringify({ b: month.books, paras: month.paras }));
+  chk(month.books === 1 && month.paras === 14 && month.pages === 5 && !month.finished.some((x) => x.id === "long-book"), "a text and a page count in the range they were finished in", JSON.stringify({ b: month.books, paras: month.paras, pages: month.pages }));
 }
 
 console.log("\n## G. The rows' findings");
@@ -229,7 +234,7 @@ if (B) {
     }
     for (let d = 1; d < 4; d++) { const t = new Date(now - d * 86400000); t.setHours(8, 0, 0, 0); runs.push({ id: `m${d}`, at: t.toISOString(), mode: "time", wpm: 50, acc: 95, chars: 200, lang: "en-1k", layout: "qwerty", ms: 30000 }); }
     runs.sort((a, b) => (a.at < b.at ? 1 : -1));
-    prof.updateActive((x) => { x.sessions = runs; x.lifetime = { ...(x.lifetime || {}), sessions: runs.length }; x.corpusProgress = { poem: { "p-blake-tyger": { wpm: 50, acc: 97, at: new Date(now - 86400000).toISOString() } } }; return x; });
+    prof.updateActive((x) => { x.sessions = runs; x.lifetime = { ...(x.lifetime || {}), sessions: runs.length }; x.corpusProgress = { poem: { "p-blake-tyger": { wpm: 50, acc: 97, at: new Date(now - 86400000).toISOString() } } }; x.bookProgress = { allez: { typed: Object.fromEntries(Array.from({ length: 48 }, (_, i) => [`0:p${i}`, { wpm: 60, acc: 97, at: new Date(now - 2 * 86400000).toISOString() }])) } }; return x; });
     return runs.length;
   });
   await p.goto(B + "/stats/", { waitUntil: "networkidle" });
@@ -239,7 +244,7 @@ if (B) {
     pv: Object.fromEntries([...document.querySelectorAll("#stats-nav [data-preview]")].map((e) => [e.dataset.preview, e.textContent.trim()])),
   }));
   chk(nav.groups.join(" | ") === "Speed and progress: Progress, Habits, By kind of typing | Keys and errors: Keys and fingers, Errors, Letters and words | Records: Runs and bests, Library, Games, Achievements", "ten reports in three groups (S1)", nav.groups.join(" | "));
-  chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 poem typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
+  chk(nav.pv.errors === "Most: next key" && nav.pv.habits === "Fastest at 9 pm" && nav.pv["by-kind"] === "Fastest: quotes" && nav.pv["library-stats"] === "1 story typed", "each new row shows its finding (S2)", JSON.stringify(nav.pv));
 
   const report = async (id) => {
     await p.click(`#stats-nav a[href="#${id}"]`);
@@ -269,7 +274,8 @@ if (B) {
   chk(/Time\s+15 runs/.test(await p.evaluate(() => document.getElementById("by-kind-list").innerText)), "Mode lists the runs by their mode");
   await p.click("#by-kind .page-title__back");
   r = await report("library-stats");
-  chk(r.shown && r.range === "All time" && /Books typed\s+0/.test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text), "Library opens on all time, its figures, then what was typed to the end (S7, S8, S9)", r.text.slice(0, 300));
+  const allezPages = await p.evaluate(async () => (await (await fetch("/data/books/allez/index.json")).json()).chapters.reduce((n, c) => n + (c.pages || [0]).length, 0));
+  chk(r.shown && r.range === "All time" && new RegExp(`Books typed\\s+0\\s+Pages\\s+${allezPages}\\s+Paragraphs\\s+48`).test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text) && /Allez!”\s+Story · Aleksandr I\. Kuprin/.test(r.text), "Library opens on all time, its figures with pages read from the paragraph marks, then what was typed to the end (S7, S8, S9)", allezPages + " / " + r.text.slice(0, 300));
   chk(errors.length === 0, "no error on the page", errors.join(" | "));
   chk(seeded === 21, "the seeded profile", String(seeded));
   await b.close();

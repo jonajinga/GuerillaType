@@ -289,7 +289,8 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .stats-sitting svg{height:180px}
 .stats-sitting[hidden]{display:none}
 /* Library: three figures, the longest book, then what was finished. */
-.stats-lib__figs{margin-bottom:var(--space-3)}
+.stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+@media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
 .stats-lib__longest{margin:0 0 var(--space-2)}
 .stats-lib__row{gap:var(--space-3)}
 .stats-lib__row > .glist__value{flex:none;max-width:none}
