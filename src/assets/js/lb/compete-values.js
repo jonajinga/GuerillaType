@@ -19,7 +19,7 @@
    forth does not ask again. */
 
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
-import { dailyBoardFor, boardSpec } from "../engine/ranked.js";
+import { boardFor, boardSpec } from "../engine/ranked.js";
 
 const slots = [...document.querySelectorAll("[data-compete-value]")];
 const KEEP_KEY = "tt:compete-values";
@@ -30,13 +30,14 @@ let skew = 0;       // the service's clock minus this device's, in ms
 let timer = 0;
 
 const isDaily = (b) => !!(boardSpec(b) && boardSpec(b).daily);
-/* "daily" in an address means the daily board in the language last
-   chosen on the leaderboards page. */
+/* A board in an address means that board in the language last chosen
+   in the leaderboards' Filters (release 31: every test has a board in
+   every language; "daily" is the daily board). */
 function resolve(b) {
-  if (b !== "daily") return b;
+  if (b === "year" || !boardSpec(b) || boardSpec(b).lang) return b;
   let l = null;
   try { l = localStorage.getItem("tt:lb-lang"); } catch {}
-  return dailyBoardFor(l);
+  return boardFor(boardSpec(b).daily ? "daily" : b, l);
 }
 
 /* What a row asks for, from its address. */
@@ -71,20 +72,32 @@ function kept(who) {
   return null;
 }
 
-/* { <board>: { rank, total } | { rank: null } }, for the boards asked. */
+/* { <board>: { rank, total } | { rank: null } }, for the boards asked:
+   one request for every board you are on (GET /lb/mine, release 31),
+   in the period each board opens on. An account service from before
+   release 31 has no such request, and the boards it has are asked for
+   one by one. */
+const OLD = new Set(["time-15", "time-60", "words-50", "year"]);
 async function places(who, boards) {
   const k = kept(who);
   if (k && boards.every((b) => k.boards[b])) { skew = k.skew || 0; return k.boards; }
   const lb = await import("../net/lb-api.js");
   const out = {};
-  await Promise.all(boards.map(async (b) => {
-    try {
-      const d = await lb.getBoard(b);
-      const t = Date.parse(d.now);
-      if (Number.isFinite(t)) skew = t - Date.now();
-      out[b] = d.me ? { rank: d.me.rank, total: Number(d.total) || 0 } : { rank: null };
-    } catch { /* a board that could not be read shows no value */ }
-  }));
+  try {
+    const d = await lb.getMine();
+    const t = Date.parse(d.now);
+    if (Number.isFinite(t)) skew = t - Date.now();
+    const mine = Object.fromEntries((d.entries || []).map((e) => [e.board, e]));
+    for (const b of boards) out[b] = mine[b] ? { rank: mine[b].rank, total: Number(mine[b].total) || 0 } : { rank: null };
+  } catch (err) {
+    if (!err || (err.code !== "no_board" && err.status !== 404)) return out;
+    await Promise.all(boards.filter((b) => OLD.has(b) || isDaily(b)).map(async (b) => {
+      try {
+        const d = await lb.getBoard(b);
+        out[b] = d.me ? { rank: d.me.rank, total: Number(d.total) || 0 } : { rank: null };
+      } catch { /* a board that could not be read shows no value */ }
+    }));
+  }
   try { sessionStorage.setItem(KEEP_KEY, JSON.stringify({ who, at: Date.now(), skew, boards: out })); } catch {}
   return out;
 }

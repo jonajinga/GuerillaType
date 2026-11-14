@@ -16,7 +16,7 @@
    server would refuse is never sent, so a ticket is never spent on it,
    and the person is told why on their own results card. */
 
-import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS } from "../engine/ranked.js";
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { verifyRun } from "../engine/verify.js";
 import {
@@ -24,27 +24,91 @@ import {
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
 } from "../share/codec.js";
 
-/* The order the tabs and the menus list the boards in. */
-export const BOARD_ORDER = ["time-15", "time-60", "words-50", "daily", "year"];
+/* The runs, in the groups the Ranked runs page and the Filters sheet
+   list them in (the owner's "More ranked runs" of 14 November 2026). */
+export const TEST_GROUPS = [
+  ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
+  ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
+  ["Texts", ["quote-short", "quote-medium", "quote-long", "daily", "weekly", "year"]],
+  ["Other", ["time-60-pn", ...CODE_LISTS.map((c) => `code-${c}`)]],
+];
+/* Every run, in that order. */
+export const BOARD_ORDER = TEST_GROUPS.flatMap(([, list]) => list);
 /* The daily boards, English first, then each language by its name. */
 export const DAILY_BOARDS = ["daily", ...RANKED_LANGS.map((c) => `daily-${c}`)];
 
-/* Names a person reads. Short ones for tabs, long ones for headings. */
+/* Names a person reads. Short ones for rows and the sheet, long ones
+   for headings. */
 const NAMES = {
   "time-15": { short: "15 seconds", long: "15-second test" },
+  "time-30": { short: "30 seconds", long: "30-second test" },
   "time-60": { short: "60 seconds", long: "60-second test" },
+  "time-120": { short: "2 minutes", long: "2-minute test" },
+  "time-300": { short: "5 minutes", long: "5-minute test" },
+  "time-600": { short: "10 minutes", long: "10-minute test" },
+  "words-10": { short: "10 words", long: "10-word test" },
+  "words-25": { short: "25 words", long: "25-word test" },
   "words-50": { short: "50 words", long: "50-word test" },
+  "words-100": { short: "100 words", long: "100-word test" },
+  "words-200": { short: "200 words", long: "200-word test" },
+  "words-500": { short: "500 words", long: "500-word test" },
+  "quote-short": { short: "Short quote", long: "Short quotes" },
+  "quote-medium": { short: "Medium quote", long: "Medium quotes" },
+  "quote-long": { short: "Long quote", long: "Long quotes" },
   "daily": { short: "Daily", long: "Daily 50 words" },
+  "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
   "year": { short: "Text of the year", long: "Text of the year" },
+  "time-60-pn": { short: "Punctuation and numbers", long: "60 seconds with punctuation and numbers" },
+  /* Each code list: "Code: Python", "60 seconds of Python". */
+  ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, { short: `Code: ${CODE_LIST_NAMES[c]}`, long: `60 seconds of ${CODE_LIST_NAMES[c]}` }])),
 };
-/* "English", "Polish": the language of a daily board. */
-export const dailyLanguage = (board) => (board === "daily" ? "English" : RANKED_LANG_NAMES[String(board).replace(/^daily-/, "")] || "");
-
-export function boardName(board, form = "long") {
-  if (/^daily-/.test(String(board)) && boardSpec(board)) return form === "short" ? "Daily" : `Daily 50 words, ${dailyLanguage(board)}`;
-  const n = NAMES[board];
-  return n ? n[form] || n.long : String(board || "");
+/* "Polish": the language of any board ("English" for one that names none). */
+export function boardLanguage(board) {
+  const l = boardLang(board);
+  return l === "en" ? "English" : RANKED_LANG_NAMES[l] || "";
 }
+export const dailyLanguage = boardLanguage;
+
+/* "60-second test", "60-second test, Polish"; short: "60 seconds". */
+export function boardName(board, form = "long") {
+  const spec = boardSpec(board);
+  const n = spec ? NAMES[spec.test] : NAMES[board];
+  if (!n) return String(board || "");
+  if (form === "short") return n.short;
+  return spec && spec.lang ? `${n.long}, ${boardLanguage(board)}` : n.long;
+}
+
+/* ── Windows, in words (release 31) ────────────────────────────────
+   The names in the Filters sheet, and the name of the period on
+   screen: "This week" while it runs, "Week of November 2" once it has
+   closed. */
+export const WINDOW_NAMES = { week: "This week", month: "This month", season: "This season", all: "All time" };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function periodName(period, now = Date.now()) {
+  const win = windowOf(period);
+  if (win === "all") return "All time";
+  if (win === "day") return longDate(period);
+  if (win === "year") return period;
+  if (win && periodOf(win, now) === period) return WINDOW_NAMES[win];
+  const start = periodStart(period);
+  if (start == null) return "";
+  const d = new Date(start);
+  const m = d.getUTCMonth(), y = d.getUTCFullYear();
+  if (win === "week") return `Week of ${MONTHS[m]} ${d.getUTCDate()}${y === new Date(now).getUTCFullYear() ? "" : `, ${y}`}`;
+  if (win === "month") return `${MONTHS[m]} ${y}`;
+  if (win === "season") return `${MONTHS[m]} to ${MONTHS[m + 2]} ${y}`;
+  return "";
+}
+/* "this week's board", "the November 2026 board": a period inside a sentence. */
+export function periodPhrase(period, now = Date.now()) {
+  const win = windowOf(period);
+  if (win === "all") return "the all-time board";
+  if (win === "day") return periodOf("day", now) === period ? "today's board" : `the board of ${longDate(period)}`;
+  if (win && periodOf(win, now) === period) return `this ${win}'s board`;
+  if (win === "week") return `the board of the ${periodName(period, now).replace(/^Week/, "week")}`;
+  return `the ${periodName(period, now)} board`;
+}
+export { boardTest };
 
 export const isBoard = (b) => !!boardSpec(b);
 
@@ -98,7 +162,7 @@ const REASONS = {
   skip: "part of its text was skipped. Ranked runs type every word.",
   overrun: "keys were typed after the run was over.",
   overtime: "keys were typed after the bell.",
-  accuracy: "accuracy was under 75%.",
+  accuracy: "accuracy was under 95%. A ranked run needs 95% or better.",
   speed: "it was faster than 250 wpm, which the boards do not accept.",
   empty: "nothing was typed.",
   too_long: "its keystroke record is longer than any real run of this board.",
@@ -124,6 +188,7 @@ export function errorText(err) {
     case "unauthenticated": return "You are signed out. Sign in again to use the leaderboards.";
     case "not_found": return "That entry is no longer on the board.";
     case "self": return "That is your own entry.";
+    case "no_board": case "bad_board": return "That board is not open yet.";
     default: return (err && err.message) || "Something went wrong. Try again.";
   }
 }

@@ -20,7 +20,9 @@
    - the run is whole: no pause marker, no "stopped" marker; a words
      board reached the last character and nothing was typed after it; a
      time board has no key long after the bell;
-   - accuracy at least 75 %, net speed at most 250 wpm;
+   - accuracy at least 95 % (the owner's floor of 14 November 2026,
+     release 31), net speed at most 250 wpm: speed counts only the
+     characters typed right, as everywhere on the site;
    - the timing looks like a person: the median gap between keys is not
      under 30 ms, there is no stretch of more than ten gaps under 15 ms,
      and over 50 keys or more the gaps are not all within a few ms of
@@ -35,7 +37,7 @@ import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } 
 import { boardSpec, RANKED_PREFS } from "./ranked.js";
 
 export const VERIFY_LIMITS = Object.freeze({
-  minAcc: 75,
+  minAcc: 95,
   maxWpm: 250,
   /* Median gap between keys under this is not a person. */
   medianMs: 30,
@@ -50,8 +52,9 @@ export const VERIFY_LIMITS = Object.freeze({
      bell; a key in that frame is logged. Anything this far past the
      bell was not typed during the run. */
   overtimeMs: 1000,
-  /* Far more entries than any human run of the longest board. Keeps the
-     replay's cost bounded whatever arrives. */
+  /* Far more entries than any human run of a short board. Keeps the
+     replay's cost bounded whatever arrives; a longer board allows more
+     (maxEntriesFor). */
   maxEntries: 6000,
 });
 
@@ -147,6 +150,14 @@ function engineWordWpm(entries, text) {
   return out;
 }
 
+/* The most entries a run of this board can hold: 6,000, or for a long
+   board a bound worked out the same way, room for every key of 250 wpm
+   (five keys a word) and as many corrections again. */
+export function maxEntriesFor(spec, target) {
+  const keys = spec.mode === "time" ? Math.ceil((spec.duration / 60) * 250 * 5) : Array.from(String(target || "")).length;
+  return Math.max(VERIFY_LIMITS.maxEntries, keys * 2 + 500);
+}
+
 /* verifyRun({ target, log, board })
      target  the text, as rankedText(board, seed) builds it
      log     the keystroke log: [[op, deltaMs], ...] as the engine keeps
@@ -167,7 +178,7 @@ export function verifyRun({ target, log, board } = {}) {
   if (!spec) return zero(["board"]);
   const entries = Array.isArray(log) ? log : [];
   if (!entries.length) return zero(["empty"]);
-  if (entries.length > L.maxEntries) return zero(["too_long"]);
+  if (entries.length > maxEntriesFor(spec, target)) return zero(["too_long"]);
   if (!entries.every(wellFormed)) return zero(["bad_log"]);
   /* A skip (Skip sentence, Skip paragraph) belongs to a long text, never
      to a ranked run: a log that holds one did not come from a ranked

@@ -20,10 +20,17 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, periodFor, isSeed, boardSpec, useRankedWords } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, isSeed, boardSpec, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
-/* Every language's daily board (release 22), as the account service has them. */
+import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
+import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
+import RANKED_QUOTES from "../src/assets/js/engine/ranked-quotes.js";
+/* Every language's boards (release 22 and 31), the code board and the
+   quote boards, as the account service has them. */
 for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
+for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, words);
+useRankedPassages(RANKED_PASSAGES);
+useRankedQuotes(RANKED_QUOTES);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
@@ -59,11 +66,25 @@ console.log("\n## ranked.js is deterministic per seed");
     const a = rankedText(board, 123456789);
     const b = rankedText(board, 123456789);
     const c = rankedText(board, 123456790);
-    const n = BOARDS[board].words;
+    const spec = BOARDS[board];
+    const n = spec.words;
     chk(a === b, `${board}: the same seed builds the same text`);
     chk(a !== c, `${board}: a different seed builds a different text`);
-    chk(a.split(" ").length === n && new Set(a.split(" ")).size === n, `${board}: ${n} words, no repeats`, String(a.split(" ").length));
+    if (spec.list === "quote") {
+      chk(RANKED_QUOTES[spec.bucket].some((q) => q.text === a), `${board}: a frozen quote of its length`);
+    } else if (spec.list === "passage") {
+      const n = a.split(" ").length;
+      chk(RANKED_PASSAGES.some((q) => q.text === a) && n >= 100 && n <= 150 && /^[\x20-\x7e]+$/.test(a), `${board}: a frozen passage from a book, 100 to 150 words, plain keys`, String(n));
+    } else if (spec.decor) {
+      chk(a.split(" ").length === n && /[.?!]$/.test(a) && /\d/.test(rankedText(board, 1) + rankedText(board, 2)), `${board}: ${n} words with punctuation and numbers`, a.slice(0, 60));
+    } else {
+      /* No repeats inside one pass of the list. */
+      const list = spec.list === "code" ? CODE_WORDS[`code-${spec.code}`] : spec.lang ? ALL_RANKED[spec.lang] : RANKED_WORDS;
+      const pass = a.split(" ").slice(0, Math.min(n, list.length));
+      chk(a.split(" ").length === n && new Set(pass).size === pass.length, `${board}: ${n} words, no repeats in a pass of the list`, String(a.split(" ").length));
+    }
   }
+  chk(weeklySeed("2026-W46") !== weeklySeed("2026-W47") && weeklySeed("2026-W46") !== dailySeed("2026-W46"), "the weekly seed differs by week, and from a daily seed");
   /* Fixed outputs, so a change to mulberry32, the shuffle or the list
      shows up by name, not only as a mismatch between two sides that
      changed together. */
@@ -137,7 +158,7 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
   for (const board of DRIVEN) {
     for (let i = 0; i < PER_BOARD; i++) {
       const textSeed = Math.floor(rnd() * 2 ** 32);
-      const r = drive(board, textSeed, 0.01 + rnd() * 0.06);
+      const r = drive(board, textSeed, 0.002 + rnd() * 0.012);
       if (!r) continue;
       runs++;
       /* Through the wire format, as the Worker receives it. */
@@ -153,12 +174,15 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
       if (Math.abs(v.ms - r.ms) > 0) diffs.push("ms");
       consMax = Math.max(consMax, Math.abs(v.consistency - r.consistency));
       if (diffs.length) { bad++; if (!first) first = { board, diffs, v, r: { wpm: r.wpm, raw: r.raw, acc: r.accuracy, ms: r.ms, chars: r.chars } }; }
-      if (v.flags.length) { flagged++; if (!firstFlag) firstFlag = { board, flags: v.flags }; }
+      /* An honest run is flagged for nothing but accuracy, and for that
+         exactly when the engine's own accuracy is under the floor. */
+      const want = r.accuracy < VERIFY_LIMITS.minAcc ? ["accuracy"] : [];
+      if (JSON.stringify(v.flags) !== JSON.stringify(want)) { flagged++; if (!firstFlag) firstFlag = { board, flags: v.flags, acc: r.accuracy }; }
     }
   }
   chk(runs === PER_BOARD * DRIVEN.length, `${runs} honest runs driven through the real engine`);
   chk(bad === 0, "verifyRun reads back the engine's wpm, raw, accuracy, keystrokes and time on every one", first ? JSON.stringify(first).slice(0, 400) : "");
-  chk(flagged === 0, "and flags none of them", firstFlag ? JSON.stringify(firstFlag) : "");
+  chk(flagged === 0, "and flags none of them, but for accuracy under 95% exactly when the engine's accuracy is", firstFlag ? JSON.stringify(firstFlag) : "");
   chk(consMax <= 0.05, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
 }
 
