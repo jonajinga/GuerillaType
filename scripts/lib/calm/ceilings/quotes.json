@@ -2,8 +2,8 @@
   "page": "/quotes/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 105, "first": 16, "screens": 29.2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 20, "screens": 23.4 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 25, "first": 16, "screens": 28.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 24, "first": 16, "screens": 23 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 26, "first": 17, "screens": 28.7, "tabs": 5 },

@@ -2,8 +2,8 @@
   "page": "/idioms/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 18, "screens": 18.1, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 35, "first": 20, "screens": 16.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 21, "first": 18, "screens": 18, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 20, "first": 19, "screens": 16 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 19, "screens": 18, "tabs": 5 },

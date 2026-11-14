@@ -3,7 +3,7 @@
   "final": false,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 120, "first": 15, "screens": 20, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 21, "screens": 23.1 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 16, "screens": 23 }
   },
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 16, "screens": 20, "tabs": 5 },
