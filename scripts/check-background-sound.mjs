@@ -580,13 +580,14 @@ const POEM = (() => { const d = JSON.parse(readFileSync(join(SITE, "data/poetry.
   await p.goto(B + "/read/?poem=" + POEM, { waitUntil: "load" }).catch(() => {});
   await p.waitForSelector(".reader__tools", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(600);
-  const r = await p.evaluate(() => { const b = document.querySelector(".reader__tools .reader__bg"); const z = document.querySelector(".reader__tools .reader__zen"); return b ? { shown: !!b.getClientRects().length, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), beforeZen: !!z && b.nextElementSibling === z } : null; });
-  chk(r && r.shown && r.name === "Background sound" && r.pressed === "false" && r.beforeZen, "the reader's bar has the button, before Zen", JSON.stringify(r));
+  const r = await p.evaluate(() => { const b = document.querySelector(".reader__tools .reader__bg"); const m = document.querySelector(".reader__tools .reader__more-wrap"); return b ? { shown: !!b.getClientRects().length, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), beforeMore: !!m && b.nextElementSibling === m } : null; });
+  chk(r && r.shown && r.name === "Background sound" && r.pressed === "false" && r.beforeMore, "the reader's bar has the button, before More (Zen is in More)", JSON.stringify(r));
   const s0 = await STATE(p);
   chk(s0.ctxs === 0, "it plays nothing by itself", s0.ctxs);
   await p.click(".reader__tools .reader__bg");
   let s = await until(p, (x) => x.status === "playing");
   chk(s.status === "playing", "one press plays it", s.status);
+  await p.click(".reader__more");
   await p.click(".reader__zen");
   await p.waitForTimeout(400);
   const z = await p.evaluate(() => { const b = document.querySelector(".bg-corner"); return b ? { shown: !!b.getClientRects().length, pressed: b.getAttribute("aria-pressed"), name: b.getAttribute("aria-label") } : null; });

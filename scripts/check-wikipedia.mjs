@@ -420,7 +420,7 @@ async function browserHalf() {
      opening and again when the copy kept on this device is used. Copies
      once had their title replaced by their storage label ("en:<rev>"),
      and every link from them led to a page that does not exist. */
-  const wikiLinks = () => page.evaluate(() => [...document.querySelectorAll(".reader__wiki-acts a[href*='wikipedia.org'], .reader__wiki-credit a[href*='wikipedia.org']")].map((a) => a.getAttribute("href")));
+  const wikiLinks = () => page.evaluate(() => [...document.querySelectorAll("[data-wiki-link], .reader__wiki-credit a[href*='wikipedia.org']")].map((a) => a.getAttribute("href")));
   const goodLinks = (hrefs) => hrefs.length >= 3 && hrefs.every((h) => /^https:\/\/en\.wikipedia\.org\/(wiki\/Touch_typing|w\/index\.php\?title=Touch_typing&)/.test(h));
   const first = await wikiLinks();
   chk(goodLinks(first), "Read it on Wikipedia and the attribution link to the article by its title", first.join(" "));
@@ -441,6 +441,8 @@ async function browserHalf() {
   await page.waitForFunction(() => document.querySelector(".reader").dataset.view === "chapter", null, { timeout: 10000 });
   chk(await page.evaluate(() => { const el = document.querySelector(".reader__wiki-credit"); return !!el && el.getClientRects().length > 0; }), "back on the whole page, the credit is under it");
   /* The place: chapter 2, paragraph 3, kept and opened again. */
+  /* The pages are listed in the reader's More (plans/quiet.md, section 7). */
+  await page.click(".reader__more");
   await page.selectOption(".reader__chapter-pick select", "1");
   await page.waitForFunction(() => document.querySelector(".reader__chapter").textContent !== "Introduction");
   await page.evaluate(() => { const el = document.querySelectorAll(".reader__para")[3]; el.scrollIntoView({ block: "start" }); });
@@ -560,9 +562,10 @@ async function browserHalf() {
     await page.goto(BASE + back);
     await page.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
     chk(await page.evaluate(() => document.querySelector(".reader__chapter-pick select").value === "1" && !!document.querySelector(".reader__here")), "the practice page's way back: the reader at that page, the place marked", back);
+    await page.click(".reader__more");
     await page.click("[data-wiki-continue]");
     await waitT();
-    chk(await tgt() === want, "Continue typing in the reader: the same character");
+    chk(await tgt() === want, "Continue typing in the reader's More: the same character");
     const link = await ctx.newPage();
     await link.goto(`${BASE}/read/?wiki=en:${tt.id}`);
     await link.waitForSelector(".reader__here", { timeout: 15000 }).catch(() => {});
