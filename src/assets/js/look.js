@@ -221,8 +221,11 @@ window.applyTypingSizing = applyTypingSizing;
      letterSpacing  in em (-0.1 to 0.5)                      --text-ls
      textJustify    true: both edges of a line straight       data-text-justify
    And for long texts:
-     readingFont    "typing": the reader and the practice page's reading
-                    box (books, quotes, poems) in the typing font
+     readingFont    "typing": the reader's text in the typing font too;
+                    "site": a book, a quote or a poem typed on the
+                    practice page in the book face, EB Garamond, as
+                    in the reader (unset or "test": the typing font
+                    as you type, EB Garamond in the reader)
                                                               data-reading-font
      readerWidth    the reader's column: narrow, wide or wider
                     (medium, 26, is the stylesheet's)    --reader-cols
@@ -243,7 +246,7 @@ export function applyTextLayout(prefs) {
   setProp("--text-ls", ls == null ? null : ls + "em");
   letterSp = ls || 0;
   setAttr("data-text-justify", p.textJustify === true ? "on" : null);
-  setAttr("data-reading-font", p.readingFont === "typing" ? "typing" : null);
+  setAttr("data-reading-font", p.readingFont === "typing" || p.readingFont === "site" ? p.readingFont : null);
   setProp("--reader-cols", READER_WIDTHS[p.readerWidth] || null);
   syncAdvance();
   remember();

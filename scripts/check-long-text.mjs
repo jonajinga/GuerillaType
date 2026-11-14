@@ -193,7 +193,10 @@ console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sen
     "B. focus stays in the text, and the prompt says what happened and what Enter does", afterTab.prompt);
 
   const keysBefore = await eng(p, "e.totalKeystrokes");
-  const textTop0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top));
+  /* The text's place on the page, not in the window: the page may
+     scroll to follow the cursor down to the next paragraph (in the
+     typing font a page of a book is long enough to need it). */
+  const textTop0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
   await takeShift(p);
   await p.keyboard.press("Control+Enter");
   await p.waitForTimeout(80);
@@ -205,7 +208,7 @@ console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sen
   await p.waitForTimeout(80);
   const p4 = p3 + paras[2].length + 1;
   chk(await eng(p, "e.cursor") === p4, "B. Shift+Enter on a one-sentence paragraph: on to the next paragraph", await eng(p, "e.cursor"));
-  const textTop1 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top));
+  const textTop1 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
   const shift = await takeShift(p);
   chk(textTop0 === textTop1 && shift < 0.01, "B. the skips move nothing", `${textTop0}->${textTop1}, shift ${shift.toFixed(4)}`);
 

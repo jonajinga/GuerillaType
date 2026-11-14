@@ -14,7 +14,8 @@
      B. The practice page, in every mode and state: the way back's
         chevron, the title, the prompt to start, the first letter of
         the text, the readouts, the caption and the list's credit start
-        on one edge (inside a reading box, the box's inset in from it);
+        on one edge; a book, a poem or a quote has no box (the owner's
+        answer 9 of 14 November 2026) and keeps the same edges;
         the last icon of the bar ends on the text's right edge; the
         results card and the on-screen keyboard fill the column.
      C. The other pages: a page head and its hairline are as wide as
@@ -142,22 +143,18 @@ const TEXT_RIGHT = ["the text's right edge", "#tt-text", "content"];
 const MODE_FIRST = ["the mode bar's first choice", ".test-bar .mode-bar__opt", "box"];
 const SUMMARY = ["the mode button", ".practice-page .test-bar__summary", "box"];
 
-function practice(extraLeft = [], { box = false, bar = true, modes = false } = {}) {
+function practice(extraLeft = [], { bar = true, modes = false } = {}) {
   return (w) => {
     const left = [TEXT, ...extraLeft];
     if (desk(w)) left.push(PROMPT);
     if (desk(w) && modes) left.push(pc(w) ? MODE_FIRST : SUMMARY);
-    if (!box) left.push(COL);
-    const right = [box ? TEXT_RIGHT : COL];
+    left.push(COL);
+    const right = [COL];
     if (desk(w) && bar) right.push(MORE);
-    if (!box) right.push(TEXT_RIGHT);
+    right.push(TEXT_RIGHT);
     return [{ side: "left", items: left }, { side: "right", items: right }];
   };
 }
-const boxChecks = (w) => [
-  /* A reading box: its border is the column's, inset from the text. */
-  { side: "left", items: [["the reading box", "#tt-text", "box"], ...(w <= 800 ? [COL] : [])] },
-];
 
 const PAGES = [
   { name: "home", url: "/", practice: true, checks: practice([CREDIT], { modes: true }) },
@@ -170,26 +167,20 @@ const PAGES = [
       { side: "right", items: [COL, ["the results card", "#tt-results", "box"], ...(desk(w) ? [MORE] : [])] },
     ] },
   { name: "practice-book", url: "/practice/?book=princess-of-mars&ch=0&page=0", practice: true,
-    checks: (w) => [...practice([TITLE, CAPTION, ...(desk(w) ? [BACK] : [])], { box: true })(w), ...boxChecks(w)] },
+    checks: (w) => practice([TITLE, CAPTION, ...(desk(w) ? [BACK] : [])])(w) },
   { name: "practice-book-done", url: "/practice/?book=princess-of-mars&ch=0&page=0", practice: true, state: "done",
     checks: (w) => [
-      { side: "left", items: [["the results card", "#tt-results", "box"], ...(w <= 800 ? [COL] : [])] },
-      { side: "left", items: [TITLE, ...(desk(w) ? [BACK] : [])] },
+      { side: "left", items: [COL, ["the results card", "#tt-results", "box"], TITLE, ...(desk(w) ? [BACK] : [])] },
     ] },
   ...[["practice-poem", "/practice/?mode=poem&pid=p-blake-tyger&from=poem"], ["practice-parable", "/practice/?mode=parable&pid=p-aesop-dog-and-the-wolf&from=parable"],
     ["practice-idiom", "/practice/?mode=idiom&iid=id-eager-beaver&from=idiom"]].map(([name, url]) => ({ name, url, practice: true,
     /* An idiom has no title line. */
-    checks: (w) => [...practice([name === "practice-idiom" ? [...TITLE, true] : TITLE, CAPTION, ...(desk(w) ? [BACK] : [])], { box: true })(w), ...boxChecks(w)] })),
-  /* A quote with the mode bar: the bar spans the column and never moves
-     when the mode changes, so the box spans it too, and the text and
-     the lines around it are the box's inset in from it. */
+    checks: (w) => practice([name === "practice-idiom" ? [...TITLE, true] : TITLE, CAPTION, ...(desk(w) ? [BACK] : [])])(w) })),
+  /* A quote, with the mode bar or opened from the quotes: the text and
+     the lines around it on the column's edges, as in a word test. */
   ...[["practice-quote", "/practice/?mode=quote&quote=daily", false], ["practice-quote-from", "/practice/?mode=quote&quote=id&qid=q-paine-times&from=quote", true]].map(([name, url, from]) => ({
     name, url, practice: true,
-    checks: (w) => [
-      { side: "left", items: [COL, ["the reading box", "#tt-text", "box"], ...(desk(w) ? [from ? BACK : pc(w) ? MODE_FIRST : SUMMARY] : [])] },
-      { side: "left", items: [TEXT, CAPTION, ...(desk(w) ? [PROMPT] : [])] },
-      { side: "right", items: [COL, ["the reading box", "#tt-text", "box"], ...(desk(w) ? [MORE] : [])] },
-    ] })),
+    checks: (w) => practice([CAPTION, ...(desk(w) && from ? [BACK] : [])], { modes: !from })(w) })),
   { name: "practice-lesson", url: "/practice/?lesson=1", practice: true, checks: (w) => practice([TITLE, CAPTION, ...(desk(w) ? [BACK] : [])])(w) },
   { name: "practice-lesson-text", url: "/practice/?lesson=150", practice: true, checks: (w) => practice([TITLE, CAPTION, ...(desk(w) ? [BACK] : [])])(w) },
   { name: "practice-challenge", url: "/practice/?challenge=sprint&mode=time&duration=60", practice: true, checks: (w) => practice([TITLE, CAPTION, ...(desk(w) ? [BACK] : [])])(w) },

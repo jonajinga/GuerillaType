@@ -2610,9 +2610,8 @@ function startEngine(target) {
        the same box (typing-shell.njk, tt:first-test "a"). */
     || (state.mode === "words" && allLinesOn());
   textEl.classList.toggle("tt-text--full", !!isLongFormPre);
-  // Apply the "reader" book-page styling to every literary target:
-  // books, quotes, and corpus content (idioms / parables / poems) that
-  // the corpus pages route through custom mode with kind metadata.
+  // Mark every literary target (books, quotes, and the idioms, parables
+  // and poems the corpus pages route through custom mode): shown in full.
   textEl.classList.toggle("tt-text--reader", isLiteraryText());
   /* Tape (decision 16): one line that slides left past a still cursor,
      a way of showing a timed test, a word test or zen. CSS lays it out
@@ -4127,8 +4126,9 @@ function isSegmentedCustom() {
 }
 
 /* Is the text on the surface one for reading (a book, a quote, a poem,
-   a parable, an idiom, or one of those kept in your texts)? It gets the
-   reader's box, and its title and caption line up with that box. */
+   a parable, an idiom, or one of those kept in your texts)? It shows in
+   full, in the test's own look (typing-surface.css, .tt-text--reader),
+   and in EB Garamond if Settings asks for the book face while typing. */
 function isLiteraryText() {
   return state.mode === "book"
     || state.mode === "quote"

@@ -139,7 +139,7 @@ export const DEFAULTS = {
      its own. */
   "pref-dailyGoal": "off",
   "pref-readerSize": "3",
-  "pref-readingFont": "site",
+  "pref-readingFont": "test",
   "pref-readerWidth": "medium",
   "pref-readerZen": false,
   "pref-swipePages": true,

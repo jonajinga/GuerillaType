@@ -882,12 +882,13 @@ const READING = {
         },
         "pref-readingFont": {
           label: "Font for books and long texts",
-          hint: 'The font of the reader, and of a book, a quote or a poem as you type it. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
+          hint: 'The font you type a book, a quote or a poem in: your typing font, as in a test, or EB Garamond, as in the reader. The reader keeps EB Garamond unless you choose your typing font there too. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
           guide: "reading",
           oldNames: [],
           choices: [
-            { value: "site", label: "The site's: EB Garamond in the reader, Inter on the practice page" },
-            { value: "typing", label: "Your typing font, in both" },
+            { value: "test", label: "As in a test" },
+            { value: "site", label: "EB Garamond" },
+            { value: "typing", label: "Typing font, all" },
           ],
         },
         "pref-readerWidth": {

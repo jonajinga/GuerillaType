@@ -7,7 +7,9 @@
    the practice page (highlights/practice-hl.js). Swipe to turn pages
    is the profile's swipePages, on unless it is false
    (util/page-swipe.js). The font for long texts (readingFont: "typing"
-   for the typing font) is the profile's; the reader's width
+   for the typing font in the reader too, "site" for EB Garamond as you
+   type)
+   is the profile's; the reader's width
    (readerWidth) stays on this device, as its text size does. Both are
    put on the page by look.js (applyTextLayout). */
 
@@ -22,6 +24,12 @@ export const ZEN_KEY = "tt:reader-zen";
 const zenRemembered = () => { try { return localStorage.getItem(ZEN_KEY) === "1"; } catch { return false; } };
 const TYPING_SHOWS = ["hidden", "underline"];
 const WIDTHS = ["narrow", "medium", "wide", "wider"];
+/* The font for long texts: "test" (or nothing stored) is the default,
+   the typing font as you type; "site", the book face as you type (EB
+   Garamond, as in the reader), was the default until 14 November 2026,
+   when it meant Inter on the practice page, and is stored only for
+   whoever picked it; "typing", the typing font in the reader too. */
+const FONTS = ["test", "site", "typing"];
 
 export function mountReadingSettings() {
   const size = document.getElementById("pref-readerSize");
@@ -38,7 +46,7 @@ export function mountReadingSettings() {
     if (zen) zen.checked = zenRemembered();
     if (swipe) swipe.checked = prefs.swipePages !== false;
     if (typing) typing.value = TYPING_SHOWS.includes(prefs.highlightsWhileTyping) ? prefs.highlightsWhileTyping : "hidden";
-    if (font) font.value = prefs.readingFont === "typing" ? "typing" : "site";
+    if (font) font.value = FONTS.includes(prefs.readingFont) ? prefs.readingFont : "test";
     if (width) width.value = WIDTHS.includes(prefs.readerWidth) ? prefs.readerWidth : "medium";
   }
   sync();
