@@ -6,4 +6,4 @@ The [rhymes](/rhymes/) are {{ rhymes.length | num }} nursery rhymes, limericks, 
 - A riddle's answer is not part of what you type. In the reader, **Show the answer** shows it; on the practice page the results show it once you have typed the riddle to its end.
 - What you type is the words as a dated printing gives them. The [license page](/license/#rhymes) names the books.
 - A run of a rhyme is its own mode, Rhyme, in your stats, and a run of a tongue twister is Tongue twister. Each counts toward your totals, your streak and XP, and sets no personal best.
-- The **Tongue twisters** drill on the [drills page](/drills/) is a short run of a few well-known twisters' words, apart from this list.
+- The [Tongue twisters drill](/practice/?drill=speciality-twisters), one of the [drills](/drills/), is a short run of a few well-known twisters' words, apart from this list.
