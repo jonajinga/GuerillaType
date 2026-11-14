@@ -347,10 +347,14 @@ console.log("\nE. Quick settings is gone; More has one Settings row");
     const panel = document.getElementById("gt-panel");
     const sec = panel && panel.querySelector("#while-you-type");
     const r = sec && sec.getBoundingClientRect();
-    return { open: !!panel && panel.open, path: location.pathname + location.hash, section: !!sec, inView: !!r && r.top < innerHeight && r.bottom > 0, menu: document.getElementById("tt-more-menu").hidden, test: !!document.querySelector("#tt-text .tt-char") };
+    return { open: !!panel && panel.open, path: location.pathname + location.hash, section: !!sec, inView: !!r && r.top < innerHeight && r.bottom > 0,
+      /* Settings shows one group at a time; the gate's browser lays out
+         every group (gate-browser.mjs), so the shown group is the one
+         the shell marks current, wherever the layout puts it. */
+      current: !!sec && !!sec.closest(".settings-pane[data-current]"), menu: document.getElementById("tt-more-menu").hidden, test: !!document.querySelector("#tt-text .tt-char") };
   });
   chk(over.open && over.menu && over.test, "E. the row opens Settings over the test, and the menu closes", JSON.stringify(over));
-  chk(over.section && over.inView && /while-you-type/.test(over.path), "E. at While you type", JSON.stringify(over));
+  chk(over.section && (over.inView || over.current) && /while-you-type/.test(over.path), "E. at While you type", JSON.stringify(over));
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return !d || !d.open; }, null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(500);

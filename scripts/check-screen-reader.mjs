@@ -89,9 +89,14 @@ console.log("\nC. the setting");
 {
   /* The list's choices are printed from util/settings-copy.js;
      copyInPlace puts them back, as the page is built. */
-  const s = copyInPlace(pageSource("src/settings.njk"));
-  const sel = (s.match(/<select id="pref-readAloud"[\s\S]*?<\/select>/) || [""])[0];
-  const values = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+  /* Since the Settings shell (14 November 2026) its rows are printed
+     by a macro (partials/settings/row.njk), so the list is read as
+     built when there is a build, and from the source otherwise. */
+  let built = "";
+  try { built = readFileSync(join(ROOT, "_site/settings/index.html"), "utf8"); } catch {}
+  const s = built || copyInPlace(pageSource("src/settings.njk"));
+  const sel = (s.match(/<select[^>]*\bid="?pref-readAloud\b[\s\S]*?<\/select>/) || [""])[0];
+  const values = [...sel.matchAll(/value="?([^"\s>]+)"?/g)].map((m) => m[1]);
   chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
   chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
 }

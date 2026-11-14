@@ -39,9 +39,9 @@
         that it was not saved, no Share.
      H. (at 1440x900) Keys that slowed you down come from this run and
         show why (the owner's request of 1 November 2026): a key typed
-        slowly carries its time in ms, a key missed says how often, the
-        tooltip names the run's average, and so does the line under
-        them.
+        slowly carries its time in ms, a key missed says how often, its
+        tooltip gives its numbers in a few words, and the line under
+        them names the run's average.
      J. A run that sets no best (here a Repeat) says why in one line
         above the numbers, and the line, the speed, the buttons and
         More still fit the first screen at every size
@@ -405,9 +405,11 @@ for (const size of [
   const e = row.keys.find((k) => k.key === "e");
   const hasO = t.includes("o"), hasE = (t.match(/e/g) || []).length >= 2;
   chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
-  chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /Missed \d+ of \d+ times/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
-  chk(row.keys.every((k) => /against \d+ ms for all your keys/.test(k.tip)), "H. each tooltip names the run's average", JSON.stringify(row.keys.map((k) => k.tip)));
-  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. and the line under them says it too", row.avg);
+  chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /missed \d+ of \d+/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
+  /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's
+     own time and misses. The run's average is the line under the keys. */
+  chk(row.keys.every((k) => /^'.+': (\d+ ms, )?(missed \d+ of \d+|\d+ typed, none missed)$/.test(k.tip) && k.tip.split(" ").length <= 7), "H. each tooltip is the key's numbers in a few words", JSON.stringify(row.keys.map((k) => k.tip)));
+  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. the line under them names the run's average", row.avg);
   chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
