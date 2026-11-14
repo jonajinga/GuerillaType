@@ -20,9 +20,16 @@
    Nothing on the page is free text from anyone: a row is a generated
    handle, numbers and a date. Report has three fixed reasons and no box
    to type in, Block takes one press. Every action that changes anything
-   is a request the person made by pressing its button. */
+   is a request the person made by pressing its button.
 
-import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl, dailyLanguage } from "../lb/boards.js";
+   The quiet redesign (plans/quiet.md, P4 to P6): one table for both
+   sizes, the first three as plain rows with their number on a medal's
+   color, a disc with the handle's first letter, the person's own row
+   pinned at the bottom, and one sheet for a row, which holds the run's
+   details and Watch, Follow, Report and Block. The sheet never opens
+   another: Report and Block close it first. */
+
+import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl, dailyLanguage, ordinal, longDate, resetText } from "../lb/boards.js";
 import { dailyBoardFor, boardSpec } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
 import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
@@ -31,19 +38,19 @@ const $ = (id) => document.getElementById(id);
 const el = {
   tabs: document.querySelectorAll(".lb__tabs [data-board]"),
   play: $("lb-play"),
+  filter: $("lb-filter"),
+  filters: $("lb-filters"),
+  everyone: $("lb-everyone"),
+  friends: $("lb-friends"),
+  lang: $("lb-lang"),
   day: $("lb-day"),
   today: $("lb-today"),
   yesterday: $("lb-yesterday"),
-  lang: $("lb-lang"),
+  next: $("lb-next"),
+  date: $("lb-date"),
+  caret: $("lb-caret"),
   reset: $("lb-reset"),
   summary: $("lb-summary"),
-  podium: $("lb-podium"),
-  pin: $("lb-pin"),
-  pinText: $("lb-pin-text"),
-  pinShow: $("lb-pin-show"),
-  date: $("lb-date"),
-  filters: $("lb-filters"),
-  friends: $("lb-friends"),
   gate: $("lb-gate"),
   show: $("lb-show"),
   status: $("lb-status"),
@@ -56,9 +63,33 @@ const el = {
   remove: $("lb-remove"),
   report: $("lb-report"),
   reportWho: $("lb-report-who"),
+  entry: $("lb-entry"),
+};
+/* The parts of a row's sheet. */
+const sheet = {
+  disc: $("lb-entry-disc"),
+  title: $("lb-entry-title"),
+  place: $("lb-entry-place"),
+  speed: $("lb-entry-speed"),
+  acc: $("lb-entry-acc"),
+  con: $("lb-entry-con"),
+  date: $("lb-entry-date"),
+  beatRow: $("lb-entry-beat-row"),
+  beat: $("lb-entry-beat"),
+  watch: $("lb-entry-watch"),
+  follow: $("lb-entry-follow"),
+  note: $("lb-entry-note"),
+  more: $("lb-entry-more"),
+  profile: $("lb-entry-profile"),
+  report: $("lb-entry-report"),
+  block: $("lb-entry-block"),
+  close: $("lb-entry-close"),
 };
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86400000;
+/* Where Follow sends a visitor who is not signed in (P3). */
+const SIGN_IN = "/settings/#account-card";
 const params = new URLSearchParams(location.search);
 let board = isBoard(params.get("board")) ? params.get("board") : BOARD_ORDER[0];
 /* null means "today": the server's today, which is the UTC day. */
@@ -67,8 +98,11 @@ let friends = false;
 let asked = false;          // signed out: has the visitor pressed Show
 let account = null;         // the account module
 let api = null;             // net/lb-api.js
+let social = null;          // net/social-api.js
+let following = null;       // the handles this person follows, once asked for
 let seq = 0;                // the newest board request; older answers are dropped
 let current = null;         // the board on screen, as the server sent it
+let shown = null;           // the entry in the open sheet
 let skew = 0;               // the service's clock minus this device's, in ms
 const isDaily = (b) => !!(boardSpec(b) && boardSpec(b).daily);
 /* The daily board's language, remembered in this browser. */
@@ -96,13 +130,6 @@ const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
 const UNIT = speedUnit();
 fillUnitLabels(document, UNIT);
 
-function fmtDate(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  try { return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
-  catch { return iso.slice(0, 10); }
-}
-
 /* The address says which board and day is on screen, so a link to a
    board opens that board. replaceState, not pushState: switching tabs
    is not a navigation worth a Back press each. */
@@ -114,15 +141,24 @@ function writeAddress() {
 }
 
 function paintControls() {
-  for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board || (b.dataset.board === "daily" && isDaily(board))));
+  const daily = isDaily(board);
+  for (const b of el.tabs) b.setAttribute("aria-pressed", String(b.dataset.board === board || (b.dataset.board === "daily" && daily)));
   el.play.setAttribute("href", `/practice/?ranked=${encodeURIComponent(board)}`);
-  el.play.textContent = isDaily(board) ? `Play today's daily run in ${dailyLanguage(board)}` : board === "year" ? "Play the text of the year" : `Play ranked: ${boardName(board, "short")}`;
-  el.day.hidden = !isDaily(board);
-  if (el.lang) el.lang.value = isDaily(board) ? (board === "daily" ? "en" : board.slice(6)) : el.lang.value;
+  el.play.setAttribute("aria-label", daily ? `Play today's daily run in ${dailyLanguage(board)}` : board === "year" ? "Play the text of the year" : `Play ranked: ${boardName(board, "short")}`);
+  el.filters.hidden = !signedIn();
+  el.everyone.setAttribute("aria-pressed", String(!friends));
+  el.friends.setAttribute("aria-pressed", String(friends));
+  el.lang.hidden = !daily;
+  if (daily) el.lang.value = board === "daily" ? "en" : board.slice(6);
+  el.filter.hidden = el.filters.hidden && el.lang.hidden;
+  el.day.hidden = !daily;
+  el.date.hidden = !daily;
+  el.caret.hidden = !daily;
   el.date.max = todayUtc();
   el.date.value = day || todayUtc();
-  el.filters.hidden = !signedIn();
-  el.friends.checked = friends;
+  el.today.hidden = !day;
+  el.next.disabled = !day;
+  el.yesterday.disabled = (day || todayUtc()) <= FIRST_DAY;
   el.mine.hidden = !signedIn();
   el.gate.hidden = signedIn() || asked;
 }
@@ -154,174 +190,268 @@ async function load() {
   }
 }
 
-/* "Resets in 4 h 12 min, at 7:00 PM your time.", by the service's clock. */
+/* A change of board, day or filter: the address, the controls, and the
+   board again if this visitor may ask for it. */
+function go() {
+  writeAddress();
+  paintControls();
+  if (signedIn() || asked) load();
+}
+
+/* "Resets in 4 h 12 min", by the service's clock. The hour it falls on,
+   in the reader's own time, is the line's title. */
 function paintReset() {
   const at = current && Date.parse(current.resetsAt);
   if (!Number.isFinite(at)) { el.reset.hidden = true; return; }
   const left = at - (Date.now() + skew);
   if (left <= 0) { el.reset.hidden = true; day = null; load(); return; }
-  const mins = Math.ceil(left / 60000);
-  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
   const time = new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  el.reset.textContent = d
-    ? `Resets in ${d} ${d === 1 ? "day" : "days"}, on ${new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric" })} at ${time} your time.`
-    : `Resets in ${h ? `${h} h ` : ""}${m} min, at ${time} your time.`;
+  el.reset.textContent = resetText(left);
+  el.reset.title = left >= DAY_MS
+    ? `On ${new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric" })} at ${time} your time`
+    : `At ${time} your time`;
   el.reset.hidden = false;
 }
 setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
 
-const ordinal = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+/* "the daily board", "the Polish daily board", "the 15-second test board". */
+function whereText(id) {
+  if (isDaily(id)) return id === "daily" ? "the daily board" : `the ${dailyLanguage(id)} daily board`;
+  if (id === "year") return "the board of the text of the year";
+  return `the ${boardName(id).toLowerCase()} board`;
+}
 
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const daily = isDaily(data.board);
-  const isToday = daily && data.period === todayUtc();
+  const isToday = daily && data.period === todayUtc(Date.now() + skew);
   el.heading.textContent = daily
-    ? `${boardName(data.board)}, ${data.period}${isToday ? " (today)" : ""}`
+    ? longDate(data.period)
     : data.board === "year" ? `${boardName("year")}, ${data.period}` : boardName(data.board);
   paintReset();
-  const total = Number(data.total) || entries.length;
-  const where = daily ? `${isToday ? "today's" : "this day's"} ${dailyLanguage(data.board)} board` : data.board === "year" ? `the board of ${data.period}'s text` : `the ${boardName(data.board).toLowerCase()} board`;
-  el.summary.textContent = data.me && !friends
-    ? `You are ${ordinal(data.me.rank)} of ${total.toLocaleString("en-US")} on ${where}.`
-    : total ? `${total.toLocaleString("en-US")} ${total === 1 ? "person is" : "people are"} on ${where}.` : "";
-  if (friends) el.heading.textContent += ": you and your friends";
+  const total = friends ? entries.length : Number(data.total) || entries.length;
+  el.summary.textContent = total ? `${total.toLocaleString("en-US")} ${total === 1 ? "person" : "people"}` : "";
 
   const me = myHandle();
-  if (signedIn()) {
-    const m = data.me;
-    el.me.hidden = false;
-    /* Your best, the way to the next place, and the share of the board
-       you are faster than. */
-    let next = "";
-    if (m && m.rank > 1) {
-      const above = entries.find((x) => x.rank === m.rank - 1);
-      if (above) next = ` ${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}.`;
-    }
-    const beat = m && total > 1 ? Math.round(((total - m.rank) / (total - 1)) * 100) : null;
-    el.me.textContent = m
-      ? `Your best here: ${preciseText(m.wpm, UNIT)} at ${fmt1(m.acc)}% accuracy, ${ordinal(m.rank)}${friends ? " among your friends" : ""}.${next}${beat != null && !friends ? ` Faster than ${beat}% of the others on this board.` : ""}`
-      : (daily && !isToday ? "You have no entry on this day's board." : "You are not on this board yet.");
-  } else {
-    el.me.hidden = true;
-  }
-
-  /* The first three on a small podium, everyone from fourth in the
-     table. The table keeps all of them for a screen reader, which hears
-     the board in order; the podium is drawn for the eye. */
-  el.podium.innerHTML = "";
-  for (const e of entries.slice(0, 3)) {
-    const li = document.createElement("li");
-    li.className = `lb__step lb__step--${e.rank}`;
-    li.setAttribute("aria-hidden", "true");
-    li.innerHTML = `<span class="lb__step-rank">${ordinal(e.rank)}</span><span class="lb__step-who"></span><span class="lb__step-wpm">${preciseText(e.wpm, UNIT)}</span><span class="lb__step-acc">${fmt1(e.acc)}%</span>`;
-    li.querySelector(".lb__step-who").textContent = e.handle;
-    el.podium.appendChild(li);
-  }
-  el.podium.hidden = entries.length < 3;
   el.rows.textContent = "";
   for (const e of entries) el.rows.appendChild(row(e, me));
-  paintPin(data.me);
   el.empty.hidden = entries.length > 0;
   el.empty.textContent = friends
-    ? "Nobody you follow, who follows you back, is on this board yet."
+    ? "None of your friends is on this board yet."
     : daily && !isToday
       ? "Nobody is on this day's board."
-      : "Nobody is on this board yet. Be the first: play a ranked run and submit it.";
+      : "Nobody is on this board yet.";
+  paintMe(data, entries, total, daily && !isToday);
   el.boardBox.hidden = false;
 }
 
+/* Your own row, pinned at the bottom: your place, the way to the next
+   one, and your speed. Not on the board, one plain line says so. */
+function paintMe(data, entries, total, earlier) {
+  el.me.textContent = "";
+  el.me.hidden = !signedIn();
+  if (!signedIn()) return;
+  const m = data.me;
+  if (!m) {
+    const p = document.createElement("p");
+    p.className = "lb__me-none";
+    p.textContent = earlier ? "You have no entry on this day's board." : "You are not on this board yet.";
+    el.me.appendChild(p);
+    return;
+  }
+  const above = m.rank > 1 ? entries.find((x) => x.rank === m.rank - 1) : null;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "lb__me-row";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.innerHTML = `<span class="lb__rank"><span class="lb__n"></span><span class="lb__disc" aria-hidden="true"></span></span><span class="lb__me-who"><span class="lb__me-name">You</span><span class="lb__me-sub"></span></span><span class="lb__num lb__wpm"></span>`;
+  b.querySelector(".lb__n").textContent = String(m.rank);
+  b.querySelector(".lb__disc").textContent = initial(m.handle);
+  b.querySelector(".lb__me-sub").textContent = above
+    ? `${preciseText(Math.max(0, above.wpm - m.wpm), UNIT)} to ${ordinal(m.rank - 1)}`
+    : `${fmt1(m.acc)}% accuracy`;
+  b.querySelector(".lb__wpm").textContent = preciseValue(m.wpm, UNIT);
+  b.addEventListener("click", () => openEntry(m, total));
+  el.me.appendChild(b);
+}
+
+/* The disc that stands for a person until pictures exist (P4): the
+   first letter of the handle. */
+const initial = (handle) => Array.from(String(handle || "?"))[0].toUpperCase();
+
 function cell(text, cls) {
   const td = document.createElement("td");
+  td.setAttribute("role", "cell");
   if (cls) td.className = cls;
-  td.textContent = text;
+  if (text != null) td.textContent = text;
   return td;
 }
 
-function button(label, cls, onClick) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = `btn btn--small btn--ghost ${cls}`;
-  b.textContent = label;
-  b.addEventListener("click", onClick);
-  return b;
+function span(cls, text) {
+  const s = document.createElement("span");
+  s.className = cls;
+  s.textContent = text;
+  return s;
 }
 
 function row(e, me) {
   const tr = document.createElement("tr");
+  tr.setAttribute("role", "row");
   tr.dataset.handle = e.handle;
   tr.dataset.rank = String(e.rank);
   const mine = me && e.handle === me;
   if (mine) tr.classList.add("is-me");
 
-  tr.appendChild(cell(String(e.rank), "lb__rank"));
-  const who = document.createElement("td");
-  who.className = "lb__who";
-  /* A handle links to its owner's public profile only when they chose
-     to have one; otherwise it is plain text, and nothing tells a
-     visitor whether a profile exists. */
-  if (e.public) {
-    const a = document.createElement("a");
-    a.href = `/u/${encodeURIComponent(e.handle)}`;
-    a.textContent = e.handle;
-    who.appendChild(a);
-  } else {
-    who.appendChild(document.createTextNode(e.handle));
-  }
-  if (mine) {
-    const you = document.createElement("span");
-    you.className = "lb__you";
-    you.textContent = " (you)";
-    who.appendChild(you);
-  }
-  tr.appendChild(who);
-  tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
-  tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
-  tr.appendChild(cell(`${Math.round(Number(e.consistency) || 0)}%`, "lb__num lb__wide"));
-  tr.appendChild(cell(fmtDate(e.at), "lb__wide"));
+  /* The first three are plain rows; their number sits on a medal's
+     color (P5). */
+  const rank = cell(null, "lb__rank");
+  rank.appendChild(span(e.rank <= 3 ? `lb__n lb__medal lb__medal--${e.rank}` : "lb__n", String(e.rank)));
+  const disc = span("lb__disc", initial(e.handle));
+  disc.setAttribute("aria-hidden", "true");
+  rank.appendChild(disc);
+  tr.appendChild(rank);
 
-  const act = document.createElement("td");
-  act.className = "lb__actions";
+  /* The handle is the row's one control: it opens the sheet, and its
+     target is the whole row. */
+  const who = cell(null, "lb__who");
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "lb__open";
+  open.setAttribute("aria-haspopup", "dialog");
+  open.textContent = e.handle;
+  open.addEventListener("click", () => openEntry(e));
+  who.appendChild(open);
+  if (mine) who.appendChild(span("lb__you", " (you)"));
+  tr.appendChild(who);
+
+  tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
+  const acc = cell(null, "lb__num lb__acc");
+  acc.appendChild(span("lb__acc-n", `${fmt1(e.acc)}%`));
+  acc.appendChild(span("lb__acc-word", " accuracy"));
+  tr.appendChild(acc);
+  tr.appendChild(cell(`${Math.round(Number(e.consistency) || 0)}%`, "lb__num lb__wide"));
+  tr.appendChild(cell(longDate(e.at), "lb__wide lb__when"));
   /* Every entry was measured by the service from its keystrokes. */
-  const v = document.createElement("span");
-  v.className = "lb__verified";
-  v.title = "Verified: the account service replayed this run's keystrokes and measured it.";
-  v.textContent = "Verified";
-  act.appendChild(v);
-  if (e.proof) act.appendChild(button("Watch", "lb__watch", (ev) => watch(e, ev.currentTarget)));
-  if (signedIn() && !mine) {
-    act.appendChild(button("Report", "lb__report", () => report(e)));
-    act.appendChild(button("Block", "lb__block", () => block(e)));
-  }
-  tr.appendChild(act);
+  const v = cell(null, "lb__wide lb__verified");
+  const check = document.querySelector(".lb-entry__verified .icon");
+  if (check) v.appendChild(check.cloneNode(true));
+  v.appendChild(span("visually-hidden", "Replayed by the server"));
+  tr.appendChild(v);
   return tr;
+}
+
+/* ── A row's sheet ─────────────────────────────────────────────── */
+function note(text) {
+  sheet.note.textContent = text || "";
+  sheet.note.hidden = !text;
+}
+
+function paintFollow() {
+  const on = !!(following && shown && following.has(shown.handle));
+  sheet.follow.textContent = on ? "Following" : "Follow";
+  sheet.follow.setAttribute("aria-pressed", String(on));
+}
+
+/* The people this person follows, asked for once, when a sheet first
+   needs to say Follow or Following. */
+async function loadFollowing() {
+  if (following || !signedIn()) return;
+  try {
+    if (!social) social = await import("../net/social-api.js");
+    const f = await social.getFriends();
+    following = new Set((f && Array.isArray(f.following) ? f.following : []).map((x) => x.handle));
+  } catch {
+    following = null;
+  }
+  paintFollow();
+}
+
+function openEntry(e, total) {
+  if (!current || !el.entry || typeof el.entry.showModal !== "function") return;
+  shown = e;
+  const mine = e.handle === myHandle();
+  const n = Number(total) || Number(current.total) || 0;
+  sheet.disc.textContent = initial(e.handle);
+  sheet.title.textContent = mine ? `${e.handle} (you)` : e.handle;
+  sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${whereText(current.board)}`;
+  sheet.speed.textContent = preciseValue(e.wpm, UNIT);
+  sheet.acc.textContent = `${fmt1(e.acc)}%`;
+  sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
+  sheet.date.textContent = longDate(e.at);
+  /* For your own entry: the share of the board you are faster than. */
+  const beat = mine && !friends && n > 1 ? Math.round(((n - e.rank) / (n - 1)) * 100) : null;
+  sheet.beatRow.hidden = beat == null;
+  sheet.beat.textContent = beat == null ? "" : `${beat}% of this board`;
+  sheet.watch.hidden = !e.proof;
+  sheet.watch.disabled = false;
+  sheet.watch.querySelector("span").textContent = "Watch";
+  sheet.follow.hidden = mine;
+  sheet.follow.disabled = false;
+  paintFollow();
+  /* A handle leads to its owner's public profile only when they chose
+     to have one; otherwise nothing says whether a profile exists. */
+  sheet.profile.hidden = !e.public;
+  sheet.profile.href = `/u/${encodeURIComponent(e.handle)}`;
+  sheet.report.hidden = sheet.block.hidden = !signedIn() || mine;
+  sheet.more.hidden = sheet.profile.hidden && sheet.report.hidden;
+  note("");
+  el.entry.showModal();
+  if (!mine) loadFollowing();
+}
+
+function closeEntry() {
+  if (el.entry.open) el.entry.close();
+}
+
+/* Follow, or stop following. Signed out, Follow leads to Sign in (P3).
+   Nobody is told when they are followed. */
+async function follow() {
+  const e = shown;
+  if (!e) return;
+  if (!signedIn()) { location.assign(SIGN_IN); return; }
+  sheet.follow.disabled = true;
+  try {
+    if (!social) social = await import("../net/social-api.js");
+    if (!following) following = new Set();
+    if (following.has(e.handle)) { await social.unfollowHandle(e.handle); following.delete(e.handle); }
+    else { await social.followHandle(e.handle); following.add(e.handle); }
+    note("");
+  } catch (err) {
+    note(errorText(err));
+  }
+  sheet.follow.disabled = false;
+  paintFollow();
 }
 
 /* Watch: fetch the proof and open it on /r/, built the way a shared run
    is (lb/boards.js watchUrl), so the /r/ page plays it with nothing
    new. The proof is public, which is why it may go in a link. */
-async function watch(e, btn) {
-  if (!current) return;
-  btn.disabled = true;
-  btn.textContent = "Opening…";
+async function watch() {
+  const e = shown;
+  if (!current || !e) return;
+  const label = sheet.watch.querySelector("span");
+  sheet.watch.disabled = true;
+  label.textContent = "Opening…";
   try {
     const lb = await loadApi();
     const proof = await lb.getProof(current.board, e.handle, current.period);
     const url = await watchUrl(proof, location.origin);
-    btn.dataset.url = url;
+    sheet.watch.dataset.url = url;
     location.assign(url);
   } catch (err) {
-    say(errorText(err));
-    btn.disabled = false;
-    btn.textContent = "Watch";
+    note(errorText(err));
+    sheet.watch.disabled = false;
+    label.textContent = "Watch";
   }
 }
 
-function report(e) {
-  if (!current || !el.report || typeof el.report.showModal !== "function") return;
+function report() {
+  const e = shown;
+  if (!current || !e || !el.report || typeof el.report.showModal !== "function") return;
+  closeEntry();
   const period = current.period;
   const boardId = current.board;
-  el.reportWho.textContent = `${e.handle}, rank ${e.rank}, ${preciseText(e.wpm, UNIT)} on the ${boardName(boardId).toLowerCase()} board.`;
+  el.reportWho.textContent = `${e.handle}, ${ordinal(e.rank)}, ${preciseText(e.wpm, UNIT)} on ${whereText(boardId)}.`;
   const form = el.report.querySelector("form");
   form.reset();
   el.report.returnValue = "";
@@ -340,7 +470,10 @@ function report(e) {
   el.report.showModal();
 }
 
-async function block(e) {
+async function block() {
+  const e = shown;
+  if (!e) return;
+  closeEntry();
   const ok = await confirmModal({
     title: `Block ${e.handle}?`,
     message: "Their entries disappear from every board you look at, and any follow between you ends, both ways. They are not told. Your entries stay where they are.",
@@ -351,7 +484,7 @@ async function block(e) {
   try {
     const lb = await loadApi();
     await lb.blockHandle(e.handle);
-    say(`${e.handle} is blocked.`);
+    if (following) following.delete(e.handle);
     await load();
     say(`${e.handle} is blocked.`);
   } catch (err) {
@@ -379,68 +512,55 @@ async function removeMine() {
   }
 }
 
-/* Your row, pinned to the bottom of the window while it is off screen. */
-let pinObserver = null;
-function paintPin(m) {
-  if (pinObserver) { pinObserver.disconnect(); pinObserver = null; }
-  el.pin.hidden = true;
-  if (!m || friends) return;
-  el.pinText.textContent = `You: ${ordinal(m.rank)}, ${preciseText(m.wpm, UNIT)}`;
-  const tr = el.rows.querySelector("tr.is-me");
-  if (!tr) { el.pin.hidden = false; el.pinShow.hidden = true; return; }
-  el.pinShow.hidden = false;
-  if (typeof IntersectionObserver !== "function") return;
-  pinObserver = new IntersectionObserver(([x]) => { el.pin.hidden = x.isIntersecting; }, { threshold: 0.5 });
-  pinObserver.observe(tr);
-}
-
 function wire() {
-  el.pinShow.addEventListener("click", () => {
-    const tr = el.rows.querySelector("tr.is-me");
-    if (!tr) return;
-    tr.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    const link = tr.querySelector("a, button");
-    if (link) link.focus({ preventScroll: true });
-  });
-  el.lang.addEventListener("change", () => {
-    try { localStorage.setItem(LANG_KEY, el.lang.value); } catch {}
-    board = dailyBoardFor(el.lang.value);
-    writeAddress();
-    paintControls();
-    if (signedIn() || asked) load();
-  });
-  el.yesterday.addEventListener("click", () => {
-    day = todayUtc(Date.now() + skew - 86400000);
-    writeAddress();
-    paintControls();
-    if (signedIn() || asked) load();
-  });
   for (const b of el.tabs) {
     b.addEventListener("click", () => {
       if (b.dataset.board === board || (b.dataset.board === "daily" && isDaily(board))) return;
       board = b.dataset.board;
       /* Daily opens the language last chosen here. */
       if (board === "daily") { let l = null; try { l = localStorage.getItem(LANG_KEY); } catch {} board = dailyBoardFor(l); }
-      writeAddress();
-      paintControls();
-      if (signedIn() || asked) load();
+      go();
     });
   }
+  el.lang.addEventListener("change", () => {
+    try { localStorage.setItem(LANG_KEY, el.lang.value); } catch {}
+    board = dailyBoardFor(el.lang.value);
+    go();
+  });
+  /* The day before the one shown (from today, yesterday), the day
+     after, today, and any day from the heading's date picker. */
+  const shownDay = () => day || todayUtc(Date.now() + skew);
+  el.yesterday.addEventListener("click", () => {
+    day = validDay(todayUtc(Date.parse(`${shownDay()}T12:00:00Z`) - DAY_MS)) || day;
+    go();
+  });
+  el.next.addEventListener("click", () => {
+    if (!day) return;
+    day = validDay(todayUtc(Date.parse(`${day}T12:00:00Z`) + DAY_MS));
+    go();
+  });
   el.today.addEventListener("click", () => {
     day = null;
-    writeAddress();
-    paintControls();
-    if (signedIn() || asked) load();
+    go();
+    el.yesterday.focus();
   });
   el.date.addEventListener("change", () => {
-    const v = validDay(el.date.value);
-    day = v;
-    writeAddress();
-    paintControls();
-    if (signedIn() || asked) load();
+    day = validDay(el.date.value);
+    go();
   });
-  el.friends.addEventListener("change", () => {
-    friends = el.friends.checked && signedIn();
+  el.date.addEventListener("click", () => {
+    try { if (typeof el.date.showPicker === "function") el.date.showPicker(); } catch {}
+  });
+  el.everyone.addEventListener("click", () => {
+    if (!friends) return;
+    friends = false;
+    paintControls();
+    load();
+  });
+  el.friends.addEventListener("click", () => {
+    if (friends || !signedIn()) return;
+    friends = true;
+    paintControls();
     load();
   });
   el.show.addEventListener("click", () => {
@@ -449,6 +569,13 @@ function wire() {
     load();
   });
   el.remove.addEventListener("click", removeMine);
+  sheet.close.addEventListener("click", closeEntry);
+  /* A press on the dimmed page behind closes the sheet. */
+  el.entry.addEventListener("click", (ev) => { if (ev.target === el.entry) closeEntry(); });
+  sheet.watch.addEventListener("click", watch);
+  sheet.follow.addEventListener("click", follow);
+  sheet.report.addEventListener("click", report);
+  sheet.block.addEventListener("click", block);
 }
 
 async function boot() {
@@ -471,7 +598,9 @@ async function boot() {
       // The same person confirmed again (a background check) is not a change.
       if (myHandle() === who) return;
       who = myHandle();
+      following = null;
       if (!signedIn()) friends = false;
+      closeEntry();
       paintControls();
       if (signedIn() || asked) load();
       else el.boardBox.hidden = true;
