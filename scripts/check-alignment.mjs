@@ -220,12 +220,12 @@ const PAGES = [
       { side: "center", items: [COL, ["the head", ".page-title", "box"]] },
     ] })),
   { name: "contact", url: "/contact/", checks: () => [
-    { side: "left", items: [["the head", ".page__head", "box"], ["the form", ".contact", "box"], ["the question", ".contact__legend", "text"]] },
-    { side: "right", items: [["the head", ".page__head", "box"], ["the form", ".contact", "box"]] },
-    { side: "center", items: [COL, ["the head", ".page__head", "box"]] }] },
+    { side: "left", items: [["the head", ".page-title", "box"], ["the form", ".contact", "box"], ["the title", ".page-title__heading", "text"], ["the question", ".contact__legend", "text"]] },
+    { side: "right", items: [["the head", ".page-title", "box"], ["the form", ".contact", "box"]] },
+    { side: "center", items: [COL, ["the head", ".page-title", "box"]] }] },
   { name: "search", url: "/search/", checks: () => [
-    { side: "left", items: [["the head", ".page__head", "box"], ["the search", ".search-page", "box"], ["the field", ".search-page__field", "box"]] },
-    { side: "right", items: [["the head", ".page__head", "box"], ["the search", ".search-page", "box"]] }] },
+    { side: "left", items: [["the head", ".page-title", "box"], ["the search", ".search-page", "box"], ["the field", ".search-page__field", "box"]] },
+    { side: "right", items: [["the head", ".page-title", "box"], ["the search", ".search-page", "box"]] }] },
   /* Full-column pages: the head's hairline and the content on the column. */
   ...[["custom", ".custom-form", "box"]].map(([n, sel, kind]) => ({
     name: n, url: `/${n}/`,

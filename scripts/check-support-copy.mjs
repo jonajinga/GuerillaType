@@ -17,8 +17,10 @@
         library's texts are left out: a book, a speech, a song or a
         quote may speak of money.
      C. The pages that say so say so: the terms, the guide's About this
-        site, and the contact page, whose line says the best support is
-        feedback.
+        site (whose line says the best support is feedback), and Why
+        contribute. The contact page's opening line went in the quiet
+        sweep (plans/quiet.md, section 7, stream G): the page opens on
+        its question.
      D. The license: the license page dedicates the site's own
         words to the public domain under CC0 1.0 and links the legal
         code; the repository's LICENSE is the CC0 1.0 legal code;
@@ -136,7 +138,6 @@ const say = (route, sentence) => {
 say("/terms/", "Every feature is free for every visitor. The site takes no payments of any kind.");
 say("/guide/", "Free, with no payments of any kind. Every feature is there for every visitor, and there is no advertising.");
 say("/guide/", "The best support is feedback.");
-say("/contact/", "The site is free, and the best way to support it is feedback: tell me what works, what does not, and what you would like to type.");
 say("/why-contribute/", "Nothing is held back, and there are no payments of any kind.");
 
 console.log("\nD. the license");

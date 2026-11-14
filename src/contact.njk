@@ -21,8 +21,8 @@ pageSlug: contact
   Field names are the ones the old forms sent, so the messages read the
   same in the inbox.
 #}
-<header class="page__head contact__head">
-  <h1>Get in touch</h1>
+<header class="page-title contact__head">
+  <h1 class="page-title__heading">Get in touch</h1>
 </header>
 
 <form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate>
@@ -33,31 +33,27 @@ pageSlug: contact
   <input type="hidden" name="redirect" value="https://guerillatype.com/contact-thanks/">
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-  {#- The owner's decision of 8 November 2026: no payments of any kind,
-      and the best support is feedback. Under the title, not in it: a
-      page's heading holds its title alone. -#}
-  <p class="contact__lede">The site is free, and the best way to support it is feedback: tell me what works, what does not, and what you would like to type.</p>
+  {#- The topics, as the grouped list (plans/quiet.md, section 7, stream
+      G): each row a label around its radio, so a press anywhere on it
+      chooses. Three groups, in the order they always had: something to
+      fix, something to add, and a note. -#}
   <fieldset class="contact__choices">
     <legend class="contact__legend">What would you like to do?</legend>
-    {% set choices = [
-      ["problem", "Report a problem", "Something broke or looks wrong."],
-      ["idea", "Suggest an idea", "A feature or a change you would like."],
-      ["test", "Give feedback on a test", "How a test went, and what to change."],
-      ["type", "Suggest something to type", "A quote, poem, idiom, parable, short story, speech, book or drill."],
-      ["game", "Suggest a game", "A typing game you would play."],
-      ["review", "Leave a review", "What you think of the site."],
-      ["thanks", "Say thank you", "A short note."],
-      ["question", "Ask a question", "Something the guide does not answer."],
-      ["other", "Something else", "Anything at all."]
+    {% set groups = [
+      [["problem", "Report a problem"], ["idea", "Suggest an idea"], ["test", "Give feedback on a test"]],
+      [["type", "Suggest something to type"], ["game", "Suggest a game"]],
+      [["review", "Leave a review"], ["thanks", "Say thank you"], ["question", "Ask a question"], ["other", "Something else"]]
     ] %}
-    <div class="contact__grid">
-      {% for c in choices %}
-      <label class="contact__choice">
-        <input type="radio" name="about" value="{{ c[0] }}">
-        <span class="contact__choice-title">{{ c[1] }}</span>
-        <span class="contact__choice-desc">{{ c[2] }}</span>
-      </label>
-      {% endfor %}
+    <div class="glist contact__list">
+      {%- for g in groups %}
+      <div class="glist__group">
+        <div class="glist__rows">
+          {%- for c in g %}
+          <label class="glist__row contact__choice"><span class="glist__label contact__choice-title">{{ c[1] }}</span><input type="radio" name="about" value="{{ c[0] }}"></label>
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
     </div>
   </fieldset>
 
