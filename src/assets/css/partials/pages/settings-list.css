@@ -229,7 +229,7 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 .hl-preview{margin:0;padding-block:6px}
 /* What settings.css gave every span of the older row. */
 .settings__row.glist__row > .glist__chevron{flex:none}
-.settings-section__head h2:focus-visible{outline:none}
+.settings-section h2[tabindex="-1"]:focus-visible{outline:none}
 /* A status line goes with its row when a search hides the row. */
 [data-settings-hidden] + .settings-note{display:none}
 .settings-changed.glist__row{gap:var(--space-3)}

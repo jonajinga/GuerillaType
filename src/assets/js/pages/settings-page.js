@@ -792,6 +792,13 @@ export function mountSettingsPage({ signal } = {}) {
   const themeWatch = new MutationObserver(queue);
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (signal) signal.addEventListener("abort", () => themeWatch.disconnect());
+  /* Signing in or out changes the Account row's value. */
+  const signedOut = document.getElementById("account-signed-out");
+  if (signedOut) {
+    const accountWatch = new MutationObserver(queue);
+    accountWatch.observe(signedOut, { attributes: true, attributeFilter: ["hidden"] });
+    if (signal) signal.addEventListener("abort", () => accountWatch.disconnect());
+  }
 
   return { refresh, reveal, items, settle: () => settle() };
 }
