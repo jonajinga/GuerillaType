@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 31: leaderboards (2026-11-14)
+
+- Leaderboards keep each board for this week, this month, this season and all time, and a board opens on this week. Arrows beside the window's name go back to the ones that have closed.
+- Every ranked test has a board in each language, and each keyboard layout has its own board. An entry shows the layout its typist had chosen.
+- The test, the window, the language, the layout and who is shown are chosen in one Filters sheet.
+- Press your own row at the bottom of a board to see the five places above yours and the five below.
+- Many more ranked runs, in four groups: 15, 30 and 60 seconds, and 2, 5 and 10 minutes; 10, 25, 50, 100, 200 and 500 words; short, medium and long quotes, the Daily, a new Weekly challenge from a book in the library, and the Text of the year; 60 seconds with punctuation and numbers, and 60 seconds of each code list.
+- A ranked run needs 95% accuracy or better, and its speed counts only correct characters.
+- On a ranked run's card, Submit comes first and becomes See the board once the server has answered.
+- After any run with a ranked run's setup, the card says how many people on that board you were faster than. Your speed stays in your browser.
+
 ## Fixes (2026-11-14)
 
 - On Training, the keyboard map no longer jumps down while your letters load.
