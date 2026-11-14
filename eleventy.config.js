@@ -298,9 +298,9 @@ const PAGE_CSS_RULES = [
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
   [/^\/read\/$/, "read"],
-  [/^\/(404\.html|s\/)$/, "notfound"],
+  [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
-  [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r|sw-reset)\/$/, ""],
+  [/^\/(privacy|terms|sitemap|search|offline|why-contribute|r)\/$/, ""],
 ];
 export function pageCssFor(url) {
   const u = String(url || "");
