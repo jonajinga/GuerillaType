@@ -387,6 +387,10 @@ chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})
 /* Clear all marks says it clears read marks, and does. */
 await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
 await p.goto(B + "/poetry/", { waitUntil: "load" });
+/* Clear all marks is in the list's Filters sheet (plans/quiet.md,
+   section 7, answer 4), which closes as the confirmation opens. */
+await p.click("[data-lc-open]");
+await p.waitForSelector("[data-lc-sheet][open] #corpus-clear-marks:not([hidden])", { timeout: 8000 });
 await p.click("#corpus-clear-marks");
 await p.waitForSelector("dialog[open], [role=dialog]:not([hidden])", { timeout: 5000 });
 const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]:not([hidden])"); return d ? d.textContent : ""; });

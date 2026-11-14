@@ -380,6 +380,11 @@ export function mountListControls(opts) {
     sheet.addEventListener("click", (e) => {
       if (e.target === sheet || e.target.closest("[data-lc-close]")) closeSheet();
     });
+    /* What a page keeps in the sheet (Clear all marks, a link) closes it
+       first, so a confirmation never opens over the sheet. */
+    sheet.addEventListener("click", (e) => {
+      if (e.target.closest(".lc-sheet__more button") && sheet.open) { returnFocus = false; sheet.close(); }
+    }, true);
     /* The sheet is the box that moves (components/sheet.css). */
     swipeToClose(sheet, closeSheet);
   }
