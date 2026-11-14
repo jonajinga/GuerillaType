@@ -1,7 +1,7 @@
 {
   "opens": "the theme picker of Settings",
   "page": "/settings/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 11, "first": 30, "screens": 9.7, "depth": 2, "layers": 0 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 11, "first": 62, "screens": 4.9, "depth": 2, "layers": 0 }

@@ -1,6 +1,6 @@
 {
   "page": "/reviews/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 30, "first": 9, "screens": 1.4, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 29, "first": 7, "screens": 1.3 }

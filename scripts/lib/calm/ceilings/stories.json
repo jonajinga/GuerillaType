@@ -1,6 +1,6 @@
 {
   "page": "/stories/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 22, "first": 17, "screens": 23.2, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 21, "first": 18, "screens": 16.6 }

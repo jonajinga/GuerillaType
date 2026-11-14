@@ -1,6 +1,6 @@
 {
   "page": "/privacy/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 19, "first": 8, "screens": 10.8, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 41, "first": 14, "screens": 6.9 }

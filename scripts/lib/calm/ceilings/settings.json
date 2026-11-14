@@ -1,6 +1,6 @@
 {
   "page": "/settings/",
-  "final": false,
+  "final": true,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 44, "first": 18, "screens": 1.4, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 120, "first": 30, "screens": 1.9 }
