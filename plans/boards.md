@@ -67,6 +67,13 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
 
+## Release 34 (owner, 14 November)
+
+- **Raises.** /menu/library/ and the header's Library panel are raised by exactly what the Shelves row adds, in both builds, and nothing else. check-menu-coverage holds Library at 16 links, its top group of two rows (Today and Shelves), and the panels' total at 41, or 48 with accounts on.
+- **The shelves.** The nine of the report are kept: Mysteries, Horror, Adventure, Comedy and satire, Travel, The sea; Under 15 minutes, 15 to 30 minutes; The ancient world.
+- **Science fiction.** A tenth shelf in Themes: every book tagged Science Fiction, and the stories of a collection with that theme alone, H. G. Wells's included (all 49). Its count is computed.
+- **header-panels.** The gate expects Your collections in You's panel, before Settings.
+
 ## Release 35, Social (https://claude.ai/artifact/V74BKMdoBjM4nZXYwvjaUw)
 
 - **R1, A.** The inbox is the first row on You, with its count.

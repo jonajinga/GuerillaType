@@ -52,6 +52,10 @@ export const PAGES = [
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */
   { slug: "today", url: "/today/", builds: BOTH },
+  /* The themed shelves (release 34): the list of shelves, and one shelf,
+     the largest, as a list page. */
+  { slug: "shelves", url: "/shelves/", builds: BOTH },
+  { slug: "shelf", url: "/shelves/mysteries/", builds: BOTH },
   { slug: "library", url: "/library/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },
