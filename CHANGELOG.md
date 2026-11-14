@@ -57,6 +57,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - You can follow someone from their profile or from a run of theirs you watch. If you are signed out, Follow takes you to Sign in.
 - Your email address is no longer shown on the account page.
 
+### Dictation, Endurance, Games, your texts and the guide
+
+- Dictation, Endurance, Games and Your texts open on their controls, as a short list. How each one works is now in the guide, one tap away on the information button.
+- Endurance shows your best for each length beside it.
+- The guide's contents is easier to use: every row is a full-size target, the list shows the sections and opens the headings of the one you are reading, and links into the guide land before the page has finished loading.
+- Long paragraphs in the guide are split into shorter ones.
+- The reset page says what it does in plain words.
+
 ### Compete
 
 - The leaderboards are quieter: one plain row per typist with accuracy under the name, medal colors on the top three, and your own row pinned at the bottom. Tap a row for the run's details and Watch, Follow, Report and Block. Nothing is hidden on a phone.
