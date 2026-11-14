@@ -4,5 +4,9 @@
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 13, "screens": 1.4, "tabs": 4 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 21, "screens": 1.7 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 63, "first": 14, "screens": 1.4, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 81, "first": 22, "screens": 1.7 }
   }
 }
