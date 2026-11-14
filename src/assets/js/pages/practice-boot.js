@@ -3728,8 +3728,11 @@ async function presentResults(result, replayWrite) {
   // Everything above has already been persisted; skipping the card
   // loses nothing. autoAdvance() returns false when there is nothing
   // to advance to (end of a text, the last lesson or challenge), and
-  // the card shows exactly as it would with the switch off.
-  if (result._autoAdvance) {
+  // the card shows exactly as it would with the switch off. A break
+  // reminder that fell due in this run keeps the card (engine/breaks.js),
+  // since the card is where it waits.
+  countBreak(result);
+  if (result._autoAdvance && !result._breakDue) {
     autoAdvance(result)
       .then((done) => { if (!done) renderResults(result); })
       .catch((err) => { console.warn("[auto-advance]", err); renderResults(result); });
@@ -4801,6 +4804,15 @@ function slowKeysOfRun() {
   return { keys, meanMs: Math.round(meanMs) };
 }
 
+/* A break reminder that fell due during this run waits for its end, as
+   a row of the card (engine/breaks.js). Each run is counted once, even
+   when its card is drawn again. */
+function countBreak(r) {
+  if (!r || r._breakCounted) return;
+  r._breakCounted = true;
+  r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms);
+}
+
 function renderResults(r) {
   dropResultsReplay();
   // "Keys that slowed you down" comes from this run's own keys
@@ -4863,10 +4875,7 @@ function renderResults(r) {
      saved (engine/daily-goal.js): the card is drawn after the save, so
      today's count already holds this run. */
   const goal = r.failed || r._notSaved ? null : goalToday();
-  /* A break reminder that fell due during this run waits for its end,
-     as a row of the card (engine/breaks.js). Counted once per run, even
-     when the card is drawn again. */
-  if (!r._breakCounted) { r._breakCounted = true; r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms); }
+  countBreak(r);
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -6587,7 +6596,8 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted"]);
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */
   start: (change) => applyChoice(change),
