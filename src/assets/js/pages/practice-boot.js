@@ -2485,16 +2485,16 @@ function lettersCaption() {
   const L = state._letters;
   if (!L) return [];
   const rows = Letters.letterRows(L.rec, L.order, L.target);
-  const focus = rows.find((r) => r.state === "focus");
   const next = Letters.nextLetter(L.rec, L.order);
-  const fs = focus ? (focus.conf == null ? `not enough presses yet` : `${sp(focus.wpm)}, ${Math.round(focus.acc)}%`) : "";
   const rule = next
     ? `The next letter unlocks when every unlocked letter reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
     : `Every letter is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+  /* One line (the quiet sweep): the letters, the focus underlined among
+     them. The rule is said to a screen reader; the guide and the
+     results card give it, and the card each letter's speed. */
   return [
     ["tt-letters", `${lettersStrip(rows)}<span class="sr-only">${htmlEscape(lettersSaid(rows))}</span>`],
-    ["tt-letters-focus", focus ? `<span aria-hidden="true">Focus: <strong class="tt-letters__focus">${htmlEscape(focus.ch)}</strong> (${htmlEscape(fs)})</span>` : ""],
-    ["tt-letters-rule", htmlEscape(rule)],
+    ["tt-letters-rule sr-only", htmlEscape(rule)],
     ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k." : ""],
   ];
 }
@@ -4270,7 +4270,7 @@ function captionParts() {
     if (g.acc) goal.push(`${g.acc}% accuracy`);
     return [
       ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
-      ["tt-attribution__source", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
+      ["tt-attribution__source tt-challenge-rules", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
     ];
   }
   const lesson = state.lessonId != null ? state._lesson : null;
@@ -4278,7 +4278,7 @@ function captionParts() {
     const keys = lesson.keys ? [...lesson.keys] : [];
     return [
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
-      ["tt-lesson-rule", `Pass with ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster.`],
+      ["tt-lesson-rule", `Pass at ${sp(PASS_WPM)} and ${PASS_ACC}% accuracy.`],
     ];
   }
   if (state.mode === "book") {

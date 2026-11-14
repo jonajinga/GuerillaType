@@ -73,7 +73,7 @@ export function runGame(game) {
   if (!root || !data.modes) return;
   const el = {
     start: $("gx-start"), arena: $("gx-arena"), end: $("gx-end"),
-    modes: root.querySelectorAll("[data-gx-mode]"), modeLine: $("gx-mode-line"), best: $("gx-best"),
+    modes: root.querySelectorAll("[data-gx-mode]"), modeLine: $("gx-mode-line"),
     startBtn: $("game-start"), pauseBtn: $("game-pause"), stats: $("gx-stats"), hudBest: $("gx-hud-best"),
     stage: $("gx-stage"), line: $("gx-line"), typed: $("gx-typed"), input: $("game-input"),
     pauseMenu: $("gx-pause-menu"), resumeBtn: $("gx-resume"), restartBtn: $("gx-restart"), quitBtn: $("gx-quit"),
@@ -99,22 +99,26 @@ export function runGame(game) {
     const m = ((p.gameStats || {}).byMode || {})[keyOf(id)] || {};
     return { score: Number(m.highScore) || 0, streak: Number(m.bestStreak) || 0, wins: Number(m.wins) || 0, count: Number(m.bestCount) || 0 };
   }
-  function bestText(id) {
-    const b = readBest(id);
-    if (!b.score) return modeOf(id).noBest || "No personal best yet.";
-    return `Your personal best: ${game.formatScore ? game.formatScore(b.score, UNIT) : b.score.toLocaleString()}`;
-  }
+  /* Each mode's tab carries the mode and your personal best in it (the
+     quiet sweep, plans/quiet.md, section 7): the best under the name,
+     and nothing there before there is one. The line under the tabs is
+     shown only to say why a mode cannot start yet. */
+  const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
   function paintModes() {
     el.modes.forEach((b) => {
-      const on = b.dataset.gxMode === mode;
+      const id = b.dataset.gxMode;
+      const on = id === mode;
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      const block = game.modeBlocked && game.modeBlocked(b.dataset.gxMode, { readBest });
+      const block = game.modeBlocked && game.modeBlocked(id, { readBest });
       b.toggleAttribute("data-blocked", !!block);
+      const slot = b.querySelector("[data-gx-best]");
+      const score = readBest(id).score;
+      const html = score ? `<span class="visually-hidden">, personal best </span>${esc(scoreText(score))}` : "";
+      if (slot && slot.innerHTML !== html) slot.innerHTML = html;
     });
-    const m = modeOf(mode);
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
-    el.modeLine.textContent = block || (game.modeLine && game.modeLine(mode, { readBest, UNIT })) || m.line;
-    el.best.textContent = bestText(mode);
+    el.modeLine.textContent = block || "";
+    el.modeLine.hidden = !block;
     el.startBtn.disabled = !!block;
   }
   el.modes.forEach((b) => b.addEventListener("click", () => {

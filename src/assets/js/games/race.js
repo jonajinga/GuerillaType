@@ -45,11 +45,6 @@ export default {
   ],
   formatScore: (n, unit) => speedText(n, unit),
   modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. This ghost types at the speed of your fastest win." : ""),
-  modeLine: (mode, { UNIT }) => {
-    if (mode === "best") return `The ghost types at ${speedText(bestWin(), UNIT)}, your fastest win.`;
-    const m = DATA.modes.find((x) => x.id === mode);
-    return `The ghost types at ${speedText((m && m.ghost) || 60, UNIT)}.`;
-  },
   startSay: () => "Type the text. The ghost starts when you do.",
 
   async create(api, mode) {

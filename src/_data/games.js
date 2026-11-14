@@ -3,7 +3,9 @@
    per game, with its modes; `key` is the mode's place in a profile's
    gameStats.byMode, where its personal best is kept. `aliases` sends an
    old ?mode= of a retired mode to the mode that took its place
-   (notes/games-review.md). How to play is HTML. `words` marks a game
+   (notes/games-review.md). The game's `why`, each mode's `line` and the
+   game's `howto` (HTML) are How to play, in the guide (partials/guide/games.md), which
+   the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
    (games/words.js); `wins` one whose rounds can be won. */
 export default [
@@ -15,6 +17,7 @@ export default [
     words: true,
     goal: "Type the falling words before they reach the bottom.",
     hook: "Words fall from the top. Type each one before it lands.",
+    why: "It trains you to react to a word you did not expect.",
     modes: [
       { id: "classic", key: "catch-classic", label: "Classic", line: "Three lives. A word that lands costs one. It gets faster the longer you last." },
       { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch as many as you can; a word that lands breaks your combo." },
@@ -39,6 +42,7 @@ export default [
     wins: true,
     goal: "Type the text to the finish before the ghost does.",
     hook: "Race a ghost that types at a speed you choose.",
+    why: "It trains you to hold a speed for a whole passage.",
     modes: [
       { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The ghost types at 40 wpm." },
       { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The ghost types at 60 wpm." },
@@ -63,6 +67,7 @@ export default [
     wins: true,
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each tougher than the last. Type their words before they strike.",
+    why: "It trains you to stay accurate with a clock running.",
     modes: [
       { id: "normal", key: "boss-normal", label: "Normal", line: "Three hearts. Each boss strikes when its bar fills." },
       { id: "hard", key: "boss-hard", label: "Hard", line: "Three hearts, a shorter bar and longer words." },
@@ -83,6 +88,7 @@ export default [
     icon: "cloud-lightning",
     goal: "Type the falling punctuation exactly before it reaches the gutter.",
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
+    why: "It trains the punctuation keys.",
     modes: [
       { id: "mixed", key: "storm", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
       { id: "prose", key: "storm-prose", label: "Prose", line: "Quotes, brackets, citations and sentences." },

@@ -4,29 +4,25 @@
    reads in every theme; corners, borders and type are the site's. */
 
 /* ── The page: start screen and end screen ───────────────────── */
-.gx{max-width:var(--col-list);margin:0 auto;padding:var(--space-5) 0 var(--space-8)}
-.gx-start__eyebrow{margin:0 0 var(--space-4);font-size:var(--fs-200)}
-.gx-start__eyebrow a{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;color:var(--fg-2);text-decoration:none;margin-left:calc(var(--space-1) * -1)}
-.gx-start__eyebrow a:hover{color:var(--fg-0);text-decoration:underline}
-.gx-start__eyebrow .icon{width:18px;height:18px}
-.gx-start__head{display:flex;align-items:flex-start;gap:var(--space-4);margin-bottom:var(--space-5)}
-.gx-start__icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:1px solid var(--rule);border-radius:var(--radius);color:var(--fg-0)}
-.gx-start__icon .icon{width:28px;height:28px}
-.gx-start h1{font-family:var(--font-display);font-size:var(--fs-800);font-weight:var(--fw-medium);line-height:1.1;margin:0 0 var(--space-2)}
-.gx-start__goal{margin:0;font-size:var(--fs-400);color:var(--fg-1);max-width:40ch}
+.gx{max-width:var(--col-list);margin:0 auto;padding:0 0 var(--space-8)}
+/* The start screen (the quiet sweep, plans/quiet.md, section 7): the
+   page's title (components/page-title.css), then the modes and Start
+   with nothing around them. Each mode's tab is its name over your best,
+   the tabs in equal parts of the width, so five ghosts fit a phone. */
 .gx-notice{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
-.gx-start__panel{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-5);border:1px solid var(--rule);border-radius:var(--radius)}
-.gx-modes{width:auto}
-.gx-modes .tabs__btn[data-blocked]{color:var(--fg-2)}
-.gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300);min-height:1.5em}
-.gx-start__best{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.gx-start__panel{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4)}
+.gx-modes{display:flex;width:100%}
+.gx-modes .gx-mode{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:var(--space-2) 2px;min-height:52px;white-space:normal;text-align:center}
+.gx-mode__label{display:block;max-width:100%;text-wrap:balance}
+.gx-mode__best{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;opacity:.8}
+.gx-mode__best:empty{display:none}
+.gx-modes .gx-mode[data-blocked]{color:var(--fg-2)}
+.gx-modes .gx-mode[data-blocked][aria-pressed="true"]{color:var(--bg-0)}
+.gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
+.gx-start__line[hidden]{display:none}
 .gx-start__words{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
-.gx-start__go{margin-top:var(--space-2);min-height:52px;min-width:12rem;justify-content:center}
+.gx-start__go{min-height:52px;justify-content:center}
 .gx-start__go .icon{width:20px;height:20px}
-.gx-howto{margin-top:var(--space-5);border-top:1px solid var(--rule-soft);padding-top:var(--space-3)}
-.gx-howto summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:var(--fw-semibold)}
-.gx-howto ul{margin:var(--space-2) 0 0;padding-left:1.2rem;color:var(--fg-1);line-height:1.6}
-.gx-howto li + li{margin-top:var(--space-2)}
 
 .gx-end{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4));padding:var(--space-6) var(--space-5);border:1px solid var(--rule);border-radius:var(--radius);text-align:center}
 .gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3)}
@@ -117,9 +113,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 @media (max-width:479.98px){
   .gx-hud__mode,.gx-hud__best{display:none}
   .gx-stats{gap:var(--space-4);justify-content:space-around}
-  .gx-start h1{font-size:var(--fs-700)}
-  .gx-start__panel{padding:var(--space-4)}
-  .gx-start__go{width:100%}
   .gx-end{padding:var(--space-5) var(--space-4)}
   .gx-end__actions .btn{flex:1 1 100%;justify-content:center}
 }

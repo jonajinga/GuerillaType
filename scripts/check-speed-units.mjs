@@ -318,9 +318,9 @@ let sharedQuery = "";
 
   /* Lessons, challenges and games. */
   await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
-  await p.waitForFunction(() => /Pass with/.test((document.querySelector(".tt-lesson-rule") || document.body).textContent), null, { timeout: 10000 }).catch(() => {});
-  const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass with/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
-  chk(lessonRule === `Pass with 90% accuracy at ${U.speedText(18, "cps")} or faster.`, "H. a lesson's pass mark is shown in cps", lessonRule);
+  await p.waitForFunction(() => /Pass at/.test((document.querySelector(".tt-lesson-rule") || document.body).textContent), null, { timeout: 10000 }).catch(() => {});
+  const lessonRule = await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /^Pass at/.test(x.textContent.trim())); return e ? e.textContent.trim() : ""; });
+  chk(lessonRule === `Pass at ${U.speedText(18, "cps")} and 90% accuracy.`, "H. a lesson's pass mark is shown in cps", lessonRule);
   await p.goto(B + "/challenges/", { waitUntil: "load" });
   /* Each challenge is a tier of a ladder (8 November 2026): its goal is
      on the tier's mark, and the ladder's line says "the tier's speed"
@@ -337,11 +337,11 @@ let sharedQuery = "";
   chk(/^Goal: \d+\.\d cps/.test(goal), "H. a challenge's goal above its text is in cps", goal);
   await p.goto(B + "/practice/race/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  /* The games' shell (games/shell.js): each ghost's speed on its mode
-     button, and the line under the modes. */
-  const race = await p.evaluate(() => ({ flash: window.__flash, easy: document.querySelector('[data-gx-mode="easy"]').textContent.trim(), line: document.getElementById("gx-mode-line").textContent.trim() }));
+  /* The games' shell (games/shell.js): each ghost's speed on its mode's
+     tab, which carries the mode and its best (the quiet sweep). */
+  const race = await p.evaluate(() => ({ flash: window.__flash, easy: document.querySelector('[data-gx-mode="easy"] .gx-mode__label').textContent.trim(), best: document.querySelector('[data-gx-mode="easy"] [data-gx-best]').textContent.trim() }));
   chk(!race.flash.length, "E. a game: no speed shows wpm at any frame of the load", race.flash.slice(0, 3).join("; "));
-  chk(race.easy === U.speedText(40, "cps") && race.line === `The ghost types at ${U.speedText(40, "cps")}.`, "H. a game's ghost speeds are in cps", JSON.stringify(race));
+  chk(race.easy === U.speedText(40, "cps") && race.best === "", "H. a game's ghost speeds are in cps", JSON.stringify(race));
   await ctx.close();
 }
 

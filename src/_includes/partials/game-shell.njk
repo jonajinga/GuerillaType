@@ -4,24 +4,31 @@
     src/_data/games.js. `gameNotice`, when a page sets it, is a notice
     shown on the start screen. -#}
 <div class="gx" id="gx" data-game="{{ g.id }}" data-state="start">
+  {#- The start screen of the quiet sweep (plans/quiet.md, section 7,
+      stream F): the page's title with an information button, as on the
+      setup pages (Dictation, Endurance), the game's goal, then the modes
+      and Start; the tab bar's Learn leads back to the games. Each
+      mode's tab carries its name and your personal best for it, so there
+      is no line for the mode and none for the best; how to play is in
+      the guide (partials/guide/games.md), behind the information button.
+      #gx-mode-line stays for the one thing a tab cannot say: why a mode
+      cannot start yet (Typing Race's Your best, before a win). -#}
   <section class="gx-start" id="gx-start" aria-labelledby="gx-title">
-    <p class="gx-start__eyebrow"><a href="/games/">{% inlineSvg "chevron-left" %}<span>All games</span></a></p>
-    <div class="gx-start__head">
-      <span class="gx-start__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
-      <div>
-        <h1 id="gx-title">{{ g.title }}</h1>
-        <p class="gx-start__goal">{{ g.goal }}</p>
+    <header class="page-title gx-start__head">
+      <h1 class="page-title__heading" id="gx-title">{{ g.title }}</h1>
+      <div class="page-title__actions">
+        <a class="info-btn" href="/guide/#{{ g.title | slugify }}" aria-label="How to play {{ g.title }}, in the guide">{% inlineSvg "info" %}</a>
       </div>
-    </div>
+      <p class="page-title__lede gx-start__goal">{{ g.goal }}</p>
+    </header>
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
       <div class="tabs gx-modes" role="group" aria-label="Mode">
         {%- for m in g.modes %}
-        <button type="button" class="tabs__btn" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-describedby="gx-mode-line">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</button>
+        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best" data-gx-best></span></button>
         {%- endfor %}
       </div>
-      <p class="gx-start__line" id="gx-mode-line">{% if g.modes[0].ghost %}The ghost types at <span data-speed-wpm="{{ g.modes[0].ghost }}">{{ g.modes[0].ghost }} wpm</span>.{% else %}{{ g.modes[0].line }}{% endif %}</p>
-      <p class="gx-start__best" id="gx-best" aria-live="polite">No personal best yet.</p>
+      <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
       {%- if g.words %}
       {#- Which language the words are in, when it is not English or the
           person's list could not serve this game (games/words.js). #}
@@ -29,15 +36,6 @@
       {%- endif %}
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
     </div>
-    <details class="gx-howto">
-      <summary>How to play</summary>
-      <ul>
-        {%- for h in g.howto %}
-        <li>{{ h | safe }}</li>
-        {%- endfor %}
-        <li>Press <kbd>Escape</kbd> or Pause to stop. Leaving the page, switching tabs or closing your phone's keyboard pauses the round too.</li>
-      </ul>
-    </details>
   </section>
 
   <section class="gx-arena" id="gx-arena" aria-label="{{ g.title }}" hidden>

@@ -75,6 +75,8 @@ if (input && body) {
         s.blocks.forEach((b) => { hits += highlightInNode(b, q); });
       }
     });
+    /* A closed section (details.article-more) that holds a match opens. */
+    body.querySelectorAll("details.article-more:not([open])").forEach((d) => { if (d.querySelector("mark.guide-hit")) d.open = true; });
     tocLinks().forEach((l) => {
       const target = l.dataset.group || l.dataset.target;
       const sec = sections.find((s) => s.heading.id === target);

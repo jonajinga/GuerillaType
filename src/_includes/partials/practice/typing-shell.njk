@@ -856,7 +856,7 @@
             if (c.goal && c.goal.acc) goal.push(c.goal.acc + "% accuracy");
             var rules = (c.rules && Object.keys(c.rules).length) || c.stopOnError === true;
             if (/^(quote|idiom|poem|parable)$/.test(c.mode || "")) return;
-            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source", (rules || !goal.length) && c.blurb ? esc(sps(c.blurb)) : ""]]);
+            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source tt-challenge-rules", (rules || !goal.length) && c.blurb ? esc(sps(c.blurb)) : ""]]);
           }).catch(function () {});
           return;
         }
@@ -869,7 +869,7 @@
           window.__ttWait = get("/data/lessons/" + lid + ".json").then(function (L) {
             if (!L || L.id !== lid) return;
             title("tt-lesson-header", "Lesson " + (L.n || lid) + ": " + (L.title || ""));
-            var parts = [["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : ""], ["tt-lesson-rule", "Pass with {{ course.passAcc }}% accuracy at " + (window.__gtSpeed ? window.__gtSpeed({{ course.passWpm }}) : "{{ course.passWpm }} wpm") + " or faster."]];
+            var parts = [["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : ""], ["tt-lesson-rule", "Pass at " + (window.__gtSpeed ? window.__gtSpeed({{ course.passWpm }}) : "{{ course.passWpm }} wpm") + " and {{ course.passAcc }}% accuracy."]];
             if (L.source === "literal" && L.text && !(L.adaptive && !L.keys)) {
               var text = String(L.text).trim();
               draw(text, "tt-text--full", "", "lesson");

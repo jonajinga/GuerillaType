@@ -82,6 +82,7 @@ if (tocEl && body) {
       a.addEventListener("click", (e) => {
         e.preventDefault();
         closeBar();
+        openMore(h);
         showGroup(h.id);
         scrollToHeading(h);
         history.replaceState(null, "", `#${h.id}`);
@@ -139,9 +140,28 @@ if (tocEl && body) {
     // If the URL already has a hash, jump to it after layout settles.
     if (location.hash) {
       const target = body.querySelector(decodeURI(location.hash));
-      /* An old address jumps at once, as the browser would have. */
-      if (target) { showGroup(target.id); setTimeout(() => scrollToHeading(target, !!moved), 80); }
+      /* An old address jumps at once, as the browser would have; a
+         heading with a closed section under it opens it. */
+      if (target) {
+        openMore(target); showGroup(target.id);
+        setTimeout(() => scrollToHeading(target, moved ? "instant" : "smooth"), 80);
+        /* What draws late above it (the fonts, the rest of the page)
+           can move the heading after that, so it lands again once they
+           are in, unless the reader has moved the page themselves. */
+        let touched = false;
+        for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => { touched = true; }, { once: true, passive: true });
+        const again = () => { if (!touched && Math.abs(target.getBoundingClientRect().top - HEADER_OFFSET) > 4) scrollToHeading(target, "auto"); };
+        Promise.all([document.fonts ? document.fonts.ready : null, document.readyState === "complete" ? null : new Promise((r) => addEventListener("load", r, { once: true }))])
+          .then(() => setTimeout(again, 400));
+      }
     }
+    /* A link within the page to a heading with a closed section opens
+       it and lands on the heading. */
+    addEventListener("hashchange", () => {
+      let target = null;
+      try { target = body.querySelector(decodeURI(location.hash)); } catch {}
+      if (target && openMore(target)) { showGroup(target.id); scrollToHeading(target); }
+    });
   }
 
   // Click "On this page" title to collapse/expand the TOC list.
@@ -181,9 +201,21 @@ if (tocEl && body) {
   }
 }
 
-function scrollToHeading(el, instant) {
+/* A closed section (<details class="article-more">, toc.css) opens when
+   a link points at it, at anything inside it, or at the heading right
+   before it. Returns true when it opened one. */
+function openMore(el) {
+  const d = (el.closest && el.closest("details.article-more")) || (/^H[2-6]$/.test(el.tagName) && el.nextElementSibling && el.nextElementSibling.matches("details.article-more") ? el.nextElementSibling : null);
+  if (!d || d.open) return false;
+  d.open = true;
+  return true;
+}
+
+/* how: "smooth" (the default), "instant" or "auto"; true means "instant". */
+function scrollToHeading(el, how = "smooth") {
+  const behavior = how === true ? "instant" : how || "smooth";
   const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-  window.scrollTo({ top: y, behavior: instant ? "instant" : "smooth" });
+  window.scrollTo({ top: y, behavior });
 }
 
 function slugify(s) {
