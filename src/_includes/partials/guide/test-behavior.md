@@ -13,7 +13,7 @@ A test is typed at one of five levels, and each level keeps its own personal bes
 
 **Test rules**, beside a test, shows the five levels as one choice: open it from the test bar, or choose Test rules in More. Choosing a level sets the rules behind it: it turns the assists off, sets the difficulty, and turns Opposite-hand Shift on for Strict alone. Assisted can be chosen only while an assist is on, because which assist you want is yours to say. **Customize** opens Settings at Typing test, where each rule lives. **Level**, at the top of the rules there, is the same choice, and a rule changed under it moves the level to match. A change starts the test again. Stop on error, Delete on error, and the rest of Mistakes do not change the level.
 
-### Assists
+<h3 id="test-assists">Assists</h3>
 
 Help that makes a test more forgiving. Any assist makes a test assisted.
 

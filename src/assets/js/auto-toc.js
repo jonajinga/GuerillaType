@@ -3,7 +3,19 @@
    for reliable section landing. IntersectionObserver tracks the
    currently-visible section and highlights its TOC link. */
 
+import { GUIDE_ALIASES } from "./util/guide-aliases.js";
+
 const HEADER_OFFSET = 100; // sticky header (~58) + breathing room
+
+/* An address into the guide whose heading has a new id
+   (util/guide-aliases.js): the id it now leads to, or null. */
+function aliasOf(hash) {
+  if (location.pathname !== "/guide/" || !hash || hash.length < 2) return null;
+  let id = "";
+  try { id = decodeURIComponent(hash.slice(1)); } catch { return null; }
+  if (document.getElementById(id) || !Object.hasOwn(GUIDE_ALIASES, id)) return null;
+  return GUIDE_ALIASES[id];
+}
 
 const tocEl = document.querySelector(".article-toc__list");
 /* Below 1024 px the contents are a bar that stays under the header: it
@@ -111,10 +123,24 @@ if (tocEl && body) {
     addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(nowUpdate); }, { passive: true });
     nowUpdate();
 
+    /* An old address is written as the new one, so the jump below,
+       a copied link and Back all use the heading's own id. */
+    const moved = aliasOf(location.hash);
+    if (moved) history.replaceState(history.state, "", `#${moved}`);
+    addEventListener("hashchange", () => {
+      const to = aliasOf(location.hash);
+      const target = to && document.getElementById(to);
+      if (!target) return;
+      history.replaceState(history.state, "", `#${to}`);
+      showGroup(to);
+      scrollToHeading(target);
+    });
+
     // If the URL already has a hash, jump to it after layout settles.
     if (location.hash) {
       const target = body.querySelector(decodeURI(location.hash));
-      if (target) { showGroup(target.id); setTimeout(() => scrollToHeading(target), 80); }
+      /* An old address jumps at once, as the browser would have. */
+      if (target) { showGroup(target.id); setTimeout(() => scrollToHeading(target, !!moved), 80); }
     }
   }
 
@@ -155,9 +181,9 @@ if (tocEl && body) {
   }
 }
 
-function scrollToHeading(el) {
+function scrollToHeading(el, instant) {
   const y = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
-  window.scrollTo({ top: y, behavior: "smooth" });
+  window.scrollTo({ top: y, behavior: instant ? "instant" : "smooth" });
 }
 
 function slugify(s) {

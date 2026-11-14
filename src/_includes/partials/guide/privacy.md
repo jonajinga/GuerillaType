@@ -1,4 +1,4 @@
-## Privacy
+<h2 id="your-privacy">Privacy</h2>
 
 {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.{% endif %} The one thing running in the background is page-view analytics, which carries no personal data and nothing you typed, and which Settings, under Privacy, turns off for your device.
 

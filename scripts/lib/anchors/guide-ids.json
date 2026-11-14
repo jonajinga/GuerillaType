@@ -124,5 +124,38 @@
  "accountsOff": [
   "why-no-leaderboards"
  ],
- "aliases": {}
+ "aliases": {
+  "words": "words-mode",
+  "letters": "letters-mode",
+  "reading": "the-reader",
+  "daily-goal": "daily-goal-in-stats",
+  "typing-test": "typing-test-settings",
+  "modifiers": "modifiers-settings",
+  "while-you-type": "while-you-type-settings",
+  "look": "look-settings",
+  "text-and-cursor": "text-and-cursor-settings",
+  "sound": "sound-settings",
+  "keyboard": "keyboard-settings",
+  "after-a-run": "after-a-run-settings",
+  "accessibility": "accessibility-settings",
+  "privacy": "your-privacy",
+  "profile-and-data": "profile-and-data-settings",
+  "profiles": "your-profiles",
+  "accuracy": "accuracy-in-stats",
+  "totals": "totals-in-stats",
+  "this-year": "this-year-in-stats",
+  "speed-trend": "speed-trend-in-stats",
+  "lesson-trends": "lesson-trends-in-stats",
+  "keyboard-heatmap": "keyboard-heatmap-in-stats",
+  "slowest-keys": "slowest-keys-in-stats",
+  "character-report": "character-report-in-stats",
+  "bigram-chord": "bigram-chord-in-stats",
+  "missed-words": "missed-words-in-stats",
+  "personal-bests": "personal-bests-in-stats",
+  "timeline-of-records": "timeline-of-records-in-stats",
+  "history": "history-in-stats",
+  "recent-runs": "recent-runs-in-stats",
+  "games": "typing-games",
+  "assists": "test-assists"
+ }
 }

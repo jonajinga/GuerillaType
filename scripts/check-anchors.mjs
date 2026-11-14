@@ -143,6 +143,15 @@ const toc = readFileSync(join(ROOT, "src", "assets", "js", "auto-toc.js"), "utf8
 chk(toc.includes(`return String(s || "").toLowerCase().replace(/[^\\w\\s-]/g, "").trim().replace(/\\s+/g, "-");`) && toc.includes("if (!h.id) h.id = slugify(h.textContent) || `s-${i}`;"),
   "auto-toc.js still makes a heading's id the way this gate works it out");
 
+/* The guide follows its aliases in the browser (auto-toc.js) from
+   util/guide-aliases.js, which must say what the list says. */
+{
+  const { GUIDE_ALIASES } = await import("../src/assets/js/util/guide-aliases.js");
+  const list = load(PAGES[1]).aliases;
+  const same = JSON.stringify(Object.entries(GUIDE_ALIASES).sort()) === JSON.stringify(Object.entries(list).sort());
+  chk(same && /GUIDE_ALIASES/.test(toc), "the guide's aliases in util/guide-aliases.js, which auto-toc.js follows, are the list's", same ? `${Object.keys(list).length} aliases` : "they differ");
+}
+
 console.log("\nB. every id kept is on its page, or has an alias that is");
 for (const { page, list, built } of work) {
   const here = new Set(built.ids);
