@@ -6,13 +6,12 @@
    slides, and nothing moving when reduced motion is asked for.
 
    Widths: from 768 px the header holds the sections (Practice, Learn
-   and Library in a row, You among the tools at the right); below it
-   the bottom bar does, on screens at least 500 px tall (phones in
-   portrait), one tab for each section's page. Below 768 px the header
-   holds the mark and the name, Search, and the Menu button at the top
-   right (plans/quiet.md, decision 5); on shorter screens (landscape
-   phones, 400% zoom), where the bar does not show, the menu lists the
-   sections too. */
+   and Library in a row, with Compete where accounts are on, and You at
+   the right, beside Search); below it the bottom bar does, on screens
+   at least 500 px tall (phones in portrait), and the header holds
+   Search and the Menu button (plans/quiet.md, decisions 5 and N6). On
+   shorter screens (landscape phones, 400% zoom), where the bar does not
+   show, the menu lists the sections too. */
 
 /* ---- The header ---- */
 .site-header{
@@ -29,10 +28,10 @@
 }
 .site-brand{
   display:inline-flex;align-items:center;gap:.6rem;flex-shrink:0;
-  /* 44 px each way: on a phone the mark stands alone (32 px), so the
-     target's spare width is at its right, and the mark stays on the
-     column's edge. */
-  min-width:44px;min-height:44px;padding-right:var(--space-1);
+  /* 44 px each way at every width: where the mark stands alone (32 px,
+     beside the test's controls on a phone), the target's spare width
+     is at its right, and the mark stays on the column's edge. */
+  box-sizing:border-box;min-width:44px;min-height:44px;padding-right:var(--space-1);
   color:var(--fg-0);text-decoration:none;white-space:nowrap;
   border-radius:var(--radius);
 }
@@ -106,6 +105,14 @@
 .section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
 .section-panel__note{flex:0 0 auto;padding-right:.75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2);white-space:nowrap}
 .section-panel__note[hidden]{display:none}
+/* You's panel: after its links, the Sound and Dark theme switches and
+   the link under each, set off by a hairline. A switch is a row like a
+   link, with its track (components/switch.css) at the right. */
+.section-panel__list--tools{margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.section-panel__switch{
+  justify-content:space-between;gap:var(--space-5);width:100%;
+  border:0;background:transparent;cursor:pointer;text-align:left;
+}
 /* Scroll cues, set by nav.js only when a panel really overflows. */
 .section-panel::before,
 .section-panel::after{
@@ -121,13 +128,12 @@
 }
 @keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
-/* ---- Search, theme, Settings, You and Menu ---- */
+/* ---- Search, You and Menu ---- */
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
 /* The last button is a quiet icon: its icon's box ends on the column's
    right edge, and its hit area hangs outside it (plans/design-system.md,
-   "Alignment"): Menu where it shows (a phone held sideways), You from
-   768 px. The buttons before it keep their whole box, so none overlaps
-   the next. */
+   "Alignment"): Menu below 768 px, You from there. Search, before it,
+   keeps its whole box, so the two never overlap. */
 .header-menu{margin-right:calc((20px - 44px) / 2)}
 @media (min-width:768px){
   .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((20px - 44px) / 2)}
@@ -143,75 +149,59 @@
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
-.header-menu{position:relative}
 .header-button .icon{width:20px;height:20px}
-/* Search: an icon below 1024 px; from there a quiet field-like button,
-   one tinted fill holding the icon, the word and the shortcut, with no
-   outline and no key cap drawn around the shortcut. */
+/* Search is an icon at every width (the owner's request of 13 November
+   2026); its tip names the shortcut. */
 .header-search__label,.header-search__key{display:none}
-.header-search__key{
-  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);letter-spacing:.02em;
-  padding:0;border:0;border-radius:0;background:none;box-shadow:none;
-}
-.header-theme{display:none}
-.header-menu{display:none}
-/* Settings and You (the owner's request of 7 November 2026): icon
-   buttons at the right from 768 px. Settings is a link; You opens its
-   section's panel. The page or section they lead to is marked as a
+/* You (decision N6): an icon button at the right from 768 px, which
+   opens its section's panel. The section it leads to is marked as a
    section button is, with a 2 px underline, not color alone. */
-.header-link,.header-tool{display:none}
-.header-link,.header-tool__button{position:relative;text-decoration:none}
+.header-tool{display:none}
+.header-tool__button{position:relative}
 .header-tool__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
-.header-link[aria-current],
 .header-tool__button[aria-current]{color:var(--fg-0)}
-.header-link[aria-current]::after,
 .header-tool__button[aria-current]::after{
   content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;
   border-radius:2px;background:var(--fg-0);
 }
-
-/* Sign in is the Account row on You (plans/quiet.md, N7), so the
-   header's own button shows at no width. From 768 px the You button's
-   icon gains a check mark when signed in (the owner's request of 13
-   November 2026); the icon swaps on the html attribute the head sets. */
-.header-link.header-signin{display:none}
-.header-signin span,.header-tool__button > .header-signin__in{display:contents}
+/* In builds with accounts You is the account button: its icon gains a
+   check mark when signed in (the owner's request of 13 November 2026),
+   swapped on the html attribute the head sets, so nothing moves. */
+.header-tool__button > .header-signin__in{display:contents}
 .header-signin__on{display:none !important}
 html[data-signed-in] .header-signin__in{display:none !important}
 html[data-signed-in] .header-signin__on{display:contents !important}
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
-  .header-theme,.header-link:not(.header-signin){display:inline-flex}
   .header-tool{display:block}
+  .header-menu{display:none}
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
-  /* Search is an icon at every width (the owner's request of 13
-     November 2026); its tip names the shortcut. */
-}
-/* Four sections and the sign-in button (builds with accounts) do not fit
-   beside the brand's name below 900 px: the mark alone there. */
-@media (min-width:768px) and (max-width:899px){
-  .site-brand__name{display:none}
 }
 /* ---- While a test runs ----
    The header stays, at every width (the owner's request of 1 November
    2026). It used to fade on a computer and scroll away on a phone when
    the text took focus, and the page moved with it as a run began. */
 
-/* ---- A phone's header (plans/quiet.md, decision 5) ----
-   The mark and the name, then Search and the Menu button at the top
-   right. On the typing test's page the slot holds the test's controls
-   (typing-shell.njk moves its bar in below 768 px, before the first
-   paint), so there the mark stands alone and Search is in the menu. */
+/* ---- A phone's header: the mark and the name, Search and Menu ----
+   On a page with a typing test the slot holds the test's bar below
+   768 px (typing-shell.njk moves it in): the name gives it the room,
+   and Search is in the Menu and in the test's More menu. */
 .site-header__slot{display:none}
 @media (max-width:767.98px){
   .site-header__inner{gap:var(--space-2)}
   .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
   .site-header__slot:empty{display:none}
-  .header-menu{display:inline-flex}
-  .site-header__inner:has(.site-header__slot:not(:empty)) :is(.site-brand__name,.header-search){display:none}
+  .site-header__slot:not(:empty) ~ .site-header__tools .header-search,
+  .site-header__inner:has(> .site-header__slot:not(:empty)) .site-brand__name{display:none}
+}
+/* The narrowest phones give the test's bar the header's own padding
+   (test-bar.css), 8 px a side: Menu hangs by that much and no more, so
+   its target ends on the window's edge. */
+@media (max-width:360px){
+  html[data-bar-in-header] .header-menu{margin-right:calc(var(--space-2) * -1)}
 }
 
 /* ---- The bottom bar (phones in portrait) ---- */
@@ -381,7 +371,7 @@ html:has(.phone-menu[open]){overflow:hidden}
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){
   .section-nav__button:not([aria-expanded="true"]):hover,
-  .header-theme:hover,.header-menu:hover,.header-link:hover,
+  .header-search:hover,.header-menu:hover,
   .header-tool__button:not([aria-expanded="true"]):hover,
   .phone-menu .sheet__close:hover,
   .tab-sheet__close:hover,
@@ -394,9 +384,3 @@ html:has(.phone-menu[open]){overflow:hidden}
   .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}
 }
 
-/* The header's sound and theme buttons (release 21): their panels'
-   styles come with header-panels.js, which brings them at the first
-   press, to keep this sheet within its budget. */
-.header-pop{position:relative;display:contents}
-@media (min-width:768px){.header-pop{display:block}}
-.hpanel[hidden]{display:none}

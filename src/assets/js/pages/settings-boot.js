@@ -1021,7 +1021,7 @@ export async function mountSettings({ signal } = {}) {
       if (!c) return;
       const [before, label, href, after] = coverCreditParts(c);
       const p = document.createElement("p");
-      p.className = "field__hint background-credit";
+      p.className = "settings-note background-credit";
       p.dataset.coverCredit = pick.value;
       const a = document.createElement("a");
       a.href = href;

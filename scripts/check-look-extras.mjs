@@ -169,7 +169,8 @@ if (!BASE) {
 }
 
 /* ================= the browser half ================= */
-const { chromium } = await import("playwright");
+/* Through the gates' own browser, which lays out every group of Settings (lib/gate-browser.mjs). */
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const origin = new URL(BASE).origin;
 async function newPage(opts = {}) {
@@ -431,10 +432,12 @@ const backdropState = (page) => page.evaluate(() => {
   await fresh(page);
   await openSettings(page, "#background-settings");
   const png = await makePicture(page);
-  const hint = await page.evaluate(() => document.getElementById("own-picture-hint").textContent);
-  chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded or synced/.test(hint) && /left out of backups and of the settings file/.test(hint), "D. the hint states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
+  /* The page shows a name and a value (plans/quiet.md, decision 3):
+     what Your picture is and where it is kept is said in the guide. */
+  const hint = await page.evaluate(async () => { const d = new DOMParser().parseFromString(await (await fetch("/guide/")).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, the first card/.test(x.textContent)) || { textContent: "" }).textContent; });
+  chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
   /* The grid: Your picture first, an icon until there is one. */
-  await page.evaluate(() => document.getElementById("background-settings").scrollIntoView());
+  await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView());
   await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 2, null, { timeout: 10000 });
   let grid = await page.evaluate(() => { const cards = [...document.querySelectorAll("#bg-grid .bg-card")]; return { first: cards[0].dataset.backgroundId, second: cards[1].dataset.backgroundId, name: cards[0].querySelector(".bg-card__title").textContent, empty: cards[0].hasAttribute("data-empty"), icon: !!cards[0].querySelector("svg.icon--image") }; });
   chk(grid.first === "own" && grid.second === "" && grid.name === "Your picture" && grid.empty && grid.icon, "D. the grid shows Your picture first, then None; with none kept, an icon", JSON.stringify(grid));
@@ -598,14 +601,16 @@ console.log("G. Rows, defaults, search, Reset and sync");
     const hint = el.getAttribute("aria-describedby") ? document.getElementById(el.getAttribute("aria-describedby")).textContent.trim() : "";
     return { id, lab, hint: hint.length, changed: el.closest(".settings__row").hasAttribute("data-changed") };
   }), ROWS);
-  chk(rows.every((r) => r.lab && r.hint > 20), "G. every new row has a label and a hint", JSON.stringify(rows.filter((r) => !r.lab || r.hint <= 20)));
+  /* A row is a name and a value (plans/quiet.md, decision 3): what a
+     setting does is in the guide, so no hint is asked of it here. */
+  chk(rows.every((r) => r.lab), "G. every new row has a label", JSON.stringify(rows.filter((r) => !r.lab)));
   chk(rows.every((r) => !r.changed), "G. a new profile shows none of them as changed", JSON.stringify(rows.filter((r) => r.changed).map((r) => r.id)));
   const dflt = (await profile(page)).preferences;
   /* The picture's rows show once a picture is chosen. */
   await page.selectOption("#pref-background", B.BACKGROUNDS[0].id);
   await page.waitForTimeout(150);
   chk(dflt.liveColor === "accent" && dflt.liveFade === 100 && dflt.showDecimals === false && dflt.graphsFromZero === true && dflt.backgroundBrightness === 100 && dflt.backgroundSaturation === 100 && dflt.backgroundOpacity === 100, "G. a new profile holds the defaults");
-  for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "own-picture-choose"]]) {
+  for (const [q, id] of [["timer color", "pref-liveColor"], ["timer opacity", "pref-liveFade"], ["decimal", "pref-showDecimals"], ["graph", "pref-graphsFromZero"], ["wallpaper brightness", "pref-backgroundBrightness"], ["grayscale", "pref-backgroundSaturation"], ["transparency", "pref-backgroundOpacity"], ["upload", "pref-background-open"]]) {
     await page.fill("#settings-search", q);
     await page.waitForTimeout(250);
     const found = await page.evaluate((i) => { const r = document.getElementById(i).closest(".settings__row"); return !r.closest("[data-settings-hidden]"); }, id);

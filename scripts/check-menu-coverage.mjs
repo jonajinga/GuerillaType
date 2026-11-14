@@ -26,10 +26,12 @@
      E. The menu links none of the pages taken off the public site.
      F. No address twice on one surface (the header's panels and its
         buttons, the phone menu, the footer), and no label that leads to
-        two places. Settings has a button of its own in the header from
-        768 px (the owner's request of 7 November 2026), so You's panel
-        leaves it out; the phone menu holds it as a row.
-     G. At most 37 links in all the panels, or 42 with accounts on (the
+        two places. Settings is a link of You's panel (plans/quiet.md,
+        N6, which reverses the request of 7 November 2026 for a button
+        of its own), and after You's links come Sound and Dark theme, a
+        switch each, with a link under each to its group in Settings.
+        The phone menu holds Settings as a row.
+     G. At most 38 links in all the panels, or 43 with accounts on (the
         owner's decisions of 8 November 2026: 32 kept both Personal bests
         and Highlights and notes in You and Wikipedia in Library, 34 made
         room for Speeches and Songs in Library, and 33 and 36 make room
@@ -38,9 +40,9 @@
         Compete, release 19, 35 and 40 for Endurance in Practice,
         release 25, 36 and 41 for Dictation beside it, release 26, and 37 and 42 for
         First and last lines in Library, release 27,
-        the owner having allowed the cap to grow),
-        a link that is a header button of its own, Settings, being in
-        none; and the footer is exactly Guide, Contact, Privacy, Terms,
+        the owner having allowed the cap to grow, and 38 and 43 since
+        Settings, one of those links all along, came back into You's
+        panel from its button); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -195,15 +197,19 @@ for (const w of WIDTHS) {
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
   if (w.how === "panels") {
-    /* The header's buttons that are links (Settings). */
-    got.header = await page.$$eval(".site-header__tools a[href]:not([data-header-signin])", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    /* The header's buttons that are links: none since plans/quiet.md,
+       N6 (Settings is in You's panel). */
+    got.header = await page.$$eval(".site-header__tools > a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    /* What follows You's links: Sound and Dark theme, a switch each,
+       and a link under each to its group in Settings. */
+    got.tools = await page.$$eval("#section-panel-you .section-panel__list--tools .section-panel__link", (els) => els.map((e) => `${e.getAttribute("role") || "link"}:${e.textContent.trim()}:${e.getAttribute("href") || ""}`));
     const buttons = await page.$$("[data-section-button]");
     for (const b of buttons) {
       if (!(await b.isVisible())) continue;
       await b.click();
       await page.waitForTimeout(120);
       const id = await b.getAttribute("aria-controls");
-      got.menu.push(...await page.$$eval(`#${id} a[href]`, (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
+      got.menu.push(...await page.$$eval(`#${id} .section-panel__groups a[href]`, (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
       await page.keyboard.press("Escape");
     }
   } else {
@@ -503,8 +509,10 @@ const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));
 const buttonItems = panelItems.filter((i) => i.headerButton);
-chk(JSON.stringify(desk.header) === JSON.stringify(buttonItems.map((i) => i.href)) && buttonItems.map((i) => i.label).join() === "Settings" && !desk.menu.includes("/settings/"),
-  "F. Settings is a header button of its own from 768 px, and not in You's panel", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
+chk(desk.header.length === 0 && buttonItems.length === 0 && desk.menu.filter((u) => u === "/settings/").length === 1,
+  "F. Settings is a link of You's panel, and no link is a header button of its own (plans/quiet.md, N6)", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
+chk((desk.tools || []).join() === "switch:Sound:,link:Sound settings:/settings/#sound,switch:Dark theme:,link:Look settings:/settings/#theme",
+  "F. after You's links: Sound and Dark theme, a switch each, and a link to each one's settings", (desk.tools || []).join(" | "));
 chk(repeats(phoneSurf.menu).length === 0, "F. no address twice in the phone menu", repeats(phoneSurf.menu).join(" "));
 chk(repeats(desk.footer).length === 0, "F. no address twice in the footer", repeats(desk.footer).join(" "));
 const labelTo = new Map();
@@ -519,14 +527,15 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
-const PANEL_MAX = site.accounts.enabled ? 42 : 37;
+/* One more since Settings came back into You's panel (N6). */
+const PANEL_MAX = site.accounts.enabled ? 43 : 38;
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
    owner having allowed the caps to grow: 14 in all, five in a group. */
 chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 14 && most <= 5 : g < 4 && c <= 8)), "G. at most 8 links in a section's panel, or 14 in four groups of at most five", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
-/* A link the header shows as a button of its own (Settings) is not in a
-   panel, so it is not one of the panels' 37 (42 with accounts on). */
+/* A link the header showed as a button of its own would not be in a
+   panel; none is, so the panels hold all 38 (43 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];

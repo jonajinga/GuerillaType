@@ -269,7 +269,7 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
-          { label: "Settings", href: "/settings/", headerButton: "settings", pageBreak: true, keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", pageBreak: true, keywords: "settings profile theme layout preferences export" },
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
           ] : []),

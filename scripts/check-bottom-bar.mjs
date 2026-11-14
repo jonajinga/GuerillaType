@@ -146,7 +146,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections (Compete with accounts on)" : "four sections"}`, sections);
-    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
+    const tools = await p.evaluate(() => ["header-search", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
       /* "At the top right": the last of the header's tools, nothing after
@@ -156,8 +156,9 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       const last = !!tools && [...tools.children].filter((c) => c.getClientRects().length > 0).pop().contains(e);
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].last,
-      `${w}x${h}: Settings and You are 44 px icon buttons at the top right`, JSON.stringify(tools));
+    const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Search" && tools[1].name === "You" && tools[1].last && shown === 2,
+      `${w}x${h}: Search and You are 44 px icon buttons at the top right, and the header's only tools`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }

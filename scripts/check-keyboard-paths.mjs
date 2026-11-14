@@ -133,12 +133,11 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
-  /* The page's own engine on its text, not only the early script's
-     drawing of it: the engine puts focus on the typing input when it
-     starts (typing-engine.js), and on a slower load (the accounts-on
-     build loads more) that came after the focus below and closed the
-     panel. Reported on 13 November 2026, not fixed here. */
-  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
+  /* No wait for the page's own engine: when it starts it takes focus
+     only from the body or from the typing area (typing-engine.js,
+     focusIsFree), so a panel opened before a slow load has finished
+     (the accounts-on build loads more) keeps it. Until 13 November
+     2026 the engine pulled focus out of the panel and closed it. */
   await p.focus("#section-button-learn");
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("ArrowDown");
@@ -148,6 +147,12 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   await p.keyboard.press("a");
   const b = await p.evaluate(() => ({ id: document.activeElement.id, state: document.getElementById("tt-stage").dataset.state }));
   chk(b.id !== "tt-input" && b.state !== "running", "a letter typed in the open panel does not reach the typing input", JSON.stringify(b));
+  /* And once the engine has started, the panel is still open and still
+     has focus. */
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  const c = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#section-panel-learn"), hidden: document.getElementById("section-panel-learn").hidden, engine: !!window.__tt }));
+  chk(c.engine && c.inPanel && !c.hidden, "the engine, starting after the panel was opened, leaves focus in the panel", JSON.stringify(c));
   await ctx.close();
 
   const sctx = await fresh();
@@ -346,16 +351,16 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  /* Practice, Learn, Library, (Compete,) Search, Sound, Theme, Settings, You. */
+  /* Practice, Learn, Library, (Compete,) Search, You (plans/quiet.md, N6). */
   const SECTIONS = ["practice", "learn", "library", ...(ACCOUNTS ? ["compete"] : [])].map((x) => `section-button-${x}`);
-  const ORDER = [...SECTIONS, "header-search", "header-sound", "header-theme", "header-settings", "section-button-you"];
+  const ORDER = [...SECTIONS, "header-search", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ACCOUNTS ? "eleven" : "ten"} Tab stops before the page: skip link, logo, Practice, Learn, Library, ${ACCOUNTS ? "Compete, " : ""}Search, Sound, Theme, Settings, You`, stops.join(" > "));
+    `${ACCOUNTS ? "eight" : "seven"} Tab stops before the page: skip link, logo, Practice, Learn, Library, ${ACCOUNTS ? "Compete, " : ""}Search, You`, stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");
@@ -399,11 +404,27 @@ console.log("\nK. the header's sections are disclosures");
   const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
   chk(youFirst.inPanel && youFirst.text === "Stats", "Down on You opens it at Stats", JSON.stringify(youFirst));
   const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
-  chk(!youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel leaves Settings to its own button, keeps Highlights and notes, and has no Inbox", youLinks.join(" "));
+  chk(youLinks.includes("/settings/") && youLinks.includes("/highlights/") && !youLinks.includes("/inbox/"), "You's panel holds Settings, keeps Highlights and notes, and has no Inbox", youLinks.join(" "));
+  /* After its links: Sound, Sound settings, Dark theme, Look settings
+     (N6). The arrow keys move through the switches as through the
+     links; a switch pressed leaves the panel open and focus on it. */
+  const rows = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you .section-panel__list--tools .section-panel__link")].map((e) => [e.tagName, e.getAttribute("role") || "", e.textContent.trim(), e.getAttribute("href") || ""].join(":")));
+  chk(rows.join() === "BUTTON:switch:Sound:,A::Sound settings:/settings/#sound,BUTTON:switch:Dark theme:,A::Look settings:/settings/#theme", "then Sound and Dark theme, a switch each, and a link to each one's settings", rows.join());
+  await p.keyboard.press("End");
+  const youEnd = await p.evaluate(() => document.activeElement.textContent.trim());
+  await p.keyboard.press("ArrowUp");
+  const sw = await p.evaluate(() => ({ id: document.activeElement.id, role: document.activeElement.getAttribute("role"), was: document.activeElement.getAttribute("aria-checked") }));
+  await p.keyboard.press("Space");
+  await p.waitForFunction((was) => document.getElementById("header-theme").getAttribute("aria-checked") !== was, sw.was, { timeout: 5000 }).catch(() => {});
+  const swNow = await p.evaluate(() => ({ now: document.getElementById("header-theme").getAttribute("aria-checked"), dark: getComputedStyle(document.documentElement).colorScheme === "dark", focus: document.activeElement.id, open: !document.getElementById("section-panel-you").hidden }));
+  chk(youEnd === "Look settings" && sw.id === "header-theme" && sw.role === "switch" && swNow.now !== sw.was && (swNow.now === "true") === swNow.dark && swNow.focus === "header-theme" && swNow.open,
+    "End is Look settings, Up is the Dark theme switch, and Space works it with the panel still open", JSON.stringify({ youEnd, sw, swNow }));
+  await p.keyboard.press("Space");
+  await p.waitForFunction((v) => document.getElementById("header-theme").getAttribute("aria-checked") === v, sw.was, { timeout: 5000 }).catch(() => {});
   await p.keyboard.press("End");
   await p.keyboard.press("Tab");
   const youTab = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, inHeader: !!document.activeElement.closest(".site-header") }));
-  chk(youTab.hidden && !youTab.inHeader, "Tab past You's last link closes it and goes on to the page", JSON.stringify(youTab));
+  chk(youTab.hidden && !youTab.inHeader, "Tab past You's last row closes it and goes on to the page", JSON.stringify(youTab));
   /* One panel at a time, You included. */
   await p.click("#section-button-learn");
   await p.click("#section-button-you");

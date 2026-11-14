@@ -128,7 +128,11 @@ console.log("\nA. the header's Search");
       const vis = (el) => getComputedStyle(el).display !== "none";
       return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
     });
-    chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
+    /* A phone's header holds Search beside Menu since the quiet
+       redesign (plans/quiet.md, decision 5); on the test's page the
+       test's controls take its place, and it is in the Menu. */
+    if (touch) chk(!t.label && !t.key && t.w >= 44 && t.h >= 44, `at ${w} px: Search is an icon button in the header, at least 44 by 44`, JSON.stringify(t));
+    else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
       const order = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id));
       chk(order.join() === "header-search,header-menu", "on a phone the header's tools are Search, then Menu", order.join());

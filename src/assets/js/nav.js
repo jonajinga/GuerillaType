@@ -319,14 +319,6 @@ function syncThemeSwitch() {
   });
 }
 syncThemeSwitch();
-/* The header's sound and theme panels (header-panels.js, loaded at the
-   first press). */
-doc.querySelectorAll("[data-header-pop] > .header-pop__button").forEach((b) => {
-  b.addEventListener("click", () => {
-    const kind = b.parentElement.dataset.headerPop;
-    import("./header-panels.js").then((m) => m.togglePanel(kind, b)).catch(() => {});
-  });
-});
 new MutationObserver(syncThemeSwitch).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 
 /* ---------------------------------------------------------------- *

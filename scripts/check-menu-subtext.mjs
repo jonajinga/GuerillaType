@@ -123,15 +123,16 @@ await page.goto(`${B}/privacy/`, { waitUntil: "load" });
 
 // E. labels and hrefs match the navigation data, in order
 /* Labels as the build sets them: curly quotes (eleventy.config.js
-   curly-copy; plans/copy.md, Typography). A header button (You, the
-   Settings gear) is not a link in the menus. */
+   curly-copy; plans/copy.md, Typography). The rows after You's links
+   (Sound, Dark theme and the link under each; plans/quiet.md, N6) are
+   not links of the navigation data: check-keyboard-paths, K, has them. */
 const expected = items.filter((i) => !i.headerButton).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]);
-const rendered = await page.$$eval(".section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+const rendered = await page.$$eval(".section-panel__groups .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
 chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
 const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
-chk(buttonsExpected.length === 1 && JSON.stringify(buttonsRendered) === JSON.stringify(buttonsExpected), "E. the header's own buttons are the links marked for them, named by their labels", JSON.stringify(buttonsRendered));
+chk(buttonsExpected.length === 0 && buttonsRendered.length === 0, "E. no link of the menus is a header button of its own: Settings is in You's panel (N6)", JSON.stringify(buttonsRendered));
 const phoneExpected = [
   ...nav.sectionPages.map((s) => [s.label, s.page.href]),
   ...items.filter((i) => i.href === "/settings/").map((i) => [i.label, i.href]),
