@@ -273,9 +273,9 @@ const MUST = [
   ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
   ["/privacy/", "Delete account", "on"],
   /* Public profiles (M4): what is published, that it is off until
-     turned on, and how it is withdrawn. The settings page says the same
-     list in its own words, next to the switch. */
-  ["/privacy/", "A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that.", "on"],
+     turned on, and how it is withdrawn. Your public page (/you/page/)
+     says the same list in its own words, behind its information button. */
+  ["/privacy/", "A public profile is off unless you turn it on, under You → Your public page. Nothing about you is public before that.", "on"],
   ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have.", "on"],
   ["/privacy/", "A part you leave off is not sent at all.", "on"],
   ["/privacy/", "Every one of those is a number or a name from the site's own lists.", "on"],
@@ -283,9 +283,9 @@ const MUST = [
   ["/privacy/", "The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.", "on"],
   ["/privacy/", "Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working", "on"],
   ["/privacy/", "Deleting your account deletes the public profile with everything else.", "on"],
-  ["/settings/", "Show a public profile", "on"],
-  ["/settings/", "Nothing else: no profile name, no email, no text you typed.", "on"],
-  ["/settings/", "Turning it off deletes the page at once.", "on"],
+  ["/you/page/", "Public page", "on"],
+  ["/you/page/", "A profile name, an email address, or text you typed.", "on"],
+  ["/you/page/", "Turning the page off deletes it at once.", "on"],
   /* Leaderboards (M5): what a submission stores and publishes, how it
      comes down, what a signed-out visitor's browser asks for, reports
      and blocks, and board conduct. */
@@ -304,7 +304,7 @@ const MUST = [
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "Four things do: the name of the profile, the names you give to saved history filters, the names of your quote collections, and your notes.", "on"],
-  ["/privacy/", "by typing a handle exactly: there is no search and no list of anyone's handles to browse.", "on"],
+  ["/privacy/", "or from their public profile or a run of theirs that you watch: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
@@ -323,8 +323,8 @@ const MUST = [
   ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/guide/", "Sign in on both devices", "on"],
   ["/guide/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
-  ["/settings/", "Sync now", "on"],
-  ["/settings/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/you/account/", "Sync now", "on"],
+  ["/you/account/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id"],

@@ -53,6 +53,24 @@ hidePageHeader: true
       <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
       <p class="results__sub" id="tt-shared-sub"></p>
     </header>
+    {#- Whose run it is, with Follow (plans/quiet.md, the profiles board):
+        only in builds with accounts, and only for a run opened by Watch
+        on a public profile or a leaderboard, whose link names the
+        handle. A run somebody shared themselves names nobody. Filled by
+        social/run-by.js; signed out, Follow is a link to Sign in. -#}
+    {%- if site.accounts.enabled %}
+    <div class="glist glist--inset run-by" id="tt-shared-by" hidden>
+      <div class="glist__rows">
+        <div class="glist__row person">
+          <span class="disc" data-person-disc aria-hidden="true"></span>
+          <span class="glist__label" data-person-handle></span>
+          <a class="btn btn--small btn--primary" href="/you/account/" data-signed-out-only>Follow</a>
+          <button type="button" class="btn btn--small btn--primary" data-follow hidden>Follow</button>
+        </div>
+      </div>
+      <p class="glist__footnote" data-follow-note role="status" hidden></p>
+    </div>
+    {%- endif %}
     <div class="results__head">
       <p class="results__title"><span class="results__title-num" data-r="wpm">0</span> <small class="results__title-unit" data-speed-unit>wpm</small></p>
       <div class="results__meta-wrap">

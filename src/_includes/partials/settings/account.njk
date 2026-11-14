@@ -1,185 +1,24 @@
 {# ═══════════════════════════ Account ═══════════════════════════ #}
-{#- Only in builds with accounts switched on. The card's own heading is
-    the category's heading, so the menus' Account link
-    (/settings/#account-card) and this section's (#account) land on
-    the same place. -#}
+{#- Only in builds with accounts switched on. The account has pages of
+    its own under You since the quiet redesign (plans/quiet.md, the
+    profiles board): /you/account/, /you/friends/ and /you/page/. What
+    stays here is the way to them, so the menus' older Account link
+    (/settings/#account-card) and this section's (#account) still land
+    on a place that leads on. An address to a control that moved, such
+    as /settings/#sync-now, is sent to the control's new page by
+    pages/account-panel.js (MOVED), and scripts/lib/anchors/
+    settings-ids.json lists each as an alias. -#}
+{% import "partials/settings/row.njk" as row with context %}
 {% if site.accounts.enabled %}
 <section class="settings-section settings-section--account" id="account" aria-labelledby="account-title" data-contents-level="1">
-  {# Optional accounts. Only in builds with accounts switched on; see
-     src/_data/site.js. Wired by assets/js/pages/account-panel.js. #}
-  <div class="settings__group settings-card" id="account-card">
-    <header class="settings-card__head">
-      <h2 id="account-title" tabindex="-1">{{ settingsCopy.title("account") | safe }}</h2>
-      <p class="settings-card__sub">{{ settingsCopy.sub("account") | safe }}</p>
-    </header>
-
-    <p id="account-error" class="settings-card__notice" data-kind="error" role="alert" hidden></p>
-    <p id="account-status" class="settings-card__notice" role="status" hidden></p>
-
-    <div id="account-signed-out">
-      <div class="settings-card__actions" role="group" aria-label="Ways to sign in">
-        <button type="button" class="btn btn--small" id="signin-google">Continue with Google</button>
-        <button type="button" class="btn btn--small" id="signin-github">Continue with GitHub</button>
-        {#- Passkeys (release 28; auth/passkey.js). Shown only where the
-            browser supports them: the line after the card's markup shows
-            it before the first paint, and account-panel.js does the same
-            when Settings opens as a dialog. -#}
-        <button type="button" class="btn btn--small" id="signin-passkey" data-needs-passkey hidden>Sign in with a passkey</button>
-      </div>
-      <form id="signin-email-form" class="settings-card__inline" novalidate>
-        <label for="signin-email" class="settings-card__label">Or get a sign-in link by email</label>
-        <div class="settings-card__inline-row">
-          <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-          <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
-        </div>
-      </form>
-      <p class="settings-card__notice" id="account-devlink" hidden></p>
-      <p class="settings-card__sub">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
-      <p class="settings-card__sub" data-needs-passkey hidden>A passkey signs you in with your fingerprint, face or screen lock. Sign in another way first, then add one here.</p>
-    </div>
-
-    <div id="account-signed-in" hidden>
-      <div class="settings-card__field">
-        <span class="settings-card__label">Signed in as</span>
-        <p class="settings-card__sub"><strong id="account-handle"></strong> &middot; <span id="account-email"></span></p>
-      </div>
-      <p class="settings-card__sub" id="account-providers"></p>
-      <div class="settings-card__actions" role="group" aria-label="Account actions">
-        <button type="button" class="btn btn--small" id="account-reroll">New handle</button>
-        <button type="button" class="btn btn--small" id="signout">Sign out</button>
-        <button type="button" class="btn btn--small" id="signout-all">Sign out everywhere</button>
-        <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
-      </div>
-      <p class="settings-card__sub" id="account-offline" hidden></p>
-
-      <hr class="settings-card__rule">
-
-      {# Passkeys (release 28). The list is the account's own, from the
-         account service; a passkey's name is worked out from the
-         browser that made it, never typed. Wired by account-panel.js. #}
-      <div class="settings-card__field" id="account-passkeys">
-        <span class="settings-card__label">Passkeys</span>
-        <div class="settings-card__sync">
-          <p class="settings-card__sub" id="passkeys-status" role="status" tabindex="-1">Checking your passkeys&hellip;</p>
-          <ul class="settings-card__asks" id="passkeys-list" hidden></ul>
-          <div class="settings-card__actions" role="group" aria-label="Passkey actions" data-needs-passkey hidden>
-            <button type="button" class="btn btn--small" id="passkey-add">Add a passkey</button>
-          </div>
-          <p class="settings-card__sub" id="passkeys-about">A passkey signs you in with your fingerprint, face or screen lock, with no email to wait for. Your device or password manager keeps it; this site keeps only its id and public key, a name taken from your browser, and the dates it was added and last used. If you lose the device, sign in with the emailed link, Google or GitHub, and remove its passkey here. An account holds up to 10.</p>
-        </div>
-      </div>
-
-      <hr class="settings-card__rule">
-
-      <div class="settings-card__field" id="account-sync">
-        <span class="settings-card__label">Sync</span>
-        {# One column beside the label: the field row is a flex row built
-           for a label and one value, and four loose children were laid
-           out side by side, squeezing the status into a sliver. #}
-        <div class="settings-card__sync">
-          <p class="settings-card__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</p>
-          <ul class="settings-card__asks" id="sync-asks" hidden></ul>
-          <div class="settings-card__actions" role="group" aria-label="Sync actions">
-            <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
-          </div>
-          <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
-        </div>
-      </div>
-
-      <hr class="settings-card__rule">
-
-      {# Public profile (M4). Off until the person turns it on, and the
-         sentence under the switch is the whole list of what is
-         published: it is the same list the Worker accepts (anything
-         else is dropped on the server), so the page cannot promise
-         less than is sent. Wired by account-panel.js; the publishing
-         itself is sync/publish.js. #}
-      <div class="settings-card__field" id="account-public">
-        <span class="settings-card__label">Public profile</span>
-        <div class="settings-card__sync">
-          <div class="settings__row settings-card__switch">
-            <span><span id="account-public-toggle-name">{{ settingsCopy.label("account-public-toggle") | safe }}</span></span>
-            <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
-          </div>
-          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have. Under Show on my page you choose the rest: your best wpm and accuracy for timed and word-count tests, and how many runs you typed on each of the last 365 days, both on at first; the books you typed in, your achievements and your favorites, each off until you choose it. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
-          <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
-          <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
-          {#- Share (TODO 5a): the site's share sheet (share/share.js), with
-              the profile's address and nothing else. Shown with the link,
-              only while the profile is public. -#}
-          <div class="settings-card__actions" id="account-public-share-row" hidden>
-            <button type="button" class="btn btn--small" id="account-public-share" data-share data-share-kind="profile" data-share-surface="account">{% inlineSvg "share-2" %}<span>Share your profile</span></button>
-          </div>
-          <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
-            <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
-          </div>
-          {#- What the page shows (release 23; engine/public-summary.js):
-              each part a switch, the favorites and pins from the site's
-              own lists. Shown while the profile is public. -#}
-          <fieldset class="settings-card__parts" id="account-public-parts" hidden>
-            <legend>Show on my page</legend>
-            <label><input type="checkbox" data-pub-part="records"> Best runs</label>
-            <label><input type="checkbox" data-pub-part="activity"> Runs on each day of the year</label>
-            <label><input type="checkbox" data-pub-part="library"> Books I typed in</label>
-            <label><input type="checkbox" data-pub-part="achievements"> My achievements</label>
-            <div class="settings-card__pins" id="account-public-pins" hidden>
-              <span class="settings-card__sub">Pin up to three, shown first:</span>
-              <select data-pub-pin="0" aria-label="First pinned achievement"></select>
-              <select data-pub-pin="1" aria-label="Second pinned achievement"></select>
-              <select data-pub-pin="2" aria-label="Third pinned achievement"></select>
-            </div>
-            <label><input type="checkbox" data-pub-part="favorites"> My favorites</label>
-            <div class="settings-card__favs" id="account-public-favs" hidden>
-              <label>Book <select data-pub-fav="book"><option value="">None</option></select></label>
-              <label>{{ settingsCopy.label("set-layout", "plain") | safe }} <select data-pub-fav="layout"><option value="">None</option></select></label>
-              <label>Language <select data-pub-fav="lang"><option value="">None</option></select></label>
-              <label>Test modifiers <select data-pub-fav="mod0" aria-label="First favorite test modifier"><option value="">None</option></select></label>
-              <select data-pub-fav="mod1" aria-label="Second favorite test modifier"><option value="">None</option></select>
-              <select data-pub-fav="mod2" aria-label="Third favorite test modifier"><option value="">None</option></select>
-            </div>
-            <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
-          </fieldset>
-        </div>
-      </div>
-
-      <hr class="settings-card__rule">
-
-      {# Friends (M9). A friend is a mutual follow. Handles are found
-         only by typing one exactly: there is no search and no list of
-         anybody's handles to browse. The three lists are asked for
-         only when this card is shown signed in; nothing here runs for a
-         visitor who is signed out. Wired by account-panel.js. #}
-      <div class="settings-card__field" id="account-friends">
-        <span class="settings-card__label">Friends</span>
-        <div class="settings-card__sync">
-          <p class="settings-card__sub">Follow someone by typing their handle exactly. When they follow you back you are friends, and the leaderboards&rsquo; friends filter shows you both. Nobody is told when you follow or block them, and only you see these lists.</p>
-          <form class="settings-card__inline-row" id="friends-add-form" novalidate>
-            <label for="friends-add-handle" class="visually-hidden">Handle to follow</label>
-            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
-            <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
-          </form>
-          <p class="settings-card__sub" id="friends-status" role="status" hidden></p>
-          <div class="friends__lists">
-            <section class="friends__list" aria-labelledby="friends-following-h">
-              <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
-              <ul id="friends-following"></ul>
-            </section>
-            <section class="friends__list" aria-labelledby="friends-followers-h">
-              <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
-              <ul id="friends-followers"></ul>
-            </section>
-            <section class="friends__list" aria-labelledby="friends-blocked-h">
-              <h3 id="friends-blocked-h" class="friends__heading">Blocked <span class="friends__count" id="friends-blocked-count"></span></h3>
-              <ul id="friends-blocked"></ul>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {#- Passkeys, where the browser has them (the note at Sign in with a
-      passkey, above): shown here, before the first paint, and by
-      account-panel.js when Settings opens as a dialog. -#}
-  <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("#account-card [data-needs-passkey]"))e.hidden=false</script>
+<header class="settings-section__head">
+  <h2 id="account-title" tabindex="-1">{{ settingsCopy.title("account") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("account") | safe }}</p>
+</header>
+  {{ row.group("account-card") }}
+    {% call row.opens("account-open", { label: '<span data-signed-out-only>Sign in</span><span data-signed-in-only>Account</span>', href: "/you/account/" }) %}<span class="glist__value" data-account-line hidden><span data-account-handle></span></span>{% endcall %}
+    {{ row.opens("account-friends-open", { label: "Friends", href: "/you/friends/", row: "data-signed-in-only" }) }}
+    {{ row.opens("account-page-open", { label: "Your public page", href: "/you/page/", row: "data-signed-in-only" }) }}
+  {{ row.endgroup("account-card") }}
 </section>
 {% endif %}

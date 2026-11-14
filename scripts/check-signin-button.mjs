@@ -2,8 +2,9 @@
    request of 12 November 2026).
 
    Accounts ON:
-     A. The header has a sign-in button, a link to the Account card, named
-        "Sign in", at every width (a phone's header has no You button).
+     A. No width has a sign-in button in the header: from 768 px the You
+        button is the account button, and on a phone Sign in is the first
+        row of the You page (plans/quiet.md, N7).
      B. Signed in (a stored session, as the head reads it), the same
         button shows its other icon and the sign-in icon is gone, and the
         button does not move.
@@ -42,7 +43,8 @@ if (!ON) {
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
     const look = () => p.evaluate(() => {
-      const s = document.getElementById("header-signin").getBoundingClientRect();
+      const e = document.getElementById("header-signin");
+      const s = e ? e.getBoundingClientRect() : { width: 0 };
       const you = document.getElementById("section-button-you");
       const r = you.getBoundingClientRect();
       return { signin: s.width, x: Math.round(r.x), plain: getComputedStyle(you.querySelector(".header-signin__in")).display !== "none", check: getComputedStyle(you.querySelector(".header-signin__on")).display !== "none" };
@@ -55,29 +57,31 @@ if (!ON) {
     chk(!b.plain && b.check && b.x === a.x, `${w} px: signed in, You shows the check mark and does not move`, JSON.stringify(b));
     await ctx.close();
   }
+  /* A phone's header has no sign-in button since the quiet redesign
+     (plans/quiet.md, N7): Sign in is the Account row on You, the first
+     row of the You page while signed out, and the handle in its place
+     once signed in. */
   for (const [w, h] of [[390, 800]]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", hasTouch: true, isMobile: true });
     const p = await ctx.newPage();
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
     await p.goto(B + "/", { waitUntil: "load" });
-    const a = await p.evaluate(() => {
-      const e = document.getElementById("header-signin");
-      if (!e) return null;
-      const r = e.getBoundingClientRect();
-      return { shown: r.width > 0, href: e.getAttribute("href"), label: e.getAttribute("aria-label"), x: Math.round(r.x), inVisible: getComputedStyle(e.querySelector(".header-signin__in svg")).display !== "none", onVisible: getComputedStyle(e.querySelector(".header-signin__on")).display !== "none", w: Math.round(r.width) };
+    const inHeader = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && e.getBoundingClientRect().width > 0; });
+    chk(!inHeader, `${w} px: no sign-in button in the header`);
+    await p.goto(B + "/menu/you/", { waitUntil: "load" });
+    const youRows = () => p.evaluate(() => {
+      const vis = (e) => !!e && e.getBoundingClientRect().width > 0;
+      const a = [...document.querySelectorAll(".you-head-signin a")].filter(vis)[0];
+      const head = document.querySelector("[data-you-head]");
+      return { signin: a ? { label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href") } : null, head: vis(head), attr: document.documentElement.hasAttribute("data-signed-in") };
     });
-    chk(a && a.shown && a.href === "/settings/#account-card" && a.label === "Sign in", `${w} px: a sign-in link to the Account card, named Sign in`, JSON.stringify(a));
-    chk(a && a.inVisible && !a.onVisible, `${w} px: the sign-in icon shows while signed out`);
+    const a = await youRows();
+    chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
-    const b = await p.evaluate(() => {
-      const e = document.getElementById("header-signin");
-      const r = e.getBoundingClientRect();
-      return { attr: document.documentElement.hasAttribute("data-signed-in"), inDisplay: getComputedStyle(e.querySelector(".header-signin__in")).display, onDisplay: getComputedStyle(e.querySelector(".header-signin__on")).display, x: Math.round(r.x), w: Math.round(r.width) };
-    });
-    chk(b.attr && b.inDisplay === "none" && b.onDisplay !== "none", `${w} px: signed in, the account icon replaces it`, JSON.stringify(b));
-    chk(a && b.x === a.x && b.w === a.w, `${w} px: and the button does not move`, `${a && a.x} then ${b.x}`);
+    const b = await youRows();
+    chk(b.attr && !b.signin && b.head, `${w} px: signed in, the Sign in row gives way to who you are`, JSON.stringify(b));
     chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));
     await ctx.close();
   }
