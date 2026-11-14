@@ -35,7 +35,7 @@ import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
 import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
-import { mountReplay } from "../share/replay.js";
+import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { localeForList } from "../engine/case-fold.js";
 import { moralCredit } from "../engine/moral-credit.js";
@@ -356,6 +356,14 @@ async function boot() {
   const root = $("#tt-replay-root");
   const playButton = $("#tt-replay-play");
   const replayText = await textReady;
+  /* The words at rest show only as far as the typist reached, as the
+     replay does (replay.js reachedText): a timed test draws many more
+     words than anybody types. The replay and "Type this test" still
+     get the whole text. */
+  if (fragText && log && log.entries && log.entries.length) {
+    const box = byRole("text");
+    try { if (box) box.textContent = reachedText({ entries: log.entries, text: fragText, prefs, model }); } catch {}
+  }
 
   let player = null;
   try {
