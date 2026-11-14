@@ -8,7 +8,7 @@
      arrive (layout.css says why).
    - Five text sizes (readerSize, 1 to 5, Settings, Reading), the
      third by default.
-   - One row of tools at the top, Type this book among them; no label
+   - One row of tools at the top: Type this book and More; no label
      beside the paragraphs.
    - Two views: the whole chapter, and one paragraph alone with the way
      back and forth above it.
@@ -33,29 +33,41 @@
   .reader[data-size="5"]{--reader-fs:1.5rem}
 }
 
-/* ── The tools: a book's chapters, Type this book, Highlights and
-   notes, Zen ── */
-/* As wide as the column of text, so the tools end where the text does. */
+/* ── The tools: Type this book, and More (plans/quiet.md, section 7) ──
+   More holds a book's chapters, Highlights and notes, Zen and the rest;
+   it is the test's More (.more-menu, components/test-bar.css), which on
+   a phone rises from the bottom. As wide as the column of text, so the
+   tools end where the text does. */
 .reader__tools{
-  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-1);
+  display:flex;align-items:center;justify-content:flex-end;gap:var(--space-1);
   max-width:max(calc(var(--reader-cols, 26) * var(--reader-fs)), 38rem);margin:0 auto var(--space-5);min-height:44px;
 }
-.reader__chapter-pick{flex:1 1 10rem;min-width:0;margin-right:auto}
+.reader__type.btn{margin-right:var(--space-1);white-space:nowrap}
+.reader__more-wrap{position:relative;display:inline-flex}
+.reader__menu{text-align:left}
+/* A book's chapters: a row that is a list, filling the row. */
+.reader__chapter-pick{cursor:default;padding-right:var(--space-1)}
 .reader__select{
-  width:100%;max-width:24rem;min-height:40px;padding:0 var(--space-3);
+  flex:1 1 auto;width:100%;min-width:0;max-width:20rem;min-height:44px;padding:0 var(--space-3);
   border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
-  font:inherit;font-size:var(--fs-200);text-overflow:ellipsis;
+  font:inherit;text-overflow:ellipsis;
 }
-.reader__type.btn{margin-right:var(--space-2);white-space:nowrap}
-/* A narrow screen: the chapters on a line of their own, then Type this
-   book across the width, then the buttons. */
+.reader__menu .more-menu__item:disabled{opacity:.4;cursor:default}
+/* How many highlights, at the row's end (pages/highlights.css). */
+.reader__menu .reader__hl[data-count]:not([data-count=""])::after{position:static;margin-left:auto}
+/* A quote's favorite and rating (marks-ui.js wires them): the favorite
+   is a row; the five stars sit under it, in from the icon's edge. */
+.reader__menu .quote-marks{display:flex;flex-wrap:wrap;margin:0}
+.reader__menu .quote-marks__fav{flex:1 1 100%}
+.reader__menu .quote-marks__fav[aria-pressed="true"]{background:transparent;color:var(--fg-0)}
+.reader__menu .quote-marks__fav[aria-pressed="true"] .more-menu__icon{color:var(--accent)}
+.reader__menu .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.reader__menu .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
+.reader__menu .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem}
+/* A narrow screen: Type this book across the width, More beside it. */
 @media (max-width:520px){
-  .reader__tools{justify-content:center}
-  .reader__chapter-pick{flex-basis:100%;margin-right:0}
-  .reader__select{max-width:none}
-  .reader__type.btn{flex:1 1 100%;margin-right:0;justify-content:center}
+  .reader__type.btn{flex:1 1 auto;justify-content:center}
 }
-.reader__tools .btn--icon:disabled{opacity:.4;cursor:default}
 
 /* ── The text ── */
 .reader__text{
@@ -216,7 +228,9 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-o
 
 /* ── The end ── */
 .reader__end{margin:2em 0 0;font-family:var(--font-sans);font-size:var(--fs-300)}
-.reader__done{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin:0 0 var(--space-5);color:var(--fg-1)}
+.reader__done{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-5);color:var(--fg-1)}
+/* A quote's, an idiom's, a poem's or a parable's marks: Typed, Read. */
+.reader__mark{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--fs-200);color:var(--fg-2)}
 .reader__done[hidden]{display:none}
 .reader__done .icon{width:18px;height:18px;flex:none}
 .reader__pager{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
@@ -267,8 +281,8 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 
 /* ── A Wikipedia article (pages/read-boot.js; the owner's answers of 7
    November 2026): above the text its picture and the picture's credit,
-   its short description and length, and Type the introduction; under
-   it, Wikipedia's attribution. Quiet, in the interface's face, as the
+   and its short description and length (Type the introduction is in
+   More); under it, Wikipedia's attribution. Quiet, in the interface's face, as the
    byline is. The picture's box is set by its width and height, so
    nothing moves when it arrives. ── */
 .reader__wiki{margin:0 0 1.6em;font-family:var(--font-sans);text-align:center}
@@ -276,7 +290,6 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .reader__wiki-facts{margin:0 0 .9em}
 /* How far typing has come in the article, under its facts. */
 .reader__wiki-progress{margin:-.5em 0 .9em}
-.reader__wiki-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--fs-200)}
 .reader__wiki .reader__wiki-picture{margin:0 auto 1em;max-width:min(100%, 16rem)}
 .reader__wiki-picture img{display:block;width:100%;height:auto;max-height:18rem;object-fit:contain;margin:0 auto;border-radius:var(--radius-sm)}
 .reader__wiki-picture figcaption{margin:.45em 0 0;font-size:max(.62em, var(--fs-100));line-height:1.45;color:var(--fg-2)}
@@ -288,10 +301,9 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .reader__wiki-credit{margin:2.2em 0 0;font-family:var(--font-sans);font-size:max(.66em, var(--fs-100));line-height:1.55;color:var(--fg-2);text-align:center}
 .reader__wiki-credit p{max-width:none;margin:0}
 .reader__wiki a,.reader__wiki-credit a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
-.reader__wiki a.btn{text-decoration:none}
 /* The practice page's caption: the attribution under an article's page. */
 .tt-wiki-credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
-html[data-zen] .reader__wiki :is(.reader__wiki-acts,.reader__wiki-newer){display:none}
+html[data-zen] .reader__wiki .reader__wiki-newer{display:none}
 
 /* ── Read on the practice page: none of the typing test's controls ──
    (the owner's report of 8 November 2026). While the text is read, the
@@ -312,7 +324,10 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__others{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;margin-top:var(--space-4)}
 .reader__other{display:flex;min-width:0}
 .reader__other--next{margin-left:auto}
-.reader__other-link{gap:var(--space-1)}
+/* Plain links (answer 7), 44 px tall, as the item pages' Previous and Next. */
+.reader__other-link{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;padding:0 var(--space-1);color:var(--fg-1);text-decoration:none;border-radius:var(--radius-sm)}
+.reader__other-link:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
+.reader__other-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .reader__other-link .icon{width:18px;height:18px}
 /* A fact's source under it (read-boot.js openShort): quiet, in the
    site's own type, as the wiki credit is. */

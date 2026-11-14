@@ -271,22 +271,25 @@ try {
   console.log("\n## F. Favourite quotes and ratings");
   const [q1, q2, q3] = SHORT;
   await page.goto(`${B}/read/?quote=${q1}`, { waitUntil: "load" });
-  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 });
   chk((await page.getAttribute(".reader__quote-marks [data-quote-fav]", "aria-pressed")) === "false", "a quote in the reader offers Add to favourites");
   /* No quote has a page of its own since 8 November 2026
-     (notes/quotes.md): the heart and the stars are under the quote in
-     the reader, Lucide icons in named buttons, and no text glyph stands
-     in for an icon. */
+     (notes/quotes.md): the heart and the stars are in the reader's More
+     (plans/quiet.md, section 7), Lucide icons in named buttons, and no
+     text glyph stands in for an icon. */
+  await page.click(".reader__more");
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "visible", timeout: 5000 });
   {
     const marks = await page.evaluate(() => {
       const el = document.querySelector(".reader__quote-marks");
       const fav = el.querySelector("[data-quote-fav]");
       return { text: el.textContent, favText: fav.textContent.trim(), svgs: el.querySelectorAll("svg.icon").length, stars: el.querySelectorAll("[data-rate]").length };
     });
-    chk(!/[★☆♥♡]/.test(marks.text) && marks.svgs === 6 && marks.stars === 5 && marks.favText === "Add to favorites", "the reader's heart and five stars are icons, and the heart says Add to favorites", JSON.stringify(marks));
+    chk(!/[★☆♥♡]/.test(marks.text) && marks.svgs === 6 && marks.stars === 5 && marks.favText === "Favorite", "the reader's heart and five stars are icons, and the heart is the row Favorite", JSON.stringify(marks));
   }
   await page.click(".reader__quote-marks [data-quote-fav]");
   chk((await page.getAttribute(".reader__quote-marks [data-quote-fav]", "aria-pressed")) === "true", "pressing it makes the quote a favourite");
+  chk(await page.evaluate(() => document.querySelector(".reader__more").getAttribute("aria-expanded") === "true"), "and More stays open for the rating");
   await page.click('.reader__quote-marks [data-rate="4"]');
   let pF = await profileOf(page);
   chk(pF.favorites && pF.favorites.length === 1 && pF.favorites[0].id === q1 && /^\d{4}-/.test(pF.favorites[0].at), "profile.favorites holds the quote id and a time", JSON.stringify(pF.favorites));
@@ -323,6 +326,13 @@ try {
       return { on: !!m && m.getAttribute("role") === "img" && m.getAttribute("aria-label") === "Favorite" && /rated 3 of 5/.test(m.dataset.tip || ""), others: document.querySelectorAll(".lib-item__mark--fav").length };
     }, idiom);
     chk(heart.on && heart.others === 1, "the idioms list marks that idiom, and only it, with the heart the quotes list uses", JSON.stringify(heart));
+    /* The reader's More shows the same favourite and rating. */
+    await ip.goto(`${B}/read/?idiom=${idiom}`, { waitUntil: "load" });
+    await ip.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 }).catch(() => {});
+    await ip.click(".reader__more").catch(() => {});
+    await ip.waitForTimeout(300);
+    const inReader = await ip.evaluate(() => { const el = document.querySelector(".reader__quote-marks"); return el ? { fav: el.querySelector("[data-quote-fav]").getAttribute("aria-pressed"), lit: el.querySelectorAll(".quote-marks__star.is-lit").length } : null; });
+    chk(!!inReader && inReader.fav === "true" && inReader.lit === 3, "the idiom in the reader shows the same favourite and rating in its More", JSON.stringify(inReader));
     await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
     await ip.click("#corpus-more");
     await ip.click("#corpus-marks [data-quote-fav]");
@@ -373,7 +383,8 @@ try {
   chk(allFav, "My favourite quotes serves only favourites");
 
   await page.goto(`${B}/read/?quote=${q1}`, { waitUntil: "load" });
-  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 });
+  await page.click(".reader__more");
   await page.click(".reader__quote-marks [data-quote-fav]");
   pF = await profileOf(page);
   chk(pF.favorites.map((f) => f.id).join() === q2, "un-favouriting takes it off the list", JSON.stringify(pF.favorites));
@@ -383,7 +394,8 @@ try {
 
   // With no favourites at all, the source says so and still serves a quote.
   await page.goto(`${B}/read/?quote=${q2}`, { waitUntil: "load" });
-  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { state: "attached", timeout: 10000 });
+  await page.click(".reader__more");
   await page.click(".reader__quote-marks [data-quote-fav]");
   await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });

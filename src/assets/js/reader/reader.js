@@ -4,17 +4,21 @@
    (reader/practice-read.js), so the two look and behave the same.
 
    What it draws into its host:
-   - one row of tools at the top: a book's chapters, Type this book (or
-     poem, parable, quote, idiom), Highlights and notes, and Zen
-     reading. The text size is one setting (readerSize, Settings,
-     Reading), kept on this device like the typing text's size; the
-     reader has no buttons for it, and no Print (the owner's request of
-     8 November 2026);
+   - one row of tools at the top (plans/quiet.md, section 7): Type this
+     book (or poem, parable, quote, idiom), and More, which holds a
+     book's chapters, Highlights and notes, Zen reading, what the page
+     adds (o.more) and the ways to take a mark off. The text size is one
+     setting (readerSize, Settings, Reading), kept on this device like
+     the typing text's size; the reader has no buttons for it, no Print
+     (the owner's request of 8 November 2026) and no reading or typing
+     times (the quiet sweep, 14 November 2026);
    - the text: its title (or, on the practice page, only the line under
      it, since the title is already above), a book's chapter as a
      heading, and one block per paragraph (a stanza of a poem);
-   - after the last paragraph, a note once the text is read, and a
-     book's way to the chapters either side.
+   - after the last paragraph, a quiet line of the marks (a book read to
+     its end; a quote's, an idiom's, a poem's or a parable's Typed and
+     Read), a book's way to the chapters either side, and the texts
+     either side as plain links.
 
    Two views. The whole chapter (or the whole poem or parable), and one
    paragraph alone: choosing a paragraph (a click or a tap on it, or
@@ -43,13 +47,13 @@
    small helpers they use. */
 
 import { icon } from "../util/icons.js";
-import { getActive, updateActive } from "../profiles.js";
-import { readPlace, readRecord, saveReadPlace, markRead, isRead } from "../engine/reading.js";
+import { getActive, updateActive, markReset } from "../profiles.js";
+import { readPlace, readRecord, saveReadPlace, markRead, isRead, clearRead } from "../engine/reading.js";
 import { bookPlace, readSpot, spotKey, targetLength, SPOT_KINDS } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter, locate } from "./doc.js";
 import { swipePages } from "../util/page-swipe.js";
-import { fillTimes } from "../util/time-fill.js";
-import { countWords } from "../util/time-text.js";
+import { toast } from "../util/dom.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 
 export const READER_SIZES = 5;
 export const READER_SIZE_DEFAULT = 3;
@@ -72,11 +76,21 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
-/* The kinds whose reader page says how long the text takes to read and
-   to type: the short ones (a quote, an idiom, a tongue twister, a line
-   of self-talk, a fact) take under a minute and are left out. */
-const TIMED_KINDS = new Set(["book", "poem", "parable", "wiki", "song", "rhyme"]);
+/* The kinds whose typed mark the reader page shows, as their own pages
+   do (partials/corpus/detail-actions.njk). */
+const MARK_KINDS = new Set(["quote", "idiom", "poem", "parable"]);
 const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
+
+/* A row of the reader's More: an icon and its words, as the test's More
+   draws one (components/test-bar.css, .more-menu). read-boot.js builds
+   the rows it adds with this too. */
+export function menuRow(tag, iconName, label, cls) {
+  const el = document.createElement(tag);
+  if (tag === "button") el.type = "button";
+  el.className = `more-menu__item${cls ? " " + cls : ""}`;
+  el.innerHTML = `<span class="more-menu__icon">${icon(iconName)}</span><span class="more-menu__label">${esc(label)}</span>`;
+  return el;
+}
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
    (WCAG 2.1.4), as ? and / can (shortcuts.js). */
@@ -198,43 +212,122 @@ export function mountReader(host, opts) {
   root.dataset.size = String(size);
   root.dataset.view = view;
 
-  /* ── The tools ── */
+  /* ── The tools: Type this book, and one More (plans/quiet.md, section
+     7, answers 7 and 9) ──
+     The row holds Type this book and More; More holds the rest: a
+     book's chapters, Highlights and notes, Zen, then what the page adds
+     (o.more: Save to my texts, Share, a quote's favorite and rating, a
+     Wikipedia article's own links), then the ways to take the typed and
+     read marks off. More is a disclosure, not a menu: it holds a
+     chapter list and a rating, which keep their own keys. It looks like
+     the test's More (.more-menu, components/test-bar.css), and on a
+     phone it rises from the bottom as that one does. */
   const tools = document.createElement("div");
   tools.className = "reader__tools";
-  let picker = null;
-  const several = isBook && !o.book.single;
-  if (several) {
-    const wrap = document.createElement("label");
-    wrap.className = "reader__chapter-pick";
-    wrap.innerHTML = `<span class="visually-hidden">${Chap}</span><select id="reader-chapter-${uid}" class="reader__select">${o.book.chapters.map((c, i) => `<option value="${i}">${i + 1}${c.title ? ". " + esc(c.title) : ""}${typing && chapterTyped(i) ? ", typed" : ""}</option>`).join("")}</select>`;
-    picker = wrap.querySelector("select");
-    tools.appendChild(wrap);
-  }
   const typeBtn = document.createElement("a");
   typeBtn.className = "btn btn--primary reader__type";
   typeBtn.textContent = `Type this ${NOUN[kind] || "text"}`;
   typeBtn.href = "#";
   tools.appendChild(typeBtn);
-  /* Highlights and notes (highlights/reader-hl.js): this text's list. */
-  const hlBtn = document.createElement("button");
-  hlBtn.type = "button";
-  hlBtn.className = "btn btn--icon reader__hl";
-  hlBtn.setAttribute("aria-label", "Highlights and notes");
+  const moreWrap = document.createElement("div");
+  moreWrap.className = "reader__more-wrap";
+  const moreBtn = document.createElement("button");
+  moreBtn.type = "button";
+  moreBtn.className = "btn btn--icon reader__more";
+  moreBtn.setAttribute("aria-label", "More");
+  moreBtn.setAttribute("aria-expanded", "false");
+  moreBtn.setAttribute("aria-controls", `reader-more-${uid}`);
+  moreBtn.innerHTML = icon("ellipsis");
+  const menu = document.createElement("div");
+  menu.className = "more-menu reader__menu";
+  menu.id = `reader-more-${uid}`;
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", "More");
+  menu.hidden = true;
+  moreWrap.append(moreBtn, menu);
+  tools.appendChild(moreWrap);
+  let picker = null;
+  const several = isBook && !o.book.single;
+  if (several) {
+    const wrap = document.createElement("label");
+    wrap.className = "more-menu__item reader__chapter-pick";
+    wrap.innerHTML = `<span class="more-menu__icon">${icon("book")}</span><span class="visually-hidden">${Chap}</span><select id="reader-chapter-${uid}" class="reader__select">${o.book.chapters.map((c, i) => `<option value="${i}">${i + 1}${c.title ? ". " + esc(c.title) : ""}${typing && chapterTyped(i) ? ", typed" : ""}</option>`).join("")}</select>`;
+    picker = wrap.querySelector("select");
+    menu.appendChild(wrap);
+  }
+  /* Highlights and notes (highlights/reader-hl.js): this text's list.
+     A row of More says what it is; its keys (H, N, S, and Z for Zen)
+     are in the guide and in the ? list. */
+  const hlBtn = menuRow("button", "highlighter", "Highlights and notes", "reader__hl");
   hlBtn.setAttribute("aria-haspopup", "dialog");
-  hlBtn.dataset.tip = "<strong>Highlights and notes</strong><br>Select words to highlight them. <kbd>H</kbd> highlights a paragraph, <kbd>N</kbd> adds a note, <kbd>S</kbd> selects by word.";
-  hlBtn.innerHTML = icon("highlighter");
   hlBtn.disabled = o.highlights === false;
-  if (o.highlights !== false) tools.appendChild(hlBtn);
-  const zenBtn = document.createElement("button");
-  zenBtn.type = "button";
-  zenBtn.className = "btn btn--icon reader__zen";
-  zenBtn.setAttribute("aria-label", "Zen");
+  if (o.highlights !== false) menu.appendChild(hlBtn);
+  const zenBtn = menuRow("button", "maximize", "Zen", "reader__zen");
   zenBtn.setAttribute("aria-pressed", "false");
-  zenBtn.dataset.tip = "<strong>Zen</strong><br>Only the text, full screen where the browser allows it. <kbd>Z</kbd>, and <kbd>Esc</kbd> to leave.";
-  zenBtn.innerHTML = icon("maximize");
-  tools.appendChild(zenBtn);
+  menu.appendChild(zenBtn);
+  for (const el of o.more || []) if (el) menu.appendChild(el);
   root.appendChild(tools);
 
+  function openMore() {
+    menu.hidden = false;
+    moreBtn.setAttribute("aria-expanded", "true");
+    const first = [...menu.querySelectorAll("button, a[href], select")].find((el) => !el.disabled && el.getClientRects().length);
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closeMore({ focus = true } = {}) {
+    if (menu.hidden) return;
+    const had = menu.contains(document.activeElement);
+    menu.hidden = true;
+    moreBtn.setAttribute("aria-expanded", "false");
+    if (focus && had) moreBtn.focus({ preventScroll: true });
+  }
+  moreBtn.addEventListener("click", () => { if (menu.hidden) openMore(); else closeMore(); });
+  /* A row chosen closes More first, before the row does its work, so
+     what it opens (the highlights' list, the share sheet, Zen) finds
+     focus on More and gives it back there. The chapter list and the
+     rating, and a row marked data-keep-open (the favorite), stay open
+     until they are left. */
+  menu.addEventListener("click", (e) => {
+    const row = e.target.closest && e.target.closest("button.more-menu__item, a.more-menu__item");
+    if (row && !row.disabled && !row.hasAttribute("data-keep-open")) closeMore();
+  }, true);
+  if (picker) picker.addEventListener("change", () => closeMore());
+  moreWrap.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || menu.hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMore();
+  });
+  const outside = (e) => { if (!menu.hidden && !moreWrap.contains(e.target)) closeMore({ focus: false }); };
+  document.addEventListener("pointerdown", outside, true);
+  moreWrap.addEventListener("focusout", (e) => { if (e.relatedTarget && !moreWrap.contains(e.relatedTarget)) closeMore({ focus: false }); });
+
+  /* The typed and read marks of a quote, an idiom, a poem or a parable,
+     on the reader page (answer 7): a quiet line after the text, and the
+     ways to take each off at the end of More. */
+  const marked = typing && !isBook && MARK_KINDS.has(kind);
+  const typedRec = () => (marked ? ((((getActive() || {}).corpusProgress || {})[kind] || {})[id] || null) : null);
+  let clearTyped = null, clearReadRow = null;
+  if (marked) {
+    clearTyped = menuRow("button", "eraser", "Take the typed mark off", "reader__clear-typed more-menu__item--rule");
+    clearReadRow = menuRow("button", "eraser", "Take the read mark off", "reader__clear-read");
+    clearTyped.hidden = true;
+    clearReadRow.hidden = true;
+    menu.append(clearTyped, clearReadRow);
+    clearTyped.addEventListener("click", () => {
+      updateActive((p) => {
+        if (p.corpusProgress && p.corpusProgress[kind]) delete p.corpusProgress[kind][id];
+        return markReset(p, `corpus:${kind}:${id}`);
+      });
+      paintDone();
+      toast("The typed mark is off.");
+    });
+    clearReadRow.addEventListener("click", () => {
+      clearRead(kind, id);
+      paintDone();
+      toast("The read mark is off.");
+    });
+  }
   /* The way out of Zen reading: an X in the corner (the owner's request
      of 8 November 2026), shown when Zen begins, gone while the reader
      scrolls down and back when they scroll up, as a phone's browser
@@ -275,46 +368,12 @@ export function mountReader(host, opts) {
      its title is in the way back; the reader starts at the chapter. */
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
   head.innerHTML = headHtml;
-  /* How long it takes to read and to type (util/time-fill.js; the
-     owner's request of 9 November 2026), on the reader page, for the
-     texts long enough to ask: a poem, a parable, a song, a rhyme, a
-     Wikipedia article, a book, a story or a speech. A text in one part
-     gets one line for the whole; a text in chapters or pages gets one
-     for the chapter shown, and one for the whole when its size is known
-     (o.book.total). */
-  const timed = o.heading === 1 && TIMED_KINDS.has(kind);
-  const timeEl = timed && (!several || (o.book && o.book.total)) ? document.createElement("p") : null;
-  if (timeEl) {
-    timeEl.className = "reader__time";
-    timeEl.setAttribute("data-time-est", "");
-    if (several) { timeEl.setAttribute("data-time-chars", String(o.book.total.chars)); timeEl.setAttribute("data-time-words", String(o.book.total.words)); }
-    head.appendChild(timeEl);
-  }
-  if (headHtml || timeEl) article.appendChild(head);
+  if (headHtml) article.appendChild(head);
   if (o.lead) { o.lead.classList.add("reader__lead"); article.appendChild(o.lead); }
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
   if (several) article.appendChild(chapterHead);
-  const chapTime = timed && several ? document.createElement("p") : null;
-  if (chapTime) {
-    chapTime.className = "reader__time reader__time--part";
-    chapTime.setAttribute("data-time-scoped", "");
-    chapTime.setAttribute("data-time-label", `This ${chap}`);
-    article.appendChild(chapTime);
-  }
-  /* The times of what is shown, from its paragraphs. */
-  function paintTime(list) {
-    if (!timed) return;
-    let chars = 0, words = 0;
-    for (const p of list) { const t = p.parts.join("\n"); chars += t.length; words += countWords(t); }
-    const el = several ? chapTime : timeEl;
-    if (!el) return;
-    el.setAttribute("data-time-chars", String(chars));
-    el.setAttribute("data-time-words", String(words));
-    fillTimes(article);
-  }
-
   /* One paragraph alone: above it only a thin line, how far through the
      chapter (or the text) this paragraph is, between Previous and Next,
      and the way back to the whole chapter (the owner's request of 8
@@ -391,8 +450,8 @@ export function mountReader(host, opts) {
       if (!x || !x.href) return "";
       const tip = x.title ? ` data-tip="${esc(x.title)}"` : "";
       return rel === "prev"
-        ? `<a class="btn reader__other-link" href="${esc(x.href)}" rel="prev"${tip}>${icon("chevron-left")}<span>Previous ${n}</span></a>`
-        : `<a class="btn reader__other-link" href="${esc(x.href)}" rel="next"${tip}><span>Next ${n}</span>${icon("chevron-right")}</a>`;
+        ? `<a class="reader__other-link" href="${esc(x.href)}" rel="prev"${tip}>${icon("chevron-left")}<span>Previous ${n}</span></a>`
+        : `<a class="reader__other-link" href="${esc(x.href)}" rel="next"${tip}><span>Next ${n}</span>${icon("chevron-right")}</a>`;
     };
     others.querySelector(".reader__other--prev").innerHTML = link(sibs.prev, "prev");
     others.querySelector(".reader__other--next").innerHTML = link(sibs.next, "next");
@@ -424,7 +483,6 @@ export function mountReader(host, opts) {
   }
   function paint(list, cursor) {
     paras = list;
-    paintTime(list);
     const pick = choosable();
     body.innerHTML = list.map((p, i) => {
       const inner = p.parts.length > 1 || kind === "poem"
@@ -454,6 +512,20 @@ export function mountReader(host, opts) {
   function paintDone() {
     const atEnd = !isBook || ch === lastCh;
     const read = isRead(null, kind, id);
+    if (marked) {
+      /* Typed and Read, as a quiet line (answer 7). */
+      const t = typedRec();
+      const w = t && Math.round(t.wpm || 0) ? ` · ${speedText(t.wpm, speedUnit())}` : "";
+      let html = "";
+      if (t) html += `<span class="reader__mark">${icon("check")}<span>Typed${w}</span></span>`;
+      if (read) html += `<span class="reader__mark">${icon("book-open-check")}<span>Read</span></span>`;
+      doneNote.hidden = !html;
+      doneNote.innerHTML = html;
+      clearTyped.hidden = !t;
+      clearReadRow.hidden = !read;
+      clearReadRow.classList.toggle("more-menu__item--rule", !t);
+      return;
+    }
     doneNote.hidden = !(read && atEnd);
     doneNote.innerHTML = read && atEnd ? `${icon("book-open-check")}<span>${isBook ? `You read this ${NOUN[kind] || "book"} to the end.` : "You read this to the end."}</span>` : "";
   }
@@ -807,7 +879,8 @@ export function mountReader(host, opts) {
       document.exitFullscreen().catch(() => {});
     }
     say.textContent = "Zen is off.";
-    if (focus && (document.activeElement === zenExit || document.activeElement === document.body)) zenBtn.focus({ preventScroll: true });
+    /* Zen's own row is in More, which is closed: focus goes to More. */
+    if (focus && (document.activeElement === zenExit || document.activeElement === document.body)) moreBtn.focus({ preventScroll: true });
   }
   zenBtn.addEventListener("click", () => { if (inZen()) leaveZen(); else enterZen(); });
   zenExit.addEventListener("click", () => leaveZen());
@@ -850,6 +923,8 @@ export function mountReader(host, opts) {
     /* A dialog, a menu, a field, and the highlight bar (a toolbar,
        whose arrow keys move between its buttons) keep their own keys. */
     if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], [role='toolbar'], [role='radiogroup'], input, textarea, select, [contenteditable='true']")) return;
+    /* More keeps its own keys while it is open (Escape closes it). */
+    if (!menu.hidden && t && t.closest && t.closest(".reader__more-wrap")) return;
     /* Highlights' keys first (H, N, S, and Escape while selecting). */
     if (hlApi && hlApi.key(e)) return;
     if (e.key === "Escape" && inZen()) { e.preventDefault(); e.stopImmediatePropagation(); leaveZen(); return; }
@@ -1011,6 +1086,7 @@ export function mountReader(host, opts) {
       removeEventListener("scroll", scrolled);
       removeEventListener("pagehide", leave);
       removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", outside, true);
       removeEventListener("scroll", zenScrolled);
       for (const t of MOVES) removeEventListener(t, moved, { capture: true });
       if (hlApi) { hlApi.destroy(); hlApi = null; }

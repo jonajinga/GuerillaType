@@ -106,7 +106,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Font for books and long texts**: the site's own (EB Garamond in the reader, Inter for a book, a quote or a poem on the practice page), or your typing font in both.
 - **Text width in the reader**, from Narrow to Wider, kept on this device. The line height, paragraph spacing, justify and indent are under Text and cursor, in Text layout.
-- **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
+- **Open the reader in Zen**, the same as Zen in the reader's More and `Z`, kept on this device.
 - **Swipe to turn pages**, on at first: on a touch screen, a swipe left or right goes to the next or previous page, paragraph or text wherever you read.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 

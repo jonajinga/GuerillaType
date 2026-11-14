@@ -30,22 +30,13 @@
 
 import { loadLinks, linkText, authorLinksHtml } from "../util/work-links.js";
 import { workName } from "../engine/piece-target.js";
-import { mountReader } from "../reader/reader.js";
+import { mountReader, menuRow } from "../reader/reader.js";
+import { icon } from "../util/icons.js";
 import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
 import { bookPlace, typedShare } from "../engine/resume-spot.js";
 import { siblingsOf } from "../reader/siblings.js";
-import { countWords } from "../util/time-text.js";
-
-/* A text's whole size, for the reader's reading and typing times
-   (reader/reader.js, o.book.total): its characters and words, from
-   chapters of { paragraphs: [{ text }] }. */
-function totalOf(chapters) {
-  let chars = 0, words = 0;
-  for (const c of chapters || []) for (const p of c.paragraphs || []) { const t = String((p && p.text) || ""); chars += t.length; words += countWords(t); }
-  return { chars, words };
-}
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
@@ -195,7 +186,7 @@ async function openItem(kind, id) {
     hrefFor: (s) => practiceHref(kind, id, s.at),
     onPlace: follow,
     findHighlight: HL,
-    foot: quoteFoot(kind, id),
+    more: itemMore(kind, item),
   });
   /* A quote's or a poem's author and work; a fable's work, whose
      author is Aesop (lib/authors.js). */
@@ -203,15 +194,72 @@ async function openItem(kind, id) {
   soundButton();
 }
 
-/* A quote's favorite and rating, under it (marks-ui.js). No quote has a
-   page of its own (notes/quotes.md), so the reader is where they are
-   kept, as well as on a quote's results card. */
-function quoteFoot(kind, id) {
-  if (kind !== "quote") return null;
-  const el = document.createElement("div");
-  el.className = "reader__quote-marks";
-  import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, id)).catch(() => el.remove());
-  return el;
+/* What a quote, an idiom, a poem or a parable adds to the reader's More
+   (plans/quiet.md, answer 7, as on the item's own page,
+   partials/corpus/detail-actions.njk): Save to my texts, Share, and a
+   quote's favorite and rating (marks-ui.js). No quote has a page of its
+   own (notes/quotes.md), so the reader is where those two are kept, as
+   well as on a quote's results card. */
+function itemMore(kind, item) {
+  const rows = [];
+  const save = menuRow("button", "file-plus", "Save to my texts", "more-menu__item--rule reader__save");
+  const title = item.title || (kind === "idiom" ? item.text : kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : item.id);
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    const [{ saveText }, { toast }] = await Promise.all([import("../engine/custom-text.js"), import("../util/dom.js")]);
+    try {
+      await saveText({
+        title,
+        raw: Array.isArray(item.text) ? item.text.join("\n") : item.text,
+        meta: {
+          kind, sourceId: item.id, title: item.title || null, author: item.author || null,
+          year: item.year || null, source: item.source || null, sourceKind: item.sourceKind || null,
+          credit: item.credit || null, sourceYear: kind === "parable" ? item.year || null : item.sourceYear || null,
+          meaning: item.meaning || null, moral: item.moral || null, moralSource: item.moralSource || null,
+        },
+      });
+      toast(`Saved "${title}" to your texts.`);
+    } catch (e) {
+      toast((e && e.message) || "That could not be saved to your texts. Try again.", "bad");
+    } finally {
+      save.disabled = false;
+    }
+  });
+  rows.push(save);
+  /* Share: the item's own page, or for a quote this address. */
+  const share = menuRow("button", "share-2", "Share", "reader__share");
+  const one = String(item.text || "").replace(/\s+/g, " ").trim();
+  const cut = one.length > 160 ? one.slice(0, 159).trimEnd() + "…" : one;
+  const page = kind === "quote" ? `/read/?quote=${encodeURIComponent(item.id)}` : `/${KIND_INFO[kind].dir}/${encodeURIComponent(item.id)}/`;
+  share.setAttribute("data-share", "");
+  share.dataset.shareTitle = kind === "quote" ? `A quote by ${item.author || "an unknown author"}` : kind === "poem" && item.author ? `${item.title} by ${item.author}` : title;
+  share.dataset.shareText = kind === "idiom" && item.meaning ? `${one}: ${item.meaning}` : cut;
+  share.dataset.shareUrl = location.origin + page;
+  share.dataset.shareImage = location.origin + (kind === "quote" ? "/og/quotes.png" : `/og/${kind}/${encodeURIComponent(item.id)}.png`);
+  share.dataset.shareKind = kind;
+  rows.push(share);
+  /* A quote's favorite and rating, and since 14 November 2026 a poem's,
+     an idiom's or a parable's (kept apart from the quotes', engine/
+     social.js), as their own pages have them in More. */
+  if (kind === "quote" || kind === "poem" || kind === "idiom" || kind === "parable") {
+    /* Drawn here, so marks-ui.js wires them as they are (its "drawn"
+       shape): the favorite as a row that stays open, the five stars under it. */
+    const el = document.createElement("div");
+    el.className = "reader__quote-marks quote-marks";
+    const fav = menuRow("button", "heart", "Favorite", "quote-marks__fav");
+    fav.setAttribute("data-quote-fav", "");
+    fav.setAttribute("data-keep-open", "");
+    fav.setAttribute("aria-pressed", "false");
+    const stars = document.createElement("span");
+    stars.className = "quote-marks__stars";
+    stars.setAttribute("role", "radiogroup");
+    stars.setAttribute("aria-label", `Your rating of this ${kind}`);
+    stars.innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" class="quote-marks__star" role="radio" data-rate="${n}" aria-checked="false" aria-label="${n} ${n === 1 ? "star" : "stars"}"${n === 1 ? "" : ' tabindex="-1"'}>${icon("star")}</button>`).join("");
+    el.append(fav, stars);
+    import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, item.id, kind)).catch(() => el.remove());
+    rows.push(el);
+  }
+  return rows;
 }
 
 /* The background sound's button in the reader's bar, before Zen
@@ -221,7 +269,8 @@ function soundButton() {
   const chosen = ((getActive() || {}).preferences || {}).bgSound;
   if (!chosen || chosen === "off") { document.documentElement.removeAttribute("data-bg-sound"); try { localStorage.removeItem("tt:bg"); } catch {} return; }
   const tools = host.querySelector(".reader__tools");
-  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__zen"))).catch(() => {});
+  /* In the row, before More (Zen is in More). */
+  import("../bg-sound-ui.js").then((m) => m.mountReaderBg(tools, tools && tools.querySelector(".reader__more-wrap"))).catch(() => {});
 }
 
 /* ── A Wikipedia article ── */
@@ -269,8 +318,6 @@ async function openWiki(lang, id) {
     const facts = [];
     if (a.description) facts.push(esc(a.description[0].toUpperCase() + a.description.slice(1)));
     facts.push(`${a.chapters.length === 1 ? "One page" : `${a.chapters.length} pages`}, ${Math.round(a.words).toLocaleString("en-US")} words`);
-    const avg = averageWpm();
-    if (avg) facts.push(`about ${duration(a.words / avg)} at your average of ${Math.round(avg)} wpm`);
     html += `<p class="reader__byline reader__wiki-facts">${facts.join(" · ")}</p>`;
     /* How far typing has come, as Recent articles says it, and the way
        back to that very character (the practice page finds it:
@@ -278,14 +325,28 @@ async function openWiki(lang, id) {
     const counts = a.chapters.map((x) => x.paragraphs.length);
     const place = bookPlace(null, slug, sig);
     const share = typedShare(null, slug, counts, sig);
-    let acts = "";
+    /* Continue typing, Type the introduction and Read it on Wikipedia
+       are rows of the reader's More. */
+    const more = [];
     if (place || share.done) {
       let pg = place && place.ch < counts.length ? place.ch : 0;
       if (place && place.kind === "after" && place.para + 1 >= counts[pg] && pg + 1 < counts.length) pg++;
       html += `<p class="reader__byline reader__wiki-progress" data-wiki-progress>Typing: page ${pg + 1} of ${counts.length}, ${share.pct}% typed.</p>`;
-      if (place) acts += `<a class="btn" href="${esc(`/practice/?book=${encodeURIComponent(slug)}`)}" data-wiki-continue>Continue typing</a> `;
+      if (place) {
+        const go = menuRow("a", "keyboard", "Continue typing", "more-menu__item--rule");
+        go.href = `/practice/?book=${encodeURIComponent(slug)}`;
+        go.setAttribute("data-wiki-continue", "");
+        more.push(go);
+      }
     }
-    html += `<p class="reader__wiki-acts">${acts}<a class="btn" href="${esc(practiceHref("book", slug, 0, { ch: 0, page: 0 }))}&intro=1" data-wiki-intro>Type the introduction</a> <a class="btn btn--ghost" href="${esc(client.articleUrl(lang, a.key))}" rel="noopener">Read it on Wikipedia</a></p>`;
+    const intro = menuRow("a", "keyboard", "Type the introduction", more.length ? "" : "more-menu__item--rule");
+    intro.href = `${practiceHref("book", slug, 0, { ch: 0, page: 0 })}&intro=1`;
+    intro.setAttribute("data-wiki-intro", "");
+    const away = menuRow("a", "book-open-text", "Read it on Wikipedia", "");
+    away.href = client.articleUrl(lang, a.key);
+    away.rel = "noopener";
+    away.setAttribute("data-wiki-link", "");
+    more.push(intro, away);
     lead.innerHTML = html;
 
     /* Under the text: Wikipedia's attribution, for every article. */
@@ -303,13 +364,13 @@ async function openWiki(lang, id) {
       source: `wiki:${key}:${a.rev}`,
       lead,
       foot,
+      more,
       book: {
         slug,
         title: a.title,
         author: "",
         /* Its sections are called its pages. */
         unit: "page",
-        total: totalOf(a.chapters),
         chapters: a.chapters.map((x) => ({ title: x.title, n: x.paragraphs.length })),
         sig,
         load: async (n) => (a.chapters[n] ? a.chapters[n].paragraphs.map((p) => p.text) : []),
@@ -423,7 +484,6 @@ async function openSong(id) {
       title: s.title,
       author: m.songByline(s),
       unit: "part",
-      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,
@@ -496,7 +556,6 @@ async function openShort(kind, id) {
       title: r.title,
       author: m.shortByline(kind, r),
       unit: "part",
-      total: totalOf(chapters),
       single: true,
       chapters: [{ title: "", n: 1 }],
       sig,
@@ -581,7 +640,6 @@ async function openRhyme(kind, id) {
       title: s.title,
       author: m.byline(s),
       unit: "part",
-      total: totalOf(chapters),
       single: chapters.length === 1,
       chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
       sig,
@@ -605,22 +663,6 @@ async function openRhyme(kind, id) {
   const end = foot && host.querySelector(".reader__end");
   if (end) end.before(foot);
   soundButton();
-}
-
-/* The person's own average speed, over their last twenty runs (three
-   at least), or null: a time is left out rather than guessed. */
-function averageWpm() {
-  const p = getActive();
-  const runs = (p && Array.isArray(p.sessions) ? p.sessions : []).filter((s) => s && !s.suspect && Number(s.wpm) > 0).slice(0, 20);
-  if (runs.length < 3) return null;
-  return runs.reduce((t, s) => t + Number(s.wpm), 0) / runs.length;
-}
-function duration(min) {
-  if (!(min > 0)) return "";
-  if (min < 55) return `${Math.max(1, Math.round(min))} minutes`;
-  const h = min / 60;
-  if (h < 1.5) return "an hour";
-  return `${Math.round(h)} hours`;
 }
 
 const slug = q.get("book");

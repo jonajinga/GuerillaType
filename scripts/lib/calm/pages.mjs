@@ -48,6 +48,9 @@ export const PAGES = [
   { slug: "quotes", url: "/quotes/", builds: BOTH },
   /* No quote has a page of its own since 8 November 2026: a quote opens in the reader. */
   { slug: "quote", url: "/read/?quote=q-thousand-miles", builds: BOTH },
+  /* The reader's other views: a poem, and a book in chapters (plans/quiet.md, section 7, stream B). */
+  { slug: "read-poem", url: "/read/?poem=p-blake-tyger", builds: BOTH },
+  { slug: "read-book", url: "/read/?book=pinocchio", builds: BOTH },
   { slug: "poetry", url: "/poetry/", builds: BOTH },
   { slug: "poem", url: "/poetry/p-blake-tyger/", builds: BOTH },
   { slug: "idioms", url: "/idioms/", builds: BOTH },

@@ -904,7 +904,7 @@ const READING = {
         },
         "pref-readerZen": {
           label: "Open the reader in Zen",
-          hint: "Only the text, full screen where the browser allows it. The reader's Zen button and the Z key switch it too, and the reader remembers the last choice on this device.",
+          hint: "Only the text, full screen where the browser allows it. Zen in the reader's More and the Z key switch it too, and the reader remembers the last choice on this device.",
           guide: "reading-settings",
           oldNames: [],
         },
