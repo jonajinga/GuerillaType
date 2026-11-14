@@ -1,8 +1,9 @@
 /* The handle a shared run carries, or null.
 
    The owner's rule (14 November 2026; nothing is public by default): a
-   run you share names you only when you are signed in AND your public
-   profile is on. Then its link carries your handle as `by`, the same
+   run you share names you only when you are signed in, your public
+   profile is on, AND the run was typed in the local profile that page
+   shows. A run from any other profile in this browser names nobody. Then its link carries your handle as `by`, the same
    key a run opened by Watch on a public profile carries, and the share
    page names you and links to /u/<handle>. Otherwise the link names
    nobody, exactly as before.
@@ -13,25 +14,30 @@
      - the public-profile hint (KEY_PUBLIC, written by sync/publish.js
        when the switch is turned on or off, and corrected from GET
        /me/public each time the Account card or Your public page is
-       opened). It must belong to the signed-in account.
+       opened). It must belong to the signed-in account, and its
+       profileId is the local profile the public page is built from;
+     - the run's profile: the caller's, or else the open one (KEY_ACTIVE,
+       as profiles.js keeps it). An unknown profile names nobody.
 
    A build without accounts has no `gt-api` meta tag, and this answers
    null there whatever is stored. */
 
 import { readSession } from "../auth/session.js";
-import { KEY_PUBLIC } from "../storage.js";
+import { KEY_PUBLIC, KEY_ACTIVE } from "../storage.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 
-export function shareHandle() {
+export function shareHandle(profileId) {
   try {
     if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]')) return null;
     const s = readSession();
     const user = s && s.user;
     if (!user || !user.id || !HANDLE_RE.test(String(user.handle || ""))) return null;
     const hint = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
-    if (!hint || hint.account !== user.id || hint.on !== true) return null;
+    if (!hint || hint.account !== user.id || hint.on !== true || !hint.profileId) return null;
+    const runProfile = profileId || JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
+    if (runProfile !== hint.profileId) return null;
     return user.handle;
   } catch {
     return null;

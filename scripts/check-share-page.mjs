@@ -949,7 +949,8 @@ chk(stored.keep === 50, "F. the store keeps the newest 50 runs", String(stored.k
 // =============================================================== H
 /* Whose run it is (the owner's rule of 14 November 2026; nothing is
    public by default). A shared run carries its sharer's handle, as `by`,
-   only when they are signed in AND their public profile is on, which
+   only when they are signed in, their public profile is on, AND the run
+   is from the local profile that page shows, which
    this browser knows from the session cache and the public-profile
    hint (share/share-handle.js). Signed in with it off, or signed out,
    the link names nobody, byte for byte as before. In a build without
@@ -980,16 +981,22 @@ const byFor = await pageH.evaluate(async ({ fx, acct, handle }) => {
   out.off = (await one()).get("by");
   localStorage.setItem("tt:public-profile", JSON.stringify({ account: "someone-else", on: true, profileId: "p1" }));
   out.otherAccount = (await one()).get("by");
+  const activeBefore = localStorage.getItem("tt:active-profile");
   localStorage.setItem("tt:public-profile", JSON.stringify({ account: acct, on: true, profileId: "p1" }));
+  localStorage.setItem("tt:active-profile", JSON.stringify("p2"));
+  out.otherProfile = (await one()).get("by");
+  localStorage.setItem("tt:active-profile", JSON.stringify("p1"));
   const q = await one();
   out.on = q.get("by");
   out.onQuery = q.toString();
   localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile");
+  if (activeBefore === null) localStorage.removeItem("tt:active-profile"); else localStorage.setItem("tt:active-profile", activeBefore);
   return out;
 }, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE });
 chk(byFor.signedOut === null, "H. signed out: the link names nobody", String(byFor.signedOut));
 chk(byFor.noHint === null && byFor.off === null, "H. signed in with the public profile off: the link names nobody", `${byFor.noHint} ${byFor.off}`);
 chk(byFor.otherAccount === null, "H. a public-profile hint for another account names nobody", String(byFor.otherAccount));
+chk(byFor.otherProfile === null, "H. signed in with the public profile on, a run from another local profile names nobody", String(byFor.otherProfile));
 if (ACCOUNTS_ON) {
   chk(byFor.on === HANDLE, "H. signed in with the public profile on: the link carries the handle", byFor.onQuery.slice(-60));
   chk(canonicalQuery(byFor.onQuery) === byFor.onQuery, "H. and the query is still canonical, the handle last (a short link keeps it)", byFor.onQuery.slice(-60));

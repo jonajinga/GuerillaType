@@ -330,7 +330,7 @@ const MUST = [
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id", "off"],
   /* A shared run names its sharer only with their public profile on
      (the owner's rule of 14 November 2026; share/share-handle.js). */
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle if your public profile is on, a version number for the link format, and a public content id", "on"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle on a run from your public profile, a version number for the link format, and a public content id", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],

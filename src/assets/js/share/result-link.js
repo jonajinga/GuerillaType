@@ -243,10 +243,11 @@ export function buildQuery(ctx) {
   if (src) p.set("src", src);
 
   /* Your handle, only when you are signed in with your public profile
-     on (share/share-handle.js). `ctx.by` lets a gate say who without a
+     on and the run is from the profile it shows (share/share-handle.js). `ctx.by` lets a gate say who without a
      session; absent, this browser's own answer is used. Last, as in
      CANONICAL_KEYS, so a link without it is byte for byte what it was. */
-  const by = Object.prototype.hasOwnProperty.call(ctx || {}, "by") ? ctx.by : shareHandle();
+  const by = Object.prototype.hasOwnProperty.call(ctx || {}, "by") ? ctx.by
+    : shareHandle((ctx && ctx.profile && ctx.profile.id) || null);
   if (by && HANDLE_RE.test(String(by))) p.set("by", String(by));
   return p;
 }
