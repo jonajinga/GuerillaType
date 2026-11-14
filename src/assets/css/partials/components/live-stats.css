@@ -31,9 +31,6 @@
   .live-stats__metric + .live-stats__metric::before{display:none}
 }
 
-.live-stats--compact{gap:var(--space-3)}
-.live-stats--compact .live-stats__value{font-size:var(--fs-500)}
-
 /* M7a readouts. Each metric is hidden by an attribute the practice
    page sets at boot from the profile, so the row never changes shape
    mid-run.
@@ -55,10 +52,7 @@ body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
    and its bar hide, and show for a moment at each mark (practice-boot.js,
    flashTheTimer). Hidden by visibility, so the line keeps its shape. */
 body[data-timer-flash="hide"] .live-stats__metric--time,
-body[data-timer-flash="hide"] .timer-bar,
 body[data-timer-flash="hide"] .tt-progress{visibility:hidden !important}
-body[data-timer-style="text"] .timer-bar,
-body[data-timer-style="off"] .timer-bar,
 body[data-timer-style="text"] .tt-progress,
 body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .live-stats__metric:first-child::before{display:none}
@@ -93,8 +87,6 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
    practice/typing-shell.njk), not in the toolbar. */
 .tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
 .tt-font-notice[hidden]{display:none}
-.timer-bar{height:3px;background:var(--bg-2);overflow:hidden;margin-top:var(--space-3);max-width:680px;margin-inline:auto}
-.timer-bar__fill{height:100%;background:var(--accent);width:0;transition:width 100ms linear}
 /* The timer and live numbers' color and strength (Settings > While you
    type > Live numbers; util/number-look.js). The accent at full
    strength sets neither attribute. Text and Faint color the numbers,
@@ -105,11 +97,11 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 body[data-live-color="text"]{--live-ink:var(--fg-0)}
 body[data-live-color="faint"]{--live-ink:var(--fg-2)}
 body[data-live-color] #tt-live .live-stats__value{color:var(--live-ink)}
-body[data-live-color] :is(#tt-live .live-stats__bar-fill,.timer-bar__fill,.tt-progress__fill){background:var(--live-ink)}
+body[data-live-color] :is(#tt-live .live-stats__bar-fill,.tt-progress__fill){background:var(--live-ink)}
 body[data-live-fade="75"]{--live-fade:.75}
 body[data-live-fade="50"]{--live-fade:.5}
 body[data-live-fade="25"]{--live-fade:.25}
-body[data-live-fade] :is(#tt-live,.timer-bar,.tt-progress){opacity:var(--live-fade,1)}
+body[data-live-fade] :is(#tt-live,.tt-progress){opacity:var(--live-fade,1)}
 @media (forced-colors:active){
-  body[data-live-fade] :is(#tt-live,.timer-bar,.tt-progress){opacity:1}
+  body[data-live-fade] :is(#tt-live,.tt-progress){opacity:1}
 }

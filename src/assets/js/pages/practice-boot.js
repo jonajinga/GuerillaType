@@ -5078,9 +5078,10 @@ function renderResults(r) {
           <div id="results-words"></div>`, `id="results-words-row"`)}
         ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));
-          const miss = k.missed ? `Missed ${k.missed} of ${k.n} times.` : `Typed ${k.n} times, never missed.`;
-          const time = k.ms ? `${k.ms} ms on average, against ${slowKeys.meanMs} ms for all your keys.` : "";
-          return `<span class="results__weakkey" data-tip="'${name}': ${time} ${miss}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+          /* Its numbers, in a few words (plans/quiet.md, decision 3);
+             the line under the keys gives the average of them all. */
+          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
+          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
         }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
