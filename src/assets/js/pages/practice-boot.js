@@ -16,6 +16,7 @@ import { setPaused } from "../util/run-state.js";
 import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
+import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
@@ -3508,6 +3509,9 @@ function handleFinish(result) {
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
   try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
+  /* The kinds of error (engine/error-kinds.js; release 30), read off
+     the same log: each wrong key named, kept with the run. */
+  try { result.errorKinds = errorKinds(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode, layout: runLayout() }); } catch {}
   result.context = runContext();
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
