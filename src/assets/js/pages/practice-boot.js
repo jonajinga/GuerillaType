@@ -4128,7 +4128,7 @@ function isSegmentedCustom() {
 /* Is the text on the surface one for reading (a book, a quote, a poem,
    a parable, an idiom, or one of those kept in your texts)? It shows in
    full, in the test's own look (typing-surface.css, .tt-text--reader),
-   and in Inter if Settings asks for the book face while typing. */
+   and in EB Garamond if Settings asks for the book face while typing. */
 function isLiteraryText() {
   return state.mode === "book"
     || state.mode === "quote"
