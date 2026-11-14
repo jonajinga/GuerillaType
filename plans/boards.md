@@ -92,6 +92,14 @@ Release 32, Training's letters for every language and layout and the stages afte
 - Phrases use "Nice run." and "Thank you.", never an exclamation mark.
 - **The Inbox row (owner, 14 November, evening):** with accounts on, the caps and ceilings rise by exactly what the Inbox row at the top of You adds, and nothing else: check-menu-coverage's panel total from 48 to 49, and the calm ceilings of /menu/you/ and the header's You panel. Nothing changes with accounts off.
 
+## Release 36 (owner, 14 November, evening)
+
+Release 36, profile ranks and the speed-duration curve, had no board; it follows the standard directly (TODO.md, item 36). The owner's answers on the first build (branch `task/sweep-r36`):
+
+1. A public page shows the curve as up to six short rows, one for each length from 1 to 60 minutes, not as a drawn chart.
+2. A public page shows the best five leaderboard places, best first.
+3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
+
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
 - **Q1, A.** A quote's board opens from the quote's More in the reader and from its results card.
