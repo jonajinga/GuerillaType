@@ -36,11 +36,13 @@ A ranked run counts on its board, not here: it is saved like practice and sets n
 
 <details class="article-more"><summary>How the boards are kept</summary>
 
-A run counts once you press Submit. The account service replays its keystrokes against the text it gave you and puts its own numbers on the board, so every entry is measured, not claimed. Speed counts only the characters typed right (net speed), as everywhere on the site, and a run needs 95% accuracy or better.
+A run counts once you press Submit. The account service replays its keystrokes against the text it gave you, or the quote you typed, and puts its own numbers on the board, so every entry is measured, not claimed. Speed counts only the characters typed right (net speed), as everywhere on the site, and a run needs 95% accuracy or better.
 
 Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year. Your best run in a window is your entry there; a faster one replaces it. A board opens on this week. Filters chooses the test, the window, the language, the keyboard layout and, signed in, Everyone or Friends, and the arrows beside the window's name go back to the ones that have closed. A closed window never changes.
 
 Each entry shows the keyboard layout its typist had chosen in Settings when the run was typed. The server cannot check it. Each layout has a board of its own, under Layout in Filters.
+
+Each quote typed with the plain keys, with no curly quotes or dashes, also has a board of its own, kept for all time. After you type the quote anywhere on the site, its results card offers Submit: third among the card's buttons when the run would make the top ten, and in More otherwise. Nothing is sent until you press it. See the board, in the quote's More in the reader and in the card's More, opens its board.
 
 A row shows the rank, the handle, the speed and the accuracy. Press a row for the rest: its consistency, layout and date, and Watch, Follow, Report and Block. Your own row stays at the bottom of the window, with the speed you need for the next place; press it to see the five places above yours and the five below.
 
