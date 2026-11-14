@@ -776,7 +776,8 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 /* The letters in one line: all 26 fit a phone's column. A longer
    alphabet (Arabic's 36, Urdu's 39) wraps rather than run off the
    screen (release 32). */
-.tt-caption .letter-strip{flex-wrap:wrap;gap:.25rem .15rem}
+.tt-caption .letter-strip{flex-wrap:wrap;gap:.25rem .15rem;max-width:100%}
+.tt-caption > .tt-letters{flex-shrink:1;max-width:100%}
 .tt-caption .letter-strip__key{min-width:.7em}
 .tt-caption .letter-strip__bar{min-width:.6em}
 .tt-letters-list{flex-basis:100%}
