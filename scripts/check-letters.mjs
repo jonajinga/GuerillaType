@@ -7,8 +7,12 @@
      A. The order. Every language with a word list has one: each letter
         of its 1k list once, the first six chosen from the twelve most
         frequent and able to make real words together, every later
-        letter in order of frequency. A home-row letter tips a tie, so
-        the layout counts.
+        letter in order of frequency weighed by its row, from the home
+        row outward. A home-row letter tips a tie, so the layout counts.
+     A2. Every language on every layout (release 32): the language a
+        layout trains in is one it types (the word list's, or the
+        layout's own, from engine/layout-langs.js, which matches the
+        data), and every letter of its order has a key on the layout.
      B. The unlock rule. Six letters open at first. The next unlocks only
         when every open letter has its presses behind it and meets the
         target speed and accuracy; one slow letter, one inaccurate
@@ -22,6 +26,12 @@
      E. Sync: the fold keeps the record with more letters, then the
         later; it is idempotent and does not depend on order; a reset
         drops what came before it.
+     J. The stages after the letters (release 32): capitals,
+        punctuation, numbers and symbols, each the layout's own keys and
+        each switched on at first; they open one at a time after the
+        letters by the same rule, a stage switched off is passed over
+        and kept, and the focus key is in every word, in every language
+        and on every layout, through the word filter.
 
    Browser (BASE_URL), the practice page and Settings:
      F. The mode bar has letters; a run shows the strip, the focus letter
@@ -32,7 +42,11 @@
         card shows the letters; another layout and another language keep
         records of their own.
      H. Settings: the target in the person's speed unit, Unlock every
-        letter and Reset letter progress, with the note a reset leaves.
+        letter and Reset letter progress, with the note a reset leaves;
+        the four stages as switches, labels only.
+     K. A run on the Arabic layout with an English list trains in
+        Arabic, right to left, and says so; a run past the letters
+        has a capital in every word.
 
    Usage: node scripts/check-letters.mjs                (A to E)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-letters.mjs   (all) */
@@ -77,11 +91,21 @@ console.log("\n## A. The order");
     if (!first.every((c) => byFreq.slice(0, 12).includes(c))) why.push("a first letter outside the top 12");
     if (first.some((c, i) => i && shares.get(c) > shares.get(first[i - 1]))) why.push("first six out of frequency order");
     const rest = order.slice(L.START);
-    if (rest.some((c, i) => i && shares.get(c) > shares.get(rest[i - 1]))) why.push("later letters out of frequency order");
+    const reach = (c) => shares.get(c) * L.reachWeight(c, "qwerty");
+    if (rest.some((c, i) => i && reach(c) > reach(rest[i - 1]) + 1e-12)) why.push("later letters out of order of frequency by row");
     if (real.length < 5) why.push(`only ${real.length} real words from the first six`);
     if (why.length) bad.push(`${lang}: ${why.join(", ")}`);
   }
-  chk(!bad.length, "each language: every letter once, the first six from the top twelve and in frequency order, the rest in frequency order, and real words from the first six", bad.join("; "));
+  chk(!bad.length, "each language: every letter once, the first six from the top twelve and in frequency order, the rest in frequency order weighed by row from the home row outward, and real words from the first six", bad.join("; "));
+  /* From the home row outward: on QWERTY, h (home row) comes before
+     n (bottom row), though English uses n a little more. */
+  {
+    const plain = L.plainWords(load("en-1k"));
+    const sh = L.letterShares(plain);
+    const en = L.letterOrder(load("en-1k"), "qwerty");
+    const rest = en.slice(L.START);
+    chk(rest.indexOf("h") >= 0 && rest.indexOf("n") >= 0 && sh.get("n") > sh.get("h") ? rest.indexOf("h") < rest.indexOf("n") : true, "from the home row outward: a home-row letter comes before a bottom-row letter used a little more", en.join(""));
+  }
   const en = L.letterOrder(load("en-1k"), "qwerty");
   chk(en.slice(0, 6).includes("e") && en.slice(0, 6).includes("t"), "English starts with e and t among its six", en.join(""));
   /* The plain top six by frequency makes no more real words than the six
@@ -106,6 +130,40 @@ console.log("\n## A. The order");
   }
   const ru = L.letterOrder(load("ru-1k"), "russian");
   chk(ru.length >= 30 && /\p{Script=Cyrillic}/u.test(ru.join("")), "Russian has an order of its own letters", ru.join(""));
+}
+
+console.log("\n## A2. Every language on every layout");
+{
+  const { buildLayoutLangs, layoutLangsSource } = await import("./build-layout-langs.mjs");
+  const built = buildLayoutLangs();
+  chk(fs.readFileSync("src/assets/js/engine/layout-langs.js", "utf8") === layoutLangsSource(built), "engine/layout-langs.js matches the word lists and the layouts (node scripts/build-layout-langs.mjs)");
+  const own = Object.fromEntries(Object.entries(built.layouts).map(([k, v]) => [k, v.lang]));
+  chk(own.arabic === "ar" && own.persian === "fa" && own.urdu === "ur" && own.hebrew === "he" && own.greek === "el" && own.russian === "ru" && own.ukrainian === "uk" && own.bulgarian === "bg" && own.serbian === "sr" && own.macedonian === "mk" && own.qwerty === "en" && own.dvorak === "en", "each layout's own language, from the data: Arabic, Persian, Urdu, Hebrew, Greek, Russian, Ukrainian, Bulgarian, Serbian, Macedonian, and English on QWERTY and Dvorak", JSON.stringify(own));
+  const t1 = L.trainingList("en-1k", "arabic"), t2 = L.trainingList("ru-5k", "qwerty"), t3 = L.trainingList("en-10k", "dvorak"), t4 = L.trainingList("code-js", "qwerty"), t5 = L.trainingList("he-1k", "hebrew"), t6 = L.trainingList("fr-1k", "numpad");
+  chk(t1.list === "ar-1k" && t1.switched && t1.from === "en" && t2.list === "en-1k" && t2.switched && t3.list === "en-10k" && !t3.switched && t4.list === "en-1k" && t4.fellBack && t5.list === "he-1k" && !t5.switched && t6.list === "fr-1k" && !t6.switched,
+    "a list the layout types is kept; one in another script gives way to the layout's language; a list that is not a language is English", JSON.stringify([t1, t2, t3, t4, t5, t6].map((t) => t.list)));
+  const { LAYOUT_LIST, keyCellFor } = await import("../src/assets/js/engine/layouts.js");
+  const bad = [];
+  const seen = new Map();
+  let pairs = 0;
+  for (const lay of LAYOUT_LIST) {
+    for (const lang of LANGS) {
+      const t = L.trainingList(`${lang}-1k`, lay.id);
+      const k = `${t.lang}|${lay.id}`;
+      pairs++;
+      if (seen.has(k)) continue;
+      const order = L.letterOrder(load(L.orderListFor(t.lang)), lay.id);
+      seen.set(k, order);
+      const kb = L.trainingLayout(lay.id);
+      const off = order.filter((c) => !keyCellFor(c, kb));
+      if (order.length < 15 || off.length) bad.push(`${lang} on ${lay.id} (${t.lang}): ${order.length} letters, ${off.join("")} without a key`);
+    }
+  }
+  chk(!bad.length, `every language on every layout trains in letters the layout types (${pairs} pairs, ${seen.size} orders)`, bad.slice(0, 6).join("; "));
+  const ar = seen.get("ar|arabic"), he = seen.get("he|hebrew"), el = seen.get("el|greek");
+  chk(/^\p{Script=Arabic}+$/u.test(ar.join("")) && /^\p{Script=Hebrew}+$/u.test(he.join("")) && /^\p{Script=Greek}+$/u.test(el.join("")), "Arabic, Hebrew and Greek layouts train in their own letters", `${ar.slice(0, 8).join("")} ${he.slice(0, 8).join("")} ${el.slice(0, 8).join("")}`);
+  const eo = seen.get("en|esperanto");
+  chk(eo && !eo.some((c) => "qwxy".includes(c)), "a letter the layout has no key for is left out (English on the Esperanto layout has no q, w, x or y)", eo && eo.join(""));
 }
 
 console.log("\n## B. The unlock rule");
@@ -230,6 +288,83 @@ console.log("\n## E. Sync");
   chk(folded.letters && folded.letters["en:qwerty"].open === "etaisho" && folded.letters["de:qwertz"], "the profile fold brings in another device's letters");
   const after = merge.mergeRemote({ ...base, letters: {}, resets: { "letters:en:qwerty": "2026-11-05T00:00:00.000Z" } }, [blob], { deviceId: "dev-a" });
   chk(!after.letters || !after.letters["en:qwerty"], "a reset on this device keeps another device's older record out");
+}
+
+console.log("\n## J. The stages after the letters (release 32)");
+{
+  const { keyCellFor } = await import("../src/assets/js/engine/layouts.js");
+  const en = L.letterOrder(load("en-1k"), "qwerty");
+  const k = L.stageKeys(en, "qwerty", "en");
+  chk(k.capitals.join("") === en.join("").toUpperCase() && k.punctuation.slice(0, 4).join("") === ",.'?" && k.numbers.length === 10 && k.numbers[0] === "4" && k.symbols.includes("@") && k.symbols.includes("#") && !k.symbols.some((c) => /[\p{L}\p{Nd}]/u.test(c) || L.PUNCT.includes(c)),
+    "QWERTY: the capitals in the letters' order, the marks the most used first, the digits from the index finger outward, then the other signs", JSON.stringify(k));
+  const ar = L.stageKeys(L.letterOrder(load("ar-1k"), "arabic"), "arabic", "ar");
+  const fa = L.stageKeys(L.letterOrder(load("fa-1k"), "persian"), "persian", "fa");
+  const he = L.stageKeys(L.letterOrder(load("he-1k"), "hebrew"), "hebrew", "he");
+  const fr = L.stageKeys(L.letterOrder(load("fr-1k"), "azerty"), "azerty", "fr");
+  chk(!ar.capitals.length && !he.capitals.length && ar.punctuation.includes("،") && ar.punctuation.includes("؟") && !ar.punctuation.includes(",") && !ar.punctuation.includes("?") && fa.numbers.join("").length === 10 && /^[۰-۹]+$/.test(fa.numbers.join("")),
+    "Arabic and Hebrew have no capitals; the Arabic layout's comma and question mark stand for the Latin ones; the Persian layout's digits are its own", JSON.stringify({ ar: ar.punctuation, fa: fa.numbers }));
+  chk(!fr.capitals.includes("É") && fr.capitals.includes("E"), "only a capital the layout has a key for (É on AZERTY needs Caps Lock)", fr.capitals.join(""));
+  chk(L.stagesOn({}).join(" ") === "capitals punctuation numbers symbols" && L.stagesOn({ lettersPunctuation: false, lettersSymbols: false }).join(" ") === "capitals numbers", "every stage starts on, and each switches off on its own");
+  /* Every key of every stage has a key on its layout, for each
+     layout's training language. */
+  const { LAYOUT_LIST } = await import("../src/assets/js/engine/layouts.js");
+  const off = [];
+  for (const lay of LAYOUT_LIST) {
+    const t = L.trainingList("en-1k", lay.id);
+    const lets = L.letterOrder(load(L.orderListFor(t.lang)), lay.id);
+    const ks = L.stageKeys(lets, lay.id, t.lang);
+    const kb = L.trainingLayout(lay.id);
+    for (const s of L.STAGES) for (const c of ks[s]) if (!keyCellFor(c, kb) || L.keyStage(c) !== s) off.push(`${lay.id} ${s} ${c}`);
+    /* (The Lithuanian layout's digits are on AltGr, which the tables
+       leave out, so its numbers stage has no keys and is passed over.) */
+    if (!ks.punctuation.length) off.push(`${lay.id}: no marks`);
+  }
+  chk(!off.length, `on all ${LAYOUT_LIST.length} layouts, every stage's keys are on the layout and of that stage`, off.slice(0, 8).join("; "));
+  /* The unlock rule goes on into the stages, a stage switched off is
+     passed over and kept. */
+  const full = L.trainingOrder(en, k);
+  const noCaps = L.trainingOrder(en, k, ["punctuation", "numbers", "symbols"]);
+  const allLetters = { open: en.join(""), keys: Object.fromEntries(en.map((c) => [c, at(40, 99)])), at: NOW };
+  chk(L.unlockStep(allLetters, full, T, NOW).added === "E" && L.unlockStep(allLetters, noCaps, T, NOW).added === ",", "with every letter ready, the first capital unlocks, or with capitals off the first mark");
+  chk(L.unlockStep(allLetters, en, T, NOW).added === null, "with every stage off, nothing opens past the letters");
+  const withCaps = { ...allLetters, open: en.join("") + "ET", keys: { ...allLetters.keys, E: at(10, 99) } };
+  const kept = L.cleanProgress(withCaps, noCaps, NOW, full);
+  chk(kept.open.endsWith("ET") && L.focusLetter(kept, T, noCaps) !== "E" && L.unlockStep({ ...kept }, noCaps, T, NOW).added === ",", "a stage switched off keeps its open keys, but its slow capital neither holds back the next key nor is the focus", JSON.stringify({ open: kept.open.slice(-4), focus: L.focusLetter(kept, T, noCaps) }));
+  chk(L.cleanProgress(withCaps, noCaps, NOW).open.endsWith("ET") === false, "(without the whole order, a record would lose them: the pages pass it)");
+  const run = L.applyRun({ ...allLetters, open: en.join("") + "E" }, Array.from({ length: 30 }, () => ({ ch: "E", ok: true, ms: 300 })), full, T, NOW);
+  chk(run.rec.keys.E && run.rec.keys.E[0] === 30 && (!run.rec.keys.e || run.rec.keys.e[0] === allLetters.keys.e[0]), "a capital's presses count for the capital once it is a key of its own");
+  /* The focus key is in every word, at every stage, in every language
+     with capitals, marks and digits, through the word filter. */
+  const bad = [];
+  let words = 0;
+  const cases = [["en", "qwerty"], ["de", "qwertz"], ["fr", "azerty"], ["es", "spanish"], ["tr", "turkish-f"], ["ru", "russian"], ["el", "greek"], ["ar", "arabic"], ["fa", "persian"], ["ur", "urdu"], ["he", "hebrew"], ["en", "dvorak"], ["pl", "polish"]];
+  for (const [lang, lay] of cases) {
+    const list = load(L.orderListFor(lang));
+    const lets = L.letterOrder(list, lay);
+    const ks = L.stageKeys(lets, lay, lang);
+    const order = L.trainingOrder(lets, ks);
+    const model = L.wordModel(list);
+    const set = lang === "en" ? null : BLOCKED_BY_LANG[lang];
+    const blocked = (w) => isBlocked(w, set);
+    const rng = mulberry32(lang.charCodeAt(0) * 7 + lay.length);
+    for (const s of L.STAGES) {
+      const keys = ks[s];
+      for (const focus of [keys[0], keys[Math.floor(keys.length / 2)], keys[keys.length - 1]].filter(Boolean)) {
+        const open = order.slice(0, order.indexOf(focus) + 1);
+        const openSet = new Set(open);
+        const out = L.makeWords(model, open.join(""), focus, 30, { rng, blocked, lang });
+        words += out.length;
+        const miss = out.filter((w) => !w.includes(focus));
+        const locked = out.filter((w) => [...w].some((c) => !openSet.has(c)));
+        const capOff = s === "capitals" ? out.filter((w) => !w.startsWith(focus)) : [];
+        const dirty = out.filter((w) => w.split(/[^\p{L}]+/u).some((p) => p && blocked(p.toLocaleLowerCase(lang))));
+        if (out.length !== 30 || miss.length || locked.length || capOff.length || dirty.length) bad.push(`${lang} ${lay} ${focus}: ${miss.length} without, ${locked.length} locked (${locked.slice(0, 2).join(" ")}), ${capOff.length} not starting with it, ${dirty.length} filtered`);
+      }
+    }
+  }
+  chk(!bad.length, `in thirteen languages and layouts, at each stage, every word holds the focus key, no word a locked key, a capital starts its word, and nothing the filter removes (${words} words)`, bad.slice(0, 5).join("; "));
+  const sample = L.makeWords(L.wordModel(load("en-1k")), full.slice(0, full.indexOf("(") + 1).join(""), "(", 12, { rng: mulberry32(4), lang: "en" });
+  chk(sample.every((w) => w.includes("(")), "a mark that opens a pair opens the word (its partner closes it once unlocked)", sample.join(" "));
 }
 
 /* ── The browser ─────────────────────────────────────────────────── */
@@ -415,6 +550,60 @@ if (!B) {
   await p.waitForTimeout(400);
   pr = await prof();
   chk(!pr.letters["en:qwerty"] && !!pr.letters["en:dvorak"] && pr.resets && pr.resets["letters:en:qwerty"], "Reset letter progress clears this language and layout only, and leaves a note for sync", JSON.stringify(Object.keys(pr.letters)));
+  /* The stages after the letters: one grouped list of four switches,
+     labels only, each on at first. */
+  const stages = await p.evaluate(() => {
+    const g = document.getElementById("letters-stages");
+    return g && {
+      title: (g.querySelector(".glist__title") || {}).textContent || "",
+      labels: [...g.querySelectorAll(".glist__label")].map((e) => e.textContent.trim()),
+      on: [...g.querySelectorAll("input[type=checkbox]")].map((e) => e.checked),
+      hints: g.querySelectorAll(".glist__hint, .settings__hint, .field__hint").length,
+    };
+  });
+  chk(!!stages && stages.title === "After the letters" && stages.labels.join(" ") === "Capitals Punctuation Numbers Symbols" && stages.on.every(Boolean) && stages.on.length === 4 && !stages.hints, "After the letters: four switches, labels only, each on", JSON.stringify(stages));
+  await p.evaluate(() => { const b = document.getElementById("pref-lettersPunctuation"); b.closest("label").click(); });
+  await p.waitForTimeout(300);
+  pr = await prof();
+  chk(pr.preferences.lettersPunctuation === false && pr.preferences.lettersCapitals !== false, "a stage switched off is kept in the preferences, alone", JSON.stringify({ c: pr.preferences.lettersCapitals, p: pr.preferences.lettersPunctuation }));
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { delete x.preferences.lettersPunctuation; return x; }); });
+
+  console.log("\n## K. Every layout, and the stages (release 32)");
+  {
+    /* The Arabic layout with an English list: Arabic letters, right to
+       left, and the line says why. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.settings.layout = "arabic"; return x; }); });
+    await p.goto(B + "/practice/?mode=letters&lang=en-1k", { waitUntil: "domcontentloaded" });
+    await ready();
+    const ar = await p.evaluate(() => ({ dir: document.getElementById("tt-text").getAttribute("dir"), note: (document.querySelector("#tt-caption .tt-letters-list") || {}).textContent || "", strip: (document.querySelector("#tt-caption .letter-strip") || {}).getAttribute && document.querySelector("#tt-caption .letter-strip").getAttribute("dir") }));
+    const arText = await textNow();
+    chk(/^[\p{Script=Arabic} ]+$/u.test(arText.trim()) && ar.dir === "rtl" && ar.strip === "rtl" && ar.note === "This layout does not type English, so this run is in Arabic.", "the Arabic layout with an English list trains in Arabic, right to left, and says so", JSON.stringify({ ...ar, text: arText.slice(0, 40) }));
+    await typeAll();
+    pr = await prof();
+    chk(!!(pr.letters && pr.letters["ar:arabic"]) && [...pr.letters["ar:arabic"].open].every((c) => /\p{Script=Arabic}/u.test(c)), "and keeps its progress as Arabic on the Arabic layout", Object.keys(pr.letters || {}).join(" "));
+    await p.goto(B + "/lessons/?view=training", { waitUntil: "load" });
+    await p.waitForFunction(() => /unlocked/.test(document.getElementById("train-status").textContent), null, { timeout: 10000 }).catch(() => {});
+    const lst = await p.evaluate(() => ({ status: document.getElementById("train-status").textContent, keys: [...document.querySelectorAll("#train-map .train-key--open .train-key__ch, #train-map .train-key--focus .train-key__ch")].map((e) => e.textContent).join("") }));
+    chk(/This layout does not type English, so Training is in Arabic\.$/.test(lst.status) && /^\p{Script=Arabic}{6,}$/u.test(lst.keys), "Training's page draws the Arabic letters and says why", JSON.stringify(lst));
+    /* Past the letters: every letter open and ready, the first capital
+       open and the focus; every word starts with it. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.settings.layout = "qwerty"; return x; }); });
+    const enOrder = L.letterOrder(load("en-1k"), "qwerty");
+    const cap = enOrder[0].toUpperCase();
+    await p.evaluate(async ({ open, ready }) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((x) => { x.letters = { ...(x.letters || {}), "en:qwerty": { open, keys: Object.fromEntries([...ready].map((c) => [c, [60, 0, 60, 60 * 200]])), at: new Date().toISOString() } }; return x; });
+    }, { open: enOrder.join("") + cap, ready: enOrder.join("") });
+    await p.goto(B + "/practice/?mode=letters&lang=en-1k", { waitUntil: "domcontentloaded" });
+    await ready();
+    const capText = (await textNow()).trim().split(/\s+/);
+    const capCap = await p.evaluate(() => ({ keys: [...document.querySelectorAll("#tt-caption .letter-strip__key")].map((k) => k.textContent), said: (document.querySelector("#tt-caption .sr-only") || {}).textContent || "" }));
+    chk(capText.length >= 10 && capText.every((w) => w.startsWith(cap)) && capCap.keys.length === 26 && capCap.keys[0] === cap && /^Unlocked capitals: .+\. Focus capital: .+\. 25 capitals still locked\.$/.test(capCap.said), `past the letters, the capitals: every word starts with ${cap}, and the strip shows the capitals`, JSON.stringify({ words: capText.slice(0, 8), ...capCap }));
+    await typeAll();
+    const capCard = await p.evaluate(() => { const s = document.getElementById("tt-letters-card"); return s && { title: s.querySelector("#tt-letters-title").textContent, line: s.querySelector("#tt-letters-line").textContent }; });
+    pr = await prof();
+    chk(!!capCard && ((capCard.title === "Your capitals" && /^Next key: [A-Z]\./.test(capCard.line)) || (capCard.title === "A new key" && /^New key unlocked: [A-Z]\. It is the focus key/.test(capCard.line))) && pr.letters["en:qwerty"].keys[cap] && pr.letters["en:qwerty"].keys[cap][0] >= 10, "the card speaks of capitals, and the capital's presses are its own", JSON.stringify(capCard));
+  }
   chk(!errs.length, "no page errors", errs.join(" | "));
   await browser.close();
 }

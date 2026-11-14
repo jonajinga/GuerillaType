@@ -80,13 +80,17 @@ The letter you are least sure of, the *focus letter*, is in every word, so it ge
 
 Its results card says which letters gained confidence this time and how many still stand between you and the next letter, and **Next lesson** starts the next one. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
 
-- **The order.** The letters unlock in the order your language uses them most, read from its word list. The first six are the common letters that make the most real words together, with a little preference for the home row of your keyboard layout, so the order differs between QWERTY, Dvorak and Colemak.
+- **The order.** The letters unlock in the order your language uses them most, read from its word list, from the home row of your keyboard layout outward. The first six are the common letters that make the most real words together, so the order differs between QWERTY, Dvorak and Colemak.
 - **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.
 - **Confidence.** Under the text, each unlocked letter has a bar for its confidence: its speed as a share of your target speed, held back when its accuracy is under your target accuracy. A full bar means the letter is ready. A letter needs 25 presses before it is judged, and the last 60 presses of each letter count, the newest most. The focus letter is underlined; the locked letters are faint.
 - **The target.** 35 wpm and 95% accuracy for every letter at first. Change them in [Settings](/settings/#letters), in your own speed unit. There too, **Unlock every letter** unlocks them all at once, and **Reset letter progress** starts again from six.
-- **Language and layout.** Progress is kept for each language and each layout in each profile, and syncs with your account if you have one. The word list in the mode bar picks the language; a list that is not a language, such as code or numbers, uses English.
+- **Language and layout.** Progress is kept for each language and each layout in each profile, and syncs with your account if you have one. The word list in the mode bar picks the language, unless your layout cannot type it: then it is the layout's own, so an Arabic layout trains in Arabic, right to left. A list that is not a language, such as code, uses English.
 
-The results card says when a letter unlocks, which letter is next, and lists each unlocked letter's speed, accuracy and confidence under **Each letter**.
+<details class="article-more"><summary>After the letters</summary>
+
+Once every letter is unlocked, training goes on through four stages: **Capitals**, **Punctuation**, **Numbers** and **Symbols**, in that order. Each unlocks its keys one at a time by the same rule, and the focus key is in every word: a capital starts it, a mark ends, opens or wraps it, a number takes its place, and a symbol joins it to another word. The keys are your layout's own: the capitals it has keys for, its punctuation (an Arabic layout's comma and question mark), its digits, and its other signs, the nearest to the home row first. Every stage is on at first; switch any of them off in [Settings](/settings/#letters-stages), under **After the letters**.
+
+</details>
 
 ### Tape
 

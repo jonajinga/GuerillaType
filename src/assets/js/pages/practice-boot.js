@@ -688,7 +688,9 @@ function setBar(key, frac) {
    the list's language, is swapped for one that has them, and the swap
    is announced under the surface. */
 function reconcileFont() {
-  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
+  /* A training run types the list it settled on (lettersListId): the
+     layout's own language when the chosen list is in another script. */
+  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.mode === "letters" ? lettersListId() : state.language, prefs) : null;
   const el = document.getElementById("tt-font-notice");
   if (el) { el.textContent = note || ""; el.hidden = !note; }
 }
@@ -2381,14 +2383,17 @@ function modPicker() {
 /* ── Letter practice (engine/letters.js) ───────────────────────────
    A few letters to start, one more when every open letter is fast and
    accurate enough, and the focus letter in every word. The words come
-   from the word list in the bar when it is a language's list, and from
-   English 1k otherwise; the letters open in the order the language's 1k
-   list and the layout give them; the progress is the profile's own, one
-   record per language and layout (profile.letters). */
+   from the word list in the bar when it is a language's list the
+   layout types, from the layout's own language when it is not (release
+   32), and from English 1k for a list that is not a language; the
+   letters open in the order the language's 1k list and the layout give
+   them, then the stages switched on in Settings (capitals,
+   punctuation, numbers, symbols); the progress is the profile's own,
+   one record per language and layout (profile.letters). */
 const lettersCtx = {};
 /* The list a letter run draws from. */
 function lettersListId() {
-  return Letters.letterLanguage(state.language) ? state.language : "en-1k";
+  return Letters.trainingList(state.language, state.layout).list;
 }
 /* The word filter in a language (engine/wordfilter-langs.js for any
    but English), as a test of one word. */
@@ -2403,8 +2408,8 @@ async function lettersBlocked(lang) {
 /* Everything a letter run needs: the order, the word model, the
    progress record and the target, and from them the focus letter. */
 async function lettersSetup() {
-  const list = lettersListId();
-  const lang = Letters.letterLanguage(list) || "en";
+  const t = Letters.trainingList(state.language, state.layout);
+  const { list, lang } = t;
   const layout = state.layout || "qwerty";
   const ck = `${list}|${layout}`;
   let ctx = lettersCtx[ck];
@@ -2412,14 +2417,15 @@ async function lettersSetup() {
     const orderId = Letters.orderListFor(lang);
     const orderWords = await loadWordlist(orderId);
     const words = list === orderId ? orderWords : await loadWordlist(list);
-    ctx = lettersCtx[ck] = { order: Letters.letterOrder(orderWords, layout), model: Letters.wordModel(words) };
+    ctx = lettersCtx[ck] = { letters: Letters.letterOrder(orderWords, layout), model: Letters.wordModel(words) };
   }
   const p = getActive() || profile;
   const key = Letters.progressKey(lang, layout);
-  const rec = Letters.cleanProgress(p.letters && p.letters[key], ctx.order);
-  const target = Letters.lettersTarget(p.preferences);
-  return { list, lang, layout, key, order: ctx.order, model: ctx.model, rec, target, focus: Letters.focusLetter(rec, target), fellBack: list !== state.language };
+  const T = Letters.trainingState(null, layout, lang, p.preferences, p.letters && p.letters[key], undefined, ctx.letters);
+  return { list, lang, layout, key, order: T.order, full: T.full, model: ctx.model, rec: T.rec, target: T.target, focus: T.focus, fellBack: t.fellBack, switched: t.switched, from: t.from };
 }
+/* The open keys of the stages switched on. */
+const lettersOpen = (L) => { const inOrder = new Set(L.order); return [...L.rec.open].filter((c) => inOrder.has(c)).join(""); };
 /* A lesson of about the chosen length (Settings, Training, Lesson length;
    about 45 seconds at first): as many words as the person's open letters
    take that long at their own speed (engine/letters.js lessonWords). */
@@ -2433,7 +2439,7 @@ async function lettersText(n) {
   state._letters = L;
   const blocked = await lettersBlocked(L.lang);
   const count = typeof n === "function" ? n(L) : n;
-  return Letters.makeWords(L.model, L.rec.open, L.focus, count, { blocked }).join(" ");
+  return Letters.makeWords(L.model, lettersOpen(L), L.focus, count, { blocked, lang: L.lang }).join(" ");
 }
 /* A finished letter run into the profile: its presses into each
    letter's window, and the next letter opened when every open letter is
@@ -2445,15 +2451,15 @@ function saveLettersRun() {
   updateActive((p) => {
     const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
     const target = Letters.lettersTarget(p.preferences);
-    const rec = Letters.cleanProgress(all[L.key], L.order);
+    const rec = Letters.cleanProgress(all[L.key], L.order, undefined, L.full);
     const before = Letters.letterRows(rec, L.order, target);
     const { rec: next, added } = Letters.applyRun(rec, runPresses, L.order, target);
     p.letters = { ...all, [L.key]: next };
     const rows = Letters.letterRows(next, L.order, target);
-    out = { added, target, rows, next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target), gains: Letters.confidenceGains(before, rows) };
+    out = { added, target, rows, stage: Letters.currentStage(next, L.order, target), next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target, L.order), gains: Letters.confidenceGains(before, rows) };
     /* What the caption shows until the next run is drawn (a Repeat
        types the same words again). */
-    Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target) });
+    Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target, L.order) });
     return p;
   });
   return out;
@@ -2463,70 +2469,89 @@ const letterSaid = (ch) => spokenKey(ch);
 /* The strip of letters under the text and on the card: each letter,
    open, the focus or still to come, with a bar for its confidence. The
    strip is drawn for the eye; `said` is the same in words. */
-function lettersStrip(rows, { card = false } = {}) {
+function lettersStrip(rows, { card = false, rtl: rtlRun = false } = {}) {
   const items = rows.map((r) => {
     const conf = r.conf == null ? 0 : r.conf;
     const speed = r.wpm == null ? "" : sp(r.wpm);
     const tip = r.state === "locked" ? "Locked." : r.conf == null ? `Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.` : `${speed}, ${Math.round(r.acc)}% accuracy, ${Math.round(conf * 100)}% confidence.`;
     return `<span class="letter-strip__key letter-strip__key--${r.state}${r.ready ? " letter-strip__key--ready" : ""}" style="--conf:${conf.toFixed(2)}"${card ? ` data-tip="${htmlEscape(`${r.state === "focus" ? "Focus letter. " : ""}${tip}`)}"` : ""}><span class="letter-strip__ch">${htmlEscape(r.ch)}</span><span class="letter-strip__bar"></span></span>`;
   }).join("");
-  /* Arabic and Hebrew letters run right to left, the first at the right. */
-  const rtl = rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch) ? ' dir="rtl"' : "";
+  /* Arabic and Hebrew letters run right to left, the first at the right,
+     and so do the later stages' keys of a run in those languages. */
+  const rtl = rtlRun || (rows.length && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(rows[0].ch)) ? ' dir="rtl"' : "";
   return `<span class="letter-strip${card ? " letter-strip--card" : ""}"${rtl} aria-hidden="true">${items}</span>`;
 }
 /* The letters in words: which are unlocked, the focus, how many are
    still locked. */
-function lettersSaid(rows) {
+function lettersSaid(rows, stage = "letters") {
+  const [one, many] = Letters.STAGE_NOUN[stage] || Letters.STAGE_NOUN.letters;
   const open = rows.filter((r) => r.state !== "locked").map((r) => letterSaid(r.ch));
   const focus = rows.find((r) => r.state === "focus");
   const left = rows.filter((r) => r.state === "locked").length;
-  return `Unlocked letters: ${open.join(", ")}.${focus ? ` Focus letter: ${letterSaid(focus.ch)}.` : ""} ${left ? `${left} ${left === 1 ? "letter" : "letters"} still locked.` : "Every letter is unlocked."}`;
+  return `Unlocked ${many}: ${open.join(", ")}.${focus ? ` Focus ${one}: ${letterSaid(focus.ch)}.` : ""} ${left ? `${left} ${left === 1 ? one : many} still locked.` : `Every ${one} is unlocked.`}`;
+}
+/* A language's name in English, for the line under a run whose list
+   gave way to the layout's language. */
+function languageName(lang) {
+  try { return new Intl.DisplayNames(["en"], { type: "language" }).of(lang) || lang; } catch { return lang; }
 }
 /* The caption under the text of a letter run. */
 function lettersCaption() {
   const L = state._letters;
   if (!L) return [];
-  const rows = Letters.letterRows(L.rec, L.order, L.target);
+  const stage = Letters.currentStage(L.rec, L.order, L.target);
+  const [one] = Letters.STAGE_NOUN[stage];
+  const rows = Letters.stageRows(Letters.letterRows(L.rec, L.order, L.target), stage);
   const next = Letters.nextLetter(L.rec, L.order);
   const rule = next
-    ? `The next letter unlocks when every unlocked letter reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
-    : `Every letter is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+    ? `The next ${Letters.keyStage(next) === "letters" ? "letter" : "key"} unlocks when every unlocked ${one} reaches ${sp(L.target.wpm)} at ${L.target.acc}% accuracy.`
+    : `Every ${one} is unlocked. Aim for ${sp(L.target.wpm)} at ${L.target.acc}% accuracy on each.`;
+  const rtl = dirForList(L.list) === "rtl";
   /* One line (the quiet sweep): the letters, the focus underlined among
      them. The rule is said to a screen reader; the guide and the
      results card give it, and the card each letter's speed. */
   return [
-    ["tt-letters", `${lettersStrip(rows)}<span class="sr-only">${htmlEscape(lettersSaid(rows))}</span>`],
+    ["tt-letters", `${lettersStrip(rows, { rtl })}<span class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</span>`],
     ["tt-letters-rule sr-only", htmlEscape(rule)],
-    ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k." : ""],
+    ["tt-letters-list", L.fellBack ? "Letter practice needs a language&#39;s word list, so this run uses English 1k."
+      : L.switched ? htmlEscape(`This layout does not type ${languageName(L.from)}, so this run is in ${languageName(L.lang)}.`) : ""],
   ];
 }
 /* The card's part for a letter run: what opened, what is next, every
    letter with its confidence, and a table of the open ones. */
 function lettersCardHtml(out) {
   if (!out) return "";
+  /* The card shows the stage the run is in: the letters, then each
+     later stage switched on (release 32). */
+  const stage = out.stage || "letters";
+  const rows = Letters.stageRows(out.rows, stage);
+  const noun = (ch) => (ch && Letters.keyStage(ch) === "letters" ? "letter" : "key");
+  const [one, many] = Letters.STAGE_NOUN[stage];
   const focus = out.rows.find((r) => r.state === "focus");
   const t = out.target;
+  /* A right-to-left letter is set apart, so the sentence keeps its order. */
+  const iso = (c) => (/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(c || "") ? `\u2068${c}\u2069` : c);
   let line;
-  if (out.added) line = `New letter unlocked: ${out.added}. It is the focus letter, in every word, until it is as fast as the rest.`;
-  else if (out.next) line = `Next letter: ${out.next}. It unlocks when every unlocked letter reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
-  else line = `Every letter is unlocked.${focus ? ` Focus letter: ${focus.ch}.` : ""}`;
-  const open = out.rows.filter((r) => r.state !== "locked");
+  if (out.added) line = `New ${noun(out.added)} unlocked: ${iso(out.added)}. It is the focus ${noun(out.added)}, in every word, until it is as fast as the rest.`;
+  else if (out.next) line = `Next ${noun(out.next)}: ${iso(out.next)}. It unlocks when every unlocked ${one} reaches ${sp(t.wpm)} at ${t.acc}% accuracy.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  else line = `Every ${noun(out.rows.length ? out.rows[out.rows.length - 1].ch : "")} is unlocked.${focus ? ` Focus ${noun(focus.ch)}: ${iso(focus.ch)}.` : ""}`;
+  const open = rows.filter((r) => r.state !== "locked");
   /* The lesson's summary (release 24): the keys that gained, and how
      many still stand between this and the next letter. */
   const under = open.filter((r) => !r.ready).length;
   const gained = (out.gains || []).slice(0, 4).map((g) => `${g.ch} (up ${g.points} ${g.points === 1 ? "point" : "points"})`);
   const summary = [
-    gained.length ? `Gained confidence: ${gained.join(", ")}.` : "No letter gained confidence this time.",
-    out.next ? (under ? `${under} ${under === 1 ? "letter is" : "letters are"} still under the target before ${out.next} unlocks.` : `Every unlocked letter is at the target: ${out.next} unlocks next.`) : "",
+    gained.length ? `Gained confidence: ${gained.join(", ")}.` : `No ${one} gained confidence this time.`,
+    out.next ? (under ? `${under} ${under === 1 ? `${one} is` : `${many} are`} still under the target before ${out.next} unlocks.` : `Every unlocked ${one} is at the target: ${out.next} unlocks next.`) : "",
   ].filter(Boolean).join(" ");
   const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
-  const table = `<table class="letters-table"><caption class="sr-only">Each unlocked letter</caption><thead><tr><th scope="col">Letter</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
+  const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   return `<section class="results__letters" id="tt-letters-card" aria-labelledby="tt-letters-title" data-added="${htmlEscape(out.added || "")}">
-      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? "A new letter" : "Your letters"}</h3>
+      <h3 class="results__letters-title" id="tt-letters-title">${out.added ? `A new ${noun(out.added)}` : stage === "letters" ? "Your letters" : `Your ${many}`}</h3>
       <p class="results__note" id="tt-letters-line">${htmlEscape(line)}</p>
       <p class="results__note" id="tt-letters-summary">${htmlEscape(summary)}</p>
-      ${lettersStrip(out.rows, { card: true })}<p class="sr-only">${htmlEscape(lettersSaid(out.rows))}</p>
-      <details class="results__letters-more"><summary>Each letter</summary>${table}<p class="results__letters-hint">Confidence is how close a letter is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
+      ${lettersStrip(rows, { card: true, rtl: !!(state._letters && dirForList(state._letters.list) === "rtl") })}<p class="sr-only">${htmlEscape(lettersSaid(rows, stage))}</p>
+      <details class="results__letters-more"><summary>Each ${one}</summary>${table}<p class="results__letters-hint">Confidence is how close a ${one} is to your target: its speed as a share of ${htmlEscape(sp(t.wpm))}, held back when its accuracy is under ${t.acc}%. <a href="/settings/#letters">Change the target</a></p></details>
     </section>`;
 }
 
@@ -2754,7 +2779,7 @@ function startEngine(target) {
      right to left). The progress line under the text fills the same
      way, from the right; take it out of this list to have it fill from
      the left like the rest of the page. */
-  const rtl = dirForList(listLang() ? state.language : "") === "rtl";
+  const rtl = dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
   for (const el of [textEl, document.querySelector(".tt-progress")]) {
     if (!el) continue;
     if (rtl) el.setAttribute("dir", "rtl");
