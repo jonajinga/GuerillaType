@@ -46,6 +46,7 @@
 .stats-first{display:none}
 .stats-empty-mode .stats-first{display:flex;flex-direction:column;align-items:center;gap:var(--space-5);padding:18vh 0 12vh;text-align:center}
 .stats-empty-mode .stats-sum{display:none}
+.stats-empty-mode #summary .page-title__actions{display:none}
 .stats-first__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
 .stats-first .btn{min-width:min(100%, 16rem)}
 
