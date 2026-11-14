@@ -89,7 +89,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rename
 import { resolve, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { get as httpGet } from "node:http";
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
+/* Settings is measured as a visitor has it: one group at a time. */
+settingsAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH } from "./lib/calm/pages.mjs";
 import { SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";

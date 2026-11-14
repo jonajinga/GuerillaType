@@ -75,19 +75,22 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(loaded.every(Boolean), "every theme's file loads", `${loaded.filter(Boolean).length} of ${themes.length}`);
   const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
-  const sunDark = await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); return [getComputedStyle(document.querySelector("#header-theme .theme-toggle__sun")).display, getComputedStyle(document.querySelector("#header-theme .theme-toggle__moon")).display]; });
-  chk(sunDark[0] !== "none" && sunDark[1] === "none", "a dark preset shows the sun in the header toggle", sunDark.join(" / "));
+  await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); });
+  await page.waitForFunction(() => document.getElementById("header-theme").getAttribute("aria-checked") === "true", null, { timeout: 3000 }).catch(() => {});
+  const onDark = await page.evaluate(() => document.getElementById("header-theme").getAttribute("aria-checked"));
+  chk(onDark === "true", "on a dark preset the header's Dark theme switch is on", onDark);
   /* The themes are chosen in Settings (decision 8 of 31 October);
      the header's button only switches light and dark, and never drops
      a chosen theme: each side keeps the theme last used on it. */
   await page.goto(BASE + "/privacy/");
   const btn = await page.evaluate(() => {
     const b = document.getElementById("header-theme");
-    return { tag: b.tagName, name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
+    return { tag: b.tagName, name: b.textContent.trim(), role: b.getAttribute("role"), inYou: !!b.closest("#section-panel-you"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
   });
-  /* Since release 21 the button opens the theme panel, whose Light and
-     Dark switch sides as the button did (header-panels.js). */
-  chk(btn.tag === "BUTTON" && btn.name === "Theme" && btn.popup === "dialog" && !btn.picker, "the header has one Theme button, which opens a panel, and no menu of themes", JSON.stringify(btn));
+  /* Since the quiet redesign (plans/quiet.md, N6) the header's choice
+     is the Dark theme switch in You's panel, which switches sides as
+     the old button did. */
+  chk(btn.tag === "BUTTON" && btn.name === "Dark theme" && btn.role === "switch" && btn.inYou && !btn.picker, "the header has one Dark theme switch, in You's panel, and no menu of themes", JSON.stringify(btn));
   await switchSide(page, "light");
   const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
   chk(toLight.theme === "light", "from Nord it switches to Light", JSON.stringify(toLight));
