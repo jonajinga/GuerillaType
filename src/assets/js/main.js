@@ -424,7 +424,8 @@ const map = {
   "public-profile": () => import("./pages/u-boot.js" + _v),
   /* The You pages and the You section page's header (builds with
      accounts only; plans/quiet.md, the profiles board). */
-  "you-account": () => import("./pages/you-boot.js" + _v),
+  /* With the Your picture row beside the handle (release 41b). */
+  "you-account": () => Promise.all([import("./pages/you-boot.js" + _v), import("./pages/you-picture-row.js" + _v)]),
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
   "you-friends-people": () => import("./pages/you-boot.js" + _v),

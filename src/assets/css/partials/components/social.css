@@ -121,6 +121,9 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
 .you-head[hidden]{display:none}
+/* The picture in the head is the way to change it: a link of the disc's
+   size, 56 px, with the site's focus ring. */
+.you-head__pic{flex:none;display:inline-grid;border-radius:50%;min-width:44px;min-height:44px;text-decoration:none}
 .you-head__text{min-width:0}
 .you-head__handle{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
 .you-head__sub{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}

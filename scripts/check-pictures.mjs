@@ -169,6 +169,9 @@ if (BASE) {
   }
   await page.goto(BASE + "/settings/", { waitUntil: "networkidle" });
   const sw = page.locator("#pref-cardMascot");
+  /* Settings marks its switches once its module has mounted, which can
+     come after the network is quiet on a busy machine. */
+  await page.waitForFunction(() => { const el = document.getElementById("pref-cardMascot"); return !!el && el.checked; }, null, { timeout: 8000 }).catch(() => {});
   chk(await sw.count() === 1 && await sw.isChecked(), "Settings: The gorilla on a new best, on");
   chk(!errors.length, "no console errors", errors.join(" | "));
   await browser.close();

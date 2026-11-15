@@ -33,8 +33,11 @@
   </div>
 </div>
 {%- endset %}
+{#- The picture is the way to change it (the owner's request of 15
+    November 2026, with release 41b): the disc is a link to the picture
+    page, named for a screen reader. -#}
 <div class="you-head" data-you-head>
-  <span class="disc disc--big" data-you-disc aria-hidden="true"></span>
+  <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="disc disc--big" data-you-disc aria-hidden="true"></span></a>
   <div class="you-head__text">
     <p class="you-head__handle" data-you-handle></p>
     <p class="you-head__sub" data-you-sub hidden></p>
