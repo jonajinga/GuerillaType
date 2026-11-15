@@ -266,6 +266,10 @@ How it was built, where the owner did not decide:
 - With Share without my name on, a run carries your picture alone, as a run shared signed out does. A picture with no handle beside it is not part of the link's canonical query, so a short link leaves it out (lib/og is unchanged, as the brief asked).
 - The handle on /r/ links to /u/<handle> once the account service says the page is public; the question goes without a cookie, as the public page's own does.
 
+## Calm raises for release 41c
+
+Under the owner's rule of 15 November 2026: the privacy page and the guide say exactly what an account now keeps (word lists, your texts and their highlights, best replays, link keys, Profiles in your account). Measured against main (with 41b) on the same machine, accounts on: /privacy/ screens 23.8 to 24.8 at 390 and 14.7 to 15.4 at 1440; /guide/ screens 111 to 111.3 at 390. Accounts off needed no raise.
+
 ## Calm raises for release 41b
 
 Under the owner's rule of 15 November 2026: this release's own approved content (the privacy page and the guide on what a shared run carries and where your picture shows), raised by exactly what it measures.

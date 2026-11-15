@@ -675,7 +675,13 @@ try {
     chk((await laptop.page.evaluate(() => document.activeElement && document.activeElement.type)) === "checkbox", "focus stays on the switch");
     mm = await manifest(laptop);
     chk(!mm.profiles.some((p) => p.id === kidsId) && mm.deleted.some((d) => d.id === kidsId && d.kept === true), "the account lists it as kept on a device, not as deleted", JSON.stringify(mm.deleted));
-    await openSettings(phone); await syncNow(phone);
+    /* Opening the card syncs, and that cycle is the one that reads the
+       record and keeps the copy here: a Sync now after it finds nothing
+       to do and says "Everything is up to date", so the card is read as
+       that first cycle left it, as "the card says why" does below. */
+    await openSettings(phone);
+    await phone.page.waitForFunction((id) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => p && p.id === id && p.sync && p.sync.mode === "local"), kidsId, { timeout: 10000 }).catch(() => {});
+    await settle(300);
     const P2 = await profiles(phone);
     const kids = P2.find((p) => p.id === kidsId);
     chk(!!kids && kids.sync && kids.sync.mode === "local", "the phone keeps its copy, on that device only", JSON.stringify(kids && kids.sync));
