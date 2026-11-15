@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 41e: a group race (2026-11-15)
+
+Ships with the accounts entry above, and needs the account service's deploy (migration 0022). Until then the site carries on as before.
+
+- The person who made a group can start a race: the site picks 25 common words, and each member types them once, within a day. Start a race is on the Group race page and on each of your groups on Groups.
+- Your speed is measured by replaying your keystrokes, as for a duel. Only a run typed to the end counts.
+- You see the others' speeds once you have typed it, and everyone's once the day is over. Until then you see who has typed it.
+- Each member gets one notice in the inbox. It says how the race stands: open until when, your place so far, or ended. Type it opens the race.
+- Compete has a Group race row, beside Groups, in its menu and on its page. It shows only when you are in a group.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.
