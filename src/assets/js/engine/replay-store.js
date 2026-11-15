@@ -1,12 +1,13 @@
-/* Keystroke logs for finished sessions, on this device only.
+/* Keystroke logs for finished sessions, on this device.
 
    Why a store at all. The log of a run is what makes a replay
    possible, and it is far too big for localStorage next to the
    profile (a 100-word run is a few thousand entries). It is also the
    most personal thing this app produces -- the exact rhythm of
-   somebody's hands -- so it is written here and nowhere else. Nothing
-   in this file talks to a network, and nothing that reads it may put
-   a log anywhere except the URL fragment (see share/codec.js).
+   somebody's hands -- so it is written here. Nothing in this file talks
+   to a network, and nothing that reads it may put a log anywhere except
+   the URL fragment (see share/codec.js) and, for a personal best, the
+   person's own account (below).
 
    Shape: { id, at, keylog, textHash, prefs, text }, keyed by the
    session id that session-recorder.js minted for the same run. The
@@ -25,6 +26,12 @@
    whole file says "on this device only" at the top. `textHash` stays,
    and stays the thing a replay checks itself against, because it is
    also written for the runs where `text` is not.
+
+   Signed in, the replay of each personal best also goes to the person's
+   account, and comes from it to their other devices (release 41c,
+   sync/keep.js): those records carry `best: true`, and are kept here
+   beside the newest 50 for as long as their run is a best. Nothing else
+   in this store leaves the device.
 
    No IndexedDB (private windows, locked-down browsers, old WebViews)
    means every function here is a no-op that resolves: save() resolves
@@ -216,7 +223,55 @@ export async function list() {
   }
 }
 
-/* Drop everything past the newest KEEP. Returns how many went. */
+/* A personal best's replay that came from the account (sync/keep.js):
+   kept as it was recorded, marked as a best. */
+export async function saveBest(entry) {
+  const e = entry || {};
+  if (!e.id || !Array.isArray(e.keylog) || !e.keylog.length || !idbSupported()) return false;
+  const record = {
+    id: String(e.id),
+    at: typeof e.at === "string" ? e.at : new Date().toISOString(),
+    keylog: e.keylog,
+    textHash: typeof e.textHash === "string" ? e.textHash : null,
+    prefs: Number(e.prefs) || 0,
+    text: typeof e.text === "string" && e.text && e.text.length <= TEXT_MAX ? e.text : null,
+    best: true,
+  };
+  try {
+    await tx("readwrite", (store) => { store.put(record); });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* Which records are personal bests now: `best` set on those, cleared on
+   the rest, which then age out with the newest 50 as any run does. */
+export async function markBests(ids) {
+  if (!idbSupported()) return 0;
+  const want = ids instanceof Set ? ids : new Set(ids || []);
+  try {
+    const rows = await tx("readonly", (store) => {
+      const req = store.getAll();
+      return () => req.result || [];
+    });
+    const change = rows.filter((r) => r && (!!r.best) !== want.has(r.id));
+    if (!change.length) return 0;
+    await tx("readwrite", (store) => {
+      for (const r of change) {
+        const next = { ...r };
+        if (want.has(r.id)) next.best = true; else delete next.best;
+        store.put(next);
+      }
+    });
+    return change.length;
+  } catch {
+    return 0;
+  }
+}
+
+/* Drop everything past the newest KEEP. Returns how many went. The
+   replays of personal bests (`best`) are neither counted nor dropped. */
 export async function prune(keep = KEEP) {
   if (!idbSupported()) return 0;
   try {
@@ -229,8 +284,9 @@ export async function prune(keep = KEEP) {
        limit, and it is the exact store this sweep exists for. prune()
        runs after every save(), so finishing one run is enough. */
     await sweepOversized(rows);
-    if (rows.length <= keep) return 0;
-    const doomed = rows
+    const runs = rows.filter((r) => !(r && r.best));
+    if (runs.length <= keep) return 0;
+    const doomed = runs
       .sort((a, b) => String(b.at).localeCompare(String(a.at)))
       .slice(keep)
       .map((r) => r.id);
@@ -252,4 +308,4 @@ export async function clear() {
   }
 }
 
-export default { save, get, list, prune, clear, textHash, idbSupported, KEEP, TEXT_MAX };
+export default { save, saveBest, markBests, get, list, prune, clear, textHash, idbSupported, KEEP, TEXT_MAX };

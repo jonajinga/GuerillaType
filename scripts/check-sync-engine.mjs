@@ -11,14 +11,14 @@
    it acts; and fetch goes to an in-memory imitation of the Worker's sync
    routes (workers/api/src/sync/routes.ts), which answers per cookie.
 
-     A. A backup restored on two devices, "add it to my account" pressed
-        on both: the runs are counted once.
+     A. A backup restored on two devices, which both join the account
+        when their owner signs in: the runs are counted once.
      B. Two accounts on one family computer: neither account ever
         receives the other's runs, and the profile stays with its owner.
      C. A tab that missed a sign-out, and then another person signing
         in: it sends nothing, and moves nothing between accounts.
      D. A Default holding only game scores is not thrown away at
-        sign-in.
+        sign-in: it joins the account.
      E. Deleting one account leaves another account's pending uploads.
      F. Signing in on a browser with no room for the account's profiles.
      G. The account's revision: an unchanged manifest is answered
@@ -31,6 +31,9 @@
         no later task. A change a second old goes as the gzip bytes made
         ready after it; a change too recent for that goes as plain JSON.
         Either way the newest run reaches the account.
+     J. Keep on this device only (release 41c, 41c.1): a profile switched
+        off leaves the account, the other device keeps its copy on that
+        device only, and switching it on again puts it back.
 
    (The harness grew out of the reviewers' scripts.) */
 
@@ -66,7 +69,7 @@ globalThis.clearTimeout = () => {};
    { unchanged: true, rev }. `serverHasNoRev` imitates a Worker from
    before the revision existed; `failBlobs` makes blob downloads fail. */
 const accounts = new Map();
-const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map(), rev: "" }); return accounts.get(id); };
+const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map(), kept: new Set(), rev: "" }); return accounts.get(id); };
 const bump = (A) => { A.rev = Math.random().toString(16).slice(2, 10) + Date.now().toString(16); };
 const requests = [];
 let cookie = null;    // whose session cookie the current browser carries
@@ -90,7 +93,7 @@ globalThis.fetch = async (url, init = {}) => {
       if (!profiles.has(r.profileId)) profiles.set(r.profileId, { id: r.profileId, name: r.name, devices: [] });
       profiles.get(r.profileId).devices.push({ deviceId: r.deviceId, updatedAt: r.updatedAt, bytes: r.bytes.length, checksum: "c" + r.updatedAt });
     }
-    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt })), ...(serverHasNoRev ? {} : { rev: A.rev }) });
+    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt, ...(A.kept.has(id) ? { kept: true } : {}) })), ...(serverHasNoRev ? {} : { rev: A.rev }) });
   }
   if (method === "GET" && parts.length === 3) {
     // An unreadable blob fails that one profile for this cycle, not the cycle.
@@ -107,12 +110,14 @@ globalThis.fetch = async (url, init = {}) => {
     const bytes = body instanceof Uint8Array ? body.slice() : new TextEncoder().encode(String(body));
     A.blobs.set(parts[1] + "/" + u.searchParams.get("device"), { profileId: parts[1], deviceId: u.searchParams.get("device"), name: u.searchParams.get("name") || "", updatedAt: new Date(Date.now() + requests.length).toISOString(), bytes });
     A.tombs.delete(parts[1]);
+    A.kept.delete(parts[1]);
     bump(A);
     return json({ ok: true });
   }
   if (method === "DELETE" && parts.length === 2) {
     for (const k of [...A.blobs.keys()]) if (k.startsWith(parts[1] + "/")) A.blobs.delete(k);
     A.tombs.set(parts[1], new Date().toISOString());
+    if (u.searchParams.get("kept") === "1") A.kept.add(parts[1]); else A.kept.delete(parts[1]);
     bump(A);
     return json({ ok: true });
   }
@@ -198,7 +203,7 @@ const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  $
 
 try {
   /* ============================================================ A */
-  console.log("\nA. A backup restored on two devices, and yes pressed on both");
+  console.log("\nA. A backup restored on two devices, both joining the account at sign-in");
   {
     const phone = browser("phone"), laptop = browser("laptop");
     for (let i = 0; i < 4; i++) typeRun(phone);
@@ -233,7 +238,8 @@ try {
     let st = await signIn(pc, "kid");
     chk(!(await runsIn("kid", X)).ids.length && !acct("kid").blobs.size, "the kid's account receives nothing of mum's", JSON.stringify([...acct("kid").blobs.keys()]));
     chk(all(pc).find((p) => p.id === X).sync.account === "mum", "mum's profile stays bound to mum");
-    chk(!st.pending.some((q) => q.id === X), "and the kid is not asked to add it");
+    use(pc); engine.startSync({ id: "kid" });
+    chk((await engine.decide(X, "account")) === null && all(pc).find((p) => p.id === X).sync.account === "mum", "and the kid cannot switch it into the kid's account");
     signOut(pc);
     await signIn(pc, "mum");
     typeRun(pc); typeRun(pc); typeRun(pc);
@@ -283,8 +289,10 @@ try {
     const st = await signIn(laptop, "gamer");
     const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
     chk(kept, "the Snake high score is still on the laptop");
-    chk(st.pending.length === 1, "and the laptop asks about it instead of throwing it away", JSON.stringify(st.pending));
-    chk(!/up to date/i.test(st.message) && /waiting for your answer/.test(st.message), "and the card's sentence does not call that 'up to date'", st.message);
+    const snake = all(laptop).find((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake);
+    chk(!!snake && snake.sync && snake.sync.account === "gamer" && [...acct("gamer").blobs.values()].some((b) => b.profileId === snake.id), "and it joins the account instead of being thrown away", JSON.stringify(snake && snake.sync));
+    chk(all(laptop).length === 2, "beside the account's profile, which arrives too", all(laptop).length);
+    chk(!/could not/i.test(st.message), "and the card's sentence says what happened", st.message);
   }
 
   /* ============================================================ E */
@@ -535,6 +543,40 @@ try {
     chk((await runsIn("ivy", X)).ids.length === local, "and that newest run is in the account too", JSON.stringify({ inAccount: (await runsIn("ivy", X)).ids.length, local }));
     chk(!(X in JSON.parse(lap.ls.getItem("tt:sync-dirty") || "{}")), "and the queue is empty once it lands");
     tabI.stopSync();
+  }
+
+  /* ============================================================ J */
+  console.log("\nJ. Keep on this device only: the switch on the Account page");
+  {
+    const lap = browser("lap-j"), ph = browser("phone-j");
+    typeRun(lap);
+    await signIn(lap, "jo");
+    const X = all(lap)[0].id;
+    chk(all(lap)[0].sync && all(lap)[0].sync.account === "jo" && [...acct("jo").blobs.values()].some((b) => b.profileId === X), "a profile with work joins the account at sign-in, unasked", JSON.stringify(all(lap)[0].sync));
+    await signIn(ph, "jo");
+    chk(all(ph).some((p) => p.id === X), "and reaches the phone");
+    // Off on the laptop.
+    use(lap); engine.startSync({ id: "jo" });
+    await engine.decide(X, "local");
+    const del = requests.filter((r) => r.who === "jo" && r.method === "DELETE");
+    chk(del.length === 1 && acct("jo").kept.has(X), "switching it off takes it out of the account, marked kept, not deleted", JSON.stringify(del.map((r) => r.path)));
+    chk(all(lap).find((p) => p.id === X).sync.mode === "local" && all(lap).find((p) => p.id === X).lifetime.sessions === 1, "the laptop keeps its copy, on this device only");
+    chk(![...acct("jo").blobs.values()].some((b) => b.profileId === X), "and the account holds no copy of it");
+    // The phone hears of it.
+    let st = await sync(ph);
+    let onPhone = all(ph).find((p) => p.id === X);
+    chk(!!onPhone && onPhone.sync.mode === "local" && onPhone.lifetime.sessions === 1, "the phone keeps its copy too, on that device only, with its runs", JSON.stringify(onPhone && onPhone.sync));
+    chk(/now on this device only, as chosen on another device/.test(st.message), "and says why", st.message);
+    // Typing on the phone does not put it back.
+    typeRun(ph);
+    await sync(ph);
+    chk(![...acct("jo").blobs.values()].some((b) => b.profileId === X), "a run typed on the phone afterwards does not put it back");
+    // On again, on the laptop.
+    use(lap); engine.startSync({ id: "jo" });
+    await engine.decide(X, "account");
+    await sync(lap);
+    chk([...acct("jo").blobs.values()].some((b) => b.profileId === X && b.deviceId === getDevice(lap)) && !acct("jo").tombs.has(X), "switched on again, it goes back into the account");
+    chk(all(lap).find((p) => p.id === X).sync.account === "jo", "and the laptop's copy is in it");
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

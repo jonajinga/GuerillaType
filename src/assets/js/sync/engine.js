@@ -17,9 +17,10 @@
      (merge.js). Uploading means sending what THIS device contributed.
 
    - DECISIONS ARE MADE BEFORE ANYTHING IS DONE. Each cycle asks
-     reconcile.js for a plan and then carries it out. Work that was never
-     in this account is not uploaded until the person says so; it waits
-     as a question the Account card shows.
+     reconcile.js for a plan and then carries it out. Each profile on the
+     device joins the account when its owner signs in, unless the person
+     keeps it on this device only, with its switch on the Account page
+     (release 41c, 41c.1).
 
    - NOTHING IS WRITTEN ACROSS AN AWAIT. Downloading takes seconds, and
      somebody can finish a typing test in those seconds. If a cycle read
@@ -44,11 +45,16 @@ import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
 import { readSession } from "../auth/session.js";
+import { pack, unpack } from "./bytes.js";
+/* What the account keeps beside its profiles: word lists, the keys that
+   delete short links, a person's own texts and the replays of personal
+   bests (release 41c). */
+import { keepCycle } from "./keep.js";
+import { readKeep, textsInAccount, forgetKeepAccount, clearKeepDirty, CHANGED_EVENT as KEEP_CHANGED } from "./keep-marks.js";
 /* Highlights and notes live in IndexedDB, not in the profile
-   (highlights/store.js). Those on library texts and Wikipedia travel in
-   the same blob, as `highlights`, folded per highlight with deletion
-   records (highlights/fold.js); those on a person's own texts never
-   leave the device. */
+   (highlights/store.js). They travel in the same blob, as `highlights`,
+   folded per highlight with deletion records (highlights/fold.js); those
+   on a person's own texts only while the text is in the account. */
 import { forAccount as highlightsForAccount, foldIn as foldHighlights } from "../highlights/store.js";
 
 /* After a change, upload this much later, with whatever else has changed
@@ -72,7 +78,7 @@ let timer = null;
 let selfSaving = false;   // true while THIS module writes the profiles
 let wired = false;
 
-let state = { status: "off", at: null, message: "", pending: [], failed: [] };
+let state = { status: "off", at: null, message: "", failed: [] };
 const listeners = new Set();
 
 export const getSyncState = () => state;
@@ -151,6 +157,9 @@ function sendingElsewhere(id) {
 /* Deletions that have not reached the account yet: [{ id, account }].
    Written by profiles.js at the moment a synced profile is deleted, so a
    deletion made while signed out, or offline, is still delivered. */
+/* `kept`: not a delete but Keep on this device only (41c.1). The
+   profile leaves the account and the other devices keep their copies,
+   on their device only. */
 function readDeletes() {
   const v = readJson(KEY_SYNC_DELETES, []);
   return Array.isArray(v) ? v.filter((d) => d && typeof d.id === "string" && typeof d.account === "string") : [];
@@ -167,7 +176,9 @@ function lastLook() {
   const v = readJson(KEY_SYNC_AT, null);
   return v && user && v.account === user.id && typeof v.at === "number" ? v.at : 0;
 }
-const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length > 0;
+/* The account's own things changed here (sync/keep-marks.js, touched). */
+const keepDirty = () => readKeep().dirty > 0;
+const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length > 0 || keepDirty();
 
 /* The manifest, and what it costs to ask for it again.
 
@@ -190,15 +201,29 @@ const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length 
    revision and the manifest, so they can never be from different
    moments; a write the browser refuses leaves the previous pair, which
    is still a true pair, and costs nothing but a full read next time. */
-const compactManifest = (m) => ({
-  profiles: (Array.isArray(m && m.profiles) ? m.profiles : []).filter((r) => r && typeof r.id === "string").map((r) => ({
-    id: r.id, name: typeof r.name === "string" ? r.name : "",
-    devices: (Array.isArray(r.devices) ? r.devices : []).filter((d) => d && typeof d.deviceId === "string")
-      .map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),
-  })),
-  deleted: (Array.isArray(m && m.deleted) ? m.deleted : []).filter((d) => d && typeof d.id === "string")
-    .map((d) => ({ id: d.id, deletedAt: d.deletedAt })),
-});
+const list = (v) => (Array.isArray(v) ? v : []);
+const compactManifest = (m) => {
+  const out = {
+    profiles: list(m && m.profiles).filter((r) => r && typeof r.id === "string").map((r) => ({
+      id: r.id, name: typeof r.name === "string" ? r.name : "",
+      devices: list(r.devices).filter((d) => d && typeof d.deviceId === "string")
+        .map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),
+    })),
+    deleted: list(m && m.deleted).filter((d) => d && typeof d.id === "string")
+      .map((d) => ({ id: d.id, deletedAt: d.deletedAt, ...(d.kept === true ? { kept: true } : {}) })),
+  };
+  /* Only a Worker that keeps the account's own things sends `keep`
+     (workers/api/src/sync/keep.ts); without it they stay on the device. */
+  const k = m && m.keep;
+  if (k && typeof k === "object" && !Array.isArray(k)) {
+    out.keep = {
+      devices: list(k.devices).filter((d) => d && typeof d.deviceId === "string").map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),
+      texts: list(k.texts).filter((t) => t && typeof t.id === "string").map((t) => ({ id: t.id, chars: Number(t.chars) || 0 })),
+      replays: list(k.replays).filter((r) => r && typeof r.id === "string" && typeof r.profileId === "string").map((r) => ({ profileId: r.profileId, id: r.id })),
+    };
+  }
+  return out;
+};
 function heldManifest(account) {
   const v = readJson(KEY_SYNC_MANIFEST, null);
   if (!v || v.account !== account || typeof v.rev !== "string" || !v.rev) return null;
@@ -229,25 +254,7 @@ async function readManifest(account) {
 
 /* ---------------- bytes ---------------- */
 
-/* Blobs travel gzipped: a profile is mostly repetitive JSON and shrinks
-   to about a fifth. A browser without CompressionStream sends plain
-   JSON instead, and every reader tells the two apart by the gzip magic
-   number, so old and new browsers can share an account. */
-async function pack(text) {
-  if (typeof CompressionStream !== "function") return new TextEncoder().encode(text);
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-async function unpack(buffer) {
-  const bytes = new Uint8Array(buffer);
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    if (typeof DecompressionStream !== "function") throw new Error("this browser cannot read a compressed sync blob");
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    return new Response(stream).text();
-  }
-  return new TextDecoder().decode(bytes);
-}
-
+/* Blobs travel gzipped (sync/bytes.js, pack and unpack). */
 const enc = encodeURIComponent;
 
 /* The current blob of each listed device for one profile.
@@ -283,7 +290,7 @@ async function fetchBlobs(profileId, devices) {
 const highlightsHeld = new Map();
 async function blobOf(profile, deviceId) {
   const blob = toBlob(profile, deviceId);
-  const hs = await highlightsForAccount(profile.id);
+  const hs = await highlightsForAccount(profile.id, textsInAccount(user ? user.id : ""));
   if (hs) { highlightsHeld.set(profile.id, hs); blob.highlights = hs; }
   return blob;
 }
@@ -373,15 +380,18 @@ const errText = (e) => String((e && e.message) || e);
 async function cycle() {
   const deviceId = getDeviceId();
   const account = user.id;
-  const result = { adopted: 0, uploaded: 0, merged: 0, dropped: 0, failed: [] };
+  const result = { adopted: 0, uploaded: 0, merged: 0, dropped: 0, left: 0, failed: [] };
   if (!sessionIsStill(account)) { stopSync(); return result; }
   setState({ status: "syncing" });
 
   // 1. Deletions made on this device, first, so the manifest reflects them.
   for (const d of myDeletes()) {
     try {
-      const madeAt = d.at ? `?madeAt=${encodeURIComponent(d.at)}` : "";
-      await apiFetch(`/sync/${enc(d.id)}${madeAt}`, { method: "DELETE", quiet: true });
+      const q = new URLSearchParams();
+      if (d.at) q.set("madeAt", d.at);
+      if (d.kept) q.set("kept", "1");
+      const qs = q.toString();
+      await apiFetch(`/sync/${enc(d.id)}${qs ? "?" + qs : ""}`, { method: "DELETE", quiet: true });
       dropDelete(d.id, d.account);
     } catch (e) {
       if (stopsEverything(e)) return give(e, result);
@@ -430,7 +440,6 @@ async function cycle() {
     setState({
       status: "error",
       message: "This browser has no room left to store the profiles in your account, so nothing was brought in or sent. Everything already on this device is unchanged.",
-      pending: applied.pending,
       failed: result.failed,
     });
     return result;
@@ -476,12 +485,34 @@ async function cycle() {
     }
   }
 
+  /* 6. What the account keeps beside its profiles (sync/keep.js): word
+     lists, short links' keys, a person's own texts and the replays of
+     personal bests. After the profiles, so a replay's best is in the
+     account before its replay is. A failure here fails only this part. */
+  if (manifest.keep) {
+    try {
+      const k = await keepCycle({
+        account, deviceId, manifest, failedIds,
+        profiles: () => getProfiles(), isMine,
+        still: () => !!user && user.id === account && sessionIsStill(account),
+      });
+      if (k && k.more) runAgain = true;
+    } catch (e) {
+      if (stopsEverything(e)) return give(e, result);
+      result.failed.push({ id: "keep", error: errText(e) });
+    }
+    if (!user || user.id !== account) return result;
+  } else {
+    /* An account service from before release 41c keeps none of it: the
+       things stay on the device, and nothing waits for it. */
+    clearKeepDirty();
+  }
+
   writeJson(KEY_SYNC_AT, { at: Date.now(), account }, false);
   setState({
     status: result.failed.length ? "partial" : "ok",
     at: new Date().toISOString(),
-    message: describeSync({ ...result, pending: applied.pending.length }),
-    pending: applied.pending,
+    message: describeSync(result),
     failed: result.failed,
   });
   try { window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: applied.changed, result } })); } catch {}
@@ -498,7 +529,7 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
   const plan = planSync(before, manifest, { userId: user.id, deviceId, dirty: Object.keys(readDirty()) });
   const byId = new Map(before.map((p) => [p.id, p]));
   const order = before.map((p) => p.id);
-  const pending = [], uploads = [];
+  const uploads = [];
   let changed = false;
   // A step that needs a download this cycle did not make: next time.
   const later = (id) => { if (!failedIds.has(id)) runAgain = true; };
@@ -507,7 +538,18 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     const got = fetched.get(step.id);
 
     if (step.action === "keep-local") continue;
-    if (step.action === "ask") { pending.push({ id: step.id, name: step.name }); continue; }
+
+    /* Taken out of the account on another device with Keep on this
+       device only (41c.1): the copy here stays, on this device only. */
+    if (step.action === "leave") {
+      const p = byId.get(step.id);
+      if (!p) continue;
+      byId.set(step.id, { ...p, sync: { mode: "local" } });
+      clearDirty(step.id, ANY);
+      changed = true;
+      result.left++;
+      continue;
+    }
 
     if (step.action === "discard-empty" || step.action === "drop-deleted") {
       /* A run is typing into this profile right now, in this tab or
@@ -606,7 +648,8 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
       result.adopted = 0;
       result.merged = 0;
       result.dropped = 0;
-      return { uploads: [], pending, changed: false, noRoom: true };
+      result.left = 0;
+      return { uploads: [], changed: false, noRoom: true };
     }
     if (!list.some((p) => p.id === getActiveId())) {
       // The open profile is gone (an untouched Default gave way, or it
@@ -616,7 +659,7 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     }
     refreshTheme(activeBefore, list.find((p) => p.id === getActiveId()));
   }
-  return { uploads, pending, changed };
+  return { uploads, changed };
 }
 
 /* Errors after which there is no point trying the next profile: the
@@ -712,27 +755,40 @@ function schedule(must) {
   }, UPLOAD_DELAY_MS);
 }
 
-/* The answer to "this device has progress that is not in your account".
-   "account" adds it; "local" keeps it on this device, and it is not
-   asked about again. */
+/* A profile's switch on the Account page, "Profiles in your account"
+   (41c.1). "account" (on) puts it in the account; "local" (off) keeps it
+   on this device only: the profile leaves the account, and the other
+   devices that hold a copy keep theirs, on that device only. */
 export function decide(profileId, choice) {
   if (!user || (choice !== "account" && choice !== "local")) return Promise.resolve(null);
   const list = getProfiles();
   const i = list.findIndex((p) => p.id === profileId);
   if (i < 0) return Promise.resolve(null);
+  const was = list[i].sync;
+  const inAccount = !!(was && was.mode === "account" && was.account === user.id);
+  // Another person's profile on this browser is never switched into this account.
+  if (was && was.mode === "account" && was.account && was.account !== user.id) return Promise.resolve(null);
+  // Already so: nothing to do.
+  if (choice === "account" ? inAccount : !!(was && was.mode === "local")) return Promise.resolve(null);
   list[i] = { ...list[i], sync: choice === "account" ? joinedSync(true) : { mode: "local" } };
   selfSaving = true;
   let saved = false;
   try { saved = saveProfiles(list); } finally { selfSaving = false; }
-  /* The browser refused the write. The answer was not kept, so the
-     question stays open and nothing is marked for upload: the person can
-     answer again once there is room. */
+  /* The browser refused the write. Nothing changed, and nothing is
+     marked for upload: the switch can be tried again once there is room. */
   if (!saved) {
     setState({ status: "error", message: "This browser has no room left to save that choice, so nothing changed. Free some space and try again." });
     return Promise.resolve(null);
   }
-  if (choice === "account") markDirty([profileId]);
-  setState({ pending: state.pending.filter((x) => x.id !== profileId) });
+  const rest = readDeletes().filter((d) => !(d.id === profileId && d.account === user.id && d.kept));
+  if (choice === "local") {
+    clearDirty(profileId, ANY);
+    if (inAccount) rest.push({ id: profileId, account: user.id, at: new Date().toISOString(), kept: true });
+  } else {
+    markDirty([profileId]);
+  }
+  writeJson(KEY_SYNC_DELETES, rest, !rest.length);
+  try { window.dispatchEvent(new CustomEvent("gt:sync-profile-switched", { detail: { id: profileId, choice } })); } catch {}
   return syncNow();
 }
 
@@ -840,13 +896,15 @@ export function startSync(account, opts = {}) {
     window.addEventListener("gt:highlights-saved", (ev) => { if (ev && ev.detail && ev.detail.synced) onProfilesSaved(ev); });
     window.addEventListener("gt:profile-added", onProfileAdded);
     window.addEventListener("gt:profile-deleted", onProfileDeleted);
+    /* A word list, a text or a short link changed (sync/keep-marks.js). */
+    window.addEventListener(KEEP_CHANGED, () => { if (user) schedule(true); });
     window.addEventListener("online", () => { if (user) void syncNow(); });
     document.addEventListener("visibilitychange", () => { flushOnHide(); lookOnReturn(); });
   }
   // Anything queued from an earlier visit is made ready for a closing tab too.
   if (hasWork()) prepareSoon();
   if (same && !opts.now) return;
-  if (!same) setState({ status: "idle", at: null, message: "", pending: [], failed: [] });
+  if (!same) setState({ status: "idle", at: null, message: "", failed: [] });
   /* Not every page load asks the server. One does when there is
      something to send, when somebody has just signed in, or when the
      last look is old enough that another device may have been busy. */
@@ -866,7 +924,7 @@ export function stopSync() {
   ready.clear();
   runAgain = false;
   mustRun = false;
-  setState({ status: "off", at: null, message: "", pending: [], failed: [] });
+  setState({ status: "off", at: null, message: "", failed: [] });
 }
 
 /* The account was deleted. Nothing on this device is in an account any
@@ -898,5 +956,7 @@ export function forgetAccount(accountId) {
   writeJson(KEY_SYNC_DELETES, rest, !rest.length);
   writeJson(KEY_SYNC_AT, null, true);
   if (heldManifest(accountId)) writeJson(KEY_SYNC_MANIFEST, null, true);
+  /* The account's own things stay on the device, in no account. */
+  forgetKeepAccount(accountId);
   stopSync();
 }

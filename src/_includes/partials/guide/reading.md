@@ -24,7 +24,7 @@ Select words in the reader, or on the practice page before a run starts or after
 - On the practice page, highlights are hidden during a run, so they never mix with the colors of typed and untyped text. Settings → Reading can show them as a thin underline instead.
 - When a text changes (a book is corrected, say), each highlight is found again by its words. One that cannot be found is kept, listed under **Not found in the current text** with **Find it again**, which opens the text so you can select the passage it belongs to.
 - **Highlights and notes**, under You, lists every one in the profile, grouped by text, with a search over the words and the notes, filters by kind of text and by style, and export as Markdown or plain text.
-- They are kept in this browser, with the profile, and in its backup file.{% if site.accounts.enabled %} Signed in, those on texts from the library and on Wikipedia articles go to your account with the profile; those on your own texts stay on the device they were made on.{% endif %} Nobody else can see them.
+- They are kept in this browser, with the profile, and in its backup file.{% if site.accounts.enabled %} Signed in, they go to your account with the profile, apart from those on a text of yours kept on this device only.{% endif %} Nobody else can see them.
 
 ### Read on the practice page
 

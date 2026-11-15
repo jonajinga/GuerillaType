@@ -19,8 +19,9 @@
         holds every fold to: idempotent, commutative, convergent; the
         later change wins; a delete leaves a record that beats the older
         highlight and loses to an Undo; a delete record over a year old
-        goes; your own texts are never sent and refused from another
-        device; damaged records are dropped.
+        goes; your own texts' highlights are sent only while the text is
+        in the account (release 41c), and taken from another device;
+        damaged records are dropped.
      D. Notes' Markdown (highlights/markdown.js) is drawn safely: no
         HTML of any kind, no picture, no script, no javascript: or data:
         link, and every link opens apart with rel="noopener noreferrer
@@ -207,10 +208,14 @@ console.log("\nC. The fold");
   chk(!undo.find((r) => r.id === "h_aaaaaaaa").deleted, "and an Undo, later, beats the delete");
   const old = fold([[{ id: "h_dddddddd", text: "book:x", at: at(0), deleted: true }]], { nowMs: Date.parse(at(0)) + DELETED_KEEP_MS + 1000 });
   chk(old.length === 0, "a delete record older than a year goes");
-  const own = [H("h_eeeeeeee", 1, { text: "own:c_123" }), H("h_ffffffff", 1, { text: "own-seg:c_123" }), H("h_gggggggg", 1)];
-  chk(forSync(own).map((r) => r.id).join() === "h_gggggggg", "your own texts are never sent", forSync(own).map((r) => r.text).join());
+  /* Your own texts (release 41c): their highlights go with the profile
+     only while the text is in the account. */
+  const own = [H("h_eeeeeeee", 1, { text: "own:c_123" }), H("h_ffffffff", 1, { text: "own-seg:c_123" }), H("h_gggggggg", 1), H("h_gggggggh", 1, { text: "own:c_kept" })];
+  chk(forSync(own).map((r) => r.id).join() === "h_gggggggg", "a text of your own that is not in the account sends none of its highlights", forSync(own).map((r) => r.text).join());
+  const inAccount = new Set(["c_123"]);
+  chk(forSync(own, { inAccount }).map((r) => r.id).join() === "h_eeeeeeee,h_ffffffff,h_gggggggg", "one in the account sends them, read by chapter and by segment; one kept on the device sends none", forSync(own, { inAccount }).map((r) => r.text).join());
   const folded = foldRemote([H("h_hhhhhhhh", 1, { text: "own:c_1" })], [[H("h_iiiiiiii", 2, { text: "own:c_9" }), H("h_jjjjjjjj", 2)]]);
-  chk(folded.some((r) => r.id === "h_hhhhhhhh") && !folded.some((r) => r.id === "h_iiiiiiii") && folded.some((r) => r.id === "h_jjjjjjjj"), "nor taken from another device, while this device keeps its own");
+  chk(folded.some((r) => r.id === "h_hhhhhhhh") && folded.some((r) => r.id === "h_iiiiiiii") && folded.some((r) => r.id === "h_jjjjjjjj"), "and another device's arrive here, beside this device's own");
   const junk = [null, 4, { id: "<img>", text: "book:x", at: at(1) }, H("h_kkkkkkkk", 1, { text: "javascript:alert(1)" }), H("h_llllllll", 1, { start: 5, end: 2 }), { ...H("h_mmmmmmmm", 1), at: "yesterday" }, { id: "n:book:other", text: "book:x", at: at(1), note: "x" }];
   chk(fold([junk]).length === 0, "damaged records are dropped", JSON.stringify(fold([junk])));
   chk(cleanRecord({ id: noteId("book:x"), text: "book:x", at: at(1), note: "Whole text" }).note === "Whole text", "a note on a whole text is a record of its own");

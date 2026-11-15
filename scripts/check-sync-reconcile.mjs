@@ -40,10 +40,13 @@ const stepFor = (plan, id) => plan.find((s) => s.id === id);
 
 /* ---------------- first sign-in ---------------- */
 
-test("signing up with practice already on this device does not upload it unasked", () => {
+/* Each profile joins the account when its owner signs in (the owner's
+   decision of 15 November 2026, release 41c, 41c.1). It used to be asked
+   about first. The Account page's switch keeps one on the device only. */
+test("signing up with practice already on this device puts it in the account", () => {
   const p = used();
   const plan = planSync([p], { profiles: [], deleted: [] }, ctx());
-  assert.deepEqual(plan, [{ action: "ask", id: p.id, name: "Default" }]);
+  assert.deepEqual(plan, [{ action: "upload", id: p.id }]);
 });
 
 test("signing up on a browser that has never been used makes its empty profile the account's first", () => {
@@ -62,11 +65,11 @@ test("a second device does not end up with two profiles: its untouched Default g
   ]);
 });
 
-test("a second device that HAS been used keeps its work and asks; the account's profile still arrives", () => {
+test("a second device that HAS been used keeps its work and puts it in the account; the account's profile still arrives", () => {
   const p = used();
   const theirs = remote(uuid(), [[PHONE, "2026-05-02T00:00:00.000Z"]]);
   const plan = planSync([p], { profiles: [theirs], deleted: [] }, ctx());
-  assert.deepEqual(actions(plan), ["ask", "adopt"]);
+  assert.deepEqual(actions(plan), ["upload", "adopt"]);
 });
 
 test("someone else's account is never fed this device's profiles", () => {
@@ -123,12 +126,37 @@ test("empty means nobody did anything, not just that nobody finished a test", ()
   assert.equal(isEmptyProfile(untouched({ bookProgress: { alice: { typed: {} } } })), true);
 });
 
-test("a profile somebody made and named is asked about, never silently replaced", () => {
+test("a profile somebody made and named joins the account, never silently replaced", () => {
   // profiles.js stamps nameAt when a person adds a profile.
   const guest = untouched({ name: "Guest", nameAt: "2026-05-01T00:00:00.000Z" });
   const theirs = remote(uuid(), [[PHONE, "2026-05-02T00:00:00.000Z"]]);
   const plan = planSync([guest], { profiles: [theirs], deleted: [] }, ctx());
-  assert.deepEqual(actions(plan), ["ask", "adopt"]);
+  assert.deepEqual(actions(plan), ["upload", "adopt"]);
+});
+
+test("a profile kept on this device only stays here, however much it holds", () => {
+  const p = { ...used(), sync: { mode: "local" } };
+  const plan = planSync([p], { profiles: [remote(uuid(), [[PHONE, "t1"]])], deleted: [] }, ctx([p.id]));
+  assert.deepEqual(stepFor(plan, p.id), { action: "keep-local", id: p.id });
+});
+
+test("kept on another device only: the copy here stays, on this device only, and is not put back by typing", () => {
+  const p = mine(used({ sessions: [{ id: "s9", at: "2026-06-02T08:00:00.000Z" }] }), { [PHONE]: "t1" });
+  const plan = planSync([p], { profiles: [], deleted: [{ id: p.id, deletedAt: "2026-06-01T00:00:00.000Z", kept: true }] }, ctx([p.id]));
+  // A run typed here after the switch went off is no reason to put it back.
+  assert.deepEqual(plan, [{ action: "leave", id: p.id, deletedAt: "2026-06-01T00:00:00.000Z" }]);
+});
+
+test("switched on again here after it was kept elsewhere: it goes back into the account", () => {
+  const p = { ...used(), sync: { mode: "account", account: ME, base: {}, seen: {}, joinedAt: "2026-06-03T00:00:00.000Z", joining: true } };
+  const plan = planSync([p], { profiles: [], deleted: [{ id: p.id, deletedAt: "2026-06-01T00:00:00.000Z", kept: true }] }, ctx([p.id]));
+  assert.deepEqual(plan, [{ action: "upload", id: p.id, resurrect: true }]);
+});
+
+test("a profile in another person's account on this browser is never put in this one", () => {
+  const p = { ...used(), sync: { mode: "account", account: OTHER_USER, base: {}, seen: {} } };
+  const plan = planSync([p], { profiles: [], deleted: [] }, ctx());
+  assert.deepEqual(plan, [{ action: "other-account", id: p.id }]);
 });
 
 /* ---------------- the ordinary day ---------------- */
@@ -197,10 +225,10 @@ test("deleted on the phone, but typed in here AFTERWARDS: the newer work wins an
 
 test("a deletion in the account does not remove a profile that was never in it", () => {
   // Same id (a restored backup), with work, never synced. A tombstone is
-  // a record about the ACCOUNT's copy.
+  // a record about the ACCOUNT's copy; joining at sign-in is newer.
   const p = used();
   const plan = planSync([p], { profiles: [], deleted: [{ id: p.id, deletedAt: "2026-06-01T00:00:00.000Z" }] }, ctx());
-  assert.deepEqual(actions(plan), ["ask"]);
+  assert.deepEqual(plan, [{ action: "upload", id: p.id, resurrect: true }]);
 });
 
 test("saying yes to adding a profile that was once deleted brings it back; it is not deleted again", () => {
@@ -263,7 +291,7 @@ test("every profile gets exactly one step, and each gets the right one", () => {
   }, ctx([a.id]));
   assert.deepEqual(plan, [
     { action: "sync", id: a.id, pull: true, push: true },
-    { action: "ask", id: b.id, name: "Work" },
+    { action: "upload", id: b.id },
     { action: "keep-local", id: c.id },
     { action: "drop-deleted", id: d.id, deletedAt: "2026-12-01T00:00:00.000Z" },
     { action: "adopt", id: e.id, name: "Phone only" },
@@ -321,7 +349,6 @@ test("the summary says what happened, and says so when something was left behind
   assert.match(describeSync({ failed: [{ id: "x" }, { id: "y" }] }), /2 could not be synced/);
   // Never "up to date" next to something that is not.
   assert.equal(describeSync({ failed: [{ id: "x" }, { id: "y" }] }), "2 could not be synced and will be tried again; nothing was lost.");
-  assert.equal(describeSync({ pending: 1 }), "1 profile on this device is waiting for your answer below.");
-  assert.equal(describeSync({ uploaded: 1, pending: 2 }), "1 uploaded. 2 profiles on this device are waiting for your answer below.");
-  assert.equal(describeSync({ pending: 0 }), "Everything is up to date.");
+  assert.equal(describeSync({ left: 1 }), "1 now on this device only, as chosen on another device.");
+  assert.equal(describeSync({ uploaded: 1, left: 0 }), "1 uploaded.");
 });

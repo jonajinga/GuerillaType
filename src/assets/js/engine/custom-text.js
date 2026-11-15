@@ -39,6 +39,7 @@ import {
 import { buildChapters } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
 import { updateActive, markReset } from "../profiles.js";
+import { noteGone, touched } from "../sync/keep-marks.js";
 
 /* Limits, in CHARACTERS -- not file bytes. What gets stored is the
    extracted, sanitized text, so a 6 MB PDF full of fonts and images is
@@ -957,7 +958,9 @@ export async function saveText({ title, raw, meta, sample, sampleVersion, clean 
   }
 
   // The index is committed, so the evicted bodies are now unreachable.
-  for (const dead of evictedIds) idbDelete(dead).catch(() => {});
+  for (const dead of evictedIds) { idbDelete(dead).catch(() => {}); noteGone("t", dead); }
+  // Signed in, the account keeps it too, under its caps (sync/keep.js).
+  touched();
 
   return { ...item, truncatedFrom, evicted, storedInIdb, fallbackReason, chapCount: item.chapCount != null ? item.chapCount : chapTotal };
 }
@@ -1033,6 +1036,9 @@ export function deleteSaved(id, { remember = true } = {}) {
   const list = listSaved().filter((x) => x.id !== id);
   write(KEY_CUSTOM, list);
   if (idbSupported()) idbDelete(id).catch(() => {});
+  /* A text in an account leaves a record of the delete, so it is deleted
+     on the account's other devices too (sync/keep-marks.js). */
+  if (gone) noteGone("t", id);
   /* The chapter reader's progress is not on the record. It lives on the
      PROFILE, under bookProgress["custom:<id>"], because a custom text
      read by chapter uses the library reader's storage exactly as a book
@@ -1094,7 +1100,10 @@ export function renameSaved(id, title) {
   const i = list.findIndex((x) => x.id === id);
   if (i < 0) return null;
   list[i].title = next;
+  // When it last changed, so the latest change wins across devices.
+  list[i].at = new Date().toISOString();
   write(KEY_CUSTOM, list);
+  touched();
   return list[i];
 }
 
@@ -1153,7 +1162,9 @@ export function setPlayConfig(id, play) {
   const i = list.findIndex((x) => x.id === id);
   if (i < 0) return null;
   list[i].play = normalizePlay(play);
+  list[i].at = new Date().toISOString();
   write(KEY_CUSTOM, list);
+  touched();
   return list[i].play;
 }
 
@@ -1200,7 +1211,9 @@ export function togglePinAsLesson(id) {
   const i = list.findIndex((x) => x.id === id);
   if (i < 0) return null;
   list[i].forLesson = !list[i].forLesson;
+  list[i].at = new Date().toISOString();
   write(KEY_CUSTOM, list);
+  touched();
   return list[i];
 }
 

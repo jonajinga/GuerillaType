@@ -78,8 +78,7 @@
     </section>
 
     {#- Sync. The engine is account.js's; this row says what it says and
-        relays Sync now. A question it asks ("this profile has progress
-        that is not in your account") is a row of its own under it. -#}
+        relays Sync now. -#}
     <div class="glist__group" id="account-sync">
       <div class="glist__rows">
         <div class="glist__row">
@@ -87,8 +86,15 @@
           <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
         </div>
       </div>
-      <ul class="glist__rows you-asks" id="sync-asks" hidden></ul>
     </div>
+
+    {#- Profiles in your account (release 41c, 41c.1): one switch per
+        profile on this device, drawn by pages/account-panel.js. Each
+        joins the account at sign-in; off keeps it on this device only. -#}
+    <section class="glist__group" id="sync-profiles-group" aria-labelledby="sync-profiles-h" hidden>
+      <h2 class="glist__title" id="sync-profiles-h">Profiles in your account</h2>
+      <ul class="glist__rows" id="sync-profiles"></ul>
+    </section>
 
     <div class="glist__group">
       <div class="glist__rows">
@@ -108,7 +114,7 @@
     ["Optional", "Everything on this site works signed out."],
     ["No password", "There is no password to choose or forget."],
     ["Your handle", "Generated, never typed. A new handle changes the address of your public page."],
-    ["Sync", "Your profiles stay up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on."]
+    ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."]
   ]) }}
   <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
 </div>

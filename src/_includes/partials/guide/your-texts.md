@@ -10,7 +10,7 @@ Before you save, the page shows what you will type, exactly as the practice page
 
 Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
 
-Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
+Saved texts stay in this browser.{% if site.accounts.enabled %} Signed in, they go to your account too, up to 100,000 characters a text and 1,000,000 in all, so every device you sign in on has them. A text past that stays in this browser, and the list marks it On this device only.{% endif %} One text can hold up to 12 million characters, and all your texts together up to 60 million. {# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}That is about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, so whole books are fine: nothing is trimmed.
 
 The limit is measured on the text, not the file: a 6 MB PDF full of fonts and pictures often holds only a few hundred KB of prose. The texts are kept in the browser's database (IndexedDB), with only a small record of each (its title, its parts and where you stopped) in localStorage.
 
@@ -25,7 +25,7 @@ Each saved text can be typed two ways, and its card always offers both:
 
 A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save. A scanned PDF with no text in it cannot be read: run it through a text-recognition (OCR) app first and add the result.
 
-The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry. The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
+{% if site.accounts.enabled %}The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it. There is no telemetry.{% else %}The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry.{% endif %} The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
 
 ### Your word lists
 
@@ -38,4 +38,4 @@ Each list's card has **Type for 30 seconds** and **Type 25 words**; after that, 
 
 Each list keeps its own personal bests, setup by setup, and its runs count toward your stats. **Edit** changes a list and **Delete** deletes it. A list holds up to 10,000 words or phrases, and this browser keeps up to 50 lists.
 
-Your word lists stay in this browser. A run you share on one keeps the long link, with its words after the #, as a run of one of your texts does. The word filter never reads them: your words are your own.
+Your word lists stay in this browser{% if site.accounts.enabled %}, and signed in they go to your account too, so every device you sign in on has them{% endif %}. A run you share on one keeps the long link, with its words after the #, as a run of one of your texts does. The word filter never reads them: your words are your own.
