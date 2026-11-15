@@ -126,7 +126,7 @@ const sections = [
           /* Training (release 24), the lessons page's other view: a row
              of its own on Learn's page too (pageRow), beside Lessons (the
              owner's look-round of 15 November 2026). */
-          { label: "Training", href: "/lessons/?view=training", pageRow: true, keywords: "training adaptive letters unlock focus letter target speed accuracy keybr style" },
+          { label: "Training", href: "/lessons/?view=training", pageRow: true, keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
       {
