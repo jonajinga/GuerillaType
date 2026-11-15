@@ -3,8 +3,9 @@
    What it is for: fuller help. A control shows its name and its value,
    a group may carry one footnote, and anything longer lives in the
    guide. This button opens it: put one at the right of a group's title
-   or of a dialog's title row, as a link to the guide's chapter or a
-   button that opens it.
+   or of a page's title row, always as a link to the guide's part, so it
+   works with scripts off. With scripts on it opens the information
+   sheet, below, on the page.
 
      <a class="info-btn" href="/guide/#test-rules" aria-label="About test rules">
        {% inlineSvg "info" %}
@@ -23,3 +24,39 @@
 .info-btn .icon{width:18px;height:18px}
 .info-btn:hover,.info-btn:focus-visible,.info-btn[aria-expanded="true"]{background:var(--bg-2);color:var(--fg-0)}
 .info-btn--hang{margin-block:-12px}
+
+/* The information sheet (release 41a, Help in place; plans/boards.md,
+   41a.1 and 41a.2). The button above is a link to its part of the guide,
+   so it goes there with scripts off; with them on it opens this sheet on
+   the page (util/opens.js): the dialog in the middle of the window, and
+   under 640 px the sheet from the bottom (components/sheet.css), with its
+   grip. The build writes one for each button from the opening paragraph
+   of that part of the built guide (scripts/lib/guide-sheets.mjs); a page
+   with words of its own writes one with {% infoSheet %}.
+
+     <dialog class="dialog info-sheet" id="x" data-guide="sound-settings" aria-labelledby="x-title">
+       <div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>
+       <div class="dialog__body info-sheet__body">
+         <h2 class="dialog__title info-sheet__title" id="x-title">Sound</h2>
+         <div class="info-sheet__text"><p>…</p></div>
+         <div class="glist__rows info-sheet__more"><a class="glist__row" href="/guide/#sound-settings">More in the guide …</a></div>
+         <button type="button" class="btn btn--block info-sheet__close" data-closes>Close</button>
+       </div>
+     </dialog>
+
+   Close is the one button, at the foot, where the thumb is; Escape and
+   a press outside close it too. */
+/* Written as .info-sheet .x, so they hold over the dialog's own parts
+   (components/dialog.css comes after this file). */
+.info-sheet{width:min(30rem, 92vw)}
+.info-sheet .info-sheet__grip{display:none}
+.info-sheet .info-sheet__body{display:flex;flex-direction:column;gap:var(--space-4);padding-top:var(--space-5)}
+.info-sheet .info-sheet__title{font-size:1.25rem}
+.info-sheet .info-sheet__text{font-size:var(--fs-300);line-height:1.55;color:var(--fg-0);overflow-wrap:anywhere}
+.info-sheet .info-sheet__text p{margin:0;max-width:none}
+.info-sheet .info-sheet__text > * + *{margin-top:var(--space-3)}
+.info-sheet .info-sheet__more{flex:none}
+@media (max-width:639.98px){
+  .info-sheet .info-sheet__grip{display:block}
+  .info-sheet .info-sheet__body{padding-top:var(--space-4)}
+}

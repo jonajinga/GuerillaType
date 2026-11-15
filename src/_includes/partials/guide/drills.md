@@ -1,6 +1,8 @@
 ## Drills
 
-Drills are short, repetitive, focused practice on a single key cluster or skill. There are seventy-one, in these families:
+Drills are short, repetitive, focused practice on a single key cluster or skill.
+
+There are seventy-one, in these families:
 
 - **Rows and hands:** home, top, bottom, left hand, right hand, vowels
 - **Alphabet:** mixed, A to Z, Z to A

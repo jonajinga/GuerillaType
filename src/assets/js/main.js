@@ -19,6 +19,7 @@ import { readPair, writePair, modeNow } from "./util/theme-pair.js";
 import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
 import { initThemeAuto } from "./theme-auto.js";
 import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
+import { wireOpens } from "./util/opens.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
@@ -40,6 +41,11 @@ const _profile = getActive(); // ensure default profile exists
 if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis], [data-time-scoped]")) {
   import("./util/time-fill.js").then((m) => m.fillTimes(document)).catch(() => {});
 }
+
+/* Every information button opens its sheet on the page (release 41a;
+   scripts/lib/guide-sheets.mjs writes the sheets), and every other
+   control marked data-opens its dialog (util/opens.js). */
+wireOpens();
 
 /* A picture of a work, larger (util/picture-viewer.js): a cover on an
    item's page, or a list's thumbnail. Loaded on the first click. */

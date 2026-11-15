@@ -17,7 +17,7 @@ eleventyComputed:
    (plans/quiet.md, section 7, stream C). #}
 <header class="page-title wordlist-detail__head">
   <h1 class="page-title__heading">{{ list.name }}</h1>
-  <div class="page-title__actions"><button type="button" class="info-btn" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</button></div>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/#typing-test-settings" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
     <p>{{ list.count | num }} words · {{ list.flavor }}</p>
   </div>
@@ -26,12 +26,10 @@ eleventyComputed:
   </div>
 </header>
 
-<dialog class="dialog" id="wordlist-about" aria-labelledby="wordlist-about-title">
-  <div class="dialog__head">
-    <h2 class="dialog__title" id="wordlist-about-title">About {{ list.name }}</h2>
-    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-  </div>
-  <div class="dialog__body wordlist-detail__about">
+{#- The information sheet (release 41a): the list's own words, and More
+    in the guide at Typing test, whose Word list tells of every list. -#}
+{% infoSheet "wordlist-about", "About " + list.name, "typing-test-settings" %}
+  <div class="wordlist-detail__about">
   <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
   {# Attribution the licence asks for, on the page itself (in the
      About dialog, which is in the HTML of the page): the authors
@@ -59,7 +57,7 @@ eleventyComputed:
   {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
   {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
   </div>
-</dialog>
+{% endinfoSheet %}
 
 {# The words, in plain columns, under a search held at the top of the
    screen as the list scrolls. #}

@@ -646,7 +646,10 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     const body = document.querySelector("main") || document.body;
     return {
       found: !!h,
-      para: h && h.nextElementSibling ? h.nextElementSibling.textContent.replace(/\s+/g, " ").trim() : null,
+      /* The section's words up to the next heading: since release 41a its
+         opening is a short paragraph of its own (the information sheet's
+         words), and the rest follows in the next. */
+      para: h ? (() => { let t = ""; for (let k = h.nextElementSibling; k && !/^H[1-3]$/.test(k.tagName); k = k.nextElementSibling) t += " " + k.textContent; return t.replace(/\s+/g, " ").trim(); })() : null,
       page: body.textContent.replace(/\s+/g, " "),
     };
   });

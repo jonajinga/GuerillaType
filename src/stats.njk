@@ -158,7 +158,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {# Speed: by run (the last runs, stats/viz-trend-d3.js) or by day, week
      or month (stats/now-view.js). The two older parts keep their ids. #}
   <section class="stats-section" id="trend">
-    {{ head("speed-trend", "Speed", "speed-trend", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
+    {{ head("speed-trend", "Speed", "speed-trend-in-stats", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
     <div class="seg seg--full" id="speed-by" role="group" aria-label="Speed by">
       <button type="button" class="seg__opt" data-unit="run" aria-pressed="false">Run</button>
       <button type="button" class="seg__opt" data-unit="day" aria-pressed="false">Day</button>
@@ -219,7 +219,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   {# Accuracy that means something (stats/accuracy-view.js). #}
   <section class="stats-section" id="accuracy">
-    {{ head("accuracy-title", "Accuracy", "accuracy", "the accuracy figures", '<span class="stats-section__note">Last 30 runs</span>') }}
+    {{ head("accuracy-title", "Accuracy", "accuracy-in-stats", "the accuracy figures", '<span class="stats-section__note">Last 30 runs</span>') }}
     <div class="glist"><div class="glist__rows" id="accuracy-tiles">
       {{ fig("Average accuracy", "acc", "average", "None yet", "averageSub", "") }}
       {{ fig("Clean runs", "acc", "clean", "None yet") }}
@@ -247,7 +247,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {# This month's goal and the year's three ladders (engine/periodic.js),
      the same as on the challenges page. #}
   <section class="stats-section" id="this-year">
-    {{ head("this-year-title", "This year", "this-year", "the month's goal and the year's ladders") }}
+    {{ head("this-year-title", "This year", "this-year-in-stats", "the month's goal and the year's ladders") }}
     <div class="glist"><div class="glist__rows" id="this-year-tiles">
       <div class="glist__row"><span class="glist__label"><span data-year="monthGoal">{{ periodic.month.text }}</span><span class="glist__sub" data-year="monthSub">{{ periodic.month.ends }}</span></span><span class="glist__value" data-year="month">0</span></div>
       {{ fig("Words this year", "year", "words", "0", "wordsSub", "") }}
@@ -257,7 +257,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 
   <section class="stats-section" id="lesson-trends">
-    {{ head("lesson-trends-title", "Lessons", "lesson-trends", "the lesson charts") }}
+    {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lesson charts") }}
     <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
   </section>
 </section>
@@ -355,7 +355,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <button type="button" class="seg__opt kb-toggle__btn" data-metric="avgMs" aria-pressed="false">Speed</button>
       <button type="button" class="seg__opt kb-toggle__btn" data-metric="errorRate" aria-pressed="true">Errors</button>
     </div>
-    {{ head("keyboard-heatmap", "Keyboard", "keyboard-heatmap", "the keyboard", '<span class="seg kb-layer" id="kb-layer" role="group" aria-label="Keys shown"><button type="button" class="seg__opt" data-layer="abc" aria-pressed="true">abc</button><button type="button" class="seg__opt" data-layer="123" aria-pressed="false">123</button></span>') }}
+    {{ head("keyboard-heatmap", "Keyboard", "keyboard-heatmap-in-stats", "the keyboard", '<span class="seg kb-layer" id="kb-layer" role="group" aria-label="Keys shown"><button type="button" class="seg__opt" data-layer="abc" aria-pressed="true">abc</button><button type="button" class="seg__opt" data-layer="123" aria-pressed="false">123</button></span>') }}
     <div class="kb"><svg id="kb-svg" aria-label="Keyboard heatmap"></svg></div>
     <div class="kb-footer">
       <div class="kb-legend"><span class="kb-legend__lbl">good</span><span class="kb-legend__bar"></span><span class="kb-legend__lbl">poor</span></div>
@@ -365,7 +365,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 
   <section class="stats-section" id="slowest-keys">
-    {{ head("slowest-keys-title", "Slowest keys", "slowest-keys", "the slowest keys", '<span class="stats-section__note" id="perkey-note"></span>') }}
+    {{ head("slowest-keys-title", "Slowest keys", "slowest-keys-in-stats", "the slowest keys", '<span class="stats-section__note" id="perkey-note"></span>') }}
     <div id="perkey-list" class="slow-keys"></div>
     <a class="btn btn--block slow-keys__go" href="/practice/?mode=adaptive">Practice these keys</a>
   </section>
@@ -409,7 +409,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {{ top("letters-and-words-title", "Letters and words") }}
 
   <section class="stats-section" id="missed-words-section">
-    {{ head("missed-words", "Missed words", "missed-words", "missed words", '<span class="stats-section__note" id="missed-words-summary"></span>') }}
+    {{ head("missed-words", "Missed words", "missed-words-in-stats", "missed words", '<span class="stats-section__note" id="missed-words-summary"></span>') }}
     <ol class="missed-words" id="missed-words-list"></ol>
     <div class="stats-section__actions">
       <a class="btn btn--primary" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
@@ -418,14 +418,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
 
   <section class="stats-section" id="character-report">
-    {{ head("character-report-title", "Characters", "character-report", "the character report") }}
+    {{ head("character-report-title", "Characters", "character-report-in-stats", "the character report") }}
     <div id="char-table-host"></div>
   </section>
 
   {# The section id must NOT be "bigram-chord": its heading holds that id,
      so older links still land. #}
   <section class="stats-section" id="bigram-chord-section">
-    {{ head("bigram-chord", "Bigram chord", "bigram-chord", "the bigram chord") }}
+    {{ head("bigram-chord", "Bigram chord", "bigram-chord-in-stats", "the bigram chord") }}
     <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
     <div class="chord-legend" aria-hidden="true">
       <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
@@ -444,7 +444,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {# The heading keeps "personal-bests-by-mode", the id its older title
      had, so links made before the test mode still land here. #}
   <section class="stats-section" id="personal-bests">
-    {{ head("personal-bests-by-mode", "Personal bests", "personal-bests", "personal bests") }}
+    {{ head("personal-bests-by-mode", "Personal bests", "personal-bests-in-stats", "personal bests") }}
     <div id="mode-bests" class="mode-bests"></div>
     {#- The names of the word lists (held-back ones too, whose bests are
         kept) and keyboard layouts, so a best can be
@@ -457,25 +457,25 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {# The timeline of records (stats/now-view.js): each new personal best
      and each achievement, newest first. #}
   <section class="stats-section" id="records">
-    {{ head("timeline-of-records", "Records", "timeline-of-records", "the records") }}
+    {{ head("timeline-of-records", "Records", "timeline-of-records-in-stats", "the records") }}
     <ol class="stats-timeline stats-empty" id="records-list"><li>No records yet. A test that beats your best of its kind shows here.</li></ol>
   </section>
 
   {# Not "history": the heading keeps that id. #}
   <section class="stats-section" id="history-section">
-    {{ head("history", "History", "history", "the history of your runs") }}
+    {{ head("history", "History", "history-in-stats", "the history of your runs") }}
     <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
   </section>
 
   <section class="stats-section" id="recent-runs">
-    {{ head("recent-runs-title", "Recent runs", "recent-runs", "recent runs") }}
+    {{ head("recent-runs-title", "Recent runs", "recent-runs-in-stats", "recent runs") }}
     <div id="sessions-list" class="stats-empty">No runs yet. Your finished tests will be listed here.</div>
   </section>
 
   {# The person's totals (stats/accuracy-view.js), with the four figures
      that stood at the top of the old page. #}
   <section class="stats-section" id="totals">
-    {{ head("totals-title", "Totals", "totals", "the totals") }}
+    {{ head("totals-title", "Totals", "totals-in-stats", "the totals") }}
     <p class="stats-section__lede" id="stats-summary"></p>
     <div class="glist"><div class="glist__rows" id="stats-tiles">
       <div class="glist__row"><span class="glist__label">Runs</span><span class="glist__value" data-tile="sessions">0</span></div>

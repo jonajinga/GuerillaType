@@ -1,6 +1,6 @@
 ## Test behavior
 
-[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on, and each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside a group's title opens this page at that group.
+[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on, and each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside a group's title opens the first paragraph of that group's part of this guide, with **More in the guide** for the rest.
 
 ### Rule levels
 
@@ -35,7 +35,9 @@ What fails a test. A failed run shows its results card with the reason, and is t
 
 ### Mistakes
 
-What a wrong key does, and how it shows. Several of these settings touch the same moment, the wrong key, so this table says what each one does and which one wins when two meet.
+What a wrong key does, and how it shows.
+
+Several of these settings touch the same moment, the wrong key, so this table says what each one does and which one wins when two meet.
 
 | Setting | What it does | When it meets another |
 |---|---|---|
@@ -57,6 +59,8 @@ The rest of Mistakes:
 One control now does what two older ones also did: "Stop cursor on error" and "Allow forward typing past errors" are Stop on error, set to Each letter or to Off.
 
 ### Restart keys
+
+The keys that start a test again, and what a restart does in a long text and in a quote.
 
 - **Quick restart.** Tab, then Enter always restarts a test. Choose Tab, Esc, or Enter to restart with one key. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
 - **Restart paragraph.** In a book, a poem, or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it; Tab, then Enter still restarts the whole text. Shift+Enter skips a sentence, and Ctrl+Enter (Cmd+Enter on a Mac) skips a paragraph, whichever you pick. Choose Off to have Tab work there as Quick restart says. See [Restart and skip in a long text](#restart-and-skip-in-a-long-text).
