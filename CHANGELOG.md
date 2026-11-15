@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fix: Your collections on a phone (2026-11-15)
+
+- A collection on Your collections fits a phone's screen. Each card had grown to the width of its longest quote and ran off the side; now a long quote ends in an ellipsis.
+
 ## Release 41: plays (2026-11-15)
 
 - You can now type 24 plays, from Hamlet and Macbeth to Wilde, Chekhov, and Synge, each a scene or a whole short play.
