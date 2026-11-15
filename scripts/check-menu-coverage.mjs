@@ -317,7 +317,13 @@ for (const u of rowPages) await readLinks(u);
   const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
   const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
-  const expectedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
+  /* Your picture (release 38, A5): one row at the very top of You, in
+     both builds, over the Sign in row when signed out
+     (partials/you/header.njk). It is not in the navigation data, since
+     it is not a menu link; a new visitor's row says None. */
+  const YOU_TOP = [["Your picture", "/you/picture/"]];
+  const listedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
+  const expectedShown = (s) => (s.id === "you" ? [...YOU_TOP, ...listedShown(s)] : listedShown(s));
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
     "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
@@ -395,7 +401,7 @@ for (const u of rowPages) await readLinks(u);
       if (repeats(hrefs).length) bad.repeat.push(`${where}: ${repeats(hrefs).join(" ")}`);
       /* No explanation: the title, the button, the group names and the
          row labels are every word on the page of a new visitor. */
-      const allowed = [s.label, ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map((i) => i.label)])].join(" ");
+      const allowed = [s.label, ...(s.id === "you" ? ["Your picture None"] : []), ...(signedOutYou(s) ? ["Sign in Optional"] : []), ...(s.page.primary ? [s.page.primary.label] : []), ...s.page.groups.flatMap((g) => [...(g.label ? [g.label] : []), ...shownItems(s, g).map((i) => i.label)])].join(" ");
       if (got.words !== allowed || JSON.stringify(got.groups) !== JSON.stringify(s.page.groups.filter((g) => g.label).map((g) => g.label))) bad.words.push(`${where}: "${got.words.slice(0, 160)}"`);
       const least = size.touch ? 48 : 44;
       for (const r of got.rows) {
