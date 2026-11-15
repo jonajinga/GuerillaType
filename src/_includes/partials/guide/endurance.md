@@ -1,6 +1,6 @@
 ## Endurance
 
-The [endurance page](/endurance/) starts a long run: 5, 10, 20, 30 or 45 minutes, 1 hour, 2, 4, 8, 12 or 24 hours under **Longer runs**, or until you stop. Press a length to begin. The words come from the word list chosen in the test bar, without end.
+The [endurance page](/endurance/) starts a long run of 5 minutes to 24 hours, or until you stop; the hours are under **Longer runs**. Press a length to begin. The words come from the word list chosen in the test bar, without end.
 
 During the run:
 
