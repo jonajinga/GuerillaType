@@ -10,11 +10,13 @@
    shows only once a run is over (the results card), as the owner
    suggested: on screen during a test it would move as the page loads
    (fonts, a book's page), and below the fold it made the page taller.
-   A page whose words are taller than the window, a book's whole page,
-   still scrolls. */
+   A text shown whole (.tt-text--full, the reader's .tt-text--reader) is
+   taller than the window and scrolls the page by design, following the
+   cursor with room below it (check-scroll-jolt), so it keeps the usual
+   main area and footer. */
 body:has(#tt-stage){min-height:100dvh}
-.site-main:has(#tt-stage){min-height:0}
-body:has(#tt-stage):not(:has(#tt-results:not([hidden]))) > .site-footer{display:none}
+.site-main:has(#tt-stage):not(:has(.tt-text--full, .tt-text--reader)){min-height:0}
+body:has(#tt-stage):not(:has(#tt-results:not([hidden]), .tt-text--full, .tt-text--reader)) > .site-footer{display:none}
 .page--narrow{max-width:var(--content-width);margin-inline:auto}
 
 /* Page head — centred, like every page header on The Great Agnostic:
