@@ -29,6 +29,10 @@ Ships with the accounts entry above, and needs the account service's deploy (mig
 - The key that deletes a short link syncs, so you can delete the link from any device.
 - Your background picture, the words you mistype in your own texts, and the replays of other runs still stay on the device.
 
+## Fix: invitations and asks reach the inbox (2026-11-15)
+
+- When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.
+
 ## Fix: Your collections on a phone (2026-11-15)
 
 - A collection on Your collections fits a phone's screen. Each card had grown to the width of its longest quote and ran off the side; now a long quote ends in an ellipsis.
