@@ -16,6 +16,10 @@
         of its own), nothing wider than a 390 px screen; the count starts
         again; Done brings the card back without the row; the next run
         shows no row.
+     E. Auto-advance on: a run with no reminder due still counts toward
+        the next break while the card is skipped, and a reminder that
+        falls due keeps the card, with its row (the owner, 14 November
+        2026, evening).
 
    Usage: node scripts/check-breaks.mjs            A only
           BASE_URL=http://127.0.0.1:8765 node scripts/check-breaks.mjs */
@@ -52,7 +56,7 @@ console.log("A. The count");
 }
 
 const BASE = process.env.BASE_URL;
-if (!BASE) { console.log("\nB to D skipped: no BASE_URL (build and serve the site to run them)."); done(); }
+if (!BASE) { console.log("\nB to E skipped: no BASE_URL (build and serve the site to run them)."); done(); }
 
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
@@ -174,6 +178,31 @@ console.log("D. On");
   await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
   await typeAll();
   chk(!(await page.$("#tt-break-note")), "D. the next run shows no row");
+}
+
+/* ---- E. Auto-advance ---- */
+console.log("E. Auto-advance");
+{
+  await fresh();
+  await setPrefs({ breakReminder: "25", autoAdvance: { words: true } });
+  await openPractice();
+  let t = await page.evaluate(() => window.__tt.target);
+  await page.keyboard.type(t, { delay: 40 });
+  await page.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t, { timeout: 15000 });
+  const skipped = await page.evaluate(() => document.getElementById("tt-results").hidden && !document.getElementById("tt-break-note"));
+  chk(skipped, "E. with nothing due, Auto-advance skips the card and the next run waits");
+  const count = await stored();
+  chk(count && count.typed > 0, "E. the skipped card's run still counts toward the next break", JSON.stringify(count));
+  await page.evaluate(() => localStorage.setItem("tt:breaks", JSON.stringify({ typed: 25 * 60000 - 1000, next: 25 * 60000, at: Date.now() })));
+  await openPractice();
+  t = await page.evaluate(() => window.__tt.target);
+  await page.keyboard.type(t, { delay: 40 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-repeat", { timeout: 15000 });
+  const row = await page.evaluate(() => {
+    const el = document.getElementById("tt-break-note");
+    return el ? el.textContent.replace(/\s+/g, " ").trim() : null;
+  });
+  chk(row === "You have typed for 25 minutes. Time for a short break. Take a break", "E. a reminder that falls due keeps the card, with its row", row);
 }
 
 await browser.close();
