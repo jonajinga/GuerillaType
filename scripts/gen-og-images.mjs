@@ -53,7 +53,15 @@ if (process.env.OG_SKIP === "1") {
 }
 
 const FORCE = process.env.OG_FORCE === "1";
-const CACHE = process.env.OG_CACHE && !FORCE ? resolve(ROOT, process.env.OG_CACHE) : null;
+/* On Cloudflare Pages (CF_PAGES=1) the cards are kept in .cache/og-cards
+   unless OG_CACHE says otherwise: Pages keeps an Eleventy project's
+   top-level .cache between builds once Build cache is on (the Pages
+   project's build settings), so a release draws only the cards whose
+   inputs changed instead of all 3,600 (owner, 15 November 2026). Without
+   the build cache the folder starts empty and every card is drawn, as
+   before. */
+const CACHE_DIR = process.env.OG_CACHE || (process.env.CF_PAGES ? ".cache/og-cards" : "");
+const CACHE = CACHE_DIR && !FORCE ? resolve(ROOT, CACHE_DIR) : null;
 const POOL = Math.max(1, Math.min(
   Number(process.env.OG_JOBS) || (typeof availableParallelism === "function" ? availableParallelism() : cpus().length),
   16,
