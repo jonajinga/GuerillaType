@@ -109,7 +109,8 @@ const guideFile = join(SITE, "guide", "index.html");
 const guideHtml = existsSync(guideFile) ? readFileSync(guideFile, "utf8") : "";
 chk(!!guideHtml, `the built guide is read (${SITE})`, "build the site first");
 const guideIds = new Set([...guideHtml.matchAll(/\sid=(?:"([^"]+)"|([^\s>"]+))/g)].map((m) => m[1] || m[2]));
-const builtAccounts = /<meta name="?gt-api/.test(guideHtml);
+/* The minifier may write the attributes in either order. */
+const builtAccounts = /<meta\b[^>]*\bname="?gt-api\b/.test(guideHtml);
 chk(builtAccounts === ACCOUNTS, `the build is the one asked for (accounts ${ACCOUNTS ? "on" : "off"})`, `the built guide is from a build with accounts ${builtAccounts ? "on" : "off"}`);
 
 /* The pages are minified (attributes sorted and unquoted, optional end
@@ -221,7 +222,7 @@ if (B && pages.length) {
 
   /* Press every information button that shows, and close its sheet
      with Escape, then with Close. */
-  const C = { open: [], where: [], words: [], esc: [], close: [], seen: 0, d: [], none: [], size: [] };
+  const C = { open: [], where: [], words: [], esc: [], close: [], seen: 0, d: [], none: [], size: [], waits: [] };
   async function pressAll(p, url, vw, scope = "") {
     const was = C.seen;
     const list = await p.$$eval("a.info-btn", (els) => els.map((a, i) => ({ i, shows: a.getClientRects().length > 0 && getComputedStyle(a).visibility !== "hidden" && !a.closest("[inert], [hidden]"), opens: a.dataset.opens || "", href: a.getAttribute("href") })));
@@ -291,7 +292,11 @@ if (B && pages.length) {
           await pressAll(p, url, vw.width, "#" + v);
         }
       } else if (!(await pressAll(p, url, vw.width))) {
-        C.none.push(`${vw.width}px ${url}`);
+        /* With accounts on, the board on /leaderboards/ and the card on
+           /u/ stay hidden until the account service answers, and this
+           gate starts none: their buttons are read in B, not pressed. */
+        const waits = ACCOUNTS && await p.$$eval("a.info-btn", (els) => els.length > 0 && els.every((a) => a.closest("#lb-board[hidden], #u-card[hidden]")));
+        (waits ? C.waits : C.none).push(`${vw.width}px ${url}`);
       }
     } catch (e) {
       C.open.push(`${vw.width}px ${url}: ${e.message.split("\n")[0]}`);
@@ -315,6 +320,7 @@ if (B && pages.length) {
   }
   chk(C.seen >= visitList.length * 2 && !C.open.length, `pressing each one opens its sheet on the same page, at the same address, with a heading, words and More in the guide to a section the guide has, and focus in it (${C.seen} presses)`, few(C.open, 3));
   chk(!C.none.length, "on every page an information button shows", few(C.none));
+  if (C.waits.length) console.log(`  note: not pressed, waiting on the account service: ${C.waits.join(", ")}`);
   chk(!C.where.length, "under 640 px the sheet sits at the foot of the screen, the full width; wider, in the middle", few(C.where, 3));
   chk(!C.size.length, "More in the guide and Close are 44 px targets, and no text in the sheet is under 12 px", few(C.size, 3));
   chk(!C.esc.length, "Escape closes it, and focus is back on the button", few(C.esc, 3));

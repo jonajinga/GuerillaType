@@ -184,6 +184,12 @@ The owner's rule (15 November 2026): a release's own approved content may raise 
 - Menu caps (check-menu-coverage): Library 16 to 17 links; all panels 41 to 42 without accounts and 49 to 52 with them (Rating, Groups, Books together and Collections); You's panel 10 to 11 with accounts on (Books together).
 - New pages, ceilings from their first measure: /you/picture/, /rating/, /groups/, /you/friends/people/, /you/books/, /stats/#training-report, /collections/, /plays/ and a play's page.
 
+Release 41a (help in place), measured against main on the same machine, so the raise is only what 41a adds:
+
+- /guide/ (the new opening paragraphs each information sheet shows), accounts on: screens 108.7 to 110.2 at 390 and 85.6 to 86.8 at 1440. Without accounts it was raised in the release's own commit.
+- A word list's About (now the shared information sheet, with More in the guide), in both builds: words 45 to 50 and first-screen controls 4 to 5 at both sizes; screens 0.3 to 0.5 at 390.
+- An information sheet open (/games/), a new state: ceilings from its first measure, in both builds.
+
 ## Other answers of 14 November
 
 - Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
