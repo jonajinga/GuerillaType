@@ -47,8 +47,34 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask"] as const;
 export type Kind = typeof KINDS[number];
+
+/* Asks that wait for an answer elsewhere: an invitation to a group, an
+   ask to be study partners, and an ask to type a book together. The ask
+   itself lives in its own table and is answered on its own page; the
+   notice only points there, so the person asked hears of it. It needs
+   no switch, since the ask waits whether or not the notice is shown, and
+   it comes only from a friend. A notice shows only while its ask still
+   stands (STANDING), so answering, withdrawing or closing needs no
+   second write here; the sweep deletes it after 30 days like any other. */
+export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask')
+  OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
+        WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
+  OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
+        WHERE sp.a_id = n.from_id AND sp.b_id = n.user_id AND sp.joined = 0))
+  OR (n.kind = 'book_ask' AND EXISTS (SELECT 1 FROM book_pairs bp
+        WHERE bp.id = n.ref AND bp.b_id = n.user_id AND bp.joined = 0)))`;
+
+/* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
+   first, so asking again after a decline shows one notice, not two. */
+export async function putAsk(env: Env, to: string, from: string, kind: typeof ASK_KINDS[number], data: unknown, ref: string | null) {
+  await env.DB.prepare(
+    `DELETE FROM notices WHERE user_id = ? AND from_id = ? AND kind = ? AND (ref IS ? OR ref = ?)`,
+  ).bind(to, from, kind, ref, ref).run();
+  return putNotice(env, to, from, kind, data, ref);
+}
 
 export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean };
 export const DEFAULT_PREFS: Prefs = { race: true, reactions: false, runs: false, duels: false };
@@ -131,7 +157,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
          FROM notices n
          JOIN users u ON u.id = n.from_id
          LEFT JOIN duels d ON d.id = n.ref AND n.kind = 'duel'
-        WHERE n.user_id = ? AND n.at >= ?
+        WHERE n.user_id = ? AND n.at >= ? AND ${STANDING}
           AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
                                                     OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))
         ORDER BY n.at DESC LIMIT ?`,
@@ -142,7 +168,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const notices = [];
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase")) continue;
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase"
+      || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
     const out: Record<string, unknown> = {
@@ -168,7 +195,7 @@ export async function count(request: Request, env: Env, ctx: ExecutionContext): 
   await limitUser(env, user.id);
   const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
   const r = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM notices n WHERE n.user_id = ? AND n.seen = 0 AND n.at >= ?
+    `SELECT COUNT(*) AS n FROM notices n WHERE n.user_id = ? AND n.seen = 0 AND n.at >= ? AND ${STANDING}
        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
                                                  OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))`,
   ).bind(user.id, since).first<{ n: number }>();
