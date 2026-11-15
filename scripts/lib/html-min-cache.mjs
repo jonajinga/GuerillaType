@@ -17,8 +17,9 @@
  *
  * The transform itself is the plugin's own: the plugin is handed a stand-
  * in config to collect it, so its options cannot drift from the plain
- * build's. scripts/release-check.mjs sets HTML_MIN_CACHE; the Cloudflare
- * build does not, and minifies as before.
+ * build's. scripts/release-check.mjs sets HTML_MIN_CACHE, and the Cloudflare
+ * build has it on by default (CF_PAGES, eleventy.config.js), in the .cache
+ * that Pages keeps between builds once its Build cache is on.
  *
  * Usage (eleventy.config.js):
  *   eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION)); */

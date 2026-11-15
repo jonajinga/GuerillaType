@@ -649,9 +649,13 @@ export default function (eleventyConfig) {
        "1" (HTML_MIN_CACHE=1, as a switch) means release-check's own
        folder: taken as a path, it filled a folder named "1" at the top
        of the checkout, which a commit then carried into the repository.
-       A bare "0" (or false, no, off) means no cache, for the same reason. */
-    if (process.env.HTML_MIN_CACHE && !/^(0|false|no|off)$/i.test(process.env.HTML_MIN_CACHE)) {
-      const dir = /^(1|true|yes)$/i.test(process.env.HTML_MIN_CACHE) ? ".cache/html-min" : process.env.HTML_MIN_CACHE;
+       A bare "0" (or false, no, off) means no cache, for the same reason.
+       On Cloudflare Pages (CF_PAGES=1) it is on by default, in .cache,
+       which Pages keeps between builds once Build cache is on, as it keeps
+       the link-preview cards (scripts/gen-og-images.mjs). */
+    const htmlMinCache = process.env.HTML_MIN_CACHE || (process.env.CF_PAGES ? "1" : "");
+    if (htmlMinCache && !/^(0|false|no|off)$/i.test(htmlMinCache)) {
+      const dir = /^(1|true|yes)$/i.test(htmlMinCache) ? ".cache/html-min" : htmlMinCache;
       eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, dir, () => BUILD_VERSION));
     } else {
       eleventyConfig.addPlugin(pluginTinyHtml);
