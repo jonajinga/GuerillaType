@@ -188,3 +188,32 @@ The owner's rule (15 November 2026): a release's own approved content may raise 
 
 - Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
 - Poems and parables lose the read and type time line under the title, and the poem and parable lists show each row's typing time instead, as the lists of books, stories and speeches do (owner, 14 November, after a correction: the lists did not show it before).
+
+## Accounts keep more, and fewer words about privacy (owner, 15 November 2026)
+
+The owner: the site already keeps far less than most, so the rules may loosen where that gives people more, and an account may keep what a browser would otherwise lose. People want to use the features, not read about privacy.
+
+Decided:
+
+- The boards for releases 42 to 74: every recommendation is taken.
+- Each profile joins the account on sign-in, with a switch to keep one on the device only.
+- Feedback goes to the account: a signed-in person sees what they sent and any answer in the inbox; only the owner reads the messages, on the owner's desk. Signed out, the contact form works as now.
+- The keys that delete a person's short links sync, so a link can be deleted from any device.
+- No short link for a run of a person's own text: its words would be kept on the server for a year.
+- One plain fact per screen, under twelve words, and only where a person must act or could lose something ("Kept on this device only."). The rest lives on the privacy page and in the guide.
+- The privacy page is cut down, as a change of its own.
+- Every information button opens a bottom sheet on the page: a short description, and a link to its section of the guide for more. Nobody has to leave the page to read help.
+- The You button, in the tab bar and the header, shows your picture, or the first letter of your handle when you have none. Your picture also shows in the other places it belongs, not only on the Your picture row.
+- Shares and the run page: the owner asked whether a shared run should show the handle and picture, and for more to do on a run someone opens (a duel, the ghost, a phrase). Advice below.
+
+Open, with the agents' advice (15 November):
+
+- Word lists sync: yes. A list of words carries no copyright worth the name, and it is a few kilobytes.
+- Notes sync, on a person's own texts too: yes. They are the person's own words and small.
+- A person's own texts sync only up to a cap, about 100,000 characters a text (some 40 pages) and 1,000,000 an account, so pasted passages and chapters follow the person and whole imported books stay on the device, with Export for a backup. Private to the account, never shared through the server, deleted with the account; a notice about one is answered through the contact form and the text removed. The owner's concerns: copyright, and paying for space.
+- The background picture stays on the device: a reversal of the first advice. A picture is the largest thing an account would hold, and a stored picture is the one upload whose worst case is unlawful to hold at all.
+- Keystroke replays sync for personal bests only, not the 50 newest, so an account holds a few hundred kilobytes of replays at most, not megabytes.
+- Multiple profiles: the owner asked what they give and whether they open a way to cheat. Leaderboards, ratings and every board keep one entry per account, from runs the server replays, so profiles cannot add entries.
+- Shares name you by default when you are signed in, handle and picture, with Share without my name on the share sheet; signed out, a share carries your picture if you chose one. The link preview stays the card drawn at build: one per person would need the paid plan.
+- Friends see your picture always, not only while your public page is on (a change to A10).
+- On a run someone opens: everyone can race it, watch it and follow; a duel and a phrase are for mutual friends only, as now.
