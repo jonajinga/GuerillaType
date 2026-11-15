@@ -297,6 +297,11 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     "lib/og/u-meta.js",
     "lib/og/short-run.js",
     "lib/og/s-meta.js",
+    /* The picture (release 38): validate.js reads a run link's pic with
+       its parsePicture. Plain ESM with no imports and nothing of the
+       browser, held to the same rule; scripts/check-pictures.mjs checks
+       its drawings. */
+    "lib/og/picture.js",
     "src/assets/js/share/codec.js",
     "src/assets/js/engine/layout-registry.js",
     /* The Wikipedia relay (functions/wikipedia-api/): no imports of its
@@ -392,7 +397,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,picture}.js, the share codec, the layout registry the Wikipedia relay or the people-online count, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that
