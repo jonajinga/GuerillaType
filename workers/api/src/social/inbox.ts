@@ -8,6 +8,7 @@ import { validate } from "../../../../lib/og/validate.js";
 import * as codec from "../../../../src/assets/js/share/codec.js";
 import { WORD_LISTS } from "./word-lists.js";
 import { picturesFor } from "./pictures.js";
+import { noticeState } from "./group-races.js";
 import type { Env } from "../env.js";
 
 /* The inbox (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -29,6 +30,9 @@ import type { Env } from "../env.js";
      frozen list.
    - a duel: a friend asks you to type a fresh text the site picks; and a
      duel's result, once both have typed it (duels.ts).
+   - a group race: the person who made a group you are in started a race
+     (group-races.ts, release 41e). It needs no switch, as an ask does:
+     the race waits on the Group race page either way.
 
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
@@ -48,7 +52,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -58,15 +62,22 @@ export type Kind = typeof KINDS[number];
    no switch, since the ask waits whether or not the notice is shown, and
    it comes only from a friend. A notice shows only while its ask still
    stands (STANDING), so answering, withdrawing or closing needs no
-   second write here; the sweep deletes it after 30 days like any other. */
+   second write here; the sweep deletes it after 30 days like any other.
+
+   A group race's notice (release 41e, social/group-races.ts) stands the
+   same way, while the race is there and you are in its group. It is
+   one notice for the whole race, and shows the race's state as it is
+   now: open, typed or ended. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race')
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
   OR (n.kind = 'partner_ask' AND EXISTS (SELECT 1 FROM study_partners sp
         WHERE sp.a_id = n.from_id AND sp.b_id = n.user_id AND sp.joined = 0))
   OR (n.kind = 'book_ask' AND EXISTS (SELECT 1 FROM book_pairs bp
-        WHERE bp.id = n.ref AND bp.b_id = n.user_id AND bp.joined = 0)))`;
+        WHERE bp.id = n.ref AND bp.b_id = n.user_id AND bp.joined = 0))
+  OR (n.kind = 'group_race' AND EXISTS (SELECT 1 FROM group_races gr JOIN group_members gm ON gm.group_id = gr.group_id
+        WHERE gr.id = n.ref AND gm.user_id = n.user_id AND gm.joined = 1)))`;
 
 /* Tell `to` of an ask from `from`. An earlier notice of the same ask goes
    first, so asking again after a decline shows one notice, not two. */
@@ -168,7 +179,10 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ]);
   const now = nowIso();
   const notices = [];
-  const pics = await picturesFor(env, user.id, (rows.results ?? []).filter((r: any) => r.ties === 2).map((r: any) => r.handle));
+  /* A group race's notice names who started it whether or not you are
+     friends: the people in a group see each other's handles (groups.ts). */
+  const named = (r: any) => r.ties === 2 || r.kind === "group_race";
+  const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
     if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase"
@@ -176,7 +190,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
     const out: Record<string, unknown> = {
-      id: r.id, kind: r.kind, from: friend ? r.handle : null, pic: friend ? pics.get(r.handle) ?? null : null, at: r.at, seen: !!r.seen, data,
+      id: r.id, kind: r.kind, from: named(r) ? r.handle : null, pic: named(r) ? pics.get(r.handle) ?? null : null, at: r.at, seen: !!r.seen, data,
       reply: r.reply ?? null,
       canReply: friend && r.reply == null && (r.kind === "race" || r.kind === "duel_result"),
     };
@@ -186,23 +200,34 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
       out.open = !!r.ends_at && r.ends_at > now && !mineAt;
       out.endsAt = r.ends_at ?? null;
     }
+    if (r.kind === "group_race") {
+      /* The race as it is now: open, typed (your place so far) or ended. */
+      const st = await noticeState(env, r.ref, user.id);
+      if (!st) continue;
+      Object.assign(out, { race: r.ref, ...st });
+    }
     notices.push(out);
   }
   const unseen = notices.filter((n) => !n.seen).length;
   return json({ notices, prefs, unseen }, request, env);
 }
 
-/* GET /inbox/count -> { unseen }: the dot on the You tab and button. */
+/* GET /inbox/count -> { unseen, groups }: the dot on the You tab and
+   button, and how many groups you are in, which shows or hides the
+   Group race row (release 41e, social/in-group.js on the site). */
 export async function count(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const since = new Date(Date.now() - NOTICE_TTL_DAYS * DAY_MS).toISOString();
-  const r = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM notices n WHERE n.user_id = ? AND n.seen = 0 AND n.at >= ? AND ${STANDING}
-       AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
-                                                 OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))`,
-  ).bind(user.id, since).first<{ n: number }>();
-  return json({ unseen: r?.n ?? 0 }, request, env);
+  const [r, g] = await Promise.all([
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM notices n WHERE n.user_id = ? AND n.seen = 0 AND n.at >= ? AND ${STANDING}
+         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
+                                                   OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))`,
+    ).bind(user.id, since).first<{ n: number }>(),
+    env.DB.prepare(`SELECT COUNT(*) AS n FROM group_members WHERE user_id = ? AND joined = 1`).bind(user.id).first<{ n: number }>(),
+  ]);
+  return json({ unseen: r?.n ?? 0, groups: g?.n ?? 0 }, request, env);
 }
 
 /* POST /inbox/seen -> { ok }: everything in the inbox has been seen. */

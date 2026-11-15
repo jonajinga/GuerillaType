@@ -1,0 +1,42 @@
+import { HttpError } from "../http.js";
+import { round2 } from "./common.js";
+import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
+import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
+import { decodeLog, fromBase64Url } from "../../../../src/assets/js/share/codec.js";
+
+/* The replay check a duel's run and a group race's run share (releases
+   35 and 41e).
+
+   A run is sent as its keystroke log, share/codec.js's, base64url, as a
+   ranked run sends it. The Worker replays it against the text it picked
+   (engine/verify.js) and keeps only the numbers its replay gives, so
+   nobody's numbers are taken on trust. */
+
+export const MAX_LOG_CHARS = 64 * 1024;
+
+/* What a run may not be: anything that is not a whole, honest run of
+   the text. Low accuracy is allowed: it is a game between friends, and
+   the result shows it. */
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
+
+/* The log `log` on `board` with `seed` -> { wpm, acc }, to two places.
+   400 for a log that cannot be read, 422 for a run that does not count,
+   and `gone` for a board this Worker no longer knows. */
+export function checkedRun(board: string, seed: number, log: unknown, gone: () => HttpError): { wpm: number; acc: number } {
+  if (typeof log !== "string" || log.length > MAX_LOG_CHARS) throw new HttpError(400, "bad_log", "That run could not be read.");
+  let entries: [string, number][];
+  try {
+    const decoded = decodeLog(fromBase64Url(log));
+    if (decoded.quantum !== 1) throw new Error("quantum");
+    entries = decoded.entries as [string, number][];
+  } catch {
+    throw new HttpError(400, "bad_log", "That run could not be read.");
+  }
+  if (!boardSpec(board)) throw gone();
+  const v = verifyRun({ target: rankedText(board, seed), log: entries, board });
+  const bad = v.flags.find((f: string) => REFUSED.has(f) || f.startsWith("bot_"));
+  if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
+    ? "Only a run typed to the end counts. Type it again."
+    : "This run could not be counted. Type it again.");
+  return { wpm: round2(v.wpm), acc: round2(v.acc) };
+}
