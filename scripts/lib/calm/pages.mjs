@@ -106,6 +106,8 @@ export const PAGES = [
   { slug: "you-collections", url: "/you/collections/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
   { slug: "ranked", url: "/ranked/", builds: ON },
+  /* The rating (release 37, Q7): Compete's Rating row. */
+  { slug: "rating", url: "/rating/", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   { slug: "profile", url: "/u/", builds: ON },
   /* The account's pages under You (plans/quiet.md, the profiles board). */

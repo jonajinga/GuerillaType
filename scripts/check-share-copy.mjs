@@ -263,6 +263,9 @@ const MUST = [
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
+  /* The rating (release 37, Q10): what it keeps and who sees it. */
+  ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
+  ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
