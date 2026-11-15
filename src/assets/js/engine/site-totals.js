@@ -7,7 +7,8 @@
    account service (workers/api, POST /totals/run): how the run ended,
    its mode, word list language and layout, its characters, keys and
    seconds, and its speed and accuracy rounded into bands; for one of
-   the site's own texts typed to its end, which one (release 51, below).
+   the site's own texts typed to its end, which one (release 51, below);
+   and for a personal best, that it was one (release 52, below).
    No id of a person or a run, no cookie, nothing typed. The service adds it to the day's counters at
    once and keeps nothing of it on its own; the day is the service's own
    UTC date. Nothing is sent when Count my visits is off, or when the
@@ -63,9 +64,10 @@ export function makeRecord(run) {
     w: wpmBand(r.wpm),
     a: accBand(r.acc),
   };
-  /* Release 51 (below): which of the site's texts a finished run typed.
-     Nothing else about it. */
+  /* Releases 51 and 52 (below): which of the site's texts a finished
+     run typed, and that it set a personal best. Nothing else of either. */
   if (o === "done" && isTextKey(r.text)) rec.t = r.text;
+  if (o === "done" && r.pb === true) rec.p = 1;
   return rec;
 }
 
@@ -77,14 +79,16 @@ export function recordRows(rec) {
   const r = rec && typeof rec === "object" ? rec : null;
   if (!r || !OUTCOMES.includes(r.o)) return null;
   if (r.o === "restart") return Object.keys(r).length === 1 ? [["run:restart", 1]] : null;
-  /* The nine fields every finished run has, and the one a finished run
-     may add (release 51): a site text's key. */
+  /* The nine fields every finished run has, and the two a finished run
+     may add: a site text's key (release 51), and the flag of a personal
+     best (release 52), which is 1 or absent. */
   const keys = Object.keys(r);
   if (BASE_FIELDS.some((f) => !keys.includes(f))) return null;
   for (const f of keys) {
     if (BASE_FIELDS.includes(f)) continue;
     if (r.o !== "done") return null;
     if (f === "t" && isTextKey(r.t)) continue;
+    if (f === "p" && r.p === 1) continue;
     return null;
   }
   for (const f of ["m", "l", "k"]) if (typeof r[f] !== "string" || !WORD.test(r[f])) return null;
@@ -104,6 +108,7 @@ export function recordRows(rec) {
     [`layout:${r.k}`, 1],
     [`wpm:${r.w}`, 1],
     [`acc:${r.a}`, 1],
+    ...(r.p === 1 ? [["pb", 1]] : []),
   ];
 }
 const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
@@ -258,6 +263,46 @@ export function typicalSpeed(key, opts = {}) {
         .catch(() => null));
     }
     return typicalAsked.get(key);
+  } catch { return Promise.resolve(null); }
+}
+
+/* ── Release 52: you are not alone ──────────────────────────────────
+   (plans/social.md, section 6; plans/boards.md, "Release 52").
+
+   The record of a finished run that set a personal best carries `p: 1`
+   and nothing about the best. The service adds it to the day's counter
+   "pb" (site_totals; the day is the service's UTC date) and answers
+   GET /totals/pb with that count, or null under MIN_SHOWN.
+
+   After a personal best the card says "N others set a personal best
+   today": the day's count, less the person's own when their flag was
+   sent, printed only when that number is MIN_SHOWN or more (the
+   owner's answers 52.2 and 52.3), so no figure under ten is shown. */
+export const pbCount = (n) => (Number.isInteger(n) && n >= MIN_SHOWN ? n : null);
+
+/* The card's line after a personal best, or null. `total` is the day's
+   count from the service; `counted` says this run's flag was sent, so
+   it is in the total and is taken out of it. */
+export function othersLine(total, counted) {
+  const t = Number(total);
+  if (total === null || total === undefined || !Number.isInteger(t)) return null;
+  const others = t - (counted ? 1 : 0);
+  if (others < MIN_SHOWN) return null;
+  return `${others.toLocaleString("en-US")} others set a personal best today.`;
+}
+
+/* The day's count of personal bests, or null: under MIN_SHOWN, no
+   service, or no answer. Asked only after a personal best, and fresh,
+   so the run just sent is in it. */
+export function pbToday(opts = {}) {
+  try {
+    const w = opts.win || (typeof window !== "undefined" ? window : null);
+    const api = apiOf(w, opts);
+    if (!w || !api) return Promise.resolve(null);
+    return w.fetch(`${api}/totals/pb`, withTimeout({ ...GET, cache: "no-store" }))
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((j) => pbCount(j && j.pb))
+      .catch(() => null);
   } catch { return Promise.resolve(null); }
 }
 

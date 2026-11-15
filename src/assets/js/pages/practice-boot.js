@@ -7,7 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
-import { sendRecord, siteTextKey, typicalSpeed } from "../engine/site-totals.js";
+import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
@@ -3318,18 +3318,6 @@ function handleFinish(result) {
     stopped,
   });
   if (stopped) Analytics.sessionStopped({ mode: state.mode, wpm, acc });
-  /* Site totals (engine/site-totals.js): an anonymous record, without
-     credentials, unless Count my visits is off or the browser asks not
-     to be tracked. A run flagged as faster than a person types is not
-     counted, as it counts toward nothing else. A run of one of the
-     site's own texts, typed from its start to its end with no
-     modifiers, names the text, for its typical typist (release 51). */
-  if (!result.suspect) {
-    const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
-    sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy,
-      text: whole ? siteText() : null });
-  }
   // Bucketed distribution events feeding /community-stats/. Wrapped
   // in try/catch + Analytics.custom fallback so a stale cached
   // analytics.js (without these named helpers) can't crash the
@@ -3640,6 +3628,24 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  /* Site totals (engine/site-totals.js): an anonymous record, without
+     credentials, unless Count my visits is off or the browser asks not
+     to be tracked. A run flagged as faster than a person types is not
+     counted, as it counts toward nothing else. A run of one of the
+     site's own texts, typed from its start to its end with no
+     modifiers, names the text, for its typical typist (release 51); a
+     run that set a personal best says so, and nothing more, for the
+     day's count (release 52). Sent here, once the recorder has said
+     whether it was a best; `_pbCounted` tells the card the flag went. */
+  result._pbCounted = false;
+  if (!result.suspect) {
+    const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
+    const pb = !stopped && !!result._meta.newBest;
+    const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy,
+      text: whole ? siteText() : null, pb });
+    result._pbCounted = sent && pb;
+  }
   /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
      filed against the session the recorder just wrote. */
   result._sessionId = rec.saved === false ? null : (sessionId || null);
@@ -5250,6 +5256,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintNotAlone(r);
   paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
@@ -5541,6 +5548,27 @@ function paintPercentile(r) {
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
+      layoutCard();
+    })
+    .catch(() => {});
+}
+
+/* "41 others set a personal best today", one line under the figures
+   after a new personal best, and only then (release 52; plans/boards.md;
+   engine/site-totals.js, othersLine). Only with accounts, and only once
+   the service answers with ten others or more; this run's own flag is
+   taken out when it was sent. Nothing else is asked, and without an
+   answer the card stays as it is. */
+function paintNotAlone(r) {
+  if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
+  if (resultsEl.dataset.glarses === "true") return;
+  const card = resultsEl._card;
+  if (!card) return;
+  pbToday()
+    .then((total) => {
+      const line = othersLine(total, !!r._pbCounted);
+      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      card.metaHtml += `<p class="results__meta" id="tt-not-alone">${htmlEscape(line)}</p>`;
       layoutCard();
     })
     .catch(() => {});

@@ -360,6 +360,20 @@ How it was built, where the board did not decide:
 - Site texts: the site's quotes, poems, parables and idioms, typed in their own mode, by a key of their kind and id (`q:`, `po:`, `pa:`, `id:`). A run counts toward a text only when it was typed from the text's start to its end with no modifiers; a run ended early, resumed partway, or flagged as too fast counts for nothing.
 - The middle speed comes from the record's existing speed band (10 wpm wide), counted per text for all time in a table of its own (text_speeds, migration 0024 and made on first use); inside the middle band the runs are taken as spread evenly, so the speed is a whole wpm. The page asks once per text for each visit, without a cookie, so Repeat and Next race the same speed (51.3).
 
-### Calm raises for release 51
+## Release 52, you are not alone (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
 
-No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), and the practice page shows nothing new. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.
+The same board, the same answers (15 November 2026). Decided on the board: after a personal best only, the results card adds one line, from a count of personal bests per UTC day. No line under 10. The record carries only the flag. No account.
+
+- **52.1, A.** The wording: "[N] others set a personal best today." Short, with no "you".
+- **52.2, A.** The number printed is the day's total less one, under the word "others", since your own flag is in the count once sent.
+- **52.3, A.** The line shows only when the number printed is 10 or more, so no figure under 10 is ever shown.
+- **52.4, A.** "Today" is the service's UTC day, as the plan has it.
+
+How it was built, where the board did not decide:
+
+- A personal best is what the card already calls one (New personal best). The record's flag is `p: 1` on a finished run, nothing else; the service adds it to the day's counter "pb" of site_totals. The record is now sent once the recorder has decided the best, a moment later in the same function than before.
+- The card asks the service for the day's count only after a personal best, fresh and without a cookie, and takes one off only when this run's flag was sent (Count my visits on, no Do Not Track or Global Privacy Control); with the flag not sent, all of the count are others. The service gives no count under 10. The line is the card's plain meta line, like "Faster than N%", with no icon. Without an answer, or in a build without accounts, the card shows nothing new.
+
+### Calm raises for releases 51 and 52
+
+No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), the practice page shows nothing new, and the card's line shows only after a personal best with the service answering, which calm never meets. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.

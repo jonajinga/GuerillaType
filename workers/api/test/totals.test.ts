@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 
 const ORIGIN = "https://guerillatype.com";
+/* Each record from an address of its own, so the rate limiter (30 a
+   minute an address) never decides these tests. */
+let sender = 0;
 async function post(body: unknown, origin = ORIGIN) {
-  const req = new Request("https://api.guerillatype.com/totals/run", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  const ip = `203.0.113.${(sender++ % 250) + 1}`;
+  const req = new Request("https://api.guerillatype.com/totals/run", { method: "POST", headers: { "Content-Type": "text/plain", Origin: origin, "CF-Connecting-IP": ip }, body: typeof body === "string" ? body : JSON.stringify(body) });
   return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
 }
 async function get() {
@@ -53,6 +57,27 @@ describe("site totals", () => {
     expect((await post({ ...REC, t: "custom:c_1" })).status).toBe(400);
     expect((await post({ ...REC, o: "early", t: KEY })).status).toBe(400);
     expect((await typical("custom:c_1")).status).toBe(404);
+  });
+  it("counts the day's personal bests from the flag alone, and never says fewer than ten (release 52)", async () => {
+    const pb = async () => {
+      const req = new Request("https://api.guerillatype.com/totals/pb", { headers: { Origin: ORIGIN } });
+      return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);
+    };
+    const day = new Date().toISOString().slice(0, 10);
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: null });
+    for (let i = 0; i < 9; i++) expect((await post({ ...REC, p: 1 })).status).toBe(200);
+    expect((await post(REC)).status).toBe(200);
+    expect(await (await pb()).json<any>()).toEqual({ day, pb: null });
+    expect((await post({ ...REC, p: 1 })).status).toBe(200);
+    const res = await pb();
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json<any>()).toEqual({ day, pb: 10 });
+    const row = await env.DB.prepare("SELECT n FROM site_totals WHERE day = ? AND k = 'pb'").bind(day).first<any>();
+    expect(row.n).toBe(10);
+    /* The flag is 1 or absent, on a finished run only. */
+    expect((await post({ ...REC, p: 2 })).status).toBe(400);
+    expect((await post({ ...REC, p: true })).status).toBe(400);
+    expect((await post({ ...REC, o: "early", p: 1 })).status).toBe(400);
   });
   it("refuses a record the site never sends, and another site's", async () => {
     expect((await post({ ...REC, extra: 1 })).status).toBe(400);

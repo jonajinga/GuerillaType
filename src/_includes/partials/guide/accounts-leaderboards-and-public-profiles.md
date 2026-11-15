@@ -83,3 +83,5 @@ The [site totals](/totals/) page shows what everyone has typed here together: ru
 A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
 
 A run of one of the site's own quotes, poems, parables or idioms, typed from its start to its end without modifiers, also counts toward that text's typical typist: the middle speed of all its runs, which the pace cursor can race (Settings, under While you type). It is given only once 10 runs or more have typed the text.
+
+A run that sets a personal best also counts toward the day's personal bests, by the same UTC date. After yours, the results card says how many others set one that day, when they are 10 or more.

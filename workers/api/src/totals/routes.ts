@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
-import { recordRows, summarize, textSpeed, typicalOf, isTextKey } from "../../../../src/assets/js/engine/site-totals.js";
+import { recordRows, summarize, textSpeed, typicalOf, isTextKey, pbCount } from "../../../../src/assets/js/engine/site-totals.js";
 
 /* Site totals (release 19; src/assets/js/engine/site-totals.js says what
    is counted and why). The routes:
@@ -21,6 +21,9 @@ import { recordRows, summarize, textSpeed, typicalOf, isTextKey } from "../../..
                      the typical typist of one site text (release 51):
                      { text, runs, wpm }, the middle speed of its runs,
                      both null under ten runs. Cached for five minutes.
+   GET /totals/pb    the day's count of personal bests (release 52):
+                     { day, pb }, pb null under ten. Not cached, so the
+                     run just sent is in it.
 
    The tables are made on first use as well as by migrations 0011 and
    0024, so the counters start without a manual step. */
@@ -97,4 +100,18 @@ export async function typical(request: Request, env: Env, key: string): Promise<
   }
   const t = typicalOf(bands) as { runs: number | null; wpm: number | null };
   return json({ text: key, runs: t.runs, wpm: t.wpm }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+}
+
+/* The day's personal bests (release 52), by the service's UTC date.
+   Public and the same for everyone; nothing of the request is kept. */
+export async function pbToday(request: Request, env: Env): Promise<Response> {
+  const day = utcDay(Date.now());
+  let n = 0;
+  try {
+    const r = await env.DB.prepare(`SELECT n FROM site_totals WHERE day = ? AND k = 'pb'`).bind(day).first<{ n: number }>();
+    n = Number(r?.n) || 0;
+  } catch (e) {
+    if (!noTable(e)) throw e;
+  }
+  return json({ day, pb: pbCount(n) }, request, env);
 }
