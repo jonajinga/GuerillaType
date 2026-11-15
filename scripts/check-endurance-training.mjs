@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* check-endurance-training: endurance training's rules (release 40;
-   plans/boards.md, P2 and P3; engine/endurance-training.js).
+   plans/boards.md, P2, P3 and P9; engine/endurance-training.js and
+   engine/next-letter.js).
 
      A. The stamina plan (node only): seven steps from 5 minutes to 60,
         read from the endurance bests; a step is done by a run of its
@@ -9,12 +10,17 @@
         fast and easy in turn, the easy pace four fifths of the target;
         where a run stands after a given typing time; the line under the
         text.
+     C. The next-unlock estimate (node only, P9): in lessons, given once
+        there are five lessons to go on, from the rise per lesson of the
+        open letters' lowest confidence; nothing with no rise.
 
-   The page itself (P1, the Training group on /endurance/) is not built
-   yet, so this gate has no browser half.
+   The pages (P1, the Training group on /endurance/; P9's line on Learn
+   and in the lesson summary) are not built yet, so this gate has no
+   browser half.
 
    Usage: node scripts/check-endurance-training.mjs */
 
+import { ESTIMATE_LESSONS, lessonsToNextLetter, nextLetterLine } from "../src/assets/js/engine/next-letter.js";
 import { STAMINA_STEPS, longestTyped, staminaPlan, stepHref, blocksOf, phaseAt, clockText, phaseLine } from "../src/assets/js/engine/endurance-training.js";
 
 let pass = 0, fail = 0;
@@ -56,6 +62,19 @@ console.log("B. Intervals and tempo runs");
   chk(phaseLine(fastAt) === "Fast block, 1:20 left. Pace 75 wpm.", "B. the line under the text names the block, its time left and its pace", phaseLine(fastAt));
   chk(phaseLine(phaseAt(tempo, 10 * MIN), (w) => `${w * 5} cpm`) === "Tempo, 20:00 left. Pace 350 cpm.", "B. a tempo run's line, in the person's unit", phaseLine(phaseAt(tempo, 10 * MIN), (w) => `${w * 5} cpm`));
   chk(phaseLine(null) === "", "B. no block, no line");
+}
+
+console.log("C. The next-unlock estimate");
+{
+  chk(ESTIMATE_LESSONS === 5 && lessonsToNextLetter([0.5, 0.6, 0.7, 0.8]) === null, "C. under five lessons, no estimate");
+  const est = lessonsToNextLetter([0.3, 0.4, 0.5, 0.6, 0.7]);
+  chk(est === 3, "C. a rise of 0.1 a lesson from 0.7 leaves about 3 lessons", est);
+  chk(lessonsToNextLetter([0.6, 0.6, 0.6, 0.6, 0.6]) === null && lessonsToNextLetter([0.8, 0.7, 0.6, 0.5, 0.4]) === null, "C. no rise, or a fall, gives no estimate");
+  chk(lessonsToNextLetter([0.9, 0.95, 0.97, 0.99, 1]) === 1, "C. full confidence reads as about 1 lesson, never 0");
+  chk(lessonsToNextLetter([null, null, 0.2, 0.4, 0.6]) === 3, "C. a letter not yet judged counts from 0 (a rise of 0.16 a lesson from 0.6)", lessonsToNextLetter([null, null, 0.2, 0.4, 0.6]));
+  chk(lessonsToNextLetter([0.1, 0.12, 0.11, 0.13, 0.12, 0.14, 0.13, 0.15]) > 10, "C. a slow rise gives a long count, not a short guess", lessonsToNextLetter([0.1, 0.12, 0.11, 0.13, 0.12, 0.14, 0.13, 0.15]));
+  chk(nextLetterLine(3) === "Next letter in about 3 lessons." && nextLetterLine(1) === "Next letter in about 1 lesson.", "C. the words, in lessons, one or many", nextLetterLine(3));
+  chk(nextLetterLine(null) === "" && nextLetterLine(0) === "" && !/day/.test(nextLetterLine(4)), "C. no estimate, no words; never a day");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
