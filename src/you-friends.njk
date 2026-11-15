@@ -22,7 +22,8 @@
     profile or a watched run: there is no search and no list of
     anybody's handles to browse. The lists are asked for only signed in.
     There is no list of what friends did (P7). Duel, behind a friend's
-    three dots, starts a duel (release 35, R8). Wired by
+    three dots, starts a duel (release 35, R8); Send a phrase, just
+    below it, sends one of the site's phrases (release 39, F4). Wired by
     pages/account-panel.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="friends">
@@ -76,9 +77,27 @@
         <div class="glist__rows">
           {#- Duel (release 35, R8): a friend only; the script shows it. -#}
           <button type="button" class="glist__row" data-action="duel" hidden><span class="glist__label">Duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Send a phrase (release 39, F4): a friend only, above Block
+              and Report. It opens the phrases in a sheet of their own. -#}
+          <button type="button" class="glist__row" data-action="phrase" hidden><span class="glist__label">Send a phrase</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
           <button type="button" class="glist__row" data-action="block"><span class="glist__label">Block</span></button>
           <a class="glist__row" href="/contact/?about=problem" data-action="report"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- The site's phrases, one row each (release 39, F5). The script
+      writes whose sheet it is as it opens; friends-more closes first,
+      since one dialog never opens over another. -#}
+  <dialog class="dialog" id="friends-phrase" aria-labelledby="friends-phrase-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="friends-phrase-title">Send a phrase</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows" id="friends-phrases"></div>
       </div>
     </div>
   </dialog>
@@ -87,6 +106,7 @@
     ["Friends", "People you follow who follow you back."],
     ["Leaderboards", "The Friends filter shows you and your friends."],
     ["Duels", "Behind a friend's three dots. You each type a fresh text the site picks, once, and both see who was faster in the inbox."],
+    ["Phrases", "Also behind a friend's three dots: one of the site's short phrases, sent to their inbox. It arrives if they have reactions turned on."],
     ["Private", "Nobody is told when you follow or block them. Only you see these lists."],
     ["Handles", "Matched exactly, capitals included."],
     ["Limit", "You can follow 100 people."]

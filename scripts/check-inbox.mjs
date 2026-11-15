@@ -324,6 +324,8 @@ try {
   await pA.click(`#friends-following .friends__row[data-handle="${b.handle}"] [data-action="more"]`);
   await pA.waitForSelector("#friends-more[open]");
   chk(await pA.isVisible('#friends-more [data-action="duel"]'), "Duel is in a friend's sheet, above Block");
+  /* Release 39, F4: Send a phrase sits below Duel, above Block. */
+  chk(await pA.isVisible('#friends-more [data-action="phrase"]'), "Send a phrase is in a friend's sheet, above Block");
   await shot(pA, "5-friend-sheet-duel");
   await pA.click('#friends-more [data-action="duel"]');
   await pA.waitForFunction(() => /duels turned off/.test(document.getElementById("friends-status").textContent), null, { timeout: 10000 });

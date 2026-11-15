@@ -749,6 +749,9 @@ mounted.add(card);
     /* Duel (release 35, R8) is for a friend, a follow returned. */
     const duel = fr.more.querySelector('[data-action="duel"]');
     if (duel) duel.hidden = !mutual;
+    /* Send a phrase (release 39, F4) is for a friend too. */
+    const phrase = fr.more.querySelector('[data-action="phrase"]');
+    if (phrase) phrase.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
     fr.more.showModal();
@@ -777,6 +780,46 @@ mounted.add(card);
         : e && e.code === "off" ? `${h} has duels turned off.`
         : m.inboxErrorText(e));
     }
+  });
+
+  /* Send a phrase (release 39, F4 and F5): the site's phrases in a
+     sheet of their own, opened once friends-more has closed. The list
+     is the one the account service checks (social/phrases.js). */
+  const phraseSheet = $("#friends-phrase");
+  const phraseRows = $("#friends-phrases");
+  let phraseFor = "";
+  if (phraseSheet && phraseRows && !phraseRows.childElementCount) {
+    import("../social/phrases.js").then(({ PHRASES }) => {
+      if (phraseRows.childElementCount) return;
+      PHRASES.forEach((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "glist__row";
+        b.dataset.phrase = String(i);
+        const label = document.createElement("span");
+        label.className = "glist__label";
+        label.textContent = p;
+        b.append(label);
+        listen(b, "click", async () => {
+          const h = phraseFor;
+          phraseSheet.close();
+          if (!h) return;
+          const m = await import("../net/inbox-api.js");
+          try {
+            await m.sendPhrase(h, i);
+            frSay(`Sent to ${h}.`);
+          } catch (e) {
+            frSay(e && e.code === "off" ? `${h} has reactions turned off.` : m.inboxErrorText(e));
+          }
+        });
+        phraseRows.append(b);
+      });
+    });
+  }
+  if (fr.more && phraseSheet) listen(fr.more.querySelector('[data-action="phrase"]'), "click", () => {
+    phraseFor = moreFor;
+    fr.more.close();
+    if (phraseFor) phraseSheet.showModal();
   });
 
   async function act(fn, done, fallback) {
