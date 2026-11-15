@@ -330,7 +330,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </div>
     <div class="history__summary">
       <span data-history-count aria-live="polite"></span>
-      <button type="button" class="btn btn--small" data-history-csv data-tip="Download the rows that match the current filter, every page of them, as a CSV file. Built in your browser; nothing is sent anywhere.">Export CSV</button>
+      <button type="button" class="btn btn--small" data-history-csv data-tip="Download the rows that match the current filter, every page of them, as a CSV file.">Export CSV</button>
     </div>
     <figure class="history__histogram">
       <figcaption class="chart__title"><span>${unit} distribution</span><span data-histogram-note></span></figcaption>

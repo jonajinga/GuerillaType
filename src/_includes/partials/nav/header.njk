@@ -47,7 +47,7 @@
                 {%- endif %}
                 <ul class="section-panel__list" aria-labelledby="{% if g.label %}section-group-{{ s.id }}-{{ g.id }}{% else %}section-button-{{ s.id }}{% endif %}">
                   {%- for i in g.items %}
-                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
+                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.href == "/settings/" %} id="header-settings"{% endif %}{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
                     {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
                     {%- if i.note == "inbox" %}<span class="section-panel__note" data-notice-count hidden></span>{% endif %}

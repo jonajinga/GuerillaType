@@ -323,7 +323,7 @@ const MUST = [
   ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
-  ["/privacy/", "The inbox's Tell, Send to a friend and a duel send a run only when you use them", "on"],
+  ["/privacy/", "The inbox's Tell, Send to a friend, a duel, and a group race send a run only when you use them", "on"],
   ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
   /* The friends feed and groups (release 39; plans/boards.md, F2, F3,
      F7 and F8): sharing is off until turned on, what an event carries,
@@ -339,6 +339,10 @@ const MUST = [
   ["/privacy/", "The people in a group see each other's handles and time typed this week, and nobody else sees the group at all.", "on"],
   ["/privacy/", "the account service keeps it, a number of seconds for the week, only while you are in a group.", "on"],
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
+  /* A group race (release 41e): what it keeps, who sees it, how long. */
+  ["/privacy/", "A group race keeps each member's speed, which the server works out by replaying the keystrokes, and only the group sees it.", "on"],
+  ["/privacy/", "and a race in it is deleted 30 days after it began;", "on"],
+  ["/guide/", "Group race, beside it, shows only to someone in a group:", "on"],
   ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
@@ -425,7 +429,10 @@ const MUST = [
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],
   ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
-  ["/settings/", "until you export it, or share a result"],
+  /* Settings' Backup and transfer said "Everything stays on your device
+     until you export it, or share a result" until release 41a, part 2,
+     which took privacy sentences off the screens (plans/boards.md,
+     41a.4); the privacy page and the guide keep the fact. */
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share or search Wikipedia here"],
   ["/guide/", "the words ride in the part of the link after the #"],
   /* Short links (1 November 2026): a run of a public text may be kept
@@ -456,6 +463,18 @@ const MUST = [
   ["/guide/", "a short link keeps a run of a public text on this site for a year"],
   ["/guide/", "A run of one of your texts keeps the long link, with its words after the #."],
   ["/guide/", "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
+  /* Release 41a, part 2 (plans/boards.md, 41a.4): privacy sentences came
+     off the screens, down to one plain fact where a person must act or
+     could lose something. Each fact a screen gave up stays here. */
+  ["/privacy/", "If you add a passkey, the site stores its id and public key, a name taken from your browser, such as Chrome on Windows, and the dates it was added and last used.", "on"],
+  ["/privacy/", "Under You → Inbox, the account service keeps notices for you, and only you see them.", "on"],
+  ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own. It records who reported which entry, the reason and the time, and only the site's owner sees it.", "on"],
+  ["/privacy/", "Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web."],
+  ["/privacy/", "The passages you highlight and the notes you write are kept in this browser's IndexedDB storage"],
+  ["/privacy/", "Nobody else can see them."],
+  ["/privacy/", "The Mastodon server you share to, if you gave one."],
+  ["/privacy/", "Wikipedia sees this site's request, not your address"],
+  ["/guide/", "It sends through Web3Forms, with no signup and no captcha"],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
