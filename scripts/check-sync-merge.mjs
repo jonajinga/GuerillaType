@@ -635,6 +635,18 @@ test("the profile name and the quote collections go to whoever changed them last
   }
 });
 
+test("a quote collection from a device on schema 8 arrives in schema 9's shape (release 44)", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.collections = [{ id: "c1", name: "Mixed", createdAt: "2026-03-01T00:00:00.000Z", items: [{ kind: "poem", id: "p-blake-tyger" }] }];
+  a.p.collectionsAt = "2026-03-01T00:00:00.000Z";
+  // The older build still writes a quote collection as `ids`, and changed it last.
+  b.p.collections = [{ id: "c1", name: "Stoics", ids: ["q1", "q2"], createdAt: "2026-03-01T00:00:00.000Z" }];
+  b.p.collectionsAt = "2026-03-02T00:00:00.000Z";
+  catchUp(a, [upload(b)]);
+  eq(a.p.collections, [{ id: "c1", name: "Stoics", createdAt: "2026-03-01T00:00:00.000Z", items: [{ kind: "quote", id: "q1" }, { kind: "quote", id: "q2" }] }]);
+  assert.equal(a.p.collectionsAt, "2026-03-02T00:00:00.000Z");
+});
+
 /* ---------------- the blob ---------------- */
 
 test("a blob carries no bookkeeping from the device that made it", () => {

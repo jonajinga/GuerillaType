@@ -43,7 +43,7 @@
       97% and 70 wpm at 99% must not become a run that never happened.
 
    4. LAST WRITER, PER FIELD  (settings and preferences, the profile name,
-      quote collections). Each field carries the time it was last changed.
+      your collections). Each field carries the time it was last changed.
       Changing the theme on a laptop and the sound on a phone keeps both.
 
    And one cross-cutting rule: RESETS TRAVEL. Clearing a list on one
@@ -57,6 +57,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP, isItemKey } from "../engine/social.js";
 import { mergeSkill, cleanSkill } from "../engine/skill.js";
 import { clearOldXp } from "../storage.js";
+import { upgradeCollection } from "../engine/collection-items.js";
 import { mergeLetters } from "../engine/letters.js";
 
 /* ---------------- small helpers ---------------- */
@@ -808,7 +809,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     settings = lwwFields(settings.values, r.settings, settings.ts, r.settingsAt, DEVICE_SETTINGS);
     prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES);
     if (str(r.nameAt) > nameAt && typeof r.name === "string" && r.name) { name = r.name; nameAt = str(r.nameAt); }
-    // A quote collection is one small list; the whole list goes to
+    // A collection is one small list; the whole list goes to
     // whoever changed it last, which is also how a deleted collection
     // stays deleted.
     if (str(r.collectionsAt) > collectionsAt) { collections = arr(r.collections); collectionsAt = str(r.collectionsAt); }
@@ -819,7 +820,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.preferencesAt = prefs.ts;
   P.name = name;
   P.nameAt = nameAt || null;
-  P.collections = collections;
+  /* In the schema 9 shape whoever sent it: a device on an older build
+     still sends its quotes as `ids`, which move over unchanged
+     (engine/collection-items.js). */
+  P.collections = collections.map(upgradeCollection);
   P.collectionsAt = collectionsAt || null;
 
   /* ---- social-lite (M9) ---- */

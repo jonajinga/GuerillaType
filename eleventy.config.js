@@ -317,6 +317,9 @@ const PAGE_CSS_RULES = [
   [/^\/today\/$/, "section"],
   // The collections (src/collections.njk): a short grouped list too.
   [/^\/collections\/$/, "section"],
+  // A shared collection (src/collections-shared.njk; release 44): a
+  // title, two buttons and a grouped list.
+  [/^\/collections\/shared\/$/, "section"],
   // The shelves (src/shelves.njk) are a grouped list too; a shelf
   // (src/shelf.njk) is a list page.
   [/^\/shelves\/$/, "section"],

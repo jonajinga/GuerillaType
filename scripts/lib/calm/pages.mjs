@@ -68,6 +68,9 @@ export const PAGES = [
   /* The collections (release 41): their page, and the first of them,
      plays (notes/plays.md): the list and a play's page. */
   { slug: "collections", url: "/collections/", builds: BOTH },
+  /* A shared collection (release 44): the page its link opens, with a
+     quote, a poem, an idiom and a parable, as Share writes the link. */
+  { slug: "collection-shared", url: "/collections/shared/?v=1&n=1.3&e=q.q-thousand-miles_m.p-blake-tyger_i.id-acid-test_p.p-aesop-ant", builds: BOTH },
   { slug: "plays", url: "/plays/", builds: BOTH },
   { slug: "play", url: "/plays/hamlet-act-3-scene-1/", builds: BOTH },
   { slug: "quotes", url: "/quotes/", builds: BOTH },
@@ -265,6 +268,14 @@ export const STATES = [
      texts and Share (plans/quiet.md, section 7, answer 7). */
   { slug: "open-item-more", name: "a poem's More menu", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#corpus-more-menu",
     at: { 390: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] }, 1440: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] } } },
+  /* Add to collection (release 44): More, then its row, opens the sheet
+     of your collections; a new visitor has none yet, so it shows New
+     collection alone. Two levels, as the standard allows. */
+  { slug: "open-collect-sheet", name: "the Add to collection sheet", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#collect-sheet",
+    at: {
+      390: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+      1440: { depth: 2, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }, { press: "#corpus-collect", opens: "#collect-sheet[open]" }] },
+    } },
   /* A word list's source and licence, behind its information button. */
   { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },

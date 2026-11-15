@@ -285,7 +285,11 @@ await ev((id) => {
     p.favorites = [...(Array.isArray(p.favorites) ? p.favorites : []), { id, at }];
     p.ratings = { ...(p.ratings || {}), [id]: { r: 4, at } };
     p.reading = { ...(p.reading || {}), [`quote:${id}`]: { at, done: at } };
-    p.collections = [...(Array.isArray(p.collections) ? p.collections : []), { id: "c_upgrd1", name: "Kept", ids: [id], createdAt: at }];
+    /* In the shape the old site keeps: quotes as `ids` before schema 9
+       (release 44), entries as `items` from it. */
+    const schema = ((() => { try { return JSON.parse(localStorage.getItem("tt:meta") || "null"); } catch { return null; } })() || {}).version || 0;
+    const coll = schema >= 9 ? { id: "c_upgrd1", name: "Kept", createdAt: at, items: [{ kind: "quote", id }] } : { id: "c_upgrd1", name: "Kept", ids: [id], createdAt: at };
+    p.collections = [...(Array.isArray(p.collections) ? p.collections : []), coll];
   }
   localStorage.setItem("tt:profiles", JSON.stringify(ps));
 }, QID);
@@ -392,7 +396,8 @@ const kept = await ev((id) => {
     fav: (p.favorites || []).some((f) => f && f.id === id),
     rating: ((p.ratings || {})[id] || {}).r || 0,
     read: !!(p.reading || {})[`quote:${id}`],
-    collection: (p.collections || []).some((c) => c && Array.isArray(c.ids) && c.ids.includes(id)),
+    /* Since schema 9 (release 44), the quote is an entry of the collection. */
+    collection: (p.collections || []).some((c) => c && Array.isArray(c.items) && c.items.some((e) => e && e.kind === "quote" && e.id === id)),
   };
 }, QID);
 chk(kept.typed && kept.fav && kept.rating === 4 && kept.read && kept.collection, "I. the profile keeps every mark on it: typed, favorite, rating, read and its collection", JSON.stringify(kept));

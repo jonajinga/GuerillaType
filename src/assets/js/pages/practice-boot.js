@@ -35,6 +35,7 @@ import { spotKey, sliceTarget, textBefore, readSpot, saveSpot, targetLength, boo
 import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -1594,15 +1595,18 @@ async function buildText() {
          another (the fallback below picks one). */
       if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
-      const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
+      /* The older address, a collection's quotes in turn (before release
+         44, Type collection opened it; an address kept from then still
+         works). Type in order now goes from entry to entry instead
+         (collectionStep, below). */
+      const { collectionQuoteIds, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
       const collId = params.get("collection");
       // Activate the collection if it's not already active.
       const cur = (function(){ try { return JSON.parse(localStorage.getItem("tt:active-collection") || "null"); } catch { return null; } })();
       if (cur !== collId) setActiveCollection(collId);
-      const c = getCollection(collId);
       /* Only the quotes still on the site: one taken off since it was
          added is passed over (the quotes page lets it go). */
-      const live = c ? c.ids.filter((id) => all.some((x) => x.id === id)) : [];
+      const live = collectionQuoteIds(collId).filter((id) => all.some((x) => x.id === id));
       if (live.length) {
         const idx = getActiveIndex();
         const qid = live[idx % live.length];
@@ -4952,6 +4956,30 @@ function renderResults(r) {
      only bring back the same text (a lesson that sets its text, a text
      of your own in one part), the first action is Repeat itself. */
   const repeatAttrs = `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"`;
+  /* Where a run typed from a collection goes next (release 44): the
+     address names the collection (in=<its id>, or "shared" for a shared
+     link not saved, kept for this tab by the shared page) and the place
+     (ci=). Only while this run typed that very entry: after Previous
+     quote or a fresh draw, the card offers what it always did. */
+  function collectionStep() {
+    const coll = params.get("in");
+    if (!coll) return null;
+    const at = Number(params.get("ci"));
+    let entries = [], back = "/you/collections/";
+    if (coll === "shared") {
+      const playing = readPlaying();
+      if (!playing) return null;
+      entries = playing.entries;
+      back = playing.back;
+    } else {
+      entries = entriesOf((getActive().collections || []).find((c) => c && c.id === coll));
+    }
+    const here = entries[at];
+    const typed = state.mode === "quote" ? resultQuoteId() : state.mode === "idiom" ? params.get("iid") : params.get("pid");
+    if (!here || here.kind !== state.mode || here.id !== typed) return null;
+    return nextInCollection(entries, coll, at, back);
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -4965,6 +4993,12 @@ function renderResults(r) {
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     /* Training (the letters mode; release 24): the next lesson at once. */
     if (state.mode === "letters") return fresh("Next lesson", "The next training lesson, with the focus letter in every word.");
+    /* Typed from a collection (Type in order; release 44): the next entry
+       in it, whatever its kind, and after the last, the collection. */
+    const inColl = collectionStep();
+    if (inColl) return inColl.last
+      ? link("Back to the collection", inColl.href, "That was the last one in this collection.")
+      : link("Next in the collection", inColl.href, "Type the next one in this collection.");
     if (state.mode === "quote") {
       /* Next quote goes on through the quotes of this visit after a
          Previous quote, as the one in More does (ttQuoteStep), and past
