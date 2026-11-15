@@ -66,6 +66,8 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **E7, C.** The speed-duration curve is an Endurance report of its own in Stats.
 - **E8, A.** The curve's lengths are the plan's six, 1 to 60 minutes.
 - **E9, A.** Any counted run feeds the curve.
+- **Further answers (owner, 14 November):** the tired keys compare the first and last minutes, half the run at most and 10 minutes at most, as built; fatigue leaves out a last part minute for a run under 10 minutes; the Endurance report sits in release 30's "Speed and progress" group, after Progress; a long run's page stays at /long-run/.
+- **The ceilings after release 30 (owner, 14 November, evening):** the Endurance report's own ceilings (stats-endurance, a page new in release 33) are written fresh from the build merged with release 30, whose Stats menu column sits beside each report on a computer; and the Errors, Habits, By kind of typing and Library reports rise at 1440 by exactly what the Endurance row adds to that column, in both builds, and nothing else.
 
 ## Release 34 (owner, 14 November)
 
@@ -88,6 +90,16 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **R10, A.** The switches are on the Inbox page, with race notices on and the rest off.
 - **The owner's exception (14 November):** race notices start on, with a switch to turn them off, because a notice reaches only its recipient and publishes nothing. Every other social feature starts off, as the social plan says.
 - Phrases use "Nice run." and "Thank you.", never an exclamation mark.
+- **The Inbox row (owner, 14 November, evening):** with accounts on, the caps and ceilings rise by exactly what the Inbox row at the top of You adds, and nothing else: check-menu-coverage's panel total from 48 to 49, and the calm ceilings of /menu/you/ and the header's You panel. Nothing changes with accounts off.
+- **The privacy page (owner, 14 November, evening):** with accounts on, /privacy/'s `screens` ceiling rises by exactly what the new section "The inbox" and its line under How long add (to 20.2 at 390 and 12.7 at 1440, as measured on the branch), and nothing else.
+
+## Release 36 (owner, 14 November, evening)
+
+Release 36, profile ranks and the speed-duration curve, had no board; it follows the standard directly (TODO.md, item 36). The owner's answers on the first build (branch `task/sweep-r36`):
+
+1. A public page shows the curve as up to six short rows, one for each length from 1 to 60 minutes, not as a drawn chart.
+2. A public page shows the best five leaderboard places, best first.
+3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
@@ -102,6 +114,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
+- **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.
 
 ## Release 38, Avatars and the mascot (https://claude.ai/artifact/Sj6jQrVLaMM59xRV7QV4U1)
 
@@ -144,6 +157,7 @@ Release 32, Training's letters for every language and layout and the stages afte
 - **P7, B.** The stretch screen has words with simple drawings. A drawing of a stretch is a picture, not an icon (CLAUDE.md).
 - **P8, A.** The training charts are a Training report in Stats.
 - **P9, A.** The next-unlock estimate is given in lessons.
+- **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 
 ## Other answers of 14 November
 

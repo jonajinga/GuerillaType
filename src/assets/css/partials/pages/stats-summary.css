@@ -306,3 +306,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-view{break-before:page}
   .stats-view#summary{break-before:auto}
 }
+
+/* Endurance (release 33; stats/endurance-view.js): a curve shorter than
+   the summary's chart. */
+.stats-endurance__chart svg{height:180px}
