@@ -4,6 +4,15 @@
    moves off screen, where a move does not count as a layout shift (it
    was 0.24 on the search page, on a phone). */
 .site-main{flex:1;width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-5) var(--gutter) var(--space-10);min-height:100vh}
+/* A typing page fits the window (the owner, 15 November 2026): the
+   words, the hints and the footer on one screen, so a wheel or a swipe
+   has nothing to scroll and cannot take the words up under the header.
+   Its test is drawn before the first paint (typing-shell.njk), so the
+   footer has no late change to dodge. A page whose words are taller
+   than the window, a book's whole page, still scrolls. */
+body:has(#tt-stage){min-height:100dvh}
+.site-main:has(#tt-stage){min-height:0;padding-bottom:var(--space-5)}
+body:has(#tt-stage) > .site-footer{margin-top:0}
 .page--narrow{max-width:var(--content-width);margin-inline:auto}
 
 /* Page head — centred, like every page header on The Great Agnostic:
