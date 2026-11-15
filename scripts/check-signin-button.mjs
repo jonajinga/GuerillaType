@@ -81,6 +81,10 @@ if (!ON) {
       const head = document.querySelector("[data-you-head]");
       return { signin: a ? { label: a.querySelector(".glist__label").textContent.trim(), href: a.getAttribute("href") } : null, head: vis(head), attr: document.documentElement.hasAttribute("data-signed-in") };
     });
+    /* pages/you-head.js (release 41b) arrives after the load event and
+       hides the head of a visitor with nothing to show: read the page
+       once it has painted the head. */
+    await p.waitForSelector("[data-you-head][data-who]", { state: "attached", timeout: 10000 }).catch(() => {});
     const a = await youRows();
     chk(a.signin && a.signin.label === "Sign in" && a.signin.href === "/you/account/" && !a.head, `${w} px: signed out, the You page opens with one Sign in row, to /you/account/`, JSON.stringify(a));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));

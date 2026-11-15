@@ -271,3 +271,4 @@ How it was built, where the owner did not decide:
 Under the owner's rule of 15 November 2026: this release's own approved content (the privacy page and the guide on what a shared run carries and where your picture shows), raised by exactly what it measures.
 
 - Accounts off: /guide/ screens 104.7 to 105 at 390 and 82.5 to 82.7 at 1440 (measured before 41a); after 41a was merged, 106.2 to 106.5 at 390 and 83.7 to 83.9 at 1440, the same share on top of 41a's; /privacy/ screens 6.9 to 7.2 at 1440.
+- Accounts on, measured against main on the same machine: /guide/ screens 110.2 to 111 at 390 and 86.8 to 87.5 at 1440; /privacy/ screens 22.9 to 23.8 at 390 and 14.3 to 14.7 at 1440 (41b adds 0.9 and 0.4; on that machine main itself measures 0.3 and 0.2 over the old ceilings, which this raise does not cover).

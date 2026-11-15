@@ -90,7 +90,9 @@ const WATCH = () => {
 const youState = (p, sel) => p.evaluate((sel) => {
   const host = document.querySelector(sel);
   const disc = host && host.querySelector("[data-you-nav]");
-  const icon = host && host.querySelector("[data-you-icon] svg");
+  /* With accounts the header's icon is two drawings, signed out and
+     signed in, and the stylesheet shows one: either is the icon. */
+  const icon = host && [...host.querySelectorAll("[data-you-icon] svg")].find((s) => s.getClientRects().length > 0);
   const box = sel === "[data-you-tab]" ? host.querySelector(".tab-bar__icon") : host;
   const r = box ? box.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
   return {
