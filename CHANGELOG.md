@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 42: What's new (2026-11-15)
+
+- A public page, What's new, at /changelog/: every change a visitor would notice, newest first, one entry per release, each with its date, a title, short lines marked New, Better or Fixed, and its labels. One Filters button opens the list pages' shared sheet, with a label (Typing test, Lessons and training, Library, Stats and the rest), New, Better or Fixed, and the sort; with scripts off the list is whole. The owner's answers of 15 November 2026: one Filter button, and no "New" mark on the link.
+- An RSS feed of the entries at /changelog/feed.xml, linked from the page's head and its feed button, and from the site map.
+- What's new sits in the footer right after Guide (and so in the phone menu's More and the search), and in the guide's Where to go next.
+- Entries for every release already live, 1 to 41d, and the visible fixes and the quiet redesign between them (55 in all; 43 in the build without accounts, which leaves out the twelve about accounts alone and the account lines of the rest). Written from these notes, leaving out every step done by hand, secret, service setting and the machinery.
+- The two /changelog redirects are gone from src/_redirects; the /roadmap pair stays for release 49.
+- The labels are one list, src/_data/changeLabels.js, for the board of release 47 to share.
+- New gate `npm run changelog` (scripts/check-changelog.mjs), run in both builds by release-check: every release from 1 has an entry, entries keep the voice and public-clean and name nothing behind the scenes, the redirects are gone, the feed is well-formed RSS 2.0 with an item per entry, and with BASE_URL the page lists the entries newest first and its filters narrow the list. check-menu-coverage pins the footer as Guide, What's new, Contact, Privacy, Terms, License and Site map, and no longer counts /changelog/ as a page taken off the site. Calm measures the page and its Filters sheet; their ceilings are written from the first build.
+- CLAUDE.md: every release adds its What's new entry in the same commit as the change.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.

@@ -54,6 +54,7 @@
     "short-stories": "node scripts/check-short-stories.mjs",
     "speeches": "node scripts/check-speeches.mjs",
     "plays": "node scripts/check-plays.mjs",
+    "changelog": "node scripts/check-changelog.mjs",
     "caret-proportional": "node scripts/check-caret-proportional.mjs",
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",

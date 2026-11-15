@@ -301,3 +301,16 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+
+## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
+
+- **Q1, A.** One Filter button, which opens a sheet of the labels and New, Better and Fixed, rather than a row of chips: one control, quieter. Built as the list pages' shared bar and sheet (partials/list-controls.njk), so the page also has the search and a sort, Newest first or Oldest first.
+- **Q2, A.** No "New" mark on the footer's link.
+- The labels are one list, src/_data/changeLabels.js, for the board (release 47) to share: Typing test, Lessons and training, Library, Your texts, Languages and layouts, Stats, Games, Compete, Friends, You and your profile, Settings, Look and sound, Accessibility, Sharing, and Help and contact. A label no entry of a build uses is not offered in that build (Compete and Friends, with accounts off).
+- Built without asking: the entries for the visible fixes and the quiet redesign between the numbered releases have entries of their own, with no release number; an entry about accounts alone is left out of the build without them, and a line about accounts inside another entry likewise. Older entries speak in the past tense where a later release changed what they describe.
+
+### Calm raises for release 42
+
+To be measured on the first build and recorded here, under the owner's rule: /changelog/ and its Filters sheet are new (ceilings from their first measure); the footer's seventh link (every page's footer, and the phone menu's More), the guide's new line under Where to go next, and the site map's two new lines may raise those pages by exactly what they measure.
