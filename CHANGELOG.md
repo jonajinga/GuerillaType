@@ -29,6 +29,29 @@ Ships with the accounts entry above, and needs the account service's deploy (mig
 - The key that deletes a short link syncs, so you can delete the link from any device.
 - Your background picture, the words you mistype in your own texts, and the replays of other runs still stay on the device.
 
+## Release 41b: Your picture and your name (2026-11-15)
+
+- The You button, in the tab bar on a phone and in the header on a computer, shows your picture. Signed in without one, it shows the first letter of your handle; otherwise the icon it always showed. The tab bar still says You under it. It is drawn with the page, so it never flashes or moves, and it follows a new picture, another profile, and signing in or out.
+- The You page opens with your picture, your level and your streak, with or without an account; signed in, your handle too.
+- Signed in, a run you share names you: its link carries your handle and your picture, and the page it opens shows them, with Follow. The share sheet shows who it names, with one switch, Share without my name, off until you turn it on and remembered in this browser. Signed out, a shared run carries your picture, if you chose one, and no name. A picture of a run of your own text, made in your browser, shows your handle and picture when the run names you. The link preview on other sites is still the card drawn when the site is built.
+- A run that names who typed it says so at the top, "OliveKestrel725 typed this", and the race against it names them too: who was faster, and on how many words. "Someone typed this" is left for a run that names nobody.
+- A run of a book page, or any other text, that stopped part-way now shows, compares and offers Type this test only for what was typed, up to the word where the typing stopped, instead of the whole page. The link preview is unchanged.
+- The picture at the top of You opens the picture page, and Account has a Your picture row beside the handle.
+- On a run someone shared, the handle links to their public page only when that page is there. A friend of the person named sees Your friend, and in More, Send a phrase and, for a run of a quote, Duel on this text, a duel on that very quote.
+- Friends see your picture always, not only while your public page is on: on People, in the friends feed, the inbox, groups, books together, duels, and on the study partner's line. Nobody blocked either way sees it; anyone else sees it only while your public page is on, and on a run you share. The account keeps your picture's id, never a file; the privacy page and the guide say so. Needs the account service's migration 0020 and its deploy.
+
+## Release 41a, part 1: help in place (2026-11-15)
+
+- Every information button now opens a sheet on the page you are on, instead of taking you to the guide: a sheet from the bottom on a phone, a box in the middle on a wider screen. It holds the opening paragraph of that part of the guide, More in the guide, and Close.
+- More in the guide opens the guide at that part, in the same tab, and Back brings you to the page again. With scripts off, the button still goes to the guide.
+- The You pages, a public page and a word list's About use the same sheet, with More in the guide added.
+- In the guide, each part an information button opens now starts with a short paragraph that sums it up. Sound, While you type, Look, Reading, Keyboard, After a run, Accessibility, Profile and data, Restart keys, Ranked runs and How a long run is read have a new one; elsewhere a long first paragraph is split.
+- Two Settings groups open the right part of the guide: Your own theme opens Look, and Easier to read opens Accessibility. Several reports of Stats pointed at an old address of their part of the guide; they point at the part itself.
+
+## Fix: a race compares every word (2026-11-15)
+
+- After Type this test on a shared run or a leaderboard entry, "Where each of you was faster" counts every word you both finished. It used to stop at your first mistake left uncorrected, so a 50-word race could compare only the first dozen words.
+
 ## Fix: invitations and asks reach the inbox (2026-11-15)
 
 - When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.

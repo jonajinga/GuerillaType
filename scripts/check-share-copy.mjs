@@ -268,7 +268,7 @@ const MUST = [
   ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
   ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
   ["/privacy/", "If you sign in", "on"],
-  ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
+  ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
   /* Your own background picture (look extras) is kept on the device too. */
   /* Release 41c: what goes now, and the caps a text is held to. */
@@ -381,10 +381,18 @@ const MUST = [
   ["/you/account/", "Switch a profile off to keep it on this device only.", "on"],
   ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id", "off"],
-  /* A shared run names its sharer only with their public profile on
-     (the owner's rule of 14 November 2026; share/share-handle.js). */
-  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your handle and your picture on a run from your public profile, a version number for the link format, and a public content id", "on"],
+  /* A shared run carries your picture, in both builds, and signed in it
+     names you by default, with Share without my name to leave the handle
+     out (release 41b, the owner's rule of 15 November 2026;
+     share/share-handle.js). */
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, a version number for the link format, and a public content id", "off"],
+  ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture if you chose one, your handle when you share signed in, a version number for the link format, and a public content id", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your handle and your picture, and the page it opens shows them, with Follow.", "on"],
+  ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
+  ["/privacy/", "Signed out, a run carries your picture, if you chose one, and no name.", "on"],
+  ["/privacy/", "A run you share carries your picture, if you chose one, and no name, and the page it opens shows it.", "off"],
+  ["/privacy/", "Your friends see it always, wherever they see you", "on"],
+  ["/guide/", "Share without my name", "on"],
   ["/privacy/", "That is everything the site puts before the #."],
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],
@@ -468,11 +476,12 @@ const VALIDATOR_KEYS = {
   pb: "personal best", ok: "challenge was cleared",
   d: "the date", src: "public content id",
   v: "version number",
-  /* The sharer's handle, carried only with accounts and a public profile
-     on (share/share-handle.js), so only that build's page owes it. */
+  /* The sharer's handle, carried only with accounts, signed in, unless
+     Share without my name is on (share/share-handle.js), so only that
+     build's page owes it. */
   by: "your handle",
-  /* And the sharer's picture beside it (release 38), carried only with
-     the handle, so the same build owes it. */
+  /* The sharer's picture, in both builds since release 41b: beside the
+     handle, or alone. */
   pic: "your picture",
 };
 const validatorSrc = readFileSync(resolve(ROOT, "lib/og/validate.js"), "utf8");
@@ -511,7 +520,7 @@ chk(shareSection.length > 800, "the sharing section is a real section, not a hea
 chk(shareSection.includes("after #") || shareSection.includes("fragment"), "the sharing section explains the part after # / the fragment");
 chk(shareSection.includes("after #") && shareSection.includes("fragment"), "the sharing section uses both 'after #' and 'fragment'");
 
-const missingFromCopy = [...new Set(accepted.filter((k) => (k !== "by" && k !== "pic") || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
+const missingFromCopy = [...new Set(accepted.filter((k) => k !== "by" || ACCOUNTS).map((k) => VALIDATOR_KEYS[k]).filter(Boolean))]
   .filter((phrase) => !shareSection.toLowerCase().includes(phrase.toLowerCase()));
 chk(missingFromCopy.length === 0,
   "the sharing section names every field validate.js lets into a link", missingFromCopy.join(", "));

@@ -202,7 +202,9 @@ try {
         accounts: !!document.querySelector('meta[name="gt-api"]'),
         account: !!document.getElementById("account"),
         hints: document.querySelectorAll("#settings-pane-look .field__hint, #settings-pane-sound .field__hint, #settings-pane-keyboard .field__hint, #settings-pane-reading .field__hint, #settings-pane-after-a-run .field__hint, #settings-pane-accessibility .field__hint, #settings-pane-profile-and-data .field__hint").length,
-        info: [...document.querySelectorAll("#settings-main .settings-group__head .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")]),
+        /* Since release 41a each opens its sheet on the page, with More in
+           the guide; the label says what it is about (check-info-sheets). */
+        info: [...document.querySelectorAll("#settings-main .settings-group__head .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))]),
         notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((g) => g.querySelectorAll(":scope > .glist__footnote").length > 1).map((g) => g.id),
       };
     });
@@ -218,7 +220,8 @@ try {
     chk(s.search && s.nav === "Settings groups" && s.status === "status", "a search region with a labelled field, a named navigation, and a status for the count");
     chk(s.accounts === s.account, `Account is a group exactly when accounts are on (this build: ${s.accounts ? "on" : "off"})`);
     chk(s.hints === 0, "decision 3: the rebuilt groups print no hint under a row", String(s.hints));
-    chk(s.info.length >= 15 && s.info.every(([h, l]) => /^\/guide\/#[\w-]+$/.test(h) && /^About .+, in the guide$/.test(l)), `each titled group's information button opens the guide at a heading, and says so (${s.info.length})`, JSON.stringify(s.info.filter(([h, l]) => !/^\/guide\/#[\w-]+$/.test(h) || !/^About /.test(l)).slice(0, 3)));
+    const infoOk = ([h, l, sheet]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet;
+    chk(s.info.length >= 15 && s.info.every(infoOk), `each titled group's information button is a link to a heading of the guide, named for its group, and opens its sheet on the page (${s.info.length})`, JSON.stringify(s.info.filter((x) => !infoOk(x)).slice(0, 3)));
     chk(s.notes.length === 0, "no group has more than one footnote", s.notes.join(", "));
     await ctx.close();
   }

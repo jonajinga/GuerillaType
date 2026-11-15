@@ -18,8 +18,9 @@
     instead. No picture keeps the letter disc (A7).
 
     A picture is a small choice, never an upload (lib/og/picture.js).
-    It is kept in the profile and syncs with it (social/my-picture.js);
-    others see it only while your public page is on (A10). Every choice
+    It is kept in the profile and syncs with it (social/my-picture.js),
+    and the account keeps its id: friends see it always, others only
+    while your public page is on (release 41b, which changes A10). Every choice
     below is drawn here at build time from lib/og/picture.js, so the
     page shows its pictures before any script runs; pages/picture-boot.js
     marks the chosen ones and saves each change. -#}
@@ -76,7 +77,7 @@
       </button>
     </div>
     <p class="glist__footnote">
-      {%- if site.accounts.enabled %}Others see it only while your public page is on.{% else %}It is kept in this browser, with your stats.{% endif -%}
+      {%- if site.accounts.enabled %}Friends always see it, and runs you share carry it.{% else %}Kept in this browser. Runs you share carry it.{% endif -%}
     </p>
   </div>
 

@@ -12,6 +12,7 @@
    opens over another. One sheet, built once, reused. */
 
 import { discNode } from "./person.js";
+import { canonicalQuery } from "../og/r-meta.js";
 
 let sheet = null;
 
@@ -52,13 +53,16 @@ export async function openSendRun(url, returnTo) {
   let u;
   try { u = new URL(String(url || ""), location.origin); } catch { u = null; }
   if (!u || u.pathname !== "/r/" || !u.hash) { say("This run cannot be sent."); return; }
-  const q = u.search.replace(/^\?/, ""), f = u.hash.replace(/^#/, "");
+  /* The canonical query, as the account service checks it: a picture
+     with no handle beside it (Share without my name, release 41b) is
+     left out, as a short link leaves it out. */
+  const q = canonicalQuery(u.search.replace(/^\?/, "")), f = u.hash.replace(/^#/, "");
 
   let friends;
   const [social, inbox] = await Promise.all([import("../net/social-api.js"), import("../net/inbox-api.js")]);
   try {
     const r = await social.getFriends();
-    friends = (r && Array.isArray(r.following) ? r.following : []).filter((x) => x && x.mutual).map((x) => x.handle);
+    friends = (r && Array.isArray(r.following) ? r.following : []).filter((x) => x && x.mutual);
   } catch (e) {
     say(inbox.inboxErrorText(e));
     return;
@@ -68,7 +72,7 @@ export async function openSendRun(url, returnTo) {
     return;
   }
   say("");
-  for (const h of friends) {
+  for (const { handle: h, pic } of friends) {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
@@ -77,7 +81,7 @@ export async function openSendRun(url, returnTo) {
     const name = document.createElement("span");
     name.className = "glist__label";
     name.textContent = h;
-    b.append(discNode(h), name);
+    b.append(discNode(h, "", pic), name);
     b.addEventListener("click", async () => {
       b.disabled = true;
       try {

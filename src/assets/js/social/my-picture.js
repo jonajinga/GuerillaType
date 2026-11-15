@@ -8,10 +8,13 @@
    is not a setting: Reset leaves it, and the settings file leaves it
    out (profiles.js KEEP_ON_RESET, LEAVE_OUT_OF_FILE).
 
-   Others see it only while your public profile is on (A10): the public
-   summary carries it (engine/public-summary.js), and turning the
-   profile off deletes the summary. In a build without accounts it is
-   only ever shown on your own screens. */
+   Signed in, the account keeps its id too (release 41b,
+   social/picture-account.js), and friends see it always, wherever a
+   friend is shown. Anyone else sees it only while your public profile is
+   on: the public summary carries it (engine/public-summary.js), and
+   turning the profile off deletes the summary. A run you share carries
+   it in its link (share/share-handle.js), in both builds. Without
+   accounts it is shown elsewhere only in a run you share. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { parsePicture } from "../og/picture.js";

@@ -1,6 +1,8 @@
 ## Your texts
 
-The [your texts page](/custom/) is where you add a text to type. One box takes it in three ways:
+The [your texts page](/custom/) is where you add a text to type.
+
+One box takes it in three ways:
 
 - **Paste:** copy a text from anywhere and paste it into the box. A paste from Word or Google Docs keeps its paragraphs, and so does text copied out of a PDF viewer: its lines are joined back into paragraphs and words broken at the end of a line are joined up.
 - **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
@@ -29,7 +31,9 @@ A PDF added as a file loses its running heads and page numbers. Text copied out 
 
 ### Your word lists
 
-Above the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists. Type or paste the words, or add a plain text file, and choose:
+Above the saved texts, **Your word lists** makes a list of your own words or phrases to type in a time test or a word test, like any of the site's word lists.
+
+Type or paste the words, or add a plain text file, and choose:
 
 - **What stays together:** nothing (each word on its own), each line, or the words between `|` signs, as in `good morning | thank you | see you soon`. A phrase kept together counts as one in a word test.
 - **Order in a test:** shuffled (each once, then shuffled again), random (any of them at any time), or in order (as written, from the start).

@@ -1,7 +1,8 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
-import { cleanPicture, limitUser, userIdByHandle } from "./common.js";
+import { limitUser, userIdByHandle } from "./common.js";
+import { picturesFor } from "./pictures.js";
 import type { Env } from "../env.js";
 
 /* Social-lite (M9): follows and blocks. Server side only; everything
@@ -67,7 +68,8 @@ export async function unfollow(request: Request, env: Env, ctx: ExecutionContext
 }
 
 /* GET /friends -> { following: [{ handle, mutual, public, pic }], followers: [{ handle, public, pic }] }
-   `pic` is the person's picture while their profile is public, else null. 
+   `pic` is a friend's picture always (release 41b, social/pictures.ts),
+   and anyone else's only while their profile is public, else null.
    `following` is everyone I follow, with whether they follow me back (a
    friend) and whether they have a public profile. `followers` is people
    who follow me whom I do not follow, so I can follow back. `public`
@@ -80,15 +82,13 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     env.DB.prepare(
       `SELECT u.handle,
               EXISTS (SELECT 1 FROM follows b WHERE b.user_id = f.follows_id AND b.follows_id = f.user_id) AS mutual,
-              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.follows_id) AS pub,
-              (SELECT p.pic FROM public_profiles p WHERE p.user_id = f.follows_id) AS pic
+              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.follows_id) AS pub
          FROM follows f JOIN users u ON u.id = f.follows_id
         WHERE f.user_id = ? ORDER BY f.at`,
     ).bind(user.id),
     env.DB.prepare(
       `SELECT u.handle,
-              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.user_id) AS pub,
-              (SELECT p.pic FROM public_profiles p WHERE p.user_id = f.user_id) AS pic
+              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.user_id) AS pub
          FROM follows f JOIN users u ON u.id = f.user_id
         WHERE f.follows_id = ?
           AND NOT EXISTS (SELECT 1 FROM follows b WHERE b.user_id = f.follows_id AND b.follows_id = f.user_id)
@@ -96,9 +96,11 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
         ORDER BY f.at LIMIT 200`,
     ).bind(user.id),
   ]);
+  const ing = following?.results ?? [], ers = followers?.results ?? [];
+  const pics = await picturesFor(env, user.id, [...ing, ...ers].map((r: any) => r.handle));
   return json({
-    following: (following?.results ?? []).map((r: any) => ({ handle: r.handle, mutual: !!r.mutual, public: !!r.pub, pic: cleanPicture(r.pic) })),
-    followers: (followers?.results ?? []).map((r: any) => ({ handle: r.handle, public: !!r.pub, pic: cleanPicture(r.pic) })),
+    following: ing.map((r: any) => ({ handle: r.handle, mutual: !!r.mutual, public: !!r.pub, pic: pics.get(r.handle) ?? null })),
+    followers: ers.map((r: any) => ({ handle: r.handle, public: !!r.pub, pic: pics.get(r.handle) ?? null })),
   }, request, env);
 }
 

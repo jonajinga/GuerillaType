@@ -703,8 +703,9 @@ mounted.add(card);
       tag.textContent = "Friend";
       what.append(tag);
     }
-    /* The picture, sent only while their profile is public (A10). */
-    li.append(discNode(handle, "", pub ? pic : ""), what);
+    /* The picture: a friend's always, anyone else's only while their
+       public page is on (release 41b; the account service decides). */
+    li.append(discNode(handle, "", pic), what);
     const [label, action, fn] = button;
     const b = document.createElement("button");
     b.type = "button";
@@ -722,7 +723,7 @@ mounted.add(card);
       m.setAttribute("aria-label", `More for ${handle}`);
       m.setAttribute("aria-haspopup", "dialog");
       m.innerHTML = icon("ellipsis");
-      m.addEventListener("click", () => openMore(handle, mutual));
+      m.addEventListener("click", () => openMore(handle, mutual, pic));
       li.append(m);
     }
     return li;
@@ -737,7 +738,7 @@ mounted.add(card);
   /* Behind the three dots: Block, and Report (the contact form). One
      dialog serves every row, so it is told whose it is as it opens. */
   let moreFor = "";
-  function openMore(handle, mutual = false) {
+  function openMore(handle, mutual = false, pic = "") {
     if (!fr.more) return;
     moreFor = handle;
     /* Duel (release 35, R8) is for a friend, a follow returned. */
@@ -750,7 +751,7 @@ mounted.add(card);
     const partner = fr.more.querySelector('[data-action="partner"]');
     if (partner) partner.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
-    fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
+    fillDisc(fr.more.querySelector("[data-person-disc]"), handle, pic);
     fr.more.showModal();
   }
   if (fr.more) listen(fr.more.querySelector('[data-action="block"]'), "click", async () => {

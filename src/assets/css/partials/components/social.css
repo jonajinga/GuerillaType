@@ -83,6 +83,8 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
 .disc[data-tone="1"]{background:var(--fg-1);color:var(--bg-0)}
 .disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
 .disc--big{width:56px;height:56px;font-size:var(--fs-600)}
+/* A friend beside a line of text (release 41b): the study partner on You. */
+.disc--small{width:24px;height:24px;font-size:.75rem;vertical-align:middle;margin-right:var(--space-2)}
 .disc--huge{width:72px;height:72px;font-size:var(--fs-700)}
 /* A picture in the disc (release 38; social/person.js): the mark, whose
    ink and paper are the theme's (only the bandana keeps its color), or a
@@ -118,6 +120,10 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
+.you-head[hidden]{display:none}
+/* The picture in the head is the way to change it: a link of the disc's
+   size, 56 px, with the site's focus ring. */
+.you-head__pic{flex:none;display:inline-grid;border-radius:50%;min-width:44px;min-height:44px;text-decoration:none}
 .you-head__text{min-width:0}
 .you-head__handle{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
 .you-head__sub{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
@@ -147,6 +153,8 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .race-tell__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 /* Whose run it is, on a watched run (/r/). */
 .run-by{margin:var(--space-3) 0 var(--space-4)}
+/* The sharer's picture on /r/ with no handle beside it (release 41b). */
+.results__pic{display:grid;margin:0 0 var(--space-3)}
 
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}

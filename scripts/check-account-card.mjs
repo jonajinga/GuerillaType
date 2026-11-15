@@ -125,7 +125,9 @@ if (!API) {
     const html = await fetchText(p);
     chk(html.length > 500, `${p} was fetched`, `${html.length} bytes`);
     chk(!/gt-api/i.test(html), `${p} carries no API tag`);
-    chk(!/account-card|data-account-line|data-account-root|data-you-head|signin-google|account-panel|you-boot/i.test(html), `${p} carries no account markup`);
+    /* The You page's head is in both builds since release 41b (41b.4):
+       your picture, level and streak, from this browser alone. */
+    chk(!/account-card|data-account-line|data-account-root|signin-google|account-panel|you-boot|you-partner/i.test(html), `${p} carries no account markup`);
   }
   for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/page/", "/groups/"]) {
     chk((await fetch(B + p)).status === 404, `${p} is not built`);

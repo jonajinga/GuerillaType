@@ -29,7 +29,7 @@
 <header class="page-title lc-head">
   <h1 class="page-title__heading"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h1>
   {%- if guide %}
-  <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}, in the guide" data-tip="About {{ about }}, in the guide">{% inlineSvg "info" %}</a></div>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}" data-tip="About {{ about }}">{% inlineSvg "info" %}</a></div>
   {%- endif %}
   {{- caller() if caller }}
 </header>

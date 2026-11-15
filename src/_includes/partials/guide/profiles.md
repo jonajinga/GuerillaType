@@ -12,6 +12,8 @@ Multiple profiles per device. Each profile has its own:
 
 Switch profiles in Settings. The practice page reads from and writes to the active profile.
 
+**Your picture.** You → Your picture: the site's gorilla with a face and a bandana, or a background picture or a book cover. It shows at the top of You and on the You button, in the tab bar on a phone and in the header on a computer, and a run you share carries it.{% if site.accounts.enabled %} Signed in without one, the You button shows the first letter of your handle. Your account keeps your picture, and your friends see it beside your handle wherever they see you. Anyone else sees it only while your public page is on, there and on the leaderboards, and on a run you share.{% endif %}
+
 To move profiles between devices: Export JSON on device A, then Import JSON on device B.{% if site.accounts.enabled %} Or sign in on both, and it stays the same on each (see [Accounts, leaderboards and public profiles](#accounts-leaderboards-and-public-profiles)).{% else %} There is no sync between devices, by design.{% endif %}
 
 ### Backups

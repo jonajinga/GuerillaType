@@ -1,0 +1,159 @@
+/* Your picture on You (release 41b; plans/boards.md, "Accounts keep more,
+   and fewer words about privacy", and the board's 41b.1).
+
+   The You button, in the phone's tab bar ([data-you-tab]) and the
+   computer's header ([data-you-button]), shows your picture; with none,
+   the first letter of your handle while you are signed in; otherwise
+   the plain icon it always showed. The tab bar still says You under it.
+   Both builds: without accounts there is no handle, so it is the picture
+   or the icon.
+
+   It never flashes or moves on load. partials/nav/you-early.njk draws
+   it before the first paint from KEY_YOU_PICTURE, the drawing this file
+   keeps for each profile with a picture, and from the session cache for
+   the letter; this file then checks it against the profile and the session
+   and draws it again only when something changed. The disc is the same
+   box at every state, inside a button whose size never changes.
+
+   It follows a change of picture (social/my-picture.js, PICTURE_EVENT),
+   another profile opened, a sync that brought a new picture, and
+   signing in or out (account.js sends gt:account), in this tab and,
+   through the storage event, in every other.
+
+   Ink and paper follow the viewer's theme; only the bandana keeps its
+   color (the drawing names the theme's custom properties, never a
+   color, so the copy kept here follows a change of theme too). The
+   drawing modules are loaded only when a picture has to be drawn. */
+
+import { getActive } from "../profiles.js";
+import { KEY_YOU_PICTURE, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
+import { readSessionCache } from "../util/session-cache.js";
+
+/* social/my-picture.js's PICTURE_EVENT, named here so this file, which
+   runs on every page, loads no drawing until one is needed. */
+const PICTURE_EVENT = "gt:picture";
+const ACCOUNTS = typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
+
+/* The tone of a handle's letter disc: social/person.js's, and the early
+   script's. */
+const tone = (handle) => {
+  let h = 0;
+  for (const c of String(handle || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 3;
+};
+const letterOf = (handle) => ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
+
+/* The drawings kept, one for each profile with a picture, by the
+   profile's id: { "<profile id>": { id, t, v } }. A handful at most, as
+   a browser holds a handful of profiles. */
+const MAX_KEPT = 8;
+function readAll() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY_YOU_PICTURE) || "null");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch { return {}; }
+}
+function readCache(profile) {
+  const v = profile ? readAll()[profile] : null;
+  return v && typeof v === "object" && typeof v.id === "string" && typeof v.v === "string" ? v : null;
+}
+function writeCache(profile, v) {
+  if (!profile) return;
+  const all = readAll();
+  if (v) {
+    delete all[profile];
+    all[profile] = v;
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - MAX_KEPT))) delete all[k];
+  } else {
+    if (!(profile in all)) return;
+    delete all[profile];
+  }
+  try {
+    if (Object.keys(all).length) localStorage.setItem(KEY_YOU_PICTURE, JSON.stringify(all));
+    else localStorage.removeItem(KEY_YOU_PICTURE);
+  } catch { /* the next page draws it after the first paint, once */ }
+}
+
+/* What the button should show now. */
+function wanted() {
+  const p = getActive();
+  const pic = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : "";
+  const s = ACCOUNTS ? readSessionCache() : null;
+  const handle = (s && s.user && typeof s.user.handle === "string" && s.user.handle) || "";
+  return { profile: (p && p.id) || "", pic, handle };
+}
+
+/* A picture id -> { t, v }: the mark as an SVG, or a background or a
+   cover as the CSS that cuts it to the disc; null when it is not one
+   this build can draw. */
+async function draw(id) {
+  const { parsePicture, markSvg } = await import("../og/picture.js");
+  const p = parsePicture(id);
+  if (!p) return null;
+  if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, size: 28, idSeed: "you-" }) };
+  const { backgroundPictureCss } = await import("./person.js");
+  const css = await backgroundPictureCss(p.id);
+  return css ? { t: "css", v: css } : null;
+}
+
+let run = 0;
+export async function paintYouButton() {
+  const mine = ++run;
+  const w = wanted();
+  const root = document.documentElement;
+  let drawing = null;
+  if (w.pic) {
+    const c = readCache(w.profile);
+    if (c && c.id === w.pic && (c.t === "svg" || c.t === "css")) drawing = c;
+    else {
+      try { drawing = await draw(w.pic); } catch { drawing = null; }
+      if (mine !== run) return;
+      writeCache(w.profile, drawing ? { id: w.pic, t: drawing.t, v: drawing.v } : null);
+    }
+  } else {
+    writeCache(w.profile, null);
+  }
+  const letter = letterOf(w.handle);
+  const key = drawing ? `p:${w.pic}` : letter ? `l:${w.handle}` : "";
+  /* Drawn already, by the early script or a paint before: nothing moves. */
+  if ((root.getAttribute("data-you-key") || "") === key) return;
+  const discs = document.querySelectorAll("[data-you-nav]");
+  discs.forEach((el, i) => {
+    el.removeAttribute("style");
+    el.removeAttribute("data-pic");
+    el.removeAttribute("data-tone");
+    el.textContent = "";
+    if (drawing && drawing.t === "svg") {
+      el.innerHTML = drawing.v.replace(/pic-clip-you-\d+/g, `pic-clip-you-m${i}`);
+      el.setAttribute("data-pic", "mark");
+    } else if (drawing) {
+      el.setAttribute("style", drawing.v);
+      el.setAttribute("data-pic", "bg");
+    } else if (letter) {
+      el.textContent = letter;
+      el.setAttribute("data-tone", String(tone(w.handle)));
+    }
+  });
+  if (key) {
+    root.setAttribute("data-you", drawing ? "pic" : "letter");
+    root.setAttribute("data-you-key", key);
+  } else {
+    root.removeAttribute("data-you");
+    root.removeAttribute("data-you-key");
+  }
+}
+
+let booted = false;
+export function bootYouButton() {
+  if (booted || typeof window === "undefined") return;
+  booted = true;
+  const again = () => { paintYouButton().catch(() => {}); };
+  again();
+  for (const ev of [PICTURE_EVENT, "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
+  window.addEventListener("storage", (e) => {
+    if (e.key === null || e.key === KEY_PROFILES || e.key === KEY_ACTIVE || e.key === "tt:session.v1") again();
+  });
+}
+
+bootYouButton();

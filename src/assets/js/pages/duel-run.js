@@ -9,7 +9,8 @@
 
    The text is a fresh one the account service picked when the duel
    began (a seed for engine/ranked.js on the duel's board), the same for
-   both. Each types it once: the first run typed to the end is sent as
+   both, or, for a duel on a friend's run of a quote (release 41b, Duel
+   on this text), that quote, from its own board. Each types it once: the first run typed to the end is sent as
    its keystroke log, which the service replays to find the numbers it
    keeps (workers/api/src/social/duels.ts). Typing the duel is the
    choice to send it, so the card sends it at once and says so. A run
@@ -89,7 +90,14 @@ export function createDuelRun({ id, stage, hintEl } = {}) {
       else show("This duel has ended", "A duel stays open for 24 hours.", inboxLink);
       return null;
     }
-    text = rankedText(d.board, d.seed);
+    /* A duel on a quote's own board (release 41b, Duel on this text):
+       its text is the frozen quote, loaded first. */
+    if (/^q-/.test(String(d.board || ""))) {
+      const ok = await import("../lb/quote-board.js").then((m) => m.loadQuoteBoards()).catch(() => false);
+      if (!ok) { show("Duel", "The duel's text did not load. Check your connection and try again.", `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`); return null; }
+    }
+    try { text = rankedText(d.board, d.seed); }
+    catch { show("This duel is gone", "Its text is not one this version of the site has.", inboxLink); return null; }
     if (stateRef) stateRef.words = text.split(" ").length;
     panel.hidden = true;
     panel.innerHTML = "";

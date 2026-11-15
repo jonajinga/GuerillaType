@@ -156,7 +156,7 @@ if (!existsSync(join(SITE, "library"))) {
   const listPages = ["library/index.html", ...(existsSync(join(SITE, "library/page")) ? readdirSync(join(SITE, "library/page")).map((n) => `library/page/${n}/index.html`) : [])];
   const rows = listPages.reduce((n, f) => n + (readFileSync(join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length, 0);
   chk(rows === LIVE.length, "and lists that many, over its pages", `${rows} on ${listPages.length} pages`);
-  const guide = (text("guide/index.html").match(/holds (\d+) public-domain books/) || [])[1];
+  const guide = ((text("guide/index.html").match(/holds ([\d,]+) public-domain books/) || [])[1] || "").replace(/,/g, "");
   chk(Number(guide) === LIVE.length, "the guide's count of books is the books on the site", `${guide}`);
   /* The FAQ joined the guide on 8 November 2026; the sentence about the
      longest book is in the guide's part on your texts now. */

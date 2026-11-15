@@ -18,6 +18,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
 import { localDayIso } from "../util/format.js";
 import { $ } from "../util/dom.js";
+import { discNode } from "../social/person.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -44,9 +45,13 @@ export function weekText(secs) {
   return h ? (m ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
 }
 
-function row(label, value) {
+/* A row; with `who`, a person's row with their disc first: a friend's
+   picture always, anyone else's while their public page is on (release
+   41b; the account service sends which). */
+function row(label, value, who) {
   const li = document.createElement("li");
-  li.className = "glist__row";
+  li.className = who ? "glist__row person" : "glist__row";
+  if (who) li.append(discNode(who.handle, "", who.pic));
   const l = document.createElement("span");
   l.className = "glist__label";
   l.textContent = label;
@@ -105,8 +110,8 @@ export function mountGroups() {
     sec.setAttribute("aria-labelledby", h.id);
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
-    for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs)));
-    for (const handle of g.invited || []) ul.append(row(handle, "Invited"));
+    for (const p of g.members || []) ul.append(row(p.me ? `${p.handle} (you)` : p.handle, weekText(p.secs), p));
+    for (const handle of g.invited || []) ul.append(row(handle, "Invited", { handle }));
     const li = document.createElement("li");
     if (g.mine) {
       li.append(button("Invite a friend", () => openInvite(g)));

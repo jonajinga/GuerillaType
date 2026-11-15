@@ -19,6 +19,7 @@ import { PHRASES } from "../social/phrases.js";
 import { setNoticeCount } from "../social/notice-dot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
+import { discNode } from "../social/person.js";
 import { $ } from "../util/dom.js";
 
 let api = null;
@@ -141,7 +142,7 @@ export function mountInbox() {
 
   function row(n) {
     const li = document.createElement("li");
-    li.className = "glist__row inbox__row";
+    li.className = "glist__row inbox__row person";
     li.dataset.kind = n.kind;
     li.dataset.id = n.id;
     if (!n.seen) li.dataset.new = "";
@@ -165,7 +166,9 @@ export function mountInbox() {
       sub.textContent = subText;
       what.append(sub);
     }
-    li.append(what);
+    /* Who sent it: a friend's picture or letter, always (release 41b);
+       Someone, an empty disc. */
+    li.append(discNode(n.from || "", "", n.from ? n.pic : ""), what);
     if (n.kind === "run" && n.data && n.data.q) {
       li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open) {

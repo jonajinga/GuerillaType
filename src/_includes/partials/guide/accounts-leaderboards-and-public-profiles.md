@@ -16,7 +16,9 @@ Never your email, your profile's name or anything you typed. Numbers from your b
 
 A new handle changes the address, and turning the switch off deletes the page at once.
 
-**Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends → People. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
+**Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends → People. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them. Your friends see your picture always, beside your handle.
+
+**A friend's run.** Anyone who opens a run you shared can type it, watch it, and follow you. A friend also finds two more in the run page's More: **Send a phrase**, and, for a run of a quote, **Duel on this text**.
 
 **What friends did.** You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go. Turning one off deletes what it shared.
 
@@ -29,6 +31,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>
+
+A ranked run is a test of a text the server picks. Nothing is sent when it ends: **Submit** sends it, and the server replays your keystrokes before it puts the run on a board.
 
 [Ranked runs](/ranked/), under Compete, lists them in four groups. Time: 15, 30 and 60 seconds, 2, 5 and 10 minutes. Words: 10, 25, 50, 100, 200 and 500 words. Texts: a short, a medium and a long quote, the Daily, the Weekly challenge and the Text of the year. Other: 60 seconds with punctuation and numbers, and 60 seconds of each code word list. Signed in, each row shows your best and your place, and the Daily and Weekly rows say when their boards start again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. Each board on the leaderboards page also has Play beside its name, which begins a run of that test in its language, on your own keyboard layout. When Filters shows another layout's board, the button names the layout the run will use. An account has to be a day old before it can play a ranked run.
 
@@ -74,4 +78,6 @@ Nobody else sees your rating or tier until you turn on Show my rating on [Your p
 
 ### Site totals
 
-The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted. A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
+The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted.
+
+A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.

@@ -143,10 +143,20 @@ export function makeShortLink(longUrl, opts = {}) {
   try { parts = splitRunLink(longUrl, location.origin); } catch { parts = null; }
   if (!parts) return Promise.resolve(null);
   const run = typeof opts.run === "string" && opts.run ? opts.run : null;
-  const found = findShortLink({ run, longUrl }, REUSE_MARGIN_MS);
+  const h = linkHash(longUrl);
+  let found = findShortLink({ run, longUrl }, REUSE_MARGIN_MS);
+  /* The same run can have another link (release 41b): its sharer's name
+     taken out with Share without my name, or put back, or another
+     picture. A short link is handed out again only for the very link it
+     was made from, so a run shared without a name never reuses the copy
+     that names its sharer. A link kept before the hash was stored is
+     found by the run alone, as it always was. */
+  if (found && run) {
+    const rec = readAll().find((l) => l.c === found.code);
+    if (rec && rec.h && rec.h !== h) found = findShortLink({ longUrl }, REUSE_MARGIN_MS);
+  }
   const q = canonicalQuery(parts.query);
   if (!found && (unavailable || !q)) return Promise.resolve(null);
-  const h = linkHash(longUrl);
   if (inflight.has(h)) return inflight.get(h);
 
   const p = (async () => {

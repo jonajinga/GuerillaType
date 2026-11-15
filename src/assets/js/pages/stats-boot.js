@@ -963,6 +963,8 @@ function shareButtonFor(session) {
   btn.setAttribute("data-share", "");
   btn.setAttribute("data-share-kind", "result");
   btn.setAttribute("data-share-surface", "stats");
+  /* A run of your own (release 41b): the sheet may name you. */
+  btn.setAttribute("data-share-own", "1");
   btn.setAttribute("data-share-mode", short.mode || "");
   btn.setAttribute("data-share-title", short.title);
   btn.setAttribute("data-share-text", short.text);
