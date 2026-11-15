@@ -73,8 +73,8 @@ Across all runs, keep the best average speed the person has held for 1, 5, 10, 2
 1. The mode itself: lengths, sources, the quiet view, splits, saving and resuming, wake lock, drawing long texts around the cursor (sections 1, 2 and 6).
 2. The results: speed and accuracy over time, fatigue, keys that tire first, the steadiest stretch (section 3).
 3. The speed-duration curve and endurance records (sections 4 and 8).
-4. Breaks and comfort (section 5).
-5. Training: the stamina plan, intervals, tempo runs, new ladders (section 7).
+4. Breaks and comfort (section 5). Built in release 40 (plans/boards.md, P4 to P7): break reminders, off for everyone until turned on, every 10 or 25 minutes of typing, as a row of the results card, and the stretch screen between runs (engine/breaks.js, pages/break-screen.js).
+5. Training: the stamina plan, intervals, tempo runs, new ladders (section 7). Release 40 (P1 to P3, P9): the rules are built (engine/endurance-training.js, engine/next-letter.js); the Training group on /endurance/, the line under an interval or tempo run's text, and the estimate's line on Learn are not.
 6. Boards, achievements and the social pieces (section 8).
 
 ## Gates
@@ -85,7 +85,7 @@ Across all runs, keep the best average speed the person has held for 1, 5, 10, 2
 
 ## Decisions open
 
-Decided 13 November 2026 (release 25): 1, up to 24 hours and "until I stop"; 2, any pause, since paused time never counts and people typing for hours need breaks for food, sleep and a wash. 3 and 4 are still open.
+Decided 13 November 2026 (release 25): 1, up to 24 hours and "until I stop"; 2, any pause, since paused time never counts and people typing for hours need breaks for food, sleep and a wash. Decided 14 November 2026 (release 40, P4): 4, break reminders always start off. 3 is still open.
 
 1. The longest length offered: 2 hours, or no limit with "until I stop".
 2. How long a pause a run may hold and still count for records (for example, no single pause over 2 minutes).

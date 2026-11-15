@@ -491,7 +491,31 @@ export function cleanProgress(rec, order, nowIso, keep = null) {
     const [n, err, t, ms] = e.map((x) => (Number.isFinite(Number(x)) && Number(x) >= 0 ? Number(x) : 0));
     keys[c] = [Math.min(n, LETTER_CAP), Math.min(err, n), Math.min(t, n), ms];
   }
-  return { open: open.join(""), keys, at: typeof rec.at === "string" ? rec.at : (nowIso || new Date().toISOString()) };
+  const out = { open: open.join(""), keys, at: typeof rec.at === "string" ? rec.at : (nowIso || new Date().toISOString()) };
+  const r = cleanReadings(rec.r);
+  if (r.length) out.r = r;
+  return out;
+}
+
+/* ── Readings, for the next-unlock estimate ─────────────────────────
+   Release 40 (plans/boards.md, P9; engine/next-letter.js): at the end
+   of each lesson, the open letters' lowest confidence, in hundredths,
+   since the last letter opened (oldest first). A record without any
+   has no `r`, so it reads and syncs exactly as before; the whole record
+   travels together (betterProgress), readings and all. */
+export const READINGS_KEPT = 12;
+export function cleanReadings(r) {
+  return (Array.isArray(r) ? r : [])
+    .map((x) => Number(x))
+    .filter((x) => Number.isFinite(x))
+    .map((x) => r2(Math.max(0, Math.min(1, x))))
+    .slice(-READINGS_KEPT);
+}
+/* The open letters' lowest confidence (a letter not yet judged is 0). */
+export function lowestConfidence(rec, order, target) {
+  const open = letterRows(rec, order, target).filter((x) => x.state !== "locked");
+  if (!open.length) return 0;
+  return Math.min(...open.map((x) => (x.conf == null ? 0 : x.conf)));
 }
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -590,7 +614,12 @@ export function applyRun(rec, presses, order, target, nowIso) {
   }
   const at = nowIso || new Date().toISOString();
   const next = { ...rec, keys, at: any ? at : rec.at };
-  return unlockStep(next, order, target, at);
+  /* A lesson with presses leaves one reading; a letter that opens
+     starts the readings again, since the estimate is for the next one. */
+  if (any) next.r = cleanReadings([...cleanReadings(rec && rec.r), lowestConfidence(next, order, target)]);
+  const step = unlockStep(next, order, target, at);
+  if (step.added) delete step.rec.r;
+  return step;
 }
 
 /* Unlock every key of `order` (Settings passes the letters), keeping

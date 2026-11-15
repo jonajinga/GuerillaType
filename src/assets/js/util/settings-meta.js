@@ -65,6 +65,7 @@ export const DEFAULTS = {
   "pref-paceCaretWpm": "60",
   "pref-paceCaretTag": MARKUP,
   "pref-paceRepeat": false,
+  "pref-breakReminder": "off",   // release 40: off for everyone until turned on (plans/boards.md, P4)
   "pref-stopOnError": false,
   "pref-ruleLevel": "standard",   // shown from the rules below, and sets them (pages/settings-typing.js); Reset brings back Standard
   "pref-forgiveErrors": false,
@@ -379,6 +380,7 @@ export const KEYWORDS = {
   "pref-liveStyle": "readout style bar corner",
   "pref-paceCaretTag": "pace caret tag",
   "pref-paceRepeat": "pace caret repeat race ghost",
+  "pref-breakReminder": "break breaks rest stretch stretches pause eyes reminder wrists",
   "pref-smoothLines": "scroll smooth lines slide",
   "pref-highlightWord": "highlight current word next words band ahead",
   "pref-flipColors": "flip invert colors colours",

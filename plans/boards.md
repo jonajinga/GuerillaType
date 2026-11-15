@@ -159,6 +159,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **P8, A.** The training charts are a Training report in Stats.
 - **P9, A.** The next-unlock estimate is given in lessons.
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
+- **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
 ## Other answers of 14 November
 
