@@ -100,6 +100,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 1. A public page shows the curve as up to six short rows, one for each length from 1 to 60 minutes, not as a drawn chart.
 2. A public page shows the best five leaderboard places, best first.
 3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
+4. **Owner, 15 November 2026:** the guide's accounts-on ceiling at 390 rises from 107.3 to 107.5 screens, for the sentence on what a public page shows, and nothing else.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
