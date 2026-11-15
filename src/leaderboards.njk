@@ -23,8 +23,17 @@ pageSlug: leaderboards
   under the handle; the other columns are in the row's sheet. A press on
   a row opens that one sheet: the run's details, then Watch, Follow,
   Report and Block. How ranking works is in the guide, behind the
-  information button. Runs start from the Ranked runs page (/ranked/),
-  not from here: the owner's answer of 14 November dropped Play.
+  information button.
+
+  Play (the owner, 14 November 2026, plans/boards.md): one filled button
+  on the line with the board's name starts a ranked run of the board on
+  screen, its test and language, by the same address the Ranked runs
+  page uses (/practice/?ranked=<board>), always on the person's own
+  keyboard layout setting. When Filters shows another layout's board,
+  it says which layout the run uses ("Play on QWERTY (US)"). Signed out it
+  reads "Sign in to play" and opens sign-in. It shows only once the account service has answered for the
+  board on screen, so a board the deployed service does not have never
+  offers it.
 
   Release 31 (plans/boards.md, L1 to L10, and the owner's layout of 14
   November): the test, the window, the language, the layout and who is
@@ -50,8 +59,13 @@ pageSlug: leaderboards
         <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
         <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" hidden></span></p>
       </div>
-      <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
-      <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+      {#- Play, Filters and the guide's button stay together: beside the
+          name where they fit, on the line under it on a phone. -#}
+      <div class="lb__head-actions">
+        <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
+        <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+        <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+      </div>
     </div>
     {#- The window on screen, with arrows to the one before and after
         (plans/boards.md, L7). All time has none. -#}

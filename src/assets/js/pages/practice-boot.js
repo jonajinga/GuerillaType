@@ -976,15 +976,19 @@ let activeChallenge = null;
    instead of buildText(), runConfig() takes the controller's fixed
    settings, Pause and auto-advance are off, and the results card gets
    the Submit block in place of the word-practice buttons. */
-const rankedParam = params.get("ranked");
+/* A duel (release 35, /practice/?duel=<id>) is driven the same way by
+   pages/duel-run.js: the account service's text, the default settings,
+   and its own block on the results card. */
+const duelParam = params.get("duel");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
   if (rankedTried) return ranked;
   rankedTried = true;
   try {
-    const m = await import("./ranked-run.js");
-    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl });
+    if (duelParam) ranked = (await import("./duel-run.js")).createDuelRun({ id: duelParam, stage, hintEl });
+    else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
     console.warn("[ranked]", err);
@@ -4304,7 +4308,7 @@ function captionParts() {
   const esc = htmlEscape;
   /* A ranked run, once on the surface: one line naming its board
      (plans/quiet.md, section 7, the owner's answer of 14 November). */
-  if (ranked) return [["tt-ranked-caption", esc(`Ranked: ${ranked.label}`)]];
+  if (ranked) return [["tt-ranked-caption", esc(ranked.caption || `Ranked: ${ranked.label}`)]];
   if (state.mode === "letters" && plainTest()) return lettersCaption();
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
@@ -4836,6 +4840,8 @@ function renderResults(r) {
     ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
     list: icon(`<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>`),
     /* Edit, on the card: sliders-horizontal. */
+    /* Send to a friend (release 35): send. */
+    send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
     sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
   };
   /* One badge (the owner's decision of 1 November 2026): a new best for
@@ -4960,6 +4966,11 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed ? "" : menuItem(ICONS.share, "Share", "button", `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"`);
+  /* Send to a friend ("beat my run", release 35, R9): signed in, in a
+     build with accounts, for a run of a public text. It stays hidden
+     until the run's link is built and found to be one (revealSendRun). */
+  const sendBtn = !r.failed && !ranked && document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in")
+    ? menuItem(ICONS.send, "Send to a friend", "button", `id="tt-send-friend" type="button" aria-haspopup="dialog" hidden`) : "";
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
@@ -5047,6 +5058,7 @@ function renderResults(r) {
       <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
       <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
         ${shareBtn}
+        ${sendBtn}
         ${menuItem(ICONS.list, "Details", "button", `id="tt-card-details" type="button" aria-controls="tt-results-details"`)}
         ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
       </div>
@@ -5094,7 +5106,7 @@ function renderResults(r) {
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
-    ${r._endurance ? endurance.cardHtml(r._endurance) : ""}
+    ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
@@ -5185,7 +5197,20 @@ function renderResults(r) {
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
-  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs }).then(() => {
+    /* A run that may be kept for a short link is a run of a public text,
+       the one kind a friend can be sent (lib/og/short-run.js). */
+    const send = document.getElementById("tt-send-friend");
+    const share = document.getElementById("tt-share");
+    if (!send || !share || !share.hasAttribute("data-share-shorten")) return;
+    /* Words in the link come from a 1,000-word list only (the account
+       service checks each word against its list). */
+    try {
+      const u = new URL(share.getAttribute("data-share-url"), location.origin);
+      if (new URLSearchParams(u.hash.slice(1)).has("t") && !/-1k$/.test(u.searchParams.get("lang") || "")) return;
+    } catch { return; }
+    send.hidden = false;
+  });
   if (glarsesOn) {
     resultsEl.dataset.glarses = "true";
     try {
@@ -5334,7 +5359,8 @@ function renderResults(r) {
   });
 }
 
-/* The card's More menu (S8): Share, Details and Edit this card. A menu
+/* The card's More menu (S8): Share, Send to a friend (release 35),
+   Details and Edit this card. A menu
    button like the test bar's More: Enter, Space or a press opens it on
    its first row, the arrows, Home and End move, Escape closes it and
    returns to the button, Tab or a press outside closes it, and a choice
@@ -5399,6 +5425,12 @@ function wireCardMenu() {
         }, 0);
       };
       document.addEventListener("close", onClose, true);
+      return;
+    }
+    if (item.id === "tt-send-friend") {
+      const share = document.getElementById("tt-share");
+      const url = share && share.getAttribute("data-share-url");
+      import("../social/send-run.js").then((m) => m.openSendRun(url, btn)).catch((err) => console.warn("[send]", err));
       return;
     }
     if (item.id !== "tt-card-details") return;
@@ -7627,5 +7659,5 @@ for (const el of quoteStepEls) {
 }
 
 dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape });
-endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), esc: htmlEscape });
+endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 boot();

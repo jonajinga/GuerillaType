@@ -13,6 +13,8 @@ import type { Env } from "../env.js";
    list of who follows whom anywhere public. A block hides the blocked
    person's board entries from the blocker, removes any follow between the
    two either way, and stops either following the other while it stands.
+   Since release 35 it also deletes every notice and duel between them
+   (social/inbox.ts).
    To the blocked person a blocked handle looks like an unknown one. */
 
 const MAX_FOLLOWS = 100;
@@ -115,6 +117,12 @@ export async function block(request: Request, env: Env, ctx: ExecutionContext, h
     env.DB.prepare(`INSERT INTO blocks (user_id, blocked_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(user.id, target, nowIso()),
     env.DB.prepare(`DELETE FROM follows WHERE (user_id = ? AND follows_id = ?) OR (user_id = ? AND follows_id = ?)`)
+      .bind(user.id, target, target, user.id),
+    /* The inbox (release 35): every notice between the two, both ways,
+       and every duel. They are not told. */
+    env.DB.prepare(`DELETE FROM notices WHERE (user_id = ? AND from_id = ?) OR (user_id = ? AND from_id = ?)`)
+      .bind(user.id, target, target, user.id),
+    env.DB.prepare(`DELETE FROM duels WHERE (a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)`)
       .bind(user.id, target, target, user.id),
   ]);
   return json({ ok: true }, request, env);

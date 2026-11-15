@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 import { cleanSummary } from "../src/profile/routes.js";
 import { API, anonHeaders, call, clearAll, putEntry, signIn } from "./social-helpers.js";
+import { periodOf } from "../../../src/assets/js/engine/ranked.js";
 
 beforeEach(clearAll);
 
@@ -184,7 +185,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -241,5 +242,35 @@ describe("public profile: the picture (release 38)", () => {
       .bind(a.u.id, PROFILE, new Date().toISOString()).run();
     const p = await (await call("GET", `/u/${a.u.handle}`, anonHeaders())).json<any>();
     expect(p.pic).toBeNull();
+  });
+});
+
+describe("public profile: the curve and the places (release 36)", () => {
+  it("keeps the curve's six lengths as numbers, only when it is on", () => {
+    const on = cleanSummary({ show: { curve: true }, curve: { "1": 92.34, "5": 80, "10": "fast", "20": -3, "7": 50, "60": 999, note: 1 } });
+    expect(on.show!.curve).toBe(true);
+    expect(on.curve).toEqual({ "1": 92.3, "5": 80, "60": 400 });
+    const off = cleanSummary({ show: { curve: false }, curve: { "1": 92 } });
+    expect(off.curve).toBeUndefined();
+    // A page published before release 36 has neither switch: both off.
+    const old = cleanSummary({ show: { records: true, activity: true }, curve: { "1": 92 } });
+    expect(old.show).toMatchObject({ curve: false, ranks: false });
+    expect(old.curve).toBeUndefined();
+  });
+
+  it("adds the owner's places on the boards only when they chose them", async () => {
+    const me = await signIn(), other = await signIn();
+    const wk = periodOf("week", Date.now())!;
+    await putEntry(me.u.id, "time-30", wk, 70, new Date().toISOString());
+    await putEntry(other.u.id, "time-30", wk, 90, new Date().toISOString());
+    await putEntry(me.u.id, "time-30~dvorak", wk, 70, new Date().toISOString());
+
+    await call("PUT", "/me/public", me.h, { profileId: PROFILE, summary: { show: { records: true } } });
+    const off = await (await call("GET", `/u/${me.u.handle}`, anonHeaders())).json<any>();
+    expect(off.ranks).toBeUndefined();
+
+    await call("PUT", "/me/public", me.h, { profileId: PROFILE, summary: { show: { records: true, ranks: true } } });
+    const on = await (await call("GET", `/u/${me.u.handle}`, anonHeaders())).json<any>();
+    expect(on.ranks.map((e: any) => [e.board, e.period, e.rank, e.total])).toEqual([["time-30", wk, 2, 2]]);
   });
 });

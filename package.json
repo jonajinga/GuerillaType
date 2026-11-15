@@ -77,6 +77,7 @@
     "leaderboards": "node scripts/check-leaderboards.mjs",
     "social": "node scripts/check-social.mjs",
     "pictures": "node scripts/check-pictures.mjs",
+    "inbox": "node scripts/check-inbox.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",

@@ -19,14 +19,18 @@
 .lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 
 /* The board's name or day, how many are on it, and the reset. */
-.lb__head{display:flex;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
-.lb__head-main{position:relative;flex:1 1 auto;min-width:0;min-height:var(--tap-target);display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--radius)}
+.lb__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
+.lb__head-main{position:relative;flex:1 1 12rem;min-width:0;min-height:var(--tap-target);display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--radius)}
 .lb__heading{display:flex;align-items:center;gap:4px;margin:0;max-width:none;font-family:var(--font-sans);font-size:1.125rem;font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
 .lb__sub{margin:0;max-width:none;font-size:var(--fs-150);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .lb__reset::before{content:"\00B7";margin:0 .4em}
 #lb-summary:empty + .lb__reset::before{content:none}
 /* Filters, beside the board's name; the window's name between its
    arrows (L7); near me's way back to the top. */
+/* Play: the board on screen's run, beside its name (the owner, 14
+   November 2026), with Filters and the guide's button. When the three
+   leave the name too little room, they move under it together. */
+.lb__head-actions{display:flex;flex:none;align-items:center;gap:var(--space-1)}
 .lb__filters-open{flex:none;gap:6px}
 .lb__filters-open .icon{width:18px;height:18px}
 .lb__window{display:flex;align-items:center;gap:var(--space-1);margin:var(--space-1) 0 var(--space-2)}

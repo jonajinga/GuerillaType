@@ -21,8 +21,9 @@
     typing it exactly, or by following from a leaderboard row, a public
     profile or a watched run: there is no search and no list of
     anybody's handles to browse. The lists are asked for only signed in.
-    There is no list of what friends did and there are no reactions
-    (P7). Wired by pages/account-panel.js. -#}
+    There is no list of what friends did (P7). Duel, behind a friend's
+    three dots, starts a duel (release 35, R8). Wired by
+    pages/account-panel.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="friends">
   {{ you.title("Friends", "You", "/menu/you/", "friends-help", "How friends work") }}
@@ -73,6 +74,8 @@
     <div class="dialog__body">
       <div class="glist glist--inset">
         <div class="glist__rows">
+          {#- Duel (release 35, R8): a friend only; the script shows it. -#}
+          <button type="button" class="glist__row" data-action="duel" hidden><span class="glist__label">Duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
           <button type="button" class="glist__row" data-action="block"><span class="glist__label">Block</span></button>
           <a class="glist__row" href="/contact/?about=problem" data-action="report"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
         </div>
@@ -83,6 +86,7 @@
   {{ you.help("friends-help", "How friends work", [
     ["Friends", "People you follow who follow you back."],
     ["Leaderboards", "The Friends filter shows you and your friends."],
+    ["Duels", "Behind a friend's three dots. You each type a fresh text the site picks, once, and both see who was faster in the inbox."],
     ["Private", "Nobody is told when you follow or block them. Only you see these lists."],
     ["Handles", "Matched exactly, capitals included."],
     ["Limit", "You can follow 100 people."]

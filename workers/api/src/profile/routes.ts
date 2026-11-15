@@ -4,7 +4,7 @@ import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
 export { PICTURE_RE, cleanPicture } from "../social/common.js";
-import { proofPath } from "../lb/routes.js";
+import { placesFor, proofPath } from "../lb/routes.js";
 import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import type { Env } from "../env.js";
 
@@ -65,12 +65,20 @@ export interface Summary {
   ach?: string[];
   pinned?: string[];
   fav?: { book?: string; layout?: string; lang?: string; mods?: string[] };
+  /* Release 36: the speed-duration curve, the best average speed held
+     for each of the six lengths in minutes (src/assets/js/engine/
+     endurance-analysis.js, CURVE_MINUTES), as the owner's browser
+     worked it out. Leaderboard places need nothing published: the
+     switch alone ("ranks" in `show`) lets GET /u/:handle add them. */
+  curve?: Record<string, number>;
   /* Release 38: the person's picture, an id from the site's own drawings
      and pictures (lib/og/picture.js), never an upload. */
   pic?: string;
 }
-
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites"] as const;
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks"] as const;
+export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
+/* The most boards a profile lists its places on. */
+export const MAX_PLACES = 24;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 const ACH_ID = /^[a-z0-9-]{1,60}$/;
 
@@ -165,6 +173,14 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
       if (Array.isArray(f.mods)) fav.mods = f.mods.filter((m): m is string => typeof m === "string" && /^[A-Za-z0-9]{1,24}$/.test(m)).slice(0, 3);
       out.fav = fav;
     }
+    if (show.curve && isPlainObject(s.curve)) {
+      const curve: Record<string, number> = {};
+      for (const m of CURVE_MINUTES) {
+        const v = num(s.curve[m], 0, 400, false);
+        if (v !== undefined && v > 0) curve[m] = Math.round(v * 10) / 10;
+      }
+      out.curve = curve;
+    }
   }
   const pic = cleanPicture(s.pic);
   if (pic) out.pic = pic;
@@ -253,7 +269,7 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
   return out;
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic }
+/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks? }
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately
@@ -270,6 +286,10 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
   const verified = await verifiedFor(env, row.id, row.handle);
   const badges = badgesFor(env, row.created_at);
+  /* Places on the boards (release 36), only when the owner chose them:
+     the server's own count, like the verified runs, never the
+     browser's. */
+  const ranks = summary.show?.ranks ? (await placesFor(env, row.id, Date.now())).slice(0, MAX_PLACES) : undefined;
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),
@@ -278,5 +298,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     verified,
     badges,
     pic: summary.pic ?? null,
+    ...(ranks ? { ranks } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }

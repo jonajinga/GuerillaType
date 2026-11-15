@@ -469,11 +469,20 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const nowMs = Date.now();
+  const entries = await placesFor(env, user.id, nowMs);
+  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
+}
+
+/* A person's place on every board they entered, in the period each
+   board opens on (above). The Ranked runs page reads it through
+   GET /lb/mine, and a public profile whose owner chose "Show my
+   leaderboard places" through GET /u/:handle (release 36). */
+export async function placesFor(env: Env, userId: string, nowMs: number): Promise<{ board: string; period: string; wpm: number; rank: number; total: number }[]> {
   const periods = [...new Set(["day", "week", "year"].map((w) => periodOf(w, nowMs)!))];
   const { results } = await env.DB.prepare(
     `SELECT board, period, wpm, at FROM lb_entries
       WHERE user_id = ? AND board NOT LIKE '%~%' AND period IN (${periods.map(() => "?").join(", ")})`,
-  ).bind(user.id, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
+  ).bind(userId, ...periods).all<{ board: string; period: string; wpm: number; at: string }>();
   const rows = (results ?? []).filter((r) => {
     const spec = boardSpec(r.board);
     return !!spec && r.period === (spec.windowed ? periodOf("week", nowMs) : periodFor(r.board, nowMs));
@@ -482,11 +491,10 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
     `SELECT SUM(CASE WHEN wpm > ?1 OR (wpm = ?1 AND at < ?2) THEN 1 ELSE 0 END) AS ahead, COUNT(*) AS n
        FROM lb_entries WHERE board = ?3 AND period = ?4`,
   ).bind(r.wpm, r.at, r.board, r.period))) : [];
-  const entries = rows.map((r, i) => ({
+  return rows.map((r, i) => ({
     board: r.board, period: r.period, wpm: r.wpm,
     rank: (counts[i]?.results?.[0]?.ahead ?? 0) + 1, total: counts[i]?.results?.[0]?.n ?? 1,
   }));
-  return json({ now: new Date(nowMs).toISOString(), entries }, request, env, { headers: cacheHeaders(true) });
 }
 
 /* DELETE /lb/me -> { ok, removed } -- remove every entry and proof of

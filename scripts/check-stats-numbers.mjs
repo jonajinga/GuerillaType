@@ -434,8 +434,8 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
   /* The page is a summary and reports since 13 November 2026
      (plans/quiet.md, T1), ten in three groups since release 30
-     (plans/boards.md, S1); its list of reports names them, in order. */
-  chk(h.toc.join(" | ") === "Summary | Progress | Habits | By kind of typing | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements", "the list of reports names the summary and the ten reports, without the hidden print heading", h.toc.join(" | "));
+     (plans/boards.md, S1), eleven with Endurance (release 33); its list of reports names them, in order. */
+  chk(h.toc.join(" | ") === "Summary | Progress | Endurance | Habits | By kind of typing | Keys and fingers | Errors | Letters and words | Runs and bests | Library | Games | Achievements", "the list of reports names the summary and the eleven reports, without the hidden print heading", h.toc.join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "y", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
