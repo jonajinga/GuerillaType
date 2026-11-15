@@ -27,6 +27,7 @@ import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
 import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
+import { guideSection, fillPage as fillGuideSheets, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
@@ -341,6 +342,18 @@ const readPartial = (partial) => {
   return fs.existsSync(full) ? `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n` : "";
 };
 
+/* An icon from src/assets/img/icons/, as the inlineSvg shortcode writes
+   it (see there). */
+function inlineIcon(name) {
+  const file = path.join("src/assets/img/icons", `${name}.svg`);
+  if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);
+  return fs.readFileSync(file, "utf8")
+    .replace(/<!--[\s\S]*?-->\s*/g, "")
+    .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
+    .replace(/\s*\n\s*/g, " ")
+    .trim();
+}
+
 export default function (eleventyConfig) {
   // Passthrough
   eleventyConfig.addPassthroughCopy("src/assets/img");
@@ -648,7 +661,33 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
-  eleventyConfig.on("eleventy.after", async () => {
+  eleventyConfig.on("eleventy.after", async ({ results = [] } = {}) => {
+    /* The information sheets (scripts/lib/guide-sheets.mjs; release
+       41a): every page written with an information button that leads
+       into the guide gets the sheet it opens, made from the opening
+       paragraph of that section of the built guide. First, so the
+       command line's index below reads the pages as they ship. A
+       section that cannot give a sheet its words fails the build. */
+    {
+      const guideOut = results.find((r) => r.url === "/guide/");
+      const guideHtml = guideOut ? guideOut.content : (fs.existsSync("_site/guide/index.html") ? fs.readFileSync("_site/guide/index.html", "utf8") : "");
+      const sections = new Map();
+      const section = (id) => {
+        if (!sections.has(id)) sections.set(id, guideHtml ? guideSection(guideHtml, id) : { problem: "the guide was not built" });
+        return sections.get(id);
+      };
+      const chevron = inlineIcon("chevron-right");
+      const problems = new Map();   // the words -> the pages
+      let pages = 0;
+      for (const r of results) {
+        if (!r.outputPath || !String(r.outputPath).endsWith(".html") || typeof r.content !== "string" || !r.content.includes("info-btn")) continue;
+        const out = fillGuideSheets(r.content, r.url, section, chevron);
+        for (const p of out.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
+        if (out.made.length) { fs.writeFileSync(r.outputPath, out.html); r.content = out.html; pages++; }
+      }
+      if (problems.size) throw new Error(`[11ty:info-sheets] ${problems.size} section${problems.size === 1 ? "" : "s"} of the guide cannot give an information button its sheet:\n  ${[...problems].map(([p, urls]) => `${p} (${urls.length === 1 ? urls[0] : `${urls.length} pages, such as ${urls[0]}`})`).join("\n  ")}`);
+      if (pages) console.log(`[11ty:info-sheets] sheets on ${pages} pages, from ${sections.size} sections of the guide`);
+    }
     try {
       const dir = path.resolve("_site/assets/css");
       fs.mkdirSync(dir, { recursive: true });
@@ -1108,14 +1147,21 @@ export default function (eleventyConfig) {
     if (!FACES.some((f) => f.id === face)) throw new Error(`mascot: there is no face named "${face}" (lib/og/picture.js FACES)`);
     return `<span class="mascot" data-mascot="${face}">${mascotSvg(face, { size })}</span>`;
   });
-  eleventyConfig.addShortcode("inlineSvg", (name) => {
-    const file = path.join("src/assets/img/icons", `${name}.svg`);
-    if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);
-    return fs.readFileSync(file, "utf8")
-      .replace(/<!--[\s\S]*?-->\s*/g, "")
-      .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
-      .replace(/\s*\n\s*/g, " ")
-      .trim();
+  eleventyConfig.addShortcode("inlineSvg", (name) => inlineIcon(name));
+  /* An information sheet a page writes itself, around words of its own
+     (the You pages' terms, a word list's About), in the markup of the
+     sheets the build gives every other information button
+     (scripts/lib/guide-sheets.mjs, sheet()):
+
+       {% infoSheet "account-help", "About accounts", "accounts-leaderboards-and-public-profiles" %}
+         <dl class="you-help"> ... </dl>
+       {% endinfoSheet %}
+
+     The button that opens it is a link to the same section of the guide
+     with data-opens="account-help". */
+  eleventyConfig.addPairedShortcode("infoSheet", (body, id, title, guide) => {
+    if (!id || !title || !guide) throw new Error(`infoSheet: give it an id, a title and a section of the guide (got ${JSON.stringify([id, title, guide])})`);
+    return guideSheet({ id, guide, title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
   });
   /* The same drawing as a <symbol>, for a template that shows one icon
      many times (the theme grid's star, once per theme): the path is

@@ -28,6 +28,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On a run someone shared, the handle links to their public page only when that page is there. A friend of the person named sees Your friend, and in More, Send a phrase and, for a run of a quote, Duel on this text, a duel on that very quote.
 - Friends see your picture always, not only while your public page is on: on People, in the friends feed, the inbox, groups, books together, duels, and on the study partner's line. Nobody blocked either way sees it; anyone else sees it only while your public page is on, and on a run you share. The account keeps your picture's id, never a file; the privacy page and the guide say so. Needs the account service's migration 0020 and its deploy.
 
+## Release 41a, part 1: help in place (2026-11-15)
+
+- Every information button now opens a sheet on the page you are on, instead of taking you to the guide: a sheet from the bottom on a phone, a box in the middle on a wider screen. It holds the opening paragraph of that part of the guide, More in the guide, and Close.
+- More in the guide opens the guide at that part, in the same tab, and Back brings you to the page again. With scripts off, the button still goes to the guide.
+- The You pages, a public page and a word list's About use the same sheet, with More in the guide added.
+- In the guide, each part an information button opens now starts with a short paragraph that sums it up. Sound, While you type, Look, Reading, Keyboard, After a run, Accessibility, Profile and data, Restart keys, Ranked runs and How a long run is read have a new one; elsewhere a long first paragraph is split.
+- Two Settings groups open the right part of the guide: Your own theme opens Look, and Easier to read opens Accessibility. Several reports of Stats pointed at an old address of their part of the guide; they point at the part itself.
+
+## Fix: a race compares every word (2026-11-15)
+
+- After Type this test on a shared run or a leaderboard entry, "Where each of you was faster" counts every word you both finished. It used to stop at your first mistake left uncorrected, so a 50-word race could compare only the first dozen words.
+
 ## Fix: invitations and asks reach the inbox (2026-11-15)
 
 - When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.

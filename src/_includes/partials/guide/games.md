@@ -1,6 +1,8 @@
 <h2 id="typing-games">Games</h2>
 
-The [games page](/games/) holds the site's four typing games. It is in the Learn menu, with the lessons, drills, and challenges. Each game is a list of its modes: press a mode to play it, and your personal best for that mode shows beside it. Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens how to play, below.
+The [games page](/games/) holds the site's four typing games, in the Learn menu with the lessons, drills, and challenges. Each game is a list of its modes: press a mode to play it, and your personal best for that mode shows beside it.
+
+Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens the first paragraph of how to play, which is told in full below.
 
 <details class="article-more"><summary>How the games count</summary>
 

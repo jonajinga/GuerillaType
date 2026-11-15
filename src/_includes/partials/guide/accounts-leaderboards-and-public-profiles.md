@@ -32,6 +32,8 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 <details class="article-more"><summary>The rules</summary>
 
+A ranked run is a test of a text the server picks. Nothing is sent when it ends: **Submit** sends it, and the server replays your keystrokes before it puts the run on a board.
+
 [Ranked runs](/ranked/), under Compete, lists them in four groups. Time: 15, 30 and 60 seconds, 2, 5 and 10 minutes. Words: 10, 25, 50, 100, 200 and 500 words. Texts: a short, a medium and a long quote, the Daily, the Weekly challenge and the Text of the year. Other: 60 seconds with punctuation and numbers, and 60 seconds of each code word list. Signed in, each row shows your best and your place, and the Daily and Weekly rows say when their boards start again. Press a row and the run begins: the server picks the text, and the run uses the default settings, whatever yours are. Each board on the leaderboards page also has Play beside its name, which begins a run of that test in its language, on your own keyboard layout. When Filters shows another layout's board, the button names the layout the run will use. An account has to be a day old before it can play a ranked run.
 
 A time or word run gets fresh words on every run, drawn by the server from the language's list. Every run but the quotes, the Weekly challenge, the code and the text of the year is typed in the language last chosen in the leaderboards' Filters. A quote run gets a quote of its length, chosen by the server each time. The Daily is the same text for everyone that day, the Weekly challenge the same passage from a book of the library for everyone that week, and the text of the year one text all year. Days and weeks are UTC, and weeks start on Monday.
@@ -76,4 +78,6 @@ Nobody else sees your rating or tier until you turn on Show my rating on [Your p
 
 ### Site totals
 
-The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted. A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
+The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted.
+
+A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.

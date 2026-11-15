@@ -271,7 +271,10 @@ export class GhostTest {
     /* The settings that change what a key MEANS, as this engine runs
        them: the viewer's, read the way the practice page reads them. */
     this.viewerPrefs = {
-      stopOnError: cfg.stopOnError === "letter" || settings.freedom === false ? "letter" : "off",
+      stopOnError: cfg.stopOnError === "letter" || settings.freedom === false ? "letter" : cfg.stopOnError === "word" ? "word" : "off",
+      /* Not in a link's mask, but the comparison replays the viewer's
+         own run, so it needs every setting that run was typed with. */
+      deleteOnError: cfg.deleteOnError,
       spaceSkipsWords: !!prefs.spaceSkipsWords,
       forgiveErrors: !!prefs.forgiveErrors,
       ignoreCapitalization: !!prefs.ignoreCapitalization,

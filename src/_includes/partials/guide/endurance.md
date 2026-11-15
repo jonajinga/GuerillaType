@@ -20,6 +20,8 @@ Your endurance best for each length is set by a run typed to its end, breaks and
 
 <details class="article-more" id="endurance-analysis"><summary>How a long run is read</summary>
 
+The results card of a long run shows how far your speed fell or rose from the run's first quarter to its last, and the run's own page shows it minute by minute. Stats' **Endurance** report draws your best speed held for each length.
+
 The card shows **fatigue**: how much your speed fell from the first quarter of the run's minutes to the last, or rose, a second wind. In a run under 10 minutes, a last minute not typed in full is left out. Each minute is a bar; past an hour a bar holds 5, 15, 30 or 60 minutes, so there are never more than 60. **This run in full** opens the run's own page, and so does the run in History and in Stats, under Endurance. It shows:
 
 - **Steadiest:** the longest stretch of minutes within 5% of your average speed, drawn solid.
