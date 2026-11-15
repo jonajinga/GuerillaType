@@ -101,6 +101,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 2. A public page shows the best five leaderboard places, best first.
 3. Rank over time comes later, in a small release of its own: a daily record of places for the profiles that show them, kept for a year, with its own migration.
 4. **Owner, 15 November 2026:** the guide's accounts-on ceiling at 390 rises from 107.3 to 107.5 screens, for the sentence on what a public page shows, and nothing else.
+5. **Owner, 15 November 2026, on rank over time (branch `task/sweep-r36b`):** each row of Best place over time names the board briefly after the place, by the name the places list uses ("Week of November 9, 2026: 3rd of 41, 60-second test"); at most six rows, by week while the record is six weeks old or less and by month after that; Remove my entries deletes the record with the entries; and the guide gets no line for it.
 
 ## Release 37, Leaderboards at scale (https://claude.ai/artifact/1vcTT3UfoPy7L4xsUGKv9b)
 
