@@ -326,3 +326,33 @@ How it was built, where the owner did not decide:
 ### Calm raises for release 41e
 
 Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.
+
+## Release 46, Messages kept on the site (https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr)
+
+The tier 7 board (releases 46 to 50). The owner took every recommendation on 15 November 2026. Decided before the questions: the owner hears of each new message at once; a closed thread is kept 180 days, and a signed-out thread 180 days without a visit; a spam challenge from the start, beside the hidden field, the daily limits and the rate rule. From the plan and the site's rules: the email field goes; signed out, the browser keeps a private key and offers a private link; Messages is a row on You, after Inbox; deleting a thread asks you to type delete, as every delete does.
+
+- 46.1 A: after Send, the contact page says Sent, gives the reference, and offers Open the message and Copy private link, at the one moment the link matters.
+- 46.2 A: a thread holds six messages, the first and five more between the two; then it asks for a new message.
+- 46.3 A: the reference is M- and four random digits, such as M-4821, so it tells nobody how many messages arrive.
+- 46.4 A: the sender sees Sent, Answered and Closed; the desk says Open, Answered and Closed.
+- 46.5 A: the desk is at /desk/, never linked, not in the sitemap, marked noindex; the service refuses everyone but the owner, so the address need not be secret.
+- 46.6 A: the name field goes too; a review and a note keep The name to show.
+- 46.7 A: the spam challenge is Cloudflare's invisible check (Turnstile), which most people never see, named on the privacy page.
+- 46.8 A: the owner's alert mail holds the kind, the reference and a link to the desk, never the words.
+- 46.9 A: five messages a day for each account and each browser.
+- 46.10 A: the reviews page and the thanks wall read what the owner publishes when they open, and the build keeps a copy; a build that cannot reach the service carries on.
+
+How it was built, where the board did not decide (16 November 2026, `task/46-messages`):
+
+- The message keeps the form's own fields, by the names the form sends (src/assets/js/messages/fields.js), and the topic is the form's nine choices, so the desk filters by them.
+- The owner is told of each answer in a thread too, the same way, since it is a new message to read. Alerts have their own allowance of 10 a day (`ALERT_DAILY_LIMIT`), apart from the 90 sign-in mails, so a flood of messages cannot stop sign-in; past it the messages are kept and only the alerts stop.
+- An answer from the sender is one of the day's five. A closed thread takes no answer from either side.
+- Deleting a thread, by the sender or on the desk, takes down what was published from it. A thread the sweep deletes after 180 days leaves its published review or note in place.
+- A browser is counted for the five a day under the SHA-256 of a random number it keeps (`gt:browser`), for two days. Nothing about the browser is kept with a message.
+- A reply puts one notice in a signed-in sender's inbox, which the next reply replaces; it needs no switch.
+- Signed out, the desk offers the account service's own sign-in (Google and GitHub), since the live site may be built without accounts; signed in with another account, it gives that account's number, which is what `OWNER_ACCOUNT` holds.
+- Until the owner confirms the new route, a message the service cannot take (it cannot be reached, is not deployed, or has no Turnstile secret yet) goes to the old form service, without a reference.
+
+### Calm and menu raises for release 46
+
+Under the owner's rule, by exactly what the release's own content measures. The menu caps (check-menu-coverage G), raised in the release's commit by the Messages row: all panels 43 to 44 without accounts and 54 to 55 with them; You's panel 11 to 12 with accounts on. New pages and a sheet, with ceilings from their first measure: /you/messages/, /desk/, and How messages are kept (open-messages-help). Pages whose ceilings the release raises, to be measured against main in each build and written here: /contact/ (the Sent state's words come only after Send; the form loses the name and email fields), /privacy/ (the Messages section), /guide/ (the contact paragraph), /menu/you/ (the Messages row), the header's You panel at 1440, /you/inbox/ with accounts on (the Replies line in its help), /reviews/ and /thanks-wall/.

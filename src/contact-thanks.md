@@ -11,12 +11,12 @@ cta:
     - { label: "Library", url: "/library/" }
 ---
 
-Got it. I'll read it, and if a reply is in order, expect it within a few days.
+Got it. I'll read it.
 
 ## What happens next
 
-If your message is a bug report, I'll triage it and either fix it or write back with what I found.
+If your message is a bug report, I'll look into it and fix what I can.
 
-If it's a feature request, I'll consider it against the "free, no account needed, runs in the browser" framing and reply with whether it fits.
+If it's a feature request, I'll weigh it against what the site is: free, with no account needed, running in the browser.
 
 If it's just hello: thank you, and welcome.

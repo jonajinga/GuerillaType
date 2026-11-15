@@ -102,6 +102,9 @@ export function noticeText(n, titles) {
         : `Open until ${untilText(n.endsAt)}`;
       return [`${n.from ? `${n.from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
     }
+    case "message":
+      /* My reply to a message you sent (release 46): one notice a thread. */
+      return [`A reply to your message ${d.ref || ""}.`, day];
     default:
       return ["", day];
   }
@@ -191,6 +194,8 @@ export function mountInbox() {
       li.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
       li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
+    } else if (n.kind === "message" && n.message) {
+      li.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (n.canReply) {

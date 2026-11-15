@@ -1,4 +1,6 @@
-/* The ONLY place in the client that talks to the account API.
+/* The ONLY place in the client that talks to the account API, apart
+   from messages/api.js (release 46), the small door messages use in
+   both builds, since a message needs no account.
 
    The project has never had scattered fetch calls and should not start
    now: one chokepoint means one place that knows about credentials, one

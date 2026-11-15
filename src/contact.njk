@@ -18,14 +18,26 @@ pageSlug: contact
   question, and
   sending in place with the answer on this page.
 
+  Release 46 (plans/board.md and plans/boards.md, "Release 46"): the
+  form sends to the account service in both builds, which keeps the
+  message for its sender and the owner (src/assets/js/messages/). The
+  page then says Sent, gives the reference, and offers Open the message
+  and, signed out, Copy private link (46.1). The email and name fields
+  are gone (46.6); a review or a note keeps The name to show. Until the
+  owner confirms that messages reach the desk, the old form service
+  stays the fallback for a service that cannot be reached, and the
+  form's action and hidden fields are its. The spam challenge is
+  Cloudflare Turnstile, shown only to someone it is unsure of (46.7),
+  when the build has its site key.
+
   Field names are the ones the old forms sent, so the messages read the
-  same in the inbox.
+  same in the inbox; src/assets/js/messages/fields.js lists them.
 #}
 <header class="page-title contact__head">
-  <h1 class="page-title__heading">Get in touch</h1>
+  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Get in touch</h1>
 </header>
 
-<form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate>
+<form id="contact-form" class="contact" action="{{ web3forms.endpoint }}" method="POST" novalidate data-messages-api="{{ site.accounts.api }}"{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
   <input type="hidden" name="access_key" value="{{ web3forms.accessKey }}">
   <input type="hidden" name="subject" value="[GuerillaType] Message" data-subject>
   <input type="hidden" name="from_name" value="guerillatype.com">
@@ -256,14 +268,25 @@ pageSlug: contact
 
   {# ---- For every choice ---- #}
   <div class="contact__common">
-    <div class="contact__pair">
-      <div class="field"><label for="c-name">Your name <span class="field__opt">Optional</span></label><input type="text" id="c-name" name="name" maxlength="120" autocomplete="name"></div>
-      <div class="field"><label for="c-email">Your email <span class="field__opt">Optional</span></label><input type="email" id="c-email" name="email" maxlength="200" autocomplete="email"><span class="field__hint">Only if you want a reply.</span></div>
-    </div>
+    {#- Turnstile draws here only for someone it is unsure of. -#}
+    <div class="contact__challenge" id="contact-challenge"></div>
     <button type="submit" class="btn btn--primary contact__send">Send</button>
     <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
     <p class="contact__privacy">Nothing you send is published unless you say so.</p>
   </div>
 </form>
+
+{#- After Send (46.1 A): the reference, where the reply will be, and the
+    message's private link while it lives only in this browser.
+    pages/contact-boot.js fills it in and shows it in place of the form. -#}
+<section class="contact-sent" id="contact-sent" aria-labelledby="contact-title" hidden>
+  <p id="contact-sent-ref"></p>
+  <p class="contact-sent__note" id="contact-sent-note" hidden>Clearing this browser loses it, unless you keep its private link.</p>
+  <div class="contact-sent__actions">
+    <a class="btn btn--primary" id="contact-sent-open" href="/you/messages/">Open the message</a>
+    <button type="button" class="btn" id="contact-sent-copy" hidden>{% inlineSvg "copy" %}<span>Copy private link</span></button>
+  </div>
+  <p class="contact__status" id="contact-sent-status" role="status"></p>
+</section>
 
 <script type="module" src="/assets/js/pages/contact-boot.js?v={{ cssVersion }}"></script>

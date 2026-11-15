@@ -4,26 +4,26 @@ title: "Thanks wall"
 description: "Notes from typists who took the time to say thank you."
 permalink: /thanks-wall/
 ---
-
-<div class="article-body" style="max-width:920px;margin:var(--space-5) auto;padding:0 var(--space-4)">
+{#- The notes of thanks the owner published from the desk (release 46,
+    46.10 A): the build's copy (src/_data/published.js), then the latest,
+    asked for when the page opens (pages/walls-boot.js). -#}
+<div class="article-body" style="max-width:920px;margin:var(--space-5) auto;padding:0 var(--space-4)" data-messages-api="{{ site.accounts.api }}">
   {#- One sentence and one button (plans/quiet.md, section 7, stream G). -#}
   <header class="page-title">
     <h1 class="page-title__heading">Thanks wall</h1>
-    <p class="page-title__lede">Notes of thanks are published here only with their writers' permission{% if thanks_notes.length == 0 %}, and there are none yet{% endif %}.</p>
+    <p class="page-title__lede">Notes of thanks are published here only with their writers' permission<span data-published-none{% if published.thanks.length %} hidden{% endif %}>, and there are none yet</span>.</p>
   </header>
   <p class="walls__cta" style="margin:0 0 var(--space-6)"><a class="btn btn--primary" href="/contact/?about=thanks">Say thank you</a></p>
 
-  {% if thanks_notes.length > 0 %}
-  <div class="thanks-wall">
-    {% for n in thanks_notes %}
+  <div class="thanks-wall" data-published="thanks">
+    {%- for n in published.thanks %}
     <article class="thanks-card">
       <p>{{ n.body }}</p>
       <p class="thanks-card__byline">
-        -- <strong>{{ n.name or "Anonymous" }}</strong>
-        {% if n.date %} · <span>{{ n.date | readableDate }}</span>{% endif %}
+        <strong>{{ n.name or "Anonymous" }}</strong> · <span>{{ n.at | readableDate }}</span>
       </p>
     </article>
-    {% endfor %}
+    {%- endfor %}
   </div>
-  {% endif %}
 </div>
+<script type="module" src="/assets/js/pages/walls-boot.js?v={{ cssVersion }}"></script>

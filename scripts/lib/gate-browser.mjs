@@ -34,6 +34,16 @@ export const THIRD_PARTY_HOSTS = new Set([
   "api-gateway.umami.dev",
   "fonts.bunny.net",
   "static.cloudflareinsights.com",
+  /* The account service's real address (release 46). A build without
+     accounts still names it for messages: the reviews page and the
+     thanks wall ask it for what is published when they open, and the
+     contact form sends to it. No gate may reach the real service; a
+     gate that drives messages routes it itself, and the accounts-on
+     build names a local Worker instead. */
+  "api.guerillatype.com",
+  /* The contact form's spam challenge (Cloudflare Turnstile), loaded
+     only when the build has a site key. */
+  "challenges.cloudflare.com",
 ]);
 
 const LIVE = process.env.GT_GATE_THIRD_PARTY === "live";

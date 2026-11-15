@@ -89,6 +89,22 @@ When you search Wikipedia here, open today's featured article or open an article
 
 </details>
 
+<h2 id="messages">Messages</h2>
+
+<details class="article-more"><summary>What a message keeps, and for how long</summary>
+
+**What is kept.** A message you send from the [contact page](/contact/) is kept by this site's account service exactly as you wrote it, with a reference such as M-4821, the time, whether it is open, answered or closed, and the replies in its thread. Only you and I can read it. No IP address and nothing about your browser is kept with it. {% if site.accounts.enabled %}Signed in, it is kept with your account. Signed out, this{% else %}This{% endif %} browser keeps a private key for each message, in `localStorage` under `gt:messages`, and the service keeps only a hash of the key. A message's private link carries its key after the `#`.
+
+**How long.** {% if site.accounts.enabled %}A closed message is deleted 180 days after it closes, and one sent signed out 180 days after it was last opened.{% else %}A message is deleted 180 days after it closes, or 180 days after it was last opened, whichever comes first.{% endif %} Delete, under its More, deletes it at once, with its replies and anything published from it{% if site.accounts.enabled %}, and Delete account deletes every one{% endif %}.
+
+**Spam.** Cloudflare Turnstile checks that a person is sending; it runs in your browser while you use the form, and most people never see it. To allow five messages a day, the service counts each day's messages from this browser under a hash of a random number the browser keeps (`gt:browser`){% if site.accounts.enabled %}, and signed in, your account's{% endif %}, and deletes each day's count after two days.
+
+**Reviews and notes of thanks.** One is published only if you tick the box that allows it, and only after I have read it: its words and the name you gave, nothing else.
+
+**My alert.** When a message arrives, the service tells me its topic and its reference, never its words.
+
+</details>
+
 ## Optional aggregate analytics, currently active
 
 <details class="article-more"><summary>What is counted, and what is not</summary>
@@ -178,6 +194,7 @@ A public profile is off unless you turn it on, under You → Your public page. N
 - A run from a friend. A friend presses Send to a friend in a results card's More, and the run's link, with its numbers and keystroke log, is kept in your inbox so you can race it. Only a run of the site's texts, or of a language's 1,000 most common words, can be sent; a run of your own text never can.
 - A reaction or a phrase. A friend reacts to a race or a duel with a phrase from the site's list, or sends you one from behind your handle's three dots on their People page or from the More of a run of yours they opened. It keeps which phrase, the two accounts and the time.
 - An invitation or an ask. A friend invites you to a group, asks you to be study partners, or asks you to type a book together, and a notice says so and links to the page where you answer. It keeps the two accounts, the group's name or the book, and the time, and it shows only while the ask stands.
+- A reply. When I reply to a message you sent signed in, a notice says so and opens it. It keeps the message's reference and the time, and shows only while the message is there.
 
 Duels, runs from friends, reactions and phrases are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them. Invitations and asks have no switch: only friends can send them, and each waits on its own page whether or not you read the notice. Opening the inbox marks every notice there as seen. Your browser keeps a copy of the notices the inbox last showed you, so the page opens with them; signing out deletes it. One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day; a count of how many it sent each day is kept for two days. Block deletes every notice and duel between you and the person blocked, both ways, and nothing more reaches you from them while the block stands.
 
