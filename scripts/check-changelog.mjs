@@ -251,7 +251,8 @@ else {
   chk(JSON.stringify(rows.map((r) => r.id)) === JSON.stringify(expected.map((e) => e.slug)), "newest first, each with its file's name as its id",
     rows.map((r) => r.id).slice(0, 4).join(", "));
   chk(rows.every((r, i) => !i || r.date <= rows[i - 1].date), "the dates never rise down the page");
-  chk(/<link\b[^>]*rel="?alternate"?[^>]*type="?application\/rss\+xml"?[^>]*href="?[^"\s>]*\/changelog\/feed\.xml"?/.test(html), "the page's head links its feed");
+  /* The minifier may write a tag's attributes in any order. */
+  chk([...html.matchAll(/<link\b[^>]*>/g)].some(([t]) => /\brel="?alternate\b/.test(t) && /\btype="?application\/rss\+xml\b/.test(t) && /\bhref="?[^"\s>]*\/changelog\/feed\.xml\b/.test(t)), "the page's head links its feed");
   chk(/<footer\b[\s\S]*?href="?\/changelog\/"?[\s\S]*?<\/footer>/.test(html), "the footer links the page");
   const guide = existsSync(join(SITE, "guide", "index.html")) ? readFileSync(join(SITE, "guide", "index.html"), "utf8") : "";
   chk(/<main\b[\s\S]*href="?\/changelog\/"?[\s\S]*<\/main>/.test(guide), "the guide links the page in its own words");
