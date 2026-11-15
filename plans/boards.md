@@ -220,3 +220,20 @@ Decided after the agents' advice (owner, 15 November: "I'll take all of your rec
 - On a run someone opens: everyone can race it, watch it and follow; a duel and a phrase are for mutual friends only, as now, since children use the site.
 - Feedback kept in the account is release 46, Messages kept on the site, which already designs it.
 - Order: 41a Help in place, 41b Your picture and your name, 41c Accounts keep more, then release 42.
+
+## Releases 41a to 41c (https://claude.ai/artifact/YRXxtfc9wAJqzbvbncw3RR)
+
+Answered 15 November 2026: every recommendation ("Yeah get it all done").
+
+- **41a.1, A.** The sheet's words are the opening paragraph of the guide section the button points to, written into the page at build. Where an opening is not a good summary, the guide's opening is rewritten.
+- **41a.2, A.** More in the guide opens the guide at that section in the same tab; Back returns to the page.
+- **41a.3, A.** The privacy page: the at-a-glance list, then each section folded under its heading; every fact and every link into the page stays.
+- **41a.4, A.** One plain fact, under twelve words, only where a person must act or could lose something.
+- **41b.1, A.** The tab bar says You under your picture.
+- **41b.2, A.** Share without my name is a switch on the share sheet, remembered.
+- **41b.3, A.** On a friend's run, Duel on this text and Send a phrase are in the run page's More.
+- **41b.4, A.** Without an account, the You page's head shows your picture, level and streak.
+- **41c.1, A.** Keep on this device only is one switch per profile, on Account.
+- **41c.2, A.** A text past the cap is marked On this device only, and nothing more.
+- **41c.3, A.** A text that grows past the cap stops syncing, is marked so, and its copy in the account is deleted.
+- Your own texts and word lists belong to the account as a whole, as they belong to the browser today, so every profile in the account sees them (the agents' choice, following the browser).
