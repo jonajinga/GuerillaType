@@ -29,7 +29,7 @@ These are the owner's standing decisions.
 - Accounts are optional and lock nothing. Handles are generated, never typed.
 - Nothing is public by default.
 - Never copy code from other typing sites or from any GPL or AGPL source; learn from ideas, write every line fresh.
-- Behind-the-scenes pages (changelog, roadmap, internal stats) stay off the public site.
+- The roadmap and the changelog are public pages. Internal stats, the owner's desk and the owner's notes stay off the public site (owner, 15 November 2026).
 - Every sentence on the site must be true in both builds, with accounts on (`GT_ACCOUNTS=1`) and off.
 - A sentence that a gate pins changes in the same commit as the gate.
 - Icons are Lucide only. No color emoji anywhere. A drawing that shows something, such as a stretch (release 40) or the mascot, is a picture, not an icon, and is allowed (owner, 14 November 2026).

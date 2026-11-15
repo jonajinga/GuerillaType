@@ -98,6 +98,39 @@ The owner's answers of 14 November 2026 (`plans/quiet.md`, section 7): every pag
 40. Endurance training plans and breaks; training progress charts and estimates. **Quiet: board first.** **Board answered 14 November 2026: every recommended choice, and the open questions, in [plans/boards.md](plans/boards.md).** Break reminders are one settings group with labels only and the help in the guide; stretch screens appear between runs, not over the test.
 41. New collections, one per release: plays, letters and diaries, founding documents, myths and fairy tales, recipes, science writing. **Quiet: standard only.** One Collections row on Library's page; each collection's list uses the shared list bar.
 
+
+**Releases 42 to 74 (the owner's order of 15 November 2026).** Specified in [plans/board.md](plans/board.md) (42 and 46 to 50) and [plans/social.md](plans/social.md), section 6 (51 to 74); releases 43 to 45 below. Each is built on its own `task/<name>` branch, in its own chat, and goes to main only after its gates pass in both builds. Each that adds a page, a sheet or a section starts with a design board for the owner. Each adds a public changelog entry (from 42 on) and a `CHANGELOG.md` entry, and a gate that proves its rules, added to `release-check`. Calm: a release may raise a ceiling by exactly what its own approved content measures, each raise recorded in plans/boards.md (owner, 15 November 2026).
+
+### Tier 6: small things every visitor uses
+42. **What's new**, the public changelog at `/changelog/` (S): one Markdown file per release in `src/changelog/`, entries from release 1 on, filters by label and by New, Better and Fixed, an RSS feed, links in the footer and the guide. The `/changelog` redirects go in this release. No account. [plans/board.md](plans/board.md), release 42.
+43. **Pinned** (M): anything a person can start can be pinned (a test as set up, ranked runs, boards, lessons, drills, challenges, games with their mode, dictation, endurance, a book at its place, collections and library lists); one row at the top of the mode sheet (phone) and the mode bar's Options (tablet and computer), the full list under You, then Pinned; the last five started as Recent, after the pins; at most 12 pins; the eight lettered presets become pins and the Presets group in Settings becomes one line. Pins sync; Recent and pins of a person's own texts stay on the device. No account, no server. New gate `check-pinned`.
+44. **Collections of every kind, and sharing them** (S): a collection holds any library item (`{ kind, id }`, a schema raise that moves quote collections over unchanged); Add to collection wherever Add to favorites is; a shared link carries the entries and a generated name, with Save on opening. No account.
+45. **Shared test links** (S): Share this test, beside sharing a run, opens the same setup for one run and leaves the visitor's settings alone; offers Pin; refused for a person's own text or word list. No account.
+
+### Tier 7: messages, the board and the roadmap
+46. **Messages kept on the site** (L): the contact form sends to the account service; a message stays with its sender (under You, then Messages; signed out, by a private key and link); the owner's desk, known by the `OWNER_ACCOUNT` secret; replies, threads with a cap, publishing reviews and thanks from the desk; the email field leaves the form. The owner is told of each new message at once, by mail to the `OWNER_ALERT_TO` secret; a spam challenge from the start (owner, 15 November 2026). Closed threads kept 180 days; a signed-out thread 180 days without visits. The old form service stays as the fallback until the owner confirms the new route works. Migration. [plans/board.md](plans/board.md), release 46.
+47. **The board** (L): Ideas, Problems and Things to type, published by the owner from the desk, with status, labels, the owner's response and updates; never shows a sender; security problems never published. "Ideas and problems" under You, linked from the contact page, the guide and the roadmap (owner, 15 November 2026). Needs 42 and 46.
+48. **Votes, following and merging** (M): one vote per account a day old, counts only; following sends inbox notices; contact-form asks counted apart; merging combines votes once per account. Needs 46, 47 and the inbox.
+49. **A public roadmap** (M): Planned, Building and Live lately, from board posts only; the build keeps the last copy, and a build that cannot reach the service carries on with it. The `/roadmap` redirects go in this release. Needs 42, 47 and 48.
+50. **Similar posts while writing, and the owner's priorities** (M): up to five published posts while someone writes on the contact form; the owner's private sort and notes; optional rough estimates. Needs 47 and 48.
+
+### Tier 8: competing and comparing
+51. **The typical typist** (S): race a ghost at the median speed of everyone who typed a site text, from 10 runs. No account. [plans/social.md](plans/social.md), section 6.
+52. **You are not alone** (S): one line after a personal best, "N others set a personal best today", never under 10. No account.
+53. **Words everyone misses** (M): a weekly drill of the most-missed words of the site's own lists, and a hardest word of the day. No account.
+54. **Most improved** (M): a weekly board of gains over your own past speed, from replayed runs. Account.
+55. **Weekly leagues** (L): boards of about 30 near your speed, moving up and down, with the seasons' tiers as levels. Account; needs release 37's tiers.
+56. **A daily result to share** (M): a picture of the day's run, blocks for clean and missed words, no text and no handle. No account.
+
+### Tier 9: friends and rivals
+57. **Suggest to a friend** (S). 58. **Handicap duels** (S). 59. **A crowd of ghosts** (M). 60. **A rival** (M). 61. **People like you** (M; first finishes release 19's totals from synced profiles). 62. **Shared achievements** (M). All but 59 need an account. [plans/social.md](plans/social.md), section 6.
+
+### Tier 10: events, teams and groups
+63. **A weekly typing hour** (L). 64. **A site-wide book** (L; no account). 65. **Teams by bandana color** (L). 66. **Group reading schedules** (M). 67. **Group against group** (M). 68. **Brackets and relays** (L). 69. **A shared boss** (L). 70. **Family groups** (L; waits for the school features board). [plans/social.md](plans/social.md), section 6.
+
+### Tier 11: last, or after a decision
+71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
+
 The order can change at any time; the owner says which release comes next.
 
 ## 0c. Owner's ideas for later (13 November 2026)
