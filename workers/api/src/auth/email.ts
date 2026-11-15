@@ -171,26 +171,36 @@ async function deliver(env: Env, request: Request, email: string, link: string):
     `<p>It works once and expires in ${LINK_TTL_MINUTES} minutes. ` +
     `If you did not ask for it, you can ignore this message and nothing will happen.</p>`;
 
+  const sent = await sendMail(env, { to: email, subject: "Your GuerillaType sign-in link", text, html, replyTo: env.REPLY_TO });
+  if (!sent) throw new HttpError(502, "email_failed", "The sign-in email could not be sent. Try again shortly.");
+}
+
+/* One mail, through the sign-in mail service (Resend). The one path every
+   mail from this Worker takes: the sign-in links above, and the owner's
+   alert of a new message (messages/routes.ts). False when the provider
+   refused it; the caller decides what that means. */
+export async function sendMail(env: Env, mail: { to: string; subject: string; text: string; html: string; replyTo?: string }): Promise<boolean> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: env.EMAIL_FROM || "GuerillaType <signin@guerillatype.com>",
-      to: [email],
-      subject: "Your GuerillaType sign-in link",
-      text,
-      html,
+      to: [mail.to],
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
       // Set only as a Worker secret, never written in the repository.
-      ...(env.REPLY_TO ? { reply_to: env.REPLY_TO } : {}),
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
     }),
   });
   if (!res.ok) {
     console.error("[guerillatype-api] mail provider refused", res.status);
-    throw new HttpError(502, "email_failed", "The sign-in email could not be sent. Try again shortly.");
+    return false;
   }
+  return true;
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* GET /auth/callback/email?token=  -- the page the emailed link opens.
