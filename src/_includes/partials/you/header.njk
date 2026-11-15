@@ -43,6 +43,10 @@
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{#- With scripts off nothing writes the head, and an empty disc would be a
+    second, nameless way to the picture page above Your picture: it
+    stays hidden (check-menu-coverage, J). -#}
+<noscript><style>.you-head{display:none}</style></noscript>
 {% if not site.accounts.enabled %}{{ pictureRow | safe }}{% endif %}
 {% if site.accounts.enabled %}
 {#- Your study partner (release 39, F9): one line, written by
