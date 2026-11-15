@@ -165,6 +165,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 ## Release 41, plays (owner, 15 November 2026)
 
 - A play is typed as built: one paragraph per speech, the speaker's name in capitals first ("HAMLET. ..."), verse keeps its lines, and stage directions are typed in square brackets. Cast lists and introductions are left out.
+- One Collections row at the end of Library's Short texts opens /collections/ (the board for release 41). The menu caps rise by exactly that row: Library's page and panel 16 to 17 links, all panels 41 to 42 (49 to 50 with accounts on). The owner's rule of 15 November 2026: a release's own approved content may raise a ceiling or cap by exactly what it measures, each raise recorded here and listed for the owner.
 
 ## Other answers of 14 November
 
