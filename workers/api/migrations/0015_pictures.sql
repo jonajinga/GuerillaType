@@ -1,5 +1,9 @@
 -- Pictures (release 38, plans/boards.md, A1 to A10).
 --
+-- Numbered 0015 because release 35's inbox migration (0014_inbox.sql)
+-- ships first and takes 0014. Nothing reads the number; wrangler applies
+-- the files in order, and this one depends on none after 0006.
+--
 -- Additive only, so the Worker that is running keeps working between
 -- this migration and the deploy of the Worker that reads it.
 --
