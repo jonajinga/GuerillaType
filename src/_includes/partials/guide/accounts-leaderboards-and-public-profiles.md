@@ -50,6 +50,20 @@ After any run typed with a ranked run's setup, ranked or not, the results card c
 
 </details>
 
+### Rating
+
+<details class="article-more"><summary>How the rating is worked out</summary>
+
+[Rating](/rating/), under Compete, shows your rating and tier for the season. Only runs of quotes and passages count: the short, medium and long quotes, a quote's own board, the Weekly challenge and the text of the year. Timed tests, word tests, the Daily and code do not count.
+
+A run counts once you press Submit and the server accepts it. Its points are its speed as the server measured it, in wpm. For each text, your best run that season counts. Your rating is the average of your ten best texts, and a text you have not typed counts as nothing, so a full rating needs ten different texts. For example, ten texts at 60 wpm make a rating of 60; five texts at 60 wpm make a rating of 30.
+
+A season is a calendar quarter, and every rating starts at nothing on its first day. A tier is reached by fixed points, the same every season: Bronze with your first rated run, Silver at 30, Gold at 50, Platinum at 70 and Diamond at 90.
+
+Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again at once. Remove my entries, on the leaderboards page, deletes your rating with your entries.
+
+</details>
+
 ### Site totals
 
 The [site totals](/totals/) page shows what everyone has typed here together: runs, characters, keystrokes and time, for today, the last 7 days, this year and all time. A run counts when it ends, by the account service's own date (UTC). No name, no account and nothing typed is counted. A figure from fewer than ten runs reads Too few and is not shown. Runs a day shows the 30 days before today, and a day of fewer than ten runs is left empty. The shares of the kinds of practice, the word lists and the keyboard layouts, and the spread of speed and accuracy, count every run before today, so a run just typed never shows on its own. The [privacy page](/privacy/#site-totals) says what is sent, and how to keep your runs out.
