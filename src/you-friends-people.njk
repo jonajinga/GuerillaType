@@ -83,6 +83,9 @@
           {#- Send a phrase (release 39, F4): a friend only, above Block
               and Report. It opens the phrases in a sheet of their own. -#}
           <button type="button" class="glist__row" data-action="phrase" hidden><span class="glist__label">Send a phrase</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Study partner (release 39, F9): a friend only. Asks them, or
+              says yes when they asked, or ends it when they are yours. -#}
+          <button type="button" class="glist__row" data-action="partner" hidden><span class="glist__label">Study partner</span></button>
           <button type="button" class="glist__row" data-action="block"><span class="glist__label">Block</span></button>
           <a class="glist__row" href="/contact/?about=problem" data-action="report"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
         </div>
@@ -110,6 +113,7 @@
     ["Leaderboards", "The Friends filter shows you and your friends."],
     ["Duels", "Behind a friend's three dots. You each type a fresh text the site picks, once, and both see who was faster in the inbox."],
     ["Phrases", "Also behind a friend's three dots: one of the site's short phrases, sent to their inbox. It arrives if they have reactions turned on."],
+    ["Study partner", "Also behind a friend's three dots. When you both ask, each of you sees at the top of You whether the other typed today. You can have one."],
     ["Private", "Nobody is told when you follow or block them. Only you see these lists."],
     ["Handles", "Matched exactly, capitals included."],
     ["Limit", "You can follow 100 people."]

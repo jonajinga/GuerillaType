@@ -22,6 +22,10 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group.
 
+**Study partner.** Behind a friend's three dots under You → Friends → People, Study partner asks them; when they ask you back, each of you sees at the top of You whether the other typed today. You can have one, and either of you can end it there.
+
+**Books together.** You → Books together. Start a book together, choose a book you have typed in, then a friend; when they join, each of you sees the other's chapter there and on the book's page. Up to 5 at a time.
+
 ### Ranked runs
 
 <details class="article-more"><summary>The rules</summary>

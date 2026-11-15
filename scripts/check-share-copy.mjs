@@ -309,7 +309,7 @@ const MUST = [
   ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
   ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
   ["/privacy/", "Duels, runs from friends, reactions and phrases are off until you turn them on on the Inbox page (phrases come with Reactions), and only friends can send them.", "on"],
-  ["/privacy/", "One account can send at most 20 notices and group invitations a day", "on"],
+  ["/privacy/", "One account can send at most 20 notices, group invitations and asks to be a study partner or to type a book together a day", "on"],
   ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
   ["/privacy/", "a run of your own text never can.", "on"],
   ["/privacy/", "The inbox's Tell, Send to a friend and a duel send a run only when you use them", "on"],
@@ -330,6 +330,13 @@ const MUST = [
   ["/privacy/", "a week's time typed is deleted two weeks after the week began, or as soon as you are in no group.", "on"],
   ["/you/friends/", "Off until you turn it on. Then your friends see the kinds you leave on beneath it. Turning one off deletes what it shared.", "on"],
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
+  /* Study partners and books together (release 39, F9 and F10). */
+  ["/privacy/", "the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner.", "on"],
+  ["/privacy/", "Your partner sees your handle and whether you typed today, at the top of You, and nothing else.", "on"],
+  ["/privacy/", "the chapter each of you has reached, which your browser sends after you type in that book.", "on"],
+  ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
+  ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
+  ["/you/books/", "Either of you can leave, which deletes it for both.", "on"],
   ["/guide/", "Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go.", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no

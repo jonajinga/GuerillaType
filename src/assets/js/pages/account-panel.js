@@ -754,6 +754,9 @@ mounted.add(card);
     /* Send a phrase (release 39, F4) is for a friend too. */
     const phrase = fr.more.querySelector('[data-action="phrase"]');
     if (phrase) phrase.hidden = !mutual;
+    /* Study partner (release 39, F9) is for a friend too. */
+    const partner = fr.more.querySelector('[data-action="partner"]');
+    if (partner) partner.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
     fr.more.showModal();
@@ -822,6 +825,35 @@ mounted.add(card);
     phraseFor = moreFor;
     fr.more.close();
     if (phraseFor) phraseSheet.showModal();
+  });
+
+  /* Study partner (release 39, F9): ask a friend, say yes to one who
+     asked, or end it with the one who is yours. The account service
+     says which. */
+  if (fr.more) listen(fr.more.querySelector('[data-action="partner"]'), "click", async () => {
+    const h = moreFor;
+    fr.more.close();
+    if (!h) return;
+    const m = await import("../net/groups-api.js");
+    try {
+      const now = await m.getPartner();
+      if (now && now.partner && now.partner.handle === h) {
+        const ok = await confirmModal({
+          title: `End study partners with ${h}?`,
+          message: "Neither of you sees the other's day any more. They are not told.",
+          confirmLabel: "End",
+        });
+        if (!ok) return;
+        await m.endPartner(h);
+        frSay(`You and ${h} are no longer study partners.`);
+        return;
+      }
+      const r = await m.askPartner(h);
+      frSay(r && r.joined ? `You and ${h} are study partners. Each of you sees on You whether the other typed today.`
+        : `You asked ${h} to be your study partner. It begins when they ask you back.`);
+    } catch (e) {
+      frSay(m.groupErrorText(e));
+    }
   });
 
   async function act(fn, done, fallback) {

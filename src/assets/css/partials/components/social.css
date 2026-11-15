@@ -125,6 +125,10 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .feed__empty{color:var(--fg-2)}
 /* Your study partner, the line at the top of You (release 39, F9). */
 .you-partner{margin:0 0 var(--space-4);color:var(--fg-1)}
+/* A book typed together, the line under a book's header (F10). */
+.book-together{margin:0 0 var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
+.together__row .glist__label{flex:1 1 auto;min-width:0}
+.together__row > .btn{flex:none}
 /* Tell, at the end of a race on /r/ (share/ghost.js). */
 .race-tell{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
 .race-tell__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}

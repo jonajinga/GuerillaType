@@ -115,6 +115,8 @@ export const PAGES = [
      one level down (release 39, plans/boards.md, F1). */
   { slug: "you-friends", url: "/you/friends/", builds: ON },
   { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
+  /* Books together, a row on You (release 39, F10). */
+  { slug: "you-books", url: "/you/books/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },

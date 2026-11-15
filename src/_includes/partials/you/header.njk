@@ -5,7 +5,8 @@
 
     Signed in: the disc with the first letter of the handle (P4), the
     handle, and this browser's level and streak, written by
-    pages/you-boot.js. Signed out: one quiet Sign in row and nothing
+    pages/you-boot.js, and under it the line for a study partner
+    (release 39, F9). Signed out: one quiet Sign in row and nothing
     else; signing in is optional and locks nothing. Which of the two
     shows is the stylesheet's doing (components/social.css reads
     html[data-signed-in], set before the first paint), so neither
@@ -18,6 +19,10 @@
     <p class="you-head__sub" data-you-sub hidden></p>
   </div>
 </div>
+{#- Your study partner (release 39, F9): one line, written by
+    social/partner-line.js once the account service has answered, and
+    hidden with nobody to name. -#}
+<p class="you-partner" id="you-partner" data-signed-in-only hidden></p>
 <div class="glist you-head-signin" data-signed-out-only>
   <div class="glist__rows">
     <a class="glist__row" href="/you/account/">

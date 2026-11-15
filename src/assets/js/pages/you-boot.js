@@ -1,6 +1,6 @@
 /* The You pages (plans/quiet.md, the profiles board): /you/account/ and
    its Passkeys page, /you/friends/ and its People page, /you/page/,
-   /you/inbox/ (release 35),
+   /you/inbox/ (release 35), /you/books/ (release 39, F10),
    /groups/ under Compete (release 39), and the identity header
    of the You section page, /menu/you/. Only in builds with accounts
    (main.js names these pages, and none of them is built without).
@@ -41,6 +41,10 @@ if (document.querySelector('[data-you-page="inbox"]')) {
 if (document.querySelector('[data-you-page="groups"]')) {
   import("./groups-page.js").then((m) => m.mountGroups()).catch((err) => console.warn("[boot] groups", err));
 }
+/* ---- books together (release 39, F10), a row on You ---- */
+if (document.querySelector('[data-you-page="books"]')) {
+  import("./together-page.js").then((m) => m.mountTogether()).catch((err) => console.warn("[boot] books together", err));
+}
 /* ---- the friends feed (release 39), at the top of Friends ---- */
 if (document.querySelector('[data-you-page="friends"]') && document.querySelector("#friends-feed")) {
   import("./feed-page.js").then((m) => m.mountFeed()).catch((err) => console.warn("[boot] feed", err));
@@ -71,4 +75,15 @@ if (head) {
   onAccountChange(paint);
   window.addEventListener("gt:profiles-saved", paint);
   bootAccount().then(paint);
+
+  /* Your study partner, the line under the header (release 39, F9). */
+  const line = document.getElementById("you-partner");
+  if (line) {
+    const show = (s) => {
+      const uid = s && s.user && s.user.id;
+      if (!uid) { line.hidden = true; return; }
+      import("../social/partner-line.js").then((m) => m.mountPartnerLine(line, uid)).catch(() => {});
+    };
+    bootAccount().then(() => show(getAccount()));
+  }
 }

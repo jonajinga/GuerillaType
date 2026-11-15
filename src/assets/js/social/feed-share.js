@@ -1,5 +1,7 @@
 /* Sending one's own events to the friends feed (release 39;
-   plans/boards.md, F2 and F3).
+   plans/boards.md, F2 and F3), and, after a run, the day typed to a
+   study partner (F9) and the chapter reached in a book typed together
+   (F10).
 
    Loaded by main.js in builds with accounts, and only while the session
    cache says somebody is signed in. It listens for three things this
@@ -44,9 +46,25 @@ async function send(event) {
   try { await (await import("../net/groups-api.js")).shareEvent(event); } catch { /* the feed must never cost a run */ }
 }
 
+/* With a study partner (F9), the day this device typed, once a day; in
+   a book typed together (F10), the chapter reached. Each module checks
+   its own mark first, so nothing is sent without a partner or a pair. */
+function partnerDay() {
+  const s = readSession();
+  const uid = s && s.user && s.user.id;
+  if (!uid) return;
+  import("./partner-line.js").then((m) => m.sendDay(uid)).catch(() => {});
+}
+function bookProgress(mode) {
+  if (mode !== "book") return;
+  import("./together.js").then((m) => m.sendProgress()).catch(() => {});
+}
+
 export function bootFeedShare() {
   window.addEventListener("gt:run-recorded", (e) => {
     const d = (e && e.detail) || {};
+    partnerDay();
+    bookProgress(d.mode);
     if (Number(d.best) > 0) send({ kind: "best", wpm: Number(d.best), ...(MODES.has(d.mode) ? { mode: d.mode } : {}) });
     for (const id of Array.isArray(d.earned) ? d.earned.slice(0, 5) : []) {
       if (typeof id === "string" && SITE_ID.test(id)) send({ kind: "badge", id });
