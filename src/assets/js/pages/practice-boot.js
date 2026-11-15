@@ -1009,10 +1009,11 @@ async function loadDrills() {
 }
 /* The words a drill of places draws from: the 5,000-word list of the
    language of the word list chosen in the bar (English when it is not a
-   language's list), else its 1,000-word list. */
-async function drillWords() {
-  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
-  const lang = m ? m[1] : "en";
+   language's list), else its 1,000-word list. A layout in a script that
+   language is not written in gives way to its own language, as Training
+   does (engine/letters.js, trainingList; engine/layout-langs.js). */
+async function drillWords(layout) {
+  const lang = Letters.trainingList(state.language, layout || state.layout).lang;
   for (const id of [`${lang}-5k`, `${lang}-1k`, "en-5k"]) {
     try { return await loadWordlist(id); } catch {}
   }
@@ -2143,7 +2144,7 @@ async function buildText() {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
       try {
-        words = recipe.list === "lang" ? await drillWords() : recipe.list ? await loadWordlist(recipe.list) : [];
+        words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
       const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
       if (lay !== "numpad") {
@@ -2168,9 +2169,9 @@ async function buildText() {
         const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
         state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
         toast(state._drillNote);
-        return positionalText("home-row", lay, await drillWords());
+        return positionalText("home-row", lay, await drillWords(lay));
       }
-      return positionalText(drill.id, lay, await drillWords());
+      return positionalText(drill.id, lay, await drillWords(lay));
     }
     if (drill && Array.isArray(drill.words) && drill.words.length) {
       /* A drill whose characters the chosen layout does not have says
