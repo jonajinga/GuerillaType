@@ -31,6 +31,8 @@
         carries any part of the fragment.
      G. The player is not an input. Keys pressed at it change nothing:
         the engine is driven by the scheduler and by nothing else.
+     K2. Type this test with a mistake left in: the word-by-word
+        comparison still counts every word both typists finished.
      K. Type this test (plans/app.md, decision 25): the same text, mode
         and length; the sharer's run as a ghost cursor that is, at every
         event, where the replay's cursor is; and a finished run that is
@@ -1195,6 +1197,46 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   chk(await pageK.isVisible("#tt-replay-root") && await pageK.isVisible("#tt-type-this"),
     "K. Back to their run puts the card and its replay back");
   await ctxK.close();
+}
+
+/* K2. A race with a mistake left in (the owner's report of 15 November
+   2026: "You were faster on 11 of the 13 words you both finished" after
+   a 50-word race typed to the end). The comparison replays the viewer's
+   own run with the viewer's settings, and it read the profile's
+   stopOnError "off" as on, so the replay stuck at the viewer's first
+   uncorrected mistake and counted only the words before it. Every word
+   both finished must be counted. */
+console.log("\nK2. Type this test with a mistake left in: every word both finished is compared");
+{
+  const ctx2 = await mkContext();
+  const page2 = await ctx2.newPage();
+  const errs2 = [];
+  page2.on("pageerror", (e) => errs2.push(String(e).slice(0, 200)));
+  await page2.goto(FULL_URL, { waitUntil: "networkidle" });
+  await waitOr((t) => page2.waitForFunction(() => window.__ttGhost && window.__ttReplay && window.__ttReplay.ready, null, { timeout: t }),
+    "K2. the page mounted its ghost");
+  await page2.click("#tt-type-this");
+  await waitOr((t) => page2.waitForSelector("#tt-ghost-input", { timeout: t }), "K2. the test came up");
+  /* One wrong letter in the second word, never corrected. */
+  const words = TARGET.split(" ");
+  const wrongAt = words[0].length + 2;
+  for (let i = 0; i < TARGET.length; i++) {
+    const ch = TARGET[i];
+    await page2.keyboard.type(i === wrongAt ? (ch === "x" ? "z" : "x") : ch);
+    await page2.waitForTimeout(25);
+  }
+  await waitOr((t) => page2.waitForFunction(() => window.__ttGhost.state().finished, null, { timeout: t }), "K2. the viewer's run finished");
+  const where = await page2.evaluate(() => ({
+    sum: (document.querySelector(".ghost-where__sum") || {}).textContent || "",
+    marked: document.querySelectorAll(".ghost-where__word--you, .ghost-where__word--them, .ghost-where__word--tie").length,
+    all: document.querySelectorAll(".ghost-where__word").length,
+  }));
+  const n = words.filter(Boolean).length;
+  const m = /of the (\d+) words you both finished/.exec(where.sum);
+  chk(!!m && Number(m[1]) === n, `K2. the comparison counts all ${n} words, the mistake's word and every one after it`, where.sum);
+  chk(where.all === n, "K2. and lists each word of the text once", `${where.all} listed`);
+  chk(errs2.length === 0, "K2. and the page threw nothing", errs2.join(" | "));
+  await ctx2.close();
 }
 
 // =============================================================== L
