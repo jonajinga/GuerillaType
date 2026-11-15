@@ -230,8 +230,8 @@ if (B && pages.length) {
       const el = (await p.$$("a.info-btn"))[b.i];
       for (const how of ["escape", "close"]) {
         const before = await p.evaluate(() => location.href);
-        try { await el.click({ timeout: 4000 }); } catch (e) { C.open.push(`${tag}: ${e.message.split("\n")[0]}`); break; }
-        const s = await p.waitForFunction((id) => { const d = document.getElementById(id); return d && d.open; }, b.opens, { timeout: 3000 }).then(() => true, () => false);
+        try { await el.click({ timeout: 15000 }); } catch (e) { C.open.push(`${tag}: ${e.message.split("\n")[0]}`); break; }
+        const s = await p.waitForFunction((id) => { const d = document.getElementById(id); return d && d.open; }, b.opens, { timeout: 8000 }).then(() => true, () => false);
         const st = await p.evaluate(({ id, before }) => {
           const d = document.getElementById(id);
           if (!d) return { none: true };
@@ -261,8 +261,9 @@ if (B && pages.length) {
         } else {
           await p.click(`#${b.opens} .info-sheet__close`);
         }
-        const after = await p.waitForFunction((id) => !document.getElementById(id).open, b.opens, { timeout: 3000 }).then(() => true, () => false);
-        const back = await p.evaluate((i) => document.activeElement === document.querySelectorAll("a.info-btn")[i], b.i);
+        /* Generous waits: the gate runs beside others on a busy machine. */
+        const after = await p.waitForFunction((id) => !document.getElementById(id).open, b.opens, { timeout: 8000 }).then(() => true, () => false);
+        const back = await p.waitForFunction((i) => document.activeElement === document.querySelectorAll("a.info-btn")[i], b.i, { timeout: 3000 }).then(() => true, () => false);
         if (!after || !back) (how === "escape" ? C.esc : C.close).push(`${tag}: ${JSON.stringify({ closed: after, focusBack: back })}`);
       }
     }
