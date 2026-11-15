@@ -113,6 +113,8 @@ const TYPES = {
   ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
   ".webmanifest": "application/manifest+json",
 };
+const FUNCTION_ROUTES = JSON.parse(await readFile(resolve("src", "_routes.json"), "utf8")).include
+  .map((r) => new RegExp("^" + r.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
 let phase = "old";
 const DROP = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "alt-svc", "nel", "report-to", "strict-transport-security", "set-cookie"]);
 const server = createServer(async (req, res) => {
@@ -132,6 +134,12 @@ const server = createServer(async (req, res) => {
     return;
   }
   let p = decodeURIComponent(url.pathname);
+  /* A path Cloudflare sends to a Pages Function (src/_routes.json) with
+     no page in the build, such as /api/online (the people-online count):
+     the Functions are not served here, so it answers as a refused
+     request does (503, which section H passes over), not as a missing
+     page, and before the slash is added, as Cloudflare would. */
+  if (FUNCTION_ROUTES.some((re) => re.test(p)) && !(await stat(join(ROOT, p, "index.html")).catch(() => null))) { res.writeHead(503); return res.end(); }
   if (!p.endsWith("/") && !extname(p)) { res.writeHead(308, { location: p + "/" + url.search }); return res.end(); }
   if (p.endsWith("/")) p += "index.html";
   const file = normalize(join(ROOT, p));

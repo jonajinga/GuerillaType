@@ -1,6 +1,6 @@
 ## Library
 
-The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
+The [library](/library/) holds {{ books.length | num }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
 - **Continue** opens the first paragraph you have not typed yet; **Read** opens the reader.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
@@ -70,6 +70,8 @@ The [Today](/today/) page, at the top of the Library, gives a paragraph of a boo
 <details class="article-more" id="shelves">
 <summary>Shelves</summary>
 
-The [shelves](/shelves/) gather texts by theme, by length, and by period. A theme's shelf holds the books whose Standard Ebooks edition carries that subject, and the short stories from a collection that carries it and no other. **The sea** holds the sea songs and the poems about the sea. A shelf of a length holds the short stories and speeches that take that long to type at 40 wpm, and **The ancient world** the books, speeches, and poems from before the year 500.
+The [shelves](/shelves/) gather texts by theme, by length, and by period.
+
+A theme's shelf holds the books whose Standard Ebooks edition carries that subject, and the short stories from a collection that carries it and no other. **The sea** holds the sea songs and the poems about the sea. A shelf of a length holds the short stories and speeches that take that long to type at 40 wpm, and **The ancient world** the books, speeches, and poems from before the year 500.
 
 </details>
