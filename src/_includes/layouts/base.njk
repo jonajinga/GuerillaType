@@ -18,6 +18,11 @@
 <meta name="robots" content="noindex, nofollow">
 {%- endif %}
 {% if canonicalUrl %}<link rel="canonical" href="{{ canonicalUrl }}">{% else %}<link rel="canonical" href="{{ site.url }}{{ page.url }}">{% endif %}
+{#- A page's own feed, named in its front matter (feed: { url, title }):
+    What's new links its RSS feed (release 42). #}
+{%- if feed %}
+<link rel="alternate" type="application/rss+xml" title="{{ feed.title }}" href="{{ site.url }}{{ feed.url }}">
+{%- endif %}
 
 {# Open Graph / Twitter. og:image MUST be a raster format: X, Facebook,
    LinkedIn, Slack and iMessage all silently drop an SVG, which is why

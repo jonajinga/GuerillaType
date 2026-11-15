@@ -54,8 +54,9 @@
         under a cap of 49), and You's panel 11 with accounts on for
         Books together; both caps are the owner's to confirm); 43 and 53
         for Training under Learn's Lessons, release 41d (the owner's
-        look-round of 15 November 2026, by exactly its row); and the footer is exactly Guide, Contact, Privacy, Terms,
-        License and Site map (the owner's decisions of 8 November 2026);
+        look-round of 15 November 2026, by exactly its row); and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        License and Site map (the owner's decisions of 8 November 2026,
+        and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
         moved Games there on 1 November: Lessons, Drills, Challenges,
@@ -134,8 +135,10 @@ const EXEMPT = {
   "/contact-thanks/": "shown after the contact form is sent",
 };
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
-   with its feed (owner decision, 31 October 2026). */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
+   with its feed (owner decision, 31 October 2026). The changelog came
+   back as What's new in release 42 (owner, 15 November 2026), with its
+   own feed at /changelog/feed.xml; the roadmap comes back in release 49. */
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/blog/", "/feed.xml",
   /* The owner's decisions of 8 November 2026: about and the FAQ joined
      the guide, the support pages went because the site takes no payments,
      the inbox with its announcements. */
@@ -621,9 +624,9 @@ chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
+const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
-  "G. the footer is Guide, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
+  "G. the footer is Guide, What's new, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
 
 // ------------------------------------- H. a phone, and every width
 {

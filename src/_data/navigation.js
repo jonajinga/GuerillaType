@@ -333,9 +333,11 @@ const sections = [
    under "More" in the phone menu (decision 41; the owner's decisions of 8 November 2026 made
    it these six). The about page and the FAQ are sections of the guide
    now, the support page is gone because the site takes no payments, and
-   the inbox is gone with its announcements. */
+   the inbox is gone with its announcements. What's new, the public
+   changelog, joined them after the guide in release 42 (plans/board.md). */
 const footer = [
   { label: "Guide", href: "/guide/", keywords: "guide help how to use everything you need to know about faq questions answered" },
+  { label: "What's new", href: "/changelog/", keywords: "what's new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   { label: "Terms", href: "/terms/", keywords: "terms of use plain-english" },
