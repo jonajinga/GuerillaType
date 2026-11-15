@@ -60,11 +60,15 @@ pageSlug: leaderboards
         <p class="lb__sub"><span id="lb-summary"></span><span class="lb__reset" id="lb-reset" hidden></span></p>
       </div>
       {#- Play, Filters and the guide's button stay together: beside the
-          name where they fit, on the line under it on a phone. -#}
+          name where they fit, on the line under it on a phone. More,
+          the three dots after the guide's button, is there only signed
+          in: it holds Remove my entries (the owner's look-round of 15
+          November 2026, plans/boards.md). -#}
       <div class="lb__head-actions">
         <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
         <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
         <a class="info-btn" href="/guide/#how-ranking-works" aria-label="How ranking works">{% inlineSvg "info" %}</a>
+        <button type="button" class="btn btn--quiet btn--icon lb__more-open" id="lb-more-open" aria-label="More" aria-haspopup="dialog" aria-controls="lb-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>
     </div>
     {#- The window on screen, with arrows to the one before and after
@@ -98,17 +102,24 @@ pageSlug: leaderboards
         near me. Not on the board, it is one plain line. -#}
     <div class="lb__me" id="lb-me" hidden></div>
   </section>
+</div>
 
-  <section class="glist lb__mine" id="lb-mine" hidden>
-    <div class="glist__group">
-      <h2 class="glist__title" id="lb-mine-heading">Your entries</h2>
+{# More, signed in only: Remove my entries, in the danger color. Its
+   row closes this sheet before the confirmation opens, since one dialog
+   never opens over another; the confirmation says what it removes. #}
+<dialog class="dialog lb-more" id="lb-more" aria-labelledby="lb-more-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="lb-more-title">More</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-lb-more-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body">
+    <div class="glist glist--inset">
       <div class="glist__rows">
         <button type="button" class="glist__row glist__row--danger" id="lb-remove"><span class="glist__label">Remove my entries</span></button>
       </div>
-      <p class="glist__footnote">Every entry and every replay of yours comes off every board at once.</p>
     </div>
-  </section>
-</div>
+  </div>
+</dialog>
 
 {# The Filters sheet (plans/boards.md, L1, and the owner's layout of
    14 November): the test, the window, the language, the layout, and

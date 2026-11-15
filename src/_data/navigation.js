@@ -44,6 +44,9 @@
                (Start typing, Next lesson), and so not one of its rows;
      pageBreak a link that begins a new group of rows on its section's
                page (Settings);
+     pageRow   on a section page that lists its groups' own pages
+               ("groups"), a link listed there too, after its group's
+               page (Training, after Lessons);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
                is signed in), "inbox" (how many notices are new);
@@ -104,7 +107,7 @@ const sections = [
     page: {
       href: "/menu/learn/",
       list: "groups",
-      description: "Your next lesson, and the lessons, drills, challenges, and games, in one list.",
+      description: "Your next lesson, and the lessons, training, drills, challenges, and games, in one list.",
     },
     groups: [
       {
@@ -115,9 +118,15 @@ const sections = [
              browser has looked (and with nothing passed) that is the first
              lesson of the course; once every lesson is passed the link is
              hidden. Worked out from this browser's progress, storing
-             nothing (decision 43). */
-          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", pagePrimary: true, keywords: "continue course next lesson" },
+             nothing (decision 43). It reads Start lessons until a lesson
+             is passed, then Next lesson (NEXT_LESSON in nav.js; the
+             owner's look-round of 15 November 2026). */
+          { label: "Start lessons", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", pagePrimary: true, keywords: "continue course next lesson start lessons begin" },
           { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
+          /* Training (release 24), the lessons page's other view: a row
+             of its own on Learn's page too (pageRow), beside Lessons (the
+             owner's look-round of 15 November 2026). */
+          { label: "Training", href: "/lessons/?view=training", pageRow: true, keywords: "training adaptive letters unlock focus letter target speed accuracy" },
         ],
       },
       {
@@ -335,11 +344,12 @@ const footer = [
 ];
 
 /* A group's own page is its one link to an address of its own, such as
-   /drills/, named as the group is: "All drills" reads "Drills". */
-const ownPages = (s) => s.groups.map((g) => {
+   /drills/, named as the group is: "All drills" reads "Drills". A link
+   marked pageRow follows it (Training, after Lessons). */
+const ownPages = (s) => s.groups.flatMap((g) => {
   const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
-  return own && { ...own, label: g.label };
-}).filter(Boolean);
+  return [...(own ? [{ ...own, label: g.label }] : []), ...g.items.filter((i) => i.pageRow)];
+});
 
 /* What a section's page holds (see `page` above): the filled button,
    the groups of rows, and both as one list of links, the button first.

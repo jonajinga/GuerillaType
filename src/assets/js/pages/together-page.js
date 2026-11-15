@@ -8,38 +8,28 @@
    friend: its title from the library's list (a book the library no
    longer has is left out), the friend, and both chapters. An invitation
    has Join and No; one's own ask waiting has Take back; a book being
-   typed has Leave. Start a book together opens the books this profile
-   has typed in, then its friends, one sheet after the other. */
+   typed has Leave. Start a book together opens a list of every book of
+   the library, the books this profile has typed in first
+   (social/together.js, fillBookPick), then its friends, one sheet after
+   the other. Each row's chapters are what the account service holds
+   once this browser has sent its own (sendProgress, then withSent). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
-import { getActive } from "../profiles.js";
 import { discNode } from "../social/person.js";
-import { rememberBooks, sendProgress, togetherText } from "../social/together.js";
+import { rememberBooks, sendProgress, withSent, togetherText, libraryTitles as loadLib, fillBookPick, LIST_FAILED } from "../social/together.js";
 import { $ } from "../util/dom.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
-let lib = null;
-const loadLib = () => (lib ||= fetch("/data/library-list.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)
-  .then((j) => new Map(((j && j.books) || []).map((b) => [b[0], b[1]]))));
-
-/* The books this profile has typed in, latest first. */
-function recentBooks(titles, n = 12) {
-  const p = getActive();
-  const reading = (p && p.reading && typeof p.reading === "object") ? p.reading : {};
-  return Object.entries(reading)
-    .filter(([k, r]) => k.startsWith("book:") && r && typeof r.at === "string" && titles.has(k.slice(5)))
-    .sort((a, b) => (a[1].at < b[1].at ? 1 : -1))
-    .slice(0, n)
-    .map(([k]) => k.slice(5));
-}
 
 export function mountTogether() {
   const list = $("#together-list");
   const status = $("#together-status");
   const start = $("#together-start");
   const bookSheet = $("#together-books");
-  const bookList = $("#together-book-list");
+  const bookPick = $("#together-book-pick");
+  const bookNext = $("#together-book-next");
+  const bookNote = $("#together-book-note");
   const friendSheet = $("#together-friends");
   const friendList = $("#together-friend-list");
   if (!list) return;
@@ -91,13 +81,14 @@ export function mountTogether() {
     return li;
   }
 
+  /* A friend in the sheet: their disc, then their handle. */
   function sheetRow(ul, label, onClick, handle, pic) {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "glist__row" + (handle ? " person" : "");
-    if (handle) b.append(discNode(handle, "", pic));
-    const l = document.createElement(handle ? "span" : "i");
+    b.className = "glist__row person";
+    b.append(discNode(handle, "", pic));
+    const l = document.createElement("span");
     l.className = "glist__label";
     l.textContent = label;
     b.append(l);
@@ -112,19 +103,19 @@ export function mountTogether() {
     ul.append(li);
   }
 
+  /* Start: any book of the library, then Choose a friend. */
   start.addEventListener("click", async () => {
-    const titles = await loadLib();
-    bookList.textContent = "";
-    const books = recentBooks(titles);
-    for (const book of books) {
-      sheetRow(bookList, titles.get(book), () => {
-        chosen = book;
-        bookSheet.close();
-        pickFriend();
-      });
-    }
-    if (!books.length) sheetEmpty(bookList, "Type in a book of the library first. It shows here.");
+    const n = await fillBookPick(bookPick);
+    bookNext.disabled = !n;
+    bookNote.textContent = n ? "" : LIST_FAILED;
+    bookNote.hidden = !!n;
     bookSheet.showModal();
+  });
+  bookNext.addEventListener("click", () => {
+    chosen = bookPick.value || null;
+    if (!chosen) return;
+    bookSheet.close();
+    pickFriend();
   });
 
   async function pickFriend() {
@@ -168,14 +159,16 @@ export function mountTogether() {
     }
     const titles = await loadLib();
     if (mine !== seq) return;
-    list.removeAttribute("aria-busy");
-    start.hidden = false;
     const books = ((box && Array.isArray(box.books) && box.books) || []).filter((b) => titles.has(b.book));
     /* Which books to send chapters for after a run, and what this
-       browser has reached in them now. */
+       profile has typed in them now, sent before the rows are drawn so
+       that the rows say it. */
     rememberBooks(books);
-    sendProgress();
-    for (const b of books) list.append(row(b, titles.get(b.book)));
+    await sendProgress();
+    if (mine !== seq) return;
+    list.removeAttribute("aria-busy");
+    start.hidden = false;
+    for (const b of withSent(books)) list.append(row(b, titles.get(b.book)));
     if (!books.length) {
       const li = document.createElement("li");
       li.className = "glist__row feed__empty";

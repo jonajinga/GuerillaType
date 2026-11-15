@@ -306,7 +306,7 @@ const MUST = [
      in the browser; the request carries nothing about the run. */
   ["/privacy/", "your speed is not sent, and the comparison is made in your browser.", "on"],
   ["/privacy/", "All of that is public: anyone can see the entry and watch the replay of the keystroke log", "on"],
-  ["/privacy/", "Remove my entries on the leaderboards page deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
+  ["/privacy/", "Remove my entries, under More on the leaderboards page, deletes every entry and every keystroke log of yours at once, and deleting your account does the same.", "on"],
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
      answer 2): what that request is, and that nothing of it is kept. */
   ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen.", "on"],
@@ -361,7 +361,7 @@ const MUST = [
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
-  ["/terms/", "Remove my entries on the leaderboards page takes all of it down at any time.", "on"],
+  ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
   ["/guide/", "Accounts, leaderboards and public profiles", "on"],

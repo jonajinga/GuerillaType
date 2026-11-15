@@ -38,6 +38,16 @@
 .site-brand:hover{color:var(--fg-0)}
 .site-brand__mark{display:block;width:32px;height:32px;object-fit:contain;flex-shrink:0}
 .site-brand__name{font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:1.0625rem;letter-spacing:-.015em;line-height:1}
+/* The name, and from 768 px the owner's line under it ("Power to the
+   typists", the owner's look-round of 15 November 2026): 17 px, 3 px
+   and 12 px, 32 px in all, the mark's height, so the header neither
+   grows nor moves. The line is the muted ink at --fs-100, the smallest
+   size there is. On a phone it is not drawn at all. */
+.site-brand__words{display:flex;flex-direction:column;gap:3px;min-width:0}
+.site-brand__line{display:none}
+@media (min-width:768px){
+  .site-brand__line{display:block;font-family:var(--font-sans);font-weight:var(--fw-regular);font-size:var(--fs-100);letter-spacing:0;line-height:1;color:var(--fg-2)}
+}
 
 /* ---- The section buttons (768 px and wider) ---- */
 .section-nav{display:none}

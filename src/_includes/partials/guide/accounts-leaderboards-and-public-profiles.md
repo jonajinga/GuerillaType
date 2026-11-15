@@ -22,7 +22,7 @@ A new handle changes the address, and turning the switch off deletes the page at
 
 **What friends did.** You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go. Turning one off deletes what it shared.
 
-**Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group.
+**Groups.** Compete → Groups holds small groups of friends, up to eight people, who see each other's time typed this week. The site names each group. The person who made it invites friends, and can remove someone or close the group. In a group, Duel and Type a book together start a duel or a book with a member who is your friend, as People and Books together do.
 
 **Study partner.** Behind a friend's three dots under You → Friends → People, Study partner asks them; when they ask you back, each of you sees at the top of You whether the other typed today. You can have one, and either of you can end it there.
 
@@ -72,7 +72,7 @@ A run counts once you press Submit and the server accepts it. Its points are its
 
 A season is a calendar quarter, and every rating starts at nothing on its first day. A tier is reached by fixed points, the same every season: Bronze with your first rated run, Silver at 70, Gold at 90, Platinum at 110 and Diamond at 130.
 
-Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again within a minute. Remove my entries, on the leaderboards page, deletes your rating with your entries.
+Nobody else sees your rating or tier until you turn on Show my rating on [Your public page](/you/page/). Then the Rating page lists your handle, rating and tier for the season, and your public page shows them. Turn it off and they are hidden again within a minute. Remove my entries, under More on the leaderboards page, deletes your rating with your entries.
 
 </details>
 

@@ -88,7 +88,11 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 [dir="rtl"] .glist__chevron .icon{transform:scaleX(-1)}
 /* A control at the right of a row keeps to the right edge. */
 .glist__row > .switch,.glist__row > .toggle,.glist__row > .seg,.glist__row > select,.glist__row > .btn{flex:none;margin-left:auto;margin-bottom:0}
-.glist__row > select{width:auto;max-width:62%}
+/* A select shows its value in full (components/forms.css): where the
+   name and the value do not fit on one line, the select drops under
+   the name, at the right. */
+.glist__row:has(> select){flex-wrap:wrap}
+.glist__row > select{width:auto;max-width:100%;justify-content:flex-end}
 /* One control whose target is the whole row, where the row is not a label. */
 .glist__hit::after{content:"";position:absolute;inset:0}
 .glist__row--danger,.glist__row--danger .glist__label{color:var(--bad)}

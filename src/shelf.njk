@@ -16,9 +16,16 @@ eleventyComputed:
     sort) and Random. A row is the title, linked to the text ready to
     type, and a quiet line with the author, year, kind and typing time
     (partials/time.njk, at 40 wpm until the person has runs of their
-    own). -#}
+    own). A book's or a story's row shows its cover beside the title,
+    as the Library's and the stories' lists do (partials/cover.njk; the
+    owner's look-round of 15 November 2026): on a shelf that holds a
+    cover, a row without one keeps the space empty, so the titles stay
+    in line, and a shelf with none (The sea) is the plain list. The
+    cover sits outside the row's main part, so the search, the sorts
+    and Random read the same words as before. -#}
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/time.njk" as time %}
+{% import "partials/cover.njk" as covers %}
 {{ lc.head(shelf.name, "shelves", "the shelves") }}
 {%- set many = shelf.kinds.length > 1 %}
 {%- set filters = [] %}
@@ -28,11 +35,19 @@ eleventyComputed:
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1]],
   random: { id: "shelf-random", label: "Random text", tip: "Type one picked at random from the ones shown" } } %}
 {% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{#- Which rows have a cover: a book's from the library's sheets, a
+    story's from the stories' (coverSheets.at, null without one). -#}
+{%- set covered = [] %}
+{%- for it in shelf.items %}{% if (it.kind == "book" and coverSheets.at("library", it.key)) or (it.kind == "story" and coverSheets.at("stories", it.key)) %}{% set covered = (covered.push(it.id), covered) %}{% endif %}{% endfor %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-<ul class="lib-list" id="shelf-list">
+<ul class="lib-list{% if covered.length %} lib-list--covers{% endif %}" id="shelf-list">
   {%- for it in shelf.items %}
   <li class="lib-item lc-row" data-id="{{ it.id }}" data-f-kind="{{ it.kind }}" data-s-length="{{ it.chars }}"{% if it.year %} data-s-year="{{ it.year }}"{% endif %} data-s-author="{{ it.by }}">
+    {%- if covered.length %}
+    {%- set at = coverSheets.at("library", it.key) if it.kind == "book" else (coverSheets.at("stories", it.key) if it.kind == "story" else null) %}
+    {{ covers.thumb(at, false, it.id) }}
+    {%- endif %}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ it.href }}">{{ it.title }}</a>
       <p class="lib-item__line">{{ it.by }}{% if it.yearText %} · {{ it.yearText }}{% endif %}{% if many %} · {{ it.kindOne }}{% endif %} · {{ time.type(it.chars) }}</p>

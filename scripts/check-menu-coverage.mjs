@@ -52,7 +52,9 @@
         50 with accounts on for Groups under Compete and Books together
         in You, release 39, F7 and F10 (before them the panels held 48
         under a cap of 49), and You's panel 11 with accounts on for
-        Books together; both caps are the owner's to confirm); and the footer is exactly Guide, Contact, Privacy, Terms,
+        Books together; both caps are the owner's to confirm); 43 and 53
+        for Training under Learn's Lessons, release 41d (the owner's
+        look-round of 15 November 2026, by exactly its row); and the footer is exactly Guide, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 14 in one of four groups of at most five (Learn, since the owner
@@ -330,9 +332,12 @@ for (const u of rowPages) await readLinks(u);
   const expectedShown = (s) => (s.id === "you" ? [...YOU_TOP, ...listedShown(s)] : listedShown(s));
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
-    "J. Start typing, to the test, and Next lesson are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
-  chk(JSON.stringify(expected(byId.learn).map(([l]) => l)) === JSON.stringify(["Next lesson", "Lessons", "Drills", "Challenges", "Games"]),
-    "J. Learn's page lists Next lesson, Lessons, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
+    "J. Start typing, to the test, and the lesson button (Start lessons, then Next lesson) are the two filled buttons in the data (N1)", secPages.map((s) => `${s.id}: ${s.page.primary ? s.page.primary.label : "none"}`).join(", "));
+  /* Training, a row of its own beside Lessons, and the lesson button
+     named Start lessons until a lesson is passed (the owner's
+     look-round of 15 November 2026). */
+  chk(JSON.stringify(expected(byId.learn)) === JSON.stringify([["Start lessons", byId.learn.page.primary.href], ["Lessons", "/lessons/"], ["Training", "/lessons/?view=training"], ["Drills", "/drills/"], ["Challenges", "/challenges/"], ["Games", "/games/"]]),
+    "J. Learn's page lists Start lessons, Lessons, Training, Drills, Challenges and Games (N2)", expected(byId.learn).map(([l]) => l).join(", "));
   /* Today, a group of one without a name, comes first (the owner's
      decision of 14 November 2026: today's picks left the home page for
      /today/, opened from the top of Library), and Shelves beside it (the
@@ -471,16 +476,18 @@ for (const u of rowPages) await readLinks(u);
     }, [passed, lifetime]);
     const state = () => pg.evaluate(() => {
       const a = document.querySelector("main [data-next-lesson]");
-      return { href: a.getAttribute("href"), hidden: a.hidden || a.offsetParent === null, menu: document.querySelector("#section-panel-learn [data-next-lesson]").getAttribute("href") };
+      const m = document.querySelector("#section-panel-learn [data-next-lesson]");
+      return { href: a.getAttribute("href"), label: a.textContent.trim(), hidden: a.hidden || a.offsetParent === null, menu: m.getAttribute("href"), menuLabel: m.textContent.trim(), h: Math.round(a.getBoundingClientRect().height) };
     });
     await pg.goto(B + "/menu/learn/", { waitUntil: "load" });
     const fresh = await state();
-    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden, "J. for a new visitor Next lesson is the first lesson of the course", JSON.stringify(fresh));
+    chk(fresh.href === `/practice/?lesson=${order[0]}` && !fresh.hidden && fresh.label === "Start lessons" && fresh.menuLabel === "Start lessons", "J. for a new visitor the button reads Start lessons and opens the first lesson of the course, as the Learn panel's row does", JSON.stringify(fresh));
     await seed(order.slice(0, 3), {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction((h) => document.querySelector("main [data-next-lesson]").getAttribute("href") === h, `/practice/?lesson=${order[3]}`, { timeout: 8000 }).catch(() => {});
     const some = await state();
     chk(some.href === `/practice/?lesson=${order[3]}` && some.menu === some.href && !some.hidden, "J. with three lessons passed it is the fourth in teaching order, as the header's Learn panel's is", JSON.stringify(some));
+    chk(some.label === "Next lesson" && some.menuLabel === "Next lesson" && some.h === fresh.h, "J. and it reads Next lesson, on the page and in the panel, at the same height", JSON.stringify({ fresh, some }));
     await seed(order, {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector("main [data-next-lesson]").hidden, null, { timeout: 8000 }).catch(() => {});
@@ -592,7 +599,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 52 : 42; /* + Rating (release 37), Groups and Books together (release 39), and Collections (release 41), each by exactly its row (owner, 15 November 2026) */
+const PANEL_MAX = site.accounts.enabled ? 53 : 43; /* + Rating (release 37), Groups and Books together (release 39), Collections (release 41), and Training under Learn's Lessons (release 41d, the owner's look-round), each by exactly its row (owner, 15 November 2026) */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the

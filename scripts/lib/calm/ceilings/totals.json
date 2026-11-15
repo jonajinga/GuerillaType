@@ -3,6 +3,6 @@
   "final": true,
   "on": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 73, "first": 14, "screens": 2.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 13, "screens": 1.8 }
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 13, "screens": 1.8 }
   }
 }

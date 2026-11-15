@@ -4,6 +4,19 @@
    moves off screen, where a move does not count as a layout shift (it
    was 0.24 on the search page, on a phone). */
 .site-main{flex:1;width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-5) var(--gutter) var(--space-10);min-height:100vh}
+/* A typing page fits the window (the owner, 15 November 2026): the
+   header and the test fill it, so a wheel or a swipe has nothing to
+   scroll and cannot take the words up under the header. The footer
+   shows only once a run is over (the results card), as the owner
+   suggested: on screen during a test it would move as the page loads
+   (fonts, a book's page), and below the fold it made the page taller.
+   A text shown whole (.tt-text--full, the reader's .tt-text--reader) is
+   taller than the window and scrolls the page by design, following the
+   cursor with room below it (check-scroll-jolt), so it keeps the usual
+   main area and footer. */
+body:has(#tt-stage){min-height:100dvh}
+.site-main:has(#tt-stage):not(:has(.tt-text--full, .tt-text--reader)){min-height:0}
+body:has(#tt-stage):not(:has(#tt-results:not([hidden]), .tt-text--full, .tt-text--reader)) > .site-footer{display:none}
 .page--narrow{max-width:var(--content-width);margin-inline:auto}
 
 /* Page head — centred, like every page header on The Great Agnostic:

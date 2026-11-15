@@ -29,6 +29,13 @@
   <div id="account-signed-in" class="glist" hidden>
     <div class="glist__group">
       <ul class="glist__rows inbox__list" id="inbox-list" aria-labelledby="you-title" aria-busy="true"></ul>
+      {#- The notices this page last showed, for the account signed in
+          here (the owner's look-round of 15 November 2026): drawn before
+          the first paint, as they were, and not pressable, while the
+          inbox is asked for; pages/you-boot.js puts the answer in their
+          place in one step and keeps it for next time. Signing out
+          deletes the copy (auth/session.js). -#}
+      <script>try{var k=JSON.parse(localStorage.getItem("tt:inbox-kept")||"null"),s=JSON.parse(localStorage.getItem("tt:session.v1")||"null"),l=document.getElementById("inbox-list");if(k&&s&&s.user&&k.uid===s.user.id&&typeof k.html==="string"&&k.html&&document.documentElement.hasAttribute("data-signed-in")){var g=l.cloneNode(false);g.id="inbox-kept";g.removeAttribute("aria-labelledby");g.removeAttribute("aria-busy");g.setAttribute("aria-hidden","true");g.inert=true;g.innerHTML=k.html;l.hidden=true;l.parentNode.insertBefore(g,l)}}catch(e){}</script>
       <p class="glist__footnote" id="inbox-status" role="status" hidden></p>
     </div>
 

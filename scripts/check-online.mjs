@@ -172,6 +172,13 @@ if (!BASE) {
       let open;
       release = new Promise((ok) => { open = ok; });
       await page.goto(BASE + "/", { waitUntil: "load" });
+      /* The home page is a typing page, whose footer, and the line in it,
+         waits for the end of a run (release 41d, layout.css; the owner
+         kept the line in the footer, 15 November 2026). The rest is read
+         with the footer shown as it is after a run. */
+      chk(await page.evaluate(() => getComputedStyle(document.querySelector(".site-footer")).display === "none"), `${tag} during a test the footer, and the line, wait for the end of the run`);
+      const showFooter = () => page.addStyleTag({ content: ".site-footer{display:block !important}" });
+      await showFooter();
       await page.waitForTimeout(400);
       const before = await state();
       open(); release = null;
@@ -185,6 +192,7 @@ if (!BASE) {
       for (const [r, want] of cases) {
         reply = r;
         await page.reload({ waitUntil: "load" });
+        await showFooter();
         await page.waitForTimeout(600);
         const s = await state();
         chk(s && s.text === want && s.shown === (want !== ""), `${tag} ${JSON.stringify(r)} -> ${want ? `"${want}"` : "nothing shown"}`, JSON.stringify(s));

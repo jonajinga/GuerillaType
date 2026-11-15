@@ -91,7 +91,15 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
     if (how === "Escape") { await p.keyboard.press("Escape"); await p.keyboard.press("Tab"); }
     else { await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); }
     const after = await active(p);
-    chk(after && after.id !== "tt-input" && after.tag !== "BODY", `${label}: ${how} takes focus out to the next control`, JSON.stringify(after));
+    /* During a test nothing may follow the input: the footer shows only
+       once a run is over (release 41d, layout.css), so the second Tab
+       leaves the page, which leaves the input as surely. */
+    const nothingAfter = await p.evaluate(() => {
+      const input = document.getElementById("tt-input");
+      const all = [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.getClientRects().length > 0);
+      return !all.some((e) => e !== input && (input.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    chk(after && after.id !== "tt-input" && (after.tag !== "BODY" || nothingAfter), `${label}: ${how} takes focus out to the next control, or out of the page when nothing follows`, JSON.stringify(after));
     const ran = await p.evaluate(() => document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.state);
     chk(ran !== "running", `${label}: and leaving did not start a run`, String(ran));
     await ctx.close();
@@ -251,6 +259,13 @@ console.log("\nG. choosing a profile does not reload until Switch is pressed");
   p.on("framenavigated", (f) => { if (f === p.mainFrame()) navigated = true; });
   await p.focus("#profile-select");
   await p.keyboard.press("ArrowDown");
+  /* A customizable select (appearance: base-select, release 41d) opens
+     its list on an arrow key, as a Mac's does: the next one moves to the
+     other profile and Enter chooses it. */
+  if (await p.evaluate(() => { try { return document.getElementById("profile-select").matches(":open"); } catch { return false; } })) {
+    await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("Enter");
+  }
   await p.waitForTimeout(800);
   chk(!navigated, "an arrow key in the list changes nothing by itself");
   chk(await p.evaluate(() => !document.getElementById("profile-switch").disabled), "and Switch is ready");

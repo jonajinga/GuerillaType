@@ -18,7 +18,12 @@
    Since the new header (31 October 2026, plans/app.md decision 6) there
    is no subtitle at all: the mark and the name only. What F5 guarded,
    small text in the header below the floor, now holds for the name: at
-   least 14px, sentence case, weight 600 or more, not tracked out.
+   least 14px, sentence case, weight 600 or more, not tracked out. Since
+   the owner's look-round of 15 November 2026 the owner's line, "Power to
+   the typists", sits under the name from 768 px: in the muted ink, at
+   the site's floor of 12px (plans/quiet.md, section 3) and no smaller,
+   in sentence case and not tracked out, and hidden from screen readers,
+   since the link's name is its aria-label.
 
    F6 -- .btn--small (buttons.css) was hard-coded to .85rem (13.6px),
    below the floor outright (not an eyebrow). Must be >=14px.
@@ -87,9 +92,15 @@ for (const theme of THEMES) {
       const el = document.querySelector(".site-brand__name");
       if (!el) return null;
       const cs = getComputedStyle(el);
-      return { gone: !document.querySelector(".site-brand__sub"), fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
+      const line = document.querySelector(".site-brand__line");
+      const ls = line && getComputedStyle(line);
+      return { gone: !document.querySelector(".site-brand__sub"), fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing,
+        line: line && { text: line.textContent, shown: line.getClientRects().length > 0, size: parseFloat(ls.fontSize), color: ls.color, muted: (() => { const t = document.createElement("span"); t.style.color = "var(--fg-2)"; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return c; })(), hidden: line.getAttribute("aria-hidden"), transform: ls.textTransform, tracked: parseFloat(ls.letterSpacing) / parseFloat(ls.fontSize) } };
     });
-    chk(!!sub && sub.gone, `${path} [${theme}] F5: the header has the name and no subtitle (decision 6)`);
+    chk(!!sub && sub.gone, `${path} [${theme}] F5: the header has the name and no old subtitle (decision 6)`);
+    const ln = sub && sub.line;
+    chk(!!ln && ln.text === "Power to the typists" && ln.shown && ln.size >= 12 && ln.size <= 12.5 && ln.color === ln.muted && ln.hidden === "true" && ln.transform === "none" && !(ln.tracked > 0.02),
+      `${path} [${theme}] F5: under the name, the owner's line at 12px in the muted ink, hidden from screen readers (look-round, 15 November 2026)`, JSON.stringify(ln));
     if (sub) {
       chk(parseFloat(sub.fontSize) >= 14, `${path} [${theme}] F5: the name is at least 14px`, sub.fontSize);
       // Sentence case since 31 October 2026 (plans/app.md, decision 3).

@@ -19,8 +19,11 @@
     and time typed this week, most first. The maker invites friends from
     a sheet of their friends and may remove a member or close the group;
     anyone may leave. An invitation waits here until it is joined or
-    declined. Built only with accounts, asked for only signed in, and
-    wired by pages/groups-page.js. -#}
+    declined. With a member who is a friend, a group also offers Duel and
+    Type a book together (the owner's look-round of 15 November 2026),
+    the duel and the ask People and Books together already make. Built
+    only with accounts, asked for only signed in, and wired by
+    pages/groups-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups">
   {{ you.title("Groups", "Compete", "/menu/compete/", "groups-help", "How groups work") }}
@@ -57,11 +60,48 @@
     </div>
   </dialog>
 
+  {#- Duel and Type a book together: the group's friends, one row
+      each. One dialog for both: the script writes which it is for. -#}
+  <dialog class="dialog" id="groups-pick" aria-labelledby="groups-pick-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="groups-pick-title">Duel</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <ul class="glist__rows" id="groups-pick-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  {#- Type a book together, then, once the friend's sheet has closed: the
+      book, from a list of every book of the library, the books this
+      profile has typed in first (as on Books together), and Ask, which
+      the script names with the friend's handle. -#}
+  <dialog class="dialog" id="groups-books" aria-labelledby="groups-books-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="groups-books-title">Choose a book</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Book</span><select id="groups-book-pick"></select></label>
+            <button type="button" class="glist__row" id="groups-book-ask"><span class="glist__label">Ask</span></button>
+          </div>
+          <p class="glist__footnote" id="groups-book-note" role="status" hidden></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   {{ you.help("groups-help", "How groups work", [
     ["Groups", "A small group of friends. The site names it. Up to eight people, invitations included."],
     ["This week", "Each member's time typed since Monday, most first. Your browser sends your own."],
     ["Private", "Only the people in a group see who is in it. Nobody else sees it."],
     ["Invitations", "The person who made a group invites friends. An invitation waits here until it is joined or declined."],
+    ["With a friend", "Duel and Type a book together start a duel or a book with a member who is your friend."],
     ["Leaving", "Anyone can leave. The person who made the group can remove someone or close it, which deletes it."],
     ["Limits", "You can make 3 groups and be in 5."]
   ]) }}

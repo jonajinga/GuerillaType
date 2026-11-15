@@ -110,6 +110,15 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
    html[data-signed-in] is set before the first paint (base.njk), so
    neither flashes. Builds with accounts only. */
 html:not([data-signed-in]) [data-signed-in-only],html[data-signed-in] [data-signed-out-only]{display:none !important}
+/* The You pages (Account, Inbox, Friends, People, Books together, Your
+   public page, Passkeys, Groups) paint signed in from the first frame
+   (the owner's look-round of 15 November 2026): with a session in this
+   browser, a page shows its signed-in part and never the Sign in row,
+   until the account service says the session is gone, which takes the
+   mark away (account.js). pages/account-panel.js still decides what the
+   part holds; pages/you-boot.js writes in what the session cache knows. */
+html[data-signed-in] [data-account-root] > #account-signed-in.glist[hidden]{display:flex}
+html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
 /* On the You page, signed out, there are no friends and no public page
    to open, and the Sign in row stands for Account: their groups are not
    shown. The header's panel and the phone menu keep the three links;
@@ -144,8 +153,6 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .feed__empty{color:var(--fg-2)}
 /* Your study partner, the line at the top of You (release 39, F9). */
 .you-partner{margin:0 0 var(--space-4);color:var(--fg-1)}
-/* A book typed together, the line under a book's header (F10). */
-.book-together{margin:0 0 var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
 .together__row .glist__label{flex:1 1 auto;min-width:0}
 .together__row > .btn{flex:none}
 /* Tell, at the end of a race on /r/ (share/ghost.js). */
