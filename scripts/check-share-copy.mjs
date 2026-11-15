@@ -267,7 +267,7 @@ const MUST = [
   ["/privacy/", "For each season the server keeps, for each text you typed, your best speed on it, the board and the time, and the rating and tier worked out from them.", "on"],
   ["/privacy/", "While that switch is off, only you see your rating and tier", "on"],
   ["/privacy/", "If you sign in", "on"],
-  ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
+  ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
   /* Your own background picture (look extras) is kept on the device too. */
   ["/privacy/", "The text you typed. Keystroke replays. Your own background picture. The text of the Wikipedia articles you opened, apart from the words you highlight in them. The texts you import, their titles, the words you mistype in them, and your highlights and notes on them.", "on"],
