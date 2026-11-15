@@ -151,7 +151,7 @@
      never shows one test and then another: the one in the address, or
      the one chosen last (practice-boot.js keeps it in tt:first-test),
      or the first test of all, 30 seconds, timed (decision 14). A
-     lesson, drill, book, text of your own, challenge, ranked run or duel
+     lesson, drill, book, text of your own, challenge, ranked run, duel or group race
      has no mode to choose, and the mode bar steps aside for it; a duel
      is a ranked run here as in practice-boot.js (since release 41b a
      duel may be on a quote, so a first test drawn here would show the
@@ -166,7 +166,7 @@
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
         var fromUrl = q.has("mode");
         var mode = fromUrl ? q.get("mode") : (saved.m || "time");
-        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel"];
+        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel", "grouprace"];
         for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
         var shown = { time: "time", words: "words", quote: "quote", zen: "zen", adaptive: "adaptive", letters: "letters", tape: "time", "tape-zen": "zen" }[mode];
         var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
@@ -269,7 +269,7 @@
           var at = bar._ttHome && bar.parentNode !== bar._ttHome.parentNode ? bar._ttHome : bar;
           at.parentNode.insertBefore(h, at.nextSibling);
         };
-        if ((q.has("ranked") || q.has("duel"))) return;
+        if ((q.has("ranked") || q.has("duel") || q.has("grouprace"))) return;
         if (q.has("challenge")) put("tt-challenge-header", "tt-attribution__title", false, "");
         else if (q.has("lesson")) put("tt-lesson-header", "tt-custom-title", false, "");
         else if (q.has("drill")) return;
@@ -694,7 +694,7 @@
         var mode = set.mode, tape = false;
         if (mode === "tape") { mode = "time"; tape = true; }
         else if (mode === "tape-zen") { mode = "zen"; tape = true; }
-        else if (saved.t && !(q.has("ranked") || q.has("duel"))) tape = true;
+        else if (saved.t && !(q.has("ranked") || q.has("duel") || q.has("grouprace"))) tape = true;
         if (tape) tx.classList.add("tt-text--tape");
         /* Test modifiers (mo, or ?mods= in the address): the module
            draws the words, through them, and the view they ask for. */
@@ -842,7 +842,7 @@
           return;
         }
         if (mode !== "other") return;
-        if ((q.has("ranked") || q.has("duel"))) return;
+        if ((q.has("ranked") || q.has("duel") || q.has("grouprace"))) return;
 
         /* ── A challenge: its name and what clears it ── */
         if (q.has("challenge")) {

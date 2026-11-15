@@ -26,6 +26,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Gone: Backup and transfer's note in Settings, the Wikipedia page's line on how articles are fetched, "Private" and "Kept here" in the help of Groups, Books together, Inbox, People, Friends and Passkeys (the inbox keeps "Blocking someone deletes everything between you"), "Only you can see your notes" in a highlight's note, "it is kept in this browser" when Share asks for your Mastodon server, "Kept in this browser" under Your picture without accounts, and how long a public page's places are kept. The privacy page gains the one fact it lacked: the Mastodon server you share to is kept in this browser.
 - The privacy page is shorter to read: Privacy at a glance first, then each section closed under its heading, with a line that opens it in place. Every fact is still there, and every link into the page still lands, opening its section; with scripts off, each section still opens with a press. "Umami is the only analytics this site runs" now closes the analytics section, before Site totals.
 
+## Release 41e: a group race (2026-11-15)
+
+Ships with the accounts entry above, and needs the account service's deploy (migration 0022). Until then the site carries on as before.
+
+- The person who made a group can start a race: the site picks 25 common words, and each member types them once, within a day. Start a race is on the Group race page and on each of your groups on Groups.
+- Your speed is measured by replaying your keystrokes, as for a duel. Only a run typed to the end counts.
+- You see the others' speeds once you have typed it, and everyone's once the day is over. Until then you see who has typed it.
+- Each member gets one notice in the inbox. It says how the race stands: open until when, your place so far, or ended. Type it opens the race.
+- Compete has a Group race row, beside Groups, in its menu and on its page. It shows only when you are in a group.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.

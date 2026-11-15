@@ -24,7 +24,13 @@
    first (social/together.js, fillBookPick), and Ask, once the first
    sheet has closed, since one dialog never opens over another. The friends are asked for
    with the groups (GET /friends); if that fails, the two rows are left
-   out and nothing else changes. */
+   out and nothing else changes.
+
+   The maker also has Start a race (release 41e; the owner, 15 November
+   2026), which starts the group race the Group race page starts
+   (POST /groups/:id/race) and opens it at once, as Duel does. How many
+   groups the answer holds is kept for the Group race row
+   (social/in-group.js). */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { getActive } from "../profiles.js";
@@ -32,6 +38,7 @@ import { localDayIso } from "../util/format.js";
 import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { fillBookPick, LIST_FAILED } from "../social/together.js";
+import { setInGroup } from "../social/in-group.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -151,6 +158,21 @@ export function mountGroups() {
     }
   }
 
+  /* Start a race (release 41e): the account service picks the text and
+     tells the group; the race opens at once, as a duel does, so the one
+     who started it types it first. */
+  async function startRace(g, b) {
+    if (b) b.disabled = true;
+    const m = await loadApi();
+    try {
+      const race = await m.startRace(g.id);
+      location.assign(`/practice/?grouprace=${encodeURIComponent(race.id)}`);
+    } catch (e) {
+      if (b) b.disabled = false;
+      say(m.raceErrorText(e));
+    }
+  }
+
   /* Type a book together: any book of the library, then Ask. */
   async function chooseBook(handle) {
     if (!bookSheet || !bookPick || !bookAsk) return;
@@ -212,6 +234,11 @@ export function mountGroups() {
     }
     const li = document.createElement("li");
     if (g.mine) {
+      /* Start a race (release 41e), the maker's, as on Group race. */
+      const race = document.createElement("li");
+      race.append(button("Start a race", (ev) => startRace(g, ev.currentTarget)));
+      race.firstChild.dataset.groupAction = "race";
+      ul.append(race);
       li.append(button("Invite a friend", () => openInvite(g)));
       li.firstChild.dataset.groupAction = "invite";
       li.firstChild.setAttribute("aria-haspopup", "dialog");
@@ -281,6 +308,9 @@ export function mountGroups() {
       }
       invites.hidden = !(data.invites || []).length;
       const mine = await friends;
+      /* In a group or not, for the Group race row (release 41e). */
+      const s = getAccount();
+      if (s && s.user) setInGroup(s.user.id, (data.groups || []).length);
       list.replaceChildren(...(data.groups || []).map((g) => drawGroup(g, mine)));
       list.setAttribute("aria-busy", "false");
     } catch (e) {

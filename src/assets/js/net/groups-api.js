@@ -1,6 +1,7 @@
 /* The friend group, feed, study partner and books together routes of
    the account API, as functions (workers/api/src/social/groups.ts,
-   feed.ts, partners.ts and together.ts; release 39).
+   feed.ts, partners.ts and together.ts; release 39), and the group
+   race's (group-races.ts, release 41e).
 
    Every call goes through apiFetch in net/api.js. Only pages that exist
    in builds with accounts import this, and only while somebody is
@@ -24,6 +25,16 @@ export const joinGroup = (id) => apiFetch(`/groups/${enc(id)}/join`, { method: "
 export const removeMember = (id, handle) => apiFetch(`/groups/${enc(id)}/members/${enc(handle)}`, { method: "DELETE" });
 /* PUT /groups/time { secs } -> { ok, kept } */
 export const putWeekTime = (secs) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify({ secs }), quiet: true });
+
+/* Group races (release 41e; workers/api/src/social/group-races.ts). */
+/* POST /groups/:id/race -> the race: the group's maker starts one */
+export const startRace = (id) => apiFetch(`/groups/${enc(id)}/race`, { method: "POST" });
+/* GET /groups/races -> { races: [{ group: { id, name, mine, size }, race }] } */
+export const getRaces = () => apiFetch("/groups/races", { quiet: true });
+/* GET /group-races/:id -> the race */
+export const getRace = (id) => apiFetch(`/group-races/${enc(id)}`, { quiet: true });
+/* POST /group-races/:id/run { log } -> the race, with your speed */
+export const sendRaceRun = (id, log) => apiFetch(`/group-races/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
 
 /* GET /feed -> { events, prefs } */
 export const getFeed = () => apiFetch("/feed", { quiet: true });
@@ -67,5 +78,18 @@ export function groupErrorText(err) {
     case "unauthenticated": return "You are signed out. Sign in again to use groups.";
     case "not_found": return "That group is gone.";
     default: return (err && err.message) || "Something went wrong. Try again.";
+  }
+}
+
+/* An ApiError from the group race routes, as a sentence. */
+export function raceErrorText(err) {
+  switch (err && err.code) {
+    case "open": return "This group already has a race open.";
+    case "alone": return "A race needs two people. Invite a friend first.";
+    case "typed": return "You have already typed this race.";
+    case "ended": return "This race has ended.";
+    /* "That race is gone." or, starting one, "That group is gone." */
+    case "not_found": return (err && err.message) || "That race is gone.";
+    default: return groupErrorText(err);
   }
 }

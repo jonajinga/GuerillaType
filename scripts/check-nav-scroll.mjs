@@ -79,7 +79,8 @@ for (const size of PANEL_SIZES) {
       const panel = document.querySelector(".section-nav__item[data-open='true'] [data-section-panel]");
       if (!panel) return null;
       const box = panel.getBoundingClientRect();
-      const links = [...panel.querySelectorAll(".section-panel__link")].filter((a) => !a.closest("[hidden]"));
+      /* A row the stylesheet hides (Group race, for someone in no group, 41e) is not drawn. */
+      const links = [...panel.querySelectorAll(".section-panel__link")].filter((a) => !a.closest("[hidden]") && a.getClientRects().length > 0);
       const max = panel.scrollHeight - panel.clientHeight;
       const before = { over: panel.dataset.overflowing, top: panel.dataset.atTop, end: panel.dataset.atEnd };
       /* No taller than its links: the panel's own height is its content's

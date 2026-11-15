@@ -1,23 +1,28 @@
 /* A duel on the practice page: /practice/?duel=<id> (release 35;
-   plans/boards.md, R7 and R8).
+   plans/boards.md, R7 and R8), and a group race: /practice/?grouprace=<id>
+   (release 41e). Both are a text the account service picked, typed once
+   and replayed by it, so they share this runner; what differs (where
+   the text comes from, where the run goes, and every sentence) is the
+   kind's own (DUEL and GROUP_RACE, below).
 
-   Loaded by practice-boot.js only when the address asks for a duel, in
-   place of pages/ranked-run.js, and driven by the same few hooks: the
-   text comes from the account service, the settings are the default
-   ones a ranked run uses, Pause is off, and the results card gets one
-   block of its own.
+   Loaded by practice-boot.js only when the address asks for a duel or a
+   group race, in place of pages/ranked-run.js, and driven by the same
+   few hooks: the text comes from the account service, the settings are
+   the default ones a ranked run uses, Pause is off, and the results
+   card gets one block of its own.
 
-   The text is a fresh one the account service picked when the duel
-   began (a seed for engine/ranked.js on the duel's board), the same for
-   both, or, for a duel on a friend's run of a quote (release 41b, Duel
-   on this text), that quote, from its own board. Each types it once: the first run typed to the end is sent as
-   its keystroke log, which the service replays to find the numbers it
-   keeps (workers/api/src/social/duels.ts). Typing the duel is the
-   choice to send it, so the card sends it at once and says so. A run
-   stopped or left short is not sent, and the duel can be typed again.
+   The text is a fresh one the account service picked when the duel or
+   the race began (a seed for engine/ranked.js on its board), the same
+   for everyone in it, or, for a duel on a friend's run of a quote
+   (release 41b, Duel on this text), that quote, from its own board.
+   Each types it once: the first run typed to the end is sent as its
+   keystroke log, which the service replays to find the numbers it keeps
+   (workers/api/src/social/replay.ts). Typing it is the choice to send
+   it, so the card sends it at once and says so. A run stopped or left
+   short is not sent, and it can be typed again.
 
    Signed out, or in a build without accounts, nothing is asked: the
-   panel says what a duel needs. */
+   panel says what a duel or a race needs. */
 
 import { rankedText } from "../engine/ranked.js";
 import { verifyRun } from "../engine/verify.js";
@@ -25,36 +30,86 @@ import { encodeLog, toBase64Url } from "../share/codec.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
+import { placeText } from "../social/group-race.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
-const DUEL_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
-/* What keeps a run from counting (workers/api/src/social/duels.ts). */
+const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+/* What keeps a run from counting (workers/api/src/social/replay.ts). */
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
+const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
+const tryAgain = `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`;
 
-export function createDuelRun({ id, stage, hintEl } = {}) {
-  let duel = null;
+/* ---- a duel ---- */
+function duelResult(d) {
+  const mine = Number(d.mine && d.mine.wpm) || 0, theirs = Number(d.theirs && d.theirs.wpm) || 0;
+  const them = d.with || "your friend";
+  const gap = Math.abs(mine - theirs);
+  const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${d.with || "Your friend"} won by ${speed(gap)}.`;
+  return `You typed ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`;
+}
+const DUEL = {
+  prefix: "tt-duel", label: "Duel",
+  api: () => import("../net/inbox-api.js"),
+  load: (m, id) => m.getDuel(id),
+  send: (m, id, log) => m.sendDuelRun(id, log),
+  errorText: (m, e) => m.inboxErrorText(e),
+  back: `<a class="btn btn--primary" href="/you/inbox/">Open your inbox</a>`,
+  notHere: ["Duels are not available here", "Duels are not part of this version of the site."],
+  needAccount: ["Duels need an account", "A duel is between two friends, so the site has to know who is who."],
+  gone: ["This duel is gone", "Its link is not one the site made.", "It was deleted, or one of you blocked the other.", "Its text is not one this version of the site has."],
+  closed: (d) => (d.mine
+    ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`]
+    : ["This duel has ended", "A duel stays open for 24 hours."]),
+  name: (d) => (d && d.with ? `Duel with ${d.with}` : "Duel"),
+  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`),
+};
+
+/* ---- a group race ---- */
+function raceSoFar(r) {
+  const mine = speed(r.mine && r.mine.wpm);
+  return r.of > 1 ? `${mine}, ${placeText(r.place, r.of)} so far.` : `${mine}. You are the first to type it.`;
+}
+const GROUP_RACE = {
+  prefix: "tt-grouprace", label: "Group race",
+  api: () => import("../net/groups-api.js"),
+  load: (m, id) => m.getRace(id),
+  send: (m, id, log) => m.sendRaceRun(id, log),
+  errorText: (m, e) => m.raceErrorText(e),
+  back: `<a class="btn btn--primary" href="/groups/race/">Open Group race</a>`,
+  notHere: ["Group races are not available here", "Group races are not part of this version of the site."],
+  needAccount: ["A group race needs an account", "A group race is between accounts, so the site knows who typed what."],
+  gone: ["This race is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its group.", "Its text is not one this version of the site has."],
+  closed: (r) => (r.typed
+    ? ["You have typed this race", `You typed ${raceSoFar(r)}`]
+    : ["This race has ended", "A race stays open for a day."]),
+  name: (r) => (r && r.group && r.group.name ? `Race in ${r.group.name}` : "Group race"),
+  sent: (r) => `Sent. ${raceSoFar(r)}`,
+};
+
+function createReplayRun(kind, { id, stage, hintEl } = {}) {
+  let item = null;
   let text = "";
   let account = null;
   let api = null;
   let stateRef = null;
+  const P = kind.prefix;
 
   const panel = document.createElement("section");
-  panel.id = "tt-duel";
+  panel.id = P;
   panel.className = "ranked-panel";
   panel.hidden = true;
-  panel.setAttribute("aria-labelledby", "tt-duel-title");
+  panel.setAttribute("aria-labelledby", `${P}-title`);
   stage.parentNode.insertBefore(panel, stage);
 
   function show(title, body, actions = "") {
     panel.innerHTML = `
-      ${title ? `<h2 class="ranked-panel__title" id="tt-duel-title">${htmlEscape(title)}</h2>` : ""}
-      <p class="ranked-panel__body" id="tt-duel-note">${htmlEscape(body)}</p>
+      ${title ? `<h2 class="ranked-panel__title" id="${P}-title">${htmlEscape(title)}</h2>` : ""}
+      <p class="ranked-panel__body" id="${P}-note">${htmlEscape(body)}</p>
       ${actions ? `<p class="ranked-panel__actions">${actions}</p>` : ""}`;
     panel.hidden = false;
     stage.hidden = true;
     if (hintEl) hintEl.textContent = "";
   }
-  const inboxLink = `<a class="btn btn--primary" href="/you/inbox/">Open your inbox</a>`;
 
   async function signedIn() {
     if (!apiTagged()) return null;
@@ -64,40 +119,39 @@ export function createDuelRun({ id, stage, hintEl } = {}) {
     const st = await account.bootAccount();
     return !!(account.getAccount() || (st && st.state === "signed-in"));
   }
-  const loadApi = async () => (api ||= await import("../net/inbox-api.js"));
+  const loadApi = async () => (api ||= await kind.api());
 
   async function nextText() {
-    duel = null;
+    item = null;
     text = "";
     show("", "Starting…");
     const who = await signedIn();
-    if (who === null) { show("Duels are not available here", "Duels are not part of this version of the site.", `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
-    if (!who) { show("Duels need an account", "A duel is between two friends, so the site has to know who is who.", `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
-    if (!DUEL_ID_RE.test(String(id || ""))) { show("This duel is gone", "Its link is not one the site made.", inboxLink); return null; }
+    if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
+    if (!who) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
+    if (!ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], kind.back); return null; }
     let d;
     try {
-      const m = await loadApi();
-      d = await m.getDuel(id);
+      d = await kind.load(await loadApi(), id);
     } catch (e) {
       const m = await loadApi();
-      if (e && e.status === 404 && !m.notReady(e)) show("This duel is gone", "It was deleted, or one of you blocked the other.", inboxLink);
-      else show("Duel", m.inboxErrorText(e), `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`);
+      if (e && e.status === 404 && !m.notReady(e)) show(kind.gone[0], kind.gone[2], kind.back);
+      else show(kind.label, kind.errorText(m, e), tryAgain);
       return null;
     }
-    duel = d;
+    item = d;
     if (!d.open) {
-      if (d.mine) show("You have typed this duel", d.theirs ? resultText(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`, inboxLink);
-      else show("This duel has ended", "A duel stays open for 24 hours.", inboxLink);
+      const [title, body] = kind.closed(d);
+      show(title, body, kind.back);
       return null;
     }
     /* A duel on a quote's own board (release 41b, Duel on this text):
        its text is the frozen quote, loaded first. */
     if (/^q-/.test(String(d.board || ""))) {
       const ok = await import("../lb/quote-board.js").then((m) => m.loadQuoteBoards()).catch(() => false);
-      if (!ok) { show("Duel", "The duel's text did not load. Check your connection and try again.", `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`); return null; }
+      if (!ok) { show(kind.label, `The ${kind.label.toLowerCase()}'s text did not load. Check your connection and try again.`, tryAgain); return null; }
     }
     try { text = rankedText(d.board, d.seed); }
-    catch { show("This duel is gone", "Its text is not one this version of the site has.", inboxLink); return null; }
+    catch { show(kind.gone[0], kind.gone[3], kind.back); return null; }
     if (stateRef) stateRef.words = text.split(" ").length;
     panel.hidden = true;
     panel.innerHTML = "";
@@ -129,31 +183,22 @@ export function createDuelRun({ id, stage, hintEl } = {}) {
     document.body.classList.add("is-ranked");
   }
 
-  const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
-  function resultText(d) {
-    const mine = Number(d.mine && d.mine.wpm) || 0, theirs = Number(d.theirs && d.theirs.wpm) || 0;
-    const them = d.with || "your friend";
-    const gap = Math.abs(mine - theirs);
-    const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${d.with || "Your friend"} won by ${speed(gap)}.`;
-    return `You typed ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`;
-  }
-
   /* The card: a line that says what happened to the run. */
   function decorateResults(resultsEl, r, { stopped } = {}) {
-    if (!resultsEl || !duel) return;
+    if (!resultsEl || !item) return;
     const head = resultsEl.querySelector(".results__head");
     const box = document.createElement("section");
     box.className = "ranked-result";
-    box.id = "tt-duel-result";
-    box.setAttribute("aria-label", "Duel");
-    const eyebrow = `<p class="ranked-result__eyebrow">${htmlEscape(duel.with ? `Duel with ${duel.with}` : "Duel")}</p>`;
+    box.id = `${P}-result`;
+    box.setAttribute("aria-label", kind.label);
+    const eyebrow = `<p class="ranked-result__eyebrow">${htmlEscape(kind.name(item))}</p>`;
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
-    const v = verifyRun({ target: text, log: keylog, board: duel.board });
+    const v = verifyRun({ target: text, log: keylog, board: item.board });
     const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
-    box.innerHTML = `${eyebrow}<p class="ranked-result__verdict" id="tt-duel-verdict" role="status"></p>`;
+    box.innerHTML = `${eyebrow}<p class="ranked-result__verdict" id="${P}-verdict" role="status"></p>`;
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
-    const verdict = box.querySelector("#tt-duel-verdict");
+    const verdict = box.querySelector(`#${P}-verdict`);
     if (bad) {
       verdict.textContent = "Not sent: only a run typed to the end counts. Type it again.";
       return;
@@ -162,22 +207,25 @@ export function createDuelRun({ id, stage, hintEl } = {}) {
     (async () => {
       try {
         const m = await loadApi();
-        const d = await m.sendDuelRun(duel.id, toBase64Url(encodeLog(keylog, { quantum: 1 })));
-        duel = d;
-        verdict.textContent = d.theirs ? `Sent. ${resultText(d)}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`;
+        const d = await kind.send(m, item.id, toBase64Url(encodeLog(keylog, { quantum: 1 })));
+        item = d;
+        verdict.textContent = kind.sent(d);
         verdict.dataset.sent = "1";
       } catch (e) {
         const m = await loadApi();
-        verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : m.inboxErrorText(e);
+        verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);
       }
     })();
   }
 
   return {
-    board: null, label: "Duel",
-    get caption() { return duel && duel.with ? `Duel with ${duel.with}` : "Duel"; },
+    board: null, label: kind.label,
+    get caption() { return kind.name(item); },
     applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
   };
 }
 
-export default { createDuelRun };
+export const createDuelRun = (opts) => createReplayRun(DUEL, opts);
+export const createGroupRaceRun = (opts) => createReplayRun(GROUP_RACE, opts);
+
+export default { createDuelRun, createGroupRaceRun };

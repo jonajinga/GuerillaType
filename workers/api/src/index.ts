@@ -14,6 +14,7 @@ import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
+import * as groupRaces from "./social/group-races.js";
 import * as partners from "./social/partners.js";
 import * as together from "./social/together.js";
 import * as totals from "./totals/routes.js";
@@ -163,6 +164,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/groups") return groups.list(request, env, ctx);
   if (m === "POST" && pathname === "/groups") return groups.create(request, env, ctx);
   if (m === "PUT" && pathname === "/groups/time") return groups.putTime(request, env, ctx);
+  // Group races (release 41e). See src/social/group-races.ts.
+  if (m === "GET" && pathname === "/groups/races") return groupRaces.list(request, env, ctx);
+  const groupRace = match(pathname, "/groups/:id/race");
+  if (groupRace && m === "POST") return groupRaces.start(request, env, ctx, groupRace.id!);
+  const race = match(pathname, "/group-races/:id");
+  if (race && m === "GET") return groupRaces.get(request, env, ctx, race.id!);
+  const raceRun = match(pathname, "/group-races/:id/run");
+  if (raceRun && m === "POST") return groupRaces.run(request, env, ctx, raceRun.id!);
   const group = match(pathname, "/groups/:id");
   if (group && m === "DELETE") return groups.close(request, env, ctx, group.id!);
   const groupInvite = match(pathname, "/groups/:id/invite");

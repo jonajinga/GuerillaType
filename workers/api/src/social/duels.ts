@@ -1,12 +1,11 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
-import { limitUser, readJsonObject, round2, userIdByHandle } from "./common.js";
+import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
 import { pictureFor } from "./pictures.js";
-import { boardSpec, isQuoteBoard, rankedText } from "../../../../src/assets/js/engine/ranked.js";
-import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
-import { decodeLog, fromBase64Url } from "../../../../src/assets/js/share/codec.js";
+import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import type { Env } from "../env.js";
 
 /* Duels (release 35; plans/boards.md, R7 and R8).
@@ -32,12 +31,6 @@ import type { Env } from "../env.js";
 
 export const DUEL_BOARD = "words-25";
 export const DUEL_HOURS = 24;
-const MAX_LOG_CHARS = 64 * 1024;
-
-/* What a duel run may not be: anything that is not a whole, honest run
-   of the text. Low accuracy is allowed: it is a game between friends,
-   and the result shows it. */
-const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -128,7 +121,8 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
 /* POST /duels/:id/run { log } -> the duel, with your numbers.
 
    The log is share/codec.js's, base64url, as a ranked run sends it. The
-   numbers kept are the Worker's replay of it. Once only. */
+   numbers kept are the Worker's replay of it (social/replay.ts, which a
+   group race shares). Once only. */
 export async function run(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -138,22 +132,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const a = d.a_id === user.id;
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  if (typeof body.log !== "string" || body.log.length > MAX_LOG_CHARS) throw new HttpError(400, "bad_log", "That run could not be read.");
-  let entries: [string, number][];
-  try {
-    const decoded = decodeLog(fromBase64Url(body.log));
-    if (decoded.quantum !== 1) throw new Error("quantum");
-    entries = decoded.entries as [string, number][];
-  } catch {
-    throw new HttpError(400, "bad_log", "That run could not be read.");
-  }
-  if (!boardSpec(d.board)) throw new HttpError(404, "not_found", "That duel is gone.");
-  const v = verifyRun({ target: rankedText(d.board, d.seed), log: entries, board: d.board });
-  const bad = v.flags.find((f: string) => REFUSED.has(f) || f.startsWith("bot_"));
-  if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
-    ? "Only a run typed to the end counts. Type it again."
-    : "This run could not be counted. Type it again.");
-  const wpm = round2(v.wpm), acc = round2(v.acc), at = nowIso();
+  const { wpm, acc } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
+  const at = nowIso();
   const col = a ? "a" : "b";
   const done = await env.DB.prepare(
     `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
