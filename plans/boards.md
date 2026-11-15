@@ -301,3 +301,17 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+## Release 44, Collections of every kind (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 44, the board's two screens: a collection holds any library item in one list, typed in order; a shared link carries the entries and a generated name, and opening it shows Save and the list.
+
+- **Q5, A.** Save keeps a copy that is yours to change, not one that follows the sharer's list, which would need a server. No account, in either build.
+- Built without asking, from the board and the rules:
+  - A collection is { id, name, createdAt, items: [{ kind, id }] }: schema 9, which moves every quote collection over unchanged (each quote of `ids` becomes { kind: "quote", id } in its place; its id, name and date stay). The kinds are those with Add to favorites, so that Add to collection can sit wherever Add to favorites is: a quote, a poem, an idiom and a parable. The board's sketch showed a book; a book has no Add to favorites, so it is not one of the kinds yet.
+  - Add to collection: a button beside Add to favorites on a quote's results card, and a row under Favorite in the More of a poem's, an idiom's or a parable's page and of the reader. It opens one sheet of your collections, a row each with a check, and New collection with a name and Make in the same sheet, since a sheet never opens another.
+  - The board's Play in order is written Type in order (plans/copy.md: a text is typed). Each results card then offers Next in the collection, and after the last, Back to the collection.
+  - The link is /collections/shared/ (under Library, as the board drew it) with the entries in the query, not after the #, so every way to share carries them; the name is two words from the handles' lists, chosen by the collection's id, never the name you gave it. Up to 100 entries. The page loads no analytics and is not indexed. A text the site no longer has is left out, and the page says how many.
+
+### Calm raises for release 44
+
+To be measured on the first build and recorded here, under the owner's rule: /collections/shared/ and the Add to collection sheet (open-collect-sheet) are new, with ceilings from their first measure; a poem's More (open-item-more) gains its one row; /guide/ its line on collections and /privacy/ its line on a shared collection, in both builds, may rise by exactly what they measure.
