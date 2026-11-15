@@ -16,7 +16,8 @@ import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js
 import { fillDisc } from "../social/person.js";
 import { myPicture, setMyPicture, onMyPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
-import { readSession } from "../auth/session.js";
+/* Who is signed in, without loading an account module (check-account-card). */
+import { readSessionCache as readSession } from "../util/session-cache.js";
 import { wireOpens } from "../util/opens.js";
 
 wireOpens();

@@ -23,18 +23,11 @@
    null there whatever is stored. */
 
 import { KEY_PUBLIC, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
+import { readSessionCache } from "../util/session-cache.js";
 
-/* The signed-in display profile, read straight from the key
-   auth/session.js keeps (readSession there), so that a page which may
-   name a run's sharer loads no account module in a build without
-   accounts (check-account-card). Keep the two in step. */
-const SESSION_KEY = "tt:session.v1";
-function readSession() {
-  try {
-    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    return s && s.user ? s : null;
-  } catch { return null; }
-}
+/* Who is signed in, read without loading an account module
+   (util/session-cache.js). */
+const readSession = readSessionCache;
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;

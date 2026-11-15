@@ -6,7 +6,8 @@
 import { fillDisc } from "../social/person.js";
 import { onMyPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
-import { readSession } from "../auth/session.js";
+/* Who is signed in, without loading an account module (check-account-card). */
+import { readSessionCache as readSession } from "../util/session-cache.js";
 
 const disc = document.querySelector("[data-you-picture]");
 const value = document.querySelector("[data-you-picture-value]");

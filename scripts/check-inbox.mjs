@@ -137,13 +137,16 @@ console.log("## S. Signed out");
   await page.waitForTimeout(500);
   const s = await page.evaluate(() => {
     const row = document.querySelector('.section-page a.glist__row[href="/you/inbox/"]');
-    const first = document.querySelector(".section-page > .glist:not(.you-head-signin) .glist__row");
+    /* Your picture (release 38, A5) sits at the very top of You; the
+       Inbox is the first row after it. */
+    const first = [...document.querySelectorAll(".section-page > .glist:not(.you-head-signin) .glist__row")]
+      .find((r) => r.getAttribute("href") !== "/you/picture/");
     return {
       row: !!row, first: first && first.getAttribute("href"), shown: !!row && row.getClientRects().length > 0,
       dots: [...document.querySelectorAll("[data-notice-dot]")].filter((d) => !d.hidden).length,
     };
   });
-  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row on You", JSON.stringify(s));
+  chk(s.row && s.first === "/you/inbox/", "the Inbox row is the first row on You after Your picture", JSON.stringify(s));
   chk(!s.shown, "signed out, it is hidden with the account's rows");
   chk(s.dots === 0, "and no dot shows");
   await page.goto(B + "/you/inbox/", { waitUntil: "load" });
