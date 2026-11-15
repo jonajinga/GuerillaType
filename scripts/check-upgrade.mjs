@@ -364,7 +364,9 @@ const row = await page.waitForFunction((id) => {
 }, QID, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
 chk(!!row && row.done && row.fav && row.read && row.href === `/practice/?mode=quote&quote=id&qid=${QID}&from=quote`, "I. the quotes list shows the old typed, read and favorite marks on the quote, which opens ready to type", JSON.stringify(row));
 await page.goto(B + `/read/?quote=${QID}`, { waitUntil: "load" });
-const inReader = await page.waitForFunction(() => { const f = document.querySelector(".reader__quote-marks [data-quote-fav]"); return f ? { fav: f.getAttribute("aria-pressed"), lit: document.querySelectorAll(".reader__quote-marks .quote-marks__star.is-lit").length } : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+/* The reader draws the favorite and the stars blank at once; marks-ui.js
+   arrives after and marks the box with data-quote-id as it paints them. */
+const inReader = await page.waitForFunction(() => { const f = document.querySelector(".reader__quote-marks[data-quote-id] [data-quote-fav]"); return f ? { fav: f.getAttribute("aria-pressed"), lit: document.querySelectorAll(".reader__quote-marks .quote-marks__star.is-lit").length } : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
 chk(!!inReader && inReader.fav === "true" && inReader.lit === 4, "I. the reader shows the quote with its favorite and its rating", JSON.stringify(inReader));
 await page.goto(B + `/practice/?mode=quote&quote=id&qid=${QID}&from=quote`, { waitUntil: "load" });
 const typedText = await page.waitForFunction(() => (window.__tt && window.__tt.target ? String(window.__tt.target) : null), null, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => "");
