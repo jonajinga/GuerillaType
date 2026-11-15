@@ -99,7 +99,9 @@ console.log("## N. The built site");
 
   chk(!!read("you/messages/index.html"), "/you/messages/ is built");
   const desk = read("desk/index.html");
-  chk(!!desk && /<meta name="?robots"? content="?noindex/.test(desk), "/desk/ is built and marked noindex");
+  /* The minifier may drop the quotes and put the attributes in another order. */
+  const robots = ((desk || "").match(/<meta\b[^>]*\bname=["']?robots["']?[^>]*>/i) || [""])[0];
+  chk(!!desk && /noindex/.test(robots), "/desk/ is built and marked noindex", robots);
   chk(!/\/desk\//.test(read("sitemap.xml") || ""), "and is not in the sitemap");
   const linking = [];
   const walk = (dir, rel = "") => {
