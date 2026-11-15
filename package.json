@@ -68,6 +68,7 @@
     "stats-reports": "node scripts/check-stats-reports.mjs",
     "header-panels": "node scripts/check-header-panels.mjs",
     "breaks": "node scripts/check-breaks.mjs",
+    "endurance-training": "node scripts/check-endurance-training.mjs",
     "endurance": "node scripts/check-endurance.mjs",
     "dictation": "node scripts/check-dictation.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
