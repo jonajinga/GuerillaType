@@ -237,3 +237,10 @@ Answered 15 November 2026: every recommendation ("Yeah get it all done").
 - **41c.2, A.** A text past the cap is marked On this device only, and nothing more.
 - **41c.3, A.** A text that grows past the cap stops syncing, is marked so, and its copy in the account is deleted.
 - Your own texts and word lists belong to the account as a whole, as they belong to the browser today, so every profile in the account sees them (the agents' choice, following the browser).
+
+## Groups, and an inbox fix (owner, 15 November 2026)
+
+- The owner invited his second account to a group and saw nothing in its inbox: an invitation, an ask to be study partners and an ask to type a book together waited on their own pages, and nothing told the friend asked. Each now leaves a notice in the inbox, with Open, shown only while the ask stands (the fix "Invitations and asks reach the inbox").
+- Groups get things to do (the owner chose both of the agents' options): a group race (release 41e), and buttons on each group for what already works between friends, Duel, Type a book together and Invite (release 41d). The shared boss, release 69, comes after the group race.
+- Group play should be easy to reach: the group race gets its own row in Compete's menu and panel, shown to anyone in a group (41e). Changing your picture should be easy to find: the picture in the You page's head opens the picture page, and Account gains a Your picture row (41b).
+

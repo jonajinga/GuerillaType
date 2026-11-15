@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
-import { areFriends, blockedEitherWay, spendSend } from "./inbox.js";
+import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import type { Env } from "../env.js";
 
 /* Study partners (release 39; plans/boards.md, F9). On the site, your
@@ -102,6 +102,7 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
     env.DB.prepare(`DELETE FROM study_partners WHERE a_id = ? AND joined = 0`).bind(user.id),
     env.DB.prepare(`INSERT INTO study_partners (a_id, b_id, joined, at) VALUES (?, ?, 0, ?)`).bind(user.id, target, nowIso()),
   ]);
+  await putAsk(env, target, user.id, "partner_ask", {}, null);
   return json({ ok: true, joined: false }, request, env);
 }
 

@@ -25,6 +25,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - In the guide, each part an information button opens now starts with a short paragraph that sums it up. Sound, While you type, Look, Reading, Keyboard, After a run, Accessibility, Profile and data, Restart keys, Ranked runs and How a long run is read have a new one; elsewhere a long first paragraph is split.
 - Two Settings groups open the right part of the guide: Your own theme opens Look, and Easier to read opens Accessibility. Several reports of Stats pointed at an old address of their part of the guide; they point at the part itself.
 
+## Fix: invitations and asks reach the inbox (2026-11-15)
+
+- When a friend invites you to a group, asks you to be study partners, or asks you to type a book together, a notice now arrives in your inbox, with the dot on You, and Open takes you to where you answer. Before, the ask waited on its own page and nothing told you it was there. The notice goes once the ask is answered, withdrawn or closed.
+
 ## Fix: Your collections on a phone (2026-11-15)
 
 - A collection on Your collections fits a phone's screen. Each card had grown to the width of its longest quote and ran off the side; now a long quote ends in an ellipsis.
