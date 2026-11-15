@@ -384,8 +384,10 @@ if (ON) {
             pic: box.querySelector("[data-person-disc]").getAttribute("data-pic"), friend: !box.querySelector("[data-person-friend]").hidden,
             follow: !!box.querySelector("[data-follow]:not([hidden])"),
             duel: !document.getElementById("tt-duel-this").hidden, phrase: !document.getElementById("tt-send-phrase").hidden,
+            heading: document.getElementById("tt-shared-heading").textContent,
           };
         });
+        chk(seen.heading === `${a.handle} typed this`, "the heading names who typed it", seen.heading);
         chk(seen.handle === a.handle && !seen.link && seen.pic === "mark", "B sees A's handle, as text with no public page, and A's picture", JSON.stringify(seen));
         chk(seen.friend && !seen.follow, "Your friend, in Follow's place", JSON.stringify(seen));
         chk(seen.phrase && seen.duel, "More offers Send a phrase and Duel on this text", JSON.stringify(seen));

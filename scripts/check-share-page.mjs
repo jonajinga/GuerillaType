@@ -1048,8 +1048,9 @@ await pageH.close();
     const seen = await p.evaluate(() => {
       const box = document.getElementById("tt-shared-by");
       const a = box && box.querySelector("[data-person-handle] a");
-      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent, pic: !!box && !!box.querySelector('[data-person-disc][data-pic="mark"] svg'), lone: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent };
+      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent, pic: !!box && !!box.querySelector('[data-person-disc][data-pic="mark"] svg'), lone: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent, heading: document.getElementById("tt-shared-heading").textContent };
     });
+    chk(seen.heading === `${HANDLE} typed this`, "H. the heading names who typed it", seen.heading);
     chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page once it is public", JSON.stringify(seen));
     chk(seen.pic && !seen.lone, "H. with the picture beside it, not alone", JSON.stringify(seen));
     chk(asked.length >= 1 && asked.every((a) => !a.cookie), "H. the public page is asked about without a cookie", JSON.stringify(asked));
@@ -1064,6 +1065,7 @@ await pageH.close();
   } else {
     const has = await p.evaluate(() => !!document.getElementById("tt-shared-by"));
     chk(!has, "H. accounts off: /r/ has no place to name anybody");
+    chk(await p.evaluate(() => document.getElementById("tt-shared-heading").textContent) === "Someone typed this", "H. accounts off: the heading names nobody");
     await p.waitForSelector('#tt-shared-pic:not([hidden])[data-pic="mark"]', { timeout: 10000 }).catch(() => {});
     chk(await p.evaluate(() => !document.getElementById("tt-shared-pic").hidden), "H. accounts off: the picture shows alone");
   }
@@ -1078,8 +1080,36 @@ await pageH.close();
   await plain.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
   const named = await plain.evaluate(() => { const b = document.getElementById("tt-shared-by"); return { by: !!b && !b.hidden, pic: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent }; });
   chk(!named.by && !named.pic, "H. a link without a handle or a picture names nobody on /r/", JSON.stringify(named));
+  chk(await plain.evaluate(() => document.getElementById("tt-shared-heading").textContent) === "Someone typed this", "H. and its heading is Someone typed this");
   chk(/Their numbers are in the link\. Nothing else about them is\./.test(named.sub) || /Their numbers are in the link; nothing else about them is\./.test(named.sub), "H. and says only the numbers are in it", named.sub);
   await p.close(); await plain.close(); await lone.close();
+}
+
+// =============================================================== I
+/* A run of a public text that stopped part-way (the owner's request of
+   15 November 2026, release 41b): /r/ shows, compares and offers to Type
+   this test only the text actually typed, cut at the word where the
+   keystrokes end, as the replay cuts it. The quote fixture's log types
+   "Th" of "The only way to have a friend is to be one." */
+console.log("\nI. a run that stopped part-way offers only the text it typed");
+{
+  const pi = await context.newPage();
+  await pi.goto(`${B}/practice/`, { waitUntil: "load" });
+  const link = await pi.evaluate(async (fx) => {
+    const m = await import("/assets/js/share/result-link.js");
+    return (await m.build({ result: fx.result, state: fx.state, origin: location.origin, by: null, pic: "" })).fullUrl;
+  }, FIXTURES.quote);
+  await pi.goto(link, { waitUntil: "load" });
+  await pi.waitForFunction(() => window.__ttReplay && window.__ttReplay.target, null, { timeout: 15000 }).catch(() => {});
+  const r = await pi.evaluate(() => ({ target: window.__ttReplay.target, typed: window.__ttReplay.typed, ghost: window.__ttGhost && window.__ttGhost.available }));
+  chk(r.target === "The only way to have a friend is to be one." && r.typed === "The", "I. the text is cut at the word where the keystrokes end", JSON.stringify(r));
+  if (r.ghost) {
+    await pi.click("#tt-type-this");
+    await pi.waitForSelector("#tt-ghost-input", { timeout: 15000 }).catch(() => {});
+    const t = await pi.evaluate(() => window.__ttGhost.state().test);
+    chk(t && t.target === "The", "I. Type this test offers only that text", JSON.stringify(t));
+  } else chk(false, "I. Type this test is offered for it");
+  await pi.close();
 }
 
 // ---------------------------------------------------------------- done
