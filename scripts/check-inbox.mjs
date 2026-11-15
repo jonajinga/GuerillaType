@@ -110,8 +110,11 @@ if (!API) {
   await page.goto(B + "/privacy/", { waitUntil: "load" });
   const priv = await page.evaluate(() => document.querySelector("main").textContent);
   chk(!/inbox/i.test(priv), "the privacy page says nothing of an inbox");
-  /* Release 39: nor of groups or a friends feed. */
-  chk(!/\bgroups?\b|friends feed/i.test(priv), "the privacy page says nothing of groups or a friends feed");
+  /* Release 39: nor of groups, a friends feed, study partners or books
+     typed together, and a book's page has no line for one. */
+  chk(!/\bgroups?\b|friends feed|study partner|books together|Share with friends/i.test(priv), "the privacy page says nothing of groups, a friends feed, study partners or books together");
+  await page.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
+  chk(!(await page.$("#book-together")), "a book's page has no line for typing it together");
   await page.goto(B + "/practice/?duel=abcdefgh1234", { waitUntil: "load" });
   await page.waitForSelector("#tt-duel:not([hidden])", { timeout: 15000 });
   chk(/not part of this version/.test(await page.textContent("#tt-duel")), "a duel's address says duels are not part of this version");
@@ -386,10 +389,73 @@ try {
   const href = await pB.getAttribute('#inbox-list [data-kind="run"] [data-action="race"]', "href");
   chk(/^\/r\/\?.+#.+/.test(href || ""), "Race opens the run's link", href);
 
+  console.log("\n## G. The friends feed, a study partner and books together (release 39)");
+  /* F1 and F2: Friends opens on the feed, with People one row down and
+     Share with friends off; the kinds show only once it is on. */
+  const feedState = async (p) => {
+    await p.goto(B + "/you/friends/", { waitUntil: "load" });
+    await p.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
+    await p.waitForFunction(() => !document.getElementById("friends-feed").hasAttribute("aria-busy"), null, { timeout: 15000 });
+    await p.waitForSelector("#feed-share:not([disabled])", { timeout: 10000 });
+    return p.evaluate(() => ({
+      rows: [...document.querySelectorAll("#friends-feed .feed__row .feed__line")].map((e) => e.textContent),
+      people: (document.getElementById("friends-people") || {}).getAttribute?.("href") || "",
+      share: document.getElementById("feed-share").checked,
+      kinds: !document.getElementById("feed-kinds").hidden,
+    }));
+  };
+  let fa = await feedState(pA);
+  chk(fa.people === "/you/friends/people/" && !fa.share && !fa.kinds, "Friends opens on the feed, with a row to People and Share with friends off, its kinds hidden", JSON.stringify(fa));
+  await Promise.all([
+    pA.waitForResponse((r) => r.url().endsWith("/feed/prefs") && r.request().method() === "PUT", { timeout: 10000 }),
+    pA.click("label:has(#feed-share)"),
+  ]);
+  await pA.waitForFunction(() => !document.getElementById("feed-kinds").hidden, null, { timeout: 10000 });
+  chk(true, "turning it on shows the three kinds beneath it");
+  await shot(pA, "9-friends-feed-a");
+  /* A's next best goes to B's feed; the run announces it, and this
+     browser knows sharing is on. A 25-word test is a setup A has not
+     typed here, so its first run is a best. */
+  await typeRun(pA, "/practice/?mode=words&words=25");
+  await pA.waitForTimeout(1500);
+  const fb = await feedState(pB);
+  chk(fb.rows.some((t) => t.startsWith(`${a.handle} set a personal best: `)), "B's feed shows A's personal best", JSON.stringify(fb.rows));
+  const own = await apiCall(pB, "GET", "/feed");
+  chk(own.status === 200 && own.body.prefs.share === false, "and B, who never turned sharing on, shares nothing", JSON.stringify(own.body && own.body.prefs));
+
+  /* F9: Study partner, behind a friend's three dots, and the line on You. */
+  await apiCall(pA, "POST", "/partner", { to: b.handle });
+  await pB.goto(B + "/menu/you/", { waitUntil: "load" });
+  await pB.waitForSelector("#you-partner:not([hidden])", { timeout: 15000 });
+  chk((await pB.textContent("#you-partner")).startsWith(`${a.handle} asks to be your study partner.`), "B's You shows A's ask, with Yes and No", await pB.textContent("#you-partner"));
+  await pB.click("#you-partner button:has-text('Yes')");
+  await pB.waitForFunction(() => /^Study partner: /.test(document.getElementById("you-partner").textContent), null, { timeout: 10000 });
+  chk(true, "Yes makes them study partners, and the line names A");
+  await shot(pB, "10-you-partner");
+  await pA.goto(B + "/menu/you/", { waitUntil: "load" });
+  await pA.waitForFunction(() => /^Study partner: /.test(document.getElementById("you-partner").textContent), null, { timeout: 15000 });
+  const lineA = await pA.textContent("#you-partner");
+  chk(lineA.startsWith(`Study partner: ${b.handle}.`), "A's You names B", lineA);
+
+  /* F10: Books together, and the line on the book's page. */
+  const pair = await apiCall(pA, "POST", "/together", { book: "princess-of-mars", to: b.handle });
+  chk(pair.status === 200, "A asks B to type a book together", JSON.stringify(pair));
+  await pB.goto(B + "/you/books/", { waitUntil: "load" });
+  await pB.waitForSelector('#together-list [data-action="join"]', { timeout: 15000 });
+  await pB.click('#together-list [data-action="join"]');
+  await pB.waitForSelector('#together-list [data-action="leave"]', { timeout: 10000 });
+  chk(true, "B joins on Books together");
+  await shot(pB, "11-books-together");
+  await pB.goto(B + "/library/princess-of-mars/", { waitUntil: "load" });
+  await pB.waitForSelector("#book-together:not([hidden])", { timeout: 15000 });
+  chk((await pB.textContent("#book-together")).startsWith(`Typing this together with ${a.handle}: `), "the book's page has a line for it", await pB.textContent("#book-together"));
+
   console.log("\n## B. Blocking");
   await apiCall(pB, "POST", `/blocks/${a.handle}`);
   rB = await inboxRows(pB);
   chk(rB.length === 0, "after B blocks A, nothing from A is left in B's inbox", JSON.stringify(rB));
+  const left = await Promise.all([apiCall(pB, "GET", "/partner"), apiCall(pB, "GET", "/together")]);
+  chk(!left[0].body.partner && left[1].body.books.length === 0, "and no study partner or book together between them", JSON.stringify(left.map((x) => x.body)));
 } finally {
   await ctxA.close();
   await ctxB.close();
