@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 35: the inbox, duels, and Send to a friend (2026-11-15)
+
+All of this shows only with accounts on.
+
+- You has an Inbox, first in its list. It holds race notices, reactions, runs a friend sent you, and duels. A dot on You, and a count on the Inbox row, say something new has come. Delete removes a notice.
+- At the end of a race against someone's run, Tell lets them know you raced it.
+- React to a notice with one of a few set phrases, such as Good game. or Thank you.
+- Send to a friend, in the results card's More, sends your run to a friend to type.
+- Duel a friend from their sheet under Friends: you both type the same 25 words within a day, and the server replays both runs.
+- Four switches on the Inbox page choose what reaches you. Race notices are on; duels, runs from friends, and reactions stay off until you turn them on. An account sends at most 20 things a day.
+- Notices are deleted after 30 days, and blocking someone deletes what the two of you exchanged. The privacy page has a section on the inbox.
+
 ## Release 33: endurance analysis (2026-11-14)
 
 - After a long run, the results card shows how much your speed fell from the start of the run to the end (or rose, if you got a second wind), with a bar for each minute and the five keys that slowed most. The analysis is kept with the run, so History opens it again on a page of its own.

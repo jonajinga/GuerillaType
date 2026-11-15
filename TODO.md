@@ -32,7 +32,7 @@ For the owner, by hand: delete these branches on GitHub (the Branches page, or `
 
 ## 00. Release order (sorted 12 November 2026; read this first)
 
-**Pick up here (14 November 2026, late evening):** read [notes/handoff-2026-11-14-evening.md](notes/handoff-2026-11-14-evening.md) first (release 33 live; releases 35, 36, 37 and 40 saved as branches), then [notes/handoff-2026-11-14.md](notes/handoff-2026-11-14.md). It lists what shipped, the four part-built releases pushed as branches (33, 35, 38, and 41's plays), what is not started, and how the work was run.
+**Pick up here (15 November 2026, night):** read [notes/handoff-2026-11-15.md](notes/handoff-2026-11-15.md) first (release 35 live; releases 36, 37, 38 and 40 and a fix for account-card saved as branches), then [notes/handoff-2026-11-14-evening.md](notes/handoff-2026-11-14-evening.md) and [notes/handoff-2026-11-14.md](notes/handoff-2026-11-14.md).
 
 **The quiet redesign (13 and 14 November 2026) came before release 29 and is live.** It is recorded in `plans/quiet.md`, section 6, with the owner's decision on the calm ceilings, the choices made without asking, and the follow-up work (the guide and Settings id clash, the final ceilings, the sweep and the screen reader hand tests). Phase 8, the quiet sweep, and release 29 shipped on 14 November 2026 (plans/quiet.md, section 8).
 

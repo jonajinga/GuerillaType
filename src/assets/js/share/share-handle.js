@@ -22,8 +22,19 @@
    A build without accounts has no `gt-api` meta tag, and this answers
    null there whatever is stored. */
 
-import { readSession } from "../auth/session.js";
 import { KEY_PUBLIC, KEY_ACTIVE } from "../storage.js";
+
+/* The signed-in display profile, read straight from the key
+   auth/session.js keeps (readSession there), so that a page which may
+   name a run's sharer loads no account module in a build without
+   accounts (check-account-card). Keep the two in step. */
+const SESSION_KEY = "tt:session.v1";
+function readSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    return s && s.user ? s : null;
+  } catch { return null; }
+}
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;

@@ -1,0 +1,56 @@
+/* The inbox and duel routes of the account API, as functions
+   (workers/api/src/social/inbox.ts and duels.ts; release 35).
+
+   Every call goes through apiFetch in net/api.js, the one place that
+   knows the API origin and the credentials. Only pages and parts that
+   exist in builds with accounts import this, and only while somebody
+   is signed in. Reads are `quiet`: a 401 from a page that was only
+   looking must not sign anybody out.
+
+   An account service from before release 35 answers 404 to all of
+   these; callers treat that as "no inbox here" and show nothing. */
+
+import { apiFetch } from "./api.js";
+
+const enc = encodeURIComponent;
+
+/* GET /inbox -> { notices, prefs, unseen } */
+export const getInbox = () => apiFetch("/inbox", { quiet: true });
+/* GET /inbox/count -> { unseen } */
+export const getNoticeCount = () => apiFetch("/inbox/count", { quiet: true });
+/* POST /inbox/seen -> { ok } */
+export const markSeen = () => apiFetch("/inbox/seen", { method: "POST", quiet: true });
+/* DELETE /inbox/:id -> { ok } */
+export const deleteNotice = (id) => apiFetch(`/inbox/${enc(id)}`, { method: "DELETE" });
+/* PUT /inbox/prefs -> { prefs } */
+export const putInboxPrefs = (prefs) => apiFetch("/inbox/prefs", { method: "PUT", body: JSON.stringify(prefs) });
+/* POST /inbox/:id/reply { phrase } -> { ok, reply } */
+export const replyTo = (id, phrase) => apiFetch(`/inbox/${enc(id)}/reply`, { method: "POST", body: JSON.stringify({ phrase }) });
+/* POST /inbox/race { to, wpm, acc, theirs } -> { ok } */
+export const tellRace = ({ to, wpm, acc, theirs }) =>
+  apiFetch("/inbox/race", { method: "POST", body: JSON.stringify({ to, wpm, acc, theirs }) });
+/* POST /inbox/run { to, q, f } -> { ok } */
+export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
+/* POST /duels { to } -> { id, board, seed, endsAt } */
+export const startDuel = (to) => apiFetch("/duels", { method: "POST", body: JSON.stringify({ to }) });
+/* GET /duels/:id -> the duel */
+export const getDuel = (id) => apiFetch(`/duels/${enc(id)}`, { quiet: true });
+/* POST /duels/:id/run { log } -> the duel, with your numbers */
+export const sendDuelRun = (id, log) => apiFetch(`/duels/${enc(id)}/run`, { method: "POST", body: JSON.stringify({ log }) });
+
+/* An account service from before release 35: it knows none of these. */
+export const notReady = (err) => !!err && err.status === 404 && err.message === "No such endpoint.";
+
+/* An ApiError from these routes, as a sentence. */
+export function inboxErrorText(err) {
+  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
+    case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
+    case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
+    case "not_friend": return "You can send this only to a friend.";
+    case "not_found": return "That is no longer there.";
+    default: return (err && err.message) || "Something went wrong. Try again.";
+  }
+}

@@ -63,6 +63,8 @@ eleventyComputed:
             <span class="glist__label">{{ i.label }}</span>
             {%- if i.note == "you" %}
             <span class="glist__value" data-you-summary hidden></span>
+            {%- elif i.note == "inbox" %}
+            <span class="glist__value" data-notice-count hidden></span>
             {%- elif i.note == "account" %}
             <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
             {%- elif section.id == "compete" %}
