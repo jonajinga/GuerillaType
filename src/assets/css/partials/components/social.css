@@ -50,29 +50,7 @@
 html[data-touch="true"] .quote-marks__fav{min-height:44px}
 
 
-/* ---- presets (Settings) ---- */
-.presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}
-.presets__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.presets__field select{min-height:44px}
-/* Fixed widths: a select sized by its text moves when the font arrives, and the presets are high on the Settings page now. */
-#preset-slot{width:4.5rem}
-#preset-practice{width:9.5rem}
-#preset-naming{width:16rem;max-width:100%}
-.presets__save .btn{min-height:44px}
-.presets__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
-.presets__item{
-  display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:.25rem 1rem;align-items:center;
-  padding:.6rem .8rem;border:1px solid var(--rule);
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0);
-}
-.presets__name strong{display:inline-block;min-width:1.4em}
-.presets__what{grid-column:1;color:var(--fg-2)}
-.presets__acts{grid-column:2;grid-row:1 / span 2;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
-.presets__empty{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-@media (max-width:600px){
-  .presets__item{grid-template-columns:1fr}
-  .presets__acts{grid-column:1;grid-row:auto;justify-content:flex-start}
-}
+/* ---- presets (Settings): pins since release 43 (components/pins.css) ---- */
 
 /* ---- people (plans/quiet.md, P4 and the profiles board) ----
    A person is a disc with the first letter of the handle, in one of

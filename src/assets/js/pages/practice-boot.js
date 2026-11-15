@@ -375,6 +375,10 @@ let mascotRun = null;
    stretch screen. */
 import { countRun } from "../engine/breaks.js";
 import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
+/* Pinned (release 43): Pin in More, the row at the top of Options and
+   of the phone's sheet, and Recent (pins-ui.js, pins.js). */
+import { mountPracticePins } from "../pins-ui.js";
+import { noteStarted } from "../pins.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -2902,7 +2906,7 @@ function startEngine(target) {
     onTick: onEngineTick,
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); },
+    onBegin: () => { noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3221,6 +3225,7 @@ function quietAids() {
 }
 
 function handleFinish(result) {
+  flushStarted();
   roundRun(result);
   quietAids();
   stopFlash();
@@ -6176,6 +6181,44 @@ function addressFor() {
   if (mods) q.set("mods", mods);
   return `${location.pathname}?${q.toString()}${location.hash}`;
 }
+/* What Pin keeps, and what Recent records (release 43, engine/pins.js):
+   the address of what this page is typing and its name. A test the
+   bar describes is its address as addressFor() writes it, with its
+   word list named; anything else (a lesson, a drill, a challenge, a
+   book at its page, a ranked run, dictation, endurance, a text of your
+   own) is the address it was opened with, which already says all of
+   it. A duel is one run between two people, and is not kept. */
+function pinTarget() {
+  if (duelParam) return null;
+  const special = params.get("dictation") === "1" || params.get("endurance") === "1";
+  const plain = plainTest() && !special;
+  /* The practice page's address, from the home page too, so a test
+     pinned on either is one pin. */
+  const url = "/practice/" + (plain ? "?" + addressFor().split("#")[0].split("?")[1] : location.search);
+  let label = testLabel();
+  /* A drill is named by its id, which is its name in words. */
+  if (state.drillId && !state.lessonId) label = `Drill: ${String(state.drillId).replace(/-/g, " ")}`;
+  if (plain && WORD_STREAM_MODES.has(barMode())) {
+    const sel = document.getElementById("tt-wordlist");
+    const name = sel && sel.value === state.language && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : "";
+    if (name) label += `, ${name}`;
+  }
+  if (rankedParam) label = `Ranked: ${label}`;
+  else if (params.get("dictation") === "1") label = `Dictation: ${label}`;
+  else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
+  return { url, label };
+}
+/* Recent is written when the run ends, or the page moves on to another
+   test or away, never on the key that begins it: writing it reads the
+   profile, which is too slow for that key. */
+let startedPending = false;
+function flushStarted() {
+  if (!startedPending) return;
+  startedPending = false;
+  try { noteStarted(pinTarget()); } catch {}
+}
+window.addEventListener("pagehide", flushStarted);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushStarted(); });
 /* Put the current test in the address, and nothing left over. */
 function rewriteAddress() {
   [...params.keys()].forEach((k) => params.delete(k));
@@ -6228,6 +6271,7 @@ function syncModeBar() {
 /* A choice from the bar or the sheet. `change` holds what changed:
    mode, duration, words, quote or language. */
 async function applyChoice(change, { viaKeyboard = false } = {}) {
+  flushStarted();
   const keep = viaKeyboard ? document.activeElement : null;
   // Whatever the page was showing, it is now a plain test.
   activeChallenge = null;
@@ -6471,6 +6515,7 @@ if (sheet) {
   });
 }
 summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
+try { mountPracticePins({ target: pinTarget, sheet, sheetBody }); } catch (e) { console.warn("[pins]", e); }
 
 /* ── More (decision 17) ────────────────────────────────────────────
    A menu button: Enter, Space or Down opens it on the first item, Up
@@ -6909,6 +6954,7 @@ async function openMods(opener, viaKeyboard = false) {
 modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
 
 async function boot() {
+  flushStarted();
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
   if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }

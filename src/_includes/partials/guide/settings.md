@@ -172,7 +172,7 @@ What happens when a run ends: what the results card shows, whether the next run 
 
 **Results card** opens the card's layout, with a preview of a sample run beside it. Choose a layout to start from; the **top row**, up to four numbers of which the first is drawn large; and the **parts**, each with a switch that shows or hides it and arrows, or a handle to drag, that move it. **XP change** is what the run did to your XP and level. Under **Chart**, the speed line is your net speed so far, second by second; the raw line is the raw pace, with every key counted; the mistakes are a cross on each second with a wrong key; **Chart smoothing** sets how much the raw line is evened out; and **Chart height** sets how tall the chart is. **Edit** on the card opens the same layout, and the picture a shared run makes keeps its own.
 
-**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, are described under Tags, presets and favorites, above.
+**Auto-advance** skips the results card and goes straight into the next run, with one switch for each kind of practice, all off at first: a time test starts again with new text of the same length and language, and a library book goes to its next page and on into the next chapter. **Result tags**, chosen here too, are described under Tags, pins and favorites, above.
 
 **Daily goal** is off until you choose one: minutes of typing, words typed (five characters to a word, as in a speed) or runs finished, each day. With one set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." Everything you type counts: tests, lessons, drills, challenges, books, stories, speeches, Wikipedia, your texts, and the rounds of the games. A run that fails a rule is not saved and does not count. The day starts at midnight by your device's clock. There is no streak to keep and nothing is said about a day you miss.
 
@@ -203,7 +203,7 @@ The section also says what is kept on your device and what is not. This site set
 Your profiles on this device, presets, backups, and starting over.
 
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
-- **Presets** save your test settings into a slot; see Tags, presets and favorites, above.
+- **Presets** are pins now: one line leads to You, then Pinned, where each opens its test and puts back the settings it saved; see Tags, pins and favorites, above.
 - **Export JSON** downloads every profile as a single file, and **Import JSON** loads one back (merging by id).
 - **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; Your own theme copies those.
 - **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, and saved themes.

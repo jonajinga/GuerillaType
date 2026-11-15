@@ -125,10 +125,12 @@ const LANE_BOTH = ["you-picture"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
-   each build (plans/quiet.md), anchors a list of ids for each, and
-   settings-copy reads each build's Settings page against the words. */
+   each build (plans/quiet.md), anchors a list of ids for each,
+   settings-copy reads each build's Settings page against the words, and
+   pinned (release 43) reads each build's Pinned page, whose help says
+   more with accounts on. */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "pinned"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

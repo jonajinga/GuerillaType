@@ -306,6 +306,10 @@ const sections = [
              links with accounts on (check-menu-coverage G) to keep both. */
           { label: "Highlights and notes", href: "/highlights/", keywords: "highlights notes highlighted passages quotes annotations reader export markdown" },
           { label: "Achievements", href: "/stats/#achievements-grid", keywords: "badges achievements" },
+          /* Pinned (release 43, plans/boards.md): every pin, in its
+             order, and Recent. In both builds: pins are kept in the
+             profile. */
+          { label: "Pinned", href: "/you/pinned/", keywords: "pinned pins pin shortcuts recent presets quick start my tests" },
           /* Your collections of quotes, a page of their own since 14
              November 2026 (plans/quiet.md, section 7, answer 4; the
              owner's answer of that day put the row here). */

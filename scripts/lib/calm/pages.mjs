@@ -112,6 +112,9 @@ export const PAGES = [
   /* Your collections, a page of their own under You since 14 November
      2026 (plans/quiet.md, section 7, answer 4). */
   { slug: "you-collections", url: "/you/collections/", builds: BOTH },
+  /* Pinned (release 43, plans/boards.md): You, then Pinned, in both
+     builds, as a new visitor meets it, with nothing pinned. */
+  { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   { slug: "leaderboards", url: "/leaderboards/", builds: ON },
@@ -265,6 +268,10 @@ export const STATES = [
      texts and Share (plans/quiet.md, section 7, answer 7). */
   { slug: "open-item-more", name: "a poem's More menu", url: "/poetry/p-blake-tyger/", builds: BOTH, scope: "#corpus-more-menu",
     at: { 390: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] }, 1440: { depth: 1, steps: [{ press: "#corpus-more", opens: "#corpus-more-menu:not([hidden])" }] } } },
+  /* How pins work (release 43): the Pinned page's own information
+     sheet, its terms. */
+  { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   /* A word list's source and licence, behind its information button. */
   { slug: "open-wordlist-about", name: "a word list's About", url: "/wordlists/en-1k/", builds: BOTH, scope: "#wordlist-about",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='wordlist-about']", opens: "#wordlist-about[open]" }] } } },

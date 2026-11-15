@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 43: Pinned (2026-11-15)
+
+Built, not yet live. The owner's answers on the board for releases 42 to 45 (15 November 2026): Recent on for everyone, after the pins, with a dashed edge; Pin in the test's More menu.
+
+- Pin, in the test's More menu, a check item: it keeps what the page is typing. A test as it is set up (its mode, length, word list, punctuation, numbers and modifiers, by its address), a ranked run, a lesson, a drill, a challenge, dictation, endurance, a poem, an idiom or a parable, a quote collection, a book at its page, and your own texts. A duel is not kept.
+- Pin on a game's start screen (the game with its mode), on a leaderboard (with accounts), and Pin this list in a list's Filters (its filters and sort; never its search, which is words you typed).
+- One row at the top of the test's Options on a tablet or a computer, and at the top of the test's sheet on a phone: the pins, then Recent, the last five things you started, with a dashed edge. Hidden while there is nothing in it.
+- You, then Pinned: a new row under You in both builds, after Achievements. Every pin in its order, each with Move up, Move down and Unpin (44 px each), and dragging with a mouse; how many of the twelve; Show recent and Clear recent; How pins work in its information sheet.
+- At most 12 pins; a thirteenth is refused, and the page says why.
+- The eight lettered presets are pins now, each named as before and opening its test after putting back the settings it saved. The Presets group in Settings is one line to You, then Pinned. Nothing is moved in storage, so a device on an older build keeps its presets; unpinning one deletes the preset too.
+- Pins sync with the profile, one record per pin, the later change winning, so an unpin or a move travels. A pin of your own text stays on its device, and so does Recent (in this browser, per profile).
+- Your texts: a text kept for the lessons now says Saved as lesson, with Remove from lessons, so pin means one thing.
+- The guide's Tags, presets and favorites is Tags, pins and favorites (the old address leads there); the privacy page says what a pin is and that Recent and your texts' pins stay on the device.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.

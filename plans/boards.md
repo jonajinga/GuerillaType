@@ -301,3 +301,16 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - Accounts on, the same, measured against main on the same machine: words at 1440 on the 92 pages the line took over; /menu/learn/ (Training) words 20 to 21 at 390 and first-screen controls 13 to 14 at 390 and 12 to 13 at 1440; a shelf's covers, screens 21.6 to 22.3 at 390 and 16 to 16.7 at 1440; /guide/ 87.5 to 87.7 at 1440 (41d's sentences on the leaderboards and the phone); /privacy/ 24.8 to 24.9 at 390 (41d's sentence on the leaderboards). Nothing was lowered.
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
+
+## Release 43, Pinned (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 43:
+
+- **As drawn.** One row at the top of the mode sheet on a phone, the same row at the top of the mode bar's Options on a tablet or a computer; the full list under You, then Pinned, with Move up and Move down for the keyboard, and dragging too.
+- **Q3, A.** Recent, the last five things started, is on for everyone, after the pins, marked with a dashed edge; Show recent and Clear recent are on the Pinned page.
+- **Q4.** Pin is in the test bar's More menu, so the test screen gains nothing.
+- Built without asking: Unpin beside Move up and Move down on the Pinned page; Pin on a game's start screen, on a leaderboard (accounts on) and in a list's Filters, the places outside the typing page where something starts; a pinned list never keeps its search, which is words a person typed; a preset's pin opens its test after putting back the preset's settings, as Apply and open did, so the board's line "Your saved settings stay as they are" is not used; a text kept for the lessons says Saved as lesson, so pin means one thing.
+
+### Calm raises for release 43
+
+To be measured on the first build and recorded here, under the owner's rule: /you/pinned/ and How pins work are new (ceilings from their first measure); Pin, one more control on the start screen of each game page (/practice/game/, /practice/race/, /practice/boss/, /practice/storm/), one more row in the test's More menu, one more row on /menu/you/ and in the header's You panel, one more control in a leaderboard's head (accounts on), and the guide's and the privacy page's new sentences may raise those by exactly what they measure. Settings' Presets group is one line now, so /settings/ should measure lower.
