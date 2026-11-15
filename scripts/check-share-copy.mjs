@@ -280,6 +280,9 @@ const MUST = [
      says the same list in its own words, behind its information button. */
   ["/privacy/", "A public profile is off unless you turn it on, under You → Your public page. Nothing about you is public before that.", "on"],
   ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have.", "on"],
+  /* Rank over time (release 36, the later part): what is kept, and for
+     how long. */
+  ["/privacy/", "The server keeps each day's places for a year, or until you turn them off.", "on"],
   ["/privacy/", "A part you leave off is not sent at all.", "on"],
   ["/privacy/", "Every one of those is a number or a name from the site's own lists.", "on"],
   ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],
