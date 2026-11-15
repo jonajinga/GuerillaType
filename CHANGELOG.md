@@ -17,6 +17,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 37: a board for every quote, and racing the board (2026-11-15)
+
+All of this shows only with accounts on.
+
+- Every quote has a leaderboard for runs typed with the plain key. See the board is in the quote's More, in the reader and on its results card.
+- Any quote run can be submitted, straight away or later. Nothing is sent until you press Submit.
+- On a quote run's card, Submit comes third when the run would make the top ten; otherwise it waits in More.
+- Race sits beside Watch on a board entry, so you can type against that run as it was typed. A race is practice: a raced run cannot be submitted.
+## Release 40: break reminders (2026-11-15)
+
+- Settings, under While you type, has a Breaks group with one choice, Break reminder: Off, every 10 minutes of typing, or every 25. It starts off.
+- When a break falls due, the reminder waits for the end of your run and shows as one row on the results card, such as "You have typed for 25 minutes. Time for a short break." It never shows during a run.
+- Take a break shows five stretches, for the eyes, neck, shoulders, wrists and hands, each in words beside a line drawing. Done brings the card back.
+- Five minutes away from typing, or a break you take, starts the count again. The count stays in each browser; with accounts on, the choice itself syncs.
+- With Auto-advance on, a reminder that falls due keeps the results card on screen.
+- The guide has a short section on breaks at the end of While you type, with the 20-20-20 rule.
+
+## Fix: drills on Arabic, Hebrew, Persian and Urdu keyboards (2026-11-15)
+
+- A drill of places, such as Home row, on the Arabic, Hebrew, Persian or Urdu layout now makes its words in that layout's language. Before, it took English words and showed letters those keyboards cannot type.
+
 ## Release 36: profile ranks and the endurance curve (2026-11-15)
 
 All of this shows only with accounts on.

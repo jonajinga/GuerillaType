@@ -50,6 +50,7 @@ const drills = (await imp("src/_data/drills.js")).default;
 const runner = await imp("src/assets/js/engine/challenge-runner.js");
 const catalog = await imp("src/assets/js/engine/catalog.js");
 const { keyMap, keyCellFor, LAYOUT_LIST } = await imp("src/assets/js/engine/layouts.js");
+const Letters = await imp("src/assets/js/engine/letters.js");
 const { drillSuits } = await imp("src/assets/js/engine/mode-lists.js");
 
 /* ── A. challenges ─────────────────────────────────────────────────── */
@@ -138,7 +139,11 @@ const OLD_IDS = ["sprint", "marathon", "word-100", "word-500", "quote-chase", "m
 console.log("\nB. every drill types on every layout it claims");
 {
   const layouts = LAYOUT_LIST.filter((l) => l.id !== "numpad").map((l) => l.id);
-  const words = { en: list("en-5k"), ru: list("ru-5k"), uk: list("uk-5k") };
+  /* The words a drill takes are the ones Training takes: the language of
+     the list chosen, or the layout's own where its script differs
+     (engine/layout-langs.js, through trainingList). */
+  const words = {};
+  const wordsOf = (lang) => words[lang] || (words[lang] = (() => { try { return list(`${lang}-5k`); } catch { return list(`${lang}-1k`); } })());
   const positional = Object.keys(catalog.POSITIONAL).map((id) => drills.find((d) => d.id === id) || { id });
   const bad = [];
   let runs = 0;
@@ -148,15 +153,22 @@ console.log("\nB. every drill types on every layout it claims");
       /* A one-handed layout leaves the other hand's keys empty: the drill
          does not claim it (the list leaves it out of "Suits"). */
       if (!chars.length) { if (!/^dvorak-[lr]$/.test(lay)) bad.push(`${d.id} on ${lay}: no keys`); continue; }
-      for (const lang of lay === "russian" ? ["ru", "en"] : lay === "ukrainian" ? ["uk"] : ["en"]) {
-        const text = catalog.positionalText(d.id, lay, words[lang], { rng: catalog.seeded(runs + 7) });
+      for (const lang of [Letters.trainingList("en-5k", lay).lang]) {
+        const text = catalog.positionalText(d.id, lay, wordsOf(lang), { rng: catalog.seeded(runs + 7) });
         runs++;
         const set = new Set(chars);
-        const typed = new Set(Array.from(text.replace(/ /g, "")));
+        /* A key of two characters (the Arabic lam-alef) types both with
+           one press, so its pair is taken out before the rest is read. */
+        const multi = chars.filter((c) => Array.from(c).length > 1);
+        let plain = text.replace(/ /g, "");
+        for (const m of multi) plain = plain.split(m).join("");
+        const typed = new Set(Array.from(plain));
+        for (const m of multi) if (text.includes(m)) typed.add(m);
         const stray = [...typed].filter((c) => !set.has(c));
         /* Same-finger pairs, Shift and the space bar choose words, not
            every key. */
-        const left = catalog.POSITIONAL[d.id].special ? [] : chars.filter((c) => !typed.has(c));
+        const all = new Set(Array.from(text.replace(/ /g, "")));
+        const left = catalog.POSITIONAL[d.id].special ? [] : chars.filter((c) => !all.has(c) && !(multi.includes(c) && text.includes(c)));
         const cannot = [...typed].filter((c) => !keyCellFor(c, lay));
         if (stray.length || left.length || cannot.length || text.split(" ").length < 30) bad.push(`${d.id} on ${lay} (${lang}): stray ${stray.join("")} left ${left.join("")} cannot ${cannot.join("")}`);
       }

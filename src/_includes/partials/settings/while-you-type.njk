@@ -48,6 +48,12 @@
     {{ row.opens("around-more-open", { label: "Advanced", sub: "around-more" }) }}
   {{ row.endgroup("around-the-text") }}
 
+  {#- Break reminders (release 40; engine/breaks.js), off until chosen
+      (plans/boards.md, P4 and P5). -#}
+  {{ row.group("breaks") }}
+    {{ row.select("pref-breakReminder", { selected: "off" }) }}
+  {{ row.endgroup("breaks") }}
+
   {#- ───────── one level down ───────── -#}
   {{ row.subpage("live-numbers-more", "Live numbers") }}
     {{ row.group("live-numbers-advanced") }}

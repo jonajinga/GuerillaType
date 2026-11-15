@@ -344,6 +344,8 @@ export async function mountSettings({ signal } = {}) {
     "liveStyle", "showAverage",
     /* The tag a "best among runs with a tag" pace cursor measures. */
     "paceCaretTag",
+    /* Break reminders (engine/breaks.js): "off" until chosen. */
+    "breakReminder",
     /* How the text looks: the effect on each typed letter, and on each
        finished word, and how many words are highlighted. */
     "typedEffect", "wordEffect", "highlightWord",

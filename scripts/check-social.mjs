@@ -125,11 +125,14 @@ page.on("pageerror", (e) => errors.push("local: " + String(e)));
 const apiSeen = [];
 /* Every request to the account service but the site totals' anonymous
    count (release 19), which goes without a cookie from every visitor and
-   is checked by check-site-totals, and a ranked board's spread of speeds
+   is checked by check-site-totals, a ranked board's spread of speeds
    (release 31), asked for without a cookie after a run with a ranked
-   run's setup and checked by check-leaderboards. */
+   run's setup and checked by check-leaderboards, and a quote's board
+   (release 37), asked for without a cookie after a quote run and by the
+   reader's More, also checked by check-leaderboards. */
 const anonymousRead = (r) => !r.headers()["cookie"] && ((r.method() === "POST" && /\/totals\/run$/.test(new URL(r.url()).pathname))
-  || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname)));
+  || (r.method() === "GET" && /^\/lb\/[^/]+\/spread$/.test(new URL(r.url()).pathname))
+  || (r.method() === "GET" && /^\/lb\/q-[a-z0-9-]+$/.test(new URL(r.url()).pathname)));
 page.on("request", (r) => { if (looksLikeApi(r.url()) && !anonymousRead(r)) apiSeen.push(r.method() + " " + r.url()); });
 
 try {

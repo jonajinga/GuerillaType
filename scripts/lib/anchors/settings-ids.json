@@ -766,7 +766,9 @@
   "pref-countVisits-name",
   "pref-countVisits-hint",
   "pref-countVisits",
-  "privacy-kept"
+  "privacy-kept",
+  "breaks",
+  "pref-breakReminder"
  ],
  "accountsOn": [
   "account",

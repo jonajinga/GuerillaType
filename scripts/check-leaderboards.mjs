@@ -72,7 +72,9 @@ import { confirmOk } from "./lib/confirm-ok.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 
-const { rankedText, useRankedWords, periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+const { rankedText, useRankedWords, useRankedQuotes, periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
+/* Release 37: a board for every quote of the frozen list. */
+useRankedQuotes((await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked-quotes.js")).href)).default);
 /* Release 31: a test's board opens on this week (plans/boards.md, L2). */
 const WEEK = periodOf("week", Date.now());
 /* Release 22: a daily board per language; Polish stands for them all. */
@@ -560,6 +562,24 @@ try {
   }));
   chk(rPage.wpm === String(Math.round(best50.wpm)) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
 
+  /* Release 37 (plans/boards.md, Q4 and Q5): Race, beside Watch, opens
+     the same /r/ page with the race begun: the same text, the entry's
+     run as the ghost. /r/ has no Submit, so a race is never sent. */
+  console.log("\n## F2. Race the entry");
+  await pa.goto(`${B}/leaderboards/?board=words-50&period=all`, { waitUntil: "load" });
+  await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
+  await openRow(pa, handleA);
+  const raceBtn = await pa.evaluate(() => { const r = document.getElementById("lb-entry-race"); const w = document.getElementById("lb-entry-watch"); return r ? { shown: !r.hidden, beside: r.previousElementSibling === w, label: r.textContent.trim() } : null; });
+  chk(raceBtn && raceBtn.shown && raceBtn.beside && raceBtn.label === "Race", "the entry's sheet offers Race beside Watch (Q4)", JSON.stringify(raceBtn));
+  await Promise.all([
+    pa.waitForURL((u) => u.pathname === "/r/", { timeout: 15000 }),
+    pa.click("#lb-entry-race"),
+  ]);
+  await pa.waitForFunction(() => window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready, null, { timeout: 15000 }).catch(() => {});
+  const raced = await pa.evaluate(() => ({ race: new URL(location.href).searchParams.get("race"), ghost: !!(window.__ttGhost && window.__ttGhost.state && window.__ttGhost.state().ready), submit: !!document.querySelector("#tt-ranked-submit, #tt-quote-submit") }));
+  chk(raced.race === "1" && raced.ghost, "Race opens the run's /r/ page with the race begun", JSON.stringify(raced));
+  chk(!raced.submit, "and a race offers no Submit: it is practice (Q5)");
+
   /* ---- G ---- */
   console.log("\n## G. A stopped run cannot be submitted");
   const t2 = await startRanked(pa, "words-50");
@@ -728,6 +748,74 @@ try {
      server holds, not what the browser kept. */
   const gone = await pa.evaluate(async ([apiBase, h]) => (await fetch(`${apiBase}/lb/time-15/proof/${h}?period=all`, { cache: "no-store" })).status, [API, handleA]);
   chk(gone === 404, "the proofs are gone too", String(gone));
+
+  /* ---- R ---- */
+  console.log("\n## R. A quote's own board (release 37)");
+  {
+    const QID = "q-anthony-failure";
+    let sent = 0;
+    const onSub = (r) => { if (r.url() === `${API}/lb/submit`) sent++; };
+    pa.on("request", onSub);
+    await pa.goto(`${B}/practice/?mode=quote&quote=id&qid=${QID}`, { waitUntil: "load" });
+    await pa.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 15000 });
+    const qText = await pa.evaluate(() => (Array.isArray(window.__tt.target) ? window.__tt.target.join(" ") : window.__tt.target));
+    chk(qText === rankedText(QID, 0), "the quote on the surface is its board's frozen text", qText);
+    await pa.click("#tt-stage").catch(() => {});
+    await typeHonestly(pa, qText, { seed: 41, slipAt: 3 });
+    await pa.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+    await pa.waitForSelector("#tt-quote-submit", { state: "attached", timeout: 15000 }).catch(() => {});
+    const qc = await pa.evaluate(() => {
+      const acts = document.querySelector(".results__actions");
+      const btns = acts ? [...acts.children].filter((c) => !c.classList.contains("results__more-wrap")) : [];
+      const see = document.querySelector("#tt-card-menu #tt-quote-board");
+      return { see: see ? see.getAttribute("href") : "", third: btns[2] ? btns[2].id : "", count: btns.length };
+    });
+    chk(qc.see === `/leaderboards/?board=${QID}`, "the quote run's More offers See the board (Q1)", JSON.stringify(qc));
+    chk(qc.third === "tt-quote-submit" && qc.count === 3, "on an empty board the run would make the top ten, so Submit is third of the card's three buttons (Q3)", JSON.stringify(qc));
+    await pa.waitForTimeout(1000);
+    chk(sent === 0, "nothing was sent when the run ended (Q2)");
+    const [qRes] = await Promise.all([pa.waitForResponse((r) => r.url() === `${API}/lb/submit`), pa.click("#tt-quote-submit")]);
+    const qSub = await qRes.json();
+    const qBody = JSON.parse(qRes.request().postData() || "{}");
+    chk(qBody.board === QID && qBody.ticket === undefined, "Submit sends the run to the quote's board, with no ticket", JSON.stringify({ board: qBody.board, ticket: qBody.ticket }));
+    chk(qSub.accepted === true && qSub.rank === 1 && qSub.period === "all", "the server accepted it at rank 1, for all time", JSON.stringify(qSub).slice(0, 200));
+    await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && !v.hidden && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
+    chk(/rank 1/.test(await pa.evaluate(() => (document.getElementById("tt-quote-verdict") || {}).textContent || "")), "the card shows the server's verdict");
+    chk(!!(await pa.$("#tt-quote-see")) && !(await pa.$("#tt-quote-submit")), "and Submit has become See the board");
+    pa.off("request", onSub);
+
+    await pa.goto(`${B}/leaderboards/?board=${QID}`, { waitUntil: "load" });
+    await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 }).catch(() => {});
+    const qb = await pa.evaluate((h) => ({
+      heading: document.getElementById("lb-heading").textContent.trim(),
+      mine: !!document.querySelector(`#lb-rows tr[data-handle="${h}"]`),
+      play: (document.getElementById("lb-play") || {}).getAttribute ? document.getElementById("lb-play").getAttribute("href") : "",
+      address: location.search,
+    }), handleA);
+    chk(qb.mine && qb.heading === '"Failure is impossible."', "the quote's board lists the run, named by the quote's words", JSON.stringify(qb));
+    chk(/mode=quote&quote=id&qid=q-anthony-failure/.test(qb.play || ""), "Play there types the quote", qb.play);
+    chk(qb.address === `?board=${QID}`, "and the address keeps the quote's board", qb.address);
+
+    /* The reader: See the board in the quote's More, once the service
+       has answered; with an older service (it knows no quote boards),
+       nothing. */
+    const readerRow = async (qid) => {
+      await pa.goto(`${B}/read/?quote=${qid}`, { waitUntil: "load" });
+      await pa.waitForSelector(".reader__more", { timeout: 15000 });
+      await pa.waitForTimeout(1500);
+      return pa.evaluate(() => { const a = document.querySelector(".reader__quote-board"); return a ? { hidden: a.hidden, href: a.getAttribute("href") } : null; });
+    };
+    const shown = await readerRow(QID);
+    chk(shown && !shown.hidden && shown.href === `/leaderboards/?board=${QID}`, "the reader's More offers the quote's board (Q1)", JSON.stringify(shown));
+    await pa.route(`${API}/lb/q-aristotle-friend*`, (route) => route.fulfill({
+      status: 404, contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" },
+      body: JSON.stringify({ error: "no_board", message: "No such board." }),
+    }));
+    const old = await readerRow("q-aristotle-friend");
+    chk(old && old.hidden, "with a service that has no quote boards, the reader offers none", JSON.stringify(old));
+    await pa.unroute(`${API}/lb/q-aristotle-friend*`);
+  }
 
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 3).join(" | "));
   await anon.close(); await ctxA.close(); await ctxB.close();

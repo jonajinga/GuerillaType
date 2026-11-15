@@ -779,3 +779,83 @@ describe("release 31: more ranked runs", () => {
     expect((await call("GET", "/lb/mine", anonHeaders())).status).toBe(401);
   });
 });
+
+/* Release 37 (plans/boards.md, Q1 to Q3): a board for every quote on
+   plain keys, whose id is the quote's id. Any run of the quote can be
+   sent afterwards, so it needs no ticket. */
+describe("a quote's own board", () => {
+  const QUOTE = "q-anthony-failure";
+  const quoteRun = (seed = 7) => {
+    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed });
+    return { log, body: { board: QUOTE, log: pack(log), claimed: claimFor(log, QUOTE, 0), layout: "qwerty" } };
+  };
+
+  it("takes a run of the quote without a ticket and ranks it for all time", async () => {
+    const { h } = await signIn();
+    const r = await submit(h, quoteRun().body);
+    expect(r.status).toBe(200);
+    const res = await r.json<any>();
+    expect(res.accepted).toBe(true);
+    expect(res.board).toBe(QUOTE);
+    expect(res.period).toBe("all");
+    expect(res.rank).toBe(1);
+    expect(res.windows.map((w: any) => w.window)).toEqual(["all"]);
+    const b = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
+    expect(b.board).toBe(QUOTE);
+    expect(b.entries.length).toBe(1);
+    expect(b.entries[0].proof).toBeTruthy();
+  });
+
+  it("keeps the person's best only", async () => {
+    const { h } = await signIn();
+    const fast = quoteRun(7);
+    await submit(h, fast.body);
+    const slow = { ...fast.body };
+    const log = typeRun(rankedText(QUOTE, 0), QUOTE, { seed: 9, gap: () => 400 });
+    slow.log = pack(log);
+    slow.claimed = claimFor(log, QUOTE, 0);
+    const res = await (await submit(h, slow)).json<any>();
+    expect(res.accepted).toBe(true);
+    expect(res.improved).toBe(false);
+    const b = await (await call("GET", `/lb/${QUOTE}`, anonHeaders())).json<any>();
+    expect(b.entries.length).toBe(1);
+  });
+
+  it("refuses a run of other text, an unknown quote and a test's board without a ticket", async () => {
+    const { h } = await signIn();
+    const other = typeRun("Something else entirely.", QUOTE);
+    const wrong = await (await submit(h, { board: QUOTE, log: pack(other), claimed: claimFor(other, QUOTE, 0) })).json<any>();
+    expect(wrong.accepted).toBe(false);
+    expect((await submit(h, { ...quoteRun().body, board: "q-no-such-quote" })).status).toBe(400);
+    expect((await submit(h, { ...quoteRun().body, board: "time-15" })).status).toBe(400);
+  });
+
+  it("is closed to accounts younger than a day, and to the signed out", async () => {
+    const young = await signIn(60_000);
+    expect((await submit(young.h, quoteRun().body)).status).toBe(403);
+    expect((await submit({ Origin: "https://guerillatype.com" }, quoteRun().body)).status).toBe(401);
+  });
+
+  it("is a 404 for a quote with no board", async () => {
+    expect((await call("GET", "/lb/q-no-such-quote", anonHeaders())).status).toBe(404);
+  });
+});
+
+/* Release 37 (plans/boards.md, the owner's answer of 14 November):
+   deleting an account removes everything at once, closed seasons'
+   entries included, and its quote boards' entries with them. */
+describe("deleting an account and closed seasons", () => {
+  it("removes the entries of a closed season and of a quote's board at once", async () => {
+    const me = await signIn();
+    const other = await signIn();
+    await putEntry(me.u.id, "time-60", "2026-Q2", 80, "2026-05-01T10:00:00.000Z");
+    await putEntry(me.u.id, "time-60", "2026-Q3", 85, "2026-08-01T10:00:00.000Z");
+    await putEntry(me.u.id, "q-anthony-failure", "all", 90, "2026-11-01T10:00:00.000Z");
+    await putEntry(other.u.id, "time-60", "2026-Q3", 70, "2026-08-02T10:00:00.000Z");
+    expect((await call("DELETE", "/auth/account", me.h)).status).toBe(200);
+    const mine = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(me.u.id).first<any>();
+    expect(mine.n).toBe(0);
+    const theirs = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>();
+    expect(theirs.n).toBe(1);
+  });
+});

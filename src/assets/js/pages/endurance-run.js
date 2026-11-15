@@ -41,7 +41,10 @@ import { negativeSplit, keyClock, feedKeys, tiredKeys, fatigueOf, fatigueWords, 
 export { negativeSplit };
 import { icon } from "../util/icons.js";
 
-export const LENGTHS = [300, 600, 1200, 1800, 2700, 3600, 7200, 14400, 28800, 43200, 86400];
+/* The lengths a run may have, in seconds. 15 minutes is the stamina
+   plan's third step (release 40, P2; engine/endurance-training.js); the
+   page lists the rest. */
+export const LENGTHS = [300, 600, 900, 1200, 1800, 2700, 3600, 7200, 14400, 28800, 43200, 86400];
 export const SPLIT_MS = 60 * 1000;
 /* A gate may shorten the minute (scripts/check-endurance.mjs), so a split
    is seen in seconds; nothing on the site sets it. */
