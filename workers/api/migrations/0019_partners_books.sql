@@ -1,3 +1,4 @@
+-- Numbered 0019 (15 November 2026): 0017 and 0018 went to release 37's rating and release 36's place record, which ship first.
 -- Study partners and books typed together (release 39; plans/boards.md,
 -- "Release 39", F9 and F10).
 --
