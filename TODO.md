@@ -42,6 +42,8 @@ The owner wants the site to change quickly, with each feature live as soon as it
 
 **Builds on Cloudflare (13 November 2026).** Every push to any branch starts a Pages build, and they run one at a time, so work-in-progress pushes to a session branch delay the production build and spend the plan's monthly builds. Until the owner sets preview branches to None (Pages project, Settings, Builds, Branch control), push the session branch as seldom as possible and never push it again at the same commit as main. Release 28's push to main produced no production deployment; this note's commit starts one.
 
+**Owner, by hand: turn on Pages' Build cache (added 2026-11-15).** In the Pages project's build settings, switch Build cache on, and check that the framework preset is Eleventy, since Pages chooses which folders to keep by framework. A Cloudflare build then keeps .cache/og-cards and .cache/html-min (scripts/gen-og-images.mjs, eleventy.config.js), and a release draws only the link-preview cards it changed instead of all 3,600. The cache is dropped after seven days unused, and the next build draws everything once.
+
 **To keep token use low:** one agent at a time (two at most), Sonnet for routine work, only the gates near the change (the full release check once per tier, not per release), tiny copy changes done directly without an agent, and no long reports. The owner should set Cloudflare's preview branches to None, so each release is built at once.
 
 Sizes are rough: **XS** an hour or two, **S** half a day, **M** a day or two, **L** several days, **XL** a week or more, split into its own releases.
