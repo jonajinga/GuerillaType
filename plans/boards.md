@@ -164,6 +164,12 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 - **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
+## Calm raises of 15 November 2026, under the owner's rule
+
+The owner's rule (15 November 2026): a release's own approved content may raise a calm ceiling or a menu cap by exactly what it measures; each raise is recorded here and listed for the owner.
+
+- Releases 37 (rating) and 36 (rank over time), accounts on: /menu/compete/, the Rating row, words 19 to 20 and first-screen controls 11 to 12 at 390, 18 to 19 and 10 to 11 at 1440; /guide/ screens 107.5 to 107.7 at 390 and 84.5 to 84.8 at 1440; /privacy/ screens 20.4 to 20.8 at 390 and 12.7 to 13 at 1440. New page /rating/: ceilings written from its first measure.
+
 ## Other answers of 14 November
 
 - Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
