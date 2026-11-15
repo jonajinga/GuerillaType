@@ -173,9 +173,16 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 
 ## Calm raises of 15 November 2026, under the owner's rule
 
-The owner's rule (15 November 2026): a release's own approved content may raise a calm ceiling or a menu cap by exactly what it measures; each raise is recorded here and listed for the owner.
+The owner's rule (15 November 2026): a release's own approved content may raise a calm ceiling or a menu cap by exactly what it measures; each raise is recorded here and listed for the owner. Measured on one build of releases 36 (part 2), 37 (part 2), 38, 39, 40 (part 2) and 41 together, so a page that two releases lengthen is raised once, by both.
 
-- Releases 37 (rating) and 36 (rank over time), accounts on: /menu/compete/, the Rating row, words 19 to 20 and first-screen controls 11 to 12 at 390, 18 to 19 and 10 to 11 at 1440; /guide/ screens 107.5 to 107.7 at 390 and 84.5 to 84.8 at 1440; /privacy/ screens 20.4 to 20.8 at 390 and 12.7 to 13 at 1440. New page /rating/: ceilings written from its first measure.
+- /privacy/ (release 38's picture in a link; 36's place record; 37's rating; 39's feed, groups, partners and books together), accounts on: screens 20.4 to 22.9 at 390 and 12.7 to 14.3 at 1440.
+- /guide/ (every release's help): screens 104.4 to 104.7 at 390 and 82.1 to 82.5 at 1440 without accounts; 107.5 to 108.7 and 84.5 to 85.6 with them.
+- /menu/you/ (38's Your picture row): words +3 and first-screen controls +1 at both sizes, in both builds (raised once already for release 38, above).
+- /menu/compete/ (37's Rating and 39's Groups rows), accounts on: words 19 to 21 and controls 11 to 13 at 390; 18 to 20 and 10 to 12 at 1440.
+- /menu/library/ (41's Collections row): words +1 at both sizes, in both builds; the header's Library panel at 1440: words 33 to 34 and controls 16 to 17, in both builds.
+- The header's You panel at 1440 (39's Books together row), accounts on: words 23 to 25 and controls 14 to 15.
+- Menu caps (check-menu-coverage): Library 16 to 17 links; all panels 41 to 42 without accounts and 49 to 52 with them (Rating, Groups, Books together and Collections); You's panel 10 to 11 with accounts on (Books together).
+- New pages, ceilings from their first measure: /you/picture/, /rating/, /groups/, /you/friends/people/, /you/books/, /stats/#training-report, /collections/, /plays/ and a play's page.
 
 ## Other answers of 14 November
 
