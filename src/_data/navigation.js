@@ -243,7 +243,7 @@ const sections = [
     page: {
       href: "/menu/compete/",
       list: "all",
-      description: "The leaderboards, the ranked runs, the rating, and the site totals, in one list.",
+      description: "The leaderboards, the ranked runs, the rating, the site totals, and groups of friends, in one list.",
     },
     groups: [
       {
@@ -259,6 +259,8 @@ const sections = [
           { label: "Rating", href: "/rating/", keywords: "rating season seasons tier tiers bronze silver gold platinum diamond quotes passages points" },
           /* Site totals (release 19): what everyone typed together. */
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
+          /* Friend groups (release 39, F7): small groups of friends. */
+          { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join" },
         ],
       },
     ],
@@ -304,7 +306,9 @@ const sections = [
              shown and one Sign in row stands for them (partials/you/
              header.njk; components/social.css, html[data-signed-in]). */
           ...(ACCOUNTS ? [
-            { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends follow following followers block blocked handle" },
+            { label: "Friends", href: "/you/friends/", pageBreak: true, keywords: "friends feed share follow following followers people block blocked handle" },
+            /* Books together (release 39, plans/boards.md, F10). */
+            { label: "Books together", href: "/you/books/", keywords: "books together type a book with a friend chapters reading together" },
             { label: "Your public page", href: "/you/page/", keywords: "public page public profile show a public profile share pinned achievements favorites" },
             { label: "Account", href: "/you/account/", note: "account", pageBreak: true, keywords: "account sign in sign out sync passkey passkeys handle delete account" },
           ] : []),

@@ -4,9 +4,9 @@
    Pure: plain data in and out, no storage, no DOM and no clock but the
    times handed in, so scripts/check-endurance-training.mjs can hold
    every rule to its numbers in Node. The Endurance page's Training
-   group (P1) and the run's line under the text (P3, pages/
-   endurance-run.js) are drawn from what this file returns; neither is
-   wired yet.
+   group (P1, src/endurance.njk) and an interval or tempo run's pace
+   cursor and line under the text (P3, pages/endurance-run.js) are
+   drawn from what this file returns.
 
    STAMINA  Steps, with no calendar (P2): seven lengths from 5 minutes
             to 60. A step is done by a timed endurance run of its length
@@ -24,11 +24,16 @@
 
    TEMPO    20 or 30 minutes held at the target speed.
 
-   PACE     Each run moves the pace cursor that already exists to the
-            speed of the block it is in (P3), and the line under the
-            text names the block and its time left. Time is typing time:
-            paused time never counts (release 25), so a block waits
-            through a pause. */
+   PACE     Each run moves the pace cursor that already exists at the
+            speed of the block it is in (P3; paceCharsAt), and the line
+            under the text names the block and its time left. Time is
+            typing time: paused time never counts (release 25), so a
+            block waits through a pause.
+
+   SPEED    The target is the average of the recent timed runs, as the
+            pace cursor's "average" reads it (engine/pace-caret.js), or
+            40 wpm with none. An owner's question, still open: the pace
+            cursor's own setting instead. */
 
 /* The stamina plan's lengths, in minutes (P2's drawing). */
 export const STAMINA_STEPS = [5, 10, 15, 20, 30, 45, 60];
@@ -66,6 +71,36 @@ export function staminaPlan(bests) {
 
 /* The run a step opens: a timed endurance run of the step's length. */
 export const stepHref = (step) => `/practice/?mode=time&duration=${Number(step.secs) || 300}&endurance=1`;
+
+/* Where you stand, as the Stamina plan row's value on /endurance/ (P1):
+   "Step 3 of 7", or "All 7 done". */
+export function planValue(plan) {
+  const total = Number(plan && plan.total) || STAMINA_STEPS.length;
+  if (!plan || plan.next < 0) return `All ${total} done`;
+  return `Step ${plan.next + 1} of ${total}`;
+}
+
+/* The kinds of training run (P1), as ?train= in a run's address, and
+   their length on /endurance/: 20 minutes each. */
+export const TRAIN_KINDS = ["intervals", "tempo"];
+export const TRAIN_SECS = 1200;
+export const trainKind = (v) => (TRAIN_KINDS.includes(v) ? v : "");
+
+/* How far a pace at the blocks' speeds has gone after `typedMs`, in
+   characters (five to a word): the pace cursor's place in a training
+   run, so it slows in an easy block and quickens in a fast one without
+   jumping. Past the last block it holds the last block's speed. */
+export function paceCharsAt(blocks, typedMs) {
+  let t = Math.max(0, Number(typedMs) || 0), chars = 0, last = null;
+  for (const b of blocks || []) {
+    const ms = Math.min(t, b.ms);
+    chars += (b.wpm * 5) * (ms / 60000);
+    t -= ms;
+    last = b;
+    if (t <= 0) return chars;
+  }
+  return last ? chars + (last.wpm * 5) * (t / 60000) : chars;
+}
 
 /* The blocks of a run, in order, each { kind, ms, wpm }. Intervals fill
    `totalMs` with fast and easy blocks in turn, the last cut to fit; a

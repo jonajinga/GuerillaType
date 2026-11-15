@@ -40,6 +40,12 @@
     <a class="btn btn--quiet" id="book-read-link" href="/read/?book={{ book.slug }}">{% inlineSvg "book-open-text" %}<span>Read</span></a>
   </div>
 </header>
+{% if site.accounts.enabled %}
+{#- Typing it with a friend (release 39, F10): one line, written by
+    social/together.js once the account service has answered, and only
+    when a friend is typing this book with you. -#}
+<p class="book-together" id="book-together" data-book-together="{{ book.slug }}" data-signed-in-only hidden></p>
+{% endif %}
 
 {# The details: one sheet on a phone, a dialog on a computer
    (components/dialog.css), opened by the button above (util/opens.js).

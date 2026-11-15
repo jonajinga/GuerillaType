@@ -35,11 +35,24 @@
            a page of its own (/long-run/, pages/long-run.js). The
            keys that tired are read here as the run goes, from the
            keystroke log, and kept with the run with its breaks
-           (engine/endurance-analysis.js). */
+           (engine/endurance-analysis.js).
+   TRAINING Release 40 (plans/boards.md, P1 and P3): a timed run with
+           ?train=intervals or ?train=tempo is an interval or tempo run
+           (engine/endurance-training.js). Its target speed is the
+           average of the recent timed runs, as the pace cursor's
+           "average" reads it, taken when the page opens. The pace
+           cursor moves at each block's speed (api.pace, which
+           pages/practice-boot.js gives the PaceCaret, shown whatever
+           the pace cursor's setting), and the line under the text
+           names the block, its time left and its pace in place of the
+           minute's split. The run is an endurance run of its length in
+           every other way: saved, resumed and recorded the same. */
 
 import { negativeSplit, keyClock, feedKeys, tiredKeys, fatigueOf, fatigueWords, barsOf } from "../engine/endurance-analysis.js";
 export { negativeSplit };
 import { icon } from "../util/icons.js";
+import { trainKind, blocksOf, phaseAt, phaseLine, paceCharsAt } from "../engine/endurance-training.js";
+import { paceTargetWpm } from "../engine/pace-caret.js";
 
 /* The lengths a run may have, in seconds. 15 minutes is the stamina
    plan's third step (release 40, P2; engine/endurance-training.js); the
@@ -107,11 +120,17 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
     api.begin = () => {};
     api.finish = () => null;
     api.cardHtml = () => "";
+    api.train = "";
+    api.pace = () => null;
     return api;
   }
   if (state.mode === "time") state.duration = LENGTHS.includes(state.duration) ? state.duration : 1800;
   const total = state.mode === "time" ? state.duration : 0;
   document.documentElement.setAttribute("data-endurance", "");
+  /* An interval or tempo run (P3): its kind, its blocks, from the target
+     speed of the recent timed runs. */
+  const train = state.mode === "time" ? trainKind(params.get("train")) : "";
+  const blocks = train ? blocksOf(train, total * 1000, paceTargetWpm(getActive() || {}, { paceCaret: "average" }, "time")) : [];
 
   let base = null;            // what a resumed run had typed before
   let resumeText = null;
@@ -135,7 +154,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   /* The saved run, when it is this one (the same length and mode) and
      less than a day old. */
   const saved = read();
-  if (saved && saved.mode === state.mode && saved.total === total && Date.now() - saved.at < KEEP_MS && saved.ms > 0) {
+  if (saved && saved.mode === state.mode && saved.total === total && (saved.train || "") === train && Date.now() - saved.at < KEEP_MS && saved.ms > 0) {
     const bar = document.createElement("div");
     bar.className = "endurance-resume";
     bar.setAttribute("role", "region");
@@ -175,7 +194,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
   function save(c) {
     const b = base || { ms: 0, correct: 0, keys: 0, errors: 0 };
     const t = Array.isArray(engine.targetArr) ? engine.targetArr.slice(engine.cursor, engine.cursor + REST_CHARS).join("") : "";
-    write({ v: 1, mode: state.mode, total, lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, ""), kc: clock });
+    write({ v: 1, mode: state.mode, total, ...(train ? { train } : {}), lang: state.language, at: Date.now(), ms: b.ms + c.ms, correct: b.correct + c.correct, keys: b.keys + c.keys, errors: b.errors + c.errors, splits, breaks, breakMs: breakMs + (pausedAt ? engine.now() - pausedAt : 0), rest: t.replace(/^\s+/, ""), kc: clock });
   }
   const readKeys = () => { if (engine) kIdx = feedKeys(clock, engine.keylog, kIdx, splitMs()); };
   function step() {
@@ -194,13 +213,16 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       const n = splits.length;
       lastSave = Date.now();
       save(c);
-      say(`Minute ${n}: ${speedText(s.wpm)} at ${s.acc}%${before ? (s.wpm > before.wpm ? ", faster than the minute before" : s.wpm < before.wpm ? ", slower than the minute before" : ", the same as the minute before") : ""}.`);
+      if (!train) say(`Minute ${n}: ${speedText(s.wpm)} at ${s.acc}%${before ? (s.wpm > before.wpm ? ", faster than the minute before" : s.wpm < before.wpm ? ", slower than the minute before" : ", the same as the minute before") : ""}.`);
     }
     /* Every hour of typing, a quiet word that a break is welcome. */
     if (Math.floor(c.ms / HOUR_MS) > hoursSaid) {
       hoursSaid = Math.floor(c.ms / HOUR_MS);
       say(`${hoursSaid} ${hoursSaid === 1 ? "hour" : "hours"} of typing. Take a break whenever you like: Pause, or close the page, and the run waits.`);
     }
+    /* A training run: the block, its time left and its pace, each
+       second, counted over the whole run (a resumed part goes on). */
+    if (train) say(phaseLine(phaseAt(blocks, (base ? base.ms : 0) + c.ms), speedText));
     if (Date.now() - lastSave >= SAVE_EVERY_MS) { lastSave = Date.now(); save(c); }
   }
   const awake = async () => { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch { lock = null; } };
@@ -212,6 +234,20 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       save(counters(engine));
     } else awake();
   });
+
+  api.train = train;
+  /* The pace cursor of a training run, or null: its first speed, and
+     where it is after so many ms of this part of the run, counted from
+     where a resumed run stood. */
+  api.pace = () => {
+    if (!train || !blocks.length) return null;
+    const from = base ? base.ms : 0;
+    const at = phaseAt(blocks, from);
+    const start = paceCharsAt(blocks, from);
+    return { wpm: (at || blocks[0]).wpm, charsAt: (ms) => paceCharsAt(blocks, from + ms) - start };
+  };
+  /* Before the first key, the line says the first block. */
+  if (train) say(phaseLine(phaseAt(blocks, 0), speedText));
 
   api.takeResumeText = () => { const t = resumeText; resumeText = null; return t; };
   api.begin = (eng) => {

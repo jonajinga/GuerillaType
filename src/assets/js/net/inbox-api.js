@@ -29,6 +29,8 @@ export const replyTo = (id, phrase) => apiFetch(`/inbox/${enc(id)}/reply`, { met
 /* POST /inbox/race { to, wpm, acc, theirs } -> { ok } */
 export const tellRace = ({ to, wpm, acc, theirs }) =>
   apiFetch("/inbox/race", { method: "POST", body: JSON.stringify({ to, wpm, acc, theirs }) });
+/* POST /inbox/phrase { to, phrase } -> { ok } (release 39, F4) */
+export const sendPhrase = (to, phrase) => apiFetch("/inbox/phrase", { method: "POST", body: JSON.stringify({ to, phrase }) });
 /* POST /inbox/run { to, q, f } -> { ok } */
 export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
 /* POST /duels { to } -> { id, board, seed, endsAt } */

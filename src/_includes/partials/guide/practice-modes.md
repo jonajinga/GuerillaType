@@ -78,7 +78,7 @@ The model keeps a rolling average of your speed and errors for every character a
 
 The letter you are least sure of, the *focus letter*, is in every word, so it gets the most practice. A run lasts about 45 seconds at first: as many words as your unlocked letters take that long at your own speed, and **Lesson length** in Settings changes it.
 
-Its results card says which letters gained confidence this time and how many still stand between you and the next letter, and **Next lesson** starts the next one. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
+Its results card says which letters gained confidence this time, how many still stand between you and the next letter, and, after five lessons, about how many lessons it is away, as Training's line on the lessons page does. **Next lesson** starts the next one. Letters is practice, so it sets no personal best; it counts toward your stats, XP and streak like any other run, and shows in [Stats](/stats/) as Letters.
 
 - **The order.** The letters unlock in the order your language uses them most, read from its word list, from the home row of your keyboard layout outward. The first six are the common letters that make the most real words together, so the order differs between QWERTY, Dvorak and Colemak.
 - **The words.** Most are made up: each letter follows the two before it the way it does in the language's own words, so they sound like the language. Once enough real words use only your unlocked letters, real words join them. Every word goes through the same word filter as the word lists.

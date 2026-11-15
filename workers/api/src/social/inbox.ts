@@ -47,7 +47,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase"] as const;
 export type Kind = typeof KINDS[number];
 
 export type Prefs = { race: boolean; reactions: boolean; runs: boolean; duels: boolean };
@@ -142,7 +142,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   const notices = [];
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel")) continue;
+    if (!friend && (r.kind === "reaction" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase")) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
     const out: Record<string, unknown> = {
@@ -263,6 +263,26 @@ export async function reply(request: Request, env: Env, ctx: ExecutionContext, i
     await putNotice(env, n.from_id, user.id, "reaction", { phrase, about: n.kind === "race" ? "race" : "duel" });
   }
   return json({ ok: true, reply: phrase }, request, env);
+}
+
+/* POST /inbox/phrase { to, phrase } -> { ok }
+
+   A phrase sent to a friend from the sheet behind their three dots on
+   Friends (release 39, F4 and F5). It arrives only while the friend has
+   reactions turned on: phrases and reactions share that switch, since
+   both are the site's own words picked from one list. One of the day's
+   20 sends (Limits). */
+export async function phrase(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to send.");
+  if (!isPhrase(body.phrase)) throw new HttpError(400, "bad_phrase", "That is not one of the phrases.");
+  const target = await friendTarget(env, user.id, body.to);
+  if (!(await prefsOf(env, target)).reactions) throw switchedOff("phrases from friends");
+  await spendSend(env, user.id);
+  await putNotice(env, target, user.id, "phrase", { phrase: body.phrase });
+  return json({ ok: true }, request, env);
 }
 
 /* ---- a run sent to a friend ---- */

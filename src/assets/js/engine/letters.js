@@ -494,7 +494,48 @@ export function cleanProgress(rec, order, nowIso, keep = null) {
   const out = { open: open.join(""), keys, at: typeof rec.at === "string" ? rec.at : (nowIso || new Date().toISOString()) };
   const r = cleanReadings(rec.r);
   if (r.length) out.r = r;
+  const d = cleanDays(rec.d);
+  if (d.length) out.d = d;
   return out;
+}
+
+/* ── Days, for Stats' Training report ──────────────────────────────
+   Release 40 (plans/boards.md, P8; stats/training-view.js): each day
+   with a lesson keeps one entry, [day, letters, hundredths], the open
+   letters judged at that day's last lesson and the confidence of each.
+   The day is the browser's own date, "2026-11-14". The last DAYS_KEPT
+   days with a lesson are kept, oldest first; a letter that opens does
+   not start them again, since they are the record's history. A record
+   without any has no `d`, so it reads and syncs exactly as before, and
+   it travels with the record, as the readings do. */
+export const DAYS_KEPT = 60;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const dayOf = (iso) => {
+  const t = new Date(iso);
+  if (!Number.isFinite(t.getTime())) return "";
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+};
+export function cleanDays(d) {
+  const out = [];
+  for (const e of Array.isArray(d) ? d : []) {
+    if (!Array.isArray(e) || !DAY_RE.test(String(e[0])) || typeof e[1] !== "string" || !Array.isArray(e[2])) continue;
+    const ls = chars(e[1]);
+    if (!ls.length || ls.length !== e[2].length) continue;
+    const vs = e[2].map((x) => Math.max(0, Math.min(100, Math.round(Number(x) || 0))));
+    if (out.length && out[out.length - 1][0] >= e[0]) continue;
+    out.push([e[0], ls.join(""), vs]);
+  }
+  return out.slice(-DAYS_KEPT);
+}
+/* Today's entry, from the record as it stands after a lesson: the open
+   letters of the order that have been judged. */
+export function addDay(d, rec, order, target, nowIso) {
+  const day = dayOf(nowIso);
+  const kept = cleanDays(d).filter((e) => e[0] !== day);
+  if (!day) return kept;
+  const judged = letterRows(rec, order, target).filter((x) => x.state !== "locked" && x.conf != null && keyStage(x.ch) === "letters");
+  if (!judged.length) return kept;
+  return cleanDays([...kept, [day, judged.map((x) => x.ch).join(""), judged.map((x) => Math.round(x.conf * 100))]]);
 }
 
 /* ── Readings, for the next-unlock estimate ─────────────────────────
@@ -617,6 +658,11 @@ export function applyRun(rec, presses, order, target, nowIso) {
   /* A lesson with presses leaves one reading; a letter that opens
      starts the readings again, since the estimate is for the next one. */
   if (any) next.r = cleanReadings([...cleanReadings(rec && rec.r), lowestConfidence(next, order, target)]);
+  /* And the day's entry, for Stats' Training report (P8). */
+  if (any) {
+    const d = addDay(rec && rec.d, next, order, target, at);
+    if (d.length) next.d = d; else delete next.d;
+  }
   const step = unlockStep(next, order, target, at);
   if (step.added) delete step.rec.r;
   return step;

@@ -82,6 +82,7 @@ const PARTS = {
   "../stats/games-view.js": ["renderGames"],
   "../stats/reports-paint.js": ["mountReports"],
   "../stats/endurance-view.js": ["mountEndurance"],
+  "../stats/training-view.js": ["mountTraining"],
 };
 const loaded = new Map();
 const tries = new Map();
@@ -132,6 +133,7 @@ const paintSkill = lazy("../stats/skill-view.js", "paintSkill");
 const renderGames = lazy("../stats/games-view.js", "renderGames");
 const mountReports = lazy("../stats/reports-paint.js", "mountReports");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
+const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
@@ -1241,6 +1243,16 @@ part("#error-kinds-list", () => mountReports({
 part("#endurance-curve-svg", () => mountEndurance({
   root, profile, sp, spv, fromZero, signal,
   onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+}));
+/* Training (release 40, P8; stats/training-view.js): Training's letters
+   and their confidence over the days, with its own range. Its row
+   shows, with its figure, once there is a Training lesson. */
+part("#training-svg", () => mountTraining({
+  root, profile, signal,
+  onPreview: (id, text) => {
+    root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
+    root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
+  },
 }));
 root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {
   sumRange = b.dataset.range;

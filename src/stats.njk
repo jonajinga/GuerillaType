@@ -48,11 +48,14 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {%- endfor %}
 </div>
 {%- endmacro -%}
-{#- The reports, in three groups (S1). -#}
+{#- The reports, in three groups (S1). A report marked hidden has its
+    row shown by its own script once it has something to show: Training
+    (release 40, P8) once there is a Training lesson. -#}
 {%- set groups = [
   { title: "Speed and progress", reports: [
     { id: "progress", label: "Progress" },
     { id: "endurance-report", label: "Endurance" },
+    { id: "training-report", label: "Training", hidden: true },
     { id: "habits", label: "Habits" },
     { id: "by-kind", label: "By kind of typing" }
   ] },
@@ -96,7 +99,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <h3 class="glist__title" id="reports-{{ loop.index }}">{{ g.title }}</h3>
       <ul class="glist__rows">
         {%- for r in g.reports %}
-        <li><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li{% if r.hidden %} hidden data-report-row="{{ r.id }}"{% endif %}><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
         {%- endfor %}
       </ul>
     </section>
@@ -276,6 +279,23 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <p class="stats-section__note" id="endurance-runs-empty">No long runs in this time.</p>
     <div class="glist"><ul class="glist__rows" id="endurance-runs"></ul></div>
     <p class="stats-section__note" id="endurance-runs-note" hidden></p>
+  </section>
+</section>
+
+{# ───────────── Training (release 40, P8; stats/training-view.js) ─────────────
+   Training's letters: how many are unlocked and the focus, then each
+   day's confidence, for all the letters or one of the three weakest,
+   with a table for a screen reader. Its own range, 30 days at first.
+   Its row in the list shows once there is a Training lesson. #}
+<section class="stats-view stats-category" id="training-report" data-stats-view data-off aria-labelledby="training-report-title">
+  {{ topi("training-report-title", "Training", "letters-mode", "Training in Stats") }}
+  {{ range("training-report", "Training", "30") }}
+  <p class="stats-section__lede" id="training-line">No Training lessons yet.</p>
+  <section class="stats-section" id="training-confidence">
+    {{ head("training-confidence-title", "Confidence over the days") }}
+    <div class="seg seg--full" id="training-letter" role="group" aria-label="Whose confidence" hidden></div>
+    <div class="stats-chart stats-training__chart" aria-hidden="true"><svg id="training-svg"></svg></div>
+    <table class="visually-hidden"><caption id="training-caption">The average confidence of your letters, each day you had a lesson</caption><thead><tr><th scope="col">Day</th><th scope="col">Confidence</th></tr></thead><tbody id="training-rows"></tbody></table>
   </section>
 </section>
 

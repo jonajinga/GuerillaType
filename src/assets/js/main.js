@@ -61,6 +61,13 @@ if (document.querySelector('meta[name="gt-api"]')) {
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
     import("./social/notice-dot.js").then((m) => m.bootNoticeDot()).catch(() => {});
+    /* The friends feed (release 39): a personal best, a book finished or
+       an achievement earned here goes to friends only while sharing is
+       on (social/feed-share.js). */
+    import("./social/feed-share.js").then((m) => m.bootFeedShare()).catch(() => {});
+    /* A book typed together with a friend: a line on its page (F10). */
+    const together = document.getElementById("book-together");
+    if (together) import("./social/together.js").then((m) => m.mountBookLine(together)).catch(() => {});
   }
 }
 
@@ -418,8 +425,12 @@ const map = {
   "you-account": () => import("./pages/you-boot.js" + _v),
   "you-passkeys": () => import("./pages/you-boot.js" + _v),
   "you-friends": () => import("./pages/you-boot.js" + _v),
+  "you-friends-people": () => import("./pages/you-boot.js" + _v),
+  "you-books": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
+  /* Groups (release 39, F7): under Compete, wired as the You pages are. */
+  "groups": () => import("./pages/you-boot.js" + _v),
   /* The You page's Your picture row, in both builds (release 38, A5),
      and with accounts, its header. */
   "menu-you": () => Promise.all([

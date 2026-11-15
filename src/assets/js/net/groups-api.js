@@ -1,0 +1,71 @@
+/* The friend group, feed, study partner and books together routes of
+   the account API, as functions (workers/api/src/social/groups.ts,
+   feed.ts, partners.ts and together.ts; release 39).
+
+   Every call goes through apiFetch in net/api.js. Only pages that exist
+   in builds with accounts import this, and only while somebody is
+   signed in. Reads are `quiet`, as the inbox's are. */
+
+import { apiFetch } from "./api.js";
+
+const enc = encodeURIComponent;
+
+/* GET /groups -> { groups, invites, week } */
+export const getGroups = () => apiFetch("/groups", { quiet: true });
+/* POST /groups -> { id, name } */
+export const makeGroup = () => apiFetch("/groups", { method: "POST" });
+/* DELETE /groups/:id -> { ok }: close one's own, or leave */
+export const leaveGroup = (id) => apiFetch(`/groups/${enc(id)}`, { method: "DELETE" });
+/* POST /groups/:id/invite { to } -> { ok } */
+export const inviteTo = (id, to) => apiFetch(`/groups/${enc(id)}/invite`, { method: "POST", body: JSON.stringify({ to }) });
+/* POST /groups/:id/join -> { ok } */
+export const joinGroup = (id) => apiFetch(`/groups/${enc(id)}/join`, { method: "POST" });
+/* DELETE /groups/:id/members/:handle -> { ok } */
+export const removeMember = (id, handle) => apiFetch(`/groups/${enc(id)}/members/${enc(handle)}`, { method: "DELETE" });
+/* PUT /groups/time { secs } -> { ok, kept } */
+export const putWeekTime = (secs) => apiFetch("/groups/time", { method: "PUT", body: JSON.stringify({ secs }), quiet: true });
+
+/* GET /feed -> { events, prefs } */
+export const getFeed = () => apiFetch("/feed", { quiet: true });
+/* PUT /feed/prefs { share?, best?, book?, badge? } -> { prefs } */
+export const putFeedPrefs = (prefs) => apiFetch("/feed/prefs", { method: "PUT", body: JSON.stringify(prefs) });
+/* POST /feed { kind, ... } -> { ok } */
+export const shareEvent = (event) => apiFetch("/feed", { method: "POST", body: JSON.stringify(event), quiet: true });
+/* DELETE /feed/:id -> { ok } */
+export const deleteEvent = (id) => apiFetch(`/feed/${enc(id)}`, { method: "DELETE" });
+
+/* Study partners (F9): GET /partner -> { partner, asks, asking } */
+export const getPartner = () => apiFetch("/partner", { quiet: true });
+/* POST /partner { to } -> { ok, joined }: ask, or say yes to one who asked */
+export const askPartner = (to) => apiFetch("/partner", { method: "POST", body: JSON.stringify({ to }) });
+/* DELETE /partner/:handle -> { ok }: end, decline or take back */
+export const endPartner = (handle) => apiFetch(`/partner/${enc(handle)}`, { method: "DELETE" });
+/* PUT /partner/day { day } -> { ok, kept }: this device typed on `day`, its own date */
+export const putPartnerDay = (day) => apiFetch("/partner/day", { method: "PUT", body: JSON.stringify({ day }), quiet: true });
+
+/* Books together (F10): GET /together -> { books } */
+export const getTogether = () => apiFetch("/together", { quiet: true });
+/* POST /together { book, to } -> { id } */
+export const askTogether = (book, to) => apiFetch("/together", { method: "POST", body: JSON.stringify({ book, to }) });
+/* POST /together/:id/join -> { ok } */
+export const joinTogether = (id) => apiFetch(`/together/${enc(id)}/join`, { method: "POST" });
+/* DELETE /together/:id -> { ok }: leave, decline or take back */
+export const leaveTogether = (id) => apiFetch(`/together/${enc(id)}`, { method: "DELETE" });
+/* PUT /together/progress { book, ch } -> { ok, kept } */
+export const putTogetherProgress = (book, ch) => apiFetch("/together/progress", { method: "PUT", body: JSON.stringify({ book, ch }), quiet: true });
+
+/* An account service from before release 39: it knows none of these. */
+export const notReady = (err) => !!err && err.status === 404 && err.message === "No such endpoint.";
+
+/* An ApiError from these routes, as a sentence. */
+export function groupErrorText(err) {
+  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
+  switch (err && err.code) {
+    case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
+    case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
+    case "unauthenticated": return "You are signed out. Sign in again to use groups.";
+    case "not_found": return "That group is gone.";
+    default: return (err && err.message) || "Something went wrong. Try again.";
+  }
+}

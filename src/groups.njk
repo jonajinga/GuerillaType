@@ -1,0 +1,68 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Groups",
+  description: "Small groups of friends who see each other's time typed this week. Only the people in a group see it.",
+  pageSlug: "groups",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/groups/" : false),
+  },
+}
+---
+{#- Friend groups (release 39; plans/boards.md, F7, F8 and Groups
+    first): under Compete. A group has a two-word name the account
+    service picks, up to eight people, and shows each member's handle
+    and time typed this week, most first. The maker invites friends from
+    a sheet of their friends and may remove a member or close the group;
+    anyone may leave. An invitation waits here until it is joined or
+    declined. Built only with accounts, asked for only signed in, and
+    wired by pages/groups-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="groups">
+  {{ you.title("Groups", "Compete", "/menu/compete/", "groups-help", "How groups work") }}
+
+  {{ you.signedOut("A group is made of accounts, so the site knows who is in it.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <section class="glist__group" id="groups-invites" aria-labelledby="groups-invites-h" hidden>
+      <h2 class="glist__title" id="groups-invites-h">Invitations</h2>
+      <ul class="glist__rows" id="groups-invite-list"></ul>
+    </section>
+
+    <div id="groups-list" aria-busy="true"></div>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="groups-make"><span class="glist__label">Make a group</span></button>
+      </div>
+      <p class="glist__footnote" id="groups-status" role="status" hidden></p>
+    </div>
+  </div>
+
+  {#- Invite: the maker's friends, one row each. One dialog for every
+      group: the script writes which one it is for as it opens. -#}
+  <dialog class="dialog" id="groups-invite" aria-labelledby="groups-invite-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="groups-invite-title">Invite a friend</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <ul class="glist__rows" id="groups-friends"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("groups-help", "How groups work", [
+    ["Groups", "A small group of friends. The site names it. Up to eight people, invitations included."],
+    ["This week", "Each member's time typed since Monday, most first. Your browser sends your own."],
+    ["Private", "Only the people in a group see who is in it. Nobody else sees it."],
+    ["Invitations", "The person who made a group invites friends. An invitation waits here until it is joined or declined."],
+    ["Leaving", "Anyone can leave. The person who made the group can remove someone or close it, which deletes it."],
+    ["Limits", "You can make 3 groups and be in 5."]
+  ]) }}
+</div>

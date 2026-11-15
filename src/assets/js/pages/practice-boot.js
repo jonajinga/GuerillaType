@@ -51,6 +51,7 @@ import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quo
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
+import { lessonsToNextLetter, nextLetterLine } from "../engine/next-letter.js";
 import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
 import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton, speakWord, stopSpeaking, speechAvailable } from "./practice-mods.js";
 
@@ -2471,6 +2472,10 @@ function saveLettersRun() {
     p.letters = { ...all, [L.key]: next };
     const rows = Letters.letterRows(next, L.order, target);
     out = { added, target, rows, stage: Letters.currentStage(next, L.order, target), next: Letters.nextLetter(next, L.order), ready: Letters.allReady(next, target, L.order), gains: Letters.confidenceGains(before, rows) };
+    /* The next-unlock estimate (release 40, P9; engine/next-letter.js),
+       in lessons, from this record's readings, for a letter still to
+       open. */
+    out.est = out.next && Letters.keyStage(out.next) === "letters" ? lessonsToNextLetter(next.r) : null;
     /* What the caption shows until the next run is drawn (a Repeat
        types the same words again). */
     Object.assign(L, { rec: next, target, focus: Letters.focusLetter(next, target, L.order) });
@@ -2557,6 +2562,9 @@ function lettersCardHtml(out) {
   const summary = [
     gained.length ? `Gained confidence: ${gained.join(", ")}.` : `No ${one} gained confidence this time.`,
     out.next ? (under ? `${under} ${under === 1 ? `${one} is` : `${many} are`} still under the target before ${out.next} unlocks.` : `Every unlocked ${one} is at the target: ${out.next} unlocks next.`) : "",
+    /* P9: "Next letter in about 3 lessons.", once there are five
+       lessons to go on, while the next letter waits. */
+    out.next && under ? nextLetterLine(out.est) : "",
   ].filter(Boolean).join(" ");
   const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${Math.round(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
@@ -2933,7 +2941,11 @@ function startEngine(target) {
     const repeatWpm = state._repeatPaceWpm || 0;
     state._repeatPaceWpm = 0;
     if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
-    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
+    /* An interval or tempo run (release 40, P3; pages/endurance-run.js)
+       has a pace cursor whatever the setting, at each block's speed. */
+    const trainPace = endurance && endurance.active ? endurance.pace() : null;
+    if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
+    else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
   }
   /* What else depends on the runs recorded so far, read fresh for the

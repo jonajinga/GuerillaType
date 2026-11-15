@@ -99,6 +99,9 @@ export const PAGES = [
   /* The Endurance report of release 33 (plans/boards.md, E7), opened by
      its address. */
   { slug: "stats-endurance", url: "/stats/#endurance-report", builds: BOTH },
+  /* The Training report of release 40 (plans/boards.md, P8), opened by
+     its address: a new visitor's, with no lesson yet. */
+  { slug: "stats-training", url: "/stats/#training-report", builds: BOTH },
   { slug: "settings", url: "/settings/", builds: BOTH },
   { slug: "highlights", url: "/highlights/", builds: BOTH },
   /* Your collections, a page of their own under You since 14 November
@@ -115,10 +118,17 @@ export const PAGES = [
   /* The account's pages under You (plans/quiet.md, the profiles board). */
   { slug: "you-account", url: "/you/account/", builds: ON },
   { slug: "you-passkeys", url: "/you/account/passkeys/", builds: ON },
+  /* Friends opens on the friends feed, and its three lists are on People,
+     one level down (release 39, plans/boards.md, F1). */
   { slug: "you-friends", url: "/you/friends/", builds: ON },
+  { slug: "you-friends-people", url: "/you/friends/people/", builds: ON },
+  /* Books together, a row on You (release 39, F10). */
+  { slug: "you-books", url: "/you/books/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
   /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
+  /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
+  { slug: "groups", url: "/groups/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

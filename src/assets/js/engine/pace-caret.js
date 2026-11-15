@@ -25,10 +25,15 @@
 const SHAPES = ["thick", "block", "outline", "underline", "dot"];
 
 export class PaceCaret {
-  constructor(engine, wpm, shape = "line") {
+  /* `charsAt`, when given, is where the ghost is after so many ms of
+     the run, in characters: an interval or tempo run's blocks (release
+     40, P3; engine/endurance-training.js, paceCharsAt), so the ghost
+     slows and quickens with each block instead of keeping one speed. */
+  constructor(engine, wpm, shape = "line", charsAt = null) {
     this.engine = engine;
     this.renderer = engine.renderer;
     this.wpm = Math.max(1, Number(wpm) || 40);
+    this.charsAt = typeof charsAt === "function" ? charsAt : null;
     this.el = document.createElement("span");
     this.el.className = "tt-pace-caret" + (SHAPES.includes(shape) ? " tt-pace-caret--" + shape : "");
     this.el.setAttribute("aria-hidden", "true");
@@ -46,6 +51,7 @@ export class PaceCaret {
     const e = this.engine;
     if (!e || !e.running || !e.startTs) return 0;
     const now = e._pauseAt || e.now();
+    if (this.charsAt) return Math.max(0, Number(this.charsAt(now - e.startTs)) || 0);
     return (this.wpm * 5) * ((now - e.startTs) / 60000);
   }
 

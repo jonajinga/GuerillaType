@@ -457,7 +457,7 @@ if (!B) {
     const s = document.getElementById("tt-letters-card");
     return s ? { line: s.querySelector("#tt-letters-line").textContent, summary: (s.querySelector("#tt-letters-summary") || {}).textContent || "", next: ((document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "").trim(), keys: s.querySelectorAll(".letter-strip__key").length, rows: s.querySelectorAll("tbody tr").length, link: !!s.querySelector('a[href="/settings/#letters"]') } : null;
   });
-  chk(!!card && /^(Gained confidence: .+\.|No letter gained confidence this time\.)( \d+ letters? (is|are) still under the target before . unlocks\.| Every unlocked letter is at the target: . unlocks next\.)?$/.test(card.summary), "the card sums up the lesson: what gained, and how many letters stand before the next", card && card.summary);
+  chk(!!card && /^(Gained confidence: .+\.|No letter gained confidence this time\.)( \d+ letters? (is|are) still under the target before . unlocks\.( Next letter in about \d+ lessons?\.)?| Every unlocked letter is at the target: . unlocks next\.)?$/.test(card.summary), "the card sums up the lesson: what gained, how many letters stand before the next, and, after five lessons, about how many lessons away it is (release 40, P9)", card && card.summary);
   chk(!!card && card.next === "Next lesson", "and its first button is Next lesson", card && card.next);
   chk(!!card && /^(Next letter|New letter unlocked)/.test(card.line) && card.keys >= 26 && card.rows >= 6 && card.link, "the card says what is next and lists the letters, with a link to the target", JSON.stringify(card));
   let pr = await prof();

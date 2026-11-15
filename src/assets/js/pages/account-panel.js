@@ -1,5 +1,6 @@
 /* The account's pages under You: /you/account/, its Passkeys page,
-   /you/friends/ and /you/page/ (plans/quiet.md, the profiles board).
+   /you/friends/people/ and /you/page/ (plans/quiet.md, the profiles
+   board; the lists of Friends are on People since release 39).
    Until the quiet redesign all of it was one Account card on Settings;
    every control kept its id, and this file wires whichever of them the
    page holds, so each page mounts the parts it has and nothing else.
@@ -43,7 +44,8 @@ import { discNode, fillDisc } from "../social/person.js";
 const MOVED = [
   [/^(account-passkeys|passkeys-(status|list|about)|passkey-add)$/, "/you/account/passkeys/"],
   [/^(account-public|account-public-.+)$/, "/you/page/"],
-  [/^(account-friends|friends-.+)$/, "/you/friends/"],
+  /* The lists moved one level down, to People, in release 39 (F1). */
+  [/^(account-friends|friends-(add-form|add-handle|add|status|following|followers|blocked)(-h|-count)?)$/, "/you/friends/people/"],
   [/^(account-(error|status|signed-out|signed-in|devlink|handle|email|providers|reroll|delete|offline|sync)|signin-.+|signout|signout-all|sync-(status|asks|now))$/, "/you/account/"],
 ];
 function sendOn() {
@@ -750,6 +752,12 @@ mounted.add(card);
     /* Duel (release 35, R8) is for a friend, a follow returned. */
     const duel = fr.more.querySelector('[data-action="duel"]');
     if (duel) duel.hidden = !mutual;
+    /* Send a phrase (release 39, F4) is for a friend too. */
+    const phrase = fr.more.querySelector('[data-action="phrase"]');
+    if (phrase) phrase.hidden = !mutual;
+    /* Study partner (release 39, F9) is for a friend too. */
+    const partner = fr.more.querySelector('[data-action="partner"]');
+    if (partner) partner.hidden = !mutual;
     fr.more.querySelector("[data-person-handle]").textContent = handle;
     fillDisc(fr.more.querySelector("[data-person-disc]"), handle);
     fr.more.showModal();
@@ -777,6 +785,75 @@ mounted.add(card);
       frSay(e && e.code === "open" ? `You already have a duel open with ${h}.`
         : e && e.code === "off" ? `${h} has duels turned off.`
         : m.inboxErrorText(e));
+    }
+  });
+
+  /* Send a phrase (release 39, F4 and F5): the site's phrases in a
+     sheet of their own, opened once friends-more has closed. The list
+     is the one the account service checks (social/phrases.js). */
+  const phraseSheet = $("#friends-phrase");
+  const phraseRows = $("#friends-phrases");
+  let phraseFor = "";
+  if (phraseSheet && phraseRows && !phraseRows.childElementCount) {
+    import("../social/phrases.js").then(({ PHRASES }) => {
+      if (phraseRows.childElementCount) return;
+      PHRASES.forEach((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "glist__row";
+        b.dataset.phrase = String(i);
+        const label = document.createElement("span");
+        label.className = "glist__label";
+        label.textContent = p;
+        b.append(label);
+        listen(b, "click", async () => {
+          const h = phraseFor;
+          phraseSheet.close();
+          if (!h) return;
+          const m = await import("../net/inbox-api.js");
+          try {
+            await m.sendPhrase(h, i);
+            frSay(`Sent to ${h}.`);
+          } catch (e) {
+            frSay(e && e.code === "off" ? `${h} has reactions turned off.` : m.inboxErrorText(e));
+          }
+        });
+        phraseRows.append(b);
+      });
+    });
+  }
+  if (fr.more && phraseSheet) listen(fr.more.querySelector('[data-action="phrase"]'), "click", () => {
+    phraseFor = moreFor;
+    fr.more.close();
+    if (phraseFor) phraseSheet.showModal();
+  });
+
+  /* Study partner (release 39, F9): ask a friend, say yes to one who
+     asked, or end it with the one who is yours. The account service
+     says which. */
+  if (fr.more) listen(fr.more.querySelector('[data-action="partner"]'), "click", async () => {
+    const h = moreFor;
+    fr.more.close();
+    if (!h) return;
+    const m = await import("../net/groups-api.js");
+    try {
+      const now = await m.getPartner();
+      if (now && now.partner && now.partner.handle === h) {
+        const ok = await confirmModal({
+          title: `End study partners with ${h}?`,
+          message: "Neither of you sees the other's day any more. They are not told.",
+          confirmLabel: "End",
+        });
+        if (!ok) return;
+        await m.endPartner(h);
+        frSay(`You and ${h} are no longer study partners.`);
+        return;
+      }
+      const r = await m.askPartner(h);
+      frSay(r && r.joined ? `You and ${h} are study partners. Each of you sees on You whether the other typed today.`
+        : `You asked ${h} to be your study partner. It begins when they ask you back.`);
+    } catch (e) {
+      frSay(m.groupErrorText(e));
     }
   });
 
