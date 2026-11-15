@@ -290,3 +290,11 @@ Small fixes the owner asked for while using the live site, each decided. Built o
 7. **Signed in from the first frame** (accounts on; the owner's request of 15 November 2026, later the same day). The You pages (Account, Inbox, Friends, People, Books together, Your public page, Passkeys and Groups) show their signed-in part from the first paint whenever this browser holds an unexpired session (html[data-signed-in], set before the first paint, now only for a session with a person in it that has not run out), and Sign in only once the account service says the session is gone. Account writes in the handle and the ways of signing in from the session cache before account.js has looked. The inbox opens with the notices it last showed, kept in this browser for the account signed in and deleted on sign-out, not pressable until the answer replaces them in one step; the privacy page says so.
 
 ### Calm raises for release 41d
+
+Under the owner's rule of 15 November 2026, accounts off, each page raised to what it measures and no further:
+
+- "Power to the typists" under the site name from 768 px adds its words to the header of every page at 1440: words of interface rise on the 80 pages it took over their ceilings (by 4 at most, by less where a page had room).
+- A shelf's covers: /shelves/mysteries/ screens 21.6 to 22.3 at 390.
+- Training on Learn: /menu/learn/ words 19 to 20 and first-screen controls 12 to 13 at 390.
+- A typing page shows its footer only after a run (the owner's scroll fix), so its pages measure lower; nothing was raised for it.
+
