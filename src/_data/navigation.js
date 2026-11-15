@@ -55,7 +55,10 @@
      headerButton
                the Lucide icon of a button of its own in the header's
                tools from 768 px (Settings), so that section's panel
-               leaves the link out: one address once in the header.
+               leaves the link out: one address once in the header;
+     only      "group": shown, in the panel and on the section's page,
+               only to someone signed in who is in a group (Group race,
+               release 41e; [data-group-only], components/social.css).
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
@@ -272,6 +275,9 @@ const sections = [
           { label: "Site totals", href: "/totals/", keywords: "site totals everyone community runs characters typed languages layouts" },
           /* Friend groups (release 39, F7): small groups of friends. */
           { label: "Groups", href: "/groups/", keywords: "groups friends group this week time typed together invite join" },
+          /* A group race (release 41e): shown only to someone in a group
+             (only: "group"), beside Groups (the owner, 15 November 2026). */
+          { label: "Group race", href: "/groups/race/", only: "group", keywords: "group race friends same text one day" },
         ],
       },
     ],

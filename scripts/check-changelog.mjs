@@ -64,7 +64,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* The lettered releases that are live, from TODO.md, section 00. A new
    one is added here in the commit that adds its entry. */
-const LETTERED = ["41a", "41b", "41c", "41d"];
+const LETTERED = ["41a", "41b", "41c", "41d", "41e"];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

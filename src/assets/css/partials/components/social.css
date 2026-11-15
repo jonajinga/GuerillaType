@@ -110,6 +110,10 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
    html[data-signed-in] is set before the first paint (base.njk), so
    neither flashes. Builds with accounts only. */
 html:not([data-signed-in]) [data-signed-in-only],html[data-signed-in] [data-signed-out-only]{display:none !important}
+/* What only somebody in a group sees: the Group race row (release 41e).
+   html[data-in-group] is set before the first paint too (base.njk;
+   social/in-group.js). */
+html:not([data-in-group]) [data-group-only]{display:none !important}
 /* The You pages (Account, Inbox, Friends, People, Books together, Your
    public page, Passkeys, Groups) paint signed in from the first frame
    (the owner's look-round of 15 November 2026): with a session in this

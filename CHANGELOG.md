@@ -28,6 +28,25 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - New gate `npm run changelog` (scripts/check-changelog.mjs), run in both builds by release-check: every release from 1 has an entry, entries keep the voice and public-clean and name nothing behind the scenes, the redirects are gone, the feed is well-formed RSS 2.0 with an item per entry, and with BASE_URL the page lists the entries newest first and its filters narrow the list. check-menu-coverage pins the footer as Guide, What's new, Contact, Privacy, Terms, License and Site map, and no longer counts /changelog/ as a page taken off the site. Calm measures the page and its Filters sheet; their ceilings are written from the first build.
 - CLAUDE.md: every release adds its What's new entry in the same commit as the change.
 
+## Release 41a, part 2: fewer words about privacy (2026-11-15)
+
+- The site already keeps far less than most, and people come to type, not to read about privacy. On the site's screens, privacy now comes down to one plain fact, under twelve words, and only where you must act or could lose something. Everything else stays on the privacy page and in the guide.
+- A shared run's page no longer says what the link carries or that this site never receives it, and the line under its heading gives only the keystrokes. A run opened from a short link no longer says where it is kept.
+- The share sheet says who can open the link, in one line: "Anyone with the link can read what you typed", or "can open it until" a date for a short link. The picture of a run of your own text says it includes your text.
+- Shorter: the Stats Share button's tip, Export CSV's tip, Submit on a ranked run and on a quote's card, the leaderboards' Report note, the rating's notes, the contact form's note, the font and background-address notes in Settings, and the Privacy note in Settings.
+- Gone: Backup and transfer's note in Settings, the Wikipedia page's line on how articles are fetched, "Private" and "Kept here" in the help of Groups, Books together, Inbox, People, Friends and Passkeys (the inbox keeps "Blocking someone deletes everything between you"), "Only you can see your notes" in a highlight's note, "it is kept in this browser" when Share asks for your Mastodon server, "Kept in this browser" under Your picture without accounts, and how long a public page's places are kept. The privacy page gains the one fact it lacked: the Mastodon server you share to is kept in this browser.
+- The privacy page is shorter to read: Privacy at a glance first, then each section closed under its heading, with a line that opens it in place. Every fact is still there, and every link into the page still lands, opening its section; with scripts off, each section still opens with a press. "Umami is the only analytics this site runs" now closes the analytics section, before Site totals.
+
+## Release 41e: a group race (2026-11-15)
+
+Ships with the accounts entry above, and needs the account service's deploy (migration 0022). Until then the site carries on as before.
+
+- The person who made a group can start a race: the site picks 25 common words, and each member types them once, within a day. Start a race is on the Group race page and on each of your groups on Groups.
+- Your speed is measured by replaying your keystrokes, as for a duel. Only a run typed to the end counts.
+- You see the others' speeds once you have typed it, and everyone's once the day is over. Until then you see who has typed it.
+- Each member gets one notice in the inbox. It says how the race stands: open until when, your place so far, or ended. Type it opens the race.
+- Compete has a Group race row, beside Groups, in its menu and on its page. It shows only when you are in a group.
+
 ## Release 41d: the owner's look-round (2026-11-15)
 
 - Leaderboards: Remove my entries is no longer on the page. It is under More, the three dots beside the information button, signed in only, with the same confirmation.

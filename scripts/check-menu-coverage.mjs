@@ -54,7 +54,10 @@
         under a cap of 49), and You's panel 11 with accounts on for
         Books together; both caps are the owner's to confirm); 43 and 53
         for Training under Learn's Lessons, release 41d (the owner's
-        look-round of 15 November 2026, by exactly its row); and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
+        look-round of 15 November 2026, by exactly its row); 54 with
+        accounts on for Group race under Compete, release 41e (the
+        owner's answer of 15 November 2026), a row shown only to someone
+        in a group, so a new visitor's panels show 53; and the footer is exactly Guide, What's new, Contact, Privacy, Terms,
         License and Site map (the owner's decisions of 8 November 2026,
         and What's new from release 42, plans/board.md);
         at most 8 in a section's panel (Settings, a header button, is not
@@ -192,6 +195,11 @@ const pathOf = (u) => u.split("?")[0];
 const params = (u) => new URLSearchParams(u.split("?")[1] || "");
 
 const panelItems = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s.id }))));
+/* Rows shown only to someone signed in who is in a group (only: "group";
+   Group race, release 41e): in the panel and on the section's page for
+   everyone, hidden from a new visitor by html:not([data-in-group]),
+   before the first paint. check-group-race shows them in a group. */
+const GROUP_ONLY = panelItems.filter((i) => i.only === "group").map((i) => i.href);
 
 // ------------------------------- the first clicks, as each width shows them
 const browser = await chromium.launch();
@@ -325,13 +333,13 @@ for (const u of rowPages) await readLinks(u);
      account (check-inbox S). */
   const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/you/books/", "/you/page/", "/you/account/"];
   const signedOutYou = (s) => s.id === "you" && site.accounts.enabled;
-  const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)));
+  const shownItems = (s, g) => g.items.filter((i) => !(signedOutYou(s) && SIGNED_IN_ROWS.includes(i.href)) && !GROUP_ONLY.includes(i.href));
   /* Your picture (release 38, A5): one row at the very top of You, in
      both builds, over the Sign in row when signed out
      (partials/you/header.njk). It is not in the navigation data, since
      it is not a menu link; a new visitor's row says None. */
   const YOU_TOP = [["Your picture", "/you/picture/"]];
-  const listedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s));
+  const listedShown = (s) => (signedOutYou(s) ? [["Sign in", "/you/account/"], ...expected(s).filter(([, h]) => !SIGNED_IN_ROWS.includes(h))] : expected(s).filter(([, h]) => !GROUP_ONLY.includes(h)));
   const expectedShown = (s) => (s.id === "you" ? [...YOU_TOP, ...listedShown(s)] : listedShown(s));
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   chk(JSON.stringify(primaryOf(byId.practice)) === JSON.stringify(["Start typing", "/"]) && byId.learn.page.primary.id === "next-lesson" && secPages.filter((s) => s.page.primary).length === 2,
@@ -419,6 +427,7 @@ for (const u of rowPages) await readLinks(u);
       for (const r of got.rows) {
         rowsSeen++;
         if (!r.visible && signedOutYou(s) && SIGNED_IN_ROWS.includes(r.href) && r.label !== "Sign in") continue;
+        if (!r.visible && GROUP_ONLY.includes(r.href)) continue;
         /* A row is its label, and its value where it shows one (Sign in: Optional). */
         if (!(r.tag === "A" && r.visible && r.text === r.label + (r.value ? " " + r.value : "") && r.pictures === 1 && r.chevrons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.pictures} pictures`);
         if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
@@ -602,7 +611,7 @@ const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
    November 2026 on release 34). */
 /* And with accounts on one more for Inbox, at the top of You (release
    35, the owner's answer of 14 November 2026). */
-const PANEL_MAX = site.accounts.enabled ? 53 : 43; /* + Rating (release 37), Groups and Books together (release 39), Collections (release 41), and Training under Learn's Lessons (release 41d, the owner's look-round), each by exactly its row (owner, 15 November 2026) */
+const PANEL_MAX = site.accounts.enabled ? 54 : 43; /* + Rating (release 37), Groups and Books together (release 39), Collections (release 41), Training under Learn's Lessons (release 41d, the owner's look-round), and with accounts on Group race under Compete (release 41e, the owner's answer of 15 November 2026), each by exactly its row (owner, 15 November 2026) */
 /* Four groups of at most four hold 13 at most: Library's, since Rhymes,
    Self-talk and Facts came (plans/navigation.md, section 17). */
 /* Release 27 put First and last lines among Library's long texts, the
@@ -623,7 +632,10 @@ chk(nav.sections.every((s, k) => { const [l, c, g, most] = perSection[k]; return
 /* A link the header showed as a button of its own would not be in a
    panel; none is, so the panels hold all 39 (46 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
-chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
+/* A new visitor is in no group, so the rows only someone in a group sees
+   are in the panels and not shown (GROUP_ONLY, above). */
+const shownPanels = inPanels - GROUP_ONLY.length;
+chk(inPanels <= PANEL_MAX && desk.menu.length === shownPanels && desk.menu.length + desk.header.length + GROUP_ONLY.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link (${GROUP_ONLY.length} only to someone in a group)`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 const FOOTER = [["Guide", "/guide/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
 chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
   "G. the footer is Guide, What's new, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
@@ -682,7 +694,10 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
     const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
     const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(u);
-    const parent = m && index.has(m[1]) ? { href: m[1], label: index.get(m[1]) } : null;
+    /* A page a menu links to itself (Group race at /groups/race/, 41e) is a
+       section page beside its neighbor, not an item of it. */
+    const named = panelItems.some((i) => i.href === u);
+    const parent = m && index.has(m[1]) && !named ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];

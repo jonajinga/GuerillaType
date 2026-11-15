@@ -12,7 +12,12 @@
    is pressed and put back if the save fails.
 
    An account service from before release 35 answers 404: the page says
-   the inbox is not ready and shows no switches. */
+   the inbox is not ready and shows no switches.
+
+   A group race (release 41e) leaves one notice, which says how the race
+   stands now: open until when, your place so far, or ended. Type it
+   opens the race while it is open and untyped; Open goes to Group race
+   after that. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { PHRASES } from "../social/phrases.js";
@@ -21,6 +26,7 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { discNode } from "../social/person.js";
 import { $ } from "../util/dom.js";
+import { placeText, untilText } from "../social/group-race.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
@@ -87,6 +93,14 @@ export function noticeText(n, titles) {
     case "book_ask": {
       const title = (titles && titles.get(d.book)) || "a book";
       return [`${who} asks you to type ${title} together.`, day];
+    }
+    case "group_race": {
+      /* One notice for the whole race (release 41e), as it is now. */
+      const state = n.ended
+        ? (n.typed ? `The race ended. You were ${placeText(n.place, n.of)}.` : "The race ended.")
+        : n.typed ? `You typed it: ${placeText(n.place, n.of)} so far.`
+        : `Open until ${untilText(n.endsAt)}`;
+      return [`${n.from ? `${n.from} started` : "Someone started"} a race in ${d.name || "your group"}.`, sub(state, day)];
     }
     default:
       return ["", day];
@@ -173,6 +187,10 @@ export function mountInbox() {
       li.append(action("Race", "race", { href: `/r/?${n.data.q}${n.data.f ? "#" + n.data.f : ""}` }));
     } else if (n.kind === "duel" && n.open) {
       li.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
+    } else if (n.kind === "group_race" && n.open) {
+      li.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
+    } else if (n.kind === "group_race") {
+      li.append(action("Open", "open", { href: "/groups/race/", aria: "Open Group race" }));
     } else if (ASK_PAGES[n.kind]) {
       li.append(action("Open", "open", { href: ASK_PAGES[n.kind].href, aria: ASK_PAGES[n.kind].aria }));
     } else if (n.canReply) {

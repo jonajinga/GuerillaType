@@ -235,6 +235,7 @@ Answered 15 November 2026: every recommendation ("Yeah get it all done").
 - **41a.2, A.** More in the guide opens the guide at that section in the same tab; Back returns to the page.
 - **41a.3, A.** The privacy page: the at-a-glance list, then each section folded under its heading; every fact and every link into the page stays.
 - **41a.4, A.** One plain fact, under twelve words, only where a person must act or could lose something.
+- **Calm after 41a part 2 (accounts off, measured on the branch).** The privacy page, folded under its headings, goes from 10.8 to 2.5 screens at 390 and 7.2 to 2 at 1440, and its folded headings bring first-screen controls from 8 to 9 at 390 and 14 to 16 at 1440; a shared run's page loses about half its words of interface, and its first screen holds up to 14 controls where it held 10, the footer's links having moved up. Raised, and lowered, by exactly what 41a part 2 measures. With accounts on: the privacy page goes from 25 to 3.3 screens at 390 and 15.5 to 2.6 at 1440, its first screen at 1440 from 20 to 21 controls; a run's page loses about half its words of interface.
 - **41b.1, A.** The tab bar says You under your picture.
 - **41b.2, A.** Share without my name is a switch on the share sheet, remembered.
 - **41b.3, A.** On a friend's run, Duel on this text and Send a phrase are in the run page's More.
@@ -314,3 +315,27 @@ Answered 15 November 2026: every recommendation of the board for releases 42 to 
 ### Calm raises for release 42
 
 To be measured on the first build and recorded here, under the owner's rule: /changelog/ and its Filters sheet are new (ceilings from their first measure); the footer's seventh link (every page's footer, and the phone menu's More), the guide's new line under Where to go next, and the site map's two new lines may raise those pages by exactly what they measure.
+
+## Release 41e, a group race (15 November 2026)
+
+The owner's answers of 15 November 2026, in chat, on the plan for the group race (TODO.md, section 00, 41e). Built on task/41e-group-race.
+
+1. **The text.** 25 common words, as a duel: the account service picks a seed for engine/ranked.js on the duel's board (DUEL_BOARD), the same text for every member.
+2. **Who sees which speed.** The others' speeds stay hidden from a member until they have typed it; everyone's show once the day is over. Before that a member sees only who has typed it, and the order of the rows says nothing either.
+3. **One notice.** Each member gets one notice in the inbox, which updates itself: open until when, then your place so far, then ended. No second notice when the race ends.
+4. **Where it starts.** The group's maker starts a race from the Group race page (/groups/race/, under Compete beside Groups) and from Start a race on each of their groups on Groups, beside Duel, Type a book together and Invite a friend (41d). On Groups it opens the race at once, as Duel does there.
+
+Taken without asking, as defaults:
+
+- A member who joins while a race is open may type it.
+- The result shows speed only, with no accuracy.
+
+How it was built, where the owner did not decide:
+
+- One race open at a time in a group, and a race needs two members; starting one is one of the day's 20 sends. Only a run typed to the end counts, replayed by the account service as a duel's is (social/replay.ts, which the duel now shares). A race and its runs are deleted 30 days after it began, as a duel; closing the group deletes its races, and leaving it (or being removed or blocked out of it) deletes your runs in it.
+- The Group race row is shown only to someone signed in who is in a group, from the first frame: html[data-in-group] is set before the first paint from what this browser last heard for that account (gt:in-group, written from GET /inbox/count, Groups and Group race, and forgotten on sign-out). The panels hold 54 links with accounts on (check-menu-coverage G), and a new visitor's show 53.
+- The notice names whoever started the race even when the two are not friends, since the people in a group already see each other's handles.
+
+### Calm raises for release 41e
+
+Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.

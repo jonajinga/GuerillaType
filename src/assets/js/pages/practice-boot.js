@@ -987,9 +987,11 @@ let activeChallenge = null;
    the Submit block in place of the word-practice buttons. */
 /* A duel (release 35, /practice/?duel=<id>) is driven the same way by
    pages/duel-run.js: the account service's text, the default settings,
-   and its own block on the results card. */
+   and its own block on the results card. So is a group race (release
+   41e, /practice/?grouprace=<id>), by the same module. */
 const duelParam = params.get("duel");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : null);
+const groupRaceParam = duelParam ? null : params.get("grouprace");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -997,6 +999,7 @@ async function loadRanked() {
   rankedTried = true;
   try {
     if (duelParam) ranked = (await import("./duel-run.js")).createDuelRun({ id: duelParam, stage, hintEl });
+    else if (groupRaceParam) ranked = (await import("./duel-run.js")).createGroupRaceRun({ id: groupRaceParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {

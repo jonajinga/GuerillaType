@@ -134,6 +134,8 @@ export const PAGES = [
   { slug: "you-inbox", url: "/you/inbox/", builds: ON },
   /* Friend groups, under Compete (release 39, plans/boards.md, F7). */
   { slug: "groups", url: "/groups/", builds: ON },
+  /* A group race, beside Groups (release 41e). */
+  { slug: "groups-race", url: "/groups/race/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
