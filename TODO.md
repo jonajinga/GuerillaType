@@ -99,17 +99,23 @@ The owner's answers of 14 November 2026 (`plans/quiet.md`, section 7): every pag
 41. New collections, one per release: plays, letters and diaries, founding documents, myths and fairy tales, recipes, science writing. **Quiet: standard only.** One Collections row on Library's page; each collection's list uses the shared list bar.
 
 
+**Releases 41a to 41c (the owner's decisions of 15 November 2026, before release 42).** Recorded in [plans/boards.md](plans/boards.md), "Accounts keep more, and fewer words about privacy". One design board covers the three; each release is built on its own `task/<name>` branch and goes to main only after its gates pass in both builds.
+
+41a. **Help in place** (M): every information button opens a sheet on the page (a bottom sheet on a phone, the site's dialog on a computer) with a short description and More in the guide; the description is the opening paragraph of the guide section the button points to, written in at build, so the guide stays the one source; without JavaScript the button still goes to the guide. The privacy sentences on the site's screens come down to one plain fact, under twelve words, where a person must act or could lose something; the rest stays on the privacy page and in the guide. Then, as its own change, the privacy page is cut down. Every gate that pins a sentence changes with it; calm ceilings go down. No account.
+41b. **Your picture and your name** (M): the You button, in the tab bar and the header, shows your picture, or your handle's first letter when signed in without one, or the plain icon, drawn before the first paint. The You page has a head in both builds (picture, level, streak, and the handle when signed in). Friends see your picture always (A10 changes); pictures in the feed, the inbox, groups, books together and duels. A shared run names you by default when you are signed in, handle and picture, with Share without my name on the share sheet; signed out, it carries your picture if you chose one; the picture of a result made in your browser shows them too; the link preview stays the card drawn at build. The run page: everyone can race it, watch it and follow; a duel and a phrase for mutual friends only.
+41c. **Accounts keep more** (M): word lists sync; highlights and notes on your own texts sync; your own texts sync up to 100,000 characters a text and 1,000,000 an account, kept by the server too, and a text past the cap stays on its device, marked so, with Export for a backup; replays of personal bests sync; each profile joins the account on sign-in, with Keep on this device only; the keys that delete your short links sync. The background picture you upload stays on its device. No short link for a run of your own text. Feedback kept in the account is release 46. Needs the Worker deploy.
+
 **Releases 42 to 74 (the owner's order of 15 November 2026).** Specified in [plans/board.md](plans/board.md) (42 and 46 to 50) and [plans/social.md](plans/social.md), section 6 (51 to 74); releases 43 to 45 below. Each is built on its own `task/<name>` branch, in its own chat, and goes to main only after its gates pass in both builds. Each that adds a page, a sheet or a section starts with a design board for the owner. Each adds a public changelog entry (from 42 on) and a `CHANGELOG.md` entry, and a gate that proves its rules, added to `release-check`. Calm: a release may raise a ceiling by exactly what its own approved content measures, each raise recorded in plans/boards.md (owner, 15 November 2026).
 
 ### Tier 6: small things every visitor uses
-Design board for releases 42 to 45 (15 November 2026): https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q, six questions, answers to be recorded in plans/boards.md.
+Design board for releases 42 to 45 (15 November 2026): https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q, six questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 42. **What's new**, the public changelog at `/changelog/` (S): one Markdown file per release in `src/changelog/`, entries from release 1 on, filters by label and by New, Better and Fixed, an RSS feed, links in the footer and the guide. The `/changelog` redirects go in this release. No account. [plans/board.md](plans/board.md), release 42.
 43. **Pinned** (M): anything a person can start can be pinned (a test as set up, ranked runs, boards, lessons, drills, challenges, games with their mode, dictation, endurance, a book at its place, collections and library lists); one row at the top of the mode sheet (phone) and the mode bar's Options (tablet and computer), the full list under You, then Pinned; the last five started as Recent, after the pins; at most 12 pins; the eight lettered presets become pins and the Presets group in Settings becomes one line. Pins sync; Recent and pins of a person's own texts stay on the device. No account, no server. New gate `check-pinned`.
 44. **Collections of every kind, and sharing them** (S): a collection holds any library item (`{ kind, id }`, a schema raise that moves quote collections over unchanged); Add to collection wherever Add to favorites is; a shared link carries the entries and a generated name, with Save on opening. No account.
 45. **Shared test links** (S): Share this test, beside sharing a run, opens the same setup for one run and leaves the visitor's settings alone; offers Pin; refused for a person's own text or word list. No account.
 
 ### Tier 7: messages, the board and the roadmap
-Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr, with numbered questions; answers to be recorded in plans/boards.md.
+Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJfQr, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 46. **Messages kept on the site** (L): the contact form sends to the account service; a message stays with its sender (under You, then Messages; signed out, by a private key and link); the owner's desk, known by the `OWNER_ACCOUNT` secret; replies, threads with a cap, publishing reviews and thanks from the desk; the email field leaves the form. The owner is told of each new message at once, by mail to the `OWNER_ALERT_TO` secret; a spam challenge from the start (owner, 15 November 2026). Closed threads kept 180 days; a signed-out thread 180 days without visits. The old form service stays as the fallback until the owner confirms the new route works. Migration. [plans/board.md](plans/board.md), release 46.
 47. **The board** (L): Ideas, Problems and Things to type, published by the owner from the desk, with status, labels, the owner's response and updates; never shows a sender; security problems never published. "Ideas and problems" under You, linked from the contact page, the guide and the roadmap (owner, 15 November 2026). Needs 42 and 46.
 48. **Votes, following and merging** (M): one vote per account a day old, counts only; following sends inbox notices; contact-form asks counted apart; merging combines votes once per account. Needs 46, 47 and the inbox.
@@ -117,7 +123,7 @@ Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJf
 50. **Similar posts while writing, and the owner's priorities** (M): up to five published posts while someone writes on the contact form; the owner's private sort and notes; optional rough estimates. Needs 47 and 48.
 
 ### Tier 8: competing and comparing
-Design board (15 November 2026): https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR, with numbered questions; answers to be recorded in plans/boards.md.
+Design board (15 November 2026): https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 51. **The typical typist** (S): race a ghost at the median speed of everyone who typed a site text, from 10 runs. No account. [plans/social.md](plans/social.md), section 6.
 52. **You are not alone** (S): one line after a personal best, "N others set a personal best today", never under 10. No account.
 53. **Words everyone misses** (M): a weekly drill of the most-missed words of the site's own lists, and a hardest word of the day. No account.
@@ -126,15 +132,15 @@ Design board (15 November 2026): https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6
 56. **A daily result to share** (M): a picture of the day's run, blocks for clean and missed words, no text and no handle. No account.
 
 ### Tier 9: friends and rivals
-Design board (15 November 2026): https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU, with numbered questions; answers to be recorded in plans/boards.md.
+Design board (15 November 2026): https://claude.ai/artifact/P1TkkwQqTA7wdqy6Q6pEMU, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 57. **Suggest to a friend** (S). 58. **Handicap duels** (S). 59. **A crowd of ghosts** (M). 60. **A rival** (M). 61. **People like you** (M; first finishes release 19's totals from synced profiles). 62. **Shared achievements** (M). All but 59 need an account. [plans/social.md](plans/social.md), section 6.
 
 ### Tier 10: events, teams and groups
-Design board (15 November 2026): https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz, with numbered questions; answers to be recorded in plans/boards.md.
+Design board (15 November 2026): https://claude.ai/artifact/VB9EqSsZDUjEsjMyhWmXbz, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 63. **A weekly typing hour** (L). 64. **A site-wide book** (L; no account). 65. **Teams by bandana color** (L). 66. **Group reading schedules** (M). 67. **Group against group** (M). 68. **Brackets and relays** (L). 69. **A shared boss** (L). 70. **Family groups** (L; waits for the school features board). [plans/social.md](plans/social.md), section 6.
 
 ### Tier 11: last, or after a decision
-Design board (15 November 2026): https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn, with numbered questions; answers to be recorded in plans/boards.md.
+Design board (15 November 2026): https://claude.ai/artifact/4T8R3mLczRwFYt3okDrNXn, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
 71. **Votes with fixed answers** (M). 72. **A quiet ticker** (M). 73. **A private progress link** (M). 74. **Popular passages** (L): not built until the owner decides on the change to the privacy promise. [plans/social.md](plans/social.md), section 6.
 
 The order can change at any time; the owner says which release comes next.

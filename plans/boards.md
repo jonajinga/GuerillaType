@@ -204,16 +204,19 @@ Decided:
 - The privacy page is cut down, as a change of its own.
 - Every information button opens a bottom sheet on the page: a short description, and a link to its section of the guide for more. Nobody has to leave the page to read help.
 - The You button, in the tab bar and the header, shows your picture, or the first letter of your handle when you have none. Your picture also shows in the other places it belongs, not only on the Your picture row.
-- Shares and the run page: the owner asked whether a shared run should show the handle and picture, and for more to do on a run someone opens (a duel, the ghost, a phrase). Advice below.
+- Shares and the run page: the owner asked whether a shared run should show the handle and picture, and for more to do on a run someone opens (a duel, the ghost, a phrase). Decided below.
 
-Open, with the agents' advice (15 November):
+Decided after the agents' advice (owner, 15 November: "I'll take all of your recommendations"). Built as releases 41a to 41c (TODO.md), before release 42, with one design board for the three.
 
-- Word lists sync: yes. A list of words carries no copyright worth the name, and it is a few kilobytes.
-- Notes sync, on a person's own texts too: yes. They are the person's own words and small.
-- A person's own texts sync only up to a cap, about 100,000 characters a text (some 40 pages) and 1,000,000 an account, so pasted passages and chapters follow the person and whole imported books stay on the device, with Export for a backup. Private to the account, never shared through the server, deleted with the account; a notice about one is answered through the contact form and the text removed. The owner's concerns: copyright, and paying for space.
-- The background picture stays on the device: a reversal of the first advice. A picture is the largest thing an account would hold, and a stored picture is the one upload whose worst case is unlawful to hold at all.
-- Keystroke replays sync for personal bests only, not the 50 newest, so an account holds a few hundred kilobytes of replays at most, not megabytes.
-- Multiple profiles: the owner asked what they give and whether they open a way to cheat. Leaderboards, ratings and every board keep one entry per account, from runs the server replays, so profiles cannot add entries.
+- Word lists sync. A list of words carries no copyright worth the name, and it is a few kilobytes.
+- Highlights and notes sync, on a person's own texts too. They are the person's own words and small.
+- A person's own texts sync up to a cap: 100,000 characters a text (some 40 pages) and 1,000,000 an account, kept by the server as well as the browser. Pasted passages and chapters follow the person; a text past the cap, such as a whole imported book, stays on its device, marked so, with Export for a backup. Private to the account, never shared through the server, deleted with the account; a notice about one, sent through the contact form, is answered by removing it. The owner's concerns were copyright and paying for space: the cap bounds both.
+- The background picture a person uploads stays on its device, reversing the first advice: it is the largest thing an account would hold, and a stored picture is the one upload whose worst case is unlawful to hold at all.
+- Keystroke replays sync for personal bests only, not the 50 newest, so an account holds a few hundred kilobytes of replays at most.
+- Profiles stay as they are. They let several people share one browser (a family computer, a classroom) and are the only way to while accounts are off. They open no way to cheat: every board keeps one entry per account, from runs the server replays, so a profile cannot add an entry or change a score; the numbers a browser reports are labeled as unchecked, and Import could fake them with or without profiles. With accounts, an account is one person.
+- The You button shows your picture, or your handle's first letter, or the plain icon. The You page has a head in both builds.
 - Shares name you by default when you are signed in, handle and picture, with Share without my name on the share sheet; signed out, a share carries your picture if you chose one. The link preview stays the card drawn at build: one per person would need the paid plan.
 - Friends see your picture always, not only while your public page is on (a change to A10).
-- On a run someone opens: everyone can race it, watch it and follow; a duel and a phrase are for mutual friends only, as now.
+- On a run someone opens: everyone can race it, watch it and follow; a duel and a phrase are for mutual friends only, as now, since children use the site.
+- Feedback kept in the account is release 46, Messages kept on the site, which already designs it.
+- Order: 41a Help in place, 41b Your picture and your name, 41c Accounts keep more, then release 42.
