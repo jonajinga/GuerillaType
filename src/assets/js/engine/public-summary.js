@@ -31,15 +31,20 @@ import { mainTrack, parseTrackId } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
 import { parseTestKey } from "./test-rules.js";
 import { isOutsideLibrarySlug } from "./book-structure.js";
+import { speedByLength } from "./endurance-analysis.js";
 
 /* What a public page shows (release 23, plans/stats-and-profiles.md,
    section 3): the person chooses each part in Settings, under Account.
    Best runs and Activity were all a page had before, so they start on,
    and a page that was public stays as it was; the library, the
    achievements and the favorites start off. A part that is off is not
-   sent at all: the summary carries only what the page shows. */
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: false, achievements: false, favorites: false });
+   sent at all: the summary carries only what the page shows.
+   Release 36 adds two, both off until chosen: the speed-duration curve
+   (the best speed held for each of the six lengths, from Stats,
+   Endurance) and the places on the leaderboards, which the account
+   service works out itself, so the switch is all this browser sends. */
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks"];
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: false, achievements: false, favorites: false, curve: false, ranks: false });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;
@@ -173,6 +178,16 @@ export function buildSummary(profile, now = new Date()) {
     if (typeof f.lang === "string" && /^[a-z]{2,3}$/.test(f.lang)) fav.lang = f.lang;
     if (Array.isArray(f.mods)) fav.mods = f.mods.filter((m) => typeof m === "string" && /^[A-Za-z0-9]{1,24}$/.test(m)).slice(0, MAX_FAV_MODS);
     extra.fav = fav;
+  }
+  /* The speed-duration curve (release 36): each length in minutes with
+     a best, as a number; lengths with none are left out. */
+  if (show.curve) {
+    const curve = {};
+    for (const pt of speedByLength(Array.isArray(p.sessions) ? p.sessions : [])) {
+      const v = Number(pt.wpm);
+      if (pt.wpm != null && Number.isFinite(v) && v > 0) curve[String(pt.minutes)] = Math.round(v * 10) / 10;
+    }
+    extra.curve = curve;
   }
   return {
     ...out,
