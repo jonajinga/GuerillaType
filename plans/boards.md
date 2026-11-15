@@ -162,6 +162,10 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
 - **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
+## Release 41, plays (owner, 15 November 2026)
+
+- A play is typed as built: one paragraph per speech, the speaker's name in capitals first ("HAMLET. ..."), verse keeps its lines, and stage directions are typed in square brackets. Cast lists and introductions are left out.
+
 ## Other answers of 14 November
 
 - Release 29: only the text runs right to left; the interface stays left to right. Levels stay with the Latin, Cyrillic and Greek alphabets for now. Hebrew מין leaves he-1k. /challenges/ and /wordlists/ may grow by the four languages' rows.
