@@ -7,7 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
-import { sendRecord } from "../engine/site-totals.js";
+import { sendRecord, siteTextKey, typicalSpeed } from "../engine/site-totals.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
@@ -2953,6 +2953,23 @@ function startEngine(target) {
     if (trainPace && engine.renderer) paceCaret = new PaceCaret(engine, trainPace.wpm, cursorLook(pacePrefs, paceProfile.settings).pace, trainPace.charsAt);
     else if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
+    /* The typical typist (release 51; engine/site-totals.js): on one of
+       the site's own texts, the ghost races the middle speed of everyone
+       who typed it, once the account service has it from ten runs or
+       more. It comes when the answer does, and runs from the time the
+       test began, as any pace cursor does; with no answer, no service
+       (a build without accounts), or any other text, there is none. */
+    const typicalKey = !trainPace && !paceCaret && pacePrefs.paceCaret === "typical" && engine.renderer ? siteText() : null;
+    if (typicalKey) {
+      const eng = engine;
+      const shape = cursorLook(pacePrefs, paceProfile.settings).pace;
+      typicalSpeed(typicalKey).then((wpm) => {
+        if (!wpm || engine !== eng || eng.finished || paceCaret) return;
+        paceCaret = new PaceCaret(eng, wpm, shape);
+        paceCaret.typical = typicalKey;
+        window.__ttPaceCaret = paceCaret;
+      }).catch(() => {});
+    }
   }
   /* What else depends on the runs recorded so far, read fresh for the
      same reason: the recent average, the speed bar's scale, and the
@@ -3304,10 +3321,14 @@ function handleFinish(result) {
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
-     counted, as it counts toward nothing else. */
+     counted, as it counts toward nothing else. A run of one of the
+     site's own texts, typed from its start to its end with no
+     modifiers, names the text, for its typical typist (release 51). */
   if (!result.suspect) {
+    const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy });
+      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy,
+      text: whole ? siteText() : null });
   }
   // Bucketed distribution events feeding /community-stats/. Wrapped
   // in try/catch + Analytics.custom fallback so a stale cached
@@ -4554,6 +4575,16 @@ function nextBookUrl() {
     ? customChapterListUrl()
     : bookHome(state.bookSlug);
   /* (bookHome is the article in the reader for a Wikipedia article.) */
+}
+
+/* The site text on screen, as the site totals name it (release 51;
+   engine/site-totals.js, siteTextKey): a quote, poem, parable or idiom
+   of the site's own, typed in its own mode. Null for anything else,
+   a person's own texts above all (a quote saved to My texts keeps its
+   id, but is typed as a text of one's own). */
+function siteText() {
+  const cm = state._customMeta;
+  return cm && cm.kind === state.mode ? siteTextKey(cm.kind, cm.sourceId) : null;
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from

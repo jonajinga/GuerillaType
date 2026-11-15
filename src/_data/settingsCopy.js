@@ -59,12 +59,15 @@ function hint(id, vars) {
 function options(id, selected, indent = 10) {
   const c = control(id);
   if (!c.choices || !c.choices.length) throw new Error(`settingsCopy: "${id}" has no choices`);
+  /* A choice marked accountsOnly is in the list only in a build with
+     accounts (release 51's The typical typist). */
+  const choices = c.choices.filter((o) => accounts || !o.accountsOnly);
   const option = (o) => `<option value="${o.value}"${selected != null && String(selected) === o.value ? " selected" : ""}>${o.label}</option>`;
-  if (indent < 0) return c.choices.map(option).join("");
+  if (indent < 0) return choices.map(option).join("");
   const pad = " ".repeat(indent);
   const lines = [];
   let open = null;
-  for (const o of c.choices) {
+  for (const o of choices) {
     const g = o.group || null;
     if (g !== open) {
       if (open) lines.push(`${pad}</optgroup>`);

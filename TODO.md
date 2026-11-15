@@ -157,7 +157,7 @@ Design board (15 November 2026): https://claude.ai/artifact/4643o4uAaSAKhv3noQJf
 
 ### Tier 8: competing and comparing
 Design board (15 November 2026): https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR, with numbered questions; answered 15 November 2026: every recommendation, in plans/boards.md.
-51. **The typical typist** (S): race a ghost at the median speed of everyone who typed a site text, from 10 runs. No account. [plans/social.md](plans/social.md), section 6.
+51. **The typical typist** (S): race a ghost at the median speed of everyone who typed a site text, from 10 runs. No account. [plans/social.md](plans/social.md), section 6. **Built 16 November 2026 on `task/51-52`, not yet live** (the board's answers and how it was built in plans/boards.md, "Release 51"; gates: `typical-typist`, new, in both builds, and `site-totals`, `settings-copy`, `share-copy`, `changelog`, `calm`). Owner, by hand, once it is merged: in `workers/api`, `npx wrangler d1 migrations apply guerillatype --remote` (migration 0024, text_speeds; the Worker also makes the table on first use), then `npx wrangler deploy`. Until the deploy, The typical typist races nothing and the page shows nothing new.
 52. **You are not alone** (S): one line after a personal best, "N others set a personal best today", never under 10. No account.
 53. **Words everyone misses** (M): a weekly drill of the most-missed words of the site's own lists, and a hardest word of the day. No account.
 54. **Most improved** (M): a weekly board of gains over your own past speed, from replayed runs. Account.

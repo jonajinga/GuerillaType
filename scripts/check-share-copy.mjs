@@ -424,7 +424,7 @@ const MUST = [
   ["/guide/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/guide/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
-  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and, after a run typed with a ranked run's setup, a request for how that run's board is spread across speeds, which carries nothing you typed.", "on"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals and anonymous requests for figures everyone shares, such as how a ranked board is spread across speeds or the typical typist's speed on a text, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],

@@ -678,6 +678,9 @@ const WHILE_YOU_TYPE = {
             { value: "today", label: "My average today", short: "My average today" },
             { value: "tag", label: "My best with a tag", short: "My best with a tag" },
             { value: "custom", label: "A speed I choose", short: "A set speed" },
+            /* Release 51: the middle speed of everyone who typed the text,
+               from the account service, so only in a build with it. */
+            { value: "typical", label: "The typical typist", short: "The typical typist", accountsOnly: true },
           ],
         },
         "pref-paceCaretWpm": { label: "Pace cursor speed", shortLabel: "Speed", unit: "speed", hint: null, guide: "while-you-type-settings", oldNames: [] },

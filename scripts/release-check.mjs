@@ -128,9 +128,11 @@ const LANE_BOTH = ["you-picture"];
    each build (plans/quiet.md), anchors a list of ids for each, and
    settings-copy reads each build's Settings page against the words;
    changelog lists the entries about accounts only in the build with
-   them (release 42). */
+   them (release 42); typical-typist holds that the ghost is there only
+   with accounts, answering for the service itself (release 51). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog",
+  "typical-typist"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

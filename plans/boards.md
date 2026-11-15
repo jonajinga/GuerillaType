@@ -343,3 +343,23 @@ Under the owner's rule, accounts on, measured against main (41d) on the same mac
 ## Calm raises for release 42 (16 November 2026)
 
 Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.
+
+## Release 51, the typical typist (https://claude.ai/artifact/LVtmLJjQBWiPnoKDqzE6mR)
+
+The tier 8 board (releases 51 to 56), answered 15 November 2026: every recommendation. Recorded here on 16 November 2026 from the board. Decided on the board: on a site text that 10 or more runs have typed, a ghost races at the middle speed of everyone who typed it; site texts only, never your own texts; no account. The ghost is the pace cursor at that speed. Nothing is sent when Count my visits is off, or Do Not Track or Global Privacy Control is on.
+
+- **51.1, A.** One more choice in Pace cursor, beside Off and My personal best, so there is one cursor and one setting (not a separate switch that runs two cursors at once).
+- **51.2, A.** On a text with fewer than 10 runs the choice stays in the list, so the list never moves, with one line that says why (not left out of the list).
+- **51.3, A.** The ghost keeps the speed the page loaded with for the whole test (not the newest middle speed mid-race).
+- **51.4, A.** When the test ends, the results card adds nothing.
+
+How it was built, where the board did not decide:
+
+- Pace cursor is a list in Settings, under While you type, which knows no text; so The typical typist is always in the list (51.2's "the list never moves"), and the line that says why is in the guide, behind the group's information button, as every setting's explanation is since the quiet redesign. On a text with fewer than 10 runs no ghost runs and the practice page shows nothing new.
+- A build without accounts talks to no service, so the choice is only in the build with accounts (settings-copy.js, `accountsOnly` on a choice). A profile that chose it and opens a build without accounts gets no ghost.
+- Site texts: the site's quotes, poems, parables and idioms, typed in their own mode, by a key of their kind and id (`q:`, `po:`, `pa:`, `id:`). A run counts toward a text only when it was typed from the text's start to its end with no modifiers; a run ended early, resumed partway, or flagged as too fast counts for nothing.
+- The middle speed comes from the record's existing speed band (10 wpm wide), counted per text for all time in a table of its own (text_speeds, migration 0024 and made on first use); inside the middle band the runs are taken as spread evenly, so the speed is a whole wpm. The page asks once per text for each visit, without a cookie, so Repeat and Next race the same speed (51.3).
+
+### Calm raises for release 51
+
+No new page, sheet or control: The typical typist is one more choice in an existing list (calm reads only a list's chosen value), and the practice page shows nothing new. The guide's and the privacy page's new sentences (accounts on) may raise /guide/ and /privacy/ by exactly what they measure, to be measured on the first build and recorded here.

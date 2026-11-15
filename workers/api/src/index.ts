@@ -124,6 +124,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Site totals (release 19). See src/totals/routes.ts.
   if (m === "POST" && pathname === "/totals/run") return totals.record(request, env);
   if (m === "GET" && pathname === "/totals") return totals.read(request, env);
+  // The typical typist (release 51).
+  const typicalText = match(pathname, "/totals/text/:key");
+  if (typicalText && m === "GET") return totals.typical(request, env, typicalText.key!);
 
   // Social-lite (M9). See src/social/routes.ts.
   if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);

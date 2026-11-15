@@ -144,7 +144,10 @@ export class PaceCaret {
    such run of the mode. */
 export function paceTargetWpm(profile, prefs, mode, bestKey = null) {
   const kind = (prefs && prefs.paceCaret) || "off";
-  if (kind === "off") return 0;
+  /* The typical typist (release 51) is not measured from this profile:
+     the practice page asks the account service for it (pages/
+     practice-boot.js), and without an answer there is no ghost. */
+  if (kind === "off" || kind === "typical") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
   if (kind === "best" && bestKey) {
     /* One key, or several, most particular first (a quote's own best,

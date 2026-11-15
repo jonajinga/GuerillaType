@@ -6,8 +6,9 @@
    begun again before its end, the browser may send a short record to the
    account service (workers/api, POST /totals/run): how the run ended,
    its mode, word list language and layout, its characters, keys and
-   seconds, and its speed and accuracy rounded into bands. No id, no
-   cookie, nothing typed. The service adds it to the day's counters at
+   seconds, and its speed and accuracy rounded into bands; for one of
+   the site's own texts typed to its end, which one (release 51, below).
+   No id of a person or a run, no cookie, nothing typed. The service adds it to the day's counters at
    once and keeps nothing of it on its own; the day is the service's own
    UTC date. Nothing is sent when Count my visits is off, or when the
    browser asks not to be tracked (Do Not Track, Global Privacy Control),
@@ -51,7 +52,7 @@ export function makeRecord(run) {
   if (!o) return null;
   if (o === "restart") return { o };
   const clean = (x) => (typeof x === "string" && WORD.test(x.toLowerCase()) ? x.toLowerCase() : "other");
-  return {
+  const rec = {
     o,
     m: clean(r.mode),
     l: clean(r.lang),
@@ -62,6 +63,10 @@ export function makeRecord(run) {
     w: wpmBand(r.wpm),
     a: accBand(r.acc),
   };
+  /* Release 51 (below): which of the site's texts a finished run typed.
+     Nothing else about it. */
+  if (o === "done" && isTextKey(r.text)) rec.t = r.text;
+  return rec;
 }
 
 /* The counter rows a record adds to, [key, amount], or null when the
@@ -72,8 +77,16 @@ export function recordRows(rec) {
   const r = rec && typeof rec === "object" ? rec : null;
   if (!r || !OUTCOMES.includes(r.o)) return null;
   if (r.o === "restart") return Object.keys(r).length === 1 ? [["run:restart", 1]] : null;
-  const keys = Object.keys(r).sort().join(",");
-  if (keys !== "a,c,k,l,m,o,s,w,x") return null;
+  /* The nine fields every finished run has, and the one a finished run
+     may add (release 51): a site text's key. */
+  const keys = Object.keys(r);
+  if (BASE_FIELDS.some((f) => !keys.includes(f))) return null;
+  for (const f of keys) {
+    if (BASE_FIELDS.includes(f)) continue;
+    if (r.o !== "done") return null;
+    if (f === "t" && isTextKey(r.t)) continue;
+    return null;
+  }
   for (const f of ["m", "l", "k"]) if (typeof r[f] !== "string" || !WORD.test(r[f])) return null;
   for (const f of ["c", "x", "s"]) if (!Number.isInteger(r[f]) || r[f] < 0) return null;
   if (r.s > 7200 || r.c > 60000 || r.x > 80000) return null;
@@ -93,6 +106,7 @@ export function recordRows(rec) {
     [`acc:${r.a}`, 1],
   ];
 }
+const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
 
 /* ── The page's answer ───────────────────────────────────────────────
    `rows` are the stored counters, { day, k, n }; `today` is the UTC date
@@ -158,6 +172,95 @@ export function summarize(rows, today) {
   };
 }
 
+/* ── Release 51: the typical typist ─────────────────────────────────
+   (plans/social.md, section 6; plans/boards.md, "Release 51").
+
+   The record of a finished run may carry one field more, `t`: which of
+   the site's own texts it typed, as a key: "q:" for a quote, "po:" a
+   poem, "pa:" a parable, "id:" an idiom, then the text's id from the
+   site's data. The page sends it only for a run typed from the start
+   of the text to its end with no modifiers. A person's own texts have
+   no key, so they are never named. The service adds the run's speed
+   band to that text's counts: one row a text and band, for all time
+   (text_speeds), and nothing else.
+
+   The typical typist is the middle speed of a text's runs, from
+   MIN_SHOWN runs or more: below that the service says nothing, and no
+   ghost runs. The practice page asks for it once a page visit, so the
+   ghost keeps the speed it had when the test began (the owner's
+   answer 51.3). */
+export const TEXT_KINDS = { quote: "q", poem: "po", parable: "pa", idiom: "id" };
+const TEXT_KEY = /^(q|po|pa|id):[a-z0-9][a-z0-9-]{0,79}$/;
+export const isTextKey = (k) => typeof k === "string" && TEXT_KEY.test(k);
+
+/* A site text's key from its kind and id, or null for anything else. */
+export function siteTextKey(kind, id) {
+  const prefix = Object.prototype.hasOwnProperty.call(TEXT_KINDS, kind) ? TEXT_KINDS[kind] : null;
+  if (!prefix || typeof id !== "string") return null;
+  const key = `${prefix}:${id}`;
+  return isTextKey(key) ? key : null;
+}
+
+/* The text and speed band a record adds to, [key, band], or null. */
+export function textSpeed(rec) {
+  if (!recordRows(rec) || !isTextKey(rec.t)) return null;
+  return [rec.t, Number(rec.w)];
+}
+
+/* The middle speed of a text's runs from its counts, [[band, n], ...]:
+   { runs, wpm }, both null under MIN_SHOWN runs. Inside the middle band
+   the runs are taken as spread evenly, so the speed is a whole wpm and
+   not only a band's floor; in the top band (150 and over) it is 150. */
+const BAND = 10, TOP_BAND = 150;
+export function typicalOf(bands) {
+  const rows = (Array.isArray(bands) ? bands : [])
+    .map((b) => [Number(b && b[0]), Math.floor(Number(b && b[1]) || 0)])
+    .filter(([b, n]) => Number.isInteger(b) && b >= 0 && b <= TOP_BAND && b % BAND === 0 && n > 0)
+    .sort((a, b) => a[0] - b[0]);
+  const runs = rows.reduce((s, r) => s + r[1], 0);
+  if (runs < MIN_SHOWN) return { runs: null, wpm: null };
+  const half = runs / 2;
+  let before = 0;
+  for (const [b, n] of rows) {
+    if (before + n >= half) {
+      const wpm = b >= TOP_BAND ? TOP_BAND : b + ((half - before) / n) * BAND;
+      return { runs, wpm: Math.max(1, Math.round(wpm)) };
+    }
+    before += n;
+  }
+  return { runs: null, wpm: null };
+}
+
+/* The service's origin, from the page's gt-api meta tag, or null in a
+   build without accounts. */
+function apiOf(w, opts) {
+  if (opts && opts.api) return opts.api;
+  const meta = w && w.document && w.document.querySelector('meta[name="gt-api"]');
+  return (meta && meta.getAttribute("content")) || null;
+}
+const GET = { method: "GET", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer" };
+/* An answer that never comes leaves nothing waiting on it. */
+const withTimeout = (init) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { ...init, signal: AbortSignal.timeout(5000) } : init);
+
+/* The typical typist's speed for a site text, in wpm, or null: none
+   yet (under MIN_SHOWN runs), no service, or no answer. One question a
+   text for each page visit, so Repeat and Next race the same speed. */
+const typicalAsked = new Map();
+export function typicalSpeed(key, opts = {}) {
+  try {
+    const w = opts.win || (typeof window !== "undefined" ? window : null);
+    const api = apiOf(w, opts);
+    if (!w || !api || !isTextKey(key)) return Promise.resolve(null);
+    if (!typicalAsked.has(key)) {
+      typicalAsked.set(key, w.fetch(`${api}/totals/text/${encodeURIComponent(key)}`, withTimeout(GET))
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((j) => (j && Number.isInteger(j.runs) && j.runs >= MIN_SHOWN && Number.isFinite(j.wpm) && j.wpm > 0 ? Math.round(j.wpm) : null))
+        .catch(() => null));
+    }
+    return typicalAsked.get(key);
+  } catch { return Promise.resolve(null); }
+}
+
 /* May this browser send the record? Count my visits on (Settings,
    Privacy), and neither Do Not Track nor Global Privacy Control. */
 export function mayCount(win) {
@@ -177,8 +280,7 @@ export function sendRecord(run, opts = {}) {
   try {
     const w = opts.win || (typeof window !== "undefined" ? window : null);
     if (!w || !mayCount(w)) return false;
-    const meta = w.document && w.document.querySelector('meta[name="gt-api"]');
-    const api = opts.api || (meta && meta.getAttribute("content"));
+    const api = apiOf(w, opts);
     if (!api) return false;
     const rec = makeRecord(run);
     if (!rec) return false;
