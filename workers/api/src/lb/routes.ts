@@ -4,6 +4,7 @@ import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
+import { deleteRatingRows, recordRated } from "./rating.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
   rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, isQuoteBoard,
@@ -167,7 +168,8 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     return refuse("bad_log");
   }
 
-  const v = verifyRun({ target: rankedText(board, t.s), log: entries, board });
+  const target = rankedText(board, t.s);
+  const v = verifyRun({ target, log: entries, board });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
     consistency: round2(v.consistency), ms: Math.round(v.ms),
@@ -250,9 +252,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     windows.push({ window: windowOf(p), period: p, improved: moved[i]!, rank, best });
   }
   const primary = windows.find((w) => w.period === periodFor(board, t.i)) ?? windows[0]!;
+  /* Quotes and passages also count toward the season's rating (release
+     37, Q6), from this Worker's own replayed numbers. */
+  const rating = await recordRated(env, user.id, board, target, computed.wpm, t.i, now);
   return json({
     accepted: true, improved: primary.improved, rank: primary.rank, best: primary.best, computed, board,
-    period: primary.period, layout, windows,
+    period: primary.period, layout, windows, ...(rating ? { rating } : {}),
   }, request, env);
 }
 
@@ -519,6 +524,7 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
     `SELECT COUNT(DISTINCT COALESCE(proof_key, board || '|' || period)) AS n FROM lb_entries WHERE user_id = ?`,
   ).bind(user.id).first<{ n: number }>();
   await env.DB.prepare(`DELETE FROM lb_entries WHERE user_id = ?`).bind(user.id).run();
+  await deleteRatingRows(env, user.id);
   await deletePrefix(env, `u/${user.id}/lb/`);
   return json({ ok: true, removed: runs?.n ?? 0 }, request, env);
 }

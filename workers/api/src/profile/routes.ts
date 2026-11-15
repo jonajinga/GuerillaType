@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { publicRating } from "../lb/rating.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
@@ -284,6 +285,9 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
      the server's own count, like the verified runs, never the
      browser's. */
   const ranks = summary.show?.ranks ? (await placesFor(env, row.id, Date.now())).slice(0, MAX_PLACES) : undefined;
+  /* The season's rating and tier (release 37, Q10), only when its own
+     switch is on. */
+  const rating = await publicRating(env, row.id);
   return json({
     handle: row.handle,
     since: row.created_at.slice(0, 10),
@@ -292,5 +296,6 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
     verified,
     badges,
     ...(ranks ? { ranks } : {}),
+    ...(rating ? { rating } : {}),
   }, request, env, { headers: cacheHeaders(false) });
 }
