@@ -269,6 +269,7 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>User guide</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       <li><a href="/guide/">User guide</a>: how to use every part of the site, what it is, and answers to common questions.</li>
+      <li><a href="/changelog/">What's new</a>: every change you would notice, newest first.</li>
       {% for h in faqIndex %}{% if h.level == 2 %}
       <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
       {% endif %}{% endfor %}
@@ -321,6 +322,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
       <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
       <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>
+      <li><a href="/changelog/feed.xml">/changelog/feed.xml</a>: What's new as an RSS feed.</li>
     </ul>
     <h3>Data files (JSON, public)</h3>
     <ul>

@@ -126,9 +126,11 @@ const LANE_BOTH = ["you-picture"];
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
    each build (plans/quiet.md), anchors a list of ids for each, and
-   settings-copy reads each build's Settings page against the words. */
+   settings-copy reads each build's Settings page against the words;
+   changelog lists the entries about accounts only in the build with
+   them (release 42). */
 const BOTH_BUILDS = ["menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy"];
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "changelog"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {

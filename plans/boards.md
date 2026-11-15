@@ -303,6 +303,19 @@ Under the owner's rule of 15 November 2026, accounts off, each page raised to wh
 - "N people online" stays in the footer (owner, 15 November 2026), so on the home page it shows once a run is over, with the footer.
 
 
+## Release 42, What's new (https://claude.ai/artifact/Dzdzb9JNpQs1TGvGVRap4q)
+
+Answered 15 November 2026: every recommendation of the board for releases 42 to 45. For 42:
+
+- **Q1, A.** One Filter button, which opens a sheet of the labels and New, Better and Fixed, rather than a row of chips: one control, quieter. Built as the list pages' shared bar and sheet (partials/list-controls.njk), so the page also has the search and a sort, Newest first or Oldest first.
+- **Q2, A.** No "New" mark on the footer's link.
+- The labels are one list, src/_data/changeLabels.js, for the board (release 47) to share: Typing test, Lessons and training, Library, Your texts, Languages and layouts, Stats, Games, Compete, Friends, You and your profile, Settings, Look and sound, Accessibility, Sharing, and Help and contact. A label no entry of a build uses is not offered in that build (Compete and Friends, with accounts off).
+- Built without asking: the entries for the visible fixes and the quiet redesign between the numbered releases have entries of their own, with no release number; an entry about accounts alone is left out of the build without them, and a line about accounts inside another entry likewise. Older entries speak in the past tense where a later release changed what they describe.
+
+### Calm raises for release 42
+
+To be measured on the first build and recorded here, under the owner's rule: /changelog/ and its Filters sheet are new (ceilings from their first measure); the footer's seventh link (every page's footer, and the phone menu's More), the guide's new line under Where to go next, and the site map's two new lines may raise those pages by exactly what they measure.
+
 ## Release 41e, a group race (15 November 2026)
 
 The owner's answers of 15 November 2026, in chat, on the plan for the group race (TODO.md, section 00, 41e). Built on task/41e-group-race.
@@ -326,3 +339,7 @@ How it was built, where the owner did not decide:
 ### Calm raises for release 41e
 
 Under the owner's rule, accounts on, measured against main (41d) on the same machine: /guide/ screens 111.3 to 111.4 at 390, and /privacy/ 24.9 to 25 at 390 and 15.4 to 15.5 at 1440, for 41e's sentence on a group race in each; /groups/race/, a new page, gets its ceilings from its first measure. With it, a correction to 41d's raises: the privacy page's words of interface at 1440, accounts on, rise 56 to 60 for "Power to the typists", which 41d's raise left out.
+
+## Calm raises for release 42 (16 November 2026)
+
+Under the owner's rule: What's new joins the footer (owner, 15 November 2026), and its two words count among the words of interface on every page whose footer calm reads: the pages it took over their ceilings are raised to what they measure, in each build, and nothing else. /changelog/ and its Filters sheet get their ceilings from their first measure.

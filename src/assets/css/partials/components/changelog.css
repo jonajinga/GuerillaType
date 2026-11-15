@@ -1,11 +1,20 @@
-.changelog{display:flex;flex-direction:column;gap:var(--space-5)}
-.changelog__entry{padding-bottom:var(--space-5);border-bottom:1px solid var(--rule-soft)}
+/* What's new (release 42, src/changelog.njk): one row of the shared list
+   per entry, newest first. The date, the title, the lines with New,
+   Better or Fixed before each, and the labels. Text is 12 px at the
+   least (--fs-100), and nothing here is pressed but the list bar's
+   controls. */
+.changelog{list-style:none;margin:0;padding:0}
+.changelog__entry{padding:var(--space-4) 0;border-bottom:1px solid var(--rule-soft)}
 .changelog__entry:last-child{border-bottom:0}
-.changelog__date{font-family:var(--font-sans);color:var(--fg-2);font-size:var(--fs-200);margin-bottom:.4rem}
-.changelog__head{display:flex;align-items:baseline;gap:var(--space-3);justify-content:space-between;flex-wrap:wrap}
-.changelog__title{margin:0}
-.changelog__tag{
+.changelog__date{margin:0 0 .25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.changelog__title{margin:0;font-size:var(--fs-500);line-height:1.25}
+.changelog__lines{margin:.5rem 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.changelog__lines > li{margin:0;max-width:40em}
+.changelog__kind,.changelog__tag{
   display:inline-flex;align-items:center;
-  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);line-height:1.4;
   color:var(--fg-1);background:transparent;
-  border:1px solid var(--rule);border-radius:0;padding:.15rem .5rem;text-transform:none;letter-spacing:normal}
+  border:1px solid var(--rule);border-radius:0;padding:0 .4rem;text-transform:none;letter-spacing:normal}
+.changelog__kind{margin-right:.4rem;vertical-align:.1em}
+.changelog__labels{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.changelog__tag{color:var(--fg-2);border-color:var(--rule-soft)}
