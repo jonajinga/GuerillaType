@@ -175,6 +175,14 @@
 .header-signin__on{display:none !important}
 html[data-signed-in] .header-signin__in{display:none !important}
 html[data-signed-in] .header-signin__on{display:contents !important}
+/* A notice waiting in the inbox (release 35, plans/boards.md, R2): a dot
+   on You's button and its tab, in the text's own color, ringed with the
+   page's so it reads over the icon. Builds with accounts only; written
+   by social/notice-dot.js, which also says so in the button's name. */
+.notice-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
+.notice-dot[hidden]{display:none}
+.tab-bar__icon .notice-dot{top:2px;right:calc(50% - 16px)}
+@media (forced-colors:active){.notice-dot{background:CanvasText;box-shadow:0 0 0 2px Canvas}}
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}

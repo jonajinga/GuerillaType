@@ -302,6 +302,18 @@ const MUST = [
   ["/privacy/", "Signed out, the request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
+  /* The inbox (release 35): what a notice is, what it keeps, who can
+     send which, the daily limit, and how long a notice lasts. */
+  ["/privacy/", "Nothing in a notice is words anybody wrote: it is numbers, a phrase from the site's own short list, or a run's link.", "on"],
+  ["/privacy/", "the end of the race offers them Tell, and nothing is sent unless they press it.", "on"],
+  ["/privacy/", "Your inbox names the sender only if you are friends; anyone else shows as Someone.", "on"],
+  ["/privacy/", "Race notices are on until you turn them off on the Inbox page.", "on"],
+  ["/privacy/", "Duels, runs from friends and reactions are off until you turn them on on the Inbox page, and only friends can send them.", "on"],
+  ["/privacy/", "One account can send at most 20 notices a day", "on"],
+  ["/privacy/", "A notice in the inbox, and a duel, is deleted 30 days after it was made", "on"],
+  ["/privacy/", "a run of your own text never can.", "on"],
+  ["/privacy/", "The inbox's Tell, Send to a friend and a duel send a run only when you use them", "on"],
+  ["/you/inbox/", "A notice is deleted after 30 days. Nobody can send more than 20 a day.", "on"],
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */

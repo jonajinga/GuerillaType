@@ -581,11 +581,13 @@ try {
   lb = await lists(pb);
   chk(lb.following.length === 1 && !lb.following[0].mutual, "and B's friend mark is gone", JSON.stringify(lb.following));
 
-  /* Block is away from Follow: behind the row's three dots, with Report. */
+  /* Block is away from Follow: behind the row's three dots, with Report.
+     Duel (release 35) shows there only for a friend, and B and A are
+     not friends now, so the rows shown are Block and Report. */
   await showList(pb, "following");
   await pb.click(`#friends-following [data-handle="${userA.handle}"] [data-action="more"]`);
   await pb.waitForSelector("#friends-more[open]", { timeout: 5000 });
-  const more = await pb.evaluate(() => { const d = document.getElementById("friends-more"); return { who: d.querySelector("[data-person-handle]").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim()), report: d.querySelector('[data-action="report"]').getAttribute("href") }; });
+  const more = await pb.evaluate(() => { const d = document.getElementById("friends-more"); return { who: d.querySelector("[data-person-handle]").textContent, rows: [...d.querySelectorAll(".glist__row")].filter((r) => r.getClientRects().length > 0).map((r) => r.textContent.trim()), report: d.querySelector('[data-action="report"]').getAttribute("href") }; });
   chk(more.who === userA.handle && more.rows.join() === "Block,Report" && more.report === "/contact/?about=problem", "the three dots open Block and Report for that person; Report is the contact form", JSON.stringify(more));
   await pb.click('#friends-more [data-action="block"]');
   const [blk] = await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/blocks/${userA.handle}`), confirmDialog(pb)]);

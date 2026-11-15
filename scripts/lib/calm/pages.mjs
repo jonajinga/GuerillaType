@@ -113,6 +113,8 @@ export const PAGES = [
   { slug: "you-passkeys", url: "/you/account/passkeys/", builds: ON },
   { slug: "you-friends", url: "/you/friends/", builds: ON },
   { slug: "you-page", url: "/you/page/", builds: ON },
+  /* The inbox, the first row on You (release 35, plans/boards.md, R1). */
+  { slug: "you-inbox", url: "/you/inbox/", builds: ON },
   /* The section pages (plans/quiet.md, N7): one for each tab of the bar. */
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },

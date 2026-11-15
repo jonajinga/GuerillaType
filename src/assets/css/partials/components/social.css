@@ -109,6 +109,18 @@ html:not([data-signed-in]) .section-page .glist__group:has(a.glist__row[href^="/
 .you-head__handle{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
 .you-head__sub{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .you-head-signin{margin:0 0 var(--space-5)}
+/* The inbox (release 35; src/you-inbox.njk): a notice is a row of the
+   grouped list, its words, then what to do next and Delete. A new one
+   is marked by weight, not color alone. */
+.inbox__row .glist__label{flex:1 1 auto;min-width:0}
+.inbox__line{display:block;overflow-wrap:anywhere}
+.inbox__row[data-new] .inbox__line{font-weight:var(--fw-semibold)}
+.inbox__row > .btn{flex:none}
+.inbox__icon{margin-right:calc(var(--space-2) * -1)}
+.inbox__empty{color:var(--fg-2)}
+/* Tell, at the end of a race on /r/ (share/ghost.js). */
+.race-tell{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
+.race-tell__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 /* Whose run it is, on a watched run (/r/). */
 .run-by{margin:var(--space-3) 0 var(--space-4)}
 

@@ -1,0 +1,68 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Inbox",
+  description: "Race notices, duels, runs from friends, and reactions. Only you see your inbox.",
+  pageSlug: "you-inbox",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/inbox/" : false),
+  },
+}
+---
+{#- The inbox (release 35; plans/boards.md, R1 to R10): the first row on
+    You. Notices, newest first, each a row with what to do next; then
+    the switches for what may reach you (R10: race notices on, the rest
+    off). Nothing here is anybody's words: the account service builds
+    every notice from numbers and the site's own phrases
+    (social/phrases.js). Built only with accounts, asked for only signed
+    in, and wired by pages/inbox-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="inbox">
+  {{ you.title("Inbox", "You", "/menu/you/", "inbox-help", "How the inbox works") }}
+
+  {{ you.signedOut("An inbox belongs to an account, so the site knows whose notices are whose.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group">
+      <ul class="glist__rows inbox__list" id="inbox-list" aria-labelledby="you-title" aria-busy="true"></ul>
+      <p class="glist__footnote" id="inbox-status" role="status" hidden></p>
+    </div>
+
+    <section class="glist__group" id="inbox-switches" aria-labelledby="inbox-switches-h">
+      <h2 class="glist__title" id="inbox-switches-h">What can reach you</h2>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Race notices</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" disabled><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" disabled><span class="switch__track"></span></span></label></li>
+      </ul>
+    </section>
+  </div>
+
+  {#- React: the site's phrases, one row each. One dialog for every
+      notice: the script writes which one it is for as it opens. -#}
+  <dialog class="dialog" id="inbox-reply" aria-labelledby="inbox-reply-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="inbox-reply-title">React</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows" id="inbox-phrases"></div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("inbox-help", "How the inbox works", [
+    ["Race notices", "When someone races a run you shared from your public page and presses Tell, you see both speeds. A friend is named; anyone else is Someone."],
+    ["Duels", "A friend asks you to type a fresh text the site picks. Each of you types it once, and you both see who was faster."],
+    ["Runs from friends", "A friend sends you one of their runs to race."],
+    ["Reactions", "A friend can react to a race or a duel with a phrase from a short list."],
+    ["Kept", "A notice is deleted after 30 days. Nobody can send more than 20 a day."],
+    ["Private", "Only you see your inbox. Blocking someone deletes everything between you."]
+  ]) }}
+</div>

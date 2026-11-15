@@ -46,7 +46,7 @@
                page (Settings);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
-               is signed in);
+               is signed in), "inbox" (how many notices are new);
      id        a hook for the browser: "next-lesson" has its address
                worked out from this browser's progress;
      headerButton
@@ -276,7 +276,13 @@ const sections = [
         id: "you",
         label: null,
         items: [
-          { label: "Stats", href: "/stats/", note: "you", keywords: "your stats heatmap trend streak speed accuracy" },
+          /* The inbox (release 35, plans/boards.md, R1): the first row,
+             with its count, in builds with accounts. A group of its own,
+             so signed out it is hidden with the account's other rows. */
+          ...(ACCOUNTS ? [
+            { label: "Inbox", href: "/you/inbox/", note: "inbox", keywords: "inbox notices race notices reactions duels runs from friends beat my run" },
+          ] : []),
+          { label: "Stats", href: "/stats/", note: "you", pageBreak: ACCOUNTS, keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", keywords: "best scores records personal best" },
           /* Highlights and notes (the owner's answer 9 of 7 November 2026:
              /highlights/, under You), beside Personal bests: the owner's
