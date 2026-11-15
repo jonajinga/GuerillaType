@@ -146,24 +146,21 @@ export function keysText(chars, words, { n = 40, rng = Math.random, enough = 12,
       items.push(round.pop());
     }
   }
+  /* A group is a list of keys, not of code points: a key of two
+     characters (the Arabic lam-alef) is one unit and is never split. */
   const group = () => {
     const len = 2 + Math.floor(rng() * 4);
-    let g = "";
-    while (Array.from(g).length < len) {
+    const a = [];
+    while (a.length < len) {
       const c = pick(base, rng);
-      const a = Array.from(g);
       if (a.length >= 2 && a[a.length - 1] === c && a[a.length - 2] === c) continue;
-      g += c;
+      a.push(c);
       if (base.length === 1 && a.length >= 1) break;
     }
-    if (upper.length && rng() < 0.25) g = pick(upper, rng) + Array.from(g).slice(1).join("");
+    if (upper.length && rng() < 0.25) a[0] = pick(upper, rng);
     /* A drill about one key types it in every group. */
-    if (must.size && !Array.from(g).some((c) => must.has(c))) {
-      const a = Array.from(g);
-      a[Math.floor(rng() * a.length)] = pick([...must], rng);
-      g = a.join("");
-    }
-    return g;
+    if (must.size && !a.some((c) => must.has(c))) a[Math.floor(rng() * a.length)] = pick([...must], rng);
+    return a.join("");
   };
   while (items.length < n) items.push(group());
   /* Every key at least once. */

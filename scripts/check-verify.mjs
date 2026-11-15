@@ -20,7 +20,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, isSeed, boardSpec, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, useRankedWords, useRankedQuotes, useRankedPassages } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
@@ -119,7 +119,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 /* One honest ranked run: human gaps (40 to 400 ms, now and then a
    hesitation), a few slips, some fixed with backspace. */
 function drive(board, textSeed, errRate) {
-  const spec = BOARDS[board];
+  const spec = boardSpec(board);
   const target = rankedText(board, textSeed);
   let clock = 100000;
   let result = null;
@@ -184,6 +184,35 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
   chk(bad === 0, "verifyRun reads back the engine's wpm, raw, accuracy, keystrokes and time on every one", first ? JSON.stringify(first).slice(0, 400) : "");
   chk(flagged === 0, "and flags none of them, but for accuracy under 95% exactly when the engine's accuracy is", firstFlag ? JSON.stringify(firstFlag) : "");
   chk(consMax <= 0.05, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
+}
+
+/* Release 37 (plans/boards.md, Q1 to Q3): every quote of the frozen
+   list has a board of its own, named by its id, kept for all time, its
+   text the frozen quote; and honest runs of them verify as a test's do. */
+console.log("\n## A board for every quote");
+{
+  const all = Object.values(RANKED_QUOTES).flat();
+  const wrong = all.filter((q) => {
+    const spec = boardSpec(q.id);
+    return !spec || spec.test !== "quote" || spec.mode !== "words" || rankedText(q.id, 0) !== q.text
+      || rankedText(q.id, 12345) !== q.text || JSON.stringify(periodsFor(q.id, Date.now())) !== '["all"]';
+  });
+  chk(all.length > 1000 && wrong.length === 0, `each of the ${all.length} frozen quotes has a board of its own, all time only, whose text is the quote whatever the seed`, wrong.slice(0, 3).map((q) => q.id).join(", "));
+  chk(!BOARD_IDS.some((b) => isQuoteBoard(b)) && ["q-no-such-quote", "quote", "q-", "Q-ANTHONY-FAILURE", "time-60"].every((b) => !isQuoteBoard(b)), "no test's board and no other id is a quote's board");
+  let runs = 0, bad = 0, first = null;
+  for (let i = 0; i < 60; i++) {
+    const q = all[Math.floor(rnd() * all.length)];
+    const r = drive(q.id, 0, 0.002 + rnd() * 0.012);
+    if (!r) continue;
+    runs++;
+    const log = decodeLog(fromBase64Url(toBase64Url(encodeLog(r.keylog, { quantum: 1 })))).entries;
+    const v = verifyRun({ target: rankedText(q.id, 0), log, board: q.id });
+    const want = r.accuracy < VERIFY_LIMITS.minAcc ? ["accuracy"] : [];
+    if (Math.abs(v.wpm - r.wpm) > 0.05 || Math.abs(v.acc - r.accuracy) > 0.05 || JSON.stringify(v.flags) !== JSON.stringify(want)) {
+      bad++; if (!first) first = { id: q.id, flags: v.flags, v: [v.wpm, v.acc], r: [r.wpm, r.accuracy] };
+    }
+  }
+  chk(runs === 60 && bad === 0, `${runs} honest runs of quote boards verify, with the engine's numbers`, first ? JSON.stringify(first) : "");
 }
 
 console.log("\n## What verifyRun refuses");

@@ -501,6 +501,9 @@ async function boot() {
         console.warn("[share] type this test", err);
       }
     });
+    /* Race, from a board's entry (release 37; plans/boards.md, Q4):
+       the address asks for the race to start at once. */
+    if (params.get("race") === "1") typeBtn.click();
   }
   window.__ttGhost = {
     available: canType,

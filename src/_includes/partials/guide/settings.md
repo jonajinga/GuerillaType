@@ -67,6 +67,12 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 - **Frame rate**, under Advanced, draws the live numbers, the timer bar and the pace cursor at most 60, 30 or 15 times a second, for an old or busy computer. It is kept on this device.
 - **Ticker of your last keys** (once Show ticker) adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 
+<details class="article-more"><summary>Breaks</summary>
+
+**Break reminder** starts off. Choose every 10 or every 25 minutes of typing: when that much typing adds up, the results card of the run that reaches it says so, with **Take a break**. A reminder never stops a run; it waits for the run's end. Take a break shows a short stretch for the eyes, neck, shoulders, wrists, and hands, in words with simple drawings, and **Done** brings the card back. The count starts again after a break you take there, or after five minutes or more with no run, and a reminder you pass over comes back after the same time again. The count is kept in this browser. For the eyes, the 20-20-20 rule is a good habit: every 20 minutes, look at something 20 feet away for 20 seconds.
+
+</details>
+
 <h3 id="look-settings">Look</h3>
 
 The sun or moon in the header opens a small theme panel: Light or Dark, which keeps the theme you last chose for each; Follow my system; the theme for each side, with your favorites and recent themes first; a search of every theme; and Random theme after each run. The speaker beside it opens the same kind of panel for sound: the key sound and its volume, the error sound, and the background sound with Play or Pause and its volume. On a phone, the menu has a Dark theme switch, and Sound and Theme open the two panels from the bottom of the screen. Esc or a click outside closes a panel. The first visit follows your system's light or dark setting; your choice is remembered.

@@ -367,6 +367,10 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
+/* Break reminders (release 40): the count, and the card's row and
+   stretch screen. */
+import { countRun } from "../engine/breaks.js";
+import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -497,6 +501,7 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
 // isn't on this page. Bail out cleanly instead of crashing.
@@ -1004,10 +1009,11 @@ async function loadDrills() {
 }
 /* The words a drill of places draws from: the 5,000-word list of the
    language of the word list chosen in the bar (English when it is not a
-   language's list), else its 1,000-word list. */
-async function drillWords() {
-  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
-  const lang = m ? m[1] : "en";
+   language's list), else its 1,000-word list. A layout in a script that
+   language is not written in gives way to its own language, as Training
+   does (engine/letters.js, trainingList; engine/layout-langs.js). */
+async function drillWords(layout) {
+  const lang = Letters.trainingList(state.language, layout || state.layout).lang;
   for (const id of [`${lang}-5k`, `${lang}-1k`, "en-5k"]) {
     try { return await loadWordlist(id); } catch {}
   }
@@ -2138,7 +2144,7 @@ async function buildText() {
       const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
       let words = [];
       try {
-        words = recipe.list === "lang" ? await drillWords() : recipe.list ? await loadWordlist(recipe.list) : [];
+        words = recipe.list === "lang" ? await drillWords(lay) : recipe.list ? await loadWordlist(recipe.list) : [];
       } catch (e) { console.warn("[drill] list", recipe.list, e); }
       const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
       if (lay !== "numpad") {
@@ -2163,9 +2169,9 @@ async function buildText() {
         const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
         state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
         toast(state._drillNote);
-        return positionalText("home-row", lay, await drillWords());
+        return positionalText("home-row", lay, await drillWords(lay));
       }
-      return positionalText(drill.id, lay, await drillWords());
+      return positionalText(drill.id, lay, await drillWords(lay));
     }
     if (drill && Array.isArray(drill.words) && drill.words.length) {
       /* A drill whose characters the chosen layout does not have says
@@ -3727,8 +3733,11 @@ async function presentResults(result, replayWrite) {
   // Everything above has already been persisted; skipping the card
   // loses nothing. autoAdvance() returns false when there is nothing
   // to advance to (end of a text, the last lesson or challenge), and
-  // the card shows exactly as it would with the switch off.
-  if (result._autoAdvance) {
+  // the card shows exactly as it would with the switch off. A break
+  // reminder that fell due in this run keeps the card (engine/breaks.js),
+  // since the card is where it waits.
+  countBreak(result);
+  if (result._autoAdvance && !result._breakDue) {
     autoAdvance(result)
       .then((done) => { if (!done) renderResults(result); })
       .catch((err) => { console.warn("[auto-advance]", err); renderResults(result); });
@@ -4800,6 +4809,15 @@ function slowKeysOfRun() {
   return { keys, meanMs: Math.round(meanMs) };
 }
 
+/* A break reminder that fell due during this run waits for its end, as
+   a row of the card (engine/breaks.js). Each run is counted once, even
+   when its card is drawn again. */
+function countBreak(r) {
+  if (!r || r._breakCounted) return;
+  r._breakCounted = true;
+  r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms);
+}
+
 function renderResults(r) {
   dropResultsReplay();
   // "Keys that slowed you down" comes from this run's own keys
@@ -4864,6 +4882,7 @@ function renderResults(r) {
      saved (engine/daily-goal.js): the card is drawn after the save, so
      today's count already holds this run. */
   const goal = r.failed || r._notSaved ? null : goalToday();
+  countBreak(r);
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -5093,6 +5112,7 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
+    ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${r._letters ? lettersCardHtml(r._letters) : ""}
@@ -5171,6 +5191,7 @@ function renderResults(r) {
   layoutCard();
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   paintPercentile(r);
+  paintQuoteBoard(r);
   const practice = (id, list) => {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
@@ -5463,6 +5484,24 @@ function paintPercentile(r) {
       card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
       layoutCard();
     })
+    .catch(() => {});
+}
+
+/* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
+   board in the card's More, and Submit for a run the server would take,
+   third on the card when it would make the top ten and in More
+   otherwise (lb/quote-board.js). Only once the account service has
+   answered for the quote's board, so a build without accounts, or an
+   older service, shows nothing new. */
+function paintQuoteBoard(r) {
+  const quoteId = resultQuoteId();
+  if (ranked || !quoteId || !document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved) return;
+  const card = resultsEl._card;
+  import("../lb/quote-board.js")
+    .then((m) => m.decorateQuoteCard({
+      resultsEl, r, quoteId, stopped: !!(engine && engine._stopped), prefsMask: prefsMask(runPrefs),
+      isCurrent: () => resultsEl._card === card && !resultsEl.hidden,
+    }))
     .catch(() => {});
 }
 
@@ -6609,7 +6648,8 @@ window.addEventListener("gt:settings-changed", (e) => {
 });
 const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
   "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
-  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted"]);
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart", "bgSound", "bgVolume", "bgFirstKey", "soundMuted",
+  "breakReminder"]);
 window.ttCommandHooks = {
   /* A test from the mode bar: { mode, duration, words, quote }. */
   start: (change) => applyChoice(change),

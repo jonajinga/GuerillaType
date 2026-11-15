@@ -114,6 +114,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **Q8, A.** Tiers are Bronze, Silver, Gold, Platinum and Diamond.
 - **Q9, A.** A tier is reached by fixed points, the same every season.
 - **Q10, A.** Nobody sees your rating and tier until a switch on Your public page is turned on.
+- **Owner, 15 November 2026:** the privacy page's accounts-on ceiling at 390 rises from 20.2 to 20.4 screens, for release 37's sentences on a quote's board, and nothing else.
 - **Deleting an account (owner, 14 November):** removes everything at once, closed seasons' entries included.
 - **Quote boards (owner, 14 November, evening, on the first build):** quotes with curly quotes or dashes, and book passages, get boards later, in a small release of their own; a quote's board returns up to 100 entries, as every other board does; Play on a quote's board opens the quote for anyone, signed out too, since only Submit needs an account.
 
@@ -159,6 +160,7 @@ Release 36, profile ranks and the speed-duration curve, had no board; it follows
 - **P8, A.** The training charts are a Training report in Stats.
 - **P9, A.** The next-unlock estimate is given in lessons.
 - **On the first build (owner, 14 November, evening):** break reminders offer Off, every 10 minutes of typing and every 25, as built; the count toward the next break stays in each browser, while the setting itself syncs; a due reminder keeps the results card on screen when Auto-advance is on.
+- **Owner, 15 November 2026:** the stamina plan has seven steps, 5, 10, 15, 20, 30, 45 and 60 minutes, as built; P1's "Step 3 of 8" was a slip in the drawing.
 
 ## Other answers of 14 November
 
