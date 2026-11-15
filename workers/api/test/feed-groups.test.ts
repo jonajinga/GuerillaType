@@ -156,8 +156,8 @@ describe("friend groups", () => {
     const seen = await groups(a);
     expect(seen.week).toBe(weekOf());
     expect(seen.groups[0].members).toEqual([
-      { handle: b.u.handle, secs: 1800, me: false },
-      { handle: a.u.handle, secs: 900, me: true },
+      { handle: b.u.handle, pic: null, secs: 1800, me: false },
+      { handle: a.u.handle, pic: null, secs: 900, me: true },
     ]);
     expect((await groups(b)).groups[0].invited).toBeUndefined();
   });

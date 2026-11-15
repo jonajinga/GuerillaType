@@ -3,7 +3,8 @@ import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, round2, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
-import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
+import { pictureFor } from "./pictures.js";
+import { boardSpec, isQuoteBoard, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url } from "../../../../src/assets/js/share/codec.js";
 import type { Env } from "../env.js";
@@ -18,6 +19,12 @@ import type { Env } from "../env.js";
    replay gives, so neither side's numbers are taken on trust. When both
    have typed it, each gets the result in the inbox, and may send a
    phrase back (inbox.ts reply).
+
+   Release 41b (plans/boards.md, 41b.3): a duel may also be on the text
+   of a run a friend shared, "Duel on this text" in the run page's More.
+   Only a text a duel can type again exactly: a quote with a board of
+   its own (engine/ranked.js isQuoteBoard), whose text is the frozen
+   copy whatever the seed. Any other board is refused.
 
    The friend must have Duels turned on. One duel at a time between the
    same two, and a duel stays open DUEL_HOURS; the rows go 30 days after
@@ -42,12 +49,18 @@ interface DuelRow {
   b_wpm: number | null; b_acc: number | null; b_at: string | null;
 }
 
-/* POST /duels { to } -> { id, board, seed, endsAt } */
+/* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`,
+   when given, is a quote's own board; without it, DUEL_BOARD. */
 export async function start(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const body = await readJsonObject(request, 256, "Too much to send.");
+  const body = await readJsonObject(request, 512, "Too much to send.");
+  let board = DUEL_BOARD;
+  if (body.board !== undefined) {
+    if (typeof body.board !== "string" || !isQuoteBoard(body.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
+    board = body.board;
+  }
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own handle.");
   if (!target || !(await areFriends(env, user.id, target)) || (await blockedEitherWay(env, user.id, target))) {
@@ -66,9 +79,9 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const endsAt = new Date(Date.now() + DUEL_HOURS * 3600_000).toISOString();
   await env.DB.prepare(
     `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(id, user.id, target, DUEL_BOARD, seed, now, endsAt).run();
+  ).bind(id, user.id, target, board, seed, now, endsAt).run();
   await putNotice(env, target, user.id, "duel", {}, id);
-  return json({ id, board: DUEL_BOARD, seed, endsAt }, request, env);
+  return json({ id, board, seed, endsAt }, request, env);
 }
 
 async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
@@ -79,7 +92,7 @@ async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
   return d;
 }
 
-function view(d: DuelRow, me: string, other: string | null) {
+function view(d: DuelRow, me: string, other: string | null, pic: string | null = null) {
   const a = d.a_id === me;
   const mineAt = a ? d.a_at : d.b_at, theirsAt = a ? d.b_at : d.a_at;
   const both = !!(mineAt && theirsAt);
@@ -87,6 +100,8 @@ function view(d: DuelRow, me: string, other: string | null) {
     id: d.id, board: d.board, seed: d.seed, endsAt: d.ends_at,
     open: d.ends_at > nowIso() && !mineAt,
     with: other,
+    /* The friend's picture, always (release 41b, social/pictures.ts). */
+    pic: other ? pic : null,
     mine: mineAt ? { wpm: a ? d.a_wpm : d.b_wpm, acc: a ? d.a_acc : d.b_acc } : null,
     theirs: both ? { wpm: a ? d.b_wpm : d.a_wpm, acc: a ? d.b_acc : d.a_acc } : null,
     theyTyped: !!theirsAt,
@@ -106,7 +121,8 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, id:
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const d = await mine(env, user.id, id);
-  return json(view(d, user.id, await otherHandle(env, d, user.id)), request, env);
+  const other = await otherHandle(env, d, user.id);
+  return json(view(d, user.id, other, await pictureFor(env, user.id, other)), request, env);
 }
 
 /* POST /duels/:id/run { log } -> the duel, with your numbers.
@@ -155,6 +171,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     /* Your own ask is answered by typing it. */
     await env.DB.prepare(`UPDATE notices SET seen = 1 WHERE kind = 'duel' AND ref = ? AND user_id = ?`).bind(id, user.id).run();
   }
-  return json(view(after, user.id, await otherHandle(env, after, user.id)), request, env);
+  const other = await otherHandle(env, after, user.id);
+  return json(view(after, user.id, other, await pictureFor(env, user.id, other)), request, env);
 }
 

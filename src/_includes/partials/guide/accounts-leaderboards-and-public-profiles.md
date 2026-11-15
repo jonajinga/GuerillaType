@@ -16,7 +16,9 @@ Never your email, your profile's name or anything you typed. Numbers from your b
 
 A new handle changes the address, and turning the switch off deletes the page at once.
 
-**Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends → People. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
+**Friends.** Follow someone from their public profile or from their row on a leaderboard, or type their handle exactly under You → Friends → People. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them. Your friends see your picture always, beside your handle.
+
+**A friend's run.** Anyone who opens a run you shared can type it, watch it, and follow you. A friend also finds two more in the run page's More: **Send a phrase**, and, for a run of a quote, **Duel on this text**.
 
 **What friends did.** You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Yours go to your friends only after you turn on Share with friends there, and the switches beneath it choose which kinds go. Turning one off deletes what it shared.
 

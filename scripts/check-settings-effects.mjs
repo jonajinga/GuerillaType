@@ -663,15 +663,18 @@ await category("Look", async () => {
     const other = await page.evaluate((d) => [...document.getElementById("pref-backgroundDim").options].map((o) => o.value).find((v) => v !== d), dim0);
     const blur0 = await controlValue("pref-backgroundBlur");
     const otherBlur = await page.evaluate((d) => [...document.getElementById("pref-backgroundBlur").options].map((o) => o.value).find((v) => v !== d), blur0);
-    await openPractice(); const before = await attr("html", "data-backdrop-dim");
+    /* The picture is put on once it has loaded, and data-backdrop-dim
+       with it (backdrop.js): wait for it before reading the two. */
+    const applied = () => page.waitForFunction(() => document.documentElement.hasAttribute("data-backdrop-dim"), null, { timeout: 5000 }).catch(() => {});
+    await openPractice(); await applied(); const before = await attr("html", "data-backdrop-dim");
     const blurBefore = await attr("html", "data-backdrop-blur");
     await setting("Dimming", "pref-backgroundDim", { pick: other }, { path: "p.backgroundDim", value: other, def: [undefined, null, dim0], effect: async () => {
-      await openPractice();
+      await openPractice(); await applied();
       const now = await attr("html", "data-backdrop-dim");
       return [now !== before, "the page color over the picture changes", `${before} -> ${now}`];
     } });
     await setting("Blur", "pref-backgroundBlur", { pick: otherBlur }, { path: "p.backgroundBlur", value: otherBlur, def: [undefined, null, blur0], effect: async () => {
-      await openPractice();
+      await openPractice(); await applied();
       const now = await attr("html", "data-backdrop-blur");
       return [now !== blurBefore, "the picture's blur changes", `${blurBefore} -> ${now}`];
     } });
@@ -1156,7 +1159,8 @@ await category("Profiles", async () => {
   chk(lost.length === 0, `all ${all.length} settings and the theme show again after a reload`, lost.join(", "));
   const changedCount = await page.evaluate(() => document.querySelectorAll(".settings__row[data-changed]").length);
   chk(changedCount >= all.length, "and each is marked changed", changedCount);
-  await openPractice();
+  /* This profile has a background picture: read the page once it is on. */
+  await openPractice(); await page.waitForFunction(() => document.documentElement.hasAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
   const mine = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), caret: document.querySelector("#tt-text .tt-caret").className, look: document.getElementById("tt-stage").dataset.look || "", bg: document.documentElement.getAttribute("data-backdrop") }));
 
   /* A second profile, made on the Settings page. */
@@ -1184,7 +1188,7 @@ await category("Profiles", async () => {
   const firstId = await page.evaluate(() => document.getElementById("profile-select").options[0].value);
   await page.selectOption("#profile-select", firstId);
   await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("#profile-switch")]);
-  await openPractice();
+  await openPractice(); await page.waitForFunction(() => document.documentElement.hasAttribute("data-backdrop"), null, { timeout: 5000 }).catch(() => {});
   const back = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), caret: document.querySelector("#tt-text .tt-caret").className, look: document.getElementById("tt-stage").dataset.look || "", bg: document.documentElement.getAttribute("data-backdrop") }));
   chk(same(back, mine), "switching back brings the first profile's settings back", JSON.stringify(back));
 });

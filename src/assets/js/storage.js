@@ -67,6 +67,19 @@ export const KEY_SYNC_SENDING = NS + "sync-sending";
 // always overrides it. `sent` is the last summary this browser
 // published, so an unchanged one is not sent again.
 export const KEY_PUBLIC = NS + "public-profile";
+// The account's picture as this browser last sent it (release 41b,
+// social/picture-account.js): { account, pic }, so an unchanged picture
+// is not sent again. A hint only: the account service keeps the picture.
+export const KEY_PICTURE_SENT = NS + "picture-sent";
+// The You button's picture, drawn once and kept so the first paint of
+// every page can show it (release 41b; social/you-button.js writes it,
+// partials/nav/you-early.njk reads it), by profile: { "<profile id>":
+// { id: the picture's id, t: "svg" or "css", v: the drawing or its CSS } }.
+// Nothing in it is not already in the profile.
+export const KEY_YOU_PICTURE = NS + "you-picture";
+// Share without my name, on the share sheet (release 41b, share.js):
+// "1" while it is on. Remembered in this browser only.
+export const KEY_SHARE_UNNAMED = NS + "share-unnamed";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep

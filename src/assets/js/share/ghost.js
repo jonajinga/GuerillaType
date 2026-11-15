@@ -159,7 +159,9 @@ export function fasterWhere(text, youReach, themReach) {
 export class GhostTest {
   /* opts:
        root    the empty section on /r/ (#tt-ghost)
-       run     { model, entries, target, prefs } from share/run-link.js
+       run     { model, entries, target, prefs } from share/run-link.js,
+               and `name`, the typist's handle when the page shows it
+               (release 41b): the comparison names them where it can
        onDone  called when the viewer leaves the test */
   constructor(opts = {}) {
     this.root = opts.root;
@@ -168,6 +170,8 @@ export class GhostTest {
     this.unit = speedUnit();
     this.onDone = typeof opts.onDone === "function" ? opts.onDone : () => {};
     this.test = testFromLink({ model: this.run.model, target: this.run.target, entries: this.run.entries });
+    /* Who typed it, where the run names them; "they" otherwise. */
+    this.name = typeof this.run.name === "string" && HANDLE_RE.test(this.run.name) ? this.run.name : "";
     this.sharerPrefs = this.run.prefs || {};
     /* The sharer's test modifiers, from the link (engine/modifiers.js):
        the words they changed are already the text; the view and the
@@ -212,7 +216,7 @@ export class GhostTest {
     this.root.innerHTML = `
       <div class="ghost-run__head">
         <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">Type this test</h2>
-        <p class="ghost-run__test">${esc(label)}${this.mods ? `, ${esc(modsNote(this.mods))}` : ""}, the same text they typed</p>
+        <p class="ghost-run__test">${esc(label)}${this.mods ? `, ${esc(modsNote(this.mods))}` : ""}, the same text ${esc(this.name || "they")} typed</p>
       </div>
       <div class="ghost-run__bar">
         <div class="live-stats" data-ghost-live aria-live="off" aria-label="Your live stats">
@@ -220,7 +224,7 @@ export class GhostTest {
           <div class="live-stats__metric"><span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span><span class="live-stats__label">accuracy</span></div>
           <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="time">0</span><span class="live-stats__label" data-live-label="time">seconds left</span></div>
         </div>
-        ${this.hasGhost ? `<p class="ghost-run__them" data-ghost-them><span class="ghost-run__key" aria-hidden="true"></span>Their cursor <strong data-ghost-them-wpm>0</strong> ${this.unit}</p>` : ""}
+        ${this.hasGhost ? `<p class="ghost-run__them" data-ghost-them><span class="ghost-run__key" aria-hidden="true"></span>${this.name ? `${esc(this.name)}'s cursor` : "Their cursor"} <strong data-ghost-them-wpm>0</strong> ${this.unit}</p>` : ""}
       </div>
       <div class="tt-stage" data-ghost-stage data-mode="${esc(this.test.mode)}" data-state="idle" data-focused="false">
         <input class="tt-input" id="tt-ghost-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -575,23 +579,23 @@ export class GhostTest {
     const themAhead = c.them.wpm > c.you.wpm;
     const side = (who, d, ahead) => `
       <div class="ghost-vs__side${ahead ? " ghost-vs__side--ahead" : ""}" data-ghost-side="${who}">
-        <p class="ghost-vs__who">${who === "you" ? "You" : "Them"}</p>
+        <p class="ghost-vs__who">${who === "you" ? "You" : esc(this.name || "Them")}</p>
         <p class="ghost-vs__wpm"><span data-ghost-wpm>${speedValue(d.exact, this.unit)}</span><small>${this.unit}</small></p>
         <p class="ghost-vs__row"><span data-ghost-acc>${d.acc}</span>% accuracy · ${esc(secs(d.ms))}</p>
       </div>`;
     const w = c.where;
     const chips = w.words.map((x) => {
-      const title = x.who ? `${x.w}: you ${secs(x.you)}, them ${secs(x.them)}` : `${x.w}: not finished by both of you`;
+      const title = x.who ? `${x.w}: you ${secs(x.you)}, ${this.name || "them"} ${secs(x.them)}` : `${x.w}: not finished by both of you`;
       return `<li class="ghost-where__word${x.who === "you" ? " ghost-where__word--you" : x.who === "them" ? " ghost-where__word--them" : ""}" title="${esc(title)}"><span class="visually-hidden">${esc(title)}</span><span aria-hidden="true">${esc(x.w)}</span></li>`;
     }).join("");
     const counted = w.you + w.them;
     const sum = counted
-      ? `You were faster on ${w.you} of the ${w.words.filter((x) => x.who).length} words you both finished, and they on ${w.them}.`
+      ? `You were faster on ${w.you} of the ${w.words.filter((x) => x.who).length} words you both finished, and ${this.name || "they"} on ${w.them}.`
       : "You did not both finish any word, so there is nothing to compare word by word.";
     const savedLine = res._notSaved ? NO_ROOM_MESSAGE : "Saved to your profile, as your own run. Its text came from a link, so it sets no personal best.";
     this.root.innerHTML = `
       <div class="ghost-run__head">
-        <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">${youAhead ? "You were faster" : themAhead ? "They were faster" : "Dead even"}</h2>
+        <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">${youAhead ? "You were faster" : themAhead ? (this.name ? `${esc(this.name)} was faster` : "They were faster") : "Dead even"}</h2>
         <p class="ghost-run__test">${esc(testLabel(this.test))}, the same text</p>
       </div>
       <div class="ghost-vs" data-ghost-vs>
@@ -602,7 +606,7 @@ export class GhostTest {
         <h3 class="ghost-where__title">Where each of you was faster</h3>
         <p class="ghost-where__sum">${esc(sum)}</p>
         <ul class="ghost-where__words">${chips}</ul>
-        <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="box-shadow:inset 0 0 0 1.5px var(--fg-1)"></span>they were faster</span></p>
+        <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="box-shadow:inset 0 0 0 1.5px var(--fg-1)"></span>${this.name ? `${esc(this.name)} was faster` : "they were faster"}</span></p>
       </div>
       <p class="ghost-run__note" data-ghost-saved${res._notSaved ? ' role="alert"' : ""}>${esc(savedLine)}</p>
       <div class="ghost-run__actions">

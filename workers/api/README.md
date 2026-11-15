@@ -124,6 +124,7 @@ for a sign-in redirect, so that matters.
 | PUT | `/me/public` | yes | `{ profileId, summary }` (16 KB max): publish; the summary is validated and clamped, unknown keys dropped |
 | DELETE | `/me/public` | yes | withdraw it; the row is deleted |
 | GET | `/me/badges` | yes | `{ badges: [{ id, grantedAt }] }` |
+| PUT | `/me/picture` | yes | `{ pic }`: the account's picture id, or `""` for none (release 41b); friends see it always, wherever a friend is shown |
 | GET | `/u/:handle` | — | `{ handle, since, updatedAt, summary, verified, badges }`; 404 unless public; cached 60 s |
 | POST | `/lb/ticket` | yes | `{ board }` -> `{ ticket, seed, board, period, issuedAt, expiresAt }`; single use, ten minutes |
 | POST | `/lb/submit` | yes | `{ ticket, log, claimed: { wpm, raw, acc, ms }, board?, prefs? }` (64 KB max): replay and rank |
@@ -131,7 +132,7 @@ for a sign-in redirect, so that matters.
 | GET | `/lb/:board/proof/:handle?period=` | — | an entry's stored keystroke log, seed and text; cached 60 s |
 | DELETE | `/lb/me` | yes | remove all my entries and proofs |
 | POST | `/lb/report` | yes | `{ board, period, handle, reason }`; ten a day |
-| GET | `/friends` | yes | `{ following: [{ handle, mutual, public }], followers: [handle] }` |
+| GET | `/friends` | yes | `{ following: [{ handle, mutual, public, pic }], followers: [{ handle, public, pic }] }`; `pic` is a friend's account picture always, anyone else's only while their public page is on |
 | POST | `/friends/:handle` | yes | follow (100 max) -> `{ handle, mutual }` |
 | DELETE | `/friends/:handle` | yes | unfollow |
 | GET | `/blocks` | yes | `{ blocked: [handle] }` |

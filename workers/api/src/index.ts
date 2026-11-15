@@ -8,6 +8,7 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as rating from "./lb/rating.js";
 import * as social from "./social/routes.js";
+import * as pictures from "./social/pictures.js";
 import * as inbox from "./social/inbox.js";
 import * as duels from "./social/duels.js";
 import * as feed from "./social/feed.js";
@@ -82,6 +83,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (m === "DELETE") return profile.deletePublic(request, env, ctx);
   }
   if (m === "GET" && pathname === "/me/badges") return profile.myBadges(request, env, ctx);
+  // The account's picture (release 41b). See src/social/pictures.ts.
+  if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
   const u = match(pathname, "/u/:handle");
   if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
 

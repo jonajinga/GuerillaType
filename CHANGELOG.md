@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 41b: Your picture and your name (2026-11-15)
+
+- The You button, in the tab bar on a phone and in the header on a computer, shows your picture. Signed in without one, it shows the first letter of your handle; otherwise the icon it always showed. The tab bar still says You under it. It is drawn with the page, so it never flashes or moves, and it follows a new picture, another profile, and signing in or out.
+- The You page opens with your picture, your level and your streak, with or without an account; signed in, your handle too.
+- Signed in, a run you share names you: its link carries your handle and your picture, and the page it opens shows them, with Follow. The share sheet shows who it names, with one switch, Share without my name, off until you turn it on and remembered in this browser. Signed out, a shared run carries your picture, if you chose one, and no name. A picture of a run of your own text, made in your browser, shows your handle and picture when the run names you. The link preview on other sites is still the card drawn when the site is built.
+- A run that names who typed it says so at the top, "OliveKestrel725 typed this", and the race against it names them too: who was faster, and on how many words. "Someone typed this" is left for a run that names nobody.
+- A run of a book page, or any other text, that stopped part-way now shows, compares and offers Type this test only for what was typed, up to the word where the typing stopped, instead of the whole page. The link preview is unchanged.
+- The picture at the top of You opens the picture page, and Account has a Your picture row beside the handle.
+- On a run someone shared, the handle links to their public page only when that page is there. A friend of the person named sees Your friend, and in More, Send a phrase and, for a run of a quote, Duel on this text, a duel on that very quote.
+- Friends see your picture always, not only while your public page is on: on People, in the friends feed, the inbox, groups, books together, duels, and on the study partner's line. Nobody blocked either way sees it; anyone else sees it only while your public page is on, and on a run you share. The account keeps your picture's id, never a file; the privacy page and the guide say so. Needs the account service's migration 0020 and its deploy.
+
 ## Release 41a, part 1: help in place (2026-11-15)
 
 - Every information button now opens a sheet on the page you are on, instead of taking you to the guide: a sheet from the bottom on a phone, a box in the middle on a wider screen. It holds the opening paragraph of that part of the guide, More in the guide, and Close.

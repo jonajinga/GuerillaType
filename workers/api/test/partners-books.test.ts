@@ -90,7 +90,7 @@ describe("books together", () => {
     expect((await call("POST", "/together", a.h, { book: "Not a book!", to: b.u.handle })).status).toBe(400);
     const { id } = await (await call("POST", "/together", a.h, { book: "moby-dick", to: b.u.handle })).json<any>();
     expect((await (await call("POST", "/together", a.h, { book: "moby-dick", to: b.u.handle })).json<any>()).id).toBe(id);
-    expect((await booksOf(b)).books).toEqual([{ id, book: "moby-dick", with: a.u.handle, joined: false, asked: false, me: null, them: null }]);
+    expect((await booksOf(b)).books).toEqual([{ id, book: "moby-dick", with: a.u.handle, pic: null, joined: false, asked: false, me: null, them: null }]);
     expect((await call("POST", `/together/${id}/join`, c.h)).status).toBe(404);
     expect((await call("POST", `/together/${id}/join`, b.h)).status).toBe(200);
     await call("PUT", "/together/progress", a.h, { book: "moby-dick", ch: 4 });
